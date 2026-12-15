@@ -186,6 +186,8 @@ def _brief(report, summary, *, preview=False):
     month = report.get("report_month") or summary["window"]["start"][:7]
     until = summary.get("last_training_date")
     last = f"实绩截至 {until}" if until else "本月暂无实绩"
+    if not until and summary.get("version") == "observation-reading-10":
+        last = "本月暂无已完成力量工作组"
     meta = summary.get("period_label") or (month + " 月报　·　" + last)
     version = (report.get("reading_view") or {}).get("version", "legacy")
     identity = "data-hz-fact-preview" if preview else "data-hz-report-id"
@@ -215,10 +217,12 @@ def _brief(report, summary, *, preview=False):
     st.markdown(original, unsafe_allow_html=True)
     # Include originals for text-only reports and attempts without a completed
     # series. The immutable record is sufficient, including after a correction.
-    if summary.get("version") == "observation-reading-9" and summary.get("stopped_sets"):
+    if summary.get("version") in {"observation-reading-9", "observation-reading-10"} and summary.get("stopped_sets"):
         with st.expander("中止尝试与原组修订"):
             for item in summary["stopped_sets"]:
                 st.text(f"{item['date']} {item['local_time']} · {item['exercise']} · {item['status']}")
+                if "actual_label" in item:
+                    st.text(f"第 {item['set_position']} 组 · {observation_load_label(item)} · {item['actual_label']} · 自报 RIR {rir_label(item)}")
                 st.text(f"原组 {item['id']} · 修订 {item['revision']} · 实例 {item['session_exercise_id']}")
 
 

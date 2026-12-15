@@ -251,9 +251,12 @@ def workout(check, base, folder, data, result, *, baseline=False, second=False):
         result["solid"] = appearance(check, "dark", True)
         assert result["solid"]["filter"] == "none"
         assert inputs(check, uid) == partial
-        row.locator(".record-last summary").first.click()
-        table = row.locator(".record-last table")
-        assert "60 kg" in table.inner_text() and "8 次" in table.inner_text()
+        # Since 4.24 the matching set stays next to the actual fields, including on focus.
+        row.locator('[data-field="reps"]').focus()
+        prior = row.locator(".record-last").first
+        assert prior.is_visible() and prior.get_attribute("data-source-set")
+        assert "60 kg" in prior.inner_text() and "8 次" in prior.inner_text()
+        assert "RIR 2" in prior.inner_text() and prior.get_attribute("data-revision")
         check.screenshot("partial.png")
         page.keyboard.press("Escape")
         assert inputs(check, uid) == partial

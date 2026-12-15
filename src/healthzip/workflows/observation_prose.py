@@ -2,6 +2,7 @@
 from collections import defaultdict
 
 from healthzip.analytics.report_observations import change_reading, load_label, sleep_coverage
+from healthzip.analytics.work_set_reading import known_changes, missing_labels
 from healthzip.science.contracts import instant
 
 from .observation_execution import next_check
@@ -57,21 +58,32 @@ def label_tracks(facts):
     for variants in tasks.values():
         variants.sort(key=lambda f: instant(current_points(f)[0]["occurred_at"]))
         equipment = list(dict.fromkeys(f["points"][0]["condition"].get("equipment_instance_id") for f in variants))
+        known_equipment = [e for e in equipment if e not in (None, "", "unknown")]
         loads = {(f["load"], f["load_unit"], f["load_basis"]) for f in variants}
         positions = {f["set_position"] for f in variants}
+        by_slot = defaultdict(list)
+        for f in variants:
+            by_slot[f["set_position"]].extend(current_points(f))
         for i, fact in enumerate(variants):
+            points = sorted(by_slot[fact["set_position"]], key=lambda p: instant(p["occurred_at"]))
+            changes = list(dict.fromkeys(v for a, b in zip(points, points[1:]) for v in known_changes(a, b)))
+            fact["recorded_changes"] = changes
+            fact["unconfirmed"] = list(dict.fromkeys(
+                label for p in current_points(fact) for label in missing_labels(p)
+            ))
             qualifiers = []
             if len(equipment) > 1:
                 device = fact["points"][0]["condition"].get("equipment_instance_id")
-                qualifiers.append(f"器械 {equipment.index(device) + 1}" if device else "器械待核对")
+                qualifiers.append(f"器械 {known_equipment.index(device) + 1}" if device in known_equipment else "器械待核对")
             if len(loads) > 1:
                 qualifiers.append(load_label(fact["load"], fact["load_unit"], fact["load_basis"]))
             if len(positions) > 1:
                 qualifiers.append(f"第 {fact['set_position']} 组")
-            if len(variants) > len(equipment) * len(positions) * len(loads):
+            if not fact["unconfirmed"] and all(not missing_labels(v["points"][0]) for v in variants) and len(variants) > len(equipment) * len(positions) * len(loads):
                 qualifiers.append(f"条件 {i + 1}")
             fact["display_exercise"] = fact["exercise"] + ("（" + "，".join(qualifiers) + "）" if qualifiers else "")
-            fact["condition_split"] = len(variants) > len(positions)
+            fact["condition_split"] = len(variants) > len(positions) and (
+                bool(changes) or all(not missing_labels(p) for p in points))
             fact["order_note"] = _order_change(fact, sessions) if fact["order_changed"] else ""
 
 
@@ -81,7 +93,11 @@ def _direction(f):
 
 def target_reading(facts, *, claims=None):
     groups = defaultdict(list)
+    unconfirmed = defaultdict(list)
     for fact in facts:
+        if fact.get("unconfirmed"):
+            unconfirmed[fact["exercise_id"], fact["set_position"]].append(fact)
+            continue
         # Only merge records sharing the same actual sessions, work position
         # and observed trajectory. Staggered tasks retain their own dates.
         s = fact["in_period"]
@@ -98,9 +114,31 @@ def target_reading(facts, *, claims=None):
         parts.append("先看动作顺序")
     elif divergent:
         parts.append("近期方向不同")
+    for (_, position), group in unconfirmed.items():
+        from .report_attempts import actual_label
+
+        originals = sorted((p for f in group for p in current_points(f)), key=lambda p: instant(p["occurred_at"]))
+        labels = list(dict.fromkeys(label for f in group for label in f["unconfirmed"]))
+        loads = [load_label(p["load"], p["load_unit"], p["load_basis"]) for p in originals]
+        same = len(set(loads)) == 1
+        visits = len({p["session_id"] for p in originals})
+        readings = "、".join(
+            f"{p['date'][5:].replace('-', '/')} " + ("" if same else loads[i] + " ") + actual_label(p)
+            for i, p in enumerate(originals)
+        )
+        line = (f"{originals[-1]['exercise']}第 {position or '未知'} 组，{visits} 场实记"
+                + (" " + loads[0] if same else "") + "，" + readings + "。"
+                + "、".join(labels) + "尚未确认，暂不比较同条件表现")
+        parts.append(line)
+        if claims is not None:
+            claims.append({"role": "finding", "text": line + "。", "series_ids": [f["series_id"] for f in group]})
     if split:
         devices = {f["points"][0]["condition"].get("equipment_instance_id") for f in facts if f["condition_split"]}
-        parts.append(("器械改变" if len(devices) > 1 else "负荷或执行条件改变") + "，分开看，不能跨条件判升降")
+        known = list(dict.fromkeys(v for f in facts for v in f.get("recorded_changes", ())))
+        kind = "器械改变" if len(devices - {None, "", "unknown"}) > 1 else "负荷或执行条件改变"
+        if kind == "器械改变":
+            known = [label for label in known if label != "器械"]
+        parts.append(kind + ("（" + "、".join(known) + "）" if known else "") + "，分开看，不能跨条件判升降")
     for group in groups.values():
         first = group[0]
         subject = first["order_note"] if first in order else _names(group)
@@ -220,10 +258,10 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
     if not targets and not followups:
         empty = not training.get("completed_work_sets")
         return "start", {
-            "finding": "本月还没有已完成的训练记录。" if empty else "已有训练记录，尚无可归到具体部位的工作组。",
-            "body": "缺记录不能推断身体状态。" if empty else "保留各项实际记录，身体数据不能补足部位归属。",
-            "action": "下次按原计划训练时，记录器械、负荷和实际完成量。" if empty else "先核对动作与训练部位的对应关系。",
-            "update": "同条件下再有一场记录，就能开始核对变化。", "safety": ""}
+            "finding": "本月没有已完成的力量工作组记录。" if empty else "已有训练记录，尚无可归到具体部位的工作组。",
+            "body": "跑步等运动另列在运动记录里。缺少工作组记录，无法判断力量表现。" if empty else "保留各项实际记录，身体数据不能补足部位归属。",
+            "action": "下次做力量训练时，记录器械、负荷和实际完成量。" if empty else "先核对动作与训练部位的对应关系。",
+            "update": "同一动作在相同条件下至少两次有实记，才能核对变化。", "safety": ""}
     if not targets:
         finding = "本月没有可核对的新工作组，不能判断月内走势。" + handoff(followups, monthly=True)
         focus = "followup"
@@ -272,8 +310,12 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
             body = "同一部位的动作方向不同，不能用身体记录统一解释。"
             action = f"先核对{_names(falling)}的动作执行和实际休息" + preceding_work(falling) + "。"
             update = "下次分别核对。回落的动作若回升，会削弱继续下降的判断。"
+        elif all(f.get("unconfirmed") for f in relevant):
+            needs = list(dict.fromkeys(text for f in relevant for text in f["unconfirmed"]))
+            action = "下次先核对" + "、".join(needs[:2]) + "，也可以直接记录本次完成情况。"
+            update = "从确认后开始积累可比记录，不追认以往条件。"
         elif focus == "conditions":
-            action = "先确认计划采用哪套器械与负荷，在相同条件下记录实际完成量。"
+            action = "先确认这次使用的器械与负荷，在相同条件下记录实际完成量。"
             update = "只用新条件下的连续记录看变化，旧高点不作为目标。"
         elif focus == "combined":
             action = "先看练前感受和热身，核对近期安排，并分别记录睡眠和静息心率。"
@@ -316,6 +358,7 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
                 action = f"下次轮到{_name(actual)}时，{next_check(prior)}。"
                 update = "下一场条件可比时，单独更新这一组。早先的实绩不作目标。"
     if actions and not any(a.get("plan_status") == "selected" for a in actions):
+        safety = "状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。"
         statuses = {a.get("plan_status") for a in actions}
         if "conditions_changed" in statuses:
             if focus == "order" and all(set(a.get("plan_condition_changes", ())) == {"exercise_position"}
@@ -340,6 +383,8 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
 def monthly_direction(f):
     """One recorded trajectory, including the distinction between a turn and a level."""
     s = f["in_period"]
+    if f.get("unconfirmed"):
+        return "条件待确认"
     if f["condition_split"]:
         return "条件已变"
     if f["order_note"]:
@@ -367,7 +412,14 @@ def monthly_title(facts):
     counts = defaultdict(int)
     for variants in by_exercise.values():
         changes = {monthly_direction(f) for f in variants}
-        change = next(iter(changes)) if len(changes) == 1 else "组位分化"
+        if len(changes) == 1:
+            change = next(iter(changes))
+        elif len({f["set_position"] for f in variants}) > 1:
+            change = "组位分化"
+        elif any(f.get("condition_split") for f in variants):
+            change = "条件已变，另有实记待确认" if "条件待确认" in changes else "条件已变"
+        else:
+            change = "条件待确认"
         counts[change] += 1
     mixed = any(_direction(f) == "rise" and _direction(g) == "fall" and f["exercise_id"] != g["exercise_id"]
                 for f in facts for g in facts)

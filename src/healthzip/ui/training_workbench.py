@@ -264,8 +264,22 @@ def render_workbench(repo):
         return
     state["last_delivery"] = delivery
     if command.get("action") == "workspace":
-        if (command.get("payload") or {}).get("workspace") == "导入与总览":
+        payload = command.get("payload") or {}
+        session = snapshot.get("session") or {}
+        if payload.get("workspace") == "导入与总览":
             st.session_state["strength_workspace_next"] = "导入与总览"
+        elif (payload.get("workspace") == "复盘" and session.get("session_uuid") == payload.get("session_uuid")
+              and session.get("session_status") in {"completed", "aborted"} and not session.get("deleted_at")
+              and session.get("started_at")):
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+
+            from healthzip.ui.review_page import _clear_report_job_location
+
+            day = datetime.fromisoformat(session["started_at"]).astimezone(ZoneInfo(snapshot["timezone"])).date()
+            _clear_report_job_location()
+            st.session_state.update(strength_workspace_next="复盘", review_section="周月复盘",
+                                    review_period="本周", review_week=day, review_report_plan=None)
         state["receipt"] = {"id": command["id"], "status": "saved", "action": "workspace"}
     elif command.get("action") == "legacy":
         state["legacy"] = dict(command.get("payload") or {})
@@ -402,7 +416,14 @@ def _instance_order(svc, instance):
 
 
 def _pre_state(repo, session_id=None, symptom_id=None):
-    from healthzip.state_log import ANCHORS, read_action_scope, save_state
+    from healthzip.science.contracts import canonical_hash
+    from healthzip.state_log import (
+        ANCHORS,
+        action_binding,
+        binding_matches,
+        read_action_scope,
+        save_state,
+    )
     from healthzip.training.semantics import timestamp
     from healthzip.training.state_scope import latest_symptom_reports, scope_labels, visible_answers
     from healthzip.ui.training_page import _act
@@ -443,6 +464,8 @@ def _pre_state(repo, session_id=None, symptom_id=None):
     impact = (st.text_input("不适对动作的影响", value=(prior or {}).get("movement_impact") or "")
               if pain in ("reported", "unknown") else None)
     association = None
+    bindings = {}
+    changed = False
     if pain == "reported" and session_id:
         svc = TrainingService(repo, initialize=False)
         session = svc.get_session(session_id)
@@ -452,21 +475,37 @@ def _pre_state(repo, session_id=None, symptom_id=None):
             if item.get("deleted_at") or item.get("replaced_by_instance_id"):
                 continue
             condition = item["condition"]
+            bindings[item["id"]] = action_binding(repo, item)
             name = item["exercise"].get("name") or item["exercise"].get("name_zh")
             station = stations.get(condition.get("equipment_instance_id"))
             side = sides.get(condition.get("side"))
             choices[item["id"]] = " · ".join(filter(None, [f"第 {item['position'] + 1} 项 {name}", station, side]))
+        # A click reruns the page with fresh SQL rows but the previous widgets.
+        # Compare what was rendered first and give changed fields new identities.
+        form = f"symptom_scope_{session_id}_{symptom_id}"
+        changed = st.session_state.get(form, bindings) != bindings
+        st.session_state[form] = bindings
+        token = form + canonical_hash(bindings)
+        if changed:
+            st.warning("动作侧别、器械或设置已变化，请按当前条件重新核对不适范围。")
         if choices and session["session_status"] in {"draft", "in_progress", "paused"}:
             prior_actions = read_action_scope((prior or {}).get("action_scope_json")) or {}
             if prior_actions.get("session_id") != session["id"]:
                 prior_actions = {}
+            def confirmed(key):
+                return binding_matches(prior_actions, key, bindings.get(key))
+
+            if any(not confirmed(k) for k in prior_actions.get("affected", []) + prior_actions.get("unrelated", [])):
+                st.caption("原回答时的条件已变或未确认。请重新选择受影响或明确无关的动作。")
             affected = st.multiselect("本场哪些动作受影响（可选）", [*choices, "other", "uncertain"],
-                                      default=[k for k in prior_actions.get("affected", []) if k in choices],
+                                      default=[k for k in prior_actions.get("affected", []) if confirmed(k)],
+                                      key=token + "_affected",
                                       format_func={**choices, "other": "其他动作", "uncertain": "暂时不确定"}.get,
                                       placeholder="可多选，未选的动作仍待核对")
             unrelated = [] if "uncertain" in affected else st.multiselect(
                 "已确认不受影响的动作（可选）", [key for key in choices if key not in affected],
-                default=[k for k in prior_actions.get("unrelated", []) if k in choices and k not in affected],
+                default=[k for k in prior_actions.get("unrelated", []) if confirmed(k) and k not in affected],
+                key=token + "_unrelated",
                 format_func=choices.get, placeholder="只选择本场已确认无关的动作")
             st.caption("本场未确认的动作暂停进阶，仍可手记实际情况。")
             if affected or unrelated:
@@ -474,9 +513,17 @@ def _pre_state(repo, session_id=None, symptom_id=None):
                                "unrelated": unrelated, "other": "other" in affected,
                                "uncertain": "uncertain" in affected}
     if st.button("保存当前状态"):
+        # Preserve the symptoms the user explicitly saved, even if a different
+        # window changed a physical condition while the form was open. Losing
+        # the report would turn an unresolved symptom into no report at all.
         if _act(save_state, repo, fatigue=fatigue, soreness=soreness, pain=pain,
-                **soreness_scope, **pain_scope, movement_impact=impact or None, pain_actions=association):
-            st.success("已保存。")
+                expected_action_conditions=bindings,
+                **soreness_scope, **pain_scope, movement_impact=impact or None,
+                pain_actions=None if changed else association):
+            if changed:
+                st.warning("已保存不适原文和身体状态，未采用原动作确认。请重新核对受影响的动作。")
+            else:
+                st.success("已保存。")
 
 
 def _target_attribution_editor(svc, row, *, confirmation_only=False):

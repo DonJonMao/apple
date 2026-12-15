@@ -1,0 +1,261 @@
+"""Review uncertain Apple measurements without replacing signed or historical facts."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter, defaultdict
+
+from healthzip.normalize import parse_apple_datetime, quantity_value, stable_fingerprint
+
+
+def _entries(row):
+    try:
+        entries = json.loads(row["metadata_json"] or "{}").get("MetadataEntry", [])
+    except (ValueError, TypeError, AttributeError):
+        return {}
+    if not isinstance(entries, list):
+        return {}
+    values = defaultdict(set)
+    for entry in entries:
+        if (
+            isinstance(entry, dict)
+            and isinstance(entry.get("key"), str)
+            and isinstance(entry.get("value"), str)
+        ):
+            values[entry["key"]].add(entry["value"].strip())
+    return {key: next(iter(items)) for key, items in values.items() if len(items) == 1}
+
+
+def _review_key(row):
+    # A sync identifier is a lead to investigate within a single source, not
+    # authority to overwrite a measurement, even if a version is greater.
+    sync = _entries(row).get("HKMetadataKeySyncIdentifier")
+    if not sync or not row["source_name"] or not row["start_utc"]:
+        return None
+    return stable_fingerprint(
+        [row["source_name"], row["device"], row["start_utc"], row["end_utc"], sync]
+    )
+
+
+def insert_apple_weight(repo, batch_id, data):
+    key = _review_key(data)
+    if not key:
+        return repo.insert_sample(batch_id, data)
+    # Acquire the writer before looking up peers so parallel imports cannot
+    # both miss the other arrival. Do not publish the incoming variant as active.
+    if not repo.conn.in_transaction:
+        repo.conn.execute("BEGIN IMMEDIATE")
+    peers = [
+        row
+        for row in repo.rows(
+            """SELECT * FROM health_sample WHERE source_kind='apple_zip' AND canonical_type='body_mass_kg'
+           AND start_utc=? AND record_status IN ('active','pending_review')""",
+            (data["start_utc"],),
+        )
+        if _review_key(row) == key
+    ]
+    if not peers:
+        return repo.insert_sample(batch_id, data)
+    repo.conn.execute("SAVEPOINT apple_measurement")
+    try:
+        inserted = repo.insert_sample(batch_id, {**data, "record_status": "pending_review"})
+        if inserted:
+            repo.conn.executemany(
+                "UPDATE health_sample SET record_status='pending_review' "
+                "WHERE id=? AND record_status='active'",
+                [(peer["id"],) for peer in peers],
+            )
+    except BaseException:
+        repo.conn.execute("ROLLBACK TO apple_measurement")
+        raise
+    finally:
+        repo.conn.execute("RELEASE apple_measurement")
+    return inserted
+
+
+def pending_weights(repo):
+    """Tokens cover the exact records and their revisions, including competing writes."""
+    groups = defaultdict(list)
+    for row in repo.rows("""SELECT h.*, (SELECT max(revision_id) FROM source_revision
+                       WHERE table_name='health_sample' AND record_id=h.id) AS revision
+                       FROM health_sample h WHERE record_status='pending_review'
+                       AND source_kind='apple_zip' AND canonical_type='body_mass_kg'
+                       ORDER BY start_utc DESC, fingerprint"""):
+        key = _review_key(row)
+        if key:
+            groups[key].append(dict(row))
+    output = []
+    for key, rows in groups.items():
+        token = stable_fingerprint([key, [(row["fingerprint"], row["revision"]) for row in rows]])
+        output.append(
+            {
+                "token": token,
+                "source": rows[0]["source_name"],
+                "measured": rows[0]["start_utc"],
+                "device": rows[0]["device"],
+                "variants": [
+                    {
+                        "fingerprint": row["fingerprint"],
+                        "raw": row["raw_value"],
+                        "unit": row["raw_unit"],
+                        "kg": quantity_value(row)["value"],
+                        "version": _entries(row).get("HKMetadataKeySyncVersion"),
+                        "received": row["created_at"],
+                    }
+                    for row in rows
+                ],
+            }
+        )
+    return output
+
+
+def resolve_weight(repo, token, choice):
+    """Only the reviewed versions may be accepted. Previously rejected bytes stay archived."""
+    with repo.transaction() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        group = next((g for g in pending_weights(repo) if g["token"] == token), None)
+        if not group:
+            raise ValueError("stale_weight_review")
+        variants = group["variants"]
+        members = [v["fingerprint"] for v in variants]
+        if choice != "independent" and choice not in members:
+            raise ValueError("invalid_weight_choice")
+        if any(
+            not v["kg"] or v["kg"] <= 0
+            for v in variants
+            if choice in ("independent", v["fingerprint"])
+        ):
+            raise ValueError("invalid_weight_unit")
+        conn.execute(
+            """INSERT INTO apple_weight_decision(token, members_json, selection, saved_at)
+                        VALUES(?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'))""",
+            (token, json.dumps(members), choice),
+        )
+        conn.executemany(
+            "UPDATE health_sample SET record_status=? WHERE fingerprint=? AND record_status='pending_review'",
+            [
+                ("active" if choice in ("independent", member) else "superseded", member)
+                for member in members
+            ],
+        )
+
+
+def _child_identity(table, child):
+    def moment(raw):
+        return parse_apple_datetime(raw)[0] or raw
+
+    try:
+        meta = json.loads(child["metadata_json"] or "{}")
+    except (ValueError, TypeError):
+        meta = child["metadata_json"]
+    if table == "workout_statistic":
+        parts = [
+            child["raw_type"],
+            moment(child["statistic_start"]),
+            moment(child["statistic_end"]),
+            child["average_value"],
+            child["minimum_value"],
+            child["maximum_value"],
+            child["sum_value"],
+            child["unit"],
+        ]
+    else:
+        parts = [child["event_type"], moment(child["event_date"]), child["duration_seconds"]]
+        if isinstance(meta, dict):
+            meta = {k: v for k, v in meta.items() if k not in ("type", "date", "duration")}
+    return stable_fingerprint([parts, meta])
+
+
+def append_children(repo, workout_id, workout):
+    """Write the multiset difference. A repeated parent may have *new* events."""
+    added = {"statistics": 0, "events": 0}
+    for table, field in (("workout_statistic", "statistics"), ("workout_event", "events")):
+        if not workout.get(field):
+            continue
+        existing = Counter(
+            _child_identity(table, row)
+            for row in repo.rows(
+                f"SELECT * FROM {table} WHERE workout_id=? AND record_status='active'",
+                (workout_id,),
+            )
+        )
+        for item in workout[field]:
+            row = {"metadata_json": json.dumps(item.get("metadata", {}))}
+            if table == "workout_statistic":
+                row.update(
+                    raw_type=item.get("raw_type"),
+                    statistic_start=item.get("start"),
+                    statistic_end=item.get("end"),
+                    average_value=item.get("average"),
+                    minimum_value=item.get("minimum"),
+                    maximum_value=item.get("maximum"),
+                    sum_value=item.get("sum"),
+                    unit=item.get("unit"),
+                )
+                insert = repo.insert_workout_stat
+            else:
+                row.update(
+                    event_type=item.get("type"),
+                    event_date=item.get("date"),
+                    duration_seconds=item.get("duration"),
+                )
+                insert = repo.insert_workout_event
+            identity = _child_identity(table, row)
+            if existing[identity]:
+                existing[identity] -= 1
+            else:
+                insert(workout_id, item)
+                added[field] += 1
+    return added
+
+
+def migrate_apple_history(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS apple_weight_decision(
+        token TEXT PRIMARY KEY, members_json TEXT NOT NULL, selection TEXT NOT NULL, saved_at TEXT NOT NULL)""")
+    conn.execute("""CREATE INDEX IF NOT EXISTS apple_pending_weight ON health_sample(start_utc)
+                    WHERE record_status='pending_review'""")
+    if conn.execute("SELECT 1 FROM schema_meta WHERE key='apple_history'").fetchone():
+        return
+    groups = defaultdict(list)
+    for row in conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
+           AND canonical_type='body_mass_kg' AND record_status='active'"""):
+        key = _review_key(row)
+        if key:
+            groups[key].append((row["id"],))
+    for members in groups.values():
+        if len(members) > 1:
+            conn.executemany(
+                "UPDATE health_sample SET record_status='pending_review' WHERE id=?", members
+            )
+    for table in ("workout_statistic", "workout_event"):
+        conn.execute(f"CREATE INDEX IF NOT EXISTS {table}_by_parent ON {table}(workout_id)")
+        # 4.23 did not store a batch ID on child rows. Retain excess exact
+        # copies for audit, without summing them as proven separate occurrences.
+        previous, identities = None, set()
+        for child in conn.execute(f"""SELECT c.* FROM {table} c JOIN workout w ON c.workout_id=w.id
+                WHERE w.source_kind='apple_zip' AND c.record_status='active' ORDER BY c.workout_id,c.id"""):
+            if child["workout_id"] != previous:
+                previous, identities = child["workout_id"], set()
+            key = _child_identity(table, child)
+            if key in identities:
+                conn.execute(
+                    f"UPDATE {table} SET record_status='legacy_duplicate_unverified' WHERE id=?",
+                    (child["id"],),
+                )
+            elif any(
+                child[k]
+                and conn.execute("SELECT julianday(?)", (child[k],)).fetchone()[0] is None
+                and parse_apple_datetime(child[k])[0]
+                for k in (
+                    ("statistic_start", "statistic_end")
+                    if table == "workout_statistic"
+                    else ("event_date",)
+                )
+            ):
+                # Append a corrected time projection as of migration. Earlier
+                # payloads, raw timestamps and signed report objects are untouched.
+                conn.execute(
+                    f"UPDATE {table} SET metadata_json=metadata_json WHERE id=?", (child["id"],)
+                )
+            identities.add(key)
+    conn.execute("INSERT INTO schema_meta(key,value) VALUES('apple_history','1')")

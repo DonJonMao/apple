@@ -14,7 +14,6 @@ from healthzip.science.contracts import Window, canonical_hash, instant
 from healthzip.science.semantics import flatten_record, load_components
 from healthzip.science.state import comparison_windows, observed_sleep_episodes
 from healthzip.training.daily_history import daily_identity
-from healthzip.training.sequence_review import compare_work_sets
 from healthzip.training.service import TrainingService
 
 from .alternate_observations import alternate_dependencies, alternate_rows
@@ -31,9 +30,9 @@ from .question_context import (
     visible_goal_actions,
 )
 
-VERSION = "body-questions-1.5"
+VERSION = "body-questions-1.6"
 GUIDANCE_VERSION = "question-guidance-1.2"
-PRODUCT_CONTEXT_VERSION = "question-period-context-2"
+PRODUCT_CONTEXT_VERSION = "question-period-context-3"
 ASSOCIATION_HISTORY_WEEKS = 8  # Predeclared product scope; not a medical threshold.
 
 QUESTIONS = {
@@ -194,52 +193,36 @@ def sleep_training_pairs(episodes, sessions, *, start, end):
 def sleep_sdnn_associations(episodes, points, *, timezone_name):
     zone = ZoneInfo(timezone_name)
     pairs, unmatched = defaultdict(list), []
-    raw_sdnn = [{"date": day["date"], "source": stream[0], "device": stream[1],
-                 "protocol": stream[2], "source_version": stream[3],
-                 "value": observation["value"], "unit": "ms",
-                 "source_record_id": observation["source_record_id"],
-                 "start": observation["start"], "end": observation["end"]}
-                for stream, days in points.items() for day in days
-                for observation in day.get("observations", [])]
+    raw_sdnn = []
     by_day = defaultdict(list)
     for e in episodes:
         by_day[e["date"]].append(e)
     for stream, days in points.items():
-        if not stream[1] or not stream[2]:
-            unmatched.extend({"date": p["date"], "reason": "设备或测量条件未知",
-                              "source": stream[0], "device": stream[1], "protocol": stream[2],
-                              "value": p["value"], "unit": "ms",
-                              "source_record_ids": p.get("source_record_ids", p.get("source_ids", []))}
-                             for p in days)
-            continue
         for day in days:
             candidates = by_day.get(day["date"], [])
             by_series = defaultdict(list)
-            for o in day["observations"]:
+            for o in day.get("observations", ()):
+                # Keep exactly the measured point even when no sleep match can be made.
+                sample = {"date": day["date"], "source": stream[0], "device": stream[1],
+                          "protocol": stream[2], "source_version": stream[3],
+                          "value": o["value"], "unit": "ms", "source_record_id": o["source_record_id"],
+                          "start": o["start"], "end": o["end"]}
+                raw_sdnn.append(sample)
+                if not stream[1] or not stream[2]:
+                    unmatched.append({**sample, "reason": "设备或测量条件未知"})
+                    continue
                 observed = instant(o["start"])
                 before = [
                     e for e in candidates if instant(e["event_end"]) <= observed and e["value"] > 0
                 ]
                 if not before:
-                    unmatched.append(
-                        {
-                            "date": day["date"],
-                            "source_record_id": o["source_record_id"],
-                            "reason": "同日测量前未见睡眠结束记录",
-                        }
-                    )
+                    unmatched.append({**sample, "reason": "同日测量前未见睡眠结束记录"})
                     continue
                 same_source = [e for e in before if e["protocol"][0] == stream[0]]
                 if same_source:
                     before = same_source
                 elif len({tuple(e["protocol"]) for e in before}) > 1:
-                    unmatched.append(
-                        {
-                            "date": day["date"],
-                            "source_record_id": o["source_record_id"],
-                            "reason": "可选睡眠来源不唯一",
-                        }
-                    )
+                    unmatched.append({**sample, "reason": "可选睡眠来源不唯一"})
                     continue
                 for sleep_source in {tuple(e["protocol"]) for e in before}:
                     last = max(
@@ -340,7 +323,7 @@ def sleep_sdnn_associations(episodes, points, *, timezone_name):
             "status": "descriptive_only",
             "reason": "缺少同条件且先后时间明确的可比睡眠与 SDNN 记录。",
         }
-    return {**main, "groups": fits, "unmatched": unmatched,
+    return {**main, "groups": fits, "unmatched": unmatched, "timezone": timezone_name,
             "raw_sdnn_observations": raw_sdnn,
             "raw_sleep_events": [{name: e.get(name) for name in (
                 "date", "episode_id", "event_start", "event_end", "value", "unit", "protocol",
@@ -361,7 +344,7 @@ def sleep_sdnn_associations(episodes, points, *, timezone_name):
             "model_scope_limitation": "模型只调整经过时间，未完整控制实际训练、压力、感染及其他生活因素；不是个人预测或训练处方。"}
 
 
-def _training(repo, start, end, cutoff):
+def _training(repo, start, end, cutoff, *, attempts=None):
     if not repo.conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='training_event'"
     ).fetchone():
@@ -372,10 +355,13 @@ def _training(repo, start, end, cutoff):
         _share_report_readonly=True, _replay_only=True,
     )
     sessions = service.sessions_as_of(cutoff_time=cutoff, _events=events)
-    sets = [
-        flatten_record(r)
-        for r in service.history_as_of(cutoff_time=cutoff, include_incomplete=False, _events=events)
-    ]
+    from healthzip.workflows.longitudinal import with_work_positions
+
+    raw = service.history_as_of(cutoff_time=cutoff, include_incomplete=attempts is not None, _events=events)
+    if attempts is not None:
+        attempts.extend(r for r in with_work_positions(raw)
+                        if r.get("ended_at") and start <= instant(r["ended_at"]) < end)
+    sets = [flatten_record(r) for r in raw if r.get("completion_state") == "completed"]
     return [
         s for s in sessions if s.get("started_at") and start <= instant(s["started_at"]) < end
     ], [
@@ -486,6 +472,17 @@ def _metric_rows(series, fields, *, window=None, comparison_series=None, bounds=
                         "support_limitation": "这是来源发布的估计点；支持窗口重叠或重复发布不能视为独立测试，达到版本报告上限不能据此判定能力停滞。",
                     } if any(p.get("estimate_support") for p in ordered) else {}),
                 }
+            if field == "body_mass_kg" and b.get("observations"):
+                latest_at = max(instant(o["end"]) for o in b["observations"])
+                latest = [o for o in b["observations"] if instant(o["end"]) == latest_at]
+                stat = "日中位数" if b.get("statistic_kind") == "median" else "当日指定主测量"
+                stamp = latest[0]["local_time"][:16].replace("T", " ")
+                item["latest_measurements"] = latest
+                item["actual_description"] = (
+                    f"{key[0]} 最近实测" + ("（并列）" if len(latest) > 1 else "") +
+                    "、".join(f"{o['value']:g} kg" for o in latest) +
+                    f" · {stamp}，{stat} {b['value']:g} kg · 当日 {b['n']} 次"
+                )
             if window is not None:
                 unit = METRIC_CATALOG[field]["unit"]
                 all_points = (comparison_series or series).get(field, {}).get(key, values)
@@ -662,7 +659,7 @@ def _topic_status(qid, series, sessions, sets, contexts, workouts, goal, actions
 
 
 def _render_question(qid, series, sessions, sets, subjective, episodes, workouts, window,
-                     *, event_sessions=None, event_sets=None, goal_context=None, action_reviews=None,
+                     *, event_sessions=None, event_sets=None, attempts=None, goal_context=None, action_reviews=None,
                      ordinary_training=None, comparison_series=None, comparison_bounds=None, strength_rows=None,
                      cycle_enabled=False, legacy_actions=False):
     def local_day(at):
@@ -709,43 +706,22 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
     if ordinary_training is None and qid in {"W1", "W2", "W4", "W5"}:
         from healthzip.workflows.longitudinal import ordinary_review
         ordinary_training = ordinary_review(sets, window.as_dict())
-    if qid in {"W1", "W2"}:
-        instances = defaultdict(lambda: defaultdict(list))
-        for s in sets:
-            if s.get("set_uuid") and s.get("exercise_id") and s.get("session_exercise_id"):
-                instances[s["exercise_id"]][(s["session_id"], s["session_exercise_id"])].append(s)
-        for exercise, group in instances.items():
-            candidates = sorted(
-                group.values(), key=lambda ss: min(instant(s["ended_at"]) for s in ss)
-            )
-            if (
-                len(candidates) < 2
-                or candidates[-2][0]["session_id"] == candidates[-1][0]["session_id"]
-            ):
-                continue
-            ordered = [sorted(g, key=lambda s: s.get("set_number") or 0) for g in candidates[-2:]]
-            pair = compare_work_sets(*ordered)
-            facts += pair["observations"]
-            for comparison in pair["comparisons"]:
-                diff = comparison.get("reps_change")
-                if diff is None:
-                    continue
-                observation = f"同动作第 {comparison['set_number']} 组由 {comparison['previous_reps']} 到 {comparison['current_reps']} 次"
-                (support if diff > 0 else counter).append(observation)
-            next_step += pair["next_steps"]
-            rows.extend(
-                {
-                    "type": "set_pair",
-                    "exercise": exercise,
-                    "session_id": ordered[-1][0]["session_id"],
-                    **r,
-                }
-                for r in pair["comparisons"]
-            )
-    if qid in {"W1", "W4", "W5", "W2"}:
+    if qid == "W1":
+        from .work_set_reading import recent_work_readings
+
+        readings = recent_work_readings(sets if attempts is None else attempts, ZoneInfo(window.timezone))
+        rows.extend(readings)
+        facts.extend(row["description"] for row in readings)
+        if not readings:
+            facts.append("没有可定位的工作组实绩，不能从开练记录推断表现")
+        if any(row["reason"] for row in readings):
+            caveats.append("受限、换条件或缺少记录时只列实记，不能将上次值当成今天的目标。")
+    if qid in {"W1", "W4", "W5"}:
         if qid == "W5":
-            facts.extend(_describe_metric(r) for r in rows if r["metric"] == "body_mass_kg")
-        facts.extend((ordinary_training or {}).get("summary", [])[:3])
+            facts.extend((r.get("actual_description", "") + "。" if r.get("actual_description") else "")
+                         + _describe_metric(r) for r in rows if r["metric"] == "body_mass_kg")
+        if qid != "W1":
+            facts.extend((ordinary_training or {}).get("summary", [])[:3])
         rows.extend(strength)
     if qid in {"W1", "W2", "W6"}:
         pair_rows = sleep_training_pairs(
@@ -753,16 +729,28 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
         )
         direction = "after_training" if qid == "W2" else "before_training"
         matched = [p for p in pair_rows[direction] if p["matches"]]
-        if matched:
+        if matched and qid != "W2":
             p = matched[-1]
             e = p["matches"][0]
             facts.append(
                 f"{local_day(p['started_at'])}训练{'结束后' if qid == 'W2' else '开始前'}记录了 {e['value'] / 60:.1f} 小时睡眠"
             )
         if qid == "W2":
+            from .work_set_reading import after_training_rows
+
+            links, nights = after_training_rows(pair_rows, contexts, ZoneInfo(window.timezone))
+            rows.extend(links)
+            if links:
+                count = sum(row["matched"] for row in links)
+                facts.append(f"共 {len(links)} 场训练，结束后 24 小时内有睡眠或疲劳记录的 {count} 场"
+                             f"，睡眠按醒来日去重共 {nights} 夜。缺少练后对照的 {len(links)-count} 场")
+                facts.extend(row["description"] for row in links if row["matched"])
+                caveats.append("只核对可见记录的实际先后，24 小时是查看范围，不能据此推断训练造成疲劳。")
+            else:
+                facts.append("所选范围没有可定位的训练场次，不能将身体记录归为练后")
             checks = []
             if topic["has_training"]:
-                checks.append("在训练历史中核对同动作、器械与组位的实际负荷和次数")
+                checks.append("到训练历史核对结束时刻和实际负荷，再对照其后的记录")
             if "sleep_stage" in topic["primary_metrics"]:
                 checks.append("在睡眠明细核对已记录睡眠的日期、时长和来源")
             elif matched:
@@ -978,7 +966,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
             next_step.append(f"在{names}明细中按实际日期核对本期与前期的来源、覆盖和测量条件。")
     if qid == "W1":
         next_step.append(
-            "维持已能完成的同条件负荷，或按本人目标选择下一次次数，并复查同组位的实际完成量。"
+            "下次先核对器械、组位与重量口径，再记录实际完成量。有不适先处理，不追上次次数。"
         )
     if qid == "W5":
         relatives = relative_load_observations(
@@ -993,7 +981,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
             )
         for s in strength:
             if s["difference"] == 0:
-                counter.append(
+                facts.append(
                     f"{s['exercise']}第 {s['position']} 组在 {local_day(s['first_date'])} 和 {local_day(s['date'])} 均完成 {s['load']:g} {s['unit']} × {s['reps']:g} 次。"
                 )
         next_step.append("下次在相同条件称重，并对照同动作绝对重量与次数。")
@@ -1003,7 +991,8 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
         context = max(contexts, key=lambda item: instant(item["date"]))
         state = describe_subjective(context)
         if state:
-            facts.insert(1, f"{local_day(context['date'])} 已记录{state}")
+            prefix = "同期记录，未必在练后 · " if qid == "W2" else ""
+            facts.insert(1, f"{prefix}{local_day(context['date'])} 已记录{state}")
     if topic["missing_dimensions"]:
         caveats.append("当前缺少" + "、".join(topic["missing_dimensions"]) + "，仅描述已有维度，不将缺项当作未发生或数值下降。")
     if association and any(g.get("status") == "estimated" for g in association.get("groups", [])):
@@ -1172,16 +1161,17 @@ def question_views(
                       for stream, values in streams.items()} for k, streams in comparison_series.items()}
         training_needed = any(q in {"W1", "W2", "W4", "W5", "W8", "E"} for q in ids)
         event_sessions, event_sets = (None, None)
+        attempts = [] if "W1" in ids else None
         if any(i in {"E", "W8"} for i in ids):
             event_sessions, event_sets = _training(
-                repo, start - timedelta(hours=24), min(end + timedelta(hours=24), cutoff), cutoff.isoformat())
+                repo, start - timedelta(hours=24), min(end + timedelta(hours=24), cutoff), cutoff.isoformat(), attempts=attempts)
             # The wider support already contains the same complete as-of
             # session replays. Ordinary questions keep their original endpoint
             # filters and independent top-level observation headers.
             sessions = [dict(s) for s in event_sessions if start <= instant(s["started_at"]) < end]
             sets = [dict(s) for s in event_sets if start <= instant(s["ended_at"]) < end]
         else:
-            sessions, sets = (_training(repo, start, end, cutoff.isoformat())
+            sessions, sets = (_training(repo, start, end, cutoff.isoformat(), attempts=attempts)
                               if training_needed else ([], []))
         from healthzip.workflows.longitudinal import ordinary_review
         ordinary_training = ordinary_review(sets, window.as_dict()) if any(q in {"W1", "W2", "W4", "W5"} for q in ids) else None
@@ -1191,7 +1181,9 @@ def question_views(
             cutoff=cutoff, timezone_name=timezone_name, version=VERSION) if legacy_actions and "W4" in ids else (None, [])
         views = [
             _render_question(q, series, sessions, sets, subjective, episodes, workouts, window,
-                event_sessions=event_sessions, event_sets=event_sets, goal_context=goal_context,
+                event_sessions=event_sessions, event_sets=event_sets,
+                attempts=[r for r in attempts if start <= instant(r["ended_at"]) < end] if q == "W1" else None,
+                goal_context=goal_context,
                 action_reviews=action_reviews, ordinary_training=ordinary_training,
                 comparison_series=comparison_series, comparison_bounds=bounds, strength_rows=strength_rows,
                 cycle_enabled=cycle_enabled, legacy_actions=legacy_actions)

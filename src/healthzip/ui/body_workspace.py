@@ -37,12 +37,12 @@ def range_controls(timezone_name):
                          horizontal=True, key="body_period", label_visibility="collapsed")
         days = int(st.session_state["analysis_window_days"])
         period = {"本周": "week", "本月": "month", "近30天": "30d"}.get(label)
-        cutoff, first = None, None
+        cutoff, first, replay = None, None, False
         if label == "长期":
             with st.expander("长期范围设置"):
                 days = int(st.number_input("长期范围（天）", min_value=1, max_value=3650, value=365, key="body_long_days"))
         elif label == "自定义":
-            with st.expander(f"自定义范围 · 最近 {days} 天"):
+            with st.expander(f"自定义范围 · 最近 {days} 天", key="body_date_settings"):
                 days = int(st.number_input("最近天数", min_value=1, max_value=3650, key="analysis_window_days"))
                 dates = st.date_input("自定义日期范围", value=(now.astimezone(zone).date()-timedelta(days=days-1), now.astimezone(zone).date()),
                                       max_value=now.astimezone(zone).date(), key="body_custom_dates")
@@ -52,9 +52,15 @@ def range_controls(timezone_name):
                         st.stop()
                     first = datetime.combine(dates[0], time.min, zone).isoformat()
                     cutoff = min(now, datetime.combine(dates[1]+timedelta(days=1), time.min, zone)).isoformat()
+                    replay = st.checkbox("按当时已知资料回放", key="body_replay")
+            if first:
+                st.caption(f"{dates[0]:%Y/%m/%d} — {dates[1]:%Y/%m/%d} · " +
+                           ("回放至所选范围结束时，之后补入的记录不可见。" if replay else
+                            "按当前资料查看，包含后来补入的记录。"))
         start, end = workspace_window(datetime.fromisoformat(cutoff) if cutoff else now, timezone_name,
                                        period=period, window_days=days, window_start=first)
     return {"period": period, "window_days": days, "window_start": first, "cutoff_time": cutoff,
+            "visible_at": (end if replay else now).isoformat(), "replay": replay,
             "actual_start": start.isoformat(), "actual_end": end.isoformat(), "with_model": label == "长期"}
 
 
@@ -86,8 +92,8 @@ def _special_detail(repo, section, scope, timezone_name):
     if card:
         scope = {**scope, "cutoff_time": card["window"]["end"]}
     arguments = {key: scope[key] for key in ("period", "window_days", "window_start", "cutoff_time") if scope[key] is not None}
-    if section == "睡眠" and scope["window_start"] is not None:
-        arguments["sleep_window_end"] = arguments.pop("cutoff_time")
+    if not card and scope["window_start"] is not None:
+        arguments.update(window_end=scope["actual_end"], cutoff_time=scope["visible_at"])
     analysis = analyze_workspace(repo, section, timezone_name=timezone_name, **arguments)
     sources = set()
     for metric in analysis.get("workspace_scope", {}).get("metrics", {}).values():
@@ -169,6 +175,12 @@ def render_body(repo, *, timezone_name):
     context = st.session_state.get("analysis_contexts", {}).get(str(repo.path.resolve()))
     if current_context_problem(repo, context):
         st.warning("当前选择的适用声明已撤回或被替换，来源解释须重新确认；记录事实仍可查看。请在复盘的问题分析中确认适用信息。")
+    if section == "体重" and not scope["replay"]:
+        from healthzip.ui.weight_review import render_weight_review
+        if st.session_state.pop("resolved_weight", None) == str(repo.path):
+            st.success("已按选择更新当前统计。旧报告和原始记录仍可查。")
+            cards.clear_card()
+        render_weight_review(repo, timezone_name, details=True)
     if choice == default:
         _special_detail(repo, section, scope, timezone_name)
     elif choice:
@@ -185,6 +197,8 @@ def render_body_overview(repo, timezone_name):
     result = workspace_summary(repo, "总览", timezone_name=timezone_name, period=period)
     item = next(row for row in result["periods"] if row["period"] == period)
     st.caption(label + "已记录的身体变化。进入主题可选择指标、来源和时间范围。")
+    from healthzip.ui.weight_review import render_weight_review
+    render_weight_review(repo, timezone_name)
     facts = item["facts"]
     for sections in (("心率", "睡眠"), ("有氧", "体重"), ("活动与行动能力", "夜间生理"), ("环境", "健康与安全事件")):
         for column, section in zip(st.columns(2), sections):
@@ -214,18 +228,19 @@ def _open_topic(section, period):
 def render_metric(repo, kind, scope, timezone_name, *, selected_source=None, model_only=False):
     from healthzip.analytics.body_metrics import METRIC_CATALOG, analyze_body_metric
     spec = METRIC_CATALOG[kind]
-    arguments = {"window_start": scope["actual_start"], "window_end": scope["actual_end"], "cutoff_time": scope["actual_end"],
+    arguments = {"window_start": scope["actual_start"], "window_end": scope["actual_end"], "cutoff_time": scope["visible_at"],
                  "timezone_name": timezone_name, "with_model": scope["with_model"], "period": scope.get("period")}
     # Freeze automatic cutoffs for the product refresh interval and revision.
     from healthzip.analytics.alternate_observations import alternate_dependencies
     dependencies = [("health_sample", kind), ("body_measurement", kind), *alternate_dependencies(kind)]
     clock_key = {"kind": kind, "period": scope["period"], "days": scope["window_days"], "timezone": timezone_name,
                  "date": datetime.fromisoformat(scope["actual_end"]).astimezone(ZoneInfo(timezone_name)).date().isoformat(),
-                 "start": scope["window_start"], "explicit_cutoff": scope["cutoff_time"]}
-    bounds = cached(repo, "body-metric-view-clock-1", clock_key,
-                    lambda: {key: arguments[key] for key in ("window_start", "window_end", "cutoff_time")},
-                    dependencies=dependencies, max_age_seconds=WORKSPACE_CACHE_SECONDS)
-    arguments.update(bounds)
+                 "start": scope["window_start"], "event_end": scope["cutoff_time"], "replay": scope["replay"]}
+    if scope["window_start"] is None:
+        bounds = cached(repo, "body-metric-view-clock-2", clock_key,
+                        lambda: {key: arguments[key] for key in ("window_start", "window_end", "cutoff_time")},
+                        dependencies=dependencies, max_age_seconds=WORKSPACE_CACHE_SECONDS)
+        arguments.update(bounds)
     metric = analyze_body_metric(repo, kind, **arguments)
     streams = (metric.get("value") or {}).get("streams", [])
     if not model_only:
@@ -252,7 +267,7 @@ def render_metric(repo, kind, scope, timezone_name, *, selected_source=None, mod
             if isinstance(value, (int, float)):
                 delta = ("较前期 " + format_measurement(change, unit, kind=kind, signed=True)
                          if change is not None else None)
-                st.metric(spec["title"], format_measurement(value, unit, kind=kind), delta=delta,
+                st.metric("日步数中位数" if kind == "steps" else spec["title"], format_measurement(value, unit, kind=kind), delta=delta,
                           delta_color="off", delta_arrow="off")
             elif stream.get("points"):
                 latest = stream["points"][-1]
@@ -267,6 +282,10 @@ def render_metric(repo, kind, scope, timezone_name, *, selected_source=None, mod
                 st.write("本期完整日期的已记录合计 " + format_measurement(current["recorded_total"], unit, kind=kind) + "。")
             if current.get("partial_daily_points"):
                 st.caption(f"另有 {len(current['partial_daily_points'])} 个部分日期的观察点，图表保留这些点。")
+            points = stream.get("points") or []
+            if spec["kind"] != "estimate" and 1 <= len(points) <= 5:
+                st.caption(" · ".join(f"{p['date'][5:]} {format_measurement(p['value'], unit, kind=kind)}"
+                                      for p in points if p.get("value") is not None))
             _metric_chart(stream, unit, kind + str(index), timezone_name=timezone_name, kind=kind)
         elif scope["with_model"]:
             _metric_chart(stream, unit, "long_" + kind + str(index), timezone_name=timezone_name, kind=kind)

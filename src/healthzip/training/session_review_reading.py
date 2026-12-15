@@ -15,7 +15,7 @@ from .plan_comparison import (
     range_text,
 )
 
-VERSION = "pretraining-reading-6"
+VERSION = "pretraining-reading-7"
 _UNITS = {"repetitions": "次", "s": "秒", "m": "米"}
 _SIDE = {"left": "左侧", "right": "右侧"}
 
@@ -211,6 +211,13 @@ def _exercise_reading(tracks):
     return phrase, prefix + "，".join(details)
 
 
+def _missing_physical(action):
+    history = action.get("history") or {}
+    return bool(action["condition"].get("missing_comparability_fields") or
+                (history.get("status") == "history_not_comparable" and any(
+                    reason.startswith("daily_missing_") for reason in history.get("reason_codes", ()))))
+
+
 def _recent_reading(action, repeated):
     tracks = action["comparison_trajectories"]
     side = action["condition"].get("side")
@@ -238,6 +245,17 @@ def _recent_reading(action, repeated):
     records = sorted(({**p, "load_basis": t["load_basis"], "series_id": t["series_id"],
                        "equipment_instance_id": t["equipment_instance_id"]}
                       for t in matched or tracks for p in t["points"]), key=lambda p: instant(p["occurred_at"]))
+    if tracks and _missing_physical(action):
+        phrase = "历史实记，条件待核对"
+        points = sorted(((p, t) for t in tracks for p in t["points"]),
+                        key=lambda pair: instant(pair[0]["occurred_at"]))
+        facts = []
+        for point, track in points[-3:]:
+            load = load_label(point["recorded_load"], point["recorded_unit"], track["load_basis"])
+            value = f"{point['value']:g} {_unit(track['unit'])}" if point["value"] is not None else "未填"
+            facts.append(f"{point['date']} 第 {track['position']} 组 {load} × {value}")
+        detail = "、".join(facts) + "，暂不比较"
+        primary = None
     return {"headline": f"{action['exercise_name']}｜{phrase}", "brief": detail,
             "instance_id": action["instance_id"], "target_ids": action["goals"]["muscle_target_ids"],
             "focus_position": primary["position"] if primary else None, "records": records,
@@ -459,6 +477,7 @@ def _condition_change(action, target, track, assigned):
     """Check this slot even when another slot already has a signed question."""
     changes = set((assigned or {}).get("plan_condition_changes") or ())
     descriptions = []
+    incomplete = _missing_physical(action)
     if track:
         point = track["points"][-1]
         if point.get("ambiguous") or point.get("target_change"):
@@ -466,10 +485,13 @@ def _condition_change(action, target, track, assigned):
         old_load, planned = finite(point["recorded_load"]), finite(target.get("load_value"))
         old_unit, unit = point.get("recorded_unit"), target.get("load_unit")
         if ((unit and old_unit and unit != old_unit) or
-                (target.get("load_basis") and target["load_basis"] != track["load_basis"])):
+                (target.get("load_basis") not in (None, "unknown") and track["load_basis"] not in (None, "unknown")
+                 and target["load_basis"] != track["load_basis"])):
             descriptions.append("负荷单位或口径不同，分开记录")
         elif "review_physical_condition_incompatible" in point["comparison_limitations"]:
-            descriptions.append("器械或动作条件不同，按新条件另记")
+            old_machine, machine = track.get("equipment_instance_id"), action["condition"].get("equipment_instance_id")
+            if not incomplete or (machine and old_machine and machine != old_machine):
+                descriptions.append("器械或动作条件不同，按新条件另记")
         elif old_load is not None and planned is not None and old_load != planned and unit and unit == old_unit:
             changes.add("load_value")
         if point.get("exercise_position") is not None and point["exercise_position"] != action["position"]:
@@ -490,6 +512,8 @@ def _condition_change(action, target, track, assigned):
         descriptions.append(f"改为{label}，按新负荷另记")
     if "exercise_position" in changes:
         descriptions.append("动作顺序有变，按新位置另记")
+    if incomplete and (track or assigned):
+        descriptions.append("器械或动作条件待核对，暂不比较")
     if not descriptions and assigned:
         descriptions.append("器械或执行条件有变，按新条件另记")
     return "。".join(descriptions) + "。" if descriptions else ""
@@ -561,7 +585,8 @@ def _panel(item, target, track, comparison):
             exact = not point.get("rir_interval") and point.get("rir_qualifier") in (None, "exact")
             previous = {"id": point["id"], "revision": point["revision"], "date": point["date"],
                         "occurred_at": point["occurred_at"], "value": point["value"], "unit": _unit(track["unit"]),
-                        "load": _track_load(track), "rir": point.get("rir") if exact else None}
+                        "load": _track_load(track), "rir": point.get("rir") if exact else None,
+                        "rir_qualifier": point.get("rir_qualifier"), "rir_interval": point.get("rir_interval")}
     relation, caption = None, ""
     if comparison and previous and not _state_limited(item):
         value = previous["value"]

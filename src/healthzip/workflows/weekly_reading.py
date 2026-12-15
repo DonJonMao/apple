@@ -213,8 +213,24 @@ def _change(group, records, *, show_dates=True, show_task=False, compact=False, 
         if not f["in_period"]["latest_ref"] or "ambiguous_time" in last["limitations"]:
             return name + task + "同刻有多条实绩，先后不明"
         value = f"{last['value']:g} {unit}" if last["value"] is not None else "实际值缺失"
-        if reason := _restriction(last):
+        reason = _restriction(last)
+        safety = {"pain_or_quality_restriction", "repeated_session_instance"}
+        if reason and (not f.get("unconfirmed") or safety.intersection(last["limitations"])):
             return f"{name}{task}实记 {value}，{reason}，不判升降"
+        if f.get("unconfirmed"):
+            from .report_attempts import actual_label
+
+            previous = records.get(w["stopped_ref"])
+            shown = ""
+            if (previous and not last.get("previous_uncertain")
+                    and previous["exercise_id"] == last["exercise_id"]
+                    and previous["set_position"] == last["set_position"]
+                    and "repeated_session_instance" not in previous["limitations"]):
+                shown = (previous["date"][5:].replace("-", "/") + " 上次实记 "
+                         + load_label(previous["load"], previous["load_unit"], previous["load_basis"])
+                         + " " + actual_label(previous) + "，")
+            return (f"{name}{task}，{shown}" + last["date"][5:].replace("-", "/") + " 本次实记 " + value
+                    + "，待确认" + "、".join(f["unconfirmed"]) + "，暂不比较")
         if w["barrier"] or not last.get("comparison_eligible"):
             why = {"conditions": "器械、负荷或执行条件已变",
                    "interrupted": "中间记录无法对照"}.get(w["barrier"], "原组或先后顺序受限")
@@ -465,7 +481,12 @@ def week_details(f, records):
     sequence = "、".join(when(p) + (f" {p['value']:g} {unit}" if p.get("value") is not None else " 未填") for p in points)
     lines.append("周内记录 " + sequence + "。")
     if len(points) == 1:
-        lines.append("周内只有一场，尚无周内走势。")
+        if f.get("unconfirmed"):
+            lines.append("该条条件待核对，仅列实记，不判断周内走势。")
+        elif f.get("condition_split"):
+            lines.append("这套条件下只有一场，不能跨条件判升降。")
+        else:
+            lines.append("周内只有一场，尚无周内走势。")
     elif f["in_period"]["excluded_transitions"]:
         lines.append("执行条件或先后次序受限，不能连成一条走势。")
     elif f["in_period"]["pattern"] == "fluctuating":

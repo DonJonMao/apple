@@ -53,6 +53,7 @@ STOP_REASONS = {
     "plan_target",
     "target_rir",
     "volitional_failure",
+    "fatigue",
     "technical_limit",
     "pain",
     "other",
@@ -98,6 +99,16 @@ def _decode(row) -> Optional[dict]:
 
 def _uuid(event_id: str, suffix: str) -> str:
     return str(uuid5(NAMESPACE_URL, f"healthzip:{event_id}:{suffix}"))
+
+
+def _merge_feedback(previous, patch):
+    """A sparse correction keeps unrelated answers, including nested answers."""
+    if not isinstance(patch, dict):
+        raise TrainingError("请按字段补记反馈，用空值明确清除对应项")
+    result = dict(previous) if isinstance(previous, dict) else {}
+    for key, value in patch.items():
+        result[key] = _merge_feedback(result.get(key), value) if isinstance(value, dict) else value
+    return result
 
 
 class TrainingService:
@@ -2036,6 +2047,10 @@ class TrainingService:
 
         def apply(old, eid, now):
             values = dict(changes)
+            if old.get("deleted_at"):
+                raise TrainingError("这场训练已删除，请先恢复后再修订")
+            if values.get("session_status") == "completed" and old["session_status"] == "completed":
+                raise TrainingError("训练已结束，请更新离线页并使用补记反馈，原结束时刻和反馈已保留")
             if "session_status" in values and values["session_status"] not in SESSION_STATES:
                 raise TrainingError("训练状态无效")
             for key in ("started_at", "ended_at", "session_rpe_collected_at"):
@@ -2062,7 +2077,9 @@ class TrainingService:
                 ):
                     raise TrainingError("训练时长须明确计算协议")
             if "feedback" in values:
-                values["feedback_json"] = json_text(values.pop("feedback"))
+                values["feedback_json"] = json_text(
+                    _merge_feedback(old.get("feedback"), values.pop("feedback"))
+                )
             values.update(revision=old["revision"] + 1, available_at=now)
             self.conn.execute(
                 "UPDATE strength_session SET " + ",".join(f"{k}=?" for k in values) + " WHERE id=?",
@@ -2427,43 +2444,56 @@ class TrainingService:
         ]
 
     def resolve_conflict(
-        self, conflict_id: str, *, choice: str, changes=None, event_id=None
+        self, conflict_id: str, *, choice: str, changes=None, event_id=None, expected_revision=None
     ) -> dict:
-        conflict = _decode(
-            self.conn.execute(
+        """Freeze the decision and its accepted row together, including on a lost reply.
+
+        The decision has its own request digest. A proposed edit is a separate
+        entity event in the same transaction, so replay can neither edit twice
+        nor mistake another choice for a retry of the original edit.
+        """
+        request = {"choice": choice, "changes": changes, "expected_revision": expected_revision}
+
+        def decide(_, identity, now):
+            conflict = _decode(self.conn.execute(
                 "SELECT * FROM training_conflict WHERE id=? AND user_id=?",
                 (conflict_id, self.user_id),
-            ).fetchone()
-        )
-        if conflict is None:
-            raise TrainingError("找不到此冲突")
-        if conflict.get("resolved_by_event_id"):
-            raise TrainingError("此冲突已解决")
-        if choice not in {"keep_current", "apply_proposed", "merge_explicit"}:
-            raise TrainingError("请明确选择冲突解决方式")
-        identity = event_id or str(uuid4())
-        with self._transaction():
-            if choice == "keep_current":
-                result = self._mutate(
-                    "resolve_conflict",
-                    "conflict",
-                    conflict_id,
-                    {"choice": choice},
-                    lambda old, eid, now: {"resolution": choice},
-                    event_id=identity,
-                    invalidates=False,
-                )
+            ).fetchone())
+            if not conflict:
+                raise TrainingError("找不到此冲突")
+            if conflict.get("resolved_by_event_id"):
+                raise TrainingError("此冲突已解决，请重新核对电脑端的记录")
+            if choice not in {"keep_current", "apply_proposed", "merge_explicit"}:
+                raise TrainingError("请明确选择冲突解决方式")
+            kind, entity = conflict["entity_type"], conflict["entity_id"]
+            if kind == "set":
+                current = self.get_set(entity)
+            elif kind == "session":
+                current = self._session(entity)
             else:
-                if conflict["entity_type"] != "set":
-                    raise TrainingError("此实体请按当前版本显式重新提交")
-                current = self.get_set(conflict["entity_id"])
+                current = conflict["current"]
+            if expected_revision is not None and (current or {}).get("revision") != expected_revision:
+                raise TrainingError("电脑端又有更新，请核对最新值后重新选择")
+            result = current or {}
+            if choice != "keep_current":
                 selected = changes if choice == "merge_explicit" else conflict["proposed"]
                 if not isinstance(selected, dict):
                     raise TrainingError("显式合并必须给出字段")
+                if expected_revision is None and current and any(
+                    current.get(key) != (conflict.get("current") or {}).get(key) for key in selected
+                ):
+                    raise TrainingError("电脑端拟覆盖的字段又有更新，请核对最新值后重新选择")
                 event = self.conn.execute(
                     "SELECT action FROM training_event WHERE event_id=?", (conflict["event_id"],)
                 ).fetchone()
-                if event and event["action"] == "import_set_revision":
+                child_id = _uuid(identity, "accepted-change")
+                if kind == "session" and event and event["action"] == "update_session":
+                    result = self.update_session(
+                        entity, selected, base_revision=current["revision"], event_id=child_id
+                    )
+                elif kind != "set":
+                    raise TrainingError("此实体请按当前版本显式重新提交")
+                elif event and event["action"] == "import_set_revision":
                     from .exchange import _apply_source_revision
 
                     result = _apply_source_revision(
@@ -2471,24 +2501,24 @@ class TrainingService:
                         conflict["entity_id"],
                         selected,
                         base_revision=current["revision"],
-                        event_id=identity,
+                        event_id=child_id,
                     )
                 elif event and event["action"] == "delete_set":
                     result = self.delete_set(
-                        conflict["entity_id"], base_revision=current["revision"], event_id=identity
+                        conflict["entity_id"], base_revision=current["revision"], event_id=child_id
                     )
                 elif event and event["action"] == "undo_event":
                     result = self.undo_event(
                         selected["original_event_id"],
                         base_revision=current["revision"],
-                        event_id=identity,
+                        event_id=child_id,
                     )
                 elif event and event["action"] == "update_set_target":
                     result = self.update_set_target(
                         conflict["entity_id"],
                         selected["planned"],
                         base_revision=current["revision"],
-                        event_id=identity,
+                        event_id=child_id,
                     )
                 else:
                     operation = (
@@ -2500,13 +2530,18 @@ class TrainingService:
                         conflict["entity_id"],
                         selected,
                         base_revision=current["revision"],
-                        event_id=identity,
+                        event_id=child_id,
                     )
             self.conn.execute(
                 "UPDATE training_conflict SET resolved_by_event_id=? WHERE id=?",
                 (identity, conflict_id),
             )
-            return result
+            return {**result, "resolution": choice, "conflict_id": conflict_id}
+
+        return self._mutate(
+            "resolve_conflict", "conflict", conflict_id, request, decide,
+            event_id=event_id, invalidates=False,
+        )
 
     def audit_events(self, entity_id=None) -> list[dict]:
         sql, args = "SELECT * FROM training_event WHERE user_id=?", [self.user_id]

@@ -14,7 +14,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.10.0"
+VERSION = "session-pretraining-review-1.11.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -427,6 +427,8 @@ def review_state(repo, session_id, *, knowledge_root=".local/knowledge", context
     elif ("questionnaire_versions" in prior_authority and
           prior_authority["questionnaire_versions"] != dependencies["authority"]["questionnaire_versions"]):
         stale["change"] = "state"
+    elif prior_authority.get("equipment_settings") != dependencies["authority"]["equipment_settings"]:
+        stale["change"] = "equipment"
     return stale
 
 

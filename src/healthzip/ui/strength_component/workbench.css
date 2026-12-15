@@ -539,3 +539,27 @@ input::placeholder{color:var(--muted);opacity:1}
   .range-line b{background:Canvas;border-color:CanvasText;forced-color-adjust:none}
   :is(button,summary):focus-visible{outline-color:Highlight}
 }
+
+/* Match the active group and the result receipt to the same legible panel. */
+.record-context>.record-last,.in-session .record-last{color:var(--text);font-weight:650}
+.record-context>.record-watch,.in-session .record-watch,.session-result b{color:var(--green);font-weight:700}
+.in-session,.session-result{overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.5}
+.in-session>*,.session-result>p{margin:.25rem 0}
+.session-result ul{list-style:none;padding:0;margin:0}
+.session-result li,.result-next{display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:.3rem .625rem;padding:.625rem 0;border-top:1px solid var(--line)}
+.session-result li>div,.result-next>span{flex:1 1 16rem;min-width:0}
+.session-result b{margin-inline-start:.4rem}
+.session-result button,.old-review>summary{min-height:44px}
+.session-result small{display:block;color:var(--muted);margin-bottom:.375rem}
+.old-review>summary{cursor:pointer;display:flex;align-items:center;font-weight:600}
+.old-review>summary::before{content:'＋';margin-right:.5rem}
+.old-review[open]>summary::before{content:'−'}
+
+.free-record{padding:12px;border-radius:16px;background:var(--subtle);margin:8px 0;overflow-wrap:anywhere;line-height:1.55}
+.free-record summary{cursor:pointer}
+.free-record .form-panel{margin-top:10px}
+.free-record label{margin:10px 0}
+.free-last p,.free-record p.helper{margin:4px 0}
+.free-controls{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.free-controls button{max-width:100%;white-space:normal}

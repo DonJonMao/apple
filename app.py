@@ -53,7 +53,8 @@ else:
                 from healthzip.ui.workout_page import render_workouts
                 scope = range_controls(timezone_name)
                 render_workouts(repo, timezone_name=timezone_name, period=scope["period"], window_days=scope["window_days"],
-                                window_start=scope["window_start"], cutoff_time=scope["cutoff_time"])
+                                window_start=scope["window_start"], window_end=scope["cutoff_time"],
+                                cutoff_time=scope["visible_at"] if scope["window_start"] else None)
         elif page == "复盘":
             from healthzip.ui.review_page import render_review
             render_review(repo, timezone_name=timezone_name)

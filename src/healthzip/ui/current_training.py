@@ -238,6 +238,7 @@ def render_current_training(repo, instance, *, source_report_id=None):
                 status = access.get("status")
                 if status not in ("direct", "check_plan"):
                     held.add({"already_planned": "已有方案在计划中，无需重复采纳。",
+                              "equipment_unavailable": (access.get("reason") or "档位待核对") + "，仅保留试算，不能采纳。",
                               "state_review": "先核对今天的状态，仍可记录实绩。",
                               "other_group": "其他组的记录只供参考，不能用来改写本组计划。"}.get(
                                   status, "来源组位或条件待核对，仅保留计算依据。"))

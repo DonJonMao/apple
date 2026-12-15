@@ -5,12 +5,14 @@ from datetime import datetime, timedelta
 from os.path import commonprefix
 
 from healthzip.analytics.report_observations import load_label, sleep_coverage
+from healthzip.analytics.work_set_reading import known_changes, missing_labels
+from healthzip.science.contracts import canonical_hash
 
 from .observation_handoff import _outcome
 from .report_attempts import restriction
-from .report_reading import outcome_unit_label
+from .report_reading import outcome_unit_label, rir_label
 
-VERSION = "working-set-graph-2"
+VERSION = "working-set-graph-3"
 
 
 def _aligned(f, week):
@@ -52,9 +54,17 @@ def _restriction(before, after):
         return "同刻，先后不明"
     if any("repeated_session_instance" in p.get("limitations", ()) for p in (before, after)):
         return "同场有重复动作，先核对动作实例"
+    missing = list(dict.fromkeys(missing_labels(before) + missing_labels(after)))
+    if missing:
+        changed = known_changes(before, after)
+        return ("、".join(changed) + "改变，" if changed else "") + "待确认" + "、".join(missing)
     if before.get("exercise_position") != after.get("exercise_position"):
+        if any(p.get("exercise_position") is None for p in (before, after)):
+            return "动作顺序待核对"
         return "动作换序"
     if before.get("prior_completed_work_sets") != after.get("prior_completed_work_sets"):
+        if any(p.get("prior_completed_work_sets") is None for p in (before, after)):
+            return "此前已练的组数待核对"
         return "此前已练的组数变化"
     if before.get("load") != after.get("load"):
         return "换重"
@@ -207,7 +217,9 @@ def _annotations(body, inventory):
             a, b = pair["from_ref"], pair["to_ref"]
             unit = {"主睡眠": "分钟", "静息心率": "bpm"}.get(label, "ms")
             relation = (
-                "反例"
+                "对照（表现持平）"
+                if pair["outcome_after"] == pair["outcome_before"]
+                else "反例"
                 if pair in item["counterexamples"]
                 else "共同变化"
                 if pair in item["support"]
@@ -287,6 +299,11 @@ def _mark(point):
             "exercise",
             "exercise_id",
             "completion_state",
+            "raw_stop_reason",
+            "stop_reason",
+            "actual_label",
+            "rir_qualifier",
+            "rir_interval",
             "rest_planned",
             "rest_inferred",
             "session_id",
@@ -310,6 +327,12 @@ def _mark(point):
     row.update(
         side=(point.get("condition") or point).get("side"),
         equipment_instance_id=(point.get("condition") or point).get("equipment_instance_id"),
+        load_value=point.get("load"),
+        condition_id=canonical_hash({k: (point.get("condition") or {}).get(k) for k in (
+            "side", "equipment_instance_id", "settings", "definition_version",
+            "repetition_semantics", "measurement_mode", "rom_protocol", "load_basis",
+        )}),
+        rir_label=rir_label(point),
         status=point.get("status") or restriction(point),
         observations=[
             _observation(o) for o in point.get("physiology", ()) if o["metric"] in _MEASURES
@@ -342,6 +365,12 @@ def _row(f, points, week, inventory, sleep, paired):
                 "repeated_session_instance" in p.get("limitations", ()) for p in (prev, points[-1])
             ):
                 last["refs"].insert(0, prev["id"])
+                if (week["latest_variant"] and not points[-1].get("previous_uncertain")
+                        and prev["unit"] == points[-1]["unit"] and prev["exercise_id"] == points[-1]["exercise_id"]
+                        and prev.get("set_position") == points[-1].get("set_position")
+                        and (missing_labels(prev) or missing_labels(points[-1]))):
+                    last.update(before=prev["value"], descriptive=True,
+                                previous_load=load_label(prev["load"], prev["load_unit"], prev["load_basis"]))
         else:
             last.update(reason="缺少相邻可比记录" if week["latest_variant"] else "此前条件，另看")
     body = week["body"] if week else f["body"]
@@ -370,6 +399,14 @@ def _row(f, points, week, inventory, sleep, paired):
         if prior and prior["phase"] == "in_period" and prior["series_id"] != point["series_id"]:
             stops[point["id"]] = _restriction(prior, point)
     course = _course(segment)
+    if not week and segment["pattern"] == "fluctuating" and segment["recent_direction"] == "rise":
+        rise = segment["recent"]
+        values = [rise[0]["before"], *(edge["after"] for edge in rise)]
+        course = f"末段连续 {len(rise)} 次回升" if len(rise) > 1 else "末次回升"
+        if segment["last"] < segment["max"]:
+            course += "，未回高点"
+        if len(values) <= 6:
+            course += " " + "→".join(f"{v:g}" for v in values) + " " + outcome_unit_label(f["unit"])
     if stops:
         summary["delta"] = None
         course = "分段看"
@@ -396,6 +433,8 @@ def _row(f, points, week, inventory, sleep, paired):
             chain[-1].get(k) != chain[-2].get(k) for k in ("rest_seconds", "rest_recorded_method")
         ),
         coverage=body["sleep"]["coverage"],
+        unconfirmed=f.get("unconfirmed", []),
+        changed=f.get("recorded_changes", []),
         evidence=annotations,
         name=f["exercise"],
         label=f["display_exercise"]
@@ -431,6 +470,7 @@ def _layout_tracks(rows, marks):
         if (
             len(pts) > 1
             and not r["breaks"]
+            and not r.get("attempt_refs")
             and not r["ambiguous"]
             and r["position"]
             and all(p["comparison_eligible"] and p["value"] is not None for p in pts)
@@ -713,6 +753,26 @@ def project(targets, facts, inventory, actions, weekly, focus):
                 if not all(r["less_reserve"] for r in important):
                     guide["next"] += "下次按相近的执行条件分别核对。"
                 guide["change"] = "自报余力只作参考。条件不同，先保留实际次数。"
+        titles = {m: _headline(rows, m) for m in modes}
+        missing = [r for r in rows if r["unconfirmed"]]
+        if missing and len(missing) < len(rows):
+            # Summarize unknowns once per exercise and position. Preserve
+            # separate signed tracks and the identity of every known variant.
+            known = [r for r in rows if not r["unconfirmed"]]
+            groups = defaultdict(set)
+            for row in missing:
+                groups[row["exercise_id"], row["name"], row["position"]].update(row["sessions"])
+            notes = []
+            for (_, name, slot), ids in groups.items():
+                label = f"第 {slot} 组" if slot else "组位待确认"
+                notes.append(f"{name}{label}另有 {len(ids)} 场条件待确认")
+            for mode in modes:
+                titles[mode] = "。".join([_headline(known, mode), *notes])
+        if all(r["unconfirmed"] for r in rows):
+            titles = {m: _label(rows, count=False) + " · 仅看实记，条件待确认" for m in modes}
+            needs = list(dict.fromkeys(text for r in rows for text in r["unconfirmed"]))
+            guide.update(next="下次先确认" + "、".join(needs[:2]) + "，也可以直接记录实际完成量。",
+                         change="确认后从本次起比较，不追认以前的记录。")
         scopes.append(
             dict(
                 partial_body=partial_body,
@@ -725,7 +785,7 @@ def project(targets, facts, inventory, actions, weekly, focus):
                 guide=guide,
                 sessions=len({p["session_id"] for p in in_period}),
                 dates=dates,
-                titles={m: _headline(rows, m) for m in modes},
+                titles=titles,
             )
         )
     for ref, night in paired.items():
@@ -794,7 +854,7 @@ def graph_lines(graph, weekly):
                 rest = show(p["rest_seconds"], "秒")
                 lines.append(
                     f"- {p['date']} {p['local_time']} · {cell(p['exercise'])}第 {p['set_position']} 组"
-                    f" · {show(p['value'], cell(p['unit']))} · 实际休息 {rest}"
+                    f" · {show(p['value'], cell(p['unit']))} · 自报 RIR {p.get('rir_label', '未填')} · 实际休息 {rest}"
                     + (f"（{cell(method)}）" if method else "")
                     + paired
                     + (

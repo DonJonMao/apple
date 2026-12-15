@@ -11,6 +11,7 @@ from zipfile import ZipFile
 from lxml import etree
 
 from healthzip.config import ImportLimits
+from healthzip.db.apple_history import append_children, insert_apple_weight
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_zip import inspect_zip
 from healthzip.normalize import (
@@ -22,6 +23,9 @@ from healthzip.normalize import (
     parse_number,
     stable_fingerprint,
 )
+
+CYCLE_TYPES = frozenset({"menstrual_flow", "intermenstrual_bleeding", "cervical_mucus_quality",
+                         "ovulation_test_result", "menstrual_cramps", "abdominal_cramps"})
 
 
 def _clear_element(elem) -> None:
@@ -49,9 +53,12 @@ class ImportResult:
     exported_at: Optional[str] = None
     skipped_by_reason: dict[str, int] = field(default_factory=dict)
 
+    category_counts: dict = field(default_factory=dict)
+
     def as_dict(self) -> dict[str, Any]:
         return {
             "batch_id": self.batch_id,
+            "category_counts": self.category_counts,
             "status": self.status,
             "records_seen": self.records_seen,
             "records_inserted": self.records_inserted,
@@ -87,18 +94,7 @@ def _record_data(
 ) -> tuple[Optional[dict[str, Any]], Optional[str]]:
     raw_type = attrs.get("type", "")
     canonical_tuple = TYPE_MAP.get(raw_type)
-    is_cycle = bool(
-        canonical_tuple
-        and canonical_tuple[0]
-        in {
-            "menstrual_flow",
-            "intermenstrual_bleeding",
-            "cervical_mucus_quality",
-            "ovulation_test_result",
-            "menstrual_cramps",
-            "abdominal_cramps",
-        }
-    )
+    is_cycle = canonical_tuple and canonical_tuple[0] in CYCLE_TYPES
     if is_cycle and not include_cycle:
         return None, "cycle_disabled"
     if not canonical_tuple:
@@ -262,10 +258,18 @@ def _iter_export(
         )
         for _, elem in context:
             tag = elem.tag.rsplit("}", 1)[-1] if isinstance(elem.tag, str) else ""
-            attrs = {str(k): str(v) for k, v in elem.attrib.items()}
-            if only_types is not None and tag != "ExportDate" and tag not in backfill_tags and (tag != "Record" or attrs.get("type") not in only_types):
+            if only_types is not None and tag != "ExportDate" and tag not in backfill_tags and (tag != "Record" or elem.get("type") not in only_types):
                 _clear_element(elem)
                 continue
+            if tag == "Record" and not include_cycle and TYPE_MAP.get(elem.get("type"), (None,))[0] in CYCLE_TYPES:
+                # Inspect the type alone. Do not copy the payload or metadata,
+                # normalize dates, or retain a per-type inventory without consent.
+                result.records_seen += 1
+                result.records_skipped += 1
+                result.skipped_by_reason["cycle_disabled"] = result.skipped_by_reason.get("cycle_disabled", 0) + 1
+                _clear_element(elem)
+                continue
+            attrs = {str(k): str(v) for k, v in elem.attrib.items()}
             if tag == "ExportDate":
                 result.exported_at = attrs.get("value")
             elif tag == "Record":
@@ -312,6 +316,10 @@ def _iter_export(
                 for child in elem:
                     child_tag = child.tag.rsplit("}", 1)[-1] if isinstance(child.tag, str) else ""
                     c = {str(k): str(v) for k, v in child.attrib.items()}
+                    entries = [dict(node.attrib) for node in child if isinstance(node.tag, str)
+                               and node.tag.rsplit("}", 1)[-1] == "MetadataEntry"]
+                    if entries:
+                        c["MetadataEntry"] = entries
                     if child_tag == "WorkoutStatistics":
                         stats.append(
                             {
@@ -323,6 +331,8 @@ def _iter_export(
                                 "maximum": parse_number(c.get("maximum")),
                                 "sum": parse_number(c.get("sum")),
                                 "unit": c.get("unit"),
+                                "metadata": {k: v for k, v in c.items() if k not in {
+                                    "type", "startDate", "endDate", "average", "minimum", "maximum", "sum", "unit"}},
                             }
                         )
                     elif child_tag == "WorkoutEvent":
@@ -375,35 +385,48 @@ def import_apple_zip(
 ) -> ImportResult:
     limits = limits or ImportLimits()
     inspection = inspect_zip(path, limits)
-    existing = repo.existing_completed_batch(inspection.sha256) if skip_duplicate_file else None
+    history = repo.rows("""SELECT * FROM import_batch WHERE file_sha256=? AND status='completed'
+                        AND source_kind='apple_zip' ORDER BY id DESC""", (inspection.sha256,)) if skip_duplicate_file else []
+    existing = history[0] if history else None
     only_types = None
     backfill_tags = []
+    covered = False
+    previous = {}
     if existing:
+        for batch in history:
+            scope = json.loads(batch["apple_scope_json"] or "{}")
+            covered |= bool(scope.get("cycle_scanned"))
+            for category in ("general", "cycle"):
+                if category in scope and category not in previous:
+                    previous[category] = scope[category]
         previously_unknown = json.loads(existing["unknown_type_counts_json"] or "{}")
-        newly_supported = set(previously_unknown) & TYPE_MAP.keys()
-        if newly_supported:
-            only_types = newly_supported
-        if repo.one("SELECT 1 FROM activity_summary WHERE import_batch_id=? AND metadata_json='{}' LIMIT 1", (existing["id"],)):
+        cycle_types = {raw for raw, spec in TYPE_MAP.items() if spec[0] in CYCLE_TYPES}
+        only_types = set(previously_unknown) & TYPE_MAP.keys()
+        if not include_cycle:
+            only_types -= cycle_types
+        elif not covered:
+            only_types |= cycle_types
+        # A later partial-category pass may own no workout/summary rows.
+        # Check every completed batch of this exact file for legacy gaps.
+        if repo.one("""SELECT 1 FROM activity_summary a JOIN import_batch b ON a.import_batch_id=b.id
+                    WHERE b.file_sha256=? AND b.status='completed' AND a.metadata_json='{}' LIMIT 1""", (inspection.sha256,)):
             backfill_tags.append("ActivitySummary")
-        if repo.one("SELECT 1 FROM workout WHERE import_batch_id=? AND json_extract(metadata_json,'$.original_timestamps') IS NULL LIMIT 1", (existing["id"],)):
+        if repo.one("""SELECT 1 FROM workout w JOIN import_batch b ON w.import_batch_id=b.id
+                    WHERE b.file_sha256=? AND b.status='completed'
+                    AND json_extract(w.metadata_json,'$.original_timestamps') IS NULL LIMIT 1""", (inspection.sha256,)):
             backfill_tags.append("Workout")
-        if backfill_tags and only_types is None:
-            only_types = set()
+    cycle_total = previous.get("cycle", 0)
+    counts = {"general": {"added": 0, "existing": previous.get("general", 0)},
+              "cycle": {"added": 0, "existing": cycle_total if include_cycle and covered else 0,
+                        "unselected": cycle_total if not include_cycle else 0},
+              "unsupported": 0, "new_children": {"statistics": 0, "events": 0}}
     if existing and not only_types and not backfill_tags:
-        return ImportResult(
-            int(existing["id"]),
-            "already_imported",
-            int(existing["records_seen"] or 0),
-            0,
-            int(existing["records_deduplicated"] or 0),
-            0,
-            int(existing["errors_count"] or 0),
-            json.loads(existing["unknown_type_counts_json"] or "{}"),
-            [],
-            existing["date_min"],
-            existing["date_max"],
-            existing["exported_at"],
-        )
+        counts["unsupported"] = sum(previously_unknown.values())
+        return ImportResult(batch_id=existing["id"], status="already_imported",
+                            records_seen=int(existing["records_seen"] or 0),
+                            records_deduplicated=counts["general"]["existing"] + counts["cycle"]["existing"],
+                            unknown_type_counts=previously_unknown, date_min=existing["date_min"],
+                            date_max=existing["date_max"], exported_at=existing["exported_at"], category_counts=counts)
     batch_id = repo.create_batch(
         file_sha256=inspection.sha256,
         file_name=Path(path).name,
@@ -411,7 +434,7 @@ def import_apple_zip(
         xml_member_path=inspection.xml_member_path or "",
         source_ref=("typed_backfill_of_batch:" + str(existing["id"])) if existing and (only_types or backfill_tags) else None,
     )
-    result = ImportResult(batch_id, "completed")
+    result = ImportResult(batch_id, "completed", category_counts=counts)
     if only_types is not None:
         # Keep the still-unknown type inventory so a future parser upgrade can
         # reprocess just those types from the same explicitly supplied ZIP.
@@ -420,38 +443,40 @@ def import_apple_zip(
         with ZipFile(path) as zf, zf.open(inspection.xml_member_path) as stream:
             for kind, data in _iter_export(stream, result, include_cycle, only_types, backfill_tags):
                 try:
+                    category = "general"
                     if kind == "sample":
-                        if repo.insert_sample(batch_id, data):
-                            result.records_inserted += 1
+                        if data["canonical_type"] == "body_mass_kg":
+                            inserted = insert_apple_weight(repo, batch_id, data)
                         else:
-                            result.records_deduplicated += 1
-                        if data.get("canonical_type") in {
-                            "menstrual_flow",
-                            "intermenstrual_bleeding",
-                            "cervical_mucus_quality",
-                            "ovulation_test_result",
-                            "menstrual_cramps",
-                            "abdominal_cramps",
-                        }:
+                            inserted = repo.insert_sample(batch_id, data)
+                        if data["canonical_type"] in CYCLE_TYPES:
+                            category = "cycle"
                             repo.insert_cycle_event(batch_id, data)
                     elif kind == "workout":
                         workout_id, inserted = repo.insert_workout(batch_id, data)
-                        if inserted:
-                            result.records_inserted += 1
-                        else:
-                            result.records_deduplicated += 1
+                        if not inserted:
                             old = repo.one("SELECT metadata_json,record_status FROM workout WHERE id=?", (workout_id,))
                             if old and old["record_status"] == "active" and old["metadata_json"] != data["metadata_json"]:
                                 repo.conn.execute("UPDATE workout SET metadata_json=? WHERE id=?", (data["metadata_json"], workout_id))
                         if workout_id:
-                            for stat in data.get("statistics", []):
-                                repo.insert_workout_stat(workout_id, stat)
-                            for event in data.get("events", []):
-                                repo.insert_workout_event(workout_id, event)
+                            for field, num in append_children(repo, workout_id, data).items():
+                                counts["new_children"][field] += num
+                    elif existing and "ActivitySummary" in backfill_tags:
+                        repo.conn.execute("""UPDATE activity_summary SET metadata_json=?
+                                          WHERE summary_date=? AND metadata_json='{}' AND import_batch_id IN
+                                          (SELECT id FROM import_batch WHERE file_sha256=? AND status='completed')""",
+                                          (data["metadata_json"], data["date"], inspection.sha256))
+                        inserted = False
                     else:
                         repo.insert_activity_summary(batch_id, data)
+                        inserted = True
+                    if not existing or category == "cycle" or kind == "sample":
+                        counts[category]["added" if inserted else "existing"] += 1
+                    if inserted:
                         result.records_inserted += 1
-                    if result.records_inserted % limits.batch_size == 0:
+                    else:
+                        result.records_deduplicated += 1
+                    if inserted and result.records_inserted % limits.batch_size == 0:
                         repo.insert_many_commit()
                 except Exception as exc:
                     result.errors_count += 1
@@ -462,8 +487,13 @@ def import_apple_zip(
         result.errors_count += 1
         result.status = "partial_failed"
         result.error_samples.append(str(exc)[:300])
+    counts["unsupported"] = sum(result.unknown_type_counts.values())
+    counts["cycle"]["unselected"] += result.skipped_by_reason.get("cycle_disabled", 0)
+    scope = {"cycle_scanned": include_cycle,
+             "general": sum(counts["general"].values()), "cycle": sum(counts["cycle"].values())}
     repo.finish_batch(
         batch_id,
+        apple_scope_json=json.dumps(scope),
         exported_at=result.exported_at,
         status=result.status,
         records_seen=result.records_seen,

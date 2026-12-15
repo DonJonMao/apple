@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, finite, instant
 
-VERSION = "report-observations-9"
+VERSION = "report-observations-10"
 
 
 def _n(value):
@@ -176,6 +176,7 @@ def bind_declines(item, transitions):
         if edge in paired:
             break
         missing_tail += 1
+    item["last_transition"] = transitions[-1]["delta"] if transitions else None
     item["coverage"] = {"falls": len(declines), "paired_falls": sum(e in paired for e in declines),
                         "recent_missing": missing_tail}
 
@@ -186,9 +187,10 @@ def sleep_coverage(item):
     n, k = coverage.get("falls"), coverage.get("paired_falls")
     if not n or k == n:
         return ""
-    text = f"{n} 次回落中" + (f"只有 {k} 次有睡眠对照。" if k else "没有可比的睡眠对照。")
+    earlier = (item.get("last_transition") or 0) > 0
+    text = ("早些时候的 " if earlier else "") + f"{n} 次回落中" + (f"只有 {k} 次有睡眠对照。" if k else "没有可比的睡眠对照。")
     if k and (unknown := coverage["recent_missing"]):
-        text += f"最近 {unknown} 次缺少可比记录。"
+        text += f"最近 {unknown} 次{'回落' if earlier else ''}缺少可比记录。"
     if k:
         p = next(p for p in reversed(item["pairs"]) if p["outcome_after"] < p["outcome_before"])
         def day(key):
@@ -199,7 +201,7 @@ def sleep_coverage(item):
     if counter:
         text += (f"{int(counter['to_date'][-2:])} 日睡眠缩至 {_n(counter['body_after'])} 分钟，"
                  f"表现反而从 {_n(counter['outcome_before'])} 增至 {_n(counter['outcome_after'])}。")
-    return text + "无法据此解释近期回落。"
+    return text + ("这些记录不能解释末段回升。" if earlier else "不能用部分或缺失的记录概括这些回落。")
 
 
 def body_observations(points, *, transitions=None):

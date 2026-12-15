@@ -9,11 +9,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import finite, instant
-from healthzip.state_log import ANCHORS, SCALE_VERSION, read_action_scope
+from healthzip.state_log import ANCHORS, SCALE_VERSION, binding_matches, read_action_scope
 
 from .ontology import muscle_target_registry
 
-VERSION = "training-state-scope-3"
+VERSION = "training-state-scope-4"
 _METRICS = {"STATE-PAIN": "pain", "STATE-FATIGUE": "fatigue", "STATE-SORENESS": "soreness"}
 _SIDE_LABEL = {"left": "左", "right": "右", "both": "双侧"}
 _SIDES = {**{side: side for side in _SIDE_LABEL}, "左": "left", "左侧": "left",
@@ -200,7 +200,7 @@ def _label(item):
     return _SIDE_LABEL.get(item.get("side"), "") + _catalog()[1].get(item.get("muscle"), "")
 
 
-def _symptom_match(row, scopes, side, instance_id, session_id):
+def _symptom_match(row, scopes, side, instance_id, session_id, binding):
     """Anatomical attribution cannot establish absence of an impact."""
     inferred = _match(row, scopes, side)
     if row.get("pain", row.get("value")) not in ("reported", "unknown"):
@@ -209,6 +209,9 @@ def _symptom_match(row, scopes, side, instance_id, session_id):
     if link is not None:
         if session_id is None or link.get("session_id") != session_id:
             return "unresolved"
+        if not binding_matches(link, instance_id, binding):
+            return ("conditions_changed" if instance_id in link.get("affected", []) + link.get("unrelated", [])
+                    else "unresolved")
         if instance_id in link.get("affected", ()):
             return "affected"
         if instance_id in link.get("unrelated", ()):
@@ -224,13 +227,13 @@ def _symptom_match(row, scopes, side, instance_id, session_id):
     return "unresolved"
 
 
-def _body_checks(records, action_scopes, action_side=None, instance_id=None, session_id=None):
+def _body_checks(records, action_scopes, action_side=None, instance_id=None, session_id=None, binding=None):
     checks = []
     for row in latest_symptom_reports(records):
         scope = _scope(row, "STATE-PAIN", shared=row.get("soreness") is not None)
         scope.update(pain=row["pain"], movement_impact=row.get("movement_impact"),
                      pain_actions=read_action_scope(row.get("action_scope_json")))
-        match = _symptom_match(scope, action_scopes, action_side, instance_id, session_id)
+        match = _symptom_match(scope, action_scopes, action_side, instance_id, session_id, binding)
         if match == "other":
             continue
         known = match == "affected" or (match == "matched" and scope["scope_kind"] != "unlocated")
@@ -245,14 +248,15 @@ def _body_checks(records, action_scopes, action_side=None, instance_id=None, ses
     return checks
 
 
-def session_applicability(observations, symptoms, action_scopes, *, action_side=None, instance_id=None, session_id=None):
+def session_applicability(observations, symptoms, action_scopes, *, action_side=None, instance_id=None,
+                          session_id=None, binding=None):
     """One body decision per instance. Missing answers add no numeric gate."""
-    checks = _body_checks(symptoms, action_scopes, action_side, instance_id, session_id)
+    checks = _body_checks(symptoms, action_scopes, action_side, instance_id, session_id, binding)
     rows = []
     limits, pending = [], []
     restricted = exhausted = False
     for obs in observations:
-        match = (_symptom_match(obs, action_scopes, action_side, instance_id, session_id)
+        match = (_symptom_match(obs, action_scopes, action_side, instance_id, session_id, binding)
                  if obs["metric"] == "STATE-PAIN" else _match(obs, action_scopes, action_side))
         if match == "other":
             continue
@@ -274,7 +278,8 @@ def session_applicability(observations, symptoms, action_scopes, *, action_side=
             elif row["value"] != "denied" or match != "matched":
                 if row["value"] == "reported":
                     what = location + "不适" if location else "已记录不适，部位待确认。"
-                    pending.append(what + "是否影响本动作尚待核对" + note + "。核对前暂停进阶")
+                    lead = "侧别或器械等条件已变或未确认，" if match == "conditions_changed" else ""
+                    pending.append(lead + what + "是否影响本动作尚待核对" + note + "。核对前暂停进阶")
                 else:
                     pending.append(location + "不适状态待确认")
                 reason = "body_pain_scope_or_status_requires_clarification"

@@ -8,6 +8,7 @@ The database, token and all records are synthetic and temporary.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import threading
@@ -60,7 +61,7 @@ def run() -> dict:
         thread.start()
         try:
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+                browser = playwright.chromium.launch(executable_path=os.getenv("CHROME"), headless=True, args=["--no-sandbox"])
                 context = browser.new_context(viewport={"width": 390, "height": 844})
                 page = context.new_page()
                 errors = []

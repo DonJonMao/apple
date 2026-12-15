@@ -33,7 +33,7 @@ def browser_bootstrap(repo) -> dict:
     from .catalog_media import media_for
 
     svc = TrainingService(repo)
-    sessions = svc.list_sessions()[:30]
+    sessions = svc.list_sessions(limit=30)
     templates = svc.list_templates()
     # A presentation can change without changing the physical definition version.
     # Keep each template's frozen view; the browser uses its own item snapshot first.
@@ -63,6 +63,40 @@ def browser_bootstrap(repo) -> dict:
     }
 
 
+def _decision_state(svc, conflict_id):
+    """Fresh snapshot even for an old session omitted by the bootstrap cache."""
+    row = svc.conn.execute(
+        "SELECT entity_type, entity_id, resolved_by_event_id FROM training_conflict "
+        "WHERE user_id=? AND id=?", (svc.user_id, conflict_id)
+    ).fetchone()
+    if not row or row["entity_type"] not in {"set", "session"}:
+        return {}
+    read = svc.get_set if row["entity_type"] == "set" else svc._session
+    return {"authoritative": read(row["entity_id"]),
+            "resolved": row["resolved_by_event_id"] is not None}
+
+
+def _session_key(svc, args, by_exercise, by_set):
+    # Use resolved identities, never an unverified scope supplied by the browser.
+    key = args.get("session_id")
+    exercise = args.get("session_exercise_id")
+    set_id = args.get("set_id")
+    try:
+        if key is None and exercise:
+            key = by_exercise.get(exercise) or svc.get_session_exercise(exercise)["session_id"]
+        if key is None and set_id:
+            key = by_set.get(set_id) or svc.get_set(set_id)["session_id"]
+        if key is not None:
+            key = svc._session(key)["session_uuid"] or str(key)
+    except TrainingError:
+        pass  # A start event can introduce a new session UUID.
+    if exercise:
+        by_exercise[exercise] = key
+    if set_id:
+        by_set[set_id] = key
+    return key
+
+
 def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -> dict:
     if not isinstance(events, list) or len(events) > 100:
         raise TrainingError("每批最多100个训练事件")
@@ -70,6 +104,7 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -
         raise TrainingError("无效 device_id")
     svc = TrainingService(repo, device_id=device_id)
     results = []
+    blocked, by_exercise, by_set = set(), {}, {}
     for event in events:
         if not isinstance(event, dict):
             raise TrainingError("事件必须是对象")
@@ -87,14 +122,29 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -
         if "event_id" in arguments and arguments["event_id"] != identity:
             raise TrainingError("事件ID不一致")
         try:
+            key = _session_key(svc, arguments, by_exercise, by_set)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise TrainingError("无效训练标识") from exc
+        if key in blocked or (key is None and blocked):
+            continue
+        receipt = {"event_id": identity}
+        try:
+            if operation == "add_set" and arguments.get("allow_completed_session"):
+                raise TrainingError("离线页不能向已结束训练追加组，请复制到新训练")
             result = getattr(svc, operation)(**{**arguments, "event_id": identity})
             state = "conflicted" if result.get("status") == "conflicted" else "applied"
-            results.append({"event_id": identity, "status": state, "result": result})
-            if state == "conflicted":
-                break  # Dependent revisions must wait for a user's resolution.
+            receipt.update(status=state, result=result)
         except (TrainingError, ValueError, TypeError, KeyError) as exc:
-            results.append({"event_id": identity, "status": "failed", "error": str(exc)[:500]})
-            break
+            receipt.update(status="failed", error=str(exc)[:500])
+        if operation == "resolve_conflict" or receipt["status"] == "conflicted":
+            conflict_id = arguments.get("conflict_id") or receipt.get("result", {}).get("conflict_id")
+            if isinstance(conflict_id, str):
+                receipt.update(_decision_state(svc, conflict_id))
+        results.append(receipt)
+        if receipt["status"] != "applied":
+            if key is None:
+                break  # Unknown dependencies must wait for an explicit decision.
+            blocked.add(key)
     return {"results": results, "processed": len(results), "submitted": len(events)}
 
 

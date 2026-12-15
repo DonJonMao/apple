@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from healthzip.analytics.workspace_summary import workspace_summary
+from healthzip.analytics import workspace_summary as summaries
 from healthzip.analytics.workspaces import latest_observation_dates
 from healthzip.ui import calendar_cards as cards
 from healthzip.ui.theme import open_workspace
@@ -61,6 +61,8 @@ def _trend(item):
         fig = go.Figure(go.Scatter(x=[p["date"] for p in points], y=[p["value"] for p in points],
                                   mode="markers", marker={"size": 8, "color": "#128779"}))
     st.write(title)
+    if not strength and len(points) <= 6:
+        fig.update_xaxes(tickmode="array", tickvals=sorted({p["date"] for p in points}))
     fig.update_layout(height=260, margin={"l": 12, "r": 12, "t": 16, "b": 44},
                       yaxis_title=unit, xaxis_title=None, showlegend=False)
     fig.update_xaxes(type="date", tickformat="%m/%d", nticks=6)
@@ -75,7 +77,7 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
     with st.container(key="overview_period"):
         label = st.radio("总结范围", ["本周", "本月"], horizontal=True, key="overview_period_choice", label_visibility="collapsed")
     period = "week" if label == "本周" else "month"
-    result = workspace_summary(repo, "总览", timezone_name=timezone_name, period=period)
+    result = summaries.workspace_summary(repo, "总览", timezone_name=timezone_name, period=period)
     item = next(row for row in result["periods"] if row["period"] == period)
     zone = ZoneInfo(timezone_name)
     first = datetime.fromisoformat(item["window"]["start"]).astimezone(zone)
@@ -89,6 +91,32 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
             st.write("当前目标 · " + GOALS.get(goal, str(goal)))
     data = overview_data(repo, timezone_name)
     chosen = _select_cards(item["facts"])
+    active = data["active"]
+    with st.container(border=True, key="today_training"):
+        if active:
+            st.write("有未结束的训练 · " + (active["name"] or "进行中"))
+            if active.get("started_at"):
+                try:
+                    started = datetime.fromisoformat(active["started_at"].replace("Z", "+00:00"))
+                except ValueError:
+                    st.caption("开练时刻未核实，结束前不计入完成场次。")
+                else:
+                    if started.tzinfo:
+                        started = started.astimezone(zone)
+                    st.caption(f"{started:%m/%d %H:%M} 开始 · 结束前不计入完成场次")
+        else:
+            st.write("当前没有进行中的训练")
+        st.button("继续本次训练" if active else "开始训练", key="overview_open_training",
+                  type="primary", on_click=open_workspace, args=("力量",), use_container_width=True)
+        daily = item.get("strength_daily", [])
+        if daily:
+            facts = [f"{point['date'][5:]} 记 {point.get('completed_work_sets', point.get('work_sets', 0))} 组"
+                     for point in sorted(daily, key=lambda day: day["date"])[-2:]]
+            st.caption(f"{label}最近工作组 · " + " → ".join(facts) + " · 按记录日统计")
+        elif not active:
+            st.caption("直接添加动作并记录，无需先创建计划。")
+    from healthzip.ui.weight_review import render_weight_review
+    render_weight_review(repo, timezone_name)
     sport = item.get("workouts")
     if sport:
         count = sport["workout_count"]
@@ -153,15 +181,6 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
         else:
             message = "本期还没有健康与训练记录。可以直接开始力量训练，或在设置中导入健康数据。"
         st.markdown(f'<div class="hz-empty">{escape(message)}</div>', unsafe_allow_html=True)
-    with st.container(border=True):
-        active = data["active"]
-        st.write("继续本次训练" if active else "下一次训练，从一组开始")
-        if active:
-            st.caption(active["name"] or "进行中的训练")
-        else:
-            st.caption("直接添加动作并记录；无需先创建计划。")
-        st.button("继续本次训练" if active else "开始训练", key="overview_open_training",
-                  type="primary", on_click=open_workspace, args=("力量",))
     if chosen:
         st.caption("下次记录尽量沿用同一来源和测量条件，让前后变化更容易比较。")
     left, right = st.columns(2)

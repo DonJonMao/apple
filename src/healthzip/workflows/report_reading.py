@@ -312,7 +312,7 @@ def _record(p, display):
     return {**{k: p.get(k) for k in (
         "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
         "exercise_id", "exercise", "exercise_position", "prior_completed_work_sets", "set_position",
-        "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rest_seconds", "rest_recorded_method", "sleep",
+        "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rir_qualifier", "rest_seconds", "rest_recorded_method", "sleep",
         "physiology", "comparison_eligible", "limitations", "late_body", "mode", "phase", "source_event_id",
         "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display}
 
@@ -624,10 +624,11 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                 evidence[-1]["refs"] = sorted(week_refs(fact), key=lambda ref: instant(records[ref]["occurred_at"]), reverse=True)
     sessions = training.get("completed_sessions", len({p["session_id"] for p in records.values()}))
     last_date = (training.get("actual_training_dates") or dates or [None])[-1]
-    if weekly:
-        sessions = training.get("work_sessions", sessions)
-        if "work_dates" in training:
-            last_date = (training["work_dates"] or [None])[-1]
+    # Both periods describe completed work, even if the enclosing session
+    # finishes at or after the exclusive end of the observation window.
+    sessions = training.get("work_sessions", sessions)
+    if "work_dates" in training:
+        last_date = (training["work_dates"] or [None])[-1]
     extra = {}
     ordered = sorted(records.values(), key=lambda p: (
         instant(p["occurred_at"]), p["exercise_position"] or 0, p["set_position"] or 0))
@@ -676,7 +677,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-9", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-10", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
@@ -864,7 +865,7 @@ def observation_summary_lines(summary):
         if p["unit"] != "repetitions":
             actual += " " + outcome_unit_label(p["unit"])
         lines.append(f"|{when}|{p['display_exercise']}／{p['set_position']}|{observation_load_label(p)}|"
-                     f"{actual}|{number(p['rir']) if p['rir'] is not None else '未记录'}|")
+                     f"{actual}|{rir_label(p)}|")
     return lines
 
 
@@ -876,7 +877,11 @@ def observation_reference_lines(summary):
     index = {}
     sources = {}
     for attempt in summary.get("stopped_sets", ()):
-        lines.append(f"- 中止组 · {attempt['ended_at']} · 原组 {attempt['set_uuid']} · 修订 {attempt['revision']} · 0 次")
+        lines.append(
+            f"- 中止组 · {attempt['occurred_at']} · 原组 {attempt['set_uuid']} · 修订 {attempt['revision']}"
+            f" · {attempt['actual_label']} · {observation_load_label(attempt)} · {attempt['status']}"
+            f" · 原因代码 {attempt.get('raw_stop_reason') or 'unknown'} · 自报 RIR {rir_label(attempt)}"
+        )
     for i, p in enumerate(summary["records"], 1):
         index[p["id"]] = i
         rest = "休息未记录" if p["rest_seconds"] is None else f"休息 {number(p['rest_seconds'])} 秒"
@@ -962,7 +967,7 @@ def _legacy_summary_lines(summary):
     lines += ["", "## 关键记录", "", "|日期|动作／工作组位|负荷原值|实际值|自报 RIR|", "|---|---|---|---|---|"]
     for p in summary["records"]:
         lines.append(f"|{p['date']}|{p['exercise']}／{p['set_position']}|{_legacy_load_label(p)}|"
-                     f"{number(p['value'])}|{number(p['rir']) if p['rir'] is not None else '未记录'}|")
+                     f"{number(p['value'])}|{rir_label(p)}|")
     return lines
 
 

@@ -24,8 +24,18 @@ def _save_network_consent():
 
 def import_feedback(result, *, sync=False):
     """Return a public receipt without paths, free-form exceptions or raw XML."""
+    categories = result.get("category_counts")
+    breakdown = ""
+    if categories:
+        general, cycle = categories["general"], categories["cycle"]
+        breakdown = (f"其他健康与运动新增 {general['added']}、已存在 {general['existing']}。"
+                     f"周期新增 {cycle['added']}、已存在 {cycle['existing']}、未选择 {cycle['unselected']}。"
+                     f"暂不支持 {categories['unsupported']} 条。")
+        children = categories.get("new_children", {})
+        if any(children.values()):
+            breakdown += f"另增运动统计 {children['statistics']} 条、运动事件 {children['events']} 条。"
     if result.get("status") == "already_imported":
-        return "info", "此前已导入，未重复写入。"
+        return "info", "此前已导入，未重复写入。" + breakdown
     batches = result.get("batches", []) if sync else [result]
 
     def total(key, fallback=None):
@@ -67,17 +77,18 @@ def import_feedback(result, *, sync=False):
         other = skipped - unknown - cycle - invalid
         if other:
             parts.append(f"另跳过 {other:,} 条")
-    parts.append(f"新增 {added:,} 条" if added else "未新增")
+    children_added = bool(categories and any(categories.get("new_children", {}).values()))
+    parts.append(f"新增 {added:,} 条" if added else ("未新增主记录" if children_added else "未新增"))
     for field, label in ((duplicate, "重复"), (updated, "更新"), (deleted, "删除")):
         if field:
             parts.append(f"{label} {field:,} 条")
     if failed:
         parts.append(f"{issues} 项需要检查" if issues else "部分未完成")
         hints.append("请检查数据格式、时间和文件完整性。")
-    message = "，".join(parts) + "。" + "".join(hints)
+    message = "，".join(parts) + "。" + "".join(hints) + breakdown
     if failed:
         return "warning", "本次读取未完成。" + message
-    return ("info" if skipped or not (added or updated or deleted) else "success"), message
+    return ("info" if skipped or not (added or updated or deleted or children_added) else "success"), message
 
 
 def import_summary(result, *, sync=False):
@@ -165,6 +176,13 @@ def render_settings():
             results["import"] = {"status": "failed", "errors": [str(exc)]}
     if results.get("import"):
         import_summary(results["import"])
+        if results["import"].get("status") != "failed":
+            from healthzip.ui.weight_review import render_weight_review
+            repo = Repository(st.session_state["database_path"])
+            try:
+                render_weight_review(repo, st.session_state.get("analysis_timezone", "Asia/Shanghai"))
+            finally:
+                repo.close()
     with st.form("incremental_sync"):
         folder = st.text_input("手机增量同步目录（JSON/JSONL）", "")
         source = st.text_input("同步来源名称", "phone_export")

@@ -31,16 +31,53 @@ def read_action_scope(raw):
     if raw is None:
         return None
     try:
-        return _action_scope(json.loads(raw))
+        value = json.loads(raw)
+        bindings = value.pop("conditions", {}) if isinstance(value, dict) else {}
+        if not isinstance(bindings, dict):
+            raise ValueError("动作条件记录不完整")
+        return {**_action_scope(value), "conditions": bindings}
     except (ValueError, TypeError):
         # Damaged or unrecognized associations cannot clear an active symptom.
         return {"uncertain": True}
 
 
+def action_binding(repo, item, *, cutoff_time=None):
+    """Bind a symptom to the recorded task, including a change away and back.
+
+    The instance revision also counts sorting and unrelated edits. Only a change
+    of the physical key in an applied event invalidates the prior answer.
+    """
+    from healthzip.science.contracts import instant
+
+    condition = item["condition"]
+    last_change = None
+    for event in repo.rows(
+            "SELECT event_id, recorded_at, before_json, after_json FROM training_event "
+            "WHERE user_id=? AND entity_type='session_exercise' AND entity_id=? "
+            "AND action='update_condition' AND status='applied' ORDER BY rowid DESC",
+            (condition.get("user_id", "local"), item["id"])):
+        if cutoff_time and instant(event["recorded_at"]) > instant(cutoff_time):
+            continue
+        before, after = (json.loads(event[field] or "{}").get("condition", {})
+                         for field in ("before_json", "after_json"))
+        if not before.get("condition_key") or before["condition_key"] != after.get("condition_key"):
+            last_change = event["event_id"]
+            break
+    return {"catalog_id": item["catalog_id"], "definition_version": item["definition_version"],
+            "side": condition.get("side"), "equipment_instance_id": condition.get("equipment_instance_id"),
+            "condition_key": condition.get("condition_key"), "last_condition_change": last_change}
+
+
+def binding_matches(link, instance_id, binding):
+    return bool(binding and binding.get("condition_key")
+                and link.get("conditions", {}).get(instance_id) == binding)
+
+
 def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None,
                muscle=None, side=None, location=None, movement_impact=None, event_id=None,
                soreness_muscle=None, soreness_side=None, soreness_location=None,
-               pain_muscle=None, pain_side=None, pain_location=None, pain_actions=None):
+               pain_muscle=None, pain_side=None, pain_location=None, pain_actions=None,
+               expected_action_conditions=None):
     """Store each answered metric with its own scope in one ledger transaction.
 
     The old UI labelled the single free-text field as soreness. Never copy
@@ -97,6 +134,16 @@ def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None
             "SELECT * FROM subjective_log WHERE fingerprint IN (?,?,?)",
             (primary, "state-soreness:" + identity, "state-pain:" + identity))}
         if previous:
+            # Idempotent retransmission must not rebind an old answer to the
+            # current exercise or retroactively fill a legacy snapshot.
+            if association:
+                entry = entries[-1]
+                old = previous.get(entry["fingerprint"])
+                if old:
+                    scope = read_action_scope(old["action_scope_json"]) or {}
+                    scope.pop("conditions", None)
+                    if association == scope:
+                        entry["action_scope_json"] = old["action_scope_json"]
             if observed_at is not None and any(row["observed_at"] != observed_at for row in previous.values()):
                 raise ValueError("event_id_reused_with_different_observation_time")
             if (association is None and len(previous) == 1 and primary in previous and len(entries) > 1
@@ -114,12 +161,18 @@ def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None
             from healthzip.training.service import TrainingService
 
             session = TrainingService(repo, initialize=False).get_session(association["session_id"])
-            live = {item["id"] for item in session["exercises"] if not item.get("deleted_at")
+            live = {item["id"]: item for item in session["exercises"] if not item.get("deleted_at")
                     and not item.get("replaced_by_instance_id")}
+            selected = association["affected"] + association["unrelated"]
             if (session.get("deleted_at") or session["session_status"] not in {"draft", "in_progress", "paused"}
                     or association["session_id"] != session["id"]
-                    or not set(association["affected"] + association["unrelated"]).issubset(live)):
+                    or not set(selected).issubset(live)):
                 raise ValueError("本场动作已变化，请重新核对不适范围")
+            bindings = {key: action_binding(repo, live[key]) for key in selected}
+            if expected_action_conditions is not None and any(
+                    expected_action_conditions.get(key) != binding for key, binding in bindings.items()):
+                raise ValueError("动作侧别、器械或设置已变化，请按当前条件重新核对不适范围")
+            entries[-1]["action_scope_json"] = json.dumps({**association, "conditions": bindings}, sort_keys=True)
         columns = list(entries[0])
         repo.conn.executemany(
             f"INSERT INTO subjective_log({','.join(columns)}) VALUES ({','.join(':' + c for c in columns)})", entries)

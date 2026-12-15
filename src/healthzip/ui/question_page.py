@@ -25,12 +25,13 @@ def render_questions(repo, *, timezone_name):
     from healthzip.analytics.alternate_observations import alternate_dependencies
     fields = set(QUESTIONS[question_id][1])
     alternate = [dep for kind in fields for dep in alternate_dependencies(kind)]
-    clock = cached(repo, "question-view-clock-1", {"question": question_id, "zone": timezone_name,
+    clock = cached(repo, "question-view-clock-2", {"question": question_id,
+        "retrospective": scope.get("visible_at", scope["actual_end"]) != scope["actual_end"], "zone": timezone_name,
         "period": st.session_state["body_period"], "days": scope["window_days"], "start": scope["window_start"],
         "end": scope["cutoff_time"], "day": datetime.fromisoformat(scope["actual_end"]).astimezone(ZoneInfo(timezone_name)).date().isoformat()},
-        lambda: (scope["actual_start"], scope["actual_end"]), max_age_seconds=WORKSPACE_CACHE_SECONDS,
+        lambda: (scope["actual_start"], scope["actual_end"], scope.get("visible_at", scope["actual_end"])), max_age_seconds=WORKSPACE_CACHE_SECONDS,
         dependencies=alternate + [("health_sample", kind) for kind in fields] + [("subjective_log", None), ("training", None), ("workout", None), ("body_measurement", None)])
-    args = {"window_start": clock[0], "window_end": clock[1], "cutoff_time": clock[1],
+    args = {"window_start": clock[0], "window_end": clock[1], "cutoff_time": clock[2],
             "timezone_name": timezone_name, "question_ids": [question_id], "period": scope.get("period"),
             "cycle_enabled": enabled}
     question = analyze_questions(repo, **args)[0]
@@ -51,9 +52,10 @@ def _visible_cycle_records(repo, scope, timezone_name):
     from healthzip.science.contracts import instant
     start, end = instant(scope["actual_start"]), instant(scope["actual_end"])
     fields = QUESTIONS["W8"][1]
-    if _rows(repo, "health_sample", fields, start, end, end.isoformat(), ()):
+    visible = scope.get("visible_at") or end.isoformat()
+    if _rows(repo, "health_sample", fields, start, end, visible, ()):
         return True
-    return any(alternate_rows(repo, field, start, end, end.isoformat(), timezone_name) for field in fields)
+    return any(alternate_rows(repo, field, start, end, visible, timezone_name) for field in fields)
 
 
 def render_question(question, *, repo):
@@ -63,19 +65,27 @@ def render_question(question, *, repo):
               "W5": "体重与绝对表现", "W6": "睡眠与 SDNN", "W7": "活动量与行动能力", "W8": "周期与症状记录", "E": "设备事件"}
     st.markdown("### " + titles.get(question["id"], question["title"]))
     window = question["window"]
-    zone = ZoneInfo(window["timezone"])
-    st.caption(datetime.fromisoformat(window["start"]).astimezone(zone).date().isoformat() + " — "
-               + datetime.fromisoformat(window["end"]).astimezone(zone).date().isoformat())
+    st.caption(local_window_label(window["start"], window["end"], window["timezone"]))
     association = question.get("association")
-    if question["id"] != "W6" or not association:
+    if question["id"] != "W6" or not association or question.get("report_status") == "no_records":
         st.write(question["observation"])
-    if question.get("ordinary_training"):
+    if question["id"] in {"W1", "W2"}:
+        readings = [row for row in question.get("rows", ()) if row.get("description")
+                    and row["type"] in {"set_pair", "post_training"}]
+        if readings:
+            with st.expander("逐场查证" if question["id"] == "W2" else "各动作最近实绩与可比条件"):
+                for row in readings:
+                    st.text(row["description"])
+                    for ref, rev in zip(row.get("source_record_ids", ()), row.get("revisions", ())):
+                        st.caption(f"原组 {ref} · 修订 {rev}")
+    if question.get("ordinary_training") and question["id"] != "W2":
         render_ordinary_training(question["ordinary_training"], show_summary=False, namespace="question:" + question["id"])
     _render_goal(question)
     if association:
-        _association(association)
-        with st.expander("本次观察与生活记录"):
-            st.write(question["observation"])
+        _association(association, timezone_name=window["timezone"])
+        if question.get("report_status") != "no_records":
+            with st.expander("本次观察与生活记录"):
+                st.write(question["observation"])
     for key, title in (("support", "支持这项解释的记录"), ("counterevidence", "削弱这项解释的记录")):
         if question.get(key):
             st.write(title)
@@ -129,7 +139,8 @@ def render_question(question, *, repo):
                 for row in pairs:
                     if row["matches"]:
                         shown.extend({"训练开始": row["started_at"], "训练结束": row.get("ended_at"), "睡眠开始": match["event_start"],
-                                      "睡眠结束": match["event_end"], "已观察分钟": match["value"]} for match in row["matches"])
+                                      "睡眠结束": match["event_end"], "已观察分钟": match["value"],
+                                      "来源": match["protocol"][0]} for match in row["matches"])
                     else:
                         shown.append({"训练开始": row["started_at"], "未匹配原因": row["unmatched_reason"]})
                 if shown:
@@ -137,7 +148,7 @@ def render_question(question, *, repo):
     for note in question.get("limitations", []):
         st.caption(note)
     steps = list(question.get("steps") or [])
-    if question["id"] == "W6" and not association and not steps:
+    if question["id"] == "W6" and not steps and (not association or question.get("report_status") == "no_records"):
         steps = ["核对所选范围、记录来源及睡眠和 SDNN 是否已导入，再查看实际记录日期与共同记录日期。"]
     if question["id"] == "W5" and question.get("report_status") == "no_records" and not steps:
         steps = ["核对所选范围和记录来源，在“身体 → 体重”查看已有值与实际日期；"
@@ -148,8 +159,19 @@ def render_question(question, *, repo):
             st.write(step)
 
 
-def _association(association, namespace="period"):
+def _local_sample_time(value, zone, *, chart=False):
+    if not value or len(value) <= 10:
+        return value or "时刻未记录"
+    stamp = datetime.fromisoformat(value)
+    if stamp.tzinfo is None:
+        return value
+    local = stamp.astimezone(zone)
+    return local.isoformat() if chart else local.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _association(association, namespace="period", timezone_name=None):
     import plotly.graph_objects as go
+    zone = ZoneInfo(timezone_name or association.get("timezone") or "Asia/Shanghai")
     if association.get("model_scope_limitation"):
         st.caption(association["model_scope_limitation"])
     groups = association.get("groups", [])
@@ -204,7 +226,8 @@ def _association(association, namespace="period"):
                 st.write("协议身份：", identity["protocol"])
                 st.write("来源版本：", identity.get("source_version") or "未记录")
                 st.caption("分组身份：" + group["group_id"])
-            st.dataframe([{ "日期": row["date"], "睡眠结束": row["sleep_end"], "SDNN测量开始": row["sdnn_first"],
+            st.dataframe([{ "日期": row["date"], "睡眠结束": _local_sample_time(row["sleep_end"], zone),
+                           "SDNN测量开始": _local_sample_time(row["sdnn_first"], zone),
                            "睡眠小时": row["sleep_hours"], "SDNN毫秒": row["value"]} for row in group.get("pairs", [])], hide_index=True)
             if group.get("neutral_observations"):
                 st.write("相邻记录的实际变化")
@@ -221,29 +244,48 @@ def _association(association, namespace="period"):
         identities = sorted({(str(row.get("source") or "来源未知"), str(row.get("device") or "设备未知")) for row in raw})
         for source, device in identities:
             records = [row for row in raw if str(row.get("source") or "来源未知") == source and str(row.get("device") or "设备未知") == device]
-            fig.add_trace(go.Scatter(x=[row.get("end") or row.get("date") for row in records], y=[row.get("value") for row in records],
+            fig.add_trace(go.Scatter(x=[_local_sample_time(row.get("start") or row.get("end") or row.get("date"), zone, chart=True) for row in records], y=[row.get("value") for row in records],
                 mode="markers", name=source + " / " + device))
-        fig.update_layout(height=250, yaxis_title="实际 SDNN（ms）", xaxis_title="实际测量时刻")
+        fig.update_layout(height=250, yaxis_title="实际 SDNN（ms）", xaxis_title=f"实际测量时刻（{zone.key}）")
         st.plotly_chart(fig, theme=None, use_container_width=True, key="question_association_raw:" + namespace, config={"displayModeBar": False})
         with st.expander("原始 SDNN 与记录睡眠事件"):
-            st.dataframe(raw, hide_index=True)
+            st.caption(f"以下时刻均为 {zone.key}。")
+            st.dataframe([{**row, **{key: _local_sample_time(row[key], zone)
+                                     for key in ("start", "end") if row.get(key)}} for row in raw], hide_index=True)
             if association.get("raw_sleep_events"):
-                st.dataframe(association["raw_sleep_events"], hide_index=True)
+                st.dataframe([{**row, **{key: _local_sample_time(row[key], zone)
+                                         for key in ("event_start", "event_end") if row.get(key)}}
+                              for row in association["raw_sleep_events"]], hide_index=True)
         st.caption("不同来源分开显示；图中点是记录原值，不代表测量条件已匹配或关联模型通过。")
     if association.get("unmatched"):
         with st.expander("未能配对的记录"):
-            st.dataframe([{ "日期": row.get("date"), "实际SDNN": row.get("value"), "来源记录": row.get("source_record_id"), "原因": row.get("reason")} for row in association["unmatched"]], hide_index=True)
+            by_record = {sample["source_record_id"]: sample for sample in raw if sample.get("source_record_id")}
+            st.caption(f"测量时刻 · {zone.key}")
+            for row in association["unmatched"]:
+                sample = {**by_record.get(row.get("source_record_id"), {}), **row}
+                when = _local_sample_time(sample.get("start") or sample.get("end") or sample.get("date"), zone)
+                value = sample.get("value")
+                reading = f"{value:g} ms" if value is not None else "数值未记录"
+                source = sample.get("source") or "来源未记录"
+                st.write(f"{when} · {source} · SDNN {reading}")
+                refs = [sample["source_record_id"]] if sample.get("source_record_id") else sample.get("source_record_ids", [])
+                st.caption(sample.get("reason", "未配对") + (" · 原记录 " + "、".join(map(str, refs)) if refs else ""))
 
     history = association.get("exploratory_history")
     if history:
         st.write(history.get("label") or "同一截止前预设历史范围的探索性关联")
         scope = history.get("scope") or {}
-        st.caption(str(scope.get("start", "")) + " — " + str(scope.get("end", ""))
-            + "；本期自身覆盖和配对数在上方单独保留。")
+        if scope.get("start") and scope.get("end"):
+            start, end = scope["start"], scope["end"]
+            if len(start) > 10 and len(end) > 10:
+                st.caption(local_window_label(start, end, zone.key))
+            else:
+                st.caption(f"{start} — {end} · {zone.key}")
+        st.caption("本期自身覆盖和配对数在上方单独保留。")
         _association({"groups": history.get("groups", []), "unmatched": history.get("unmatched", []),
             "model_scope_limitation": history.get("model_scope_limitation"),
             "raw_sdnn_observations": history.get("raw_sdnn_observations", []),
-            "raw_sleep_events": history.get("raw_sleep_events", [])}, namespace=namespace + ":history")
+            "raw_sleep_events": history.get("raw_sleep_events", [])}, namespace=namespace + ":history", timezone_name=zone.key)
 
 
 def _open_training(repo, session_id):

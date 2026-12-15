@@ -230,3 +230,10 @@ body [data-testid=stMain] .hz-current .hz-plot:not(.hz-expanded) .hz-secondary {
   .hz-current .hz-toggle {display:grid;width:100%;border-radius:1rem}
   body [data-testid=stMain] .hz-current .hz-toggle button[data-hz-chart] {border-radius:1rem}
 }
+
+.hz-current .hz-stopped {border-inline:2px dashed var(--hz-warn);justify-content:center}
+.hz-current .hz-stop-label {color:var(--hz-warn);font-weight:700;font-size:.92rem}
+.hz-current .hz-pages details.hz-all-dates>summary {min-height:44px;align-content:center}
+.hz-current .hz-recorded {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6rem,100%),1fr));gap:.42rem;margin:.65rem 0}
+body [data-testid=stMain] .hz-decisions button.hz-record {display:grid;gap:.24rem;background:var(--hz-selected);border-radius:.85rem;min-height:44px;padding:.68rem .25rem;text-align:center;overflow-wrap:anywhere}
+.hz-record strong {font-size:1.06rem}

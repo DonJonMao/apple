@@ -78,7 +78,13 @@ def compare_work_sets(previous_rows, current_rows):
         same_external = delta["recorded_change"] == 0
         bodyweight = ((old.get("condition") or {}).get("load_basis") == "bodyweight_no_external"
                       and old.get("load_value") is None and new.get("load_value") is None)
-        comparable = condition["comparable"] and (same_external or bodyweight)
+        restricted = any(
+            r.get("pain_flag") or r.get("conflicted")
+            or r.get("quality_status") in {"restricted", "technique_limited", "invalid"}
+            or r.get("stop_reason") in {"pain", "technical_limit", "technique_limited"}
+            for r in (old, new)
+        )
+        comparable = condition["comparable"] and (same_external or bodyweight) and not restricted
         rest_old, rest_new, rest_method = _paired_rest(old, new)
         comparable_reps = comparable and all(row.get("reps") is not None for row in (old, new))
         same_reps = old.get("reps") is not None and old["reps"] == new.get("reps")
@@ -92,7 +98,7 @@ def compare_work_sets(previous_rows, current_rows):
             "current_reps": new.get("reps"), "previous_rir": old.get("rir"), "current_rir": new.get("rir"),
             "previous_rir_qualifier": old.get("rir_qualifier"), "current_rir_qualifier": new.get("rir_qualifier"),
             "reps_change": new["reps"] - old["reps"] if comparable_reps else None,
-            "same_reps_load_change": delta["recorded_change"] if same_reps else None,
+            "same_reps_load_change": delta["recorded_change"] if same_reps and not restricted else None,
             "change_unit": delta["recorded_unit"],
             "rir_change": new["rir"] - old["rir"] if comparable and exact_rir else None,
             "previous_rest_s": rest_old, "current_rest_s": rest_new, "rest_basis": rest_method,

@@ -182,3 +182,142 @@ body .st-key-app_header {container-type:inline-size;container-name:navigation}
     white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere
   }
 }
+
+/* Date segments, number steppers and calendar portals have independent surfaces
+   in Streamlit. Pair ink and fill with the actual opaque surface on each. */
+body :is([data-testid=stDateInputField], [data-testid=stNumberInputContainer],
+         [data-testid=stTextInputRootElement], .react-aria-ComboBox>[role=group],
+         [data-testid=stTextArea] textarea) {
+  color:var(--hz-text)!important;background:var(--hz-card)!important;
+  border:1px solid var(--hz-old)!important;min-height:46px;height:auto
+}
+body [data-testid=stApp] [data-testid=stMain] :is([data-testid=stNumberInputContainer],
+     [data-testid=stTextInputRootElement], .react-aria-ComboBox) input,
+body [data-testid=stDateInputField] :is([data-type],[data-range-field]),
+body [data-testid=stDateInputFieldsScroller] {
+  color:var(--hz-text)!important;-webkit-text-fill-color:currentColor!important;
+  font-size:1rem;background:var(--hz-card)!important
+}
+body :is([data-testid=stDateInputField],[data-testid=stNumberInputContainer],
+     [data-testid=stTextInputRootElement],.react-aria-ComboBox>[role=group]):focus-within {
+  outline:3px solid var(--hz-focus);outline-offset:1px
+}
+body [data-testid=stDateInputField] [role=spinbutton]:focus {
+  background:var(--hz-button)!important;color:var(--hz-on)!important;
+  -webkit-text-fill-color:currentColor!important;outline-offset:1px!important
+}
+body :is([data-testid=stDateInputField], [data-testid=stNumberInputContainer],
+   [data-testid=stTextInputRootElement], .react-aria-ComboBox) button {
+  width:44px;min-width:44px;height:44px;flex-shrink:0
+}
+body [data-testid=stNumberInputContainer]>div:has(button) {height:auto;min-width:88px}
+body :is([data-testid=stDateInputField], [data-testid=stNumberInputContainer], .react-aria-ComboBox) button svg {
+  color:inherit!important
+}
+body :is([data-testid=stDateInputField], [data-testid=stNumberInputContainer], .react-aria-ComboBox) button:enabled:hover {
+  background:var(--hz-selected)!important;color:var(--hz-text)!important
+}
+body [data-testid=stExpander] details>summary {
+  background:var(--hz-card)!important;color:var(--hz-text)!important
+}
+body [data-testid=stExpander] details>summary:hover {background:var(--hz-control)!important}
+body [data-testid=stExpander] summary :is([data-testid=stMarkdownContainer],p,[data-testid=stIconMaterial]) {
+  color:inherit!important;-webkit-text-fill-color:currentColor!important
+}
+body [data-testid=stDateInputCalendar],
+body [data-testid=stDateInputCalendar] :is([role=application],header,button,table,th,td,[role=button]) {
+  background:var(--hz-card)!important;color:var(--hz-text)!important;-webkit-text-fill-color:currentColor!important;
+  border-color:var(--hz-old)!important
+}
+body [data-testid=stDateInputCalendar] {
+  max-width:calc(100vw - 12px);max-height:calc(100dvh - 16px);overflow:auto
+}
+body [data-testid=stDateInputCalendar] :is([data-selected], [role=button]:hover) {
+  background:var(--hz-selected)!important;font-weight:700
+}
+body [data-testid=stDateInputCalendar] :is([data-selection-start],[data-selection-end],[aria-selected=true]:only-child) {
+  background:var(--hz-button)!important;color:var(--hz-on)!important;text-decoration:underline
+}
+body [data-testid=stDateInputCalendar] :is([data-disabled],:disabled,[aria-disabled=true]) {
+  color:var(--hz-muted)!important;background:var(--hz-control)!important;opacity:1!important
+}
+body [data-testid=stDateInputCalendar] :is(button,[role=button]):focus-visible {
+  outline:3px solid var(--hz-focus)!important;outline-offset:1px
+}
+body :is([data-testid=stDateInputField], [data-testid=stNumberInputContainer], .react-aria-ComboBox>[role=group])
+  :is([data-placeholder],:disabled) {color:var(--hz-muted)!important;opacity:1}
+body :is([data-testid=stDateInputField], [data-testid=stNumberInputContainer], .react-aria-ComboBox>[role=group])
+  :is([aria-invalid=true],:invalid) {color:var(--hz-warn)!important;text-decoration:underline}
+body :is([data-testid=stDateInputField], [data-testid=stNumberInputContainer]):has([aria-invalid=true],:invalid) {
+  border:2px solid var(--hz-warn)!important
+}
+body [role=listbox] [role=option] {min-height:44px;color:var(--hz-text)!important;-webkit-text-fill-color:currentColor}
+body [role=listbox] [role=option]:is([data-focused],[aria-selected=true],:hover) {
+  background:var(--hz-selected)!important;font-weight:700;text-decoration:underline
+}
+body :is(.st-key-today_training,[class*=st-key-weight_stream_]) {
+  background:var(--hz-card);border-color:var(--hz-border);border-radius:var(--hz-radius)
+}
+body [class*=st-key-weight_stream_] [data-testid=stMarkdownContainer]:first-child p {
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+body :is(.st-key-page_period,.st-key-overview_period) [data-testid=stRadioOption] {
+  min-width:44px;border-color:var(--hz-old)
+}
+body [data-testid=stMain] :is([data-testid=stButton],[data-testid=stFormSubmitButton]) button:not([kind=primary]) {
+  border-color:var(--hz-old)
+}
+body [data-testid=stDateInput] {container:datepicker / inline-size}
+@container datepicker (max-width:19rem) {
+  body [data-testid=stDateInputFieldsScroller]:has([data-range-field]) {
+    display:grid;justify-content:start;gap:4px;padding-block:6px
+  }
+  body [data-testid=stDateInputFieldsScroller]:has([data-range-field]) > :not([data-range-field]) {
+    display:none
+  }
+}
+body [data-testid=stDateInputCalendar] :is([role=button],button)::before,
+body [data-testid=stDateInputCalendar] :is([role=button],button)::after {
+  background:transparent!important
+}
+body [data-testid=stDateInputCalendar] :is(th, [data-testid=stDateInputQuickSelect] > div, svg),
+body [data-testid=stDateInputField] [data-testid=stDateInputFieldsScroller]>span {
+  color:var(--hz-text)!important;-webkit-text-fill-color:currentColor!important
+}
+body [data-testid=stDateInputCalendar] button svg {color:inherit!important}
+
+@container datepicker (max-width:19rem) {
+  body [data-testid=stDateInputFieldsScroller] [data-range-field] {
+    display:flex;gap:.25rem;align-items:center;margin-inline:0;padding-inline:0;
+  }
+  body [data-testid=stDateInputFieldsScroller] [data-range-field]::before {
+    font-size:.8rem;color:var(--hz-muted);-webkit-text-fill-color:currentColor
+  }
+  body [data-testid=stDateInputFieldsScroller] [data-range-field=start]::before {content:"起"}
+  body [data-testid=stDateInputFieldsScroller] [data-range-field=end]::before {content:"止"}
+}
+body [data-testid=stNumberInputContainer] button:disabled {border-color:var(--hz-old)!important}
+body [class*=st-key-weight_stream_] [data-testid=stVerticalBlock]>div:first-child p {
+  font-weight:650;font-size:1.15rem;line-height:1.4
+}
+body .st-key-today_training [data-testid=stVerticalBlock]>div:first-child p {font-weight:650}
+/* Streamlit link buttons render as anchors. Their nested label and surface must use one theme. */
+body [data-testid=stLinkButton] a {
+  background:var(--hz-card)!important;color:var(--hz-text)!important;
+  -webkit-text-fill-color:currentColor!important;border:1px solid var(--hz-old)!important;
+  min-height:44px;border-radius:.75rem;white-space:normal;overflow-wrap:anywhere
+}
+body [data-testid=stLinkButton] a :is([data-testid=stMarkdownContainer],p,span,svg) {
+  color:inherit!important;-webkit-text-fill-color:currentColor!important
+}
+body [data-testid=stLinkButton] a:is(:hover,:focus-visible,:active) {
+  background:var(--hz-selected)!important;border-color:var(--hz-focus)!important;
+  text-decoration:underline;text-underline-offset:.2em
+}
+body [data-testid=stLinkButton] a:focus-visible {
+  outline:3px solid var(--hz-focus)!important;outline-offset:2px;scroll-margin-block:6rem
+}
+body [data-testid=stLinkButton] a[aria-disabled=true] {
+  color:var(--hz-muted)!important;background:var(--hz-control)!important;
+  border-style:dashed!important;opacity:1!important;text-decoration:none
+}

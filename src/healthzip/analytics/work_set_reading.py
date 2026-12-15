@@ -1,0 +1,248 @@
+"""Display a recorded set without granting it permission to anchor a comparison."""
+
+from healthzip.science.contracts import finite, instant
+from healthzip.science.semantics import flatten_record
+
+from .report_observations import load_label
+from .training_performance import ENDPOINTS
+
+CONDITIONS = {
+    "equipment_instance_id": "器械",
+    "load_basis": "重量口径",
+    "side": "侧别",
+    "repetition_semantics": "重复方式",
+    "rom_protocol": "动作幅度",
+    "mechanically_relevant_settings": "器械设置",
+    "load_unit": "重量单位",
+    "load": "重量",
+    "settings": "器械设置",
+    "definition_version": "动作定义",
+    "exercise_position": "动作顺序",
+    "measurement_mode": "测量方式",
+    "variant_id": "动作变式",
+    "effective_bar_mass_kg": "杆重",
+    "assistance_method": "辅助方式",
+    "implement_count": "器具数量",
+    "symmetric_loading": "两侧配重",
+}
+
+
+def missing_labels(point):
+    codes = set(point.get("limitations", ()))
+    fields = (point.get("condition") or {}).get("missing_comparability_fields", ())
+    labels = [
+        label for k, label in CONDITIONS.items() if "daily_missing_" + k in codes or k in fields
+    ]
+    if point.get("load_basis") == "unknown":
+        labels.append("重量口径")
+    if not labels and "conditions_unknown" in codes:
+        labels.append("动作条件")
+    return list(dict.fromkeys(labels))
+
+
+def known_changes(left, right):
+    """An omitted field is not evidence of a changed setup."""
+
+    def value(point, key):
+        condition = point.get("condition") or {}
+        v = condition.get(key, point.get(key))
+        return None if v in (None, "", "unknown") else v
+
+    changes = []
+    for key, label in CONDITIONS.items():
+        a, b = value(left, key), value(right, key)
+        if a is not None and b is not None and a != b:
+            changes.append(label)
+    return list(dict.fromkeys(changes))
+
+
+def work_point(raw, zone):
+    from healthzip.training.daily_history import daily_identity
+    from healthzip.workflows.report_attempts import actual_label, restriction, stop_status
+    from healthzip.workflows.report_reading import rir_label
+
+    row = flatten_record(raw)
+    mode = row.get("measurement_mode")
+    field, unit = ENDPOINTS.get(mode, (None, None))
+    at = row.get("ended_at") or row.get("started_at")
+    local = instant(at).astimezone(zone) if at else None
+    identity = daily_identity(row)
+    point = {
+        **row,
+        "occurred_at": at,
+        "date": local.date().isoformat() if local else None,
+        "local_time": local.strftime("%H:%M") if local else None,
+        "load": finite(row.get("load_value")),
+        "value": finite(row.get(field)),
+        "unit": unit,
+        "limitations": identity["reason_codes"],
+    }
+    blocked = row.get("completion_state") == "aborted"
+    point["status"] = stop_status(point) if blocked else restriction(point)
+    if row.get("conflicted"):
+        point["status"] += " 有待核对的修订冲突"
+    point["actual_label"] = actual_label(point)
+    point["load_label"] = load_label(point["load"], point.get("load_unit"), point.get("load_basis"))
+    point["reserve"] = rir_label(row)
+    point["missing"] = missing_labels(point)
+    return point
+
+
+def describe(point):
+    at = (point["date"] + " " + point["local_time"]) if point["date"] else "时间未填"
+    group = f"第 {point['set_position']} 组" if point.get("set_position") else "组位未知"
+    side = {"left": "左侧", "right": "右侧"}.get(point.get("side"))
+    return " · ".join(
+        s
+        for s in (
+            at,
+            side,
+            group,
+            point["load_label"],
+            point["actual_label"],
+            point["status"],
+            "RIR " + point["reserve"],
+        )
+        if s
+    )
+
+
+def recent_work_readings(sets, zone):
+    """A pair must be adjacent actuals, including attempts that interrupt the series."""
+    from collections import Counter, defaultdict
+
+    from healthzip.training.daily_history import daily_comparability
+
+    groups = defaultdict(list)
+    for raw in sets:
+        if raw.get("set_type") != "work" or raw.get("deleted_at"):
+            continue
+        if raw.get("completion_state") not in {"completed", "aborted"} or not raw.get("ended_at"):
+            continue
+        p = work_point(raw, zone)
+        groups[p.get("exercise_id"), p.get("set_position")].append(p)
+    result = []
+    for (exercise, position), points in groups.items():
+        points.sort(key=lambda p: instant(p["occurred_at"]))
+        last = points[-1]
+        name = last.get("exercise_name") or last.get("raw_exercise_name") or exercise
+        slot = f"第 {position} 组" if position else "组位不明"
+        subject = f"{name} · {slot} · 共 {len(set(p['session_id'] for p in points))} 场"
+        stopped = sum(p["completion_state"] == "aborted" for p in points)
+        if stopped:
+            finished = len({p["session_id"] for p in points if p["completion_state"] == "completed"})
+            subject += f"（有完成组的 {finished} 场，中止 {stopped} 组）"
+        counts = Counter(p["session_id"] for p in points)
+        dates = Counter(instant(p["occurred_at"]) for p in points)
+        pair = points[-2:]
+        ambiguous = any(
+            counts[p["session_id"]] != 1 or dates[instant(p["occurred_at"])] != 1 for p in pair
+        )
+        reason = []
+        if ambiguous:
+            reason.append("同场重复或同刻，无法唯一配对")
+        missing = list(dict.fromkeys(m for p in pair for m in p["missing"]))
+        if missing:
+            reason.append("待确认" + "、".join(missing))
+        if len(pair) == 1:
+            reason.append("没有上次记录")
+        else:
+            changes = known_changes(*pair)
+            if changes:
+                reason.append("、".join(changes) + "有变化")
+            if not reason and not (
+                exercise and position and daily_comparability(*pair)["comparable"]
+            ):
+                reason.append("组位或动作条件待核对")
+        if any(p["status"] for p in pair):
+            reason.append("存在受限或中止记录")
+        if any(
+            p["value"] is None
+            or (
+                p.get("load_basis") != "bodyweight_no_external"
+                and (p.get("load") is None or not p.get("load_unit"))
+            )
+            for p in pair
+        ):
+            reason.append("测量或负荷缺项")
+        delta = None
+        if not reason:
+            delta = last["value"] - pair[0]["value"]
+
+        def record(p):
+            at = p["date"] + " " + p["local_time"]
+            side = {"left": "左侧", "right": "右侧"}.get(p.get("side"), "")
+            return f"{at} {side}{p['load_label']} × {p['actual_label']}" + (
+                "，" + p["status"] if p["status"] else ""
+            )
+
+        text = (
+            subject
+            + "，"
+            + ("末两场 " if len(pair) == 2 and not ambiguous else "实记 ")
+            + "、".join(map(record, pair))
+        )
+        if delta is None:
+            text += "。" + "，".join(reason) + "，暂不比较"
+        else:
+            unit = {"repetitions": "次", "s": "秒", "m": "米"}[last["unit"]]
+            text += "，" + (f"最近 {delta:+g} {unit}" if delta else "持平")
+        result.append(
+            dict(
+                type="set_pair",
+                exercise=name,
+                exercise_id=exercise,
+                position=position,
+                date=last["ended_at"],
+                session_id=last["session_id"],
+                first_session_id=pair[0]["session_id"],
+                source_record_ids=[p["set_uuid"] for p in pair],
+                revisions=[p.get("revision") for p in pair],
+                difference=delta,
+                unit=last["unit"],
+                description=text,
+                reason="，".join(reason),
+            )
+        )
+    return result
+
+
+def after_training_rows(pairs, contexts, zone):
+    """Use the same 24 h display interval as the directional sleep pairs."""
+    from datetime import timedelta
+
+    rows = []
+    nights = set()
+    for entry in pairs["after_training"]:
+        stop = instant(entry["ended_at"]) if entry.get("ended_at") else None
+        date = instant(entry["started_at"]).astimezone(zone).strftime("%m/%d %H:%M")
+        links = []
+        if stop:
+
+            def gap(at):
+                return f"{(instant(at) - stop).total_seconds() / 60:g} 分钟后"
+
+            for sleep in entry["matches"]:
+                at = sleep["event_start"]
+                nights.add(instant(sleep["event_end"]).astimezone(zone).date())
+                links.append(
+                    f"{gap(at)}开始睡眠 {sleep['value']:g} 分钟（{sleep['protocol'][0] or '来源未记'}）"
+                )
+            for item in contexts:
+                if item.get("fatigue") is not None and stop <= instant(
+                    item["date"]
+                ) < stop + timedelta(hours=24):
+                    links.append(
+                        f"{gap(item['date'])}疲劳 {item['fatigue']}（{item.get('source') or '自报'}）"
+                    )
+        note = "、".join(links) or ("未见练后睡眠或疲劳记录" if stop else "结束时刻未填，无法核对")
+        rows.append(
+            dict(
+                type="post_training",
+                date=entry["started_at"],
+                session_id=entry["session_id"],
+                matched=bool(links),
+                description=date + " 开练 · " + note,
+            )
+        )
+    return rows, len(nights)

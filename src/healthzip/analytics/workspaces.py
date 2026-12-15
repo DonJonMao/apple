@@ -29,7 +29,7 @@ from healthzip.science.state import (
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
 from .v13 import metric_card
 
-SCOPE_VERSION = "body-workspace-scope-v3.1.0"
+SCOPE_VERSION = "body-workspace-scope-v3.2.0"
 _SPECS = {
     "心率": (("resting_heart_rate_bpm", "hrv_sdnn_ms", "heart_rate_bpm"), ("STATE-RHR", "STATE-SDNN")),
     "心率 / HRV": (("resting_heart_rate_bpm", "hrv_sdnn_ms", "heart_rate_bpm"), ("STATE-RHR", "STATE-SDNN")),
@@ -188,8 +188,8 @@ def _cached_source_rows(repo, table, canonical_types, start, cutoff, timings=Non
     return list(rows.values())
 
 
-def _vo2_view(records, cutoff, start, timezone_name):
-    metric = evaluate_observation("OBS-VO2-REPORTED", records, cutoff_time=cutoff.isoformat(),
+def _vo2_view(records, cutoff, start, timezone_name, *, visible_at=None):
+    metric = evaluate_observation("OBS-VO2-REPORTED", records, cutoff_time=(visible_at or cutoff).isoformat(),
         window_start=start.isoformat(), window_end=cutoff.isoformat(), context={"timezone": timezone_name})
     points = []
     for stream in (metric.get("value") or {}).get("streams", []):
@@ -280,7 +280,7 @@ def _ordinary_heart_observations(records, start, cutoff, zone, *, display_limit=
 
 def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shanghai", cutoff_time=None,
                       *, period=None, window_start=None, source_filter=None, baseline_days=DEFAULT_BASELINE_DAYS,
-                      comparison_start=None, comparison_end=None, sleep_window_end=None,
+                      comparison_start=None, comparison_end=None, sleep_window_end=None, window_end=None,
                       card_stream=None):
     """Read only the page's scientific dependencies, using one committed snapshot.
 
@@ -307,12 +307,15 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
             {"workspace": workspace, "timezone": timezone_name, "date": cutoff.astimezone(zone).date().isoformat()},
             lambda: cutoff.isoformat(), dependencies=dependencies, max_age_seconds=WORKSPACE_CACHE_SECONDS))
     visible_at = cutoff
-    # A retrospective sleep search uses the currently visible revisions of
-    # events in the selected dates. Explicit as-of analyses keep their cutoff.
+    # Event time and revision visibility are independent. Preserve the older sleep API.
     if sleep_window_end is not None:
         if workspace != "睡眠":
             raise ValueError("sleep_window_end_requires_sleep_workspace")
-        cutoff = min(visible_at, instant(sleep_window_end))
+        if window_end is not None:
+            raise ValueError("multiple_workspace_window_ends")
+        window_end = sleep_window_end
+    if window_end is not None:
+        cutoff = min(visible_at, instant(window_end))
     start, cutoff = workspace_window(cutoff, timezone_name, period=period,
                                      window_days=window_days, window_start=window_start)
     if start > cutoff:
@@ -373,7 +376,7 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
             ordinary_latest = None
             if "heart_rate_bpm" in canonical_types and start < cutoff:
                 ordinary_records, ordinary_plan = _body_snapshot(repo, cutoff, start, ("heart_rate_bpm",),
-                    source_filter=source_filter, timings=timings)
+                    source_filter=source_filter, timings=timings, visible_at=visible_at)
                 ordinary_latest = max((row["event_end"] for row in ordinary_records
                     if start <= instant(row["event_end"]) < cutoff), key=instant, default=None)
                 ordinary = _ordinary_heart_observations(ordinary_records, start, cutoff, zone)
@@ -387,13 +390,13 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
             context = {"timezone": timezone_name, "data_version": data_version,
                        "baseline_days": baseline_days, "comparison_window": previous}
             if workspace in {"心率", "心率 / HRV"} and start < cutoff:
-                subjective = samples_as_of(repo, cutoff.isoformat(), "subjective_log",
+                subjective = samples_as_of(repo, visible_at.isoformat(), "subjective_log",
                     window_start=start.isoformat(), window_end=cutoff.isoformat())
                 for row in subjective:
                     records.append({**row, "record_kind": "subjective_log", "id": f"subjective_log:{row['id']}",
                         "event_start": row.get("observed_at"), "event_end": row.get("observed_at")})
             recent_sleep = records
-            if visible_at > cutoff and start < cutoff:
+            if workspace == "睡眠" and visible_at > cutoff and start < cutoff:
                 recent_sleep, _ = _body_snapshot(repo, visible_at, visible_at - timedelta(hours=24),
                     scientific_types, source_filter=source_filter, timings=timings)
             metrics = {identity: evaluate(identity, recent_sleep if identity == "STATE-SLEEP-24H" else records,
@@ -401,7 +404,7 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
                        window_start=start.isoformat(), window_end=cutoff.isoformat(), context=context)
                        for identity in metric_ids} if start < cutoff else {}
             if workspace in {"心率", "心率 / HRV"} and start < cutoff:
-                metrics["STATE-FATIGUE"] = evaluate("STATE-FATIGUE", records, cutoff_time=cutoff.isoformat(),
+                metrics["STATE-FATIGUE"] = evaluate("STATE-FATIGUE", records, cutoff_time=visible_at.isoformat(),
                     window_start=start.isoformat(), window_end=cutoff.isoformat(), context=context)
             scope = {"scope_version": SCOPE_VERSION, "workspace": workspace, "full_analysis": False,
                      "canonical_types": list(canonical_types), "metric_ids": list(metric_ids), "period": period,
@@ -451,18 +454,20 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
                 daily = metrics["BODY-MASS-DAILY"]
                 output["weight"] = {"card": metric_card(metrics["BODY-MASS-TREND"]), "daily": [
                     {"date": fact["date"], "kg": fact["value"], "source": source,
-                     "source_ids": fact["source_ids"], "algorithm_version": daily["algorithm_version"]}
+                     "source_ids": fact["source_ids"], "algorithm_version": daily["algorithm_version"],
+                     "observations": fact["observations"], "numeric_provenance": fact["numeric_provenance"],
+                     "statistic_kind": fact["statistic_kind"], "n": fact["n"]}
                     for source, facts in (daily["value"] or {}).items() for fact in facts]}
                 if not output["weight"]["daily"]:
-                    latest, pages = _latest_weight_observations(repo, cutoff, start, timezone_name, source_filter)
+                    latest, pages = _latest_weight_observations(repo, visible_at, start, timezone_name, source_filter)
                     output["weight"]["latest_observations"] = latest
                     scope["history_reference"] = {"selection": "latest_visible_usable_weight_by_event_time",
-                        "scope": "outside_selected_window", "cutoff_time": cutoff.isoformat(),
+                        "scope": "outside_selected_window", "cutoff_time": visible_at.isoformat(),
                         "searched_time_pages": pages, "included_in_window_metrics": False}
             if "vo2_max_ml_kg_min" in canonical_types:
-                output["vo2"] = _vo2_view(records, cutoff, start, timezone_name)
+                output["vo2"] = _vo2_view(records, cutoff, start, timezone_name, visible_at=visible_at)
                 if not output["vo2"]["points"]:
-                    output["vo2"]["latest_observations"] = _historical_vo2(repo, cutoff, start, timezone_name, source_filter)
+                    output["vo2"]["latest_observations"] = _historical_vo2(repo, visible_at, start, timezone_name, source_filter)
                 scope["vo2_scope"] = "latest_visible_revision_in_selected_window"
                 scope["metrics"]["OBS-VO2-REPORTED"] = output["vo2"]["metric"]
             timings["scientific_evaluation_ms"] = (perf_counter() - evaluated) * 1000

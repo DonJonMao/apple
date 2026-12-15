@@ -8,14 +8,14 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from healthzip.science.contracts import canonical_hash, instant
+from healthzip.science.contracts import canonical_hash, finite, instant
 from healthzip.science.semantics import analysis_task, comparable, flatten_record
 from healthzip.science.strength import _completed
 
 from .semantics import condition_snapshot, timestamp
 
-MATCH_VERSION = "daily-exercise-history-1.0.0"
-SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.2.0"
+MATCH_VERSION = "daily-exercise-history-1.1.0"
+SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.3.0"
 
 
 def daily_identity(record):
@@ -65,6 +65,67 @@ def _time(value):
 def _observed(row):
     return (row.get("completion_state") in {"completed", "aborted", "in_progress"}
             or bool(row.get("started_at") or row.get("ended_at")))
+
+
+def _work_attempts(rows, current, cutoff):
+    """Keep the latest usable work and unresolved restrictions independently.
+
+    A later completion can close only its own position, physical task and
+    recorded load. Never order ties/undated attempts by ID or by import time.
+    """
+    from healthzip.science.applicability import candidate_applicability
+
+    from .daily_decisions import attempt_limits
+    from .option_scope import work_positions
+
+    positions = work_positions(rows)
+    completed, cleared_by, barriers = {}, {}, []
+    for row in rows:
+        if row.get("set_type") != "work" or not _observed(row):
+            continue
+        when = _time(row.get("ended_at"))
+        available = _time(row.get("available_at"))
+        if (when and when > cutoff) or (available and available > cutoff):
+            continue
+        actual = flatten_record(row)
+        position = positions.get(row["set_uuid"])
+        limits = attempt_limits(actual)
+        # An explicitly different unilateral task is outside this scope. A
+        # missing side is not evidence that symptoms do not apply.
+        if (current.get("side") in ("left", "right") and actual.get("side") in ("left", "right")
+                and actual["side"] != current["side"]):
+            continue
+        if (current.get("equipment_instance_id") and actual.get("equipment_instance_id")
+                and actual["equipment_instance_id"] != current["equipment_instance_id"]):
+            continue
+        if not limits and not (position and when and available and _completed(actual) and not row.get("conflicted")):
+            continue
+        matches = _review_comparability(row, current)["comparable"]
+        task = (position, finite(actual.get("load_value")), actual.get("load_unit"))
+        detail = {**row, "work_position": position}
+        if limits:
+            barriers.append((when, task if matches and not row.get("conflicted") else None, detail))
+        elif matches:
+            latest = completed.setdefault(position, [])
+            if latest and when > _time(latest[0]["ended_at"]):
+                latest.clear()
+            if not latest or when == _time(latest[0]["ended_at"]):
+                latest.append(detail)
+            if (task[1] is not None and task[2] and candidate_applicability(actual)["applicable"] is True
+                    and (task not in cleared_by or when > cleared_by[task][0])):
+                cleared_by[task] = (when, row)
+    pending, resolved = [], []
+    for when, task, row in barriers:
+        if when and task in cleared_by and cleared_by[task][0] > when:
+            later = cleared_by[task][1]
+            resolved.append({"set_uuid": row["set_uuid"], "revision": row["revision"],
+                             "reason": "later_qualified_same_work_set",
+                             "later_set_uuid": later["set_uuid"], "later_revision": later["revision"]})
+        else:
+            pending.append(row)
+    pending.sort(key=lambda row: _time(row.get("ended_at")) or cutoff, reverse=True)
+    return {"restriction_records": pending, "resolved_restrictions": resolved,
+            "latest_work_completions": [r for key in sorted(completed) for r in completed[key]]}
 
 
 def _replay(events):
@@ -227,7 +288,9 @@ def select_daily_history(service, instance, *, cutoff_time, history=None):
               "records": grouped[previous_id]} for when, previous_id in candidates
              if previous_id != identity]
     stable_selection = {key: value for key, value in selection.items() if key != "cutoff_time"}
-    return {"status": status, "match_version": MATCH_VERSION, "latest_session": latest,
+    attempts = _work_attempts([r for group in grouped.values() for r in group
+                               if not r.get("deleted_at") and not r.get("session_deleted_at")], current, cutoff)
+    return {**attempts, "status": status, "match_version": MATCH_VERSION, "latest_session": latest,
             "latest_known_time_only": bool(unranked and latest),
             "records": rows, "unranked_records": unranked, "limitations": limitations,
             "unresolved_inventory": unresolved,
@@ -278,6 +341,8 @@ def _review_comparability(historical, planned):
 
 def select_session_review_history(instance, prepared):
     """Prefer the latest comparable completed instance, then descriptive history."""
+    from .daily_decisions import attempt_limits
+
     cutoff_time = prepared["cutoff_time"]
     cutoff = instant(cutoff_time)
     exercise_id = instance.get("catalog_id") or instance.get("exercise_id")
@@ -288,7 +353,7 @@ def select_session_review_history(instance, prepared):
     groups, exclusions, unranked = {}, [], []
     restrictions = []
     for row in prepared["history_by_exercise"].get(exercise_id, []):
-        if row["session_id"] == instance["session_id"] or not _observed(row):
+        if row["session_id"] == instance["session_id"]:
             continue
         historical = sessions.get(row["session_id"], {})
         historical_instance = instances.get(row.get("session_exercise_id"), {})
@@ -300,8 +365,10 @@ def select_session_review_history(instance, prepared):
             else "history_record_time_or_visibility_unknown" if not ended or not available or ended > cutoff or available > cutoff
             else None
         )
-        if reason != "history_record_deleted" and available and available <= cutoff:
+        if reason != "history_record_deleted":
             restrictions.append(row)
+        if not _observed(row):
+            continue
         if reason == "history_record_time_or_visibility_unknown":
             unranked.append(row)
         if reason:
@@ -318,7 +385,10 @@ def select_session_review_history(instance, prepared):
     for (session_id, instance_id), records in groups.items():
         records.sort(key=lambda row: (row.get("set_number") or 0, instant(row["ended_at"]), str(row["set_uuid"])))
         occurred = max(instant(row["ended_at"]) for row in records)
-        matched = [row for row in records if row["daily_comparability"]["comparable"]]
+        matched = [row for row in records if row["daily_comparability"]["comparable"]
+                   and not attempt_limits(flatten_record(row))]
+        if matched:
+            occurred = max(instant(row["ended_at"]) for row in matched)
         candidates.append((bool(matched), occurred, str(session_id), str(instance_id), records, matched))
     from .option_scope import work_positions
 
@@ -352,18 +422,9 @@ def select_session_review_history(instance, prepared):
         records, matched, latest = [], [], None
         status = ("history_visibility_unknown" if exclusions or exercise_id in prepared["legacy_exercise_ids"]
                   else "no_history")
-    # Preserve the latest same-action safety observations even if their
-    # conditions prevented selection as the user's historical comparison.
-    known_restrictions = [row for row in restrictions if _time(row.get("ended_at") or row.get("started_at"))]
-    latest_time = max((instant(row.get("ended_at") or row["started_at"]) for row in known_restrictions),
-                      default=None)
-    # Keep tied attempts from separate sessions. UUID order is not chronology.
-    latest_sessions = {row["session_id"] for row in known_restrictions
-                       if instant(row.get("ended_at") or row["started_at"]) == latest_time}
-    restriction_records = [row for row in restrictions if not _time(row.get("ended_at") or row.get("started_at"))
-                           or row["session_id"] in latest_sessions]
+    attempts = _work_attempts(restrictions, current, cutoff)
     return {**source_info, "match_version": SESSION_REVIEW_MATCH_VERSION, "status": status, "latest_session": latest,
             "records": records, "comparable_set_uuids": [row["set_uuid"] for row in matched],
             "reason_codes": sorted({r for row in records for r in row["daily_comparability"]["reason_codes"]}),
-            "unranked_records": unranked, "restriction_records": restriction_records,
+            "unranked_records": unranked, **attempts,
             "exclusions": exclusions, "cutoff_time": cutoff_time}

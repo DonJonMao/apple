@@ -166,6 +166,9 @@ def _session(svc, identity):
             row.get("completion_state") == "completed" and not row.get("deleted_at")
             for row in item["sets"]
         )
+    from healthzip.training.free_recording import attach_options
+
+    attach_options(svc, session, datetime.now(timezone.utc).isoformat())
     return session
 
 
@@ -444,6 +447,7 @@ def _session_review_reading(repo, session, state):
     """Project the persisted review without evaluating or issuing advice."""
     from healthzip.ai.muscle_judgment import existing_candidates
     from healthzip.training.session_review import load_review, review_reading_status, review_state
+    from healthzip.ui.training_context import recording_context
     from healthzip.workflows.muscle_judgment_reading import state_reading, workbench_reading
 
     saved = review_state(repo, session["id"], context_id=state.get("context_id"))
@@ -460,7 +464,8 @@ def _session_review_reading(repo, session, state):
         for action in value.get("actions", []):
             history = action.get("history") or {}
             action = {**action, "history": {key: history[key] for key in (
-                "status", "latest_session", "records", "limitations", "reason_codes",
+                "status", "latest_session", "records", "limitations", "reason_codes", "restriction_records",
+                "latest_work_completions",
             ) if key in history}}
             if check := action.get("local_applicability"):
                 action["state_reading"] = state_reading(check)
@@ -497,7 +502,9 @@ def _session_review_reading(repo, session, state):
                 "labels": _review_registry_labels()}
 
     job = state.get("session_review_job_public") or {}
-    return {**saved, "review": project(review), "historical_review": project(historical),
+    projected = project(review)
+    return {**saved, "review": projected, "historical_review": project(historical),
+            "set_context": recording_context(session, review) if projected and projected["reading_permission"] == "permitted" else {},
             "job": job if job.get("session_id") == session["id"] else None}
 
 
@@ -604,19 +611,21 @@ def _add_exercises(svc, payload, event_id):
             if exercise_id in existing and not repeat:
                 raise TrainingError("所选动作已在本场训练中，请明确选择“再次添加此动作”")
             exercise = svc.get_exercise(exercise_id)
-            # A catalog default is not a user's confirmation. Only reuse an
-            # explicitly confirmed, unchanged definition from prior instances.
             condition = {}
-            previous = svc.conn.execute(
-                "SELECT condition_json FROM training_session_exercise WHERE user_id=? "
-                "AND catalog_id=? AND definition_version=? ORDER BY rowid DESC LIMIT 1",
-                (svc.user_id, exercise_id, exercise["definition_version"]),
-            ).fetchone()
-            if previous:
-                candidate = json.loads(previous[0])
-                if candidate.get("load_basis_confirmed") is True:
-                    condition = candidate
-                    condition.pop("reviewed_anatomy_snapshot", None)
+            # v1 commands predate the per-session choice. Preserve their
+            # reviewed mapping contract. The current free picker defers reuse
+            # until the chosen previous set has been explicitly confirmed.
+            if not (isinstance(item, dict) and item.get("defer_conditions") is True):
+                previous = svc.conn.execute(
+                    "SELECT condition_json FROM training_session_exercise WHERE user_id=? "
+                    "AND catalog_id=? AND definition_version=? ORDER BY rowid DESC LIMIT 1",
+                    (svc.user_id, exercise_id, exercise["definition_version"]),
+                ).fetchone()
+                if previous:
+                    candidate = json.loads(previous[0])
+                    if candidate.get("load_basis_confirmed") is True:
+                        condition = candidate
+                        condition.pop("reviewed_anatomy_snapshot", None)
             instance_id = _event(eid, f"exercise:{index}")
             # As in TrainingService.start_session, all rows of this single
             # atomic operation share its visibility timestamp. Nested public
@@ -710,6 +719,11 @@ def _dispatch(svc, action, p, state, event_id):
         state["selected_date"] = result["session_date"]
         state["month"] = result["session_date"][:7]
         return result
+    if action == "record_conditions":
+        from healthzip.training.free_recording import record_conditions
+
+        return record_conditions(svc, p, state["session_id"], _revision(p), event_id,
+                                 datetime.now(timezone.utc).isoformat())
     if action == "add_exercises":
         return _add_exercises(svc, p, event_id)
     if action in {"add_set", "copy_history"}:

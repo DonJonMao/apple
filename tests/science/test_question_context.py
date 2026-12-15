@@ -143,7 +143,7 @@ def test_w4_empty_repo_and_profile_action_feedback_cache_asof(tmp_path, monkeypa
     first = ask(repo, "W4", timezone_name="UTC")
     review = first["action_reviews"][0]
     assert first["goal_context"]["goal"] == "strength"
-    assert first["analysis_version"] == baseline["analysis_version"] == "body-questions-1.5"
+    assert first["analysis_version"] == baseline["analysis_version"] == "body-questions-1.6"
     assert first["guidance_version"] == "question-guidance-1.2"
     assert review["execution_status"] == "unreported" and review["method_matches"]
     assert not review["view_timezone_matches"]

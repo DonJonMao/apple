@@ -105,6 +105,19 @@
             if(!local.dirty){delete ui.drafts[key];delete ui.editing[row.set_uuid];}else{p.options.keepNewInput=true;if(row.completion_state==='completed')ui.editing[row.set_uuid]=true;}
           }else delete ui.editing[row.set_uuid];
           delete ui.menus[row.set_uuid];
+          // Only an acknowledged completion moves focus. A user who has
+          // already picked another input during the save keeps that choice.
+          if(ui.view==='workbench'&&p.command.payload.complete&&!p.command.payload.correction&&
+             row.completion_state==='completed'&&!ui.endRequested&&!p.options.keepNewInput){
+            const focused=document.activeElement?.dataset?.set;
+            const {target}=recordChoices();
+            if(target&&(!focused||focused===row.set_uuid)){
+              chooseRecord(target.inst,target.row);
+              ui.expanded=target.inst.id;
+              delete ui.collapsed?.[ui.expanded];
+              ui.focusSet=target.row.set_uuid;
+            }
+          }
         }
       }
       if(['start_session','copy_session'].includes(p.command.action)){
@@ -117,6 +130,7 @@
       if(['add_set','copy_history'].includes(p.command.action)){ui.view='workbench';ui.expanded=p.command.payload.instance_id;const list=sets(instance(ui.expanded)||{});ui.scrollTo=list.length?`set-row-${list.at(-1).set_uuid}`:null;ui.focusSet=list.at(-1)?.set_uuid;delete ui.collapsed?.[ui.expanded];}
       if(p.command.action==='end_session'){
         ui.endRequested=false; delete ui.discardReviewed; ui.view='detail';
+        ui.scrollTo='session-result';
         notice={kind:'ok',text:r.data?.discarded_draft_count
           ? `训练已结束，已放弃 ${r.data.discarded_draft_count} 个未完成组。完成记录已保留。`
           : '训练已结束，实际记录已保留。未完成组仍保持原状态。'};
@@ -147,6 +161,7 @@
            row?.revision===body.base_revision+1&&r.data?.set_uuid===body.set_id)local.base_revision=row.revision;
         notice={kind:'ok',text:'已保存本组计划，实际记录仍可填写。'};
       }
+      if(p.command.action==='record_conditions')conditionReceipt(p.command.payload,r.data);
       if(p.command.action==='legacy')ui.legacyReturn=true;
       if(p.options.nextView&&!p.options.keepNewInput)ui.view=p.options.nextView;
       ui.lastError=null;ui.failedCommand=null;
@@ -254,6 +269,8 @@
   }
   function historyLabel(history) {
     if(history.status==='no_history'||history.status==='first_record')return '首次记录';
+    if(history.status==='history_not_comparable'&&(history.reason_codes||[]).some(v=>v.startsWith('daily_missing_')))
+      return '历史实记，条件待核对';
     if(['history_not_comparable','conditions_differ','different_conditions'].includes(history.status))return '有历史，条件不同';
     if(history.latest_session&&(history.records||[]).length)return '上次实际完成';
     return '暂无可核对的历史参考';
@@ -387,6 +404,18 @@
       ${(clue.limitations||[]).map(line=>`<p class="helper">${esc(line)}</p>`).join('')}
     </details>`).join('');
   }
+  function restrictedHistory(history) {
+    const rows=history?.restriction_records||[];
+    if(!rows.length)return '';
+    const originals=(list,label)=>list.map(row=>{
+      const stamp=row.ended_at||row.started_at;
+      return `<p data-history-set-id="${esc(row.set_uuid)}" data-revision="${esc(row.revision)}">
+        ${label} · ${stamp?date(stamp,true):'时间待核对'} · 第 ${esc(row.work_position??'—')} 个工作组<br>
+        ${observation(row)} · 原组 ${esc(row.set_number??'—')} · 修订 ${esc(row.revision)}</p>`;
+    }).join('');
+    return `<details class="tight" data-testid="restricted-originals"><summary>核对受限原组和最近可比完成</summary>
+      ${originals(rows,'待核对')}${originals(history.latest_work_completions||[],'最近可比完成')}</details>`;
+  }
   function reviewCard(inst,rows,basis) {
     const view=reviewState(),action=reviewAction(inst.id);
     const history=action?.history||{},latest=history.latest_session;
@@ -397,10 +426,11 @@
     const planTitle=reviewStatus(view).locked?'开练时计划':rows.some(r=>r.adopted_from)||view.status==='stale'?'当前计划':'本次原计划';
     return `${view.status==='ready'&&action?.state_reading&&view.review.today_reading?.instance_id!==inst.id?`<p class="action-check">${esc(action.state_reading)}</p>`:''}
       ${actionReading(action)}
+      ${restrictedHistory(history)}
       <div class="review-columns" data-testid="review-action-${esc(inst.id)}" data-equipment-instance-id="${esc(equipment)}">
       <section data-testid="original-plan-${esc(inst.id)}" id="review-plan-${esc(inst.id)}" tabindex="-1"><h3>${planTitle}</h3>${planReading(planned)}<small>${esc(basis)}</small>
         ${equipment?`<p class="helper evidence-refs">计划位置 ${esc(action.position+1)} · 器械 ${esc(equipment)}</p>`:''}</section>
-      <section data-testid="previous-actual-${esc(inst.id)}"><h3>${action?historyLabel(history):'上次实际完成'}</h3>
+      <section data-testid="previous-actual-${esc(inst.id)}"><h3>${inst.free_recording?.sources[0]?.missing.length?'有实记，条件待确认':action?historyLabel(history):'上次实际完成'}</h3>
         ${latest?`<p class="helper">${date(latest.occurred_at||latest.started_at)} · ${(history.records||[]).length} 个实际组</p>
           ${(history.records||[]).map((row,index)=>{const r=row.observation||row;return `<p>第 ${esc(r.set_number??index+1)} 组 · ${observation(r)}</p>`;}).join('')}
           ${button('review-history','查看历史组','quiet',`data-id="${esc(inst.id)}"`)}`:
@@ -434,6 +464,11 @@
         ['restricted','fatigue'].includes(a.local_applicability?.status)))
       return '先处理已记录的限制，仍可自行记录实际情况。';
     const held=status=>actions.some(a=>a.groups?.some(g=>g.options?.some(o=>o.confirmation?.status===status)));
+    const block=actions.flatMap(a=>a.groups||[]).flatMap(g=>g.options||[])
+      .find(o=>o.confirmation?.status==='equipment_unavailable')?.confirmation;
+    if(block)return block.reason+'。只保留试算，不改计划。';
+    if(actions.some(a=>a.reason_codes?.includes('confirmed_equipment_steps_required')))
+      return '请先核对本场器械的可用档位和单位，仍可按实际情况记录。';
     if(held('already_planned'))return '方案已在计划中，无需重复采纳。';
     if(held('conditions_unconfirmed'))return '原组归属或执行条件待核对，先查看本组依据。';
     if(held('other_group'))return '其他组实绩只作参考，不能据此改写本组计划。';
@@ -512,7 +547,8 @@
       status==='unavailable'?'训练前回顾暂不可用，可继续记录。':
       busy&&job.phase!=='explanation'?'回顾准备中，可直接记录。':
       status==='stale'&&view.change==='state'?'状态记录已变化，请核对当前感受后再看建议。':
-      status==='stale'&&view.change==='plan'?'本次计划已修改，原回顾已过期。':
+      status==='stale'&&view.change==='plan'?'本次计划已修改，原回顾已过期。请核对侧别、器械和本组计划。':
+      status==='stale'&&view.change==='equipment'?'器械档位已变化，请核对可用重量和单位。':
       status==='stale'?'计划、状态或依据已更新，原回顾已过期。':
       job?.message||(status==='not_generated'?'本场尚未生成回顾，可直接记录。':'');
     const refusal=notice?.kind==='error'&&ui.lastError?.action==='apply_session_review_option';
@@ -861,6 +897,18 @@
   }
   function todayReading(view) {
     const review=view.review,today=review?.today_reading,inst=focusInstance(today);
+    if(reviewStatus(view).locked&&activeSession(current())){
+      const {target}=recordChoices();
+      if(target){
+        const {inst:item,row}=target;
+        return `<div class="in-session" data-testid="current-record">
+          <h3>${esc(itemTitle(item)+setLabel(item,row,true))}</h3>
+          ${recordBasis(item,row,true)}
+          ${reviewLinks(view,item,roleNumber(item,row))}
+        </div>`;
+      }
+      return '<p>已没有待填组。核对本次记录后可以结束训练。</p>';
+    }
     if(!today)return `${trainingState(review?.actions)}${reviewLinks(view,inst)}`;
     const check=reviewAction(inst?.id)?.local_applicability;
     const limited=Boolean(check?.limitations?.length||check?.pending?.length||check?.candidate_permitted===false||today.plan_check);
@@ -928,7 +976,7 @@
       ${muscleJudgmentReading(review.muscle_judgment_reading,locked,Boolean(review.observations),review.explanation_attached)}`:'';
     return `<section class="form-panel session-review" data-testid="session-review" data-review-status="${esc(status)}"
         data-review-id="${esc(review?.review_id||'')}">
-      <div class="row between wrap"><h2>训练前回顾</h2>
+      <div class="row between wrap"><h2>${locked&&activeSession(current())?'当前记录':'训练前回顾'}</h2>
         ${review?.cutoff_time?`<small>${locked?'开练时版本':'记录截止'} · ${date(review.cutoff_time,true)}</small>`:''}
       </div>
       ${note?`<p class="tight" role="status">${esc(note)}</p>`:''}
@@ -959,17 +1007,200 @@
     </section>`;
   }
 
+  function resultSummary(s,list,all) {
+    const actual=all.filter(r=>['completed','aborted','failed'].includes(r.completion_state));
+    const last=actual.map(r=>r.ended_at||r.started_at).filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
+    const counts=[
+      ['已完成',actual.filter(r=>r.completion_state==='completed').length],
+      ['中止',actual.filter(r=>r.completion_state!=='completed').length],
+      ['跳过',all.filter(r=>r.completion_state==='skipped').length],
+      ['未完成',all.filter(r=>['draft','in_progress'].includes(r.completion_state)).length],
+    ].filter(([,n],i)=>n||!i).map(([label,n])=>label+' '+n+' 组').join(' · ');
+    const lines=[],alerts=[],decreases=[],watch=[];
+    for(const inst of list){
+      const basis=inst.load_label||'重量口径待核对';
+      for(const row of sets(inst)){
+        const id=row.set_uuid,status=row.completion_state;
+        const title=itemTitle(inst)+setLabel(inst,row);
+        const context=reviewState().set_context?.[id];
+        const delta=context?.reps_difference;
+        const before=context?.previous;
+        const done=status==='completed',stopped=status==='aborted'||status==='failed';
+        const limited=stopped||row.pain_flag===true||row.pain_flag===1||row.stop_reason==='pain'||
+          row.stop_reason==='technical_limit'||['technique_limited','invalid','restricted'].includes(row.quality_status);
+        const change=delta==null?'':delta===0?'持平':(delta>0?'多 ':'少 ')+Math.abs(delta)+' 次';
+        const notice=[stopped?'中止':'',row.pain_flag===true||row.pain_flag===1||row.stop_reason==='pain'?'不适':'',
+          row.stop_reason==='technical_limit'||['technique_limited','invalid','restricted'].includes(row.quality_status)?'动作受限':''].filter(Boolean);
+        let value='';
+        if(done||stopped){
+          value=(change&&before?`<span>上次 ${esc(before.reps)} 次 → 本次 </span>`:'')+observation(row);
+          if(row.rest_recorded_s!=null)value+=' · 组前实休 '+esc(row.rest_recorded_s)+' 秒';
+          if(limited)alerts.push(title);
+          else if(delta<0)decreases.push(title);
+          else if(context?.watch)watch.push(title);
+        }else if(status==='skipped')value='已跳过 · 未做';
+        else value=pendingInput(row)?'草稿未完成 · '+observation(row):'仍待记录 · 未填实绩';
+        const state=notice.join('、')||change||(done?'已完成':'');
+        lines.push(`<li data-result-set="${esc(id)}" data-revision="${esc(row.revision)}">
+          <div><strong>${esc(title)}</strong> · ${esc(basis)}
+          ${state?`<b>${esc(state)}</b>`:''}
+          <div>${value}</div>
+          ${context?.reason&&done&&!change?`<small>${esc(context.reason)}</small>`:''}</div>
+          ${s.deleted_at?'':button('set-details','核对/更正本次','quiet',
+            `data-id="${esc(id)}" aria-label="核对/更正本次 · ${esc(title)}"`)}
+        </li>`);
+      }
+    }
+    const next=alerts[0]||decreases[0]||watch[0];
+    const missing=list.some(inst=>inst.condition?.missing_comparability_fields?.length);
+    const message=next?'下次优先核对'+next+(alerts.length?'的限制和当天感受。':'，一起记实际休息和余力。'):
+      missing?'下次先核对器械和重量口径，也可直接记实际值。':'下次按相同条件记录实绩和余力。';
+    return `<section id="session-result" class="session-result form-panel" data-testid="session-result">
+      <h2>${s.deleted_at?'已删除的训练':s.session_status==='aborted'?'本次训练中止':'本场记录'}</h2>
+      <p>${esc(counts)}</p>
+      <small>开练 ${date(s.started_at,true)} · 末组实记 ${last?date(last,true):'时间未填'} · 结束 ${date(s.ended_at,true)}</small>
+      ${s.deleted_at?'':`<div class="result-next"><span>${esc(message)}</span>
+        ${s.started_at?button('week-review','看本周变化','secondary'):''}</div>`}
+      <ul>${lines.join('')}</ul>
+    </section>`;
+  }
   function workout(detail=false){const s=current();if(!s)return {top:`${back('home')}<h1>读取训练</h1>`,body:'<div class="empty">请选择一场训练，或回到首页开始。</div>'};
     const list=instances(), all=list.flatMap(sets),done=all.filter(x=>x.completion_state==='completed').length;
     if(!list.some(x=>String(x.id)===String(ui.expanded))&&list.length)ui.expanded=list[0].id;
-    return {top:`${back('home')}<div class="title">${detail?`<h1>${esc(s.name||'自由训练')}</h1>`:button('rename',esc(s.name||'自由训练')+' '+I('edit'),'session-name','aria-label="修改训练名称"')}<div class="caption"><span data-clock="session">${elapsed(s.started_at,s.ended_at)}</span> · 已记 ${done} 组 · ${list.length} 个动作</div></div>${detail?button('session-more',I('more'),'icon','aria-label="历史训练更多操作"'):button('open-finish','结束训练','end-button','data-testid="end-training"')}`,body:`${s.plan_snapshot?.copy_source?`<div class="readonly-note" data-testid="copied-source">沿用 ${esc(s.plan_snapshot.copy_source.name)} · ${date(s.plan_snapshot.copy_source.started_at)} 的逐组安排。${button('open-copy-source','查看上次训练','quiet',`data-id="${esc(s.plan_snapshot.copy_source.session_id)}"`)}<p class="helper">上次的实际 RIR 不带入今天；完成前不计入实际训练量。</p>${s.plan_snapshot.copy_source.relation_adjustments?.length?`<p class="helper">${s.plan_snapshot.copy_source.relation_adjustments.length} 条前序组引用已不在当前安排中，未带入副本；其余可见组间安排保留。</p>`:''}</div>`:''}${detail?`<div class="readonly-note">${stateNames[s.session_status]||'历史训练'} · ${date(s.started_at,true)}${s.deleted_at?' · 已删除':''}。实际记录保留原发生时间。</div>`:''}${detail&&!s.deleted_at?button('copy-session',`${I('copy')}复制到今天`,'primary full spaced',pending?'disabled':''):''}${list.length?reviewSummary():''}<div class="workout-summary"><span>${detail?'训练记录':'逐组记录本次实际'}</span><span>RIR 可留空，0 表示无剩余次数</span></div>${list.length?list.map(inst=>exerciseCard(inst,detail)).join(''):`<div class="empty">${I('dumbbell').replace('<svg','<svg class="empty-icon"')}<h3>准备好，开始第一组</h3><p>先添加今天想练的动作。新动作会准备一个空白草稿组。</p></div>`}${sessionNotes(s)?`<div class="form-panel spaced"><h3>训练备注</h3><p class="helper">${esc(sessionNotes(s))}</p></div>`:''}`,footer:detail?`${button('home',`${I('calendar')}返回月历`,'secondary grow')}${button('session-more',I('more')+' 更多','quiet')}`:`${button('open-catalog',`${I('plus')}添加动作`,'primary','id="add-exercises-entry" data-testid="add-exercises"')}${button('notes',I('note')+'<span>训练备注</span>','icon-label')}${button('workout-more',I('more')+'<span>更多</span>','icon-label')}`,testid:detail?'training-detail':'training-workbench'};
+    return {top:`${back('home')}<div class="title">${detail?`<h1>${esc(s.name||'自由训练')}</h1>`:button('rename',esc(s.name||'自由训练')+' '+I('edit'),'session-name','aria-label="修改训练名称"')}<div class="caption"><span data-clock="session">${elapsed(s.started_at,s.ended_at)}</span> · 已记 ${done} 组 · ${list.length} 个动作</div></div>${detail?button('session-more',I('more'),'icon','aria-label="历史训练更多操作"'):button('open-finish','结束训练','end-button','data-testid="end-training"')}`,body:`${s.plan_snapshot?.copy_source?`<div class="readonly-note" data-testid="copied-source">沿用 ${esc(s.plan_snapshot.copy_source.name)} · ${date(s.plan_snapshot.copy_source.started_at)} 的逐组安排。${button('open-copy-source','查看上次训练','quiet',`data-id="${esc(s.plan_snapshot.copy_source.session_id)}"`)}<p class="helper">上次的实际 RIR 不带入今天；完成前不计入实际训练量。</p>${s.plan_snapshot.copy_source.relation_adjustments?.length?`<p class="helper">${s.plan_snapshot.copy_source.relation_adjustments.length} 条前序组引用已不在当前安排中，未带入副本；其余可见组间安排保留。</p>`:''}</div>`:''}${detail?resultSummary(s,list,all):''}${list.length?(detail?`<details class="old-review"><summary>开练时记录与回顾</summary>${reviewSummary()}</details>`:reviewSummary()):''}${detail&&!s.deleted_at?button('copy-session',`${I('copy')}复制到今天`,'quiet full spaced',pending?'disabled':''):''}<div class="workout-summary"><span>${detail?'训练记录':'逐组记录本次实际'}</span><span>RIR 可留空，0 表示无剩余次数</span></div>${list.length?list.map(inst=>exerciseCard(inst,detail)).join(''):`<div class="empty">${I('dumbbell').replace('<svg','<svg class="empty-icon"')}<h3>准备好，开始第一组</h3><p>先添加今天想练的动作。新动作会准备一个空白草稿组。</p></div>`}${sessionNotes(s)?`<div class="form-panel spaced"><h3>训练备注</h3><p class="helper">${esc(sessionNotes(s))}</p></div>`:''}`,footer:detail?`${button('home',`${I('calendar')}返回月历`,'secondary grow')}${button('session-more',I('more')+' 更多','quiet')}`:`${button('open-catalog',`${I('plus')}添加动作`,'primary','id="add-exercises-entry" data-testid="add-exercises"')}${button('notes',I('note')+'<span>训练备注</span>','icon-label')}${button('workout-more',I('more')+'<span>更多</span>','icon-label')}`,testid:detail?'training-detail':'training-workbench'};
+  }
+  const freeSides={unknown:'尚未确认',both:'双侧',left:'左侧',right:'右侧',alternating:'交替'};
+  const freeCounts={unknown:'尚未确认',simultaneous:'一次计一次',per_limb:'每侧分别计数',alternating_total:'交替合计',not_applicable:'不按次数记录'};
+  const freeFields={load_basis:'重量口径',equipment_instance_id:'本次器械',new_equipment:'新器械名称',side:'侧别',repetition_semantics:'次数含义',rom_protocol:'动作幅度',description:'动作设置'};
+  function freeSource(inst){
+    const sources=inst.free_recording.sources;
+    return sources.length===1?sources[0]:sources.find(s=>s.rows[0].set_uuid===ui.freeSources?.[inst.id]);
+  }
+  function freeQuestion(row){
+    const load=val(row,'load_value'),unit=val(row,'load_unit');
+    return load&&unit?`${load} ${({stack_level:'档',level:'刻度'})[unit]||unit} 指什么？`:'重量指什么？';
+  }
+  function freeInputs(inst,form){
+    const facts=inst.free_recording,attrs=`data-id="${esc(inst.id)}"`;
+    function control(field,choices,hint){
+      const attr=`data-condition="${field}" ${attrs}`,value=form.values[field]||'';
+      const body=choices?`<select ${attr}>${Object.entries(choices).map(([key,text])=>`<option value="${esc(key)}" ${key===value?'selected':''}>${esc(text)}</option>`).join('')}</select>`:
+        `<input type="text" ${attr} value="${esc(value)}" placeholder="${esc(hint)}">`;
+      return `<label>${freeFields[field]}${body}</label>`;
+    }
+    const basis=Object.fromEntries(facts.basis.map(k=>[k,loadBasisLabels[k]||'不确定']));
+    const modified=Object.keys(form.values).filter(k=>form.initial[k]!==form.values[k]);
+    return `<div class="form-panel" data-testid="condition-form-${esc(inst.id)}">
+      <strong>从本次起记录</strong><p class="helper">只填确定的条件，之前的实绩不变。器械同名时请核对编号。</p>
+      ${control('load_basis',basis)}
+      ${control('equipment_instance_id',{'':'未确认',...facts.equipment,'create':'添加新器械'})}
+      ${form.values.equipment_instance_id==='create'?control('new_equipment',null,'例如 2 号架的杠铃'):''}
+      ${control('side',freeSides)}${control('repetition_semantics',freeCounts)}
+      ${control('rom_protocol',null,'例如 触胸至伸直')}
+      ${control('description',null,'例如 平凳、中握距，未知留空')}
+      <p class="helper" data-differences>本次调整 ${modified.map(k=>freeFields[k]).join('、')||'尚无'}</p>
+      ${button('free-submit','确认本次条件','primary',attrs)}
+      ${button('free-close','返回填写实绩','quiet',attrs)}
+    </div>`;
+  }
+  function freeDifferences(inst,previous){
+    if(!previous)return '';
+    const before=previous.editable,current=inst.condition;
+    const names={equipment_instance_id:'器械',side:'侧别',load_basis:'重量口径',
+      repetition_semantics:'次数含义',rom_protocol:'动作幅度',settings:'动作设置'};
+    const known=value=>value!=null&&value!==''&&value!=='unknown';
+    const changed=Object.keys(names).filter(k=>known(before[k])&&known(current[k])&&
+      JSON.stringify(before[k])!==JSON.stringify(current[k]));
+    if(!changed.length)return '';
+    const labels=changed.map(k=>k==='equipment_instance_id'?
+      '器械从 '+(previous.equipment||'上次器械')+' 换成 '+(inst.free_recording.equipment[current[k]]||'本次器械'):names[k]+'有变化');
+    return '<p class="helper">'+esc(labels.join('、'))+'。分开记录，不跨条件比较。</p>';
+  }
+  function freeRecording(inst){
+    const facts=inst.free_recording,row=sets(inst)[0];if(!facts||!row)return '';
+    const selected=freeSource(inst),latest=selected||facts.sources[0],form=ui.freeForms?.[inst.id];
+    const attrs=`data-id="${esc(inst.id)}"`;
+    const ref=e=>[date(e.at,true),e.position==null?'':'第 '+(e.position+1)+' 项',e.equipment||'器械待确认',freeSides[e.editable.side]||'侧别待确认',loadBasisLabels[e.editable.load_basis]||'重量口径待确认'].filter(Boolean).join(' · ');
+    const history=latest?`<div class="free-last" data-testid="last-free-record">
+      <strong>${selected&&latest!==facts.sources[0]?'所选实记':'上次实记'}</strong> · ${esc(ref(latest))}
+      ${latest.rows.map(r=>`<p data-source-set="${esc(r.set_uuid)}">第 ${esc(r.set_number)} 组 · ${observation(r)}
+        ${r.completion_state==='aborted'?' · 中止':''}${r.pain_flag||r.stop_reason==='pain'?' · 有不适':''}
+        ${r.quality_status==='technique_limited'||r.stop_reason==='technical_limit'?' · 技术受限':''}</p>`).join('')}
+      ${latest.missing.length?`<p class="helper">上次未确认 ${esc(latest.missing.join('、'))}。暂不比较。</p>`:''}
+      ${facts.sources.length>1?`<label>选择哪次的条件<select data-free-source="${esc(inst.id)}">
+        <option value="">请核对器械、时间和侧别</option>
+        ${facts.sources.map(s=>`<option value="${esc(s.rows[0].set_uuid)}" ${s===selected?'selected':''}>${esc(ref(s))}</option>`).join('')}
+      </select></label>`:''}
+    </div>`:'<p class="helper">暂无上次实记。</p>';
+    const missing=facts.missing.length?`<p class="helper">本次待确认 ${esc(facts.missing.join('、'))}。可直接记录实际。</p>`:
+      `<p class="helper">本次已确认 ${esc([facts.equipment[inst.condition.equipment_instance_id],loadBasisLabels[inst.condition.load_basis],freeSides[inst.condition.side]].filter(Boolean).join(' · '))}</p>`;
+    const changes=freeDifferences(inst,latest);
+    if(facts.already_recorded)return `<details class="free-record"><summary>本次条件与上次实记</summary>${history}${missing}${changes}<p class="helper">已有实绩，变更条件请在动作设置中替换动作。</p></details>`;
+    const actions=selected?.reusable?
+      `${button('free-reuse',selected===facts.sources[0]?'沿用上次条件':'沿用所选条件','secondary',attrs)}${button('free-change','有变化','quiet',attrs)}`:
+      button('free-open','补充条件','quiet',attrs);
+    return `<div class="free-record" data-testid="free-record-${esc(inst.id)}">
+      ${history}${missing}${changes}
+      ${form?freeInputs(inst,form):
+        `<div class="free-controls">
+          ${button('free-open',esc(freeQuestion(row)),'quiet',`${attrs} data-control="weight" data-question="${esc(row.set_uuid)}"`)}
+          ${actions}${button('free-unsure','暂不确定','quiet',attrs)}
+        </div>`}
+    </div>`;
+  }
+  function freeAction(action,id){
+    const inst=instance(id);if(!inst?.free_recording||pending)return;
+    ui.freeForms??={};
+    const source=freeSource(inst);
+    if(action==='free-close'||action==='free-unsure'){
+      delete ui.freeForms[id];
+      if(action==='free-unsure')notice={kind:'ok',text:'本次已填内容不变，未确认的条件留空。'};
+      ui.focusSet=sets(inst)[0]?.set_uuid;render();return;
+    }
+    if(action==='free-open'||action==='free-change'){
+      const useSource=action==='free-change',c=useSource?source.editable:inst.condition;
+      const initial={load_basis:c.load_basis||'unknown',equipment_instance_id:c.equipment_instance_id||'',
+        new_equipment:'',side:c.side||'unknown',repetition_semantics:c.repetition_semantics||'unknown',
+        rom_protocol:c.rom_protocol||'',description:c.settings?.description||''};
+      ui.freeForms[id]={initial,values:{...initial},useSource,baseRevision:inst.revision,
+        versions:Object.fromEntries(sets(inst).map(r=>[r.set_uuid,r.revision])),
+        original:useSource?source.rows[0]:null};
+      persist();render();
+      app.querySelector('[data-condition="load_basis"][data-id="'+CSS.escape(id)+'"]')?.focus();
+      return;
+    }
+    const reuse=action==='free-reuse',form=ui.freeForms[id],changes={};
+    if(!reuse){
+      if(!form)return;
+      for(const [key,value] of Object.entries(form.values))if(value!==form.initial[key])changes[key]=value;
+      if(changes.equipment_instance_id==='create'){
+        if(!changes.new_equipment?.trim()){notice={kind:'error',text:'请填写新器械名称。'};render();return}
+        delete changes.equipment_instance_id;
+      }else delete changes.new_equipment;
+    }
+    const original=reuse?source?.rows[0]:form.original;
+    begin('record_conditions',{mode:reuse?'reuse':'edit',instance_id:id,base_revision:form?.baseRevision??inst.revision,
+      set_revisions:form?.versions??Object.fromEntries(sets(inst).map(r=>[r.set_uuid,r.revision])),
+      ...(original?{source:original.set_uuid,source_revision:original.revision}:{}),changes});
+  }
+  function conditionReceipt(payload,data){
+    const inst=instance(payload.instance_id);
+    if(!inst)return;
+    for(const row of sets(inst)){
+      const local=ui.drafts[identity(row)],version=payload.set_revisions[row.set_uuid];
+      const saved=data?.sets?.find(r=>r.set_uuid===row.set_uuid);
+      if(local?.base_revision===version&&row.revision===version+1&&saved?.revision===row.revision)local.base_revision=row.revision;
+    }
+    if(ui.freeForms)delete ui.freeForms[inst.id];
+    ui.focusSet=sets(inst).find(r=>draft(r).dirty)?.set_uuid||sets(inst)[0]?.set_uuid;
+    notice={kind:'ok',text:'已记录本次条件。实绩仍由你填写，过去的记录不变。'};
   }
   function exerciseCard(inst,detail){const rows=sets(inst),done=countComplete(inst),withPlan=rows.length&&rows.every(planned),open=!ui.collapsed?.[inst.id];const basis=inst.load_label||inst.condition?.load_label||({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',dumbbells_total_kg:'哑铃合计',single_implement_kg:'单件器械',machine_setting:'器械刻度',bodyweight_no_external:'自重',added_load_kg:'额外负重',assistance_setting:'助力大小',band_configuration:'弹力带设置'}[inst.condition?.load_basis]||'口径待确认');
-    return `<article class="exercise-card ${open?'expanded':''}" data-testid="exercise-card-${esc(inst.id)}" id="exercise-card-${esc(inst.id)}"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="${esc(inst.id)}" aria-expanded="${open}" aria-label="${esc(displayName(inst))}，已记${done}组${withPlan?'，共'+rows.length+'组':''}">${thumbnail(inst)}<span class="grow"><span class="exercise-name">${esc(displayName(inst))}</span><span class="exercise-caption"><span>${esc(inst.equipment_label||'器械待确认')} · ${esc(basis)}</span><span>${withPlan?done+' / '+rows.length+' 组完成':'已记 '+done+' 组'}</span>${rows.some(r=>r.completion_state==='skipped')?`<span>${rows.filter(r=>r.completion_state==='skipped').length} 组跳过</span>`:''}${rows.some(r=>r.set_type==='warmup')?`<span>${rows.filter(r=>r.set_type==='warmup').length} 组热身</span>`:''}</span>${attribution(inst)}<span class="progress-dots">${rows.map(r=>`<i class="progress-dot ${esc(r.completion_state)}" title="${stateNames[r.completion_state]||'未知'}"></i>`).join('')}</span></span></button>${button('instance-more',I('more'),'icon',`data-id="${esc(inst.id)}" aria-label="${esc(displayName(inst))}设置"`)}</div>${open?`<div class="card-body" data-testid="expanded-exercise">${reviewCard(inst,rows,basis)}${inst.mapping_targets?.length?`<p class="helper" data-testid="exercise-anatomy-mapping">已采用审核映射 · ${esc(inst.mapping_targets.map(item=>item.label+"（版本 "+item.version+"）").join("、"))}</p>`:""}<div class="measurement-caption">本次实际 · ${esc(basis)}${!inst.catalog_active?' · 目录已停用，保留历史定义':''}</div><div class="sets-header"><span>组</span><span>${loadLabel(inst)}</span><span>${measureLabel(inst)}</span><span>RIR</span></div>${rows.map(r=>setRow(r,inst,detail)).join('')||'<p class="helper">还没有组记录。</p>'}${!detail?button('add-set',`${I('plus')}添加组`,'add-row',`data-id="${esc(inst.id)}"`):''}<div class="card-actions">${button('progress','动作进展','quiet',`data-id="${esc(inst.catalog_id)}"`)}${button('history',`${I('history')}动作历史`,'quiet',`data-id="${esc(inst.id)}"`)}${inst.media?.length?button('media-details','媒体与许可信息','quiet',`data-id="${esc(inst.catalog_id)}"`):''}${!detail?(reviewAction(inst.id)?.recent_reading?'':button('advice','查看可选建议','quiet',`data-id="${esc(inst.id)}"`)):button('comparison','历史建议与实际','quiet',`data-id="${esc(inst.id)}"`)}${!detail&&rows.length?button('copy-last','沿用上一组为草稿','quiet',`data-id="${esc(inst.id)}"`):''}</div>${!detail?`<div class="exercise-order">${button('move-up','上移','quiet',`data-id="${esc(inst.id)}" ${instances()[0]?.id===inst.id?'disabled':''}`)}${button('move-down','下移','quiet',`data-id="${esc(inst.id)}" ${instances().at(-1)?.id===inst.id?'disabled':''}`)}</div>`:''}</div>`:''}</article>`;
+    return `<article class="exercise-card ${open?'expanded':''}" data-testid="exercise-card-${esc(inst.id)}" id="exercise-card-${esc(inst.id)}"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="${esc(inst.id)}" aria-expanded="${open}" aria-label="${esc(displayName(inst))}，已记${done}组${withPlan?'，共'+rows.length+'组':''}">${thumbnail(inst)}<span class="grow"><span class="exercise-name">${esc(displayName(inst))}</span><span class="exercise-caption"><span>${esc(inst.equipment_label||'器械待确认')} · ${esc(basis)}</span><span>${withPlan?done+' / '+rows.length+' 组完成':'已记 '+done+' 组'}</span>${rows.some(r=>r.completion_state==='skipped')?`<span>${rows.filter(r=>r.completion_state==='skipped').length} 组跳过</span>`:''}${rows.some(r=>r.set_type==='warmup')?`<span>${rows.filter(r=>r.set_type==='warmup').length} 组热身</span>`:''}</span>${attribution(inst)}<span class="progress-dots">${rows.map(r=>`<i class="progress-dot ${esc(r.completion_state)}" title="${stateNames[r.completion_state]||'未知'}"></i>`).join('')}</span></span></button>${button('instance-more',I('more'),'icon',`data-id="${esc(inst.id)}" aria-label="${esc(displayName(inst))}设置"`)}</div>${open?`<div class="card-body" data-testid="expanded-exercise">${inst.free_recording?'':reviewCard(inst,rows,basis)}${inst.mapping_targets?.length?`<p class="helper" data-testid="exercise-anatomy-mapping">已采用审核映射 · ${esc(inst.mapping_targets.map(item=>item.label+"（版本 "+item.version+"）").join("、"))}</p>`:""}${detail?'':freeRecording(inst)}<div class="measurement-caption">本次实际 · ${esc(basis)}${!inst.catalog_active?' · 目录已停用，保留历史定义':''}</div><div class="sets-header"><span>组</span><span>${loadLabel(inst)}</span><span>${measureLabel(inst)}</span><span>RIR</span></div>${rows.map(r=>setRow(r,inst,detail)).join('')||'<p class="helper">还没有组记录。</p>'}${!detail?button('add-set',`${I('plus')}添加组`,'add-row',`data-id="${esc(inst.id)}"`):''}${inst.free_recording?`<details class="free-record"><summary>查看本场安排与回顾依据</summary>${reviewCard(inst,rows,basis)}</details>`:''}<div class="card-actions">${button('progress','动作进展','quiet',`data-id="${esc(inst.catalog_id)}"`)}${button('history',`${I('history')}动作历史`,'quiet',`data-id="${esc(inst.id)}"`)}${inst.media?.length?button('media-details','媒体与许可信息','quiet',`data-id="${esc(inst.catalog_id)}"`):''}${!detail?(reviewAction(inst.id)?.recent_reading?'':button('advice','查看可选建议','quiet',`data-id="${esc(inst.id)}"`)):button('comparison','历史建议与实际','quiet',`data-id="${esc(inst.id)}"`)}${!detail&&rows.length?button('copy-last','沿用上一组为草稿','quiet',`data-id="${esc(inst.id)}"`):''}</div>${!detail?`<div class="exercise-order">${button('move-up','上移','quiet',`data-id="${esc(inst.id)}" ${instances()[0]?.id===inst.id?'disabled':''}`)}${button('move-down','下移','quiet',`data-id="${esc(inst.id)}" ${instances().at(-1)?.id===inst.id?'disabled':''}`)}</div>`:''}</div>`:''}</article>`;
   }
   const setTypes = {work:'工作组', warmup:'热身组', assessment:'测试组', other:'其他组'};
   const stopReasons = {unknown:'未记录', plan_target:'达到目标', target_rir:'达到目标余力',
-    technical_limit:'技术终止', volitional_failure:'力竭', pain:'疼痛或不适', other:'其他'};
+    technical_limit:'技术终止', volitional_failure:'力竭', fatigue:'疲劳', pain:'疼痛或不适', other:'其他'};
   function setContextOption(row, field, label, options, disabled) {
     const selected = val(row, field) || (field === 'set_type' ? 'work' : 'unknown');
     const choices = Object.entries(options).map(([key, text]) =>
@@ -984,21 +1215,38 @@
     const previous=parent&&parentInst?` · 接 ${displayName(parentInst)} 第 ${sets(parentInst).indexOf(parent)+1} 组`:row.parent_set_uuid?' · 前序组已删除':'';
     return `<div class="plan-line set-relation" data-relation-kind="${esc(kind)}" data-relation-group="${esc(row.relation_group_id)}" data-parent-set="${esc(row.parent_set_uuid||'')}">${row.completion_state==='draft'?'本次安排':'组间记录'}：${kind==='drop'?'递减组':'超级组'} ${number}${esc(previous)}</div>`;
   }
+  function recordBasis(inst,row,compact=false) {
+    const view=reviewState(),action=reviewAction(inst.id);
+    const work=roleOf(row)==='work';
+    const context=work?view.set_context?.[row.set_uuid]:null;
+    const aligned=context&&context.position===roleNumber(inst,row);
+    const prev=aligned&&context.previous;
+    const prior=prev?`上次 · ${date(prev.ended_at)} · ${observation(prev)}`:'';
+    const target=targetText(row.planned||{});
+    const limits=action?.local_applicability;
+    const alert=[...(limits?.limitations||[]),...(limits?.pending||[])].join('。');
+    const reason=!work?'仅记录'+(setTypes[roleOf(row)]||'本组')+'，不套用工作组实绩。':
+      aligned?context.reason:context?'组位已变化，核对本组类型。':
+      view.status==='stale'?'条件已更新，请先刷新回顾。':!action?
+        (view.status==='locked_without_review'?'本场没有可用的开练时回顾。':'正在核对上次记录，可先填写。'):
+        action.history?.status==='no_history'?'还没有上次记录。':'上次原组条件待核对。';
+    return `${prior?`<div class="record-last" data-source-set="${esc(prev.set_uuid)}" data-revision="${esc(prev.revision)}">${prior}</div>`:''}
+       ${target?`<div>本组计划：${esc(target)}</div>`:''}
+       ${reason?`<div>${esc(reason)}</div>`:''}
+       ${alert?`<div class="warning-line">${esc(alert)}</div>`:
+         aligned&&context.watch?`<div class="record-watch">重点核对 · ${esc(context.watch)}</div>`:''}
+       ${compact?'<small>填写本次实际值和组前实际休息，未填项保留空白。</small>':''}`;
+  }
   function recordContext(inst,row) {
     if(!recordable(inst,row))return '';
     const unit=val(row,'load_unit');
     const basis=inst.load_label||inst.condition?.load_label||loadBasisLabels[inst.condition?.load_basis]||'口径待确认';
     const equipment=repeatedItem(inst)&&(inst.equipment_instance_label||inst.condition?.equipment_instance_id);
-    const role=setLabel(inst,row,true);
-    const signed=reviewState().status==='ready'&&reviewState().review?.today_reading?.groups?.find(
-      g=>g.set_uuid===row.set_uuid&&g.revision===row.revision&&g.instance_id===inst.id&&roleOf(row)==='work');
-    const prev=signed?.panel?.previous;
     const actual=unit?({level:'刻度',stack_level:'配重刻度'}[unit]||unit):'实际单位待确认';
     return `<div class="record-context" id="record-context-${esc(row.set_uuid)}">
-      <strong>${esc(displayName(inst))}</strong> <span>${esc(itemPosition(inst))}</span> <span>${esc(role)}</span>
+      <strong>${esc(displayName(inst))}</strong> <span>${esc(itemPosition(inst))}</span> <span>${esc(setLabel(inst,row,true))}</span>
       <div>${equipment?`<span>${esc(equipment)}</span>`:''}<span>${esc(basis)}</span> <span>${esc(actual)}</span></div>
-      ${prev?`<details class="record-last"><summary>上次 · ${esc(prev.date.slice(5).replace('-','/'))} · ${esc(prev.load)} × ${esc(prev.value+' '+prev.unit)}${prev.rir!=null?' · RIR '+esc(prev.rir):''}</summary>
-        ${originalTable(signed)}</details>`:''}
+      ${recordBasis(inst,row)}
     </div>`;
   }
   function setRow(row,inst,detail){const d=draft(row),completed=row.completion_state==='completed',editing=ui.editing[row.set_uuid],readOnly=(completed||detail)&&!editing,field=measureField(inst),hasError=ui.lastError?.set_id===row.set_uuid;
@@ -1015,7 +1263,7 @@
           placeholder="手记" aria-label="手记组前实际休息秒数${esc(rowName)}"></label></div>`}
       <div class="set-subline"><div class="row"><select data-set="${esc(row.set_uuid)}" data-field="load_unit" aria-label="重量单位${esc(rowName)}" ${readOnly?'disabled':''}><option value="">选单位</option>${['kg','lb','level','stack_level'].map(u=>`<option value="${u}" ${unit===u?'selected':''}>${({level:'刻度',stack_level:'配重刻度'})[u]||u}</option>`).join('')}</select><span class="set-state ${d.dirty?'dirty':''}" data-draft-state="${esc(row.set_uuid)}">${d.dirty?'仅存于本机，待同步':completed?'✓ 已完成':row.completion_state==='draft'?'已存草稿':stateNames[row.completion_state]||'未知'}</span></div>${button('set-menu',I('more')+' 更多','set-menu-button',`data-id="${esc(row.set_uuid)}" aria-label="${esc(rowName)}更多"`)}</div>
       <button type="button" class="complete-button ${completed?'saved':''} ${editing?'correction':''}" data-action="${readOnly?'completed-noop':'complete-set'}" data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}" data-state-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成本组'}" aria-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成'}${esc(rowName)}" ${pending?.command.payload.set_id===row.set_uuid?'disabled':''}>${editing?'更正':I(completed||!detail?'check':'clock')}</button>
-      ${(row.pain_flag===true||row.pain_flag===1)||row.quality_status==='technique_limited'?`<div class="warning-line">${(row.pain_flag===true||row.pain_flag===1)?'有不适记录 ':''}${row.quality_status==='technique_limited'?'动作技术受限':''}</div>`:''}${relationLine(row)}${pqty||planned.load_value!=null?`<div class="plan-line">本组计划：${planned.load_value!=null?esc(loadReading(planned.load_value,planned.load_unit))+' · ':''}${esc(pqty)}${planned.rir!=null?' · 目标 RIR '+esc(planned.rir):''}</div>`:''}${ui.menus[row.set_uuid]?`<div class="row-menu"><div class="set-context">${setContextOption(row,'set_type','组类型',setTypes,readOnly)}${setContextOption(row,'stop_reason','停止原因（可选）',stopReasons,readOnly)}</div>${(completed||detail)&&!editing?button('edit-completed','更正本组','secondary',`data-id="${esc(row.set_uuid)}"`):!completed?button('save-draft','保存草稿','secondary',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):button('cancel-correction','取消更正','quiet',`data-id="${esc(row.set_uuid)}"`)}${button('set-details','组的详细记录 · 休息与时间','quiet',`data-id="${esc(row.set_uuid)}"`)}${!detail?button('copy-row','复制为新草稿','quiet',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):''}${button('delete-set',I('trash')+' 删除','danger',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}${hasError?`<div class="row-error" role="alert">${esc(ui.lastError.message)}。输入已保留。${ui.lastError.conflicted?button('review-conflict','核对最新记录','secondary full tight',`data-id="${esc(row.set_uuid)}"`):''}</div>`:''}${ui.conflictReview?.[row.set_uuid]?`<div class="conflict-panel"><strong>保存前，请核对两个版本</strong><p>最新已保存：${observation(ui.conflictReview[row.set_uuid].server)}</p><p>本地待保存：${observation({...row,...d.values})}</p><p class="helper">高级记录保留后端最新内容。确认后仅更新本地的保存版本；仍需点击完成或更正。</p>${button('rebase-draft','保留本地输入，使用当前版本','secondary full tight',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}</div>`;
+      ${(row.pain_flag===true||row.pain_flag===1)||row.quality_status==='technique_limited'?`<div class="warning-line">${(row.pain_flag===true||row.pain_flag===1)?'有不适记录 ':''}${row.quality_status==='technique_limited'?'动作技术受限':''}</div>`:''}${relationLine(row)}${!context&&(pqty||planned.load_value!=null)?`<div class="plan-line">本组计划：${planned.load_value!=null?esc(loadReading(planned.load_value,planned.load_unit))+' · ':''}${esc(pqty)}${planned.rir!=null?' · 目标 RIR '+esc(planned.rir):''}</div>`:''}${ui.menus[row.set_uuid]?`<div class="row-menu"><div class="set-context">${setContextOption(row,'set_type','组类型',setTypes,readOnly)}${setContextOption(row,'stop_reason','停止原因（可选）',stopReasons,readOnly)}</div>${(completed||detail)&&!editing?button('edit-completed','更正本组','secondary',`data-id="${esc(row.set_uuid)}"`):!completed?button('save-draft','保存草稿','secondary',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):button('cancel-correction','取消更正','quiet',`data-id="${esc(row.set_uuid)}"`)}${button('set-details','组的详细记录 · 休息与时间','quiet',`data-id="${esc(row.set_uuid)}"`)}${!detail?button('copy-row','复制为新草稿','quiet',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):''}${button('delete-set',I('trash')+' 删除','danger',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}${hasError?`<div class="row-error" role="alert">${esc(ui.lastError.message)}。输入已保留。${ui.lastError.conflicted?button('review-conflict','核对最新记录','secondary full tight',`data-id="${esc(row.set_uuid)}"`):''}</div>`:''}${ui.conflictReview?.[row.set_uuid]?`<div class="conflict-panel"><strong>保存前，请核对两个版本</strong><p>最新已保存：${observation(ui.conflictReview[row.set_uuid].server)}</p><p>本地待保存：${observation({...row,...d.values})}</p><p class="helper">高级记录保留后端最新内容。确认后仅更新本地的保存版本；仍需点击完成或更正。</p>${button('rebase-draft','保留本地输入，使用当前版本','secondary full tight',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}</div>`;
   }
   function catalogResults(){
     const raw=snap.catalog||{};
@@ -1200,6 +1448,7 @@
       body:`${note?`<p role="status">${esc(note)}</p>`:''}
       <section class="form-panel advice-summary">
         ${!locked?trainingState(action?[action]:[]):''}
+        ${restrictedHistory(action?.history)}
         ${options.length?`<p>只改你确认的本组计划，实绩另填。</p>
           ${button('keep-plan','暂不采纳，保留原计划','secondary full tight')}`:actionReading(action)}
         ${!options.length&&plan.length?`<section class="tight"><h3>${locked?'开练时计划':'本次计划'}</h3>${planReading(plan)}</section>`:''}
@@ -1347,7 +1596,22 @@
     begin('end_session',payload);
   }
   function saveSet(id,complete){const row=rowById(id),inst=instances().find(x=>sets(x).some(r=>r.set_uuid===id));if(!row||!inst)return;const d=draft(row),changes={...d.values};['load_value','reps','duration_s','distance_m','rir','load_unit','rest_recorded_s'].forEach(f=>{if(Object.hasOwn(changes,f)&&changes[f]==='')changes[f]=null;});begin('save_set',{set_id:id,base_revision:d.base_revision,changes,complete,correction:Boolean(ui.editing[id])});}
-  app.addEventListener('input',event=>{const el=event.target;if(el.dataset.set&&el.dataset.field){const row=rowById(el.dataset.set);if(row){saveLocal(row,el.dataset.field,el.value);const status=app.querySelector(`[data-draft-state="${CSS.escape(row.set_uuid)}"]`);if(status){status.textContent='仅存于本机，待同步';status.classList.add('dirty');}}return;}if(el.dataset.local){const path=el.dataset.local.split('.');ui.formDirty??={};ui.formRevisions??={};if(['rename','notes','finish'].includes(path[0])){ui.formDirty[path[0]]=true;ui.formRevisions[path[0]]??=current()?.revision;if(path[0]==='finish'){ui.finishEdited??={};ui.finishEdited[path[1]]=true;}}if(path.length===2){ui[path[0]]??={};ui[path[0]][path[1]]=el.value;}else ui[path[0]]=el.value;persist();if(['start.template_id','finish.rpe_scale','finish.draft_policy'].includes(el.dataset.local))render();return;}if(el.dataset.search==='catalog'){ui.query=el.value;ui.offset=0;persist();clearTimeout(searchTimer);searchTimer=setTimeout(()=>queryCatalog(),180);}});
+  app.addEventListener('input',event=>{
+    const node=event.target,key=node.dataset.condition,id=node.dataset.id;
+    if(!key||!ui.freeForms?.[id])return;
+    const form=ui.freeForms[id];form.values[key]=node.value;persist();
+    const summary=node.closest('.free-record').querySelector('[data-differences]');
+    summary.textContent='本次调整 '+(Object.keys(form.values).filter(k=>form.initial[k]!==form.values[k]).map(k=>freeFields[k]).join('、')||'尚无');
+  });
+  app.addEventListener('change',event=>{
+    const node=event.target,id=node.dataset.freeSource;
+    if(id){ui.freeSources??={};ui.freeSources[id]=node.value;if(ui.freeForms)delete ui.freeForms[id];persist();render()}
+    if(node.dataset.condition==='equipment_instance_id')render();
+  });
+  app.addEventListener('input',event=>{const el=event.target;if(el.dataset.set&&el.dataset.field){const row=rowById(el.dataset.set);if(row){saveLocal(row,el.dataset.field,el.value);
+    const question=app.querySelector('[data-question="'+CSS.escape(row.set_uuid)+'"]');
+    if(question)question.textContent=freeQuestion(row);
+    const status=app.querySelector(`[data-draft-state="${CSS.escape(row.set_uuid)}"]`);if(status){status.textContent='仅存于本机，待同步';status.classList.add('dirty');}}return;}if(el.dataset.local){const path=el.dataset.local.split('.');ui.formDirty??={};ui.formRevisions??={};if(['rename','notes','finish'].includes(path[0])){ui.formDirty[path[0]]=true;ui.formRevisions[path[0]]??=current()?.revision;if(path[0]==='finish'){ui.finishEdited??={};ui.finishEdited[path[1]]=true;}}if(path.length===2){ui[path[0]]??={};ui[path[0]][path[1]]=el.value;}else ui[path[0]]=el.value;persist();if(['start.template_id','finish.rpe_scale','finish.draft_policy'].includes(el.dataset.local))render();return;}if(el.dataset.search==='catalog'){ui.query=el.value;ui.offset=0;persist();clearTimeout(searchTimer);searchTimer=setTimeout(()=>queryCatalog(),180);}});
   app.addEventListener('change',event=>{const el=event.target;if(el.matches('[data-catalog-equipment]')){ui.equipment=el.value;ui.offset=0;queryCatalog();}if(el.dataset.field||el.dataset.local)el.dispatchEvent(new Event('input',{bubbles:true}));if(['load_unit','set_type'].includes(el.dataset.field))render();});
   app.addEventListener('focusin',event=>{
     const el=event.target;
@@ -1383,6 +1647,7 @@
     }
   });
   app.addEventListener('click',event=>{const el=event.target.closest('[data-action]');if(!el||el.disabled)return;const a=el.dataset.action,id=el.dataset.id,s=current();
+    if(a.startsWith('free-')){freeAction(a,id);return}
     if(a==='close-source'){closeSource(el.closest('details'));return;}
     if(a==='judgment-detail'){
       const detail=document.getElementById(id);
@@ -1416,7 +1681,7 @@
     if(a==='catalog-existing'){chooseRecord(instance(id));ui.expanded=id;delete ui.collapsed?.[id];ui.scrollTo=`exercise-card-${id}`;navigate('workbench');return;}
     if(a==='catalog-region'){ui.region=id;ui.offset=0;queryCatalog();return;}if(a==='catalog-view'){ui.catalogView=id;ui.offset=0;queryCatalog();return;}
     if(a==='catalog-prev'||a==='catalog-next'){ui.offset=Math.max(0,Number(ui.offset||0)+(a==='catalog-next'?1:-1)*30);queryCatalog();return;}
-    if(a==='catalog-select'){clearTimeout(searchTimer);ui.catalogQueued=false;const item=(catalogResults().items||[]).find(x=>(x.exercise_id||x.id)===id);if(item&&s)begin('add_exercises',{session_id:sid(),base_revision:s.revision,exercises:[{exercise_id:id,allow_repeat:instances().some(x=>x.catalog_id===id)}]});return;}
+    if(a==='catalog-select'){clearTimeout(searchTimer);ui.catalogQueued=false;const item=(catalogResults().items||[]).find(x=>(x.exercise_id||x.id)===id);if(item&&s)begin('add_exercises',{session_id:sid(),base_revision:s.revision,exercises:[{exercise_id:id,defer_conditions:!s.template_id,allow_repeat:instances().some(x=>x.catalog_id===id)}]});return;}
     if(a==='catalog-info'){ui.catalogDetail=ui.catalogDetail===id?null:id;render();return;}
     if(a==='catalog-detail-legacy'||a==='media-details'){legacy('catalog_detail',id);return;}
     if(a==='favorite'){const item=(catalogResults().items||[]).find(x=>(x.exercise_id||x.id)===id);begin('favorite',{exercise_id:id,enabled:!item?.favorite});return;}
@@ -1524,6 +1789,7 @@
     if(a==='session-details'){legacy('session_details');return;}
     if(a==='progress'){begin('legacy',{view:'progress',catalog_id:id||null});return;}
     if(a==='management'){legacy('management');return;}
+    if(a==='week-review'&&!activeSession(s)&&s?.started_at){begin('workspace',{workspace:'复盘',session_uuid:s.session_uuid});return;}
     if(a==='health-overview'){begin('workspace',{workspace:'导入与总览'});return;}
     if(a==='abort-training'){begin('abort_session',{session_id:sid(),base_revision:s.revision},{nextView:'detail'});return;}
     if(a.startsWith('timer-')){const action=a.slice(6);begin('timer',{session_id:sid(),base_revision:s.revision,action,target_seconds:action==='start'?(ui.restTarget||null):action==='extend'?(ui.restExtension||null):null});return;}

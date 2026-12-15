@@ -2,10 +2,12 @@
 import json
 
 from healthzip.ai.muscle_judgment import existing_candidates
+from healthzip.science.contracts import instant
 
+from .current import _equipment_as_of
 from .daily_history import _review_comparability
-from .option_scope import option_plan, same_plan, work_positions
-from .semantics import TrainingError
+from .option_scope import equipment_refusal, option_plan, same_plan, work_positions
+from .semantics import TrainingError, timestamp
 from .session_review import review_reading_status, review_state
 
 
@@ -21,7 +23,9 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id, check
             or review.get("context_id") != context_id or review["session_uuid"] != session["session_uuid"]
             or view["plan_revision"] != payload.get("plan_revision")):
         if view.get("change") == "plan":
-            raise TrainingError("本次计划已修改，未采纳原选项。请确认回顾已更新后再选择")
+            raise TrainingError("本次计划已修改，未采纳原选项。请核对动作侧别、器械和本组计划，确认回顾已更新后再选择")
+        if view.get("change") == "equipment":
+            raise TrainingError("器械档位已变化，未采纳原选项。请核对可用重量和单位")
         if view.get("change") == "state":
             raise TrainingError("状态记录已变化，未采纳原选项。请先核对不适和疲劳情况")
         raise TrainingError("训练已开始或回顾已更新，请重新核对状态和本次计划")
@@ -39,7 +43,10 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id, check
     access = option.get("confirmation") or {}
     check = action["local_applicability"]
     if check.get("candidate_permitted") is not True or check.get("instance_id") != action["instance_id"]:
-        raise TrainingError("请先核对今日状态，暂不能采用这个安排")
+        reason = next(iter(check.get("limitations", []) + check.get("pending", [])), "")
+        raise TrainingError((reason + "。" if reason else "") + "请先核对今日状态，暂不能采用这个安排")
+    if access.get("status") == "equipment_unavailable":
+        raise TrainingError(access["reason"] + "，保留本组计划")
     if access.get("status") == "other_group":
         raise TrainingError("依据来自其他工作组，不能改写本组计划")
     if access.get("status") == "already_planned":
@@ -87,6 +94,11 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id, check
                 "set_uuid", "session_id", "revision", "completion_state", "set_type", "ended_at"))
             or not _review_comparability(original_row, target_instance["condition"])["comparable"]):
         raise TrainingError("原组记录或适用条件已变化，请重新核对")
+    settings = _equipment_as_of(svc.repo, target_instance, instant(timestamp()), svc.user_id)
+    if reason := equipment_refusal(settings, target_instance["condition"], row["planned"], choice):
+        raise TrainingError(reason + "，保留本组计划")
+    if settings != action["settings"]:
+        raise TrainingError("本场器械档位已变化，请重新核对可用重量和单位")
     target = option_plan(row["planned"], choice, target_instance["condition"])
     if access.get("proposed") != target:
         raise TrainingError("目标条件已变化，请重新核对")

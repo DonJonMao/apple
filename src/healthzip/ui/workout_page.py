@@ -17,21 +17,21 @@ def _number(value, divisor=1):
 
 
 def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff_time=None,
-                    window_start=None, window_days=30, show_title=True):
+                    window_start=None, window_days=30, window_end=None, show_title=True):
     card = resolve_card(repo, "运动", period, timezone_name)
     if card is False:
         return
     if card:
         cutoff_time = card["window"]["end"]
     inventory = scoped_workout_inventory(repo, timezone_name, period=period,
-        cutoff_time=cutoff_time, window_start=window_start, window_days=window_days)
+        cutoff_time=cutoff_time, window_start=window_start, window_days=window_days, window_end=window_end)
     rows = inventory["rows"]
     scope = inventory["workspace_scope"]
     if show_title:
         st.subheader("运动")
     _window(inventory)
     if not rows:
-        _empty("所选范围内没有运动记录。可切换上方范围，或在设置导入 Apple Health 运动数据。", "workout")
+        _empty("所选范围内没有运动记录可供查看。当前可见资料不能判断是否运动。可切换范围或导入记录。", "workout")
         return
     totals = _totals(rows)
     _cards([{"label": "运动记录", "value": f"{totals['workout_count']} 次"},
@@ -58,6 +58,8 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
                              font={"color": "#F1F5F9", "family": "system-ui,sans-serif"},
                              xaxis={"title": None, "type": "date", "tickformat": "%m/%d"},
                              yaxis={"gridcolor": "#2B3543"})
+        if len(points) <= 5:
+            figure.update_xaxes(tickmode="array", tickvals=[p["日期"] for p in points])
         figure.update_traces(hovertemplate="%{x|%Y-%m-%d}<br>%{y:.1f}<extra></extra>")
         st.plotly_chart(figure, theme=None, use_container_width=True, config={"displayModeBar": False})
     else:

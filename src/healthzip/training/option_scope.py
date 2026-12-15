@@ -3,6 +3,7 @@
 from collections import Counter
 
 from healthzip.science.contracts import canonical_hash, finite
+from healthzip.science.strength import _plan_equipment_steps
 
 from .semantics import numeric
 
@@ -91,7 +92,29 @@ def _plan_checks(target, proposed, source, source_instance, instance, historical
     return reasons
 
 
-def bind_confirmations(groups, instance, session, history, check):
+def equipment_refusal(settings, condition, target, option):
+    """Check the exact resulting load, without converting units or rounding."""
+    equipment = condition.get("equipment_instance_id")
+    confirmed = settings.get("condition") or {}
+    basis = condition.get("load_basis")
+    if (not equipment or settings.get("equipment_id", confirmed.get("equipment_instance_id")) != equipment
+            or (confirmed and confirmed != condition) or not settings.get("provenance")
+            or not condition.get("condition_key") or not condition.get("load_basis_confirmed")
+            or not basis or basis != settings.get("load_basis") or target.get("load_basis", basis) != basis):
+        return "请核对本场器械和计划的重量口径"
+    unit = option.get("load_unit")
+    if not unit or unit != settings.get("load_unit") or target.get("load_unit", unit) != unit:
+        return "请核对本场器械档位与计划的单位"
+    load = finite(option.get("load"))
+    steps = _plan_equipment_steps(settings)
+    if load is None or not steps:
+        return "请确认本场器械的可用档位"
+    if load not in steps:
+        return f"本场器械没有 {load:g} {unit} 这一档"
+    return None
+
+
+def bind_confirmations(groups, instance, session, history, check, settings):
     """Freeze an independent decision for each evaluated source → target pair."""
     source_slots = history.get("work_positions")
     ambiguous = history.get("ambiguous_source", False)
@@ -132,6 +155,8 @@ def bind_confirmations(groups, instance, session, history, check):
             option["confirmation"] = binding
             if not check["candidate_permitted"]:
                 binding["status"] = "state_review"
+            elif reason := equipment_refusal(settings, condition, target, option):
+                binding.update(status="equipment_unavailable", reason=reason)
             elif (
                 not source_position
                 or not position

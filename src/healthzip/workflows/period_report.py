@@ -37,7 +37,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.23.0"
+REPORT_VERSION = "joint-period-report-4.24.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -1133,6 +1133,9 @@ def _calendar_coverage_lines(multi):
         days = f"{period.get('observable_days', 0)} / 日历 {period.get('calendar_days', 0)} 天"
         completed = f"{training.get('completed_sessions', 0)} 场 / {training.get('completed_work_sets', 0)} 组"
         fair = f"{period.get('fair_observable_days', 0)} 天：{training.get('fair_completed_sessions', 0)} 场 / {training.get('fair_completed_work_sets', 0)} 组"
+        if "work_sessions" in training and training["work_sessions"] != training.get("completed_sessions"):
+            completed = (f"窗口内结束 {training['completed_sessions']} 场 / {training['completed_work_sets']} 组"
+                         f"（按组结束时间，有完成工作组的训练 {training['work_sessions']} 场）")
         lines.append(f"| {span} | {days} | {completed} | {fair} |")
     dates = sorted({day for period in multi.get("periods", []) for day in period.get("training", {}).get("actual_training_dates", [])})
     lines += ["", "实际完成组的训练日期：" + ("、".join(dates) if dates else "当前范围未记录") + "。",

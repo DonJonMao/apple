@@ -220,6 +220,9 @@ def _chart(rows, value, title, *, observations=False):
                          legend={"title_text": "", "orientation": "h", "y": -0.22},
                          xaxis={"title": None, "showgrid": False, "type": "date", "tickformat": "%m/%d"},
                          yaxis={"title": title, "gridcolor": "#2B3543", "zeroline": False})
+    days = sorted({r["日期"] for r in chart_rows})
+    if len(days) <= 6:
+        figure.update_xaxes(tickmode="array", tickvals=days)
     st.plotly_chart(figure, theme=None, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
     if len(chart_rows) < len(rows):
         st.caption(f"图表保留各段高低观测点（{len(chart_rows)} / {len(rows)}）；统计仍使用全部有效记录。")
@@ -666,28 +669,83 @@ def _history(view, key):
     return True
 
 
+def weight_summaries(view):
+    """Preserve every tied endpoint. Daily primary/median selection stays in science."""
+    points = view.get("weight", {}).get("daily", [])
+    labels = _source_labels(p.get("source") for p in points)
+    by_source = defaultdict(list)
+    for point in points:
+        if _number(point.get("kg")) is not None and _day(point.get("date")):
+            by_source[point.get("source")].append(point)
+    for source, series in sorted(by_source.items(), key=lambda pair: (-len(pair[1]), labels[pair[0]])):
+        days = sorted(series, key=lambda d: d["date"])
+        raw = []
+        for day in days:
+            for idx, obs in enumerate(day.get("observations", [])):
+                provenance = day.get("numeric_provenance", [])
+                raw.append({"kg": obs["value"], "when": datetime.fromisoformat(obs["local_time"]),
+                            "original": provenance[idx] if idx < len(provenance) else {}})
+        raw.sort(key=lambda item: item["when"])
+        latest = [r for r in raw if r["when"] == raw[-1]["when"]]
+        first = [r for r in raw if r["when"] == raw[0]["when"]]
+        yield {"source": labels[source], "latest": latest, "raw": raw, "days": days,
+               "change": raw[-1]["kg"] - raw[0]["kg"] if len(raw) > 1 and len(first) == len(latest) == 1 else None}
+
+
+def _weight_summary(item):
+    source, days, latest = item["source"], item["days"], item["latest"]
+    day = days[-1]
+    if latest:
+        label = "最近实测" + ("（同刻并列）" if len(latest) > 1 else "")
+        for value in latest:
+            st.write(f"**{source}{label} {value['kg']:g} kg · {value['when']:%m/%d %H:%M}**")
+        kind = "主测量" if day["statistic_kind"] == "explicit_primary_record" else "日中位数"
+        st.write(f"{day['date'][5:].replace('-', '/')} {kind} {day['kg']:g} kg · {day['n']} 次")
+    else:
+        # Older saved views contain day values only.
+        st.metric(source + " · 最近体重日值", f"{day['kg']:.1f} kg")
+    changes = []
+    if item["change"] is not None:
+        changes.append(f"逐次实测首末 {item['change']:+g} kg")
+    elif len(item["raw"]) > 1:
+        changes.append("首末实测有并列，未算逐次差")
+    if len(days) > 1:
+        kind = "按日中位数" if all(p.get("statistic_kind") == "median" for p in days) else "按日值"
+        changes.append(f"{kind}首末 {day['kg'] - days[0]['kg']:+g} kg")
+    else:
+        changes.append("仅一天，无法比较日值")
+    st.caption(f"{len(days)} 个记录日 · " + " · ".join(changes))
+
+
 def render_weight(view, *, repo=None, show_title=True):
     if show_title:
         st.subheader("体重")
     _window(view)
     rows = weight_rows(view)
-    stats = daily_statistics(rows, "体重（kg）")
-    cards = [{"label": "最近一次体重", "value": f"{item['latest']:.1f} kg",
-              "caption": f"{item['source']} · {item['last_date']}"} for item in stats[:2]]
-    if len(stats) == 1 and stats[0]["change"] is not None:
-        item = stats[0]
-        cards.append({"label": "本期首末差", "value": f"{item['change']:+.1f} kg",
-                      "caption": f"{item['first_date']} → {item['last_date']}"})
-    _cards(cards)
     if rows:
-        _chart(rows, "体重（kg）", "体重（kg）")
-        _findings(_facts(stats, "体重", "kg"),
-                  next_step=next_step_for(stats, "weight"),
-                  caveat="体重记录本身不能区分脂肪、肌肉与其他体成分的变化。")
+        measurements = list(weight_summaries(view))
+        for index, item in enumerate(measurements):
+            with st.container(border=True, key="weight_stream_" + str(index)):
+                _weight_summary(item)
+        st.caption("按来源分别展示日值。下次尽量沿用同一台秤和相近称量条件。")
+        _chart(rows, "体重（kg）", "体重日值（kg）")
+        if any(item["raw"] for item in measurements):
+            with st.expander("逐次称重与原单位"):
+                for item in measurements:
+                    st.write(item["source"])
+                    points = item["raw"]
+                    page = st.number_input("称重明细页", 1, (len(points)+49)//50, 1,
+                                           key="mass_page:" + item["source"]) if len(points) > 50 else 1
+                    for record in points[::-1][(page-1)*50:page*50]:
+                        raw = record["original"]
+                        unit = raw.get("raw_unit")
+                        original = f" · 原值 {raw['raw_value']} {unit}" if unit and unit != "kg" else ""
+                        st.write(f"{record['when']:%Y/%m/%d %H:%M:%S %z} · {record['kg']:g} kg{original}")
+        st.caption("体重记录本身不能区分脂肪、肌肉与其他体成分的变化。")
         _explanation(view, repo)
     elif not _history(view, "weight"):
-        _empty("所选范围内无称重记录，尚未找到可显示的历史称重。可切换上方范围或导入记录。", "weight")
-    _details(view, rows, notes=("规范体重日值按来源分别汇总；历史参考不进入本期均值和图表。",))
+        _empty("所选范围没有可见的有效称重记录。可切换范围、检查回放时点或导入记录。", "weight")
+    _details(view, rows, notes=("规范体重日值按来源分别汇总。单一明确主测量优先，其余采用日中位数。历史参考不进入本期均值和图表。",))
 
 
 def _vo2_history_rows(view):

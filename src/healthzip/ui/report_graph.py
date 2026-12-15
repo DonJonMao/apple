@@ -20,7 +20,7 @@ def reader_script():
 
 def graph_html(report, summary, *, preview=False):
     graph = summary.get("graph")
-    if not graph or graph["version"] not in {VERSION, "working-set-graph-1"}:
+    if not graph or graph["version"] not in {VERSION, "working-set-graph-1", "working-set-graph-2"}:
         return ""
     window = summary["window"]
     data = dict(
@@ -41,6 +41,23 @@ def graph_html(report, summary, *, preview=False):
         if compressed
         else escape(raw)
     )
+    # Give the browser an independent text path even without gzip support.
+    # Only fields from this frozen report may appear here.
+    alternate = ""
+    if compressed:
+        brief = summary.get("brief") or {}
+        fallback = [brief.get(k) for k in ("finding", "body", "action", "update")]
+        if graph.get("version") == VERSION:
+            for scope in graph.get("scopes", ()):
+                for row in scope.get("rows", ()):
+                    latest = [graph["marks"][ref] for ref in row.get("refs", ())[-2:]]
+                    dates = "、".join(f"{m['date']} {m['value']:g} {m['unit']}" for m in latest
+                                     if m.get("value") is not None)
+                    if dates:
+                        fallback.append(f"{row['name']} · 第 {row['position'] or '待核对'} 组 · {row['load']} · {dates}")
+                fallback.extend(item["note"] for item in scope.get("attempts", ()))
+        lines = "\n".join(x for x in fallback if isinstance(x, str))
+        alternate = f' data-hz-summary="{base64.b64encode(lines.encode()).decode()}"'
     field = "data-hz-gzip" if compressed else "data-hz-view"
     identity = "data-hz-fact-preview" if preview else "data-hz-report-id"
     if compressed:
@@ -52,7 +69,7 @@ def graph_html(report, summary, *, preview=False):
     return (
         f'<article class="hz-decisions" {identity}="{escape(report["report_id"])}" '
         f'data-hz-monthly-summary="{escape(summary["version"])}" data-reading-view="{escape(version)}" '
-        f'{field}="{payload}"></article><script>{reader_script()}</script>'
+        f'{field}="{payload}"{alternate}></article><script>{reader_script()}</script>'
     )
 
 

@@ -98,7 +98,7 @@ def workout_inventory(repo, timezone_name="Asia/Shanghai"):
     joined = repo.rows("""SELECT w.*, s.statistic_start, s.statistic_end,
         s.sum_value, s.unit AS statistic_unit
         FROM workout w LEFT JOIN workout_statistic s
-          ON s.workout_id=w.id AND s.raw_type=?
+          ON s.workout_id=w.id AND s.raw_type=? AND s.record_status='active'
         WHERE w.record_status='active' ORDER BY w.id,s.id""", (ENERGY_TYPE,))
     grouped = {}
     for row in joined:
@@ -131,11 +131,11 @@ def workout_inventory(repo, timezone_name="Asia/Shanghai"):
 
 
 def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d",
-                             cutoff_time=None, window_start=None, window_days=30):
+                             cutoff_time=None, window_start=None, window_days=30, window_end=None):
     """One cached temporal snapshot for the activity page's cards and history.
 
-    The unversioned statistic attachment is deliberately not used to fabricate
-    historical values. Current all-history inventory retains its explicit API.
+    A whole-workout energy statistic is eligible only via its own visible
+    ledger revision and the visible parent. Header energy keeps precedence.
     """
     from healthzip.analytics.cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
     from healthzip.analytics.workspaces import WorkspaceInputsChanged, workspace_window
@@ -144,26 +144,36 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
 
     zone = ZoneInfo(timezone_name)
     cutoff = instant(cutoff_time) if cutoff_time else datetime.now(timezone.utc)
+    visible_at = cutoff
+    if window_end is not None:
+        cutoff = min(cutoff, instant(window_end))
     start, cutoff = workspace_window(cutoff, timezone_name, period=period, window_start=window_start,
                                      window_days=window_days)
-    dependencies = [("workout", None)]
+    dependencies = [("workout", None), ("workout_statistic", None)]
     arguments = {"timezone": timezone_name, "period": period, "window_start": window_start,
                  "window_days": window_days,
                  "cutoff": cutoff.isoformat() if cutoff_time else cutoff.astimezone(zone).date().isoformat(),
+                 "window_end": window_end, "visible_at": visible_at.isoformat() if cutoff_time else None,
                  "cutoff_mode": "explicit" if cutoff_time else "auto"}
     for _ in range(2):
         baseline = revision_identity(repo, dependencies=dependencies)
 
         def compute():
-            selected = (samples_as_of(repo, cutoff.isoformat(), "workout", window_start=start.isoformat(),
+            selected = (samples_as_of(repo, visible_at.isoformat(), "workout", window_start=start.isoformat(),
                                      window_end=cutoff.isoformat()) if start < cutoff else [])
+            stats = defaultdict(list)
+            if selected:
+                for stat in samples_as_of(repo, visible_at.isoformat(), "workout_statistic",
+                                          window_start=start.isoformat(), window_end=cutoff.isoformat()):
+                    if stat.get("raw_type") == ENERGY_TYPE:
+                        stats[stat["workout_id"]].append(stat)
             rows = []
             for workout in selected:
                 when = _instant(workout.get("start_utc"))
                 end = _instant(workout.get("end_utc"))
                 if when is None or end is None or not start <= when < cutoff or end > cutoff:
                     continue
-                energy, energy_source, reason = _recorded_energy(workout, [])
+                energy, energy_source, reason = _recorded_energy(workout, stats[workout["id"]])
                 local = when.astimezone(zone)
                 rows.append({"id": workout["id"], "local_start": local, "local_date": local.date(),
                     "activity_name": activity_name(workout.get("activity_type")),
@@ -178,12 +188,12 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
             return {"rows": sorted(rows, key=lambda row: row["local_start"], reverse=True),
                     "undated_count": 0, "timezone": timezone_name,
                     "workspace_scope": {"window_start": start.isoformat(), "window_end": cutoff.isoformat(),
-                        "cutoff_time": cutoff.isoformat(), "timezone": timezone_name, "period": period,
-                        "scope_version": "workout-page-2.1.0", "source": "latest_visible_workout_revision",
-                        "limitations": ["能量使用本期运动记录自身的已保存字段；没有可追溯修订的附表不补作历史能量。"]}}
+                        "cutoff_time": visible_at.isoformat(), "timezone": timezone_name, "period": period,
+                        "scope_version": "workout-page-2.2.0", "source": "latest_visible_workout_revision",
+                        "limitations": ["能量优先采用运动本身的记录。缺失时只采用当时已可见且无冲突的整场活动能量统计。"]}}
 
         try:
-            value = cached(repo, "workout-page-2.1.0", arguments, compute, dependencies=dependencies,
+            value = cached(repo, "workout-page-2.2.0", arguments, compute, dependencies=dependencies,
                            max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS)
         except WorkspaceInputsChanged:
             continue

@@ -32,7 +32,8 @@ STOP_LABELS = {
     "unknown": "未记录",
     "plan_target": "完成计划",
     "target_rir": "达到目标余力",
-    "volitional_failure": "无法继续完成",
+    "volitional_failure": "力竭",
+    "fatigue": "疲劳",
     "technical_limit": "动作技术限制",
     "pain": "疼痛/不适",
     "other": "其他",
@@ -543,13 +544,15 @@ def _condition_details(svc, exercise, key, old, basis, confirmed):
             st.rerun()
     sides = ["unknown", "both", "left", "right", "not_applicable"]
     side = st.selectbox(
-        "侧别", sides, index=sides.index(old.get("side") or "unknown"), key=key + "_side"
+        "侧别", sides, index=sides.index(old.get("side") or "unknown"), key=key + "_side",
+        format_func=dict(zip(sides, ("待确认", "双侧", "左侧", "右侧", "不适用"), strict=True)).get,
     )
     semantics = ["unknown", "simultaneous", "per_limb", "alternating_total", "not_applicable"]
     reps = st.selectbox(
         "次数含义",
         semantics,
         index=semantics.index(old.get("repetition_semantics") or "unknown"),
+        format_func=dict(zip(semantics, ("待确认", "双侧同步", "每侧计数", "交替总数", "不适用"), strict=True)).get,
         key=key + "_repmeaning",
     )
     rom = st.text_input(

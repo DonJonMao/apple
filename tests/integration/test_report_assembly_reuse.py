@@ -73,9 +73,9 @@ def test_questions_share_training_replay_but_keep_exact_original_endpoint_scopes
         real_training, real_render = body_questions._training, body_questions._render_question
         training_calls, captured = [], {}
 
-        def training(*args):
+        def training(*args, **kwargs):
             training_calls.append(args[1:])
-            return real_training(*args)
+            return real_training(*args, **kwargs)
 
         def render(qid, series, sessions, sets, *args, **kwargs):
             captured[qid] = {"main": (sessions, sets), "events": (kwargs["event_sessions"], kwargs["event_sets"])}

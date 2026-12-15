@@ -8,7 +8,7 @@ own identity and do not claim to be those unchanged scientific metrics.
 from zoneinfo import ZoneInfo
 
 from healthzip.science.applicability import RESTRICTED_STOPS, candidate_applicability
-from healthzip.science.contracts import instant
+from healthzip.science.contracts import finite, instant
 from healthzip.science.semantics import flatten_record
 from healthzip.science.strength import _completed, progression_candidate
 
@@ -23,7 +23,7 @@ from .state_scope import (
 __all__ = ["latest_symptom_reports", "session_applicability", "session_state_observations", "decisions", "option",
            "session_review_observations", "session_review_conflicted_targets", "observation"]
 
-VERSION = "daily-set-options-1.4.0"
+VERSION = "daily-set-options-1.5.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 
@@ -40,6 +40,20 @@ def session_review_conflicted_targets(rows, session_id):
             and not (row.get("deleted_at") or row.get("started_at") or row.get("ended_at"))}
 
 
+def attempt_limits(actual):
+    reasons = []
+    if actual.get("conflicted"):
+        reasons.append("原组有未解决的修订冲突")
+    if actual["status"] in {"aborted", "failed"}:
+        reasons.append("中止")
+    if actual.get("pain_flag") is True or actual.get("stop_reason") in {"pain", "discomfort", "symptoms"}:
+        reasons.append("不适")
+    if (actual.get("quality") in {"restricted", "technique_limited", "invalid"}
+            or actual.get("stop_reason") in RESTRICTED_STOPS - {"pain", "discomfort", "symptoms"}):
+        reasons.append("动作质量受限")
+    return reasons
+
+
 def account_for_attempts(decision, history, timezone_name):
     """A stopped attempt can interrupt an otherwise eligible completed history."""
     from .option_scope import work_positions
@@ -47,27 +61,27 @@ def account_for_attempts(decision, history, timezone_name):
     attempts = history.get("restriction_records", history["records"])
     positions = work_positions(attempts)
     for row in attempts:
-        if row.get("deleted_at") or row.get("set_type") != "work" or row.get("completion_state") not in {
-                "completed", "aborted"}:
+        if row.get("deleted_at") or row.get("set_type") != "work":
             continue
-        actual = flatten_record(row)
-        reasons = []
-        stopped = row["completion_state"] == "aborted"
-        if stopped:
-            reasons.append("中止")
-        if actual.get("pain_flag") is True or actual.get("stop_reason") in {"pain", "discomfort", "symptoms"}:
-            reasons.append("不适")
-        if (actual.get("quality") in {"restricted", "technique_limited", "invalid"}
-                or actual.get("stop_reason") in RESTRICTED_STOPS - {"pain", "discomfort", "symptoms"}):
-            reasons.append("动作质量受限")
+        reasons = attempt_limits(flatten_record(row))
         if not reasons:
             continue
         ref = row["set_uuid"]
-        position = positions.get(ref)
+        position = row.get("work_position", positions.get(ref))
         stamp = row.get("ended_at") or row.get("started_at")
         date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
         label = f"第 {position} 组" if position else "工作组"
-        decision["limitations"].append(f"上次 {date} {label}{'、'.join(reasons)}，本动作暂停进阶")
+        latest = [r for r in history.get("latest_work_completions", []) if r["work_position"] == position]
+        detail = f"{date} {label}{'、'.join(reasons)}，本动作暂停进阶"
+        if len(latest) == 1:
+            done = latest[0]
+            day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
+            detail += f"。最近可比完成在 {day}"
+            if done.get("reps") is not None:
+                detail += f"，{done['reps']} 次"
+            if (load := finite(done.get("load_value"))) is not None and done.get("load_unit"):
+                detail += f"（{load:g} {done['load_unit']}）"
+        decision["limitations"].append(detail)
         decision["candidate_permitted"] = False
         decision["record_refs"] = sorted({*decision["record_refs"], ref})
         decision["checks"].append({"group": "recent_attempt", "record_id": ref, "applicable": False,
@@ -119,12 +133,13 @@ def option(record, history, target, loads, strategy, authority, context, *, targ
             reasons.append("repetition_rule_not_applicable_to_measurement_mode")
         if target.get("load_unit") and target["load_unit"] != row.get("load_unit"):
             reasons.append("target_and_observation_load_units_differ")
-        if strategy == "repetition_progression":
-            pass  # Retains this actual load; no equipment-step arithmetic.
-        elif context.get("equipment_load_unit") is None:
-            reasons.append("explicit_equipment_step_unit_required")
-        elif context["equipment_load_unit"] != row.get("load_unit"):
-            reasons.append("equipment_and_observation_load_units_differ")
+        # Repetition arithmetic remains available as a read-only trial.
+        # bind_confirmations tests the actual result of every strategy.
+        if strategy != "repetition_progression":
+            if context.get("equipment_load_unit") is None:
+                reasons.append("explicit_equipment_step_unit_required")
+            elif context["equipment_load_unit"] != row.get("load_unit"):
+                reasons.append("equipment_and_observation_load_units_differ")
     plan = {"rep_upper": target.get("reps_max"), "next_target_reps": target.get("reps_min"),
             "target_rir_min": target.get("rir"), "target_rir_max": target.get("rir"), "available_loads": loads}
     code = 25 if strategy == "double_progression" else 26

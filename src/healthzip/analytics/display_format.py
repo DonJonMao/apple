@@ -61,6 +61,8 @@ def local_timestamp(value, timezone_name, *, date_only=False):
 
 
 def display_unit(unit, kind=None):
+    if kind == "steps" and unit == "count":
+        return "步"
     if unit == "min" and (kind == "sleep_stage" or str(kind).startswith("STATE-SLEEP")):
         return "小时"
     return {"count/min": "次/分" if kind == "respiratory_rate_bpm" else "bpm",

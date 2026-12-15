@@ -139,7 +139,7 @@ test('one selection returns to training, expands the acknowledged action and pre
   const command = h.commands().at(-1);
   assert.equal(command.action, 'add_exercises');
   assert.deepEqual(JSON.parse(JSON.stringify(command.payload.exercises)),
-    [{ exercise_id: 'new-action', allow_repeat: false }]);
+    [{ exercise_id: 'new-action', allow_repeat: false, defer_conditions: true }]);
   assert.equal(h.state().view, 'catalog'); // No saved state before acknowledgment.
   const count = h.commands().length;
   h.click('catalog-select', 'new-action');

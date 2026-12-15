@@ -108,6 +108,9 @@ def _chart(stream, title, unit, scale, key):
         legend={"orientation": "h", "y": -0.22},
         xaxis={"type": "date", "tickformat": "%m/%d", "showgrid": False},
         yaxis={"title": unit, "gridcolor": "#2B3543", "zeroline": False})
+    dates = sorted({day for trace in figure.data for day in trace.x})
+    if len(dates) <= 6:
+        figure.update_xaxes(tickmode="array", tickvals=dates)
     st.plotly_chart(figure, theme=None, use_container_width=True, key=key,
                     config={"displayModeBar": False, "scrollZoom": False})
     if displayed_count < raw_count:

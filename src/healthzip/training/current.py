@@ -18,14 +18,15 @@ from healthzip.advice import build_advice_context, profile
 from healthzip.analytics.v13 import snapshot
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.science.engine import evaluate_subset
+from healthzip.state_log import action_binding
 from healthzip.training.ontology import OUTCOME_PLAN_FIELDS, progression_domain_refusal
 from healthzip.training.semantics import numeric
 from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.4.0"
-SESSION_ACTION_VERSION = "session-review-action-1.4.0"
+VERSION = "current-training-2.5.0"
+SESSION_ACTION_VERSION = "session-review-action-1.5.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -252,7 +253,7 @@ def _daily_groups(advice, history, settings, authorities, *, work_only=False, co
                           advice["context"], target_set_uuid=selected["set_uuid"])
                          for record in history["records"] or [None] for strategy in STRATEGIES]}
             for selected in advice["effective_targets"]["sets"] if selected["set_uuid"] in remaining]
-    bind_confirmations(groups, instance, advice["session"], history, advice["context"]["local_applicability"])
+    bind_confirmations(groups, instance, advice["session"], history, advice["context"]["local_applicability"], settings)
     return groups
 
 
@@ -292,6 +293,7 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
                "equipment_load_unit": settings["load_unit"], "current_session_observations": observed}
     context["local_applicability"] = session_applicability(
         prepared["state_observations"], prepared["symptom_reports"], context["body_action_scopes"],
+        binding=action_binding(repo, instance, cutoff_time=cutoff_time),
         action_side=instance["condition"].get("side"), instance_id=instance["id"], session_id=instance["session_id"])
     refusals = []
     if goal_status != "selected":
@@ -507,7 +509,9 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
 
     advice["context"]["local_applicability"] = session_applicability(
         session_state_observations(advice["context"]["body_context"], cutoff, timezone_name, sources=answers),
-        symptom_reports, scopes, action_side=instance["condition"].get("side"), instance_id=instance["id"], session_id=instance["session_id"])
+        binding=action_binding(repo, instance, cutoff_time=cutoff),
+        symptoms=symptom_reports, action_scopes=scopes, action_side=instance["condition"].get("side"),
+        instance_id=instance["id"], session_id=instance["session_id"])
     # A historical report is a navigation reference only. Its cutoff, selected
     # declaration and comparison windows never replace this current request.
     from healthzip.knowledge import KnowledgeWorkbench
