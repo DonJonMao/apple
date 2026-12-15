@@ -1,0 +1,50 @@
+<isolated>/base/src/healthzip/__init__.py
+Traceback (most recent call last):
+  File "<worktree>/artifacts/decision_424/train/scripts/g.py", line 225, in <module>
+    for case in sys.argv[4:]:run(b,case,width,out)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "<worktree>/artifacts/decision_424/train/scripts/g.py", line 142, in run
+    with app(browser,out/case,width,lambda svc:prep(svc,case),instant(0)) as c:
+  File "<home>/anaconda3/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<worktree>/artifacts/decision_424/train/scripts/browser.py", line 111, in app
+    with isolated_app(ROOT,folder,script=script) as base:
+  File "<home>/anaconda3/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<isolated>/base/tests/training/strength_workbench_browser_check.py", line 84, in isolated_app
+    with _running_app(root, folder, script, address[1]) as base:
+  File "<home>/anaconda3/lib/python3.11/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "<isolated>/base/tests/training/strength_workbench_browser_check.py", line 107, in _running_app
+    with urllib.request.urlopen(base + "/_stcore/health", timeout=0.5) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/anaconda3/lib/python3.11/urllib/request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/anaconda3/lib/python3.11/urllib/request.py", line 519, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/anaconda3/lib/python3.11/urllib/request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/anaconda3/lib/python3.11/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "<home>/anaconda3/lib/python3.11/urllib/request.py", line 1377, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/anaconda3/lib/python3.11/urllib/request.py", line 1352, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+  File "<home>/anaconda3/lib/python3.11/http/client.py", line 1386, in getresponse
+    response.begin()
+  File "<home>/anaconda3/lib/python3.11/http/client.py", line 325, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "<home>/anaconda3/lib/python3.11/http/client.py", line 307, in _read_status
+    raise BadStatusLine(line)
+http.client.BadStatusLine: GET /_stcore/health HTTP/1.1
+

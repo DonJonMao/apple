@@ -1,0 +1,49 @@
+........................................................................ [ 54%]
+...................................................F........             [100%]
+=================================== FAILURES ===================================
+___ test_candidate_confirmation_revalidates_review_and_writes_only_the_plan ____
+
+tmp_path = PosixPath('<isolated>/tmp/pytest-of-<user>/pytest-12/test_candidate_confirmation_re0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff99d4aa10>
+
+    def test_candidate_confirmation_revalidates_review_and_writes_only_the_plan(tmp_path, monkeypatch):
+        repo, service, instance, *_ = ordinary_setup(tmp_path, monkeypatch)
+        with closing(repo):
+            session_id = instance["session_id"]
+            other = service.add_exercise(session_id, "psa.ex.barbell_back_squat", {})
+            service.add_set(other["id"], planned={"reps_min": 8, "reps_max": 8})
+            review, option, row, command = _numerical_review(repo, instance)
+            payload = command["payload"]
+            original = row["planned"]
+            assert original.get("load_value") is None and row["load_value"] is None and row["reps"] is None
+    
+            state = {"session_id": review["session_uuid"]}
+            wrong = handle_command(repo, {**command, "id": str(uuid4()),
+                "payload": {**payload, "instance_id": other["id"]}}, state)
+            assert wrong["status"] == "error" and service.get_set(row["set_uuid"])["planned"] == original
+    
+            service.add_set(instance["id"], {"set_type": "warmup", "completion_state": "completed", "reps": 5,
+                "quality_status": "acceptable", "pain_flag": False, "stop_reason": "plan_target"})
+            confirmed = handle_command(repo, command, state)
+            assert confirmed["status"] == "saved"
+            updated = service.get_set(row["set_uuid"])
+            assert updated["planned"]["load_value"] == option["load"]
+            assert updated["planned"]["reps_min"] == updated["planned"]["reps_max"] == option["reps"]
+            assert updated["planned"]["load_unit"] == option["load_unit"]
+            assert updated["load_value"] is None and updated["reps"] is None and updated["completion_state"] == "draft"
+            assert load_review(repo, session_id, review["review_id"]) == review
+            assert review_state(repo, session_id)["status"] == "stale"
+            replay = handle_command(repo, command, state)
+            assert replay["replayed"] and replay["data"]["revision"] == updated["revision"]
+    
+            stale = handle_command(repo, {**command, "id": str(uuid4()),
+                "payload": {**payload, "base_revision": updated["revision"]}}, state)
+>           assert stale["status"] == "error" and "回顾已更新" in stale["message"]
+E           AssertionError: assert ('error' == 'error'
+E             
+E               error and '回顾已更新' in '本次计划已修改，未采纳原选项。请重新核对动作侧别、器械和本组计划；输入已保留')
+
+<worktree>/tests/integration/test_v171_phase3_workbench_review.py:71: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_v171_phase3_workbench_review.py::test_candidate_confirmation_revalidates_review_and_writes_only_the_plan
+1 failed, 131 passed in 88.58s (0:01:28)

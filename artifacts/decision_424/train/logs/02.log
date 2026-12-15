@@ -1,0 +1,355 @@
+.........FFF.....................FF..................................... [ 54%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+_______ test_latest_attempt_cannot_license_previous_progression[aborted] _______
+
+service = <healthzip.training.service.TrainingService object at 0xffff99d1d310>
+reason = 'aborted'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+>       review = issue(svc, row)
+                 ^^^^^^^^^^^^^^^
+
+<worktree>/tests/integration/test_action_scope_423.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<worktree>/tests/integration/test_option_scope_422.py:105: in issue
+    return issue_review(svc.repo, req)["review"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/session_review.py:552: in issue_review
+    return _issue_review(repo, request, build, judgment_request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/session_review.py:687: in _issue_review
+    facts = build(repo, visible, cutoff_time=cutoff_time, dependencies=request["dependencies"],
+<worktree>/src/healthzip/training/session_review_facts.py:444: in build_session_review
+    result = evaluate_action_review(repo, session, instance, prepared=prepared, goals=action_goals)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/current.py:311: in evaluate_action_review
+    groups = _daily_groups({"session": session, "instance": instance, "context": context,
+<worktree>/src/healthzip/training/current.py:244: in _daily_groups
+    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+decision = {'version': 'training-state-scope-4', 'instance_id': '7f665475-9ff2-5fbc-9c71-cd1f0e05d1c5', 'status': 'verify', 'recordable': True, ...}
+history = {'work_positions': {'1b6a67da-2fdf-54d9-b5b7-1ca952088407': 1}, 'instance_position': 0, 'ambiguous_source': False, 'match_version': 'session-review-exercise-history-1.3.0', ...}
+timezone_name = 'Asia/Shanghai'
+
+    def account_for_attempts(decision, history, timezone_name):
+        """A stopped attempt can interrupt an otherwise eligible completed history."""
+        from .option_scope import work_positions
+    
+        attempts = history.get("restriction_records", history["records"])
+        positions = work_positions(attempts)
+        for row in attempts:
+            if row.get("deleted_at") or row.get("set_type") != "work":
+                continue
+            reasons = attempt_limits(flatten_record(row))
+            if not reasons:
+                continue
+            ref = row["set_uuid"]
+            position = row.get("work_position", positions.get(ref))
+            stamp = row.get("ended_at") or row.get("started_at")
+            date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
+            label = f"第 {position} 组" if position else "工作组"
+            latest = [r for r in history.get("latest_work_completions", []) if r["work_position"] == position]
+            detail = f"{date} {label}{'、'.join(reasons)}，本动作暂停进阶"
+            if len(latest) == 1:
+                done = latest[0]
+                day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
+                detail += f"。最近可比完成在 {day}"
+                if done.get("reps") is not None:
+                    detail += f"，{done['reps']} 次"
+                if done.get("load_value") is not None and done.get("load_unit"):
+>                   detail += f"（{done['load_value']:g} {done['load_unit']}）"
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   ValueError: Unknown format code 'g' for object of type 'str'
+
+<worktree>/src/healthzip/training/daily_decisions.py:81: ValueError
+__ test_latest_attempt_cannot_license_previous_progression[technique_limited] __
+
+service = <healthzip.training.service.TrainingService object at 0xffff998c0c90>
+reason = 'technique_limited'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+>       review = issue(svc, row)
+                 ^^^^^^^^^^^^^^^
+
+<worktree>/tests/integration/test_action_scope_423.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<worktree>/tests/integration/test_option_scope_422.py:105: in issue
+    return issue_review(svc.repo, req)["review"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/session_review.py:552: in issue_review
+    return _issue_review(repo, request, build, judgment_request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/session_review.py:687: in _issue_review
+    facts = build(repo, visible, cutoff_time=cutoff_time, dependencies=request["dependencies"],
+<worktree>/src/healthzip/training/session_review_facts.py:444: in build_session_review
+    result = evaluate_action_review(repo, session, instance, prepared=prepared, goals=action_goals)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/current.py:311: in evaluate_action_review
+    groups = _daily_groups({"session": session, "instance": instance, "context": context,
+<worktree>/src/healthzip/training/current.py:244: in _daily_groups
+    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+decision = {'version': 'training-state-scope-4', 'instance_id': '5f66dad2-920e-5e07-bece-c31b0206572e', 'status': 'verify', 'recordable': True, ...}
+history = {'work_positions': {'ca2c23fe-47ac-56c2-a519-0a6589a1b6ce': 1}, 'instance_position': 0, 'ambiguous_source': False, 'match_version': 'session-review-exercise-history-1.3.0', ...}
+timezone_name = 'Asia/Shanghai'
+
+    def account_for_attempts(decision, history, timezone_name):
+        """A stopped attempt can interrupt an otherwise eligible completed history."""
+        from .option_scope import work_positions
+    
+        attempts = history.get("restriction_records", history["records"])
+        positions = work_positions(attempts)
+        for row in attempts:
+            if row.get("deleted_at") or row.get("set_type") != "work":
+                continue
+            reasons = attempt_limits(flatten_record(row))
+            if not reasons:
+                continue
+            ref = row["set_uuid"]
+            position = row.get("work_position", positions.get(ref))
+            stamp = row.get("ended_at") or row.get("started_at")
+            date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
+            label = f"第 {position} 组" if position else "工作组"
+            latest = [r for r in history.get("latest_work_completions", []) if r["work_position"] == position]
+            detail = f"{date} {label}{'、'.join(reasons)}，本动作暂停进阶"
+            if len(latest) == 1:
+                done = latest[0]
+                day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
+                detail += f"。最近可比完成在 {day}"
+                if done.get("reps") is not None:
+                    detail += f"，{done['reps']} 次"
+                if done.get("load_value") is not None and done.get("load_unit"):
+>                   detail += f"（{done['load_value']:g} {done['load_unit']}）"
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   ValueError: Unknown format code 'g' for object of type 'str'
+
+<worktree>/src/healthzip/training/daily_decisions.py:81: ValueError
+________ test_latest_attempt_cannot_license_previous_progression[pain] _________
+
+service = <healthzip.training.service.TrainingService object at 0xffff99758350>
+reason = 'pain'
+
+    @pytest.mark.parametrize("reason", ["aborted", "technique_limited", "pain"])
+    def test_latest_attempt_cannot_license_previous_progression(service, reason):
+        svc = service
+        _, (row,) = seed(svc)
+        when = datetime.now(timezone.utc) - timedelta(days=1)
+        with training_clock(when) as clock:
+            session = svc.start_session("后续尝试")
+            item = svc.add_exercise(session["id"], BENCH, svc.get_session_exercise(row["session_exercise_id"])["condition"])
+            clock[0] += timedelta(minutes=1)
+            barrier = svc.add_set(item["id"], dict(
+                completion_state="aborted" if reason == "aborted" else "completed", reps=0 if reason == "aborted" else 12,
+                load_value=60, load_unit="kg", rir=2, started_at=when.isoformat(), ended_at=clock[0].isoformat(),
+                quality_status="technique_limited" if reason == "technique_limited" else "acceptable",
+                pain_flag=reason == "pain", stop_reason="target_rir"))
+            svc.end_session(session["id"])
+>       review = issue(svc, row)
+                 ^^^^^^^^^^^^^^^
+
+<worktree>/tests/integration/test_action_scope_423.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<worktree>/tests/integration/test_option_scope_422.py:105: in issue
+    return issue_review(svc.repo, req)["review"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/session_review.py:552: in issue_review
+    return _issue_review(repo, request, build, judgment_request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/session_review.py:687: in _issue_review
+    facts = build(repo, visible, cutoff_time=cutoff_time, dependencies=request["dependencies"],
+<worktree>/src/healthzip/training/session_review_facts.py:444: in build_session_review
+    result = evaluate_action_review(repo, session, instance, prepared=prepared, goals=action_goals)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/current.py:311: in evaluate_action_review
+    groups = _daily_groups({"session": session, "instance": instance, "context": context,
+<worktree>/src/healthzip/training/current.py:244: in _daily_groups
+    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+decision = {'version': 'training-state-scope-4', 'instance_id': '44d88a39-fe4d-56e5-9929-74a403d4419e', 'status': 'verify', 'recordable': True, ...}
+history = {'work_positions': {'254b7c42-159a-56ae-8279-8bd267f5ea3d': 1}, 'instance_position': 0, 'ambiguous_source': False, 'match_version': 'session-review-exercise-history-1.3.0', ...}
+timezone_name = 'Asia/Shanghai'
+
+    def account_for_attempts(decision, history, timezone_name):
+        """A stopped attempt can interrupt an otherwise eligible completed history."""
+        from .option_scope import work_positions
+    
+        attempts = history.get("restriction_records", history["records"])
+        positions = work_positions(attempts)
+        for row in attempts:
+            if row.get("deleted_at") or row.get("set_type") != "work":
+                continue
+            reasons = attempt_limits(flatten_record(row))
+            if not reasons:
+                continue
+            ref = row["set_uuid"]
+            position = row.get("work_position", positions.get(ref))
+            stamp = row.get("ended_at") or row.get("started_at")
+            date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
+            label = f"第 {position} 组" if position else "工作组"
+            latest = [r for r in history.get("latest_work_completions", []) if r["work_position"] == position]
+            detail = f"{date} {label}{'、'.join(reasons)}，本动作暂停进阶"
+            if len(latest) == 1:
+                done = latest[0]
+                day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
+                detail += f"。最近可比完成在 {day}"
+                if done.get("reps") is not None:
+                    detail += f"，{done['reps']} 次"
+                if done.get("load_value") is not None and done.get("load_unit"):
+>                   detail += f"（{done['load_value']:g} {done['load_unit']}）"
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   ValueError: Unknown format code 'g' for object of type 'str'
+
+<worktree>/src/healthzip/training/daily_decisions.py:81: ValueError
+__ test_unranked_actual_with_pain_cannot_be_bypassed_by_dated_better_history ___
+
+tmp_path = PosixPath('<isolated>/tmp/pytest-of-<user>/pytest-9/test_unranked_actual_with_pain0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff99bd4ad0>
+
+    def test_unranked_actual_with_pain_cannot_be_bypassed_by_dated_better_history(tmp_path, monkeypatch):
+        repo, svc, instance, rows, _, _ = PAGE["ordinary_setup"](tmp_path, monkeypatch)
+        parent, _, unknown_rows = add_past_actuals(svc, instance["condition"], monkeypatch, failed=True)
+        for old in unknown_rows:
+            row = svc.get_set(old["id"])
+            svc.edit_set(row["id"], {"started_at": None, "ended_at": None}, base_revision=row["revision"])
+        svc.update_session(parent["id"], {"started_at": None}, base_revision=svc.get_session(parent["id"])["revision"])
+>       advice = current_advice(repo, instance["id"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+<worktree>/tests/integration/test_daily_advice_contract.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<worktree>/src/healthzip/training/current.py:528: in current_advice
+    groups = _daily_groups(advice, history, settings, authorities)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/current.py:244: in _daily_groups
+    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+decision = {'version': 'training-state-scope-4', 'instance_id': '22ba7d75-6971-54fd-b23d-035f864c3861', 'status': 'verify', 'recordable': True, ...}
+history = {'restriction_records': [{'added_load_kg': None, 'assistance_value': None, 'available_at': '2026-12-14T09:43:36.247409...vailable_at': '2026-12-08T09:43:36.196435+00:00', 'body_mass_kg': None, ...}], 'status': 'history_time_ambiguous', ...}
+timezone_name = 'Asia/Shanghai'
+
+    def account_for_attempts(decision, history, timezone_name):
+        """A stopped attempt can interrupt an otherwise eligible completed history."""
+        from .option_scope import work_positions
+    
+        attempts = history.get("restriction_records", history["records"])
+        positions = work_positions(attempts)
+        for row in attempts:
+            if row.get("deleted_at") or row.get("set_type") != "work":
+                continue
+            reasons = attempt_limits(flatten_record(row))
+            if not reasons:
+                continue
+            ref = row["set_uuid"]
+            position = row.get("work_position", positions.get(ref))
+            stamp = row.get("ended_at") or row.get("started_at")
+            date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
+            label = f"第 {position} 组" if position else "工作组"
+            latest = [r for r in history.get("latest_work_completions", []) if r["work_position"] == position]
+            detail = f"{date} {label}{'、'.join(reasons)}，本动作暂停进阶"
+            if len(latest) == 1:
+                done = latest[0]
+                day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
+                detail += f"。最近可比完成在 {day}"
+                if done.get("reps") is not None:
+                    detail += f"，{done['reps']} 次"
+                if done.get("load_value") is not None and done.get("load_unit"):
+>                   detail += f"（{done['load_value']:g} {done['load_unit']}）"
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   ValueError: Unknown format code 'g' for object of type 'str'
+
+<worktree>/src/healthzip/training/daily_decisions.py:81: ValueError
+_________ test_latest_failed_decline_is_not_replaced_by_older_success __________
+
+tmp_path = PosixPath('<isolated>/tmp/pytest-of-<user>/pytest-9/test_latest_failed_decline_is_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff99aa91d0>
+
+    def test_latest_failed_decline_is_not_replaced_by_older_success(tmp_path, monkeypatch):
+        repo, svc, instance, rows, previous, _ = PAGE["ordinary_setup"](tmp_path, monkeypatch)
+        parent, _, failed = add_past_actuals(svc, instance["condition"], monkeypatch, failed=True)
+>       advice = current_advice(repo, instance["id"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+<worktree>/tests/integration/test_daily_advice_contract.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<worktree>/src/healthzip/training/current.py:528: in current_advice
+    groups = _daily_groups(advice, history, settings, authorities)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<worktree>/src/healthzip/training/current.py:244: in _daily_groups
+    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+decision = {'version': 'training-state-scope-4', 'instance_id': 'f3cec0dd-cafa-590e-a7ae-a59fad188841', 'status': 'verify', 'recordable': True, ...}
+history = {'restriction_records': [{'added_load_kg': None, 'assistance_value': None, 'available_at': '2026-12-12T09:43:36.662207...e, 'available_at': '2026-12-08T09:43:36.637357+00:00', 'body_mass_kg': None, ...}], 'status': 'history_available', ...}
+timezone_name = 'Asia/Shanghai'
+
+    def account_for_attempts(decision, history, timezone_name):
+        """A stopped attempt can interrupt an otherwise eligible completed history."""
+        from .option_scope import work_positions
+    
+        attempts = history.get("restriction_records", history["records"])
+        positions = work_positions(attempts)
+        for row in attempts:
+            if row.get("deleted_at") or row.get("set_type") != "work":
+                continue
+            reasons = attempt_limits(flatten_record(row))
+            if not reasons:
+                continue
+            ref = row["set_uuid"]
+            position = row.get("work_position", positions.get(ref))
+            stamp = row.get("ended_at") or row.get("started_at")
+            date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
+            label = f"第 {position} 组" if position else "工作组"
+            latest = [r for r in history.get("latest_work_completions", []) if r["work_position"] == position]
+            detail = f"{date} {label}{'、'.join(reasons)}，本动作暂停进阶"
+            if len(latest) == 1:
+                done = latest[0]
+                day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
+                detail += f"。最近可比完成在 {day}"
+                if done.get("reps") is not None:
+                    detail += f"，{done['reps']} 次"
+                if done.get("load_value") is not None and done.get("load_unit"):
+>                   detail += f"（{done['load_value']:g} {done['load_unit']}）"
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   ValueError: Unknown format code 'g' for object of type 'str'
+
+<worktree>/src/healthzip/training/daily_decisions.py:81: ValueError
+=========================== short test summary info ============================
+FAILED tests/integration/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[aborted]
+FAILED tests/integration/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[technique_limited]
+FAILED tests/integration/test_action_scope_423.py::test_latest_attempt_cannot_license_previous_progression[pain]
+FAILED tests/integration/test_daily_advice_contract.py::test_unranked_actual_with_pain_cannot_be_bypassed_by_dated_better_history
+FAILED tests/integration/test_daily_advice_contract.py::test_latest_failed_decline_is_not_replaced_by_older_success
+5 failed, 127 passed in 89.05s (0:01:29)

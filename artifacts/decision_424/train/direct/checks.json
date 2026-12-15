@@ -1,0 +1,215 @@
+[
+  {
+    "case": "correct",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 65.0,
+      "reps_max": 8,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ],
+    "permitted": true,
+    "candidates": 1,
+    "reading": "杠铃平板卧推，先核对疲劳、不适和热身反应。按当前计划常规记录即可。"
+  },
+  {
+    "case": "correct_undo",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 60.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": false,
+    "candidates": 0,
+    "reading": "杠铃平板卧推，12/12 18:11 第 1 组中止、不适，本动作暂停进阶。最近可比完成在 12/09 18:11，12 次（60 kg）。先处理当天状态，不为复测追次数。"
+  },
+  {
+    "case": "returning_pain",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 60.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": false,
+    "candidates": 0,
+    "reading": "杠铃平板卧推，右肩不适是否影响本动作尚待核对。你写了“右肩又疼”。核对前暂停进阶。先处理当天状态，不为复测追次数。"
+  },
+  {
+    "case": "no_history",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 60.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": true,
+    "candidates": 0,
+    "reading": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。"
+  },
+  {
+    "case": "duplicate_after_reorder",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 60.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": true,
+    "candidates": 0,
+    "reading": "第 1 项杠铃平板卧推，右肩不适是否影响本动作尚待核对。你写了“右肩不适”。核对前暂停进阶。先处理当天状态，不为复测追次数。"
+  },
+  {
+    "case": "unrelated_after_reorder",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 65.0,
+      "reps_max": 8,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ],
+    "permitted": true,
+    "candidates": 1,
+    "reading": "杠铃后蹲，右肩不适是否影响本动作尚待核对。你写了“右肩不适”。核对前暂停进阶。先处理当天状态，不为复测追次数。杠铃平板卧推，第 1 组动作顺序有变，按新位置另记。"
+  },
+  {
+    "case": "double_legal",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 65.0,
+      "reps_max": 8,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [
+      "update_set_target",
+      "apply_session_review_option"
+    ],
+    "permitted": true,
+    "candidates": 1,
+    "reading": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。"
+  },
+  {
+    "case": "machine_round_trip",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 60.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": false,
+    "candidates": 0,
+    "reading": "杠铃平板卧推，侧别或器械等条件已变或未确认，右肩不适是否影响本动作尚待核对。你写了“右肩不适”。核对前暂停进阶。先处理当天状态，不为复测追次数。"
+  },
+  {
+    "case": "old_check_gear",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 55.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": true,
+    "candidates": 0,
+    "reading": "杠铃平板卧推，第 1 组改为合计外重 55 kg，换重的组另记。先核对安排。先核对疲劳、不适和热身反应。如实记录。"
+  },
+  {
+    "case": "old_check_draft",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 55.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": true,
+    "candidates": 1,
+    "reading": "杠铃平板卧推，第 1 组改为合计外重 55 kg，换重的组另记。先核对安排。先核对疲劳、不适和热身反应。如实记录。"
+  },
+  {
+    "case": "old_check_state",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 55.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": false,
+    "candidates": 0,
+    "reading": "杠铃平板卧推，已记录很强疲劳。先处理当天状态，不为复测追次数。杠铃平板卧推，第 1 组改为合计外重 55 kg，换重的组另记。"
+  },
+  {
+    "case": "missing_unit",
+    "result": "pass",
+    "plan": {
+      "load_basis": "external_total_kg",
+      "load_unit": "kg",
+      "load_value": 55.0,
+      "reps_max": 12,
+      "reps_min": 8,
+      "rest_seconds": 180.0,
+      "rir": 2.0
+    },
+    "events": [],
+    "permitted": true,
+    "candidates": 0,
+    "reading": "杠铃平板卧推，第 1 组改为合计外重 55 kg，换重的组另记。先核对安排。先核对疲劳、不适和热身反应。如实记录。"
+  }
+]
