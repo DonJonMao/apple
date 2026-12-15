@@ -23,14 +23,15 @@ from .state_scope import (
 __all__ = ["latest_symptom_reports", "session_applicability", "session_state_observations", "decisions", "option",
            "session_review_observations", "session_review_conflicted_targets", "observation"]
 
-VERSION = "daily-set-options-1.6.0"
+VERSION = "daily-set-options-1.7.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 
 def session_review_observations(rows, session_id):
     """Select current-session observations from cutoff-visible history."""
     return [row for row in rows if row["session_id"] == session_id and not row.get("deleted_at")
-            and (row.get("started_at") or row.get("ended_at"))]
+            and (row.get("started_at") or row.get("ended_at")
+                 or row.get("completion_state") in {"completed", "aborted", "failed", "in_progress"})]
 
 
 def session_review_conflicted_targets(rows, session_id):
@@ -54,11 +55,16 @@ def attempt_limits(actual):
     return reasons
 
 
-def account_for_attempts(decision, history, timezone_name):
+def account_for_attempts(decision, history, timezone_name, current_attempts=()):
     """A stopped attempt can interrupt an otherwise eligible completed history."""
     from .option_scope import work_positions
 
-    attempts = history.get("restriction_records", history["records"])
+    # Actual attempts reported after opening this session are still relevant
+    # before the first work set. They must not replace historical performance.
+    recent = [r for r in current_attempts if not r.get("deleted_at") and attempt_limits(flatten_record(r))]
+    attempts = [*recent, *history.get("restriction_records", history["records"])]
+    if recent:
+        history["restriction_records"] = attempts
     positions = work_positions(attempts)
     for row in attempts:
         if row.get("deleted_at"):
@@ -76,7 +82,15 @@ def account_for_attempts(decision, history, timezone_name):
         }.get(row.get("set_type"), "组类型待确认")
         latest = [r for r in history.get("latest_work_completions", [])
                   if not work or r["work_position"] == position]
-        detail = f"{date} {label}{'、'.join(reasons)}，本动作暂停进阶"
+        stopped = row.get("completion_state") in {"aborted", "failed"}
+        if stopped:
+            cause = {"fatigue": "疲劳", "other": "其他原因", "volitional_failure": "力竭",
+                     "target_rir": "原填达到目标余力", "plan_target": "原填完成计划",
+                     "unknown": "原因未记录", None: "原因未记录"}.get(row.get("stop_reason"))
+            if cause:
+                reasons.append(cause)
+        amount = f"（{row['reps']} 次）" if not work and row.get("reps") is not None else ""
+        detail = f"{date} {label}{'、'.join(reasons)}{amount}，本动作暂停进阶"
         if len(latest) == 1:
             done = latest[0]
             day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
@@ -87,6 +101,7 @@ def account_for_attempts(decision, history, timezone_name):
                 detail += f"（{load:g} {done['load_unit']}）"
         decision["limitations"].append(detail)
         decision["candidate_permitted"] = False
+        decision["status"] = "restricted"
         decision["record_refs"] = sorted({*decision["record_refs"], ref})
         decision["checks"].append({"group": "recent_attempt", "record_id": ref, "applicable": False,
                                     "reason_codes": ["recent_attempt_requires_review"],

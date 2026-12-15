@@ -202,13 +202,14 @@
       const recent=div("hz-mini-run");
       const label=identity(points[0]);
       context.append(div("hz-mini-label",strong(label),span("hz-note",
-        (refs.length>5?"末五条 · ":"")+"点按查原组")),recent);
+        (refs.length>5||points.length===5&&scope.highlight.total>5?"末五条 · ":"")+"点按查原组")),recent);
       for(const ref of refs.slice(-5)){
         const p=point(ref);
         const bar=span("hz-mini-bar");
         bar.style.height=(peak>0?p.value/peak*100:0)+"%";
-        const description=timing(p)+" · "+label+" · "+actual(p);
-        const date=points.filter(x=>x.date===p.date).length>1?timing(p):Number(p.date.slice(-2))+"日";
+        const description=p.occurred_at+" · "+label+" · "+actual(p)+" · 修订 "+p.revision;
+        const date=points.filter(x=>x.date===p.date).length>1?
+          span("",Number(p.date.slice(-2))+"日",elem("br",""),p.local_time):Number(p.date.slice(-2))+"日";
         recent.append(evidence("hz-mini-point",description,[ref],title+" · "+load,
           strong(actual(p)),span("hz-mini-base",bar),span("hz-note",date)));
       }
@@ -359,7 +360,8 @@
             strong(label),div("",note+" ›")));
           continue;
         }
-        const refs=pair.refs.length?pair.refs:r.refs;
+        const omitted=aligned?r.refs.filter(id=>!pair.refs.includes(id)):[];
+        const refs=omitted.length?[...pair.refs,...omitted]:pair.evidence_refs||(pair.refs.length?pair.refs:r.refs);
         const delta=signed(pair.delta,r.unit);
         const note=pair.reason||(pair.delta==null?"缺少连续、可比的"+(aligned?"同期样本":"上次记录"):"");
         const label=r.name+" "+group(r)+" "+r.load+"，"+labels[i][0]+" "+show(pair.before,r.unit)+"，"+labels[i][1]+" "+show(pair.after,r.unit)+"，"+delta;
@@ -374,7 +376,8 @@
         }
         if(pair.descriptive&&pair.previous_load!==r.load)graph.append(div("hz-note","上次实记 "+pair.previous_load+"，本次 "+r.load));
         if(!shared)graph.append(legend(labels[i]));
-        const detail=aligned?pair.windows.map(([a,b])=>a+" 至 "+b+"（不含）").join("，"):"";
+        const detail=aligned?pair.windows.map(([a,b])=>a+" 至 "+b+"（不含）").join("，")+
+          (omitted.length?"。另列本周未计入中位数的实记 "+omitted.length+" 组":""):"";
         const item=evidence("hz-week-row",label,refs,detail||note,name,bars,span("hz-delta"+(pair.delta < 0?" fall":""),delta+" ›"));
         item.dataset.row=i;graph.append(item);
         if(!legacy&&aligned&&!r.last.tied&&r.last.delta * r.aligned.delta >= 0)
@@ -441,9 +444,10 @@
       const monthCard=body.querySelector(".hz-body-facts .hz-pair");
       const saved=slots.findIndex(s=>point(s.refs[0]).session_id===selectedSessions.get(scope));
       // A tie cannot be resolved by the order of UUIDs in a frozen array.
-      const tied=all.flatMap(r=>r.last.tied_refs||[]);
+      const tied=scope.latest_tied_refs??all.flatMap(r=>r.last.tied_refs||[]);
       const tiedIds=new Set(tied.map(id=>point(id).session_id));
-      const latest=tiedIds.has(point(slots.at(-1).refs[0]).session_id)?-1:slots.length-1;
+      const hasTie=scope.latest_tied_refs?tied.length>0:tiedIds.has(point(slots.at(-1).refs[0]).session_id);
+      const latest=hasTie?-1:slots.length-1;
       let selected=saved>=0?saved:latest;
       function dateFacts(slot,when,clicked){
         dayPanel.replaceChildren();
@@ -497,7 +501,7 @@
             evidence("hz-more",notice,tied,notice,"查看 "+tied.length+" 条记录 ›"));
           selectedText.replaceChildren();
           selectedText.removeAttribute("aria-label");
-          dayPanel.replaceChildren();
+          dateFacts(null,null,false);
           return;
         }
         const slot=slots[i], values=slot.refs.map(point);
@@ -654,7 +658,7 @@
       for (const r of rows) for(const [ref,reason] of Object.entries(r.breaks)){
         if(latest===-1&&tied.includes(ref)&&!point(ref).status)continue;
         const previous=r.break_refs?.[ref];
-        const sources=previous?[previous,ref]:[ref];
+        const sources=r.break_groups?.[ref]||(previous?[previous,ref]:[ref]);
         const text=day(point(ref).date)+" "+r.label+(annotated?" "+actual(point(ref)):"")+" · "+reason;
         graph.append(evidence("hz-question",text,sources,reason,text+"，分开看 ›"));
       }

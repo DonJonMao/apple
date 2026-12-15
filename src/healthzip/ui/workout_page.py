@@ -28,7 +28,11 @@ def _review_energy(repo, rows, read_only):
         review = row["energy_review"]
         when = row["local_start"].strftime("%Y/%m/%d %H:%M")
         with st.expander(f"{when} · {row['activity_name']} · 核对能量"):
-            st.text(f"来源 {row['source_name'] or '未注明'}。请对照 Apple 健康中的这次运动。")
+            source = row["source_name"] or "未注明"
+            st.text(f"来源 {source} · 设备 {row['device'] or '未注明'}")
+            st.caption(f"本机运动记录 {row['id']}。请对照 Apple 健康中的这次运动。")
+            if row["source_record_id"]:
+                st.text(f"来源标识 {row['source_record_id']}")
             labels = {}
             for variant in review["variants"]:
                 label = f"{variant['raw']} {variant['unit'] or '单位未注明'}"
@@ -38,6 +42,13 @@ def _review_energy(repo, rows, read_only):
                     labels[variant["key"]] = label
                 if read_only or variant["kcal"] is None:
                     st.text(label)
+                observed = [variant, *variant.get("observations", [])]
+                if any(v.get("version") for v in observed) or len(observed) > 1:
+                    originals = "、".join(
+                        f"{v['raw']} {v['unit'] or '单位不明'}（同步版本 {v.get('version') or '未注明'}）"
+                        for v in observed
+                    )
+                    st.text("原记录 " + originals)
             if read_only:
                 continue
             if not labels:
@@ -49,11 +60,13 @@ def _review_energy(repo, rows, read_only):
             st.caption("仅更新当前统计，保留原记录和旧报告。不确定时可暂不选择。")
             if st.button("确认运动能量", disabled=selected is None, key="energy_confirm:" + key):
                 try:
-                    resolve_energy(repo, row["id"], key, selected)
+                    resolve_energy(repo, row["id"], key, selected, read_only=read_only)
                 except ValueError:
                     st.warning("记录已变化，未应用选择。请刷新后重新核对。")
                 else:
-                    st.session_state["energy_confirmation"] = (str(repo.path), labels[selected])
+                    st.session_state["energy_confirmation"] = (
+                        str(repo.path), f"{when} · {source} · 本机记录 {row['id']} 已按 {labels[selected]} 更新运动能量。"
+                    )
                     st.rerun()
 
 
@@ -64,7 +77,8 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
         return
     if card:
         cutoff_time = card["window"]["end"]
-    inventory = scoped_workout_inventory(repo, timezone_name, period=period,
+    read_only = bool(card or (window_start and st.session_state.get("body_replay")))
+    inventory = scoped_workout_inventory(repo, timezone_name, period=period, read_only=read_only,
         cutoff_time=cutoff_time, window_start=window_start, window_days=window_days, window_end=window_end)
     rows = inventory["rows"]
     scope = inventory["workspace_scope"]
@@ -83,8 +97,8 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
         return_button(period)
     confirmation = st.session_state.pop("energy_confirmation", None)
     if confirmation and confirmation[0] == str(repo.path):
-        st.success(f"已按 {confirmation[1]} 更新运动能量。")
-    _review_energy(repo, rows, bool(card or (window_start and st.session_state.get("body_replay"))))
+        st.success(confirmation[1])
+    _review_energy(repo, rows, read_only)
     chart_labels = {"记录时长（分钟）": ("duration_seconds", 60), "运动次数": ("workout_count", 1),
                     "记录能量（kcal）": ("energy_kcal", 1)}
     chart = st.selectbox("趋势内容", list(chart_labels), key="workout_chart")

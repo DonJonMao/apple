@@ -357,11 +357,15 @@ def _mark(point):
     return row
 
 
-def _row(f, points, week, inventory, sleep, paired):
+def _moment(point, when=None):
+    return point["exercise_id"], point["set_position"], instant(when or point["occurred_at"])
+
+
+def _row(f, points, week, inventory, sleep, paired, moments):
     segment = f["in_period"]
     summary = _aligned(f, week)
     last = dict(before=None, after=segment["last"], delta=None, refs=[points[-1]["id"]], reason="")
-    if segment["latest_ref"] is None:
+    if segment["latest_ref"] is None or len(moments[_moment(points[-1])]) > 1:
         at = instant(points[-1]["occurred_at"])
         refs = [p["id"] for p in points if instant(p["occurred_at"]) == at]
         last.update(tied=True, tied_refs=refs, refs=refs, after=None, reason="同刻，先后不明")
@@ -412,7 +416,24 @@ def _row(f, points, week, inventory, sleep, paired):
         for e in segment["excluded_transitions"]
     }
     break_refs = {e["to_ref"]: e["from_ref"] for e in segment["excluded_transitions"]}
+    break_groups = {}
     for point in points:
+        ref = point["id"]
+        peers = moments[_moment(point)]
+        prior_at = point.get("previous_actual_time")
+        predecessors = moments.get(_moment(point, prior_at), ()) if prior_at else ()
+        if len(peers) > 1 or len(predecessors) > 1:
+            # A group of simultaneous records cannot be reduced to one end of an edge.
+            break_refs.pop(ref, None)
+            if len(peers) > 1:
+                stops[ref] = restriction(point) or "同刻，先后不明"
+                break_groups[ref] = peers
+            else:
+                stops[ref] = "上次有同刻记录，不能任选一条比较"
+                break_groups[ref] = [*predecessors, ref]
+                if point is points[-1] and week:
+                    last.update(reason=stops[ref], evidence_refs=break_groups[ref])
+            continue
         prior = inventory.get(point.get("previous_actual_ref"))
         if prior and prior["phase"] == "in_period" and prior["series_id"] != point["series_id"]:
             stops[point["id"]] = _restriction(prior, point)
@@ -436,6 +457,8 @@ def _row(f, points, week, inventory, sleep, paired):
             course = f"分段看，最近 {first['before']:g}→{last_pair['after']:g} {outcome_unit_label(f['unit'])}"
     if last.get("tied"):
         course = "末次同刻，先后不明"
+    elif points[-1]["id"] in break_groups and segment["last"] is not None:
+        course = f"末次 {segment['last']:g} {outcome_unit_label(f['unit'])}，前次同刻，分开看"
     run = week["recent"] if week else segment["recent"]
     chain = [inventory[run[0]["from_ref"]], *(inventory[p["to_ref"]] for p in run)] if run else []
     context, less = _context(chain)
@@ -480,6 +503,7 @@ def _row(f, points, week, inventory, sleep, paired):
         ),
         breaks=stops,
         break_refs=break_refs,
+        break_groups=break_groups,
         peaks=[] if stops or segment["ambiguous_refs"] else segment["max_refs"],
         pairs=pairs,
         ambiguous=segment["ambiguous_refs"],
@@ -618,10 +642,15 @@ def project(targets, facts, inventory, actions, weekly, focus):
     questions = {(a["target_id"], a["series_id"]): a for a in actions if a.get("prior_observation")}
     for target in targets:
         rows = []
+        moments = defaultdict(list)
+        for sid in target["series_ids"]:
+            for p in facts[sid]["points"]:
+                if p["phase"] == "in_period":
+                    moments[_moment(p)].append(p["id"])
         for sid in target["series_ids"]:
             f = facts[sid]
             points = [p for p in f["points"] if p["phase"] == "in_period"]
-            row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired)
+            row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired, moments)
             question = questions.get((target["target_id"], sid))
             previous = (question or {}).get("followup") or {}
             refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
@@ -649,6 +678,8 @@ def project(targets, facts, inventory, actions, weekly, focus):
             continue
         in_period = [marks[ref] for r in rows for ref in r["refs"]]
         dates = sorted({p["date"] for p in in_period})
+        end = max(key[-1] for key in moments)
+        latest_tied_refs = [ref for key, ids in moments.items() if key[-1] == end and len(ids) > 1 for ref in ids]
         modes = ("last", "aligned") if weekly else ("month",)
         pending = []
         waiting = {}
@@ -784,13 +815,27 @@ def project(targets, facts, inventory, actions, weekly, focus):
             # Summarize unknowns once per exercise and position. Preserve
             # separate signed tracks and the identity of every known variant.
             known = [r for r in rows if not r["unconfirmed"]]
-            groups = defaultdict(set)
+            groups = defaultdict(list)
             for row in missing:
-                groups[row["exercise_id"], row["name"], row["position"]].update(row["sessions"])
+                groups[row["exercise_id"], row["name"], row["position"]].extend(row["refs"])
             notes = []
-            for (_, name, slot), ids in groups.items():
+            for (exercise, name, slot), ids in groups.items():
                 label = f"第 {slot} 组" if slot else "组位待确认"
-                notes.append(f"{name}{label}另有 {len(ids)} 场条件待确认")
+                last = max((marks[ref] for ref in ids), key=lambda p: instant(p["occurred_at"]))
+                date = last["date"][5:].replace("-", "/")
+                sessions = len({marks[ref]["session_id"] for ref in ids})
+                notes.append(f"{name}{label} {date} 条件未确认" + (f"（共 {sessions} 场待确认）" if sessions > 1 else ""))
+                for row in known:
+                    if (row["exercise_id"], row["position"]) != (exercise, slot):
+                        continue
+                    prev = marks[row["refs"][-1]]
+                    if instant(last["occurred_at"]) <= instant(prev["occurred_at"]):
+                        continue
+                    if not weekly:
+                        steps = facts[row["series_id"]]["in_period"]["recent"]
+                        if steps:
+                            day = prev["date"][5:].replace("-", "/")
+                            row["course"] = f"截至 {day} 已确认段 {steps[0]['before']:g}→{steps[-1]['after']:g} {row['unit']}"
             for mode in modes:
                 titles[mode] = "。".join([_headline(known, mode), *notes])
         if all(r["unconfirmed"] for r in rows):
@@ -801,6 +846,7 @@ def project(targets, facts, inventory, actions, weekly, focus):
         scopes.append(
             dict(
                 partial_body=partial_body,
+                latest_tied_refs=latest_tied_refs,
                 body_label="、".join(labels),
                 label=target["label"],
                 target_id=target["target_id"],
@@ -816,7 +862,8 @@ def project(targets, facts, inventory, actions, weekly, focus):
         if not weekly:
             annotate_month(scopes[-1], facts, focus)
             if transition := scopes[-1].get("order"):
-                others = [r for r in rows if r["series_id"] != transition["series_id"]]
+                moved = transition.get("series_ids") or [transition["series_id"]]
+                others = [r for r in rows if r["series_id"] not in moved]
                 titles["month"] = transition["title"]
                 transition["others"] = _headline(others, "month") if others else ""
     for ref, night in paired.items():

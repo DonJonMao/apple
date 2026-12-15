@@ -28,6 +28,9 @@ def _styles():
 
 def apply_theme():
     st.markdown("<style>" + _styles() + "</style>", unsafe_allow_html=True)
+    # Plotly consults sys.modules directly. Wait for any concurrent pandas
+    # import before registering the template on a rapid Streamlit rerun.
+    import pandas as pd  # noqa: F401
     import plotly.graph_objects as go
     import plotly.io as pio
 

@@ -599,7 +599,7 @@ def _finding_location(points):
     times = [(instant(at), p) for p in points if (at := p.get("occurred_at") or p.get("event_end"))]
     if times:
         last_at, chosen = max(times, key=lambda item: item[0])
-        if "ambiguous_time" in chosen.get("comparison_limitations", ()):
+        if chosen.get("session_id") is not None or "ambiguous_time" in chosen.get("comparison_limitations", ()):
             refs = [ref for when, p in times if when == last_at for ref in _record_refs(p)]
             if len(refs) > 1:
                 return {"date": chosen["date"], "session_id": None, "record_ref": None, "tied_refs": refs}

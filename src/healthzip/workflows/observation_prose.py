@@ -50,6 +50,16 @@ def preceding_work(facts):
     return ""
 
 
+def crossed_names(exercise, earlier, later, a, b):
+    """Only name neighbours with a unique recorded position at both endpoints."""
+    return [name for name, positions in later.items()
+            if name != exercise and len(positions) == 1
+            and len(earlier.get(name, ())) == 1
+            and None not in positions and None not in earlier[name]
+            and ((a < b and min(positions) < b and min(earlier[name]) > a)
+                 or (a > b and min(positions) > b and min(earlier[name]) < a))]
+
+
 def _order_change(fact, sessions):
     points = current_points(fact)
     for before, after in reversed(list(zip(points, points[1:]))):
@@ -60,15 +70,12 @@ def _order_change(fact, sessions):
             return ""
         earlier = sessions[before["session_id"]]
         later = sessions[after["session_id"]]
-        crossed = [name for name, positions in later.items()
-                   if name != fact["exercise"] and len(positions) == 1
-                   and len(earlier.get(name, ())) == 1
-                   and all(pos is not None and pos < b for pos in positions)
-                   and all(pos is not None and pos > a for pos in earlier[name])]
+        crossed = crossed_names(fact["exercise"], earlier, later, a, b)
         fact["order_transition"] = dict(before=before["id"], after=after["id"],
                                         date=after["date"], old=a + 1, new=b + 1, crossed=crossed)
         if crossed:
-            return f"{_name(fact)}移到{'、'.join(crossed)}之后"
+            direction = "之后" if a < b else "之前"
+            return f"{_name(fact)}移到{'、'.join(crossed)}{direction}"
         return f"{_name(fact)}从第 {a + 1} 项移至第 {b + 1} 项"
     return ""
 
@@ -133,7 +140,10 @@ def target_reading(facts, *, claims=None):
     falling = [f for f in facts if _direction(f) == "fall"]
     split = any(f["condition_split"] for f in facts)
     divergent = any(f["exercise_id"] != g["exercise_id"] for f in rising for g in falling)
-    order = [f for f in falling if f["order_note"]]
+    order = [f for f in facts if f["order_note"] and _direction(f) in {"rise", "fall"}
+             and not f.get("condition_split") and not f.get("unconfirmed")]
+    if not order and all(_direction(f) == "level" for f in facts):
+        order = [f for f in facts if f["order_note"] and not f.get("condition_split") and not f.get("unconfirmed")]
     parts = []
     if order:
         parts.append("先看动作顺序")
@@ -168,7 +178,7 @@ def target_reading(facts, *, claims=None):
         first = group[0]
         subject = first["order_note"] if first in order else _names(group)
         slot = first["set_position"]
-        if slot and not all(f"第 {slot} 组" in _name(f) for f in group):
+        if slot and first not in order and not all(f"第 {slot} 组" in _name(f) for f in group):
             subject += f"第 {slot} 组"
         if first["in_period"]["sessions"] == 2 and first["in_period"]["pattern"] != "recorded_equal":
             subject += "（仅 2 场）"
@@ -370,6 +380,18 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
                 update = "下次同条件记录若改变，单独更新这一项。"
             if len(falling) > 1:
                 update += "只回升一项就分开看。"
+        if unconfirmed := [f for f in relevant if f.get("unconfirmed")]:
+            # Retain the earlier confirmed segment, but anchor the next check
+            # to the latest instance of this task, not the best-known one.
+            latest = [f for f in unconfirmed if not any(
+                g["exercise_id"] == f["exercise_id"] and g["set_position"] == f["set_position"]
+                and instant(current_points(g)[-1]["occurred_at"]) > instant(current_points(f)[-1]["occurred_at"])
+                for g in relevant)]
+            if latest and len(unconfirmed) < len(relevant) and focus in {"start", "missing", "conditions"}:
+                needs = list(dict.fromkeys(text for f in latest for text in f["unconfirmed"]))
+                action = "下次先确认" + "、".join(needs[:2]) + "，记录实际完成量。"
+                update = "只比较条件已确认的连续记录，不跨过缺项，也不追认旧记录。"
+                moving = latest
     if targets and followups:
         finding += handoff(followups, monthly=True, claims=claims)
         # A later run can answer its own question, even when a missing
@@ -388,7 +410,7 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
         if "conditions_changed" in statuses:
             if focus == "order" and all(set(a.get("plan_condition_changes", ())) == {"exercise_position"}
                                         for a in actions):
-                action = "计划顺序与末次不同。若恢复原顺序，只和原顺序记录对照。继续后置则单独看。"
+                action = "计划顺序与末次不同。若恢复原顺序，只和原顺序记录对照。沿用新位置则单独看。"
             else:
                 action = "计划条件已改，先核对新条件，再单独记录这次实绩。"
         elif statuses & {"not_scheduled", "group_not_scheduled"}:

@@ -345,15 +345,36 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
         within_period_outcome,
     )
 
-    ordinary = ordinary_review([r for r in with_work_positions(rows) if not r.get("conflicted")],
+    positioned = with_work_positions(rows)
+    ordinary = ordinary_review([r for r in positioned if not r.get("conflicted")],
         {"start": windows[0]["start"], "end": windows[-1]["observed_end"]}, separate_protocols=separate_protocols)
     context = _training_context(events, rows)
     raw_by_ref = {row["set_uuid"]: row for row in rows}
     output, transitions = [], []
+    # Determine neighbours before splitting by load, protocol or equipment.
+    # An intervening actual attempt also stops a comparison on return.
+    moments = defaultdict(lambda: defaultdict(set))
+    for group in ordinary["series"]:
+        key = group["exercise_id"], group["position"], group["set_type"]
+        for point in group["points"]:
+            moments[key][instant(point["date"])].add(point["session_id"])
+    for raw in positioned:
+        if raw.get("completion_state") != "aborted" and not raw.get("conflicted"):
+            continue
+        row = flatten_record(raw)
+        when = row.get("ended_at") or row.get("started_at")
+        if when and not row.get("deleted_at"):
+            moments[row.get("exercise_id"), row.get("set_position"), row.get("set_type")][instant(when)].add(row.get("session_id"))
+    order = {key: {at: i for i, at in enumerate(sorted(times))} for key, times in moments.items()}
     for group in ordinary["series"]:
         by_load = defaultdict(list)
-        # Distinct IDs keep the original sets, but cannot break a time tie.
-        times = Counter(instant(p["date"]) for p in group["points"])
+        key = group["exercise_id"], group["position"], group["set_type"]
+        # Distinct conditions in one session keep their own observations.
+        # Equal times across sessions, or within this series, cannot be ordered.
+        times = Counter(instant(point["date"]) for point in group["points"])
+        for at in times:
+            times[at] = max(times[at], len(moments[key][at]))
+        rank = order[key]
         for p in group["points"]:
             raw_point = raw_by_ref.get(p["record_id"], {})
             mode = p["physical_condition"].get("measurement_mode") or "repetitions"
@@ -378,7 +399,8 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
                 for ref in point.get("prior_set_refs", []) if ref in raw_by_ref and raw_by_ref[ref].get("set_type") == "work"})
             by_load[(p["load"], p["unit"], mode)].append(point)
         for left, right in zip(group["points"], group["points"][1:]):
-            if left["load"] != right["load"] and all(times[instant(p["date"])] == 1 for p in (left, right)):
+            if (left["load"] != right["load"] and all(times[instant(p["date"])] == 1 for p in (left, right))
+                    and rank[instant(right["date"])] == rank[instant(left["date"])] + 1):
                 mode = left["physical_condition"].get("measurement_mode") or "repetitions"
                 field, endpoint_unit = ENDPOINTS.get(mode, (None, None))
                 display_unit = outcome_unit_label(endpoint_unit)
@@ -388,6 +410,9 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
                     "load_basis": group["load_basis"], "before": left, "after": right,
                     "summary": f"{group['exercise']}：{left['recorded_load']} {left['recorded_unit']} × {old if old is not None else '未记录'} → {right['recorded_load']} {right['recorded_unit']} × {new if new is not None else '未记录'} {display_unit}；RIR {rir_label(left)} → {rir_label(right)}。负荷已变，继续核对新负荷的重复完成情况，{explanation}。"})
         for (load, unit, mode), points in by_load.items():
+            for left, right in zip(points, points[1:]):
+                if rank[instant(right["occurred_at"])] != rank[instant(left["occurred_at"])] + 1:
+                    right["interrupted"] = True
             outcome_unit = "次" if mode == "repetitions" else ENDPOINTS.get(mode, (None, None))[1]
             display_unit = outcome_unit_label(outcome_unit)
             eligible = [p for p in points if p["comparison_eligible"] and p["value"] is not None]
@@ -577,16 +602,17 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
         if series.get("measurement_mode", "repetitions") != "repetitions":
             continue
         contrasts = []
-        # Keep time ties in the candidate sequence as barriers. Otherwise,
-        # removing a whole block creates a spurious pair across that block.
-        candidates = [p for p in series["points"] if series["condition_known"] and (
-            (p.get("comparison_eligible") and p.get("value") is not None)
-            or "ambiguous_time" in p.get("comparison_limitations", ())
-        )]
-        for a, b in zip(candidates, candidates[1:]):
-            if not a.get("comparison_eligible") or not b.get("comparison_eligible"):
+        # Repeated instances within one visit cannot supply an endpoint.
+        # Keep a descriptive comparison of the two uniquely matched visits,
+        # without claiming they were adjacent actual attempts.
+        candidates = [(index, p) for index, p in enumerate(series["points"]) if series["condition_known"]
+                      and (p.get("comparison_eligible") or p.get("interrupted")
+                           or "ambiguous_time" in p.get("comparison_limitations", ()))]
+        for (i, a), (j, b) in zip(candidates, candidates[1:]):
+            if b.get("interrupted") or not all(p.get("comparison_eligible") and p.get("value") is not None for p in (a, b)):
                 continue
             contrasts.append({"previous": a["record_refs"], "current": b["record_refs"],
+                **({"intervening_unpaired": True} if j > i + 1 else {}),
                 "session_id": b["session_id"], "previous_session_id": a["session_id"], "previous_date": a["date"], "date": b["date"],
                 "reps_change": b["value"] - a["value"],
                 "prior_work_sets_before": a.get("prior_completed_work_sets"),
@@ -613,11 +639,15 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
                 "extra_prior_work_count": len(extra), "counterexample_count": len(counter),
                 "missing_rir_contrasts": sum(not p["rir_before_present"] or not p["rir_now_present"] for p in contrasts),
                 "support_dates": [p["date"] for p in extra], "counterexample_dates": [p["date"] for p in counter],
-                "summary": f"{series['exercise']}的 {len(contrasts)} 对相邻同任务场次中，{len(weak)} 次次数较低；其中 {len(extra)} 次此前完成工作组更多，另有 {len(counter)} 次此前组数更多但次数未降低。记录线索不能确定原因。"})
+                "summary": f"{series['exercise']}的 {len(contrasts)} 对同组位实记对照中，{len(weak)} 次次数较低；其中 {len(extra)} 次此前完成工作组更多，另有 {len(counter)} 次此前组数更多但次数未降低。记录线索不能确定原因。"})
     lower_by_session = defaultdict(dict)
     for clue in clues:
         for contrast in clue["contrasts"]:
-            if contrast["reps_change"] < 0:
+            # Cross-order contrasts describe a change of context. They do
+            # not establish a same-task decline in the session summary.
+            if (contrast["reps_change"] < 0 and not contrast.get("intervening_unpaired")
+                    and contrast["exercise_order_before"] == contrast["exercise_order_now"]
+                    and contrast["prior_work_sets_before"] == contrast["prior_work_sets_now"]):
                 lower_by_session[contrast["session_id"]].setdefault(clue["exercise"], []).extend(contrast["current"])
     patterns = [{"session_id": sid, "date": contexts[sid]["date"], "exercises": list(exercises),
         "record_refs": [rid for ids in exercises.values() for rid in ids],
@@ -635,6 +665,9 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
         if include_order_counterexamples:
             normalized = [(value, pair["exercise_order_before"], pair["exercise_order_now"])
                           for value, pair in zip(normalized, clue["contrasts"])]
+        if any(p.get("intervening_unpaired") for p in clue["contrasts"]):
+            normalized = [(value, p.get("intervening_unpaired", False))
+                          for value, p in zip(normalized, clue["contrasts"])]
         grouped[(clue["action_key"], canonical_hash(normalized))].append(clue)
     grouped_clues = []
     for members in grouped.values():
@@ -651,7 +684,9 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
         positions = "、".join(str(clue["position"]) for clue in members)
         prior_scope = "、".join(sorted({name for pair in first["contrasts"] for field in ("prior_work_exercises_before", "prior_work_exercises_now") for name in pair.get(field, [])})) or "动作范围未记录"
         merged["prior_work_scope"] = prior_scope
-        merged["summary"] = (f"{first['exercise']}（同负荷原第 {positions} 组）的 {first['contrast_count']} 对相邻实际场次中，"
+        pairing = ("可配对场次（中间有重复实例，不能连成走势）"
+                   if any(p.get("intervening_unpaired") for p in merged["contrasts"]) else "相邻实际场次")
+        merged["summary"] = (f"{first['exercise']}（同负荷原第 {positions} 组）的 {first['contrast_count']} 对{pairing}中，"
             f"{first['lower_count']} 场这些组位均次数较低；其中 {first['extra_prior_work_count']} 场此前完成工作组更多，"
             f"另有 {first['counterexample_count']} 场此前组数更多但次数未降低。"
             f"此前工作组范围：{prior_scope}；统计该组开始前全场已完成的工作组，含本动作较早组。原组引用见明细；记录线索不能确定原因。")

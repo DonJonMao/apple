@@ -305,7 +305,7 @@ def migrate_apple_history(conn):
     conn.execute("INSERT INTO schema_meta(key,value) VALUES('apple_history','1')")
 
 
-def reconcile_pending_weights(conn):
+def reconcile_pending_weights(conn, *, independent_only=False):
     """Repair only legacy pending collisions. Never undo an explicit independent choice."""
     groups = defaultdict(list)
     for row in conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
@@ -315,15 +315,29 @@ def reconcile_pending_weights(conn):
             groups[key].append(row)
     if not groups:
         return
-    independent = {
-        item
+    independent = [
+        set(json.loads(row[0]))
         for row in conn.execute(
-            "SELECT members_json FROM apple_weight_decision WHERE selection='independent'"
+            "SELECT members_json FROM apple_weight_decision WHERE selection='independent' ORDER BY rowid DESC"
         )
-        for item in json.loads(row[0])
-    }
+    ]
     for rows in groups.values():
-        if independent.intersection(r["fingerprint"] for r in rows):
+        current = {row["fingerprint"] for row in rows}
+        choice = next((saved for saved in independent if current & saved), None)
+        if choice:
+            # Reapply the exact independent set only if every additional row
+            # is just a permutation. A genuinely new version stays pending.
+            original = {_weight_identity(r) for r in rows if r["fingerprint"] in choice}
+            if choice < current and all(_weight_identity(r) in original for r in rows):
+                conn.executemany(
+                    "UPDATE health_sample SET record_status=? WHERE id=?",
+                    [
+                        ("active" if r["fingerprint"] in choice else "superseded", r["id"])
+                        for r in rows
+                    ],
+                )
+            continue
+        if independent_only:
             continue
         rejected = {
             _weight_identity(row)

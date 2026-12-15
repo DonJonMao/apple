@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sqlite3
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -37,8 +38,10 @@ def import_feedback(result, *, sync=False):
         energy = categories.get("workout_energy", {})
         if energy.get("backfilled"):
             breakdown += f"已补齐 {energy['backfilled']} 条运动能量，场次和时长不重复计算。"
+        if energy.get("equivalent"):
+            breakdown += "另存了相同能量的原值或版本，场次和时长未重复计算。"
         if energy.get("pending"):
-            breakdown += "运动能量存在不同记录，暂不汇总。请在「训练 → 运动记录」中选择对应日期核对。"
+            breakdown += "导入时运动能量有分歧或单位、数值不明，核对前暂不汇总。请在「训练 → 运动记录」中选择对应日期核对。"
     if result.get("status") == "already_imported":
         return "info", "此前已导入，未重复写入。" + breakdown
     batches = result.get("batches", []) if sync else [result]
@@ -99,6 +102,35 @@ def import_feedback(result, *, sync=False):
 def import_summary(result, *, sync=False):
     style, message = import_feedback(result, sync=sync)
     getattr(st, style)(("增量同步 · " if sync else "Apple Health · ") + message)
+
+
+def _open_pending_energy(day):
+    from healthzip.ui.calendar_cards import clear_card
+    from healthzip.ui.navigation import select_destination
+
+    clear_card()
+    select_destination("运动")
+    st.session_state.update(body_period="自定义", body_use_custom_dates=True,
+                            body_custom_dates=(day, day), body_replay=False)
+
+
+def _pending_energy_link(repo, timezone_name):
+    dates = repo.rows("""SELECT start_utc FROM workout WHERE source_kind='apple_zip'
+                 AND record_status='active' AND start_utc IS NOT NULL AND end_utc IS NOT NULL
+                 AND julianday(start_utc) IS NOT NULL AND julianday(end_utc)<=julianday('now')
+                 AND apple_energy_json IS NOT NULL AND json_extract(apple_energy_json,'$.reason')='pending'
+                 ORDER BY start_utc DESC""")
+    if not dates:
+        return
+    zone = ZoneInfo(timezone_name)
+    days = sorted({datetime.fromisoformat(r[0]).astimezone(zone).date() for r in dates}, reverse=True)
+    available = [day for day in days if day <= datetime.now(zone).date()]
+    if not available:
+        return
+    day = (st.selectbox("待核对的运动日期", available, format_func=lambda d: d.isoformat())
+           if len(available) > 1 else available[0])
+    st.caption(f"当前资料中有 {len(dates)} 场运动的能量待核对。按开始日期查看 {day:%Y/%m/%d}。")
+    st.button("核对运动能量", key="open_pending_energy", on_click=_open_pending_energy, args=(day,))
 
 
 def render_settings():
@@ -185,7 +217,9 @@ def render_settings():
             from healthzip.ui.weight_review import render_weight_review
             repo = Repository(st.session_state["database_path"])
             try:
-                render_weight_review(repo, st.session_state.get("analysis_timezone", "Asia/Shanghai"))
+                zone_name = st.session_state.get("analysis_timezone", "Asia/Shanghai")
+                render_weight_review(repo, zone_name)
+                _pending_energy_link(repo, zone_name)
             finally:
                 repo.close()
     with st.form("incremental_sync"):

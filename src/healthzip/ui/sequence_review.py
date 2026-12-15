@@ -278,9 +278,15 @@ def render_exercise_progress(repo, catalog_id=None):
         st.session_state[jump_key] = True
 
     shortcut = st.container()
+    former = saved.get(current_key)
     current = choose("查看场次", [r["id"] for r in completed], labels, current_key,
                      ambiguous=ambiguous(completed), reset=reset)
     if current is None:
+        if reset:
+            # The next explicit choice of the most recent tied end must
+            # not inherit a comparison selected for the previous old pair.
+            saved.pop(previous_key, None)
+            st.session_state.pop(widget_key(previous_key), None)
         st.caption("完成时刻并列或不明，请选择要查看的场次。")
         return
     entry = next(r for r in completed if r["id"] == current)
@@ -288,25 +294,29 @@ def render_exercise_progress(repo, catalog_id=None):
                row["completed_jd"] is not None and entry["completed_jd"] is not None and
                row["completed_jd"] < entry["completed_jd"]]
     previous = choose("比较场次", [r["id"] for r in earlier], labels, previous_key,
-                      ambiguous=ambiguous(earlier), reset=reset) if earlier else None
-    if not ambiguous(completed) and (
-        current != completed[0]["id"] or (earlier and not ambiguous(earlier) and previous != earlier[0]["id"])
-    ):
+                      ambiguous=ambiguous(earlier), reset=reset or former != current) if earlier else None
+    # A tie prevents automatic selection, not navigation back to
+    # the latest group. Compare timestamps, never the first row's ID.
+    previous_at = next((row["completed_jd"] for row in earlier if row["id"] == previous), None)
+    if (entry["completed_jd"] != completed[0]["completed_jd"]
+            or (previous is not None and earlier and previous_at != earlier[0]["completed_jd"])):
         shortcut.button("返回最近完成记录", key=widget_key("recent_" + catalog_id),
                         on_click=reset_selection)
     sources = [("本次", svc.get_session_exercise(current))]
     if previous:
         sources.insert(0, ("比较场次", svc.get_session_exercise(previous)))
-    values = []
+    values, originals = [], []
     st.caption("所选训练（开练时间） · " + " 与 ".join(labels[inst["id"]] for _, inst in sources))
     for label, inst in sources:
-        for row in inst["sets"]:
+        for row in with_work_positions(inst["sets"]):
             if row.get("deleted_at") or row.get("completion_state") != "completed" or row.get("set_type") != "work":
                 continue
             point = work_point(row, timezone)
+            originals.append(f"{label} · {describe(point)}\n原第 {row['set_number']} 组 · "
+                             f"{row['set_uuid']} · 修订 {row['revision']}")
             if point["status"] and inst["id"] not in {r["id"] for r in latest}:
                 st.write(label + " · " + describe(point))
-            values.append({"状态": point["status"] or "完成", "场次": label, "组": row["set_number"], "负荷": row.get("load_value"),
+            values.append({"状态": point["status"] or "完成", "场次": label, "工作组": point["set_position"], "负荷": row.get("load_value"),
                            "单位": row.get("load_unit"), "口径": LOAD_LABELS.get(row.get("load_basis"), "未知"),
                            "次数": row.get("reps"), "秒数": row.get("duration_s"), "米数": row.get("distance_m"),
                            "RIR": row.get("rir"), "RIR限定": "至少" if row.get("rir_qualifier") == "at_least" else None,
@@ -318,7 +328,13 @@ def render_exercise_progress(repo, catalog_id=None):
                 for point in attempts(between):
                     if point["status"]:
                         st.caption("两场之间另有尝试 · " + describe(point) + "。以下只比较所选完成组。")
-        comparison = compare_work_sets(sources[0][1]["sets"], sources[1][1]["sets"])
+        def by_work_position(instance):
+            # Align work positions as in the visible table. Preserve original
+            # ordinals and IDs in the audit details and the stored session.
+            return [{**r, "set_number": r.get("set_position", r["set_number"])}
+                    for r in with_work_positions(instance["sets"])]
+
+        comparison = compare_work_sets(by_work_position(sources[0][1]), by_work_position(sources[1][1]))
         for fact in comparison["observations"]:
             st.write(fact)
         for pair in comparison["comparisons"]:
@@ -332,7 +348,7 @@ def render_exercise_progress(repo, catalog_id=None):
         if not comparison["comparisons"] or any(not pair["comparable"] for pair in comparison["comparisons"]):
             st.caption("部分组缺少可比条件，或两次负荷不同。下方保留各次实际记录。")
         if comparison["unmatched_previous"] or comparison["unmatched_current"]:
-            st.caption("两场部分工作组的原组序不一致，已单独列出。")
+            st.caption("两场部分工作组的组位不一致，已单独列出。")
         for step in comparison["next_steps"]:
             st.write(step)
     elif earlier:
@@ -340,6 +356,9 @@ def render_exercise_progress(repo, catalog_id=None):
     else:
         st.caption("此场之前尚无可定位的同动作训练。")
     if values:
+        with st.expander("核对所选工作组及修订"):
+            for original in originals:
+                st.text(original)
         visible = [key for key in values[0] if any(row[key] is not None for row in values)
                    or key in {"RIR", "次数"}]
         st.dataframe([{key: row[key] for key in visible} for row in values],

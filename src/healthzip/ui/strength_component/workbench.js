@@ -408,15 +408,29 @@
       ${(clue.limitations||[]).map(line=>`<p class="helper">${esc(line)}</p>`).join('')}
     </details>`).join('');
   }
-  function restrictedHistory(history) {
+  function restrictedHistory(history,inst) {
     const rows=history?.restriction_records||[];
     if(!rows.length)return '';
     const originals=(list,label)=>list.map(row=>{
       const stamp=row.ended_at||row.started_at;
       const role=row.work_position?'第 '+row.work_position+' 个工作组':setTypes[row.set_type]||'组类型待确认';
+      const stopped=['aborted','failed'].includes(row.completion_state);
+      const details=[stopped?'中止':row.completion_state==='completed'?'已完成':'',
+        row.conflicted?'修订冲突待核对':'',
+        row.stop_reason&&row.stop_reason!=='unknown'?stopReasons[row.stop_reason]||row.stop_reason:
+          stopped?'中止原因未记录':'',
+        row.stop_reason==='pain'?'':row.pain_flag?'有不适':row.pain_flag==null?'不适情况未记录':'',
+        row.quality_status==='technique_limited'&&row.stop_reason!=='technical_limit'?'动作质量受限':'',
+        row.quality_note].filter(Boolean);
+      const source={manual:'手动记录',offline:'离线记录',import:'导入记录'}[row.source_method]||
+        row.source_method||'来源未记录';
+      const equipment=row.condition?.equipment_instance_id;
+      const tool=equipment&&equipment===inst?.condition?.equipment_instance_id?inst.equipment_instance_label:null;
       return `<p data-history-set-id="${esc(row.set_uuid)}" data-revision="${esc(row.revision)}">
         ${label} · ${stamp?date(stamp,true):'时间待核对'} · ${esc(role)}<br>
-        ${observation(row)} · 原组 ${esc(row.set_number??'—')} · 修订 ${esc(row.revision)}</p>`;
+        ${observation(row)}${details.length?' · '+esc(details.join('、')):''}<br>
+        <small>${esc(source)} · ${esc(planScope(row.condition?.side,tool))}<br>
+        原组 ${esc(row.set_number??'—')} · 修订 ${esc(row.revision)}</small></p>`;
     }).join('');
     return `<details class="tight" data-testid="restricted-originals"><summary>核对受限原组和最近可比完成</summary>
       ${originals(rows,'待核对')}${originals(history.latest_work_completions||[],'最近可比完成')}</details>`;
@@ -431,7 +445,7 @@
     const planTitle=reviewStatus(view).locked?'开练时计划':rows.some(r=>r.adopted_from)||view.status==='stale'?'当前计划':'本次原计划';
     return `${view.status==='ready'&&action?.state_reading&&view.review.today_reading?.instance_id!==inst.id?`<p class="action-check">${esc(action.state_reading)}</p>`:''}
       ${actionReading(action)}
-      ${restrictedHistory(history)}
+      ${restrictedHistory(history,inst)}
       <div class="review-columns" data-testid="review-action-${esc(inst.id)}" data-equipment-instance-id="${esc(equipment)}">
       <section data-testid="original-plan-${esc(inst.id)}" id="review-plan-${esc(inst.id)}" tabindex="-1"><h3>${planTitle}</h3>${planReading(planned)}<small>${esc(basis)}</small>
         ${equipment?`<p class="helper evidence-refs">计划位置 ${esc(action.position+1)} · 器械 ${esc(equipment)}</p>`:''}</section>
@@ -991,9 +1005,10 @@
       ${!locked?liveItems().flatMap(inst=>sets(inst).filter(r=>r.adopted_from).map(r=>
         `<div class="decision-tile" id="review-plan-adoption-${esc(r.set_uuid)}" tabindex="-1"
             data-testid="adopted-plan" data-set-id="${esc(r.set_uuid)}">
-          <h3>${esc(itemTitle(inst)+setLabel(inst,r))}</h3>
+          <h3>${esc(itemTitle(inst))} · ${esc(setLabel(inst,r,true))}</h3>
           <p>${esc(planScope(inst.condition?.side,inst.equipment_instance_label,inst.equipment_label))}</p>
-          ${r.adopted_scope?.changed?`<p class="warning-line">采纳时为${esc(planScope(r.adopted_scope.side,r.adopted_scope.equipment))}，当时第 ${esc(r.adopted_scope.position??'—')} 个工作组。条件已变，请重新核对。</p>`:''}
+          ${r.adopted_scope&&(r.adopted_scope.changed||roleOf(r)!=='work'||
+            r.adopted_scope.position!==roleNumber(inst,r))?`<p class="warning-line">采纳时为${esc(planScope(r.adopted_scope.side,r.adopted_scope.equipment))}，当时第 ${esc(r.adopted_scope.position??'—')} 个工作组。条件已变，请重新核对。</p>`:''}
           <p><strong>当前计划（已采纳）</strong> · ${esc(targetText(r.planned))}</p>
           <p>采纳前 · ${esc(targetText(r.adopted_from))}</p></div>`)).join(''):''}
       ${canRefresh&&status==='stale'?button('refresh-advice','重新核对本场','primary tight'):''}
@@ -1460,7 +1475,7 @@
       body:`${note?`<p role="status">${esc(note)}</p>`:''}
       <section class="form-panel advice-summary">
         ${!locked?trainingState(action?[action]:[]):''}
-        ${restrictedHistory(action?.history)}
+        ${restrictedHistory(action?.history,inst)}
         ${options.length?`<p>只改你确认的本组计划，实绩另填。</p>
           ${button('keep-plan','暂不采纳，保留原计划','secondary full tight')}`:actionReading(action)}
         ${!options.length&&plan.length?`<section class="tight"><h3>${locked?'开练时计划':'本次计划'}</h3>${planReading(plan)}</section>`:''}
@@ -1506,9 +1521,9 @@
             ${(basis.rules||[]).map(rule=>`<p class="helper">${esc(rule.application_logic||rule.rule_id||'')} ${esc(rule.theory_id||'')} ${esc(rule.version||'')}</p>`).join('')}
             ${(option.limitations||[]).map(limit=>`<p class="helper">${esc(limit)}</p>`).join('')}
           </details>
-          <p class="tight" data-testid="option-target">${esc(itemTitle(inst))} · ${esc(scope)} · ${esc(setLabel(inst,row,true))}</p>
+          <p class="tight" id="option-scope-${esc(selector.id)}" data-testid="option-target">${esc(itemTitle(inst))} · ${esc(scope)} · ${esc(setLabel(inst,row,true))}</p>
           ${button(mustCheck?'check-option-plan':'apply-review-option',mustCheck?'已核对原计划，查看确认':'确认写入本组计划','primary full tight',
-            `data-id="${esc(row.set_uuid)}" data-group-index="${groupIndex}" data-option-index="${optionIndex}"
+            `aria-describedby="option-scope-${esc(selector.id)}" data-id="${esc(row.set_uuid)}" data-group-index="${groupIndex}" data-option-index="${optionIndex}"
               data-control="${groupIndex}-${optionIndex}"`)}
         </section>`;
       }).join('')}

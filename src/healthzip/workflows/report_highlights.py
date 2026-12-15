@@ -5,7 +5,7 @@ from collections import defaultdict
 
 def _dense(scope, facts):
     rows = scope["rows"]
-    if len(rows) <= 5 or scope["pending"] or scope["guide"].get("next"):
+    if scope["pending"] or scope["guide"].get("execution_change"):
         return
     tasks = defaultdict(list)
     for r in rows:
@@ -68,25 +68,34 @@ def _dense(scope, facts):
         for change, slots in by_change.items():
             all_sets = len(slots) == len(tasks[task]) and len(slots) > 1
             subject = "各组" if all_sets else "第 " + "、".join(map(str, sorted(slots))) + " 组"
+            if change == "持平" and len(slots) == 1 and task == key:
+                row = next(r for r in group if r["position"] == slots[0])
+                change += f"（{row['first']:g} {row['unit']}）"
             notes.append(subject + change)
         parts.append(("" if task == key else task[1]) + "，".join(notes))
     scope["titles"]["month"] = "。".join(parts)
     scope["highlight"] = dict(
-        title=title, others="。".join(parts[1:]), refs=refs, load=primary["load"]
+        title=title,
+        others="。".join(parts[1:]),
+        refs=refs,
+        load=primary["load"],
+        total=len(primary["refs"]),
+        series_id=primary["series_id"],
     )
 
 
 def _order(scope, facts):
+    candidates, level = [], []
     for r in scope["rows"]:
         f = facts[r["series_id"]]
         move = f.get("order_transition")
         if (
             not move
-            or r["direction"] != "fall"
+            or r["direction"] not in ("fall", "rise", "level")
             or r["ambiguous"]
             or r["unconfirmed"]
             or f.get("condition_split")
-            or len(r["breaks"]) != 1
+            or set(r["breaks"].values()) != {"动作换序"}
         ):
             continue
         a, b = move["before"], move["after"]
@@ -96,28 +105,46 @@ def _order(scope, facts):
         before, after = points[a], points[b]
         if not all(p.get("comparison_eligible") for p in (before, after)):
             continue
+        if after.get("previous_actual_ref") != a or after.get("previous_uncertain"):
+            continue
         unit = r["unit"]
         when = move["date"][5:].replace("-", "/")
         subject = f.get("display_exercise") or r["name"]
         if move["crossed"]:
             other = "、".join(move["crossed"])
-            change = f"{subject}原在{other}前，{when} 起移到其后"
+            old, new = ("前", "后") if move["old"] < move["new"] else ("后", "前")
+            change = f"{subject}原在{other}{old}，{when} 起移到其{new}"
         else:
             change = f"{subject}从第 {move['old']} 项移到第 {move['new']} 项（{when}）"
+        if len(r["breaks"]) > 1:
+            change = "多次换序，最近一次" + change
         latest = r["refs"][-1]
         new = f"{after['value']:g}→{points[latest]['value']:g} {unit}"
         if len(r["refs"]) - r["refs"].index(b) > 2:
             new = f"首次 {after['value']:g}、末次 {points[latest]['value']:g} {unit}"
-        scope["order"] = dict(
-            title=f"{change}。新位置 {new}，原位置 {before['value']:g} {unit}另看",
-            series_id=r["series_id"],
-            refs=list(dict.fromkeys([a, b, latest])),
+        changes = level if r["direction"] == "level" else candidates
+        changes.append(
+            dict(
+                title=f"{change}。新位置 {new}，原位置 {before['value']:g} {unit}另看",
+                series_id=r["series_id"],
+                refs=list(dict.fromkeys([a, b, latest])),
+            )
         )
-        return
+    if not candidates and all(r["direction"] == "level" for r in scope["rows"]):
+        candidates = level
+    if len(candidates) == 1:
+        scope["order"] = candidates[0]
+    elif candidates:
+        # No single winner. Keep each move and its own set of originals.
+        scope["order"] = dict(
+            title="。".join(move["title"] for move in candidates),
+            series_ids=[move["series_id"] for move in candidates],
+            refs=[ref for move in candidates for ref in move["refs"]],
+        )
 
 
 def annotate_month(scope, facts, focus):
-    if focus == "order":
+    if focus not in {"combined", "sleep", "heart_rate", "overall", "followup"}:
         _order(scope, facts)
-    else:
-        _dense(scope, facts)
+        if not scope.get("order"):
+            _dense(scope, facts)

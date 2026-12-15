@@ -1,5 +1,6 @@
 """Independent elapsed-week, within-week and nearest-actual comparisons."""
 from collections import defaultdict
+from itertools import groupby
 from statistics import median
 
 from healthzip.science.contracts import instant
@@ -31,17 +32,21 @@ def bind_neighbors(rows, inventory, *, end=None):
     for track in tracks.values():
         track.sort(key=lambda p: instant(p["occurred_at"]))
         ambiguous = ambiguity(track)
-        previous = None
-        for point in track:
-            if not point.get("absent"):
+        previous = []
+        for _, members in groupby(track, key=lambda p: instant(p["occurred_at"])):
+            group = list(members)
+            # A time block has a predecessor, but its members do not precede one another.
+            for point in group:
+                if point.get("absent"):
+                    continue
                 if point["id"] in ambiguous:
                     point["comparison_eligible"] = False
                     point["limitations"] = sorted(set(point["limitations"]) | {ambiguous[point["id"]]})
-                point["previous_actual_ref"] = previous and previous["id"]
-                point["previous_actual_time"] = previous and previous["occurred_at"]
-                if previous and previous["id"] in ambiguous:
+                point["previous_actual_ref"] = previous[0]["id"] if len(previous) == 1 else None
+                point["previous_actual_time"] = previous[0]["occurred_at"] if previous else None
+                if len(previous) > 1 or (previous and previous[0]["id"] in ambiguous):
                     point["previous_uncertain"] = True
-            previous = point
+            previous = group
 
 
 def _barrier(before, after):
@@ -87,7 +92,7 @@ def add_week_comparisons(facts, rows, scope):
         now = _level(points, scope["period_start"], scope["observed_end"])
         chain = [last]
         barrier, stopped = None, None
-        while chain[-1].get("previous_actual_ref"):
+        while "ambiguous_time" not in last.get("limitations", ()) and chain[-1].get("previous_actual_ref"):
             p = by_id.get(chain[-1]["previous_actual_ref"])
             barrier = _barrier(p, chain[-1])
             if barrier:

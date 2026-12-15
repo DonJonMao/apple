@@ -254,7 +254,11 @@ body [data-testid=stMain] .hz-decisions button.hz-order-link[data-hz-chart] {
   color:var(--hz-text);font-weight:600
 }
 @media (forced-colors: active){.hz-mini-bar {background:CanvasText;forced-color-adjust:none}}
-.hz-mini-run {container-type:inline-size}
+.hz-mini-run {container-type:inline-size;overflow-x:auto;padding:.25rem;margin:-.25rem}
+.hz-mini-run .hz-mini-point {min-inline-size:44px;scroll-margin:.25rem}
+.hz-mini-point .hz-note {white-space:nowrap}
+.hz-mini-point strong {margin-top:auto}
+.hz-mini-point:focus-visible {outline:3px solid var(--hz-accent);outline-offset:1px}
 @container (max-width:17rem) {
   .hz-mini-point strong {display:grid;place-content:end center;min-height:2.8em}
   .hz-mini-point .hz-note {font-size:.84rem;letter-spacing:-.03em}

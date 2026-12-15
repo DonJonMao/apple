@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from healthzip.db.apple_workouts import eligible_energy_statistic
 from healthzip.db.temporal_schema import samples_as_of
 from healthzip.normalize import TYPE_MAP, normalize_value, parse_apple_datetime, parse_number
 from healthzip.science.contracts import instant
@@ -196,6 +197,10 @@ def alternate_rows(repo, field, start, end, cutoff, timezone_name, sources=(), p
                 and sb
                 and instant(a) <= instant(sa) <= instant(sb) <= instant(b)
             ):
+                if field == "active_energy_kcal" and not eligible_energy_statistic(
+                    workout, value, whole=instant(a) == instant(sa) and instant(b) == instant(sb)
+                ):
+                    continue
                 candidates.append((stat, sa, sb, value, unit))
         whole = [
             s for s in candidates if instant(s[1]) == instant(a) and instant(s[2]) == instant(b)

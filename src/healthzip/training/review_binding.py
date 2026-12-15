@@ -189,7 +189,8 @@ def dependency_reasons(svc, session, events, review, at):
     original_context = _context_rows(svc, review.get("context_id"), first)
     if original_context is None or _context_rows(svc, review.get("context_id"), at) != original_context:
         reasons.append("applicable_context_changed_or_unverified")
-    restrictions = _current_candidate_restrictions(svc, sid, after_events, at.isoformat(), catalog_ids)
+    restrictions = _current_candidate_restrictions(
+        svc, sid, after_events, at.isoformat(), catalog_ids, legacy="action_version" not in authority)
     if restrictions != authority.get("current_candidate_restrictions"):
         reasons.append("applicability_or_conflict_changed_before_boundary")
     issued_settings = {action["instance_id"]: action["settings"] for action in review.get("actions", ())

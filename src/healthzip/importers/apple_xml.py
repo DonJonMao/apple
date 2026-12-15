@@ -384,11 +384,13 @@ def import_apple_zip(
     only_types = None
     backfill_tags = []
     covered = False
+    workouts_covered = False
     previous = {}
     if existing:
         for batch in history:
             scope = json.loads(batch["apple_scope_json"] or "{}")
             covered |= bool(scope.get("cycle_scanned"))
+            workouts_covered |= scope.get("workout_identity") == 2
             for category in ("general", "cycle"):
                 if category in scope and category not in previous:
                     previous[category] = scope[category]
@@ -404,7 +406,10 @@ def import_apple_zip(
         if repo.one("""SELECT 1 FROM activity_summary a JOIN import_batch b ON a.import_batch_id=b.id
                     WHERE b.file_sha256=? AND b.status='completed' AND a.metadata_json='{}' LIMIT 1""", (inspection.sha256,)):
             backfill_tags.append("ActivitySummary")
-        if repo.one("""SELECT 1 FROM workout w JOIN import_batch b ON w.import_batch_id=b.id
+        # A pre-4.25 fingerprint could collapse independently identified
+        # workouts. Only a newly supplied original ZIP can recover lost rows.
+        # Rescan just Workout once, never unselected health or cycle samples.
+        if not workouts_covered or repo.one("""SELECT 1 FROM workout w JOIN import_batch b ON w.import_batch_id=b.id
                     WHERE b.file_sha256=? AND b.status='completed'
                     AND json_extract(w.metadata_json,'$.original_timestamps') IS NULL LIMIT 1""", (inspection.sha256,)):
             backfill_tags.append("Workout")
@@ -450,7 +455,7 @@ def import_apple_zip(
                         workout_id, inserted, energy_change = insert_apple_workout(repo, batch_id, data)
                         if energy_change:
                             energy = counts.setdefault("workout_energy", {"backfilled": 0, "pending": 0})
-                            energy[energy_change] += 1
+                            energy[energy_change] = energy.get(energy_change, 0) + 1
                         if workout_id:
                             for field, num in append_children(repo, workout_id, data).items():
                                 counts["new_children"][field] += num
@@ -465,6 +470,10 @@ def import_apple_zip(
                         inserted = True
                     if not existing or category == "cycle" or kind == "sample":
                         counts[category]["added" if inserted else "existing"] += 1
+                    elif kind == "workout" and inserted:
+                        general = counts["general"]
+                        general["added"] += 1
+                        general["existing"] = max(0, general["existing"] - 1)
                     if inserted:
                         result.records_inserted += 1
                     elif energy_change:
@@ -484,7 +493,7 @@ def import_apple_zip(
         result.error_samples.append(str(exc)[:300])
     counts["unsupported"] = sum(result.unknown_type_counts.values())
     counts["cycle"]["unselected"] += result.skipped_by_reason.get("cycle_disabled", 0)
-    scope = {"cycle_scanned": include_cycle,
+    scope = {"cycle_scanned": include_cycle, "workout_identity": 2,
              "general": sum(counts["general"].values()), "cycle": sum(counts["cycle"].values())}
     repo.finish_batch(
         batch_id,

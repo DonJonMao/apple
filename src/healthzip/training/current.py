@@ -25,8 +25,8 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.6.0"
-SESSION_ACTION_VERSION = "session-review-action-1.6.0"
+VERSION = "current-training-2.7.0"
+SESSION_ACTION_VERSION = "session-review-action-1.7.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -241,7 +241,9 @@ def _daily_groups(advice, history, settings, authorities, *, work_only=False, co
     from healthzip.training.option_scope import bind_confirmations
 
     instance = advice["instance"]
-    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"])
+    current = [row for row in advice["context"]["current_session_observations"]
+               if row.get("session_id") == instance["session_id"]]
+    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"], current)
     remaining = {s["set_uuid"] for s in instance["sets"] if s.get("completion_state") == "draft"
                  and not s.get("deleted_at") and not s.get("started_at") and not s.get("ended_at")
                  and (not work_only or s.get("set_type") == "work")

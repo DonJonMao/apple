@@ -8,7 +8,7 @@ from healthzip.science.contracts import instant
 
 from .observation_execution import next_check
 from .observation_handoff import handoff
-from .observation_prose import _duration, _names, current_points, preceding_work
+from .observation_prose import _duration, _names, crossed_names, current_points, preceding_work
 from .report_reading import outcome_unit_label
 
 
@@ -211,7 +211,8 @@ def _change(group, records, *, show_dates=True, show_task=False, compact=False, 
         name += " " + order + "，"
     if not pair:
         if not f["in_period"]["latest_ref"] or "ambiguous_time" in last["limitations"]:
-            return name + task + "同刻有多条实绩，先后不明"
+            date = last["date"][5:].replace("-", "/")
+            return f"{name}{task} {date} 同刻有多条实绩，先后不明"
         value = f"{last['value']:g} {unit}" if last["value"] is not None else "实际值缺失"
         reason = _restriction(last)
         safety = {"pain_or_quality_restriction", "repeated_session_instance"}
@@ -288,12 +289,12 @@ def _order(fact, records):
             return ""
         return f"{when(after)}起{_execution_barrier(w, earlier, after)}，分开对照"
     a, b = earlier["exercise_position"], after["exercise_position"]
-    original = {p["exercise_id"] for p in records.values() if p["session_id"] == earlier["session_id"]
-                and a is not None and p["exercise_position"] is not None and p["exercise_position"] > a}
-    crossed = [p["exercise"] for p in records.values() if p["session_id"] == after["session_id"]
-               and a is not None and b is not None and p["exercise_position"] is not None
-               and p["exercise_id"] in original and a <= p["exercise_position"] < b]
-    move = "移到" + "、".join(dict.fromkeys(crossed)) + "之后" if crossed else "顺序改变"
+    positions = defaultdict(lambda: defaultdict(set))
+    for p in records.values():
+        positions[p["session_id"]][p["exercise"]].add(p.get("exercise_position"))
+    crossed = crossed_names(fact["exercise"], positions[earlier["session_id"]], positions[after["session_id"]], a, b)
+    direction = "之后" if a < b else "之前"
+    move = "移到" + "、".join(crossed) + direction if crossed else f"从第 {a + 1} 项移到第 {b + 1} 项"
     return f"{when(after)}起{move}"
 
 
@@ -475,7 +476,8 @@ def week_details(f, records):
     w = f["week"]
     unit = outcome_unit_label(f["unit"])
     load = load_label(f["load"], f.get("load_unit"), f.get("load_basis"))
-    lines = [f"{f['display_exercise']} · {load} · 原第 {f['set_position']} 组。"]
+    name = f["display_exercise"]
+    lines = [f"{name} · {'' if load in name else load + ' · '}原第 {f['set_position']} 组。"]
     points = current_points(f)
     when = _when(points)
     sequence = "、".join(when(p) + (f" {p['value']:g} {unit}" if p.get("value") is not None else " 未填") for p in points)
@@ -576,10 +578,10 @@ def _order_task(f, plan):
         return "先核对顺序和此前完成的工作组数，只比较相同安排下的实绩"
     later = f["points"][-1]
     before, after = earlier.get("exercise_position"), later.get("exercise_position")
-    if before is None or after is None or after <= before:
+    if before is None or after is None or after == before:
         return "先核对实际顺序和此前完成的工作组数，原位置与新位置分开观察"
     selected = (plan.get("plan") or {}).get("position")
-    text = "继续后置只与后置记录比"
+    text = "继续后置只与后置记录比" if after > before else "继续前移只与前移后的记录比"
     if selected in (None, before):
         unit = outcome_unit_label(f["unit"])
         day = _when([earlier, later])(earlier)

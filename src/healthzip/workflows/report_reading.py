@@ -85,7 +85,7 @@ def _current_report_explanations(longitudinal, current_sessions, bounds):
 def _period_outcome_points(series, current_records, zone):
     points = [(instant(point["event_end"]), point) for point in series["points"]
               if str(point["record_id"]) in current_records and point.get("value") is not None]
-    points.sort(key=lambda item: (item[0], str(item[1]["record_id"])))
+    points.sort(key=lambda item: item[0])
     return [(at.astimezone(zone).date().isoformat(), point) for at, point in points]
 
 
@@ -126,7 +126,10 @@ def _period_outcome_reading(exercise, series, points):
     scope = f"{exercise} · 本期 {load_label} · 原第 {first['set_position']} 组 · "
     if group := _latest_tie(points):
         values = _parallel_values([p for _, p in group], unit)
-        return f"{scope}{group[0][0]} 同刻记录 {values}，先后不明，不将整段连成走势。"
+        notice = f"{group[0][0]} 同刻记录 {values}，先后不明，不将整段连成走势。"
+        if instant(group[0][1]["event_end"]) < instant(last["event_end"]):
+            notice = f"末次 {last_day} 实记 {number(last['value'])} {unit}。" + notice
+        return scope + notice
     if not _period_comparison(points):
         samples = "、".join(f"{day} {number(point['value'])} {unit}" for day, point in points[:3])
         if len(points) > 3:
@@ -216,12 +219,13 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
             statement = _period_outcome_reading(name, series, points)
             lines.append(statement)
             tied = _latest_tie(points)
-            linked = tied or [points[0], points[-1]]
+            at_end = tied and instant(tied[0][1]["event_end"]) == instant(points[-1][1]["event_end"])
+            linked = tied if at_end else [*(tied or points[:1]), points[-1]]
             refs = list(dict.fromkeys(str(p["record_id"]) for _, p in linked))
             if destinations := ids_by_ref[refs[-1]]:
                 sid, anchor = min(destinations, key=lambda row: row[0])
                 location = {"date": anchor["date"], "session_id": anchor["session_id"], "record_ref": refs[-1]}
-                if tied:
+                if at_end:
                     location.update(session_id=None, record_ref=None, tied_refs=refs)
                 findings.append({"statement": statement, "kind": "current_action", "series_ids": [sid],
                     "series_locations": {sid: location},
@@ -651,6 +655,32 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     extra = {}
     ordered = sorted(records.values(), key=lambda p: (
         instant(p["occurred_at"]), p["exercise_position"] or 0, p["set_position"] or 0))
+    from .report_graph import project
+    graph = project(targets, all_facts, inventory, actions, weekly, focus)
+    if graph and not weekly and len(graph["scopes"]) == 1:
+        scope = graph["scopes"][0]
+        highlight = scope.get("highlight")
+        if (highlight and focus in {"missing", "execution", "divergent"}
+                and all(a["plan_status"] in {"not_selected", "selected"} for a in actions)):
+            fact = all_facts[highlight["series_id"]]
+            prior = current_points(fact)[-1].get("prior_completed_work_sets")
+            name, slot = fact["exercise"], fact["set_position"]
+            action = f"下次按安排记录{name}第 {slot} 组的实际休息和动作执行。"
+            if prior and slot == 1:
+                action = f"上次做到{name}前，已完成 {prior} 个工作组。下次按安排记录第 {slot} 组的实际休息和动作执行。"
+            elif prior:
+                action += f"上次到这组前已完成 {prior} 个工作组。"
+            if not any(a["plan_status"] == "selected" for a in actions):
+                action = "先确认计划，不直接沿用历史负荷。" + action
+            brief.update(action=action, update="同条件回升会削弱持续下降的判断。未复测的组仍待核对。")
+            scope["guide"].update(next=action, change=brief["update"])
+            for claim in claims:
+                if claim["role"] == "action":
+                    claim.update(text=action, series_ids=[highlight["series_id"]])
+        if highlight:
+            brief["finding"] = scope["titles"]["month"] + "。"
+            claims = [c for c in claims if c["role"] != "finding"]
+            claims.append(dict(role="finding", text=brief["finding"], series_ids=targets[0]["series_ids"]))
     if weekly or targets:
         if weekly:
             links = _brief_links(evidence, references)
@@ -664,8 +694,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             if weekly or (matches and claim["text"] in brief[role]):
                 bound_claims.append({**claim, "evidence": matches})
         extra.update(brief_links=links, brief_claims=bound_claims)
-    from .report_graph import project
-    if graph := project(targets, all_facts, inventory, actions, weekly, focus):
+    if graph:
         if len(graph["scopes"]) > 1:
             for scope, target in zip(graph["scopes"], targets, strict=True):
                 selected = [a for a in actions if a["target_id"] == target["target_id"] and
@@ -1266,6 +1295,8 @@ def strength_findings(series):
         else:
             prefix = exercise + "。"
         candidates = _current_comparable_points(first, include_ties=True)
+        if candidates and all(p.get("occurred_at") for p in candidates):
+            candidates.sort(key=lambda p: instant(p["occurred_at"]))
         latest = candidates[-1:]
         if latest and latest[0].get("occurred_at"):
             at = instant(latest[0]["occurred_at"])
@@ -1299,6 +1330,15 @@ def strength_findings(series):
                     f"最近实际 {latest[0]['date']} 为 {number(latest[0]['value'])} {unit}、RIR {rir_label(latest[0])}。")
         else:
             actual = "本期缺少可唯一比较的原组；实际日期与原值仍保留。"
+        earlier_ties = [p for p in candidates if "ambiguous_time" in p.get("comparison_limitations", ())]
+        if latest and earlier_ties:
+            tied_at = instant(earlier_ties[-1]["occurred_at"])
+            tied = [p for p in earlier_ties if instant(p["occurred_at"]) == tied_at]
+            history = f"{tied[0]['date']} 同刻记录 {_parallel_values(tied, unit)}，先后不明"
+            actual = (f"原第 {first['position']} 组，{load}最近实际 {latest[0]['date']} 为 "
+                      f"{number(latest[0]['value'])} {unit}。{history}，不能跨过并列记录推断末次变化。")
+            findings.append(prefix + actual)
+            continue
         findings.append(prefix + actual + _strength_context(first))
     return findings
 

@@ -27,7 +27,7 @@ from healthzip.science.state import (
 from .alternate_observations import alternate_dependencies, alternate_rows
 from .cache import cached
 
-VERSION = "typed-body-facts-1.5"
+VERSION = "typed-body-facts-1.6"
 NIGHT_SAMPLE_METRICS = frozenset({
     "oxygen_saturation_fraction", "respiratory_rate_bpm", "sleeping_wrist_temperature_c",
 })

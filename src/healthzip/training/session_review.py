@@ -284,7 +284,7 @@ def _plan_source(events):
     return None
 
 
-def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids):
+def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids, *, legacy=False):
     from healthzip.science.applicability import candidate_applicability
 
     from .daily_decisions import session_review_conflicted_targets, session_review_observations
@@ -292,6 +292,8 @@ def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids):
     rows = svc.history_as_of(cutoff_time=at, include_incomplete=True, include_deleted=True, _events=events)
     relevant = [row for row in rows if (row.get("catalog_id") or row.get("exercise_id")) in catalog_ids]
     observations = {row["set_uuid"]: row for row in session_review_observations(relevant, session_id)}
+    if legacy:
+        observations = {k: v for k, v in observations.items() if v.get("started_at") or v.get("ended_at")}
     checks = candidate_applicability(None, list(observations.values()))["checks"]
     # An explicitly benign observation leaves the same eligibility. Keep only
     # restrictions and unknowns that can prevent numerical writeback.
@@ -300,9 +302,14 @@ def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids):
         identity = check["record_id"]
         row = observations[identity]
         conflict = bool(row.get("conflicted"))
-        if check["applicable"] is not True or conflict:
+        # A stop remains a stop even when an earlier "target reached" is
+        # still on the row. Include its revision to invalidate stale advice.
+        stopped = not legacy and row.get("completion_state") in {"aborted", "failed"}
+        if check["applicable"] is not True or conflict or stopped:
             restrictions.append([row.get("catalog_id") or row.get("exercise_id"), identity,
                                  sorted(check["reason_codes"]), conflict])
+            if not legacy:
+                restrictions[-1].append(row.get("revision"))
     return {"observations": sorted(restrictions),
             "conflicted_targets": sorted(session_review_conflicted_targets(relevant, session_id))}
 
@@ -329,7 +336,7 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
     from healthzip.workflows.dependencies import input_version
 
     from .anatomy import AnatomyReview
-    from .current import equipment_settings_signature, knowledge_signature
+    from .current import SESSION_ACTION_VERSION, equipment_settings_signature, knowledge_signature
     from .ontology import resolve_review_goals
     from .session_review_reading import VERSION as reading_version
     from .state_scope import visible_answer_versions
@@ -347,6 +354,7 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
     # the new actual row already exists but its event is not yet visible here.
     events = svc.events_as_of(cutoff_time=at, _session_ids=[session["id"]], _share_report_readonly=True)
     authority = {"plan_source": _plan_source(events), "pretraining_reading_version": reading_version,
+                 "action_version": SESSION_ACTION_VERSION,
                  "questionnaire_versions": visible_answer_versions(svc.repo, at),
                  "profile": versions.get("advice_profile_version"),
                  "catalog": versions.get("catalog_data_version"),
@@ -365,7 +373,16 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
 
 
 def _fact_revisions(svc, session_id, versions, *, attribution=()):
+    # A rejected stale edit does not modify strength_set and creates no
+    # training_invalidation. Opening or resolving the conflict still changes
+    # whether a historical source can license a current plan edit.
+    conflicts = svc.conn.execute(
+        "SELECT COUNT(*), COUNT(resolved_by_event_id) FROM training_conflict "
+        "WHERE user_id=? AND entity_type='set' AND json_extract(current_json,'$.session_id') IS NOT ?",
+        (svc.user_id, session_id),
+    ).fetchone()
     return {"other_training_revision": _history_revision(svc, session_id),
+            "historical_set_conflicts": list(conflicts),
             "source_data_version": versions.get("source_data_version"),
             "sleep_selection_version": versions.get("sleep_selection_version"),
             **({"target_attribution": attribution} if attribution else {})}

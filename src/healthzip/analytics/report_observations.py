@@ -201,7 +201,7 @@ def sleep_coverage(item):
     if counter:
         text += (f"{int(counter['to_date'][-2:])} 日睡眠缩至 {_n(counter['body_after'])} 分钟，"
                  f"表现反而从 {_n(counter['outcome_before'])} 增至 {_n(counter['outcome_after'])}。")
-    return text + ("这些记录不能解释末段回升。" if earlier else "不能用部分或缺失的记录概括这些回落。")
+    return text + ("这些记录不能解释可比段内的回升。" if earlier else "不能用部分或缺失的记录概括这些回落。")
 
 
 def body_observations(points, *, transitions=None):
@@ -397,7 +397,7 @@ def change_reading(fact, *, short=False):
             label += " " + (p.get("local_time") or p["occurred_at"][11:16])
         return label
 
-    if not s["latest_ref"]:
+    if not s["latest_ref"] or "ambiguous_time" in points[-1].get("limitations", ()):
         return f"{when(points[-1])} 有同时记录，先后不明，不能指定唯一末次"
     if s["last"] is None:
         return f"{when(points[-1])} 末次未填实际值，不能延续此前走势"
@@ -498,7 +498,8 @@ def fact_reading(fact):
         return f"{fact['exercise']}：本月没有已记录实际组，历史记录另列。"
     unit = {"repetitions": "次", "s": "秒", "m": "米"}.get(fact["unit"], fact["unit"] or "")
     load = load_label(fact["load"], fact.get("load_unit"), fact.get("load_basis"))
-    prefix = f"{fact.get('display_exercise', fact['exercise'])}（{load}，第 {fact['set_position']} 个工作组）"
+    name = fact.get("display_exercise", fact["exercise"])
+    prefix = f"{name}（{'' if load in name else load + '，'}第 {fact['set_position']} 个工作组）"
     text = change_reading(fact) + "。"
     if s["median"] is not None:
         text += f" 本期中位数 {_n(s['median'])} {unit}。"

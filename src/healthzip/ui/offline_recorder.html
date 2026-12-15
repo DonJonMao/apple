@@ -12,13 +12,13 @@ button.primary{color:#0a2c20;background:#9fe2bf}small,.notice{color:#c5e8db}.err
 fieldset{border:0;min-width:0;padding:0;margin:0}
 </style></head><body>
 <h1>HealthZIP 离线训练记录</h1><p>在这台设备保存草稿，连接电脑接收器后重试。无需手表或 AI。</p><div id="notice" class="notice" role="status"></div>
-<section id="gate" hidden><h2>本机训练记录</h2><p id="gateText" role="status"></p><button id="takeover" class="primary" hidden>在此页继续记录</button></section>
+<section id="gate" hidden><h2>本机训练记录</h2><p id="gateText" role="status"></p><button id="takeover" class="primary" hidden>在此页继续记录</button><button id="rescue" hidden>导出未保存的副本</button></section>
 <fieldset id="recorder" disabled>
 <a id="issuesLink" href="#queueCount" hidden>查看需要处理的同步记录</a><details id="connection"><summary>连接与本机保存</summary>
 <label>电脑接收器地址<input id="base" placeholder="http://192.168.1.20:8765" inputmode="url"></label>
 <label>接收器 token<input id="token" type="password" autocomplete="off"></label>
 <button id="connect">连接并缓存目录</button><button id="cacheMedia">缓存已下载示范媒体</button><button id="sync" class="primary">同步待发送记录</button><button id="download">下载独立离线页面</button>
-<p><small>在本机或可信局域网使用。token、草稿和缓存只存当前浏览器。先下载独立 HTML、打开并连接一次，即可断网记录和刷新；普通局域网页面在服务器关闭后重新打开不保证可用。本页不使用云端、外部字体或分析服务。</small></p>
+<p><small>在本机或可信局域网使用。token、草稿和缓存只存当前浏览器。先下载独立 HTML、打开并连接一次，即可断网记录和刷新；普通局域网页面在服务器关闭后重新打开不保证可用。</small></p><p><small>只保护同一浏览器、同一存储范围内的新版页面。不同浏览器配置、站点、设备或旧下载文件可能不能互斥。升级时先同步或导出旧文件草稿，关闭旧页，再下载新文件。本页不使用云端、外部字体或分析服务。</small></p>
 <button id="export">导出本机记录备份</button><label>恢复本机备份<input id="import" type="file" accept="application/json"></label><button id="clear">清除这台设备的缓存</button>
 </details>
 <section><h2>开始训练</h2><label>训练名称<input id="sessionName" placeholder="临时训练"></label><label>选择模板<select id="template"></select></label><button id="start" class="primary">开始新训练</button><label>恢复本机或已缓存训练<select id="resume"></select></label><button id="openSession">继续所选训练</button></section>
@@ -34,29 +34,54 @@ const CHINESE_NAME_STATUS_LABELS=__CHINESE_NAME_STATUS_LABELS_JSON__;
 const uuid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;return [...b].map((v,i)=>([4,6,8,10].includes(i)?'-':'')+v.toString(16).padStart(2,'0')).join('')};
 const now=()=>{const d=new Date(),off=-d.getTimezoneOffset(),sign=off>=0?'+':'-',pad=x=>String(Math.floor(Math.abs(x))).padStart(2,'0');return new Date(d.getTime()+off*60000).toISOString().slice(0,23)+sign+pad(off/60)+':'+pad(off%60)};
 const empty=()=>({version:'1.3.0',device_id:uuid(),base:location.protocol.startsWith('http')?location.origin:'',token:'',catalog:PUBLIC_CATALOG,catalog_snapshot_id:CATALOG_SNAPSHOT,catalog_public_ids:PUBLIC_CATALOG.map(x=>x.exercise_id),catalog_definitions:[],equipment:[],templates:[],sessions:[],active:null,outbox:[],conflicts:[],last_error:null});
-// A page may only edit while it owns the exclusive local writer. Another
-// page can request a handover, but cannot steal an in-flight sync or restore.
+// Only a writer can finish a local save. A handover closes the controls
+// immediately, then lets existing I/O and receipts finish before unlocking.
 const editor=document.getElementById('recorder'),gate=document.getElementById('gate');
 const transfer=document.getElementById('takeover'),handoff=KEY+'.handoff';
-editor.disabled=true;
+const rescue=document.getElementById('rescue'),gateText=document.getElementById('gateText');
+const occupied='另一页正在记录。本页已暂停编辑，避免覆盖未同步的组。你可以回到原页面，或在此页继续。';
 let releaseWriter=null, handingOver=false, operations=0, suspended=false;
-let waitingForDatabase=false, requestedTransfer=false;
-let snapshot=null, state;
+let waiting=false, ticket=null, requestedTransfer=false, snapshot=null, state;
+let outsideChange=false;
+editor.disabled=true;
+
+function validateRecord(s){
+ const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ const key=v=>typeof v==='string'&&v.trim()!=='';
+ const valid=(list,fn)=>Array.isArray(list)&&list.every(item=>object(item)&&fn(item));
+ const unique=(list,id)=>new Set(list.map(x=>x[id])).size===list.length;
+ const rows=x=>valid(x.sets,r=>key(r.uuid)&&object(r.actual)&&key(r.actual.completion_state)
+  &&(!r.local_draft||object(r.local_draft)))&&unique(x.sets,'uuid');
+ const sessions=valid(s?.sessions,t=>key(t.uuid)&&key(t.started_at)&&key(t.status)
+  &&(!t.feedback_draft||object(t.feedback_draft))
+  &&valid(t.exercises,x=>key(x.id)&&object(x.exercise)&&key(x.exercise.exercise_id)&&object(x.condition)&&rows(x)));
+ if(!object(s)||s.version!=='1.3.0'||!key(s.device_id)||!sessions||!unique(s.sessions,'uuid')
+  ||(s.active&&!s.sessions.some(t=>t.uuid===s.active))
+  ||!valid(s.outbox,e=>key(e.event_id)&&key(e.operation)&&object(e.arguments))||!unique(s.outbox,'event_id')
+  ||!valid(s.conflicts,c=>key(c.conflict_id)&&object(c.current))||!Array.isArray(s.templates)
+  ||!Array.isArray(s.equipment)||!valid(s.catalog,x=>key(x.exercise_id))){
+  throw Error('本机记录或备份不完整，请保留原文件并检查备份。');
+ }
+ return s;
+}
 function readLatest(){
  snapshot=localStorage.getItem(KEY);
- state=snapshot===null?empty():JSON.parse(snapshot);
+ state=snapshot===null?empty():validateRecord(JSON.parse(snapshot));
  migrateDrafts();
- document.getElementById('base').value=state.base;
- document.getElementById('token').value=state.token;
+ document.getElementById('base').value=state.base||'';
+ document.getElementById('token').value=state.token||'';
  document.getElementById('import').value='';
+ document.getElementById('sessionName').value='';
  render();
 }
 function standBy(text,canTake=true){
+ say('');
  editor.disabled=true;
  editor.hidden=true;
  gate.hidden=false;
- document.getElementById('gateText').textContent=text;
+ gateText.textContent=text;
  transfer.hidden=!canTake;
+ rescue.hidden=true;
 }
 function release(){
  const done=releaseWriter;
@@ -64,9 +89,28 @@ function release(){
  handingOver=false;
  if(done)done();
 }
+function storageFailure(){
+ release();
+ standBy('无法保存本机记录，编辑已暂停。请先导出未保存的副本，检查存储权限或剩余空间，再重载核对上次保存的记录。',false);
+ rescue.hidden=!state;
+}
+function changedOutside(){
+ outsideChange=true;
+ if(!operations)release();
+ standBy('本机记录已在其他页面改变。请关闭旧版页面，接续后核对刚才的修改。',!operations);
+}
+function checkWriter(){
+ if(!releaseWriter||suspended||outsideChange)throw Error('此页已暂停编辑。请先接续记录。');
+ let saved;
+ try{saved=localStorage.getItem(KEY)}catch(e){storageFailure();throw Error('无法读取本机记录。')}
+ if(saved!==snapshot){
+  changedOutside();
+  throw Error('本机记录已变更。');
+ }
+}
 function yieldWriter(){
  if(!releaseWriter)return;
- if(localStorage.getItem(KEY)!==snapshot){changedOutside();return}
+ try{checkWriter()}catch(e){return}
  handingOver=true;
  standBy('已在其他页面请求继续记录。待本页操作结束后移交，未同步的组和草稿会保留。',false);
  if(!operations){
@@ -75,104 +119,121 @@ function yieldWriter(){
  }
 }
 async function withWriter(fn){
- if(!releaseWriter||handingOver)return;
+ if(!releaseWriter||handingOver||suspended||outsideChange)return;
  operations++;
- try{await fn()}catch(err){say(err.message,true)}
+ try{checkWriter();await fn()}catch(err){if(releaseWriter&&!outsideChange)say(err.message,true)}
  finally{
   operations--;
-  if(handingOver)yieldWriter();
+  if(!operations&&outsideChange){release();transfer.hidden=false}
+  else if(handingOver)yieldWriter();
  }
 }
 function activate(unlock){
+ waiting=false;
+ requestedTransfer=false;
  if(suspended){unlock();return}
  try{
-  // A previous DOM or page cache is never a usable edit baseline.
+  // Two requests can overlap. An older queued requester must not receive
+  // the writer forever while the latest requester is kept waiting.
+  if(ticket!==localStorage.getItem(handoff)){unlock();standBy(occupied);return}
   readLatest();
+  outsideChange=false;
   releaseWriter=unlock;
   editor.hidden=false;editor.disabled=false;gate.hidden=true;say('');
-  const initial=state;
-  cachedMedia('catalog:'+state.catalog_snapshot_id).then(saved=>{
-   if(!saved?.catalog||!releaseWriter||initial!==state)return;
+  const initial=state, cached=state.catalog_snapshot_id;
+  cachedMedia('catalog:'+cached).then(saved=>{
+   if(!saved?.catalog||!releaseWriter||handingOver||outsideChange||initial!==state||state.catalog_snapshot_id!==cached)return;
    const known=new Set(saved.catalog.map(x=>x.exercise_id));
    state.catalog=[...saved.catalog,...state.catalog.filter(x=>!known.has(x.exercise_id))];
-   render();
   }).catch(()=>{});
  }catch(err){
   unlock();
-  standBy('无法读取本机记录。请检查浏览器的本地存储权限，原记录未覆盖。',false);
+  standBy('无法读取本机记录。请检查备份完整性和浏览器的本地存储权限，原记录未覆盖。',false);
  }
 }
 function unavailable(){
+ waiting=false;
  release();
  standBy('浏览器无法保护多页写入，请换用支持本机存储的浏览器打开离线文件。',false);
 }
-const occupied='另一页正在记录。本页已暂停编辑，避免覆盖未同步的组。你可以回到原页面，或在此页继续。';
-// Plain HTTP on a LAN may lack Web Locks. An otherwise empty IndexedDB
-// database acts as a gate: only the connection that actually ran an
-// exclusive upgrade can edit. Other upgrades wait until it closes.
-function requestDatabaseGate(version){
- waitingForDatabase=true;
- const request=indexedDB.open(KEY+'.writer',version);
- let upgraded=false, blocked=false;
- request.onblocked=()=>{blocked=true};
+// Use Web Locks in secure contexts. A shared IndexedDB upgrade gate also
+// covers less capable pages in the same storage partition. Upgrades run
+// exclusively and wait until the previous writer closes its connection.
+function databaseGate(unlock,version){
+ let request,upgraded=false,blocked=false;
+ function failed(){
+  if(unlock)activate(unlock);else unavailable();
+ }
+ try{request=indexedDB.open(KEY+'.writer',version)}catch(e){failed();return}
+ request.onblocked=()=>{
+  blocked=true;
+  if(!requestedTransfer)standBy(occupied);
+ };
  request.onupgradeneeded=()=>{upgraded=true};
- request.onerror=unavailable;
+ request.onerror=failed;
  request.onsuccess=()=>{
   const db=request.result;
+  if(suspended){db.close();unlock?.();return}
   if(!upgraded){
    db.close();
-   if(!suspended)requestDatabaseGate(db.version+1);
+   databaseGate(unlock,db.version+1);
    return;
   }
-  waitingForDatabase=false;
-  // A background tab queued ahead of the requested page must not
-  // silently take over just because the previous writer has closed.
-  if(blocked&&!requestedTransfer){db.close();return}
-  requestedTransfer=false;
-  db.onclose=unavailable;
-  activate(()=>db.close());
+  if(blocked&&!requestedTransfer){
+   waiting=false;db.close();unlock?.();standBy(occupied);return;
+  }
+  db.onclose=()=>{unlock?.();unavailable()};
+  activate(()=>{db.onclose=null;db.close();unlock?.()});
  };
 }
-function requestWriter(take=false){
+function acquire(){
+ waiting=true;
+ // An IndexedDB open queued behind a blocked upgrade may not receive
+ // onblocked itself. A third tab must still have a way to request edit.
+ setTimeout(()=>{if(waiting&&!requestedTransfer&&!suspended)standBy(occupied)},200);
+ // Keep the Web Lock alone if IndexedDB access is denied. If acquiring
+ // a Web Lock fails, the database gate itself must succeed before editing.
+ const fallback=()=>databaseGate(null);
  try{
+  if(!navigator.locks?.request){fallback();return}
+  navigator.locks.request(KEY,{ifAvailable:!requestedTransfer},lock=>{
+   if(!lock){
+    waiting=false;
+    if(requestedTransfer)acquire();else standBy(occupied);
+    return;
+   }
+   return new Promise(unlock=>databaseGate(unlock));
+  }).catch(fallback);
+ }catch(e){fallback()}
+}
+function requestWriter(take=false){
+ if(suspended||releaseWriter||requestedTransfer||operations)return;
+ try{
+  requestedTransfer=take;
+  ticket=localStorage.getItem(handoff);
   if(take){
-   requestedTransfer=true;
    standBy('正在移交。请等待另一页完成同步或恢复。若另一页没有响应，请将它关闭。',false);
-   localStorage.setItem(handoff,uuid());
-   localStorage.removeItem(handoff);
+   ticket=uuid();
+   try{localStorage.setItem(handoff,ticket)}catch(e){
+    requestedTransfer=false;
+    standBy('无法申请移交。请回到原页导出备份，检查存储权限和剩余空间。');
+    return;
+   }
   }
-  if(!navigator.locks?.request){
-   if(!take)standBy(occupied);
-   if(!waitingForDatabase)requestDatabaseGate();
-   return;
-  }
-  navigator.locks.request(KEY,{ifAvailable:!take},lock=>{
-   if(!lock){standBy(occupied);return}
-   return new Promise(resolve=>activate(resolve));
-  }).catch(unavailable);
+  if(!waiting)acquire();
  }catch(err){unavailable()}
-}
-function changedOutside(){
- handingOver=true;
- standBy('本机记录已在其他页面改变。请关闭旧版页面，接续后核对刚才的修改。',!operations);
- if(!operations)release();
-}
-function checkWriter(){
- if(!releaseWriter)throw Error('此页已暂停编辑。请先接续记录。');
- if(localStorage.getItem(KEY)!==snapshot){
-  changedOutside();
-  throw Error('本机记录已变更。');
- }
 }
 transfer.onclick=()=>requestWriter(true);
 window.addEventListener('storage',event=>{
  if(!releaseWriter)return;
- if(event.key===handoff&&event.newValue)yieldWriter();
- // Legacy files do not participate in the lock. Recheck the current
- // value, since a delayed storage event may predate this handover.
- if((event.key===KEY||event.key===null)&&localStorage.getItem(KEY)!==snapshot)changedOutside();
+ if(event.key===handoff&&event.newValue&&event.newValue!==ticket){
+  try{if(localStorage.getItem(handoff)!==ticket)yieldWriter()}catch(e){storageFailure()}
+ }
+ if(event.key===KEY||event.key===null){
+  try{checkWriter()}catch(e){/* The gate already explains why editing stopped. */}
+ }
 });
-window.addEventListener('pagehide',()=>{suspended=true;release()});
+window.addEventListener('pagehide',()=>{suspended=true;editor.disabled=true;release()});
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 
 // Version 1.3 stored a full copy of the editor. Keep only genuine input
@@ -194,14 +255,25 @@ function say(text,error=false){const n=document.getElementById('notice');n.textC
 function persist(){
  checkWriter();
  try{
+  // A user action commits the original row, revision and queued event in
+  // the same atomic localStorage value. Never flush part of an edit.
   const next=JSON.stringify({...state,catalog:state.catalog.map(compactExercise)});
-  localStorage.setItem(KEY,next);
+  if(next!==snapshot)localStorage.setItem(KEY,next);
   snapshot=next;
-  document.getElementById('queueCount').textContent=`${state.outbox.length} 个事件待同步；本机保存 ${state.sessions.length} 场训练。`}catch(e){say('本机存储失败，请立即导出备份；当前浏览器可能禁用存储或空间不足。',true);throw e}}
-function enqueue(operation,args){const event={event_id:uuid(),operation,session_key:state.active,arguments:JSON.parse(JSON.stringify(args))};state.outbox.push(event);persist();return event.event_id}
+ }catch(e){
+  storageFailure();
+  throw Error('本机存储失败，原记录未覆盖。');
+ }
+ document.getElementById('queueCount').textContent=state.outbox.length+' 个事件待同步；本机保存 '+state.sessions.length+' 场训练。';
+}
+function enqueue(operation,args){
+ const event={event_id:uuid(),operation,session_key:state.active,arguments:JSON.parse(JSON.stringify(args))};
+ state.outbox.push(event);
+ return event.event_id;
+}
 function field(parent,label,value='',type='text'){const l=el('label',label),n=el('input',null,{type,'aria-label':label});n.value=value??'';if(type==='number'){n.step='any';n.min='0'}l.append(n);parent.append(l);return n}
 function choose(parent,label,options,value){const l=el('label',label),n=el('select',null,{'aria-label':label});for(const o of options){const[k,t]=Array.isArray(o)?o:[o,o];const opt=el('option',t,{value:k});n.append(opt)}if(value!==undefined)n.value=value;l.append(n);parent.append(l);return n}
-function button(parent,text,fn,primary=false){const b=el('button',text,{class:primary?'primary':''});b.onclick=async()=>{try{await fn()}catch(e){say(e.message,true)}};parent.append(b);return b}
+function button(parent,text,fn,primary=false){const b=el('button',text,{class:primary?'primary':''});b.onclick=()=>{if(b.isConnected)return withWriter(fn)};parent.append(b);return b}
 function compactExercise(x){return Object.fromEntries(['exercise_id','definition_version','name','name_zh','name_en','names','recording_mode','equipment_type','default_load_basis','aliases_zh','user_aliases','derived_from','source','media','description','description_language','display_regions','movement_patterns','side','variant_notes'].filter(k=>x[k]!==undefined).map(k=>[k,x[k]]))}
 const equipmentNames=__EQUIPMENT_LABELS_JSON__;
 const regionNames=__REGION_LABELS_JSON__;
@@ -212,14 +284,40 @@ function refreshSelections(){const t=document.getElementById('template');t.repla
 function current(){return state.sessions.find(s=>s.uuid===state.active)}
 function addInstance(s,exercise,condition,targets={},version=null,assignedId=null,slots=[]){const instance={id:assignedId||uuid(),exercise,condition,targets,sets:[]};s.exercises.push(instance);enqueue('add_exercise',{session_id:s.uuid,exercise_id:exercise.exercise_id,session_exercise_id:instance.id,condition,targets,populate_sets:false,definition_version:version||exercise.definition_version||1});for(const [i,target] of (targets.sets||[]).entries())addDraft(instance,{},target,slots[i]?.set_uuid);return instance}
 function addDraft(instance,suggestion={},planned={},assignedId=null){const set={uuid:assignedId||uuid(),revision:1,planned,actual:{completion_state:'draft',load_unit:'kg',...suggestion},deleted:false};set.actual.completion_state='draft';instance.sets.push(set);enqueue('add_set',{session_exercise_id:instance.id,set_id:set.uuid,actual:set.actual,planned});return set}
-function start(){const template=state.templates.find(x=>x.id===document.getElementById('template').value);const s={uuid:uuid(),name:document.getElementById('sessionName').value.trim()||(template?template.name:'临时训练'),started_at:now(),status:'in_progress',revision:1,exercises:[]};const assignments=(template?.items||[]).map(item=>({item,instanceId:uuid(),slots:(item.targets.sets||[]).map(target=>({set_uuid:uuid(),targets:target,exercise_id:item.exercise_id}))}));for(const a of assignments)for(const slot of a.slots)slot.session_exercise_id=a.instanceId;state.sessions.push(s);state.active=s.uuid;enqueue('start_session',{name:s.name,session_id:s.uuid,started_at:s.started_at,template_id:template?.id||null,template_version:template?.version||null,populate_template:false,client_plan_slots:template?assignments.flatMap(x=>x.slots):null});for(const assignment of assignments){const item=assignment.item,exercise=item.exercise_snapshot||(state.catalog_definitions||[]).find(x=>x.exercise_id===item.exercise_id&&x.definition_version===item.definition_version)||state.catalog.find(x=>x.exercise_id===item.exercise_id&&x.definition_version===item.definition_version);if(!exercise||exercise.exercise_id!==item.exercise_id||exercise.definition_version!==item.definition_version)throw Error('缓存模板动作缺失或版本不一致，请连接更新目录');addInstance(s,exercise,item.condition,item.targets,item.definition_version,assignment.instanceId,assignment.slots)}persist();render()}
+function start(){
+ const template=state.templates.find(x=>x.id===document.getElementById('template').value);
+ // Validate every cached definition before changing the active session.
+ const assignments=(template?.items||[]).map(item=>{
+  const matches=x=>x.exercise_id===item.exercise_id&&x.definition_version===item.definition_version;
+  const exercise=item.exercise_snapshot||(state.catalog_definitions||[]).find(matches)||state.catalog.find(matches);
+  if(!exercise||!matches(exercise))throw Error('缓存模板动作缺失或版本不一致，请连接更新目录');
+  const instanceId=uuid();
+  const slots=(item.targets.sets||[]).map(target=>({
+   set_uuid:uuid(),targets:target,exercise_id:item.exercise_id,session_exercise_id:instanceId
+  }));
+  return {item,exercise,instanceId,slots};
+ });
+ const name=document.getElementById('sessionName').value.trim()||(template?template.name:'临时训练');
+ const s={uuid:uuid(),name,started_at:now(),status:'in_progress',revision:1,exercises:[]};
+ state.sessions.push(s);state.active=s.uuid;
+ enqueue('start_session',{name,session_id:s.uuid,started_at:s.started_at,
+  template_id:template?.id||null,template_version:template?.version||null,
+  populate_template:false,client_plan_slots:template?assignments.flatMap(x=>x.slots):null});
+ for(const {item,exercise,instanceId,slots} of assignments){
+  addInstance(s,exercise,item.condition,item.targets,item.definition_version,instanceId,slots);
+ }
+ persist();render();
+}
 const statuses={completed:'已完成',in_progress:'进行中',paused:'已暂停',draft:'草稿',aborted:'已中止',skipped:'跳过'};
 const closed=s=>!['draft','in_progress','paused'].includes(s.status);
 const equivalent=(a,b)=>String(a??'')===String(b??'');
-function draftField(owner,key,value,base){
+function draftField(row,field,key,value,base){
  if(!releaseWriter||handingOver)return;
- if(equivalent(value,base))delete owner[key];else owner[key]=value;
- persist();
+ withWriter(()=>{
+  const owner=row[field]??={};
+  if(equivalent(value,base))delete owner[key];else owner[key]=value;
+  persist();
+ });
 }
 function copyToNew(previous){
  const s={uuid:uuid(),name:previous.name,started_at:now(),status:'in_progress',revision:1,exercises:[]};
@@ -245,10 +343,10 @@ function render(){
  }
  for(const x of s.exercises)renderInstance(root,s,x);
  renderFeedback(root,s);
- renderSync();if(releaseWriter)persist();
+ renderSync();
 }
 function renderFeedback(root,s){
- const end=el('section'), finished=closed(s), local=s.feedback_draft??={};
+ const end=el('section'), finished=closed(s), local=s.feedback_draft??{};
  const initial={feedback:s.feedback??'',session_rpe:s.session_rpe??'',minutes:s.duration_seconds==null?'':s.duration_seconds/60};
  const view={...initial,...local},scale=s.session_rpe_scale||'cr10';
  const [low,high]=scale==='borg6_20'?[6,20]:scale==='rir_rpe10'?[1,10]:[0,10];
@@ -259,7 +357,7 @@ function renderFeedback(root,s){
   session_rpe:field(end,'整次训练 RPE '+low+'–'+high+'（可留空）',view.session_rpe,'number'),
   minutes:field(end,'整次训练时长分钟（可留空）',view.minutes,'number')
  };
- for(const [key,input] of Object.entries(fields))input.oninput=()=>draftField(local,key,input.value,initial[key]);
+ for(const [key,input] of Object.entries(fields))input.oninput=()=>draftField(s,'feedback_draft',key,input.value,initial[key]);
  if(Object.keys(local).length)end.append(el('p','本机保留了未提交的反馈，请核对后保存。',{class:'notice'}));
  button(end,finished?'保存补记反馈':'结束并保存反馈',()=>{
   if(state.conflicts.some(c=>sessionOf(c.current)?.uuid===s.uuid))throw Error('这场仍有冲突，请先到同步状态确认。输入已保留。');
@@ -395,7 +493,7 @@ function renderInstance(root,s,instance){
   box.append(el('p','第 '+(i+1)+' 组 · '+statuses[set.actual.completion_state]));
   if(set.planned?.reps_min||set.planned?.reps_max)box.append(el('small','目标 '+(set.planned.reps_min??'—')+'–'+(set.planned.reps_max??'—')+' 次，实际完成量请另填'));
   const defaults={load_unit:'kg',set_type:'work',stop_reason:'unknown'};
-  const local=set.local_draft??={},base=key=>set.actual[key]??defaults[key],draft={...set.actual,...local};
+  const local=set.local_draft??{},base=key=>set.actual[key]??defaults[key],draft={...set.actual,...local};
   const mode=instance.exercise.recording_mode,measure={repetitions:'reps',duration:'duration_s',distance:'distance_m'}[mode];
   const inputs={
    load_value:field(box,'重量 / 刻度',draft.load_value,'number'),
@@ -408,12 +506,12 @@ function renderInstance(root,s,instance){
   };
   for(const [key,input] of Object.entries(inputs)){
    input.disabled=finished;
-   input.oninput=()=>draftField(local,key,input.value,base(key));
+   input.oninput=()=>draftField(set,'local_draft',key,input.value,base(key));
   }
   if(finished)continue;
   if(Object.keys(local).length){
    box.append(el('p','有未提交的本机输入。上次确认 '+describe(set.actual)+'。请核对差异再保存。',{class:'notice'}));
-   button(box,'撤回未提交的输入',()=>{delete set.local_draft;render()});
+   button(box,'撤回未提交的输入',()=>{delete set.local_draft;persist();render()});
   }
   function read(){
    return {load_value:readNumber(inputs.load_value),load_unit:inputs.load_unit.value,
@@ -610,8 +708,15 @@ function cacheSession(server){
  Object.assign(s,fresh);
 }
 async function connect(){
- const data=await request('/v1/training/bootstrap');
- await cachedMedia('catalog:'+data.catalog_snapshot_id,{catalog:data.catalog});
+ const pending=request('/v1/training/bootstrap'),before=snapshot;
+ const data=await pending;
+ function verifyBaseline(){
+  checkWriter();
+  if(before!==snapshot)throw Error('读取目录期间本机记录已更新。保留最新记录，请重新连接。');
+ }
+ verifyBaseline();
+ try{await cachedMedia('catalog:'+data.catalog_snapshot_id,{catalog:data.catalog})}catch(e){/* The local catalog still carries its recording fields. */}
+ verifyBaseline();
  const pendingIds=new Set(state.outbox.filter(x=>x.operation==='create_exercise').map(x=>x.arguments.exercise_id)),serverIds=new Set(data.catalog.map(x=>x.exercise_id));
  state.catalog=[...data.catalog,...state.catalog.filter(x=>pendingIds.has(x.exercise_id)&&!serverIds.has(x.exercise_id))];
  state.catalog_snapshot_id=data.catalog_snapshot_id;state.catalog_public_ids=data.catalog_public_ids||[];
@@ -705,6 +810,7 @@ async function sendEvents(){
    try{
     const data=await request('/v1/training/events',{device_id:state.device_id,events:[wire]}),receipt=data.results?.[0];
     if(receipt?.event_id!==wire.event_id||!['applied','failed','conflicted'].includes(receipt.status))throw Error('接收器未返回匹配回执');
+    checkWriter();
     acceptReceipt(event,receipt);
     if(receipt.status!=='applied'&&!receipt.resolved)paused.add(key);
     state.last_error=null;
@@ -716,17 +822,62 @@ async function sendEvents(){
   }
   if(state.outbox.length||state.conflicts.length)say('同步未完成，请查看下方同步状态。其他独立训练可继续同步。',true);
   else say('全部待发送事件已收到回执；重复请求不会增加真实训练组。');
- }catch(e){say('同步未完成：'+e.message+'。草稿和原事件仍在本机。',true)}
- finally{syncing=false;render()}
+ }catch(e){if(releaseWriter&&!outsideChange)say('同步未完成：'+e.message+'。草稿和原事件仍在本机。',true)}
+ finally{syncing=false;if(releaseWriter&&!handingOver&&!outsideChange)render()}
 }
 function download(name,content,type){const a=el('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-document.getElementById('start').onclick=()=>{try{start()}catch(e){say(e.message,true)}};
-document.getElementById('openSession').onclick=()=>{state.active=document.getElementById('resume').value;persist();render()};
+document.getElementById('start').onclick=()=>withWriter(start);
+document.getElementById('openSession').onclick=()=>withWriter(()=>{state.active=document.getElementById('resume').value;persist();render()});
 document.getElementById('cacheMedia').onclick=()=>withWriter(cacheAllMedia);
 document.getElementById('connect').onclick=()=>withWriter(connect);document.getElementById('sync').onclick=sync;
 document.getElementById('download').onclick=()=>{const doc=document.documentElement.cloneNode(true);const script=doc.querySelector('script');const publicIds=new Set(state.catalog_public_ids||PUBLIC_CATALOG.map(x=>x.exercise_id));const publicItems=state.catalog.filter(x=>publicIds.has(x.exercise_id)).map(x=>{const y=compactExercise(x);delete y.user_aliases;return y});const a=script.textContent.indexOf('const PUBLIC_CATALOG='),b=script.textContent.indexOf('const KEY=',a);script.textContent=script.textContent.slice(0,a)+'const PUBLIC_CATALOG='+JSON.stringify(publicItems).replaceAll('<','\\u003c')+';\nconst CATALOG_SNAPSHOT='+JSON.stringify(state.catalog_snapshot_id)+';\n'+script.textContent.slice(b);doc.querySelector('#recorder').disabled=true;doc.querySelector('#gateText').textContent='';doc.querySelector('#base').setAttribute('value','');doc.querySelector('#token').setAttribute('value','');doc.querySelector('#active').replaceChildren();doc.querySelector('#conflicts').replaceChildren();doc.querySelector('#issuesLink').hidden=true;doc.querySelector('#notice').textContent='';doc.querySelector('#failures').textContent='';doc.querySelector('#queueCount').textContent='';doc.querySelector('#template').replaceChildren();doc.querySelector('#resume').replaceChildren();doc.querySelector('#sessionName').setAttribute('value','');download('HealthZIP-offline.html','<!doctype html>\n'+doc.outerHTML,'text/html')};
-document.getElementById('export').onclick=()=>download('HealthZIP-private-backup.json',JSON.stringify({...state,token:''},null,2),'application/json');
-document.getElementById('import').onchange=e=>withWriter(async()=>{const f=e.target.files[0];if(!f)return;const incoming=JSON.parse(await f.text());if(incoming.version!=='1.3.0'||!Array.isArray(incoming.sessions)||!Array.isArray(incoming.outbox))throw Error('不是本应用的备份');if(state.outbox.length||syncing)throw Error('请先处理本机待发送记录，或在新浏览器恢复。');if(!confirm('将替换这台设备的本机草稿，建议先导出当前备份。继续恢复？'))return;state=incoming;migrateDrafts();state.token='';document.getElementById('token').value='';document.getElementById('base').value=state.base;persist();render()});
-document.getElementById('clear').onclick=()=>{if(state.outbox.length||syncing){say('还有待发记录，请先核对同步状态。',true);return}if(confirm('仅清除这台设备的本机缓存和待发送事件；电脑数据库不变。是否继续？')){checkWriter();localStorage.removeItem(KEY);snapshot=null;indexedDB.deleteDatabase('healthzip.public.media');state=empty();document.getElementById('token').value='';render()}};
+function exportBackup(){
+ download('HealthZIP-private-backup.json',JSON.stringify({...state,token:''},null,2),'application/json');
+}
+document.getElementById('export').onclick=exportBackup;
+rescue.onclick=exportBackup;
+document.getElementById('import').onchange=e=>withWriter(async()=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ const previous=snapshot;
+ let incoming;
+ try{incoming=validateRecord(JSON.parse(await f.text()))}
+ catch(error){throw Error('无法恢复，备份损坏或不完整。原记录未覆盖。')}
+ checkWriter();
+ if(previous!==snapshot)throw Error('读取备份期间本机记录有变动，请重新选择备份。');
+ if(state.outbox.length||syncing||state.conflicts.length)throw Error('请先处理本机待发送记录，或在新浏览器恢复。');
+ if(!confirm('将替换这台设备的本机草稿，建议先导出当前备份。继续恢复？'))return;
+ const old=state;
+ state=incoming;
+ state.token='';
+ try{
+  migrateDrafts();
+  render();
+ }catch(error){
+  state=old;render();
+  throw Error('无法恢复，备份内容无效。原记录未覆盖。');
+ }
+ persist();
+ document.getElementById('token').value='';
+ document.getElementById('base').value=state.base||'';
+ document.getElementById('sessionName').value='';
+ say('已恢复本机记录。请核对训练和待同步项，重新填写接收器凭据。');
+});
+document.getElementById('clear').onclick=()=>withWriter(()=>{
+ if(state.outbox.length||syncing||state.conflicts.length||operations>1){
+  say('还有待发记录或操作正在进行，请先核对同步状态。',true);return;
+ }
+ if(confirm('仅清除这台设备的本机缓存；电脑数据库不变。是否继续？')){
+  checkWriter();
+  try{localStorage.removeItem(KEY)}catch(e){storageFailure();return}
+  snapshot=null;
+  state=empty();
+  document.getElementById('token').value='';
+  document.getElementById('base').value=state.base;
+  document.getElementById('sessionName').value='';
+  render();
+  try{indexedDB.deleteDatabase('healthzip.public.media')}catch(e){say('本机训练已清除。媒体缓存不可用。')}
+ }
+});
 requestWriter();
 </script></body></html>

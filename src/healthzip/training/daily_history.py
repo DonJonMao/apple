@@ -15,7 +15,7 @@ from healthzip.science.strength import _completed
 from .semantics import condition_snapshot, timestamp
 
 MATCH_VERSION = "daily-exercise-history-1.1.0"
-SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.4.0"
+SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.5.0"
 
 
 def daily_identity(record):
@@ -67,7 +67,7 @@ def _observed(row):
             or bool(row.get("started_at") or row.get("ended_at")))
 
 
-def _work_attempts(rows, current, cutoff):
+def _work_attempts(rows, current, cutoff, planned):
     """Keep the latest usable work and unresolved restrictions independently.
 
     Work limitations need the same work position and load. Non-work attempts
@@ -80,8 +80,16 @@ def _work_attempts(rows, current, cutoff):
     from .option_scope import work_positions
 
     positions = work_positions(rows)
-    completed, cleared_by, barriers = {}, {}, []
-    reassessed = None
+    # Keep completion evidence separate by physical conditions and protocol.
+    # An older restriction can have been reassessed in its own conditions
+    # before today's change of settings or range of motion.
+    current_scope = "current"
+    evidence_by_scope, barriers = {}, []
+    # Each possible target needs its own later evidence. A warm-up does not
+    # have a work position or the load of the work it precedes.
+    target_slots = work_positions(planned)
+    targets = {target_slots[r["set_uuid"]]: r.get("planned") or {} for r in planned
+               if r.get("set_uuid") in target_slots and r.get("completion_state") == "draft"}
     for row in rows:
         if not _observed(row):
             continue
@@ -102,35 +110,80 @@ def _work_attempts(rows, current, cutoff):
             continue
         if not limits and not (position and when and available and _completed(actual) and not row.get("conflicted")):
             continue
-        matches = _review_comparability(row, current)["comparable"]
+        comparison = _review_comparability(row, current)
+        scope = current_scope
+        if not comparison["comparable"]:
+            if not _review_comparability(row, row)["comparable"]:
+                if limits:
+                    barriers.append((when, None, None, {**row, "work_position": position}))
+                continue
+            scope = (comparison["daily_identity"]["condition_key"],
+                     canonical_hash(actual.get("reference_protocol") or {}))
         task = (position, finite(actual.get("load_value")), actual.get("load_unit"))
         detail = {**row, "work_position": position}
         if limits:
-            barriers.append((when, task if matches and not row.get("conflicted") else None, detail))
-        elif matches:
+            barriers.append((when, scope, task if not row.get("conflicted") else None, detail))
+        else:
+            completed, cleared_by = evidence_by_scope.setdefault(scope, ({}, {}))
             latest = completed.setdefault(position, [])
             if latest and when > _time(latest[0]["ended_at"]):
                 latest.clear()
             if not latest or when == _time(latest[0]["ended_at"]):
                 latest.append(detail)
-            if (task[1] is not None and task[2] and candidate_applicability(actual)["applicable"] is True
-                    and (task not in cleared_by or when > cleared_by[task][0])):
-                cleared_by[task] = (when, row)
-                if reassessed is None or when > reassessed[0]:
-                    reassessed = (when, row)
+            if task[1] is not None and task[2] and candidate_applicability(actual)["applicable"] is True:
+                previous = cleared_by.get(task)
+                if not previous or when > previous[0]:
+                    cleared_by[task] = (when, row)
+                elif previous[0] == when:
+                    cleared_by[task] = (when, None)  # No unique later source.
+
+    def reassessment(completed, cleared_by):
+        evidence = []
+        # A different load cannot clear a restriction on a planned task,
+        # or reverse an earlier valid reassessment of that same task.
+        for slot, plan in (targets or dict.fromkeys(completed, {})).items():
+            load, unit = finite(plan.get("load_value")), plan.get("load_unit")
+            if load is None or not unit:
+                # No explicit planned load. Require one unambiguous, eligible
+                # completion at this position, respecting any specified unit.
+                latest = completed.get(slot, [])
+                if len(latest) != 1:
+                    return []
+                done = latest[0]
+                if load is None:
+                    load = finite(done.get("load_value"))
+                unit = unit or done.get("load_unit")
+                match = cleared_by.get((slot, load, unit))
+                if not match or not match[1] or match[1]["set_uuid"] != done["set_uuid"]:
+                    return []
+            check = cleared_by.get((slot, load, unit))
+            if not check or not check[1]:
+                return []
+            evidence.append(check)
+        return evidence
+
     pending, resolved = [], []
-    for when, task, row in barriers:
+    later_work = {}
+    for when, scope, task, row in barriers:
         work = row.get("set_type") == "work"
-        check = cleared_by.get(task) if work else reassessed
-        if (when and task and check and check[0] > when
-                and (work or check[1]["session_id"] != row["session_id"])):
-            later = check[1]
-            resolved.append({"set_uuid": row["set_uuid"], "revision": row["revision"],
-                             "reason": "later_qualified_same_work_set" if work else "later_session_qualified_work",
-                             "later_set_uuid": later["set_uuid"], "later_revision": later["revision"]})
+        completed, cleared_by = evidence_by_scope.get(scope, ({}, {}))
+        if work:
+            checks = [cleared_by[task]] if task in cleared_by else []
+        else:
+            if scope not in later_work:
+                later_work[scope] = reassessment(completed, cleared_by)
+            checks = later_work[scope]
+        if (when and task and checks and all(t > when and r and r["session_id"] != row["session_id"]
+                                             for t, r in checks)):
+            for _, later in checks:
+                resolved.append({"set_uuid": row["set_uuid"], "revision": row["revision"],
+                                 "reason": "later_qualified_same_work_set" if work else "later_session_qualified_work",
+                                 "later_set_uuid": later["set_uuid"], "later_revision": later["revision"]})
         else:
             pending.append(row)
     pending.sort(key=lambda row: _time(row.get("ended_at")) or cutoff, reverse=True)
+    # Previous performance must still come exclusively from today's conditions.
+    completed, _ = evidence_by_scope.get(current_scope, ({}, {}))
     return {"restriction_records": pending, "resolved_restrictions": resolved,
             "latest_work_completions": [r for key in sorted(completed) for r in completed[key]]}
 
@@ -296,7 +349,7 @@ def select_daily_history(service, instance, *, cutoff_time, history=None):
              if previous_id != identity]
     stable_selection = {key: value for key, value in selection.items() if key != "cutoff_time"}
     attempts = _work_attempts([r for group in grouped.values() for r in group
-                               if not r.get("deleted_at") and not r.get("session_deleted_at")], current, cutoff)
+                               if not r.get("deleted_at") and not r.get("session_deleted_at")], current, cutoff, instance.get("sets", []))
     return {**attempts, "status": status, "match_version": MATCH_VERSION, "latest_session": latest,
             "latest_known_time_only": bool(unranked and latest),
             "records": rows, "unranked_records": unranked, "limitations": limitations,
@@ -429,7 +482,7 @@ def select_session_review_history(instance, prepared):
         records, matched, latest = [], [], None
         status = ("history_visibility_unknown" if exclusions or exercise_id in prepared["legacy_exercise_ids"]
                   else "no_history")
-    attempts = _work_attempts(restrictions, current, cutoff)
+    attempts = _work_attempts(restrictions, current, cutoff, instance.get("sets", []))
     return {**source_info, "match_version": SESSION_REVIEW_MATCH_VERSION, "status": status, "latest_session": latest,
             "records": records, "comparable_set_uuids": [row["set_uuid"] for row in matched],
             "reason_codes": sorted({r for row in records for r in row["daily_comparability"]["reason_codes"]}),

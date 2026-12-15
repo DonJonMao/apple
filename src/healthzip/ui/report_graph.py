@@ -46,12 +46,19 @@ def graph_html(report, summary, *, preview=False):
     alternate = ""
     if compressed:
         brief = summary.get("brief") or {}
-        fallback = [brief.get(k) for k in ("finding", "body", "action", "update")]
+        fallback = [brief.get(k) for k in ("finding", "body", "action", "safety", "update")]
         if graph.get("version") in {"working-set-graph-3", VERSION}:
             for scope in graph.get("scopes", ()):
                 for row in scope.get("rows", ()):
                     tied = (row.get("last") or {}).get("tied_refs")
-                    latest = [graph["marks"][ref] for ref in (tied or row.get("refs", ())[-2:])]
+                    refs = row.get("refs", ())
+                    tail = refs[-2:]
+                    if tail and not tied:
+                        group = row.get("break_groups", {}).get(tail[-1])
+                        if group:
+                            # Do not list an arbitrary member of the previous block.
+                            tail = tail[-1:]
+                    latest = [graph["marks"][ref] for ref in (tied or tail)]
                     dates = "、".join(f"{m['date']} {m['value']:g} {m['unit']}" for m in latest
                                      if m.get("value") is not None)
                     if dates:
