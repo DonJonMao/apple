@@ -1,0 +1,2884 @@
+[
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "90665d47-dd3a-4b9c-834e-0fd8706fde06",
+          "operation": "start_session",
+          "arguments": {
+            "name": "临时训练",
+            "session_id": "04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "started_at": "2026-11-25T18:00:00.000+08:00",
+            "template_id": null,
+            "template_version": null,
+            "populate_template": false,
+            "client_plan_slots": null
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "90665d47-dd3a-4b9c-834e-0fd8706fde06",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "session_date": "2026-11-25",
+            "started_at": "2026-11-25T18:00:00+08:00",
+            "name": "临时训练",
+            "source": "manual_v13",
+            "notes": "",
+            "import_batch_id": null,
+            "session_uuid": "04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "user_id": "local",
+            "revision": 1,
+            "session_status": "in_progress",
+            "template_id": null,
+            "template_version": null,
+            "plan_snapshot_json": null,
+            "ended_at": null,
+            "recorded_at": "2026-11-25T18:05:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "feedback_json": null,
+            "session_rpe": null,
+            "session_rpe_scale": null,
+            "session_rpe_collected_at": null,
+            "duration_seconds": null,
+            "duration_protocol": null,
+            "deleted_at": null,
+            "plan_snapshot": null,
+            "feedback": null,
+            "exercises": [],
+            "sets": [],
+            "completed_sets": 0,
+            "rest_timer": null,
+            "event_id": "90665d47-dd3a-4b9c-834e-0fd8706fde06"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "b43773e0-c920-4623-8081-1ea3345f6eb9",
+          "operation": "add_exercise",
+          "arguments": {
+            "session_id": "04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "exercise_id": "psa.ex.plank",
+            "session_exercise_id": "d11528b6-7806-4de5-86a1-bb1e25868072",
+            "condition": {
+              "equipment_instance_id": null,
+              "load_basis": "bodyweight_no_external",
+              "load_basis_confirmed": true,
+              "side": "unknown",
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "symmetric_loading": false,
+              "effective_bar_mass_kg": null
+            },
+            "targets": {},
+            "populate_sets": false,
+            "definition_version": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "b43773e0-c920-4623-8081-1ea3345f6eb9",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": "d11528b6-7806-4de5-86a1-bb1e25868072",
+            "session_id": 1,
+            "user_id": "local",
+            "position": 0,
+            "catalog_id": "psa.ex.plank",
+            "definition_version": 1,
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.plank\",\"load_basis\":\"bodyweight_no_external\",\"load_basis_confirmed\":true,\"measurement_mode\":\"duration\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "replaced_from_exercise_id": null,
+            "replacement_reason": null,
+            "revision": 1,
+            "deleted_at": null,
+            "replaced_by_instance_id": null,
+            "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"前臂平板支撑\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"contraction_or_task_type\":\"isometric_hold\",\"custom\":false,\"default_load_basis\":\"bodyweight_no_external\",\"definition_version\":1,\"display_regions\":[\"core\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"bodyweight\",\"exercise_id\":\"psa.ex.plank\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"body_mass_kg_optional\"],\"media\":[],\"movement_patterns\":[\"anti_extension\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"abdominals\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"平板支撑\",\"name_zh\":\"平板支撑\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"duration\",\"required_actual_fields\":[\"duration_s\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.plank",
+              "load_basis": "bodyweight_no_external",
+              "load_basis_confirmed": true,
+              "measurement_mode": "duration",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "definition_snapshot": {
+              "active": true,
+              "aliases_zh": [
+                "前臂平板支撑"
+              ],
+              "comparability_dimensions": [
+                "exercise_definition_version",
+                "equipment_instance_id",
+                "load_basis",
+                "laterality_and_rep_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "contraction_or_task_type": "isometric_hold",
+              "custom": false,
+              "default_load_basis": "bodyweight_no_external",
+              "definition_version": 1,
+              "display_regions": [
+                "core"
+              ],
+              "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+              "equipment_type": "bodyweight",
+              "exercise_id": "psa.ex.plank",
+              "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+              "laterality": "bilateral",
+              "load_basis_must_be_user_confirmed": true,
+              "load_fields": [
+                "body_mass_kg_optional"
+              ],
+              "media": [],
+              "movement_patterns": [
+                "anti_extension"
+              ],
+              "muscle_participation_proposals": [
+                {
+                  "muscle_id": "abdominals",
+                  "proposed_role": "direct",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                }
+              ],
+              "name": "平板支撑",
+              "name_zh": "平板支撑",
+              "optional_actual_fields": [
+                "rir",
+                "rpe_with_scale",
+                "stop_reason",
+                "quality_note",
+                "pain_flag",
+                "actual_rest_s"
+              ],
+              "owner_id": "public",
+              "recording_mode": "duration",
+              "required_actual_fields": [
+                "duration_s",
+                "completion_state"
+              ],
+              "revision": 1,
+              "scientific_review": {
+                "reviewed_at": null,
+                "reviewer": null,
+                "source_ids": [],
+                "status": "unreviewed"
+              },
+              "technique_cues": []
+            },
+            "reviewed_anatomy_snapshot": null,
+            "exercise": {
+              "active": true,
+              "aliases_zh": [
+                "前臂平板支撑"
+              ],
+              "comparability_dimensions": [
+                "exercise_definition_version",
+                "equipment_instance_id",
+                "load_basis",
+                "laterality_and_rep_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "contraction_or_task_type": "isometric_hold",
+              "custom": false,
+              "default_load_basis": "bodyweight_no_external",
+              "definition_version": 1,
+              "display_regions": [
+                "core"
+              ],
+              "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+              "equipment_type": "bodyweight",
+              "exercise_id": "psa.ex.plank",
+              "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+              "laterality": "bilateral",
+              "load_basis_must_be_user_confirmed": true,
+              "load_fields": [
+                "body_mass_kg_optional"
+              ],
+              "media": [],
+              "movement_patterns": [
+                "anti_extension"
+              ],
+              "muscle_participation_proposals": [
+                {
+                  "muscle_id": "abdominals",
+                  "proposed_role": "direct",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                }
+              ],
+              "name": "平板支撑",
+              "name_zh": "平板支撑",
+              "optional_actual_fields": [
+                "rir",
+                "rpe_with_scale",
+                "stop_reason",
+                "quality_note",
+                "pain_flag",
+                "actual_rest_s"
+              ],
+              "owner_id": "public",
+              "recording_mode": "duration",
+              "required_actual_fields": [
+                "duration_s",
+                "completion_state"
+              ],
+              "revision": 1,
+              "scientific_review": {
+                "reviewed_at": null,
+                "reviewer": null,
+                "source_ids": [],
+                "status": "unreviewed"
+              },
+              "technique_cues": []
+            },
+            "catalog_active": true,
+            "sets": [],
+            "event_id": "b43773e0-c920-4623-8081-1ea3345f6eb9"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "2d2e0eb6-e26e-46fc-8bc7-1ea359d79e71",
+          "operation": "add_set",
+          "arguments": {
+            "session_exercise_id": "d11528b6-7806-4de5-86a1-bb1e25868072",
+            "set_id": "043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+            "actual": {
+              "completion_state": "draft",
+              "load_unit": "kg"
+            },
+            "planned": {}
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "2d2e0eb6-e26e-46fc-8bc7-1ea359d79e71",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.plank",
+            "exercise_name": "平板支撑",
+            "equipment": "bodyweight",
+            "variation": null,
+            "side": "unknown",
+            "set_number": 1,
+            "weight_kg": null,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+            "user_id": "local",
+            "revision": 1,
+            "catalog_id": "psa.ex.plank",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "d11528b6-7806-4de5-86a1-bb1e25868072",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.plank\",\"load_basis\":\"bodyweight_no_external\",\"load_basis_confirmed\":true,\"measurement_mode\":\"duration\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "completion_state": "draft",
+            "set_type": "work",
+            "load_value": null,
+            "load_unit": "kg",
+            "load_basis": "bodyweight_no_external",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "unknown",
+            "rest_actual_s": null,
+            "rest_derivation_json": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": null,
+            "recorded_at": "2026-11-25T18:05:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.plank",
+              "load_basis": "bodyweight_no_external",
+              "load_basis_confirmed": true,
+              "measurement_mode": "duration",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "rest_derivation": null,
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "2d2e0eb6-e26e-46fc-8bc7-1ea359d79e71"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "052cdc9c-0474-4767-9078-6af590f4ef3f",
+          "operation": "edit_set",
+          "arguments": {
+            "set_id": "043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+            "changes": {
+              "duration_s": 17.5,
+              "completion_state": "completed",
+              "ended_at": "2026-11-25T18:00:00.000+08:00"
+            },
+            "base_revision": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "052cdc9c-0474-4767-9078-6af590f4ef3f",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.plank",
+            "exercise_name": "平板支撑",
+            "equipment": "bodyweight",
+            "variation": null,
+            "side": "unknown",
+            "set_number": 1,
+            "weight_kg": null,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+            "user_id": "local",
+            "revision": 2,
+            "catalog_id": "psa.ex.plank",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "d11528b6-7806-4de5-86a1-bb1e25868072",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.plank\",\"load_basis\":\"bodyweight_no_external\",\"load_basis_confirmed\":true,\"measurement_mode\":\"duration\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "completion_state": "completed",
+            "set_type": "work",
+            "load_value": null,
+            "load_unit": "kg",
+            "load_basis": "bodyweight_no_external",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": 17.5,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "unknown",
+            "rest_actual_s": null,
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": "2026-11-25T18:00:00+08:00",
+            "recorded_at": "2026-11-25T18:05:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.plank",
+              "load_basis": "bodyweight_no_external",
+              "load_basis_confirmed": true,
+              "measurement_mode": "duration",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "052cdc9c-0474-4767-9078-6af590f4ef3f"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "26061dab-efd5-43a1-b504-e376034f33ee",
+          "operation": "add_exercise",
+          "arguments": {
+            "session_id": "04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "exercise_id": "psa.ex.farmer_carry",
+            "session_exercise_id": "42e67552-274e-4ce8-9ad7-5fd68333d77a",
+            "condition": {
+              "equipment_instance_id": null,
+              "load_basis": "per_dumbbell_kg",
+              "load_basis_confirmed": true,
+              "side": "unknown",
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "symmetric_loading": false,
+              "effective_bar_mass_kg": null
+            },
+            "targets": {},
+            "populate_sets": false,
+            "definition_version": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "26061dab-efd5-43a1-b504-e376034f33ee",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": "42e67552-274e-4ce8-9ad7-5fd68333d77a",
+            "session_id": 1,
+            "user_id": "local",
+            "position": 1,
+            "catalog_id": "psa.ex.farmer_carry",
+            "definition_version": 1,
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.farmer_carry\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"distance\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "replaced_from_exercise_id": null,
+            "replacement_reason": null,
+            "revision": 1,
+            "deleted_at": null,
+            "replaced_by_instance_id": null,
+            "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"农夫走\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"contraction_or_task_type\":\"loaded_locomotion\",\"custom\":false,\"default_load_basis\":\"per_dumbbell_kg\",\"definition_version\":1,\"display_regions\":[\"whole_body\",\"arms\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.farmer_carry\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"paired\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"loaded_carry\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"grip\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"trunk_stabilizers\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"农夫行走\",\"name_zh\":\"农夫行走\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"distance\",\"required_actual_fields\":[\"distance_m\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.farmer_carry",
+              "load_basis": "per_dumbbell_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "distance",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "definition_snapshot": {
+              "active": true,
+              "aliases_zh": [
+                "农夫走"
+              ],
+              "comparability_dimensions": [
+                "exercise_definition_version",
+                "equipment_instance_id",
+                "load_basis",
+                "laterality_and_rep_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "contraction_or_task_type": "loaded_locomotion",
+              "custom": false,
+              "default_load_basis": "per_dumbbell_kg",
+              "definition_version": 1,
+              "display_regions": [
+                "whole_body",
+                "arms"
+              ],
+              "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+              "equipment_type": "dumbbell",
+              "exercise_id": "psa.ex.farmer_carry",
+              "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+              "laterality": "paired",
+              "load_basis_must_be_user_confirmed": true,
+              "load_fields": [
+                "load_value",
+                "load_unit",
+                "load_basis"
+              ],
+              "media": [],
+              "movement_patterns": [
+                "loaded_carry"
+              ],
+              "muscle_participation_proposals": [
+                {
+                  "muscle_id": "grip",
+                  "proposed_role": "direct",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                },
+                {
+                  "muscle_id": "trunk_stabilizers",
+                  "proposed_role": "indirect",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                }
+              ],
+              "name": "农夫行走",
+              "name_zh": "农夫行走",
+              "optional_actual_fields": [
+                "rir",
+                "rpe_with_scale",
+                "stop_reason",
+                "quality_note",
+                "pain_flag",
+                "actual_rest_s"
+              ],
+              "owner_id": "public",
+              "recording_mode": "distance",
+              "required_actual_fields": [
+                "distance_m",
+                "completion_state"
+              ],
+              "revision": 1,
+              "scientific_review": {
+                "reviewed_at": null,
+                "reviewer": null,
+                "source_ids": [],
+                "status": "unreviewed"
+              },
+              "technique_cues": []
+            },
+            "reviewed_anatomy_snapshot": null,
+            "exercise": {
+              "active": true,
+              "aliases_zh": [
+                "农夫走"
+              ],
+              "comparability_dimensions": [
+                "exercise_definition_version",
+                "equipment_instance_id",
+                "load_basis",
+                "laterality_and_rep_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "contraction_or_task_type": "loaded_locomotion",
+              "custom": false,
+              "default_load_basis": "per_dumbbell_kg",
+              "definition_version": 1,
+              "display_regions": [
+                "whole_body",
+                "arms"
+              ],
+              "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+              "equipment_type": "dumbbell",
+              "exercise_id": "psa.ex.farmer_carry",
+              "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+              "laterality": "paired",
+              "load_basis_must_be_user_confirmed": true,
+              "load_fields": [
+                "load_value",
+                "load_unit",
+                "load_basis"
+              ],
+              "media": [],
+              "movement_patterns": [
+                "loaded_carry"
+              ],
+              "muscle_participation_proposals": [
+                {
+                  "muscle_id": "grip",
+                  "proposed_role": "direct",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                },
+                {
+                  "muscle_id": "trunk_stabilizers",
+                  "proposed_role": "indirect",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                }
+              ],
+              "name": "农夫行走",
+              "name_zh": "农夫行走",
+              "optional_actual_fields": [
+                "rir",
+                "rpe_with_scale",
+                "stop_reason",
+                "quality_note",
+                "pain_flag",
+                "actual_rest_s"
+              ],
+              "owner_id": "public",
+              "recording_mode": "distance",
+              "required_actual_fields": [
+                "distance_m",
+                "completion_state"
+              ],
+              "revision": 1,
+              "scientific_review": {
+                "reviewed_at": null,
+                "reviewer": null,
+                "source_ids": [],
+                "status": "unreviewed"
+              },
+              "technique_cues": []
+            },
+            "catalog_active": true,
+            "sets": [],
+            "event_id": "26061dab-efd5-43a1-b504-e376034f33ee"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "56eef5d4-0cdc-496f-b1b3-29da8fe08b2e",
+          "operation": "add_set",
+          "arguments": {
+            "session_exercise_id": "42e67552-274e-4ce8-9ad7-5fd68333d77a",
+            "set_id": "f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+            "actual": {
+              "completion_state": "draft",
+              "load_unit": "kg"
+            },
+            "planned": {}
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "56eef5d4-0cdc-496f-b1b3-29da8fe08b2e",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 2,
+            "fingerprint": "v13:f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.farmer_carry",
+            "exercise_name": "农夫行走",
+            "equipment": "dumbbell",
+            "variation": null,
+            "side": "unknown",
+            "set_number": 1,
+            "weight_kg": null,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+            "user_id": "local",
+            "revision": 1,
+            "catalog_id": "psa.ex.farmer_carry",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "42e67552-274e-4ce8-9ad7-5fd68333d77a",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.farmer_carry\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"distance\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "completion_state": "draft",
+            "set_type": "work",
+            "load_value": null,
+            "load_unit": "kg",
+            "load_basis": "per_dumbbell_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "unknown",
+            "rest_actual_s": null,
+            "rest_derivation_json": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": null,
+            "recorded_at": "2026-11-25T18:05:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.farmer_carry",
+              "load_basis": "per_dumbbell_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "distance",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "rest_derivation": null,
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "56eef5d4-0cdc-496f-b1b3-29da8fe08b2e"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "ce2088d7-2c40-47cc-98e1-61f01c6cee0d",
+          "operation": "edit_set",
+          "arguments": {
+            "set_id": "f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+            "changes": {
+              "load_value": 12.5,
+              "distance_m": 23.75,
+              "completion_state": "completed",
+              "ended_at": "2026-11-25T18:00:00.000+08:00"
+            },
+            "base_revision": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "ce2088d7-2c40-47cc-98e1-61f01c6cee0d",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 2,
+            "fingerprint": "v13:f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.farmer_carry",
+            "exercise_name": "农夫行走",
+            "equipment": "dumbbell",
+            "variation": null,
+            "side": "unknown",
+            "set_number": 1,
+            "weight_kg": 12.5,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+            "user_id": "local",
+            "revision": 2,
+            "catalog_id": "psa.ex.farmer_carry",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "42e67552-274e-4ce8-9ad7-5fd68333d77a",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.farmer_carry\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"distance\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "completion_state": "completed",
+            "set_type": "work",
+            "load_value": "12.5",
+            "load_unit": "kg",
+            "load_basis": "per_dumbbell_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": 23.75,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "unknown",
+            "rest_actual_s": null,
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": "2026-11-25T18:00:00+08:00",
+            "recorded_at": "2026-11-25T18:05:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.farmer_carry",
+              "load_basis": "per_dumbbell_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "distance",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "ce2088d7-2c40-47cc-98e1-61f01c6cee0d"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "971c121b-1d65-4d55-bef2-a74d077d1117",
+          "operation": "add_exercise",
+          "arguments": {
+            "session_id": "04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "exercise_id": "psa.ex.assisted_pull_up",
+            "session_exercise_id": "54f19126-eb8d-4f48-b9ad-6058bb48b02c",
+            "condition": {
+              "equipment_instance_id": null,
+              "load_basis": "assistance_setting",
+              "load_basis_confirmed": true,
+              "side": "unknown",
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "symmetric_loading": false,
+              "effective_bar_mass_kg": null
+            },
+            "targets": {},
+            "populate_sets": false,
+            "definition_version": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "971c121b-1d65-4d55-bef2-a74d077d1117",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": "54f19126-eb8d-4f48-b9ad-6058bb48b02c",
+            "session_id": 1,
+            "user_id": "local",
+            "position": 2,
+            "catalog_id": "psa.ex.assisted_pull_up",
+            "definition_version": 1,
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "replaced_from_exercise_id": null,
+            "replacement_reason": null,
+            "revision": 1,
+            "deleted_at": null,
+            "replaced_by_instance_id": null,
+            "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"助力引体向上\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"seat_or_pad_setting\",\"load_label_unit\"],\"contraction_or_task_type\":\"assisted_dynamic\",\"custom\":false,\"default_load_basis\":\"assistance_setting\",\"definition_version\":1,\"display_regions\":[\"back\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"assisted_machine\",\"exercise_id\":\"psa.ex.assisted_pull_up\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"body_mass_kg_optional\",\"assistance_value\",\"assistance_unit\"],\"media\":[],\"movement_patterns\":[\"vertical_pull\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"latissimus_dorsi\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"elbow_flexors\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"辅助引体向上\",\"name_zh\":\"辅助引体向上\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.assisted_pull_up",
+              "load_basis": "assistance_setting",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "definition_snapshot": {
+              "active": true,
+              "aliases_zh": [
+                "助力引体向上"
+              ],
+              "comparability_dimensions": [
+                "exercise_definition_version",
+                "equipment_instance_id",
+                "load_basis",
+                "laterality_and_rep_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings",
+                "seat_or_pad_setting",
+                "load_label_unit"
+              ],
+              "contraction_or_task_type": "assisted_dynamic",
+              "custom": false,
+              "default_load_basis": "assistance_setting",
+              "definition_version": 1,
+              "display_regions": [
+                "back"
+              ],
+              "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+              "equipment_type": "assisted_machine",
+              "exercise_id": "psa.ex.assisted_pull_up",
+              "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+              "laterality": "bilateral",
+              "load_basis_must_be_user_confirmed": true,
+              "load_fields": [
+                "body_mass_kg_optional",
+                "assistance_value",
+                "assistance_unit"
+              ],
+              "media": [],
+              "movement_patterns": [
+                "vertical_pull"
+              ],
+              "muscle_participation_proposals": [
+                {
+                  "muscle_id": "latissimus_dorsi",
+                  "proposed_role": "direct",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                },
+                {
+                  "muscle_id": "elbow_flexors",
+                  "proposed_role": "indirect",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                }
+              ],
+              "name": "辅助引体向上",
+              "name_zh": "辅助引体向上",
+              "optional_actual_fields": [
+                "rir",
+                "rpe_with_scale",
+                "stop_reason",
+                "quality_note",
+                "pain_flag",
+                "actual_rest_s"
+              ],
+              "owner_id": "public",
+              "recording_mode": "repetitions",
+              "required_actual_fields": [
+                "reps",
+                "completion_state"
+              ],
+              "revision": 1,
+              "scientific_review": {
+                "reviewed_at": null,
+                "reviewer": null,
+                "source_ids": [],
+                "status": "unreviewed"
+              },
+              "technique_cues": []
+            },
+            "reviewed_anatomy_snapshot": null,
+            "exercise": {
+              "active": true,
+              "aliases_zh": [
+                "助力引体向上"
+              ],
+              "comparability_dimensions": [
+                "exercise_definition_version",
+                "equipment_instance_id",
+                "load_basis",
+                "laterality_and_rep_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings",
+                "seat_or_pad_setting",
+                "load_label_unit"
+              ],
+              "contraction_or_task_type": "assisted_dynamic",
+              "custom": false,
+              "default_load_basis": "assistance_setting",
+              "definition_version": 1,
+              "display_regions": [
+                "back"
+              ],
+              "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+              "equipment_type": "assisted_machine",
+              "exercise_id": "psa.ex.assisted_pull_up",
+              "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+              "laterality": "bilateral",
+              "load_basis_must_be_user_confirmed": true,
+              "load_fields": [
+                "body_mass_kg_optional",
+                "assistance_value",
+                "assistance_unit"
+              ],
+              "media": [],
+              "movement_patterns": [
+                "vertical_pull"
+              ],
+              "muscle_participation_proposals": [
+                {
+                  "muscle_id": "latissimus_dorsi",
+                  "proposed_role": "direct",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                },
+                {
+                  "muscle_id": "elbow_flexors",
+                  "proposed_role": "indirect",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                }
+              ],
+              "name": "辅助引体向上",
+              "name_zh": "辅助引体向上",
+              "optional_actual_fields": [
+                "rir",
+                "rpe_with_scale",
+                "stop_reason",
+                "quality_note",
+                "pain_flag",
+                "actual_rest_s"
+              ],
+              "owner_id": "public",
+              "recording_mode": "repetitions",
+              "required_actual_fields": [
+                "reps",
+                "completion_state"
+              ],
+              "revision": 1,
+              "scientific_review": {
+                "reviewed_at": null,
+                "reviewer": null,
+                "source_ids": [],
+                "status": "unreviewed"
+              },
+              "technique_cues": []
+            },
+            "catalog_active": true,
+            "sets": [],
+            "event_id": "971c121b-1d65-4d55-bef2-a74d077d1117"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "6cc10a7c-2a37-4638-94db-8e8de0cdcbed",
+          "operation": "add_set",
+          "arguments": {
+            "session_exercise_id": "54f19126-eb8d-4f48-b9ad-6058bb48b02c",
+            "set_id": "e2f94c7d-cbf6-4137-a150-e9395869cac9",
+            "actual": {
+              "completion_state": "draft",
+              "load_unit": "kg"
+            },
+            "planned": {}
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "6cc10a7c-2a37-4638-94db-8e8de0cdcbed",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 3,
+            "fingerprint": "v13:e2f94c7d-cbf6-4137-a150-e9395869cac9",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.assisted_pull_up",
+            "exercise_name": "辅助引体向上",
+            "equipment": "assisted_machine",
+            "variation": null,
+            "side": "unknown",
+            "set_number": 1,
+            "weight_kg": null,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "e2f94c7d-cbf6-4137-a150-e9395869cac9",
+            "user_id": "local",
+            "revision": 1,
+            "catalog_id": "psa.ex.assisted_pull_up",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "54f19126-eb8d-4f48-b9ad-6058bb48b02c",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "completion_state": "draft",
+            "set_type": "work",
+            "load_value": null,
+            "load_unit": "kg",
+            "load_basis": "assistance_setting",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "unknown",
+            "rest_actual_s": null,
+            "rest_derivation_json": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": null,
+            "recorded_at": "2026-11-25T18:05:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.assisted_pull_up",
+              "load_basis": "assistance_setting",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "rest_derivation": null,
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "6cc10a7c-2a37-4638-94db-8e8de0cdcbed"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "8f15c619-4e97-47fb-a357-ad7dab6aa645",
+          "operation": "edit_set",
+          "arguments": {
+            "set_id": "e2f94c7d-cbf6-4137-a150-e9395869cac9",
+            "changes": {
+              "load_value": 12.5,
+              "reps": 6,
+              "rir": 0,
+              "completion_state": "completed",
+              "ended_at": "2026-11-25T18:00:00.000+08:00"
+            },
+            "base_revision": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "8f15c619-4e97-47fb-a357-ad7dab6aa645",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 3,
+            "fingerprint": "v13:e2f94c7d-cbf6-4137-a150-e9395869cac9",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.assisted_pull_up",
+            "exercise_name": "辅助引体向上",
+            "equipment": "assisted_machine",
+            "variation": null,
+            "side": "unknown",
+            "set_number": 1,
+            "weight_kg": 12.5,
+            "reps": 6,
+            "rir": 0.0,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "e2f94c7d-cbf6-4137-a150-e9395869cac9",
+            "user_id": "local",
+            "revision": 2,
+            "catalog_id": "psa.ex.assisted_pull_up",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "54f19126-eb8d-4f48-b9ad-6058bb48b02c",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{}",
+            "completion_state": "completed",
+            "set_type": "work",
+            "load_value": "12.5",
+            "load_unit": "kg",
+            "load_basis": "assistance_setting",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": "unknown",
+            "rest_actual_s": null,
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": "2026-11-25T18:00:00+08:00",
+            "recorded_at": "2026-11-25T18:05:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "effective_bar_mass_kg": null,
+              "equipment_instance_id": null,
+              "exercise_id": "psa.ex.assisted_pull_up",
+              "load_basis": "assistance_setting",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "repetition_semantics": "unknown",
+              "rom_protocol": null,
+              "settings": {
+                "description": ""
+              },
+              "settings_confirmed": false,
+              "side": "unknown",
+              "symmetric_loading": false,
+              "user_id": "local"
+            },
+            "planned": {},
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "8f15c619-4e97-47fb-a357-ad7dab6aa645"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "d9dae2b8-5c13-4f3d-9f3b-90de17fc08f1",
+      "events": [
+        {
+          "event_id": "9bcc7ba6-7fc6-4d3d-9938-6f0202fc1148",
+          "operation": "end_session",
+          "arguments": {
+            "session_id": "04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "ended_at": "2026-11-25T18:05:00.000+08:00",
+            "feedback": {
+              "notes": ""
+            },
+            "session_rpe": null,
+            "rpe_scale": null,
+            "rpe_collected_at": null,
+            "duration_seconds": null,
+            "duration_protocol": null,
+            "base_revision": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "9bcc7ba6-7fc6-4d3d-9938-6f0202fc1148",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "session_date": "2026-11-25",
+            "started_at": "2026-11-25T18:00:00+08:00",
+            "name": "临时训练",
+            "source": "manual_v13",
+            "notes": "",
+            "import_batch_id": null,
+            "session_uuid": "04d72e6f-a3c7-466e-8563-6f5fa4edb2e1",
+            "user_id": "local",
+            "revision": 2,
+            "session_status": "completed",
+            "template_id": null,
+            "template_version": null,
+            "plan_snapshot_json": null,
+            "ended_at": "2026-11-25T18:05:00+08:00",
+            "recorded_at": "2026-11-25T18:05:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "feedback_json": "{\"notes\":\"\"}",
+            "session_rpe": null,
+            "session_rpe_scale": null,
+            "session_rpe_collected_at": null,
+            "duration_seconds": null,
+            "duration_protocol": null,
+            "deleted_at": null,
+            "plan_snapshot": null,
+            "feedback": {
+              "notes": ""
+            },
+            "exercises": [
+              {
+                "id": "d11528b6-7806-4de5-86a1-bb1e25868072",
+                "session_id": 1,
+                "user_id": "local",
+                "position": 0,
+                "catalog_id": "psa.ex.plank",
+                "definition_version": 1,
+                "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.plank\",\"load_basis\":\"bodyweight_no_external\",\"load_basis_confirmed\":true,\"measurement_mode\":\"duration\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                "condition_key": null,
+                "comparability_status": "comparability_unknown",
+                "planned_json": "{}",
+                "replaced_from_exercise_id": null,
+                "replacement_reason": null,
+                "revision": 1,
+                "deleted_at": null,
+                "replaced_by_instance_id": null,
+                "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"前臂平板支撑\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"contraction_or_task_type\":\"isometric_hold\",\"custom\":false,\"default_load_basis\":\"bodyweight_no_external\",\"definition_version\":1,\"display_regions\":[\"core\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"bodyweight\",\"exercise_id\":\"psa.ex.plank\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"body_mass_kg_optional\"],\"media\":[],\"movement_patterns\":[\"anti_extension\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"abdominals\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"平板支撑\",\"name_zh\":\"平板支撑\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"duration\",\"required_actual_fields\":[\"duration_s\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+                "condition": {
+                  "comparability_status": "comparability_unknown",
+                  "condition_key": null,
+                  "definition_version": 1,
+                  "effective_bar_mass_kg": null,
+                  "equipment_instance_id": null,
+                  "exercise_id": "psa.ex.plank",
+                  "load_basis": "bodyweight_no_external",
+                  "load_basis_confirmed": true,
+                  "measurement_mode": "duration",
+                  "missing_comparability_fields": [
+                    "equipment_instance_id",
+                    "side",
+                    "repetition_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "repetition_semantics": "unknown",
+                  "rom_protocol": null,
+                  "settings": {
+                    "description": ""
+                  },
+                  "settings_confirmed": false,
+                  "side": "unknown",
+                  "symmetric_loading": false,
+                  "user_id": "local"
+                },
+                "planned": {},
+                "definition_snapshot": {
+                  "active": true,
+                  "aliases_zh": [
+                    "前臂平板支撑"
+                  ],
+                  "comparability_dimensions": [
+                    "exercise_definition_version",
+                    "equipment_instance_id",
+                    "load_basis",
+                    "laterality_and_rep_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "contraction_or_task_type": "isometric_hold",
+                  "custom": false,
+                  "default_load_basis": "bodyweight_no_external",
+                  "definition_version": 1,
+                  "display_regions": [
+                    "core"
+                  ],
+                  "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+                  "equipment_type": "bodyweight",
+                  "exercise_id": "psa.ex.plank",
+                  "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+                  "laterality": "bilateral",
+                  "load_basis_must_be_user_confirmed": true,
+                  "load_fields": [
+                    "body_mass_kg_optional"
+                  ],
+                  "media": [],
+                  "movement_patterns": [
+                    "anti_extension"
+                  ],
+                  "muscle_participation_proposals": [
+                    {
+                      "muscle_id": "abdominals",
+                      "proposed_role": "direct",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    }
+                  ],
+                  "name": "平板支撑",
+                  "name_zh": "平板支撑",
+                  "optional_actual_fields": [
+                    "rir",
+                    "rpe_with_scale",
+                    "stop_reason",
+                    "quality_note",
+                    "pain_flag",
+                    "actual_rest_s"
+                  ],
+                  "owner_id": "public",
+                  "recording_mode": "duration",
+                  "required_actual_fields": [
+                    "duration_s",
+                    "completion_state"
+                  ],
+                  "revision": 1,
+                  "scientific_review": {
+                    "reviewed_at": null,
+                    "reviewer": null,
+                    "source_ids": [],
+                    "status": "unreviewed"
+                  },
+                  "technique_cues": []
+                },
+                "reviewed_anatomy_snapshot": null,
+                "exercise": {
+                  "active": true,
+                  "aliases_zh": [
+                    "前臂平板支撑"
+                  ],
+                  "comparability_dimensions": [
+                    "exercise_definition_version",
+                    "equipment_instance_id",
+                    "load_basis",
+                    "laterality_and_rep_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "contraction_or_task_type": "isometric_hold",
+                  "custom": false,
+                  "default_load_basis": "bodyweight_no_external",
+                  "definition_version": 1,
+                  "display_regions": [
+                    "core"
+                  ],
+                  "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+                  "equipment_type": "bodyweight",
+                  "exercise_id": "psa.ex.plank",
+                  "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+                  "laterality": "bilateral",
+                  "load_basis_must_be_user_confirmed": true,
+                  "load_fields": [
+                    "body_mass_kg_optional"
+                  ],
+                  "media": [],
+                  "movement_patterns": [
+                    "anti_extension"
+                  ],
+                  "muscle_participation_proposals": [
+                    {
+                      "muscle_id": "abdominals",
+                      "proposed_role": "direct",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    }
+                  ],
+                  "name": "平板支撑",
+                  "name_zh": "平板支撑",
+                  "optional_actual_fields": [
+                    "rir",
+                    "rpe_with_scale",
+                    "stop_reason",
+                    "quality_note",
+                    "pain_flag",
+                    "actual_rest_s"
+                  ],
+                  "owner_id": "public",
+                  "recording_mode": "duration",
+                  "required_actual_fields": [
+                    "duration_s",
+                    "completion_state"
+                  ],
+                  "revision": 1,
+                  "scientific_review": {
+                    "reviewed_at": null,
+                    "reviewer": null,
+                    "source_ids": [],
+                    "status": "unreviewed"
+                  },
+                  "technique_cues": []
+                },
+                "catalog_active": true,
+                "sets": [
+                  {
+                    "id": 1,
+                    "fingerprint": "v13:043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+                    "session_id": 1,
+                    "set_date": "2026-11-25",
+                    "started_at": null,
+                    "exercise_id": "psa.ex.plank",
+                    "exercise_name": "平板支撑",
+                    "equipment": "bodyweight",
+                    "variation": null,
+                    "side": "unknown",
+                    "set_number": 1,
+                    "weight_kg": null,
+                    "reps": null,
+                    "rir": null,
+                    "rpe": null,
+                    "warmup": 0,
+                    "range_of_motion": null,
+                    "notes": null,
+                    "import_batch_id": null,
+                    "set_uuid": "043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+                    "user_id": "local",
+                    "revision": 2,
+                    "catalog_id": "psa.ex.plank",
+                    "definition_version": 1,
+                    "catalog_mapping_status": "user_confirmed",
+                    "session_exercise_id": "d11528b6-7806-4de5-86a1-bb1e25868072",
+                    "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.plank\",\"load_basis\":\"bodyweight_no_external\",\"load_basis_confirmed\":true,\"measurement_mode\":\"duration\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                    "condition_key": null,
+                    "comparability_status": "comparability_unknown",
+                    "planned_json": "{}",
+                    "completion_state": "completed",
+                    "set_type": "work",
+                    "load_value": null,
+                    "load_unit": "kg",
+                    "load_basis": "bodyweight_no_external",
+                    "legacy_raw_value": null,
+                    "body_mass_kg": null,
+                    "added_load_kg": null,
+                    "assistance_value": null,
+                    "duration_s": 17.5,
+                    "distance_m": null,
+                    "rir_qualifier": null,
+                    "rpe_scale": null,
+                    "stop_reason": null,
+                    "repetition_semantics": "unknown",
+                    "rest_actual_s": null,
+                    "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+                    "rest_recorded_s": null,
+                    "rest_recorded_method": null,
+                    "ended_at": "2026-11-25T18:00:00+08:00",
+                    "recorded_at": "2026-11-25T18:05:00+08:00",
+                    "available_at": "2026-11-25T18:05:00+08:00",
+                    "source_method": "manual",
+                    "source_record_id": null,
+                    "pain_flag": null,
+                    "quality_note": null,
+                    "quality_status": null,
+                    "relation_kind": null,
+                    "relation_group_id": null,
+                    "parent_set_uuid": null,
+                    "reference_set": null,
+                    "reference_declared_at": null,
+                    "reference_selection_json": null,
+                    "deleted_at": null,
+                    "condition": {
+                      "comparability_status": "comparability_unknown",
+                      "condition_key": null,
+                      "definition_version": 1,
+                      "effective_bar_mass_kg": null,
+                      "equipment_instance_id": null,
+                      "exercise_id": "psa.ex.plank",
+                      "load_basis": "bodyweight_no_external",
+                      "load_basis_confirmed": true,
+                      "measurement_mode": "duration",
+                      "missing_comparability_fields": [
+                        "equipment_instance_id",
+                        "side",
+                        "repetition_semantics",
+                        "rom_protocol",
+                        "mechanically_relevant_settings"
+                      ],
+                      "repetition_semantics": "unknown",
+                      "rom_protocol": null,
+                      "settings": {
+                        "description": ""
+                      },
+                      "settings_confirmed": false,
+                      "side": "unknown",
+                      "symmetric_loading": false,
+                      "user_id": "local"
+                    },
+                    "planned": {},
+                    "rest_derivation": {
+                      "algorithm_version": "adjacent_endpoints_v2",
+                      "current_started_at": null,
+                      "previous_ended_at": null,
+                      "previous_set_uuid": null,
+                      "reason": "missing_current_start"
+                    },
+                    "reference_selection": null,
+                    "reviewed_anatomy_snapshot": null
+                  }
+                ]
+              },
+              {
+                "id": "42e67552-274e-4ce8-9ad7-5fd68333d77a",
+                "session_id": 1,
+                "user_id": "local",
+                "position": 1,
+                "catalog_id": "psa.ex.farmer_carry",
+                "definition_version": 1,
+                "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.farmer_carry\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"distance\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                "condition_key": null,
+                "comparability_status": "comparability_unknown",
+                "planned_json": "{}",
+                "replaced_from_exercise_id": null,
+                "replacement_reason": null,
+                "revision": 1,
+                "deleted_at": null,
+                "replaced_by_instance_id": null,
+                "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"农夫走\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"contraction_or_task_type\":\"loaded_locomotion\",\"custom\":false,\"default_load_basis\":\"per_dumbbell_kg\",\"definition_version\":1,\"display_regions\":[\"whole_body\",\"arms\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"dumbbell\",\"exercise_id\":\"psa.ex.farmer_carry\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"paired\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"loaded_carry\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"grip\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"trunk_stabilizers\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"农夫行走\",\"name_zh\":\"农夫行走\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"distance\",\"required_actual_fields\":[\"distance_m\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+                "condition": {
+                  "comparability_status": "comparability_unknown",
+                  "condition_key": null,
+                  "definition_version": 1,
+                  "effective_bar_mass_kg": null,
+                  "equipment_instance_id": null,
+                  "exercise_id": "psa.ex.farmer_carry",
+                  "load_basis": "per_dumbbell_kg",
+                  "load_basis_confirmed": true,
+                  "measurement_mode": "distance",
+                  "missing_comparability_fields": [
+                    "equipment_instance_id",
+                    "side",
+                    "repetition_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "repetition_semantics": "unknown",
+                  "rom_protocol": null,
+                  "settings": {
+                    "description": ""
+                  },
+                  "settings_confirmed": false,
+                  "side": "unknown",
+                  "symmetric_loading": false,
+                  "user_id": "local"
+                },
+                "planned": {},
+                "definition_snapshot": {
+                  "active": true,
+                  "aliases_zh": [
+                    "农夫走"
+                  ],
+                  "comparability_dimensions": [
+                    "exercise_definition_version",
+                    "equipment_instance_id",
+                    "load_basis",
+                    "laterality_and_rep_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "contraction_or_task_type": "loaded_locomotion",
+                  "custom": false,
+                  "default_load_basis": "per_dumbbell_kg",
+                  "definition_version": 1,
+                  "display_regions": [
+                    "whole_body",
+                    "arms"
+                  ],
+                  "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+                  "equipment_type": "dumbbell",
+                  "exercise_id": "psa.ex.farmer_carry",
+                  "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+                  "laterality": "paired",
+                  "load_basis_must_be_user_confirmed": true,
+                  "load_fields": [
+                    "load_value",
+                    "load_unit",
+                    "load_basis"
+                  ],
+                  "media": [],
+                  "movement_patterns": [
+                    "loaded_carry"
+                  ],
+                  "muscle_participation_proposals": [
+                    {
+                      "muscle_id": "grip",
+                      "proposed_role": "direct",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    },
+                    {
+                      "muscle_id": "trunk_stabilizers",
+                      "proposed_role": "indirect",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    }
+                  ],
+                  "name": "农夫行走",
+                  "name_zh": "农夫行走",
+                  "optional_actual_fields": [
+                    "rir",
+                    "rpe_with_scale",
+                    "stop_reason",
+                    "quality_note",
+                    "pain_flag",
+                    "actual_rest_s"
+                  ],
+                  "owner_id": "public",
+                  "recording_mode": "distance",
+                  "required_actual_fields": [
+                    "distance_m",
+                    "completion_state"
+                  ],
+                  "revision": 1,
+                  "scientific_review": {
+                    "reviewed_at": null,
+                    "reviewer": null,
+                    "source_ids": [],
+                    "status": "unreviewed"
+                  },
+                  "technique_cues": []
+                },
+                "reviewed_anatomy_snapshot": null,
+                "exercise": {
+                  "active": true,
+                  "aliases_zh": [
+                    "农夫走"
+                  ],
+                  "comparability_dimensions": [
+                    "exercise_definition_version",
+                    "equipment_instance_id",
+                    "load_basis",
+                    "laterality_and_rep_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "contraction_or_task_type": "loaded_locomotion",
+                  "custom": false,
+                  "default_load_basis": "per_dumbbell_kg",
+                  "definition_version": 1,
+                  "display_regions": [
+                    "whole_body",
+                    "arms"
+                  ],
+                  "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+                  "equipment_type": "dumbbell",
+                  "exercise_id": "psa.ex.farmer_carry",
+                  "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+                  "laterality": "paired",
+                  "load_basis_must_be_user_confirmed": true,
+                  "load_fields": [
+                    "load_value",
+                    "load_unit",
+                    "load_basis"
+                  ],
+                  "media": [],
+                  "movement_patterns": [
+                    "loaded_carry"
+                  ],
+                  "muscle_participation_proposals": [
+                    {
+                      "muscle_id": "grip",
+                      "proposed_role": "direct",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    },
+                    {
+                      "muscle_id": "trunk_stabilizers",
+                      "proposed_role": "indirect",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    }
+                  ],
+                  "name": "农夫行走",
+                  "name_zh": "农夫行走",
+                  "optional_actual_fields": [
+                    "rir",
+                    "rpe_with_scale",
+                    "stop_reason",
+                    "quality_note",
+                    "pain_flag",
+                    "actual_rest_s"
+                  ],
+                  "owner_id": "public",
+                  "recording_mode": "distance",
+                  "required_actual_fields": [
+                    "distance_m",
+                    "completion_state"
+                  ],
+                  "revision": 1,
+                  "scientific_review": {
+                    "reviewed_at": null,
+                    "reviewer": null,
+                    "source_ids": [],
+                    "status": "unreviewed"
+                  },
+                  "technique_cues": []
+                },
+                "catalog_active": true,
+                "sets": [
+                  {
+                    "id": 2,
+                    "fingerprint": "v13:f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+                    "session_id": 1,
+                    "set_date": "2026-11-25",
+                    "started_at": null,
+                    "exercise_id": "psa.ex.farmer_carry",
+                    "exercise_name": "农夫行走",
+                    "equipment": "dumbbell",
+                    "variation": null,
+                    "side": "unknown",
+                    "set_number": 1,
+                    "weight_kg": 12.5,
+                    "reps": null,
+                    "rir": null,
+                    "rpe": null,
+                    "warmup": 0,
+                    "range_of_motion": null,
+                    "notes": null,
+                    "import_batch_id": null,
+                    "set_uuid": "f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+                    "user_id": "local",
+                    "revision": 2,
+                    "catalog_id": "psa.ex.farmer_carry",
+                    "definition_version": 1,
+                    "catalog_mapping_status": "user_confirmed",
+                    "session_exercise_id": "42e67552-274e-4ce8-9ad7-5fd68333d77a",
+                    "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.farmer_carry\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"distance\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                    "condition_key": null,
+                    "comparability_status": "comparability_unknown",
+                    "planned_json": "{}",
+                    "completion_state": "completed",
+                    "set_type": "work",
+                    "load_value": "12.5",
+                    "load_unit": "kg",
+                    "load_basis": "per_dumbbell_kg",
+                    "legacy_raw_value": null,
+                    "body_mass_kg": null,
+                    "added_load_kg": null,
+                    "assistance_value": null,
+                    "duration_s": null,
+                    "distance_m": 23.75,
+                    "rir_qualifier": null,
+                    "rpe_scale": null,
+                    "stop_reason": null,
+                    "repetition_semantics": "unknown",
+                    "rest_actual_s": null,
+                    "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+                    "rest_recorded_s": null,
+                    "rest_recorded_method": null,
+                    "ended_at": "2026-11-25T18:00:00+08:00",
+                    "recorded_at": "2026-11-25T18:05:00+08:00",
+                    "available_at": "2026-11-25T18:05:00+08:00",
+                    "source_method": "manual",
+                    "source_record_id": null,
+                    "pain_flag": null,
+                    "quality_note": null,
+                    "quality_status": null,
+                    "relation_kind": null,
+                    "relation_group_id": null,
+                    "parent_set_uuid": null,
+                    "reference_set": null,
+                    "reference_declared_at": null,
+                    "reference_selection_json": null,
+                    "deleted_at": null,
+                    "condition": {
+                      "comparability_status": "comparability_unknown",
+                      "condition_key": null,
+                      "definition_version": 1,
+                      "effective_bar_mass_kg": null,
+                      "equipment_instance_id": null,
+                      "exercise_id": "psa.ex.farmer_carry",
+                      "load_basis": "per_dumbbell_kg",
+                      "load_basis_confirmed": true,
+                      "measurement_mode": "distance",
+                      "missing_comparability_fields": [
+                        "equipment_instance_id",
+                        "side",
+                        "repetition_semantics",
+                        "rom_protocol",
+                        "mechanically_relevant_settings"
+                      ],
+                      "repetition_semantics": "unknown",
+                      "rom_protocol": null,
+                      "settings": {
+                        "description": ""
+                      },
+                      "settings_confirmed": false,
+                      "side": "unknown",
+                      "symmetric_loading": false,
+                      "user_id": "local"
+                    },
+                    "planned": {},
+                    "rest_derivation": {
+                      "algorithm_version": "adjacent_endpoints_v2",
+                      "current_started_at": null,
+                      "previous_ended_at": null,
+                      "previous_set_uuid": null,
+                      "reason": "missing_current_start"
+                    },
+                    "reference_selection": null,
+                    "reviewed_anatomy_snapshot": null
+                  }
+                ]
+              },
+              {
+                "id": "54f19126-eb8d-4f48-b9ad-6058bb48b02c",
+                "session_id": 1,
+                "user_id": "local",
+                "position": 2,
+                "catalog_id": "psa.ex.assisted_pull_up",
+                "definition_version": 1,
+                "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                "condition_key": null,
+                "comparability_status": "comparability_unknown",
+                "planned_json": "{}",
+                "replaced_from_exercise_id": null,
+                "replacement_reason": null,
+                "revision": 1,
+                "deleted_at": null,
+                "replaced_by_instance_id": null,
+                "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"助力引体向上\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"seat_or_pad_setting\",\"load_label_unit\"],\"contraction_or_task_type\":\"assisted_dynamic\",\"custom\":false,\"default_load_basis\":\"assistance_setting\",\"definition_version\":1,\"display_regions\":[\"back\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"assisted_machine\",\"exercise_id\":\"psa.ex.assisted_pull_up\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"body_mass_kg_optional\",\"assistance_value\",\"assistance_unit\"],\"media\":[],\"movement_patterns\":[\"vertical_pull\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"latissimus_dorsi\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"elbow_flexors\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"辅助引体向上\",\"name_zh\":\"辅助引体向上\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+                "condition": {
+                  "comparability_status": "comparability_unknown",
+                  "condition_key": null,
+                  "definition_version": 1,
+                  "effective_bar_mass_kg": null,
+                  "equipment_instance_id": null,
+                  "exercise_id": "psa.ex.assisted_pull_up",
+                  "load_basis": "assistance_setting",
+                  "load_basis_confirmed": true,
+                  "measurement_mode": "repetitions",
+                  "missing_comparability_fields": [
+                    "equipment_instance_id",
+                    "side",
+                    "repetition_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "repetition_semantics": "unknown",
+                  "rom_protocol": null,
+                  "settings": {
+                    "description": ""
+                  },
+                  "settings_confirmed": false,
+                  "side": "unknown",
+                  "symmetric_loading": false,
+                  "user_id": "local"
+                },
+                "planned": {},
+                "definition_snapshot": {
+                  "active": true,
+                  "aliases_zh": [
+                    "助力引体向上"
+                  ],
+                  "comparability_dimensions": [
+                    "exercise_definition_version",
+                    "equipment_instance_id",
+                    "load_basis",
+                    "laterality_and_rep_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings",
+                    "seat_or_pad_setting",
+                    "load_label_unit"
+                  ],
+                  "contraction_or_task_type": "assisted_dynamic",
+                  "custom": false,
+                  "default_load_basis": "assistance_setting",
+                  "definition_version": 1,
+                  "display_regions": [
+                    "back"
+                  ],
+                  "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+                  "equipment_type": "assisted_machine",
+                  "exercise_id": "psa.ex.assisted_pull_up",
+                  "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+                  "laterality": "bilateral",
+                  "load_basis_must_be_user_confirmed": true,
+                  "load_fields": [
+                    "body_mass_kg_optional",
+                    "assistance_value",
+                    "assistance_unit"
+                  ],
+                  "media": [],
+                  "movement_patterns": [
+                    "vertical_pull"
+                  ],
+                  "muscle_participation_proposals": [
+                    {
+                      "muscle_id": "latissimus_dorsi",
+                      "proposed_role": "direct",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    },
+                    {
+                      "muscle_id": "elbow_flexors",
+                      "proposed_role": "indirect",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    }
+                  ],
+                  "name": "辅助引体向上",
+                  "name_zh": "辅助引体向上",
+                  "optional_actual_fields": [
+                    "rir",
+                    "rpe_with_scale",
+                    "stop_reason",
+                    "quality_note",
+                    "pain_flag",
+                    "actual_rest_s"
+                  ],
+                  "owner_id": "public",
+                  "recording_mode": "repetitions",
+                  "required_actual_fields": [
+                    "reps",
+                    "completion_state"
+                  ],
+                  "revision": 1,
+                  "scientific_review": {
+                    "reviewed_at": null,
+                    "reviewer": null,
+                    "source_ids": [],
+                    "status": "unreviewed"
+                  },
+                  "technique_cues": []
+                },
+                "reviewed_anatomy_snapshot": null,
+                "exercise": {
+                  "active": true,
+                  "aliases_zh": [
+                    "助力引体向上"
+                  ],
+                  "comparability_dimensions": [
+                    "exercise_definition_version",
+                    "equipment_instance_id",
+                    "load_basis",
+                    "laterality_and_rep_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings",
+                    "seat_or_pad_setting",
+                    "load_label_unit"
+                  ],
+                  "contraction_or_task_type": "assisted_dynamic",
+                  "custom": false,
+                  "default_load_basis": "assistance_setting",
+                  "definition_version": 1,
+                  "display_regions": [
+                    "back"
+                  ],
+                  "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+                  "equipment_type": "assisted_machine",
+                  "exercise_id": "psa.ex.assisted_pull_up",
+                  "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+                  "laterality": "bilateral",
+                  "load_basis_must_be_user_confirmed": true,
+                  "load_fields": [
+                    "body_mass_kg_optional",
+                    "assistance_value",
+                    "assistance_unit"
+                  ],
+                  "media": [],
+                  "movement_patterns": [
+                    "vertical_pull"
+                  ],
+                  "muscle_participation_proposals": [
+                    {
+                      "muscle_id": "latissimus_dorsi",
+                      "proposed_role": "direct",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    },
+                    {
+                      "muscle_id": "elbow_flexors",
+                      "proposed_role": "indirect",
+                      "quantitative_use_allowed": false,
+                      "review_status": "unreviewed",
+                      "source_ids": []
+                    }
+                  ],
+                  "name": "辅助引体向上",
+                  "name_zh": "辅助引体向上",
+                  "optional_actual_fields": [
+                    "rir",
+                    "rpe_with_scale",
+                    "stop_reason",
+                    "quality_note",
+                    "pain_flag",
+                    "actual_rest_s"
+                  ],
+                  "owner_id": "public",
+                  "recording_mode": "repetitions",
+                  "required_actual_fields": [
+                    "reps",
+                    "completion_state"
+                  ],
+                  "revision": 1,
+                  "scientific_review": {
+                    "reviewed_at": null,
+                    "reviewer": null,
+                    "source_ids": [],
+                    "status": "unreviewed"
+                  },
+                  "technique_cues": []
+                },
+                "catalog_active": true,
+                "sets": [
+                  {
+                    "id": 3,
+                    "fingerprint": "v13:e2f94c7d-cbf6-4137-a150-e9395869cac9",
+                    "session_id": 1,
+                    "set_date": "2026-11-25",
+                    "started_at": null,
+                    "exercise_id": "psa.ex.assisted_pull_up",
+                    "exercise_name": "辅助引体向上",
+                    "equipment": "assisted_machine",
+                    "variation": null,
+                    "side": "unknown",
+                    "set_number": 1,
+                    "weight_kg": 12.5,
+                    "reps": 6,
+                    "rir": 0.0,
+                    "rpe": null,
+                    "warmup": 0,
+                    "range_of_motion": null,
+                    "notes": null,
+                    "import_batch_id": null,
+                    "set_uuid": "e2f94c7d-cbf6-4137-a150-e9395869cac9",
+                    "user_id": "local",
+                    "revision": 2,
+                    "catalog_id": "psa.ex.assisted_pull_up",
+                    "definition_version": 1,
+                    "catalog_mapping_status": "user_confirmed",
+                    "session_exercise_id": "54f19126-eb8d-4f48-b9ad-6058bb48b02c",
+                    "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                    "condition_key": null,
+                    "comparability_status": "comparability_unknown",
+                    "planned_json": "{}",
+                    "completion_state": "completed",
+                    "set_type": "work",
+                    "load_value": "12.5",
+                    "load_unit": "kg",
+                    "load_basis": "assistance_setting",
+                    "legacy_raw_value": null,
+                    "body_mass_kg": null,
+                    "added_load_kg": null,
+                    "assistance_value": null,
+                    "duration_s": null,
+                    "distance_m": null,
+                    "rir_qualifier": null,
+                    "rpe_scale": null,
+                    "stop_reason": null,
+                    "repetition_semantics": "unknown",
+                    "rest_actual_s": null,
+                    "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+                    "rest_recorded_s": null,
+                    "rest_recorded_method": null,
+                    "ended_at": "2026-11-25T18:00:00+08:00",
+                    "recorded_at": "2026-11-25T18:05:00+08:00",
+                    "available_at": "2026-11-25T18:05:00+08:00",
+                    "source_method": "manual",
+                    "source_record_id": null,
+                    "pain_flag": null,
+                    "quality_note": null,
+                    "quality_status": null,
+                    "relation_kind": null,
+                    "relation_group_id": null,
+                    "parent_set_uuid": null,
+                    "reference_set": null,
+                    "reference_declared_at": null,
+                    "reference_selection_json": null,
+                    "deleted_at": null,
+                    "condition": {
+                      "comparability_status": "comparability_unknown",
+                      "condition_key": null,
+                      "definition_version": 1,
+                      "effective_bar_mass_kg": null,
+                      "equipment_instance_id": null,
+                      "exercise_id": "psa.ex.assisted_pull_up",
+                      "load_basis": "assistance_setting",
+                      "load_basis_confirmed": true,
+                      "measurement_mode": "repetitions",
+                      "missing_comparability_fields": [
+                        "equipment_instance_id",
+                        "side",
+                        "repetition_semantics",
+                        "rom_protocol",
+                        "mechanically_relevant_settings"
+                      ],
+                      "repetition_semantics": "unknown",
+                      "rom_protocol": null,
+                      "settings": {
+                        "description": ""
+                      },
+                      "settings_confirmed": false,
+                      "side": "unknown",
+                      "symmetric_loading": false,
+                      "user_id": "local"
+                    },
+                    "planned": {},
+                    "rest_derivation": {
+                      "algorithm_version": "adjacent_endpoints_v2",
+                      "current_started_at": null,
+                      "previous_ended_at": null,
+                      "previous_set_uuid": null,
+                      "reason": "missing_current_start"
+                    },
+                    "reference_selection": null,
+                    "reviewed_anatomy_snapshot": null
+                  }
+                ]
+              }
+            ],
+            "sets": [
+              {
+                "id": 1,
+                "fingerprint": "v13:043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+                "session_id": 1,
+                "set_date": "2026-11-25",
+                "started_at": null,
+                "exercise_id": "psa.ex.plank",
+                "exercise_name": "平板支撑",
+                "equipment": "bodyweight",
+                "variation": null,
+                "side": "unknown",
+                "set_number": 1,
+                "weight_kg": null,
+                "reps": null,
+                "rir": null,
+                "rpe": null,
+                "warmup": 0,
+                "range_of_motion": null,
+                "notes": null,
+                "import_batch_id": null,
+                "set_uuid": "043d180d-1758-4c7f-95bd-69aedf3ad9dd",
+                "user_id": "local",
+                "revision": 2,
+                "catalog_id": "psa.ex.plank",
+                "definition_version": 1,
+                "catalog_mapping_status": "user_confirmed",
+                "session_exercise_id": "d11528b6-7806-4de5-86a1-bb1e25868072",
+                "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.plank\",\"load_basis\":\"bodyweight_no_external\",\"load_basis_confirmed\":true,\"measurement_mode\":\"duration\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                "condition_key": null,
+                "comparability_status": "comparability_unknown",
+                "planned_json": "{}",
+                "completion_state": "completed",
+                "set_type": "work",
+                "load_value": null,
+                "load_unit": "kg",
+                "load_basis": "bodyweight_no_external",
+                "legacy_raw_value": null,
+                "body_mass_kg": null,
+                "added_load_kg": null,
+                "assistance_value": null,
+                "duration_s": 17.5,
+                "distance_m": null,
+                "rir_qualifier": null,
+                "rpe_scale": null,
+                "stop_reason": null,
+                "repetition_semantics": "unknown",
+                "rest_actual_s": null,
+                "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "ended_at": "2026-11-25T18:00:00+08:00",
+                "recorded_at": "2026-11-25T18:05:00+08:00",
+                "available_at": "2026-11-25T18:05:00+08:00",
+                "source_method": "manual",
+                "source_record_id": null,
+                "pain_flag": null,
+                "quality_note": null,
+                "quality_status": null,
+                "relation_kind": null,
+                "relation_group_id": null,
+                "parent_set_uuid": null,
+                "reference_set": null,
+                "reference_declared_at": null,
+                "reference_selection_json": null,
+                "deleted_at": null,
+                "condition": {
+                  "comparability_status": "comparability_unknown",
+                  "condition_key": null,
+                  "definition_version": 1,
+                  "effective_bar_mass_kg": null,
+                  "equipment_instance_id": null,
+                  "exercise_id": "psa.ex.plank",
+                  "load_basis": "bodyweight_no_external",
+                  "load_basis_confirmed": true,
+                  "measurement_mode": "duration",
+                  "missing_comparability_fields": [
+                    "equipment_instance_id",
+                    "side",
+                    "repetition_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "repetition_semantics": "unknown",
+                  "rom_protocol": null,
+                  "settings": {
+                    "description": ""
+                  },
+                  "settings_confirmed": false,
+                  "side": "unknown",
+                  "symmetric_loading": false,
+                  "user_id": "local"
+                },
+                "planned": {},
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": null,
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "missing_current_start"
+                },
+                "reference_selection": null,
+                "reviewed_anatomy_snapshot": null
+              },
+              {
+                "id": 2,
+                "fingerprint": "v13:f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+                "session_id": 1,
+                "set_date": "2026-11-25",
+                "started_at": null,
+                "exercise_id": "psa.ex.farmer_carry",
+                "exercise_name": "农夫行走",
+                "equipment": "dumbbell",
+                "variation": null,
+                "side": "unknown",
+                "set_number": 1,
+                "weight_kg": 12.5,
+                "reps": null,
+                "rir": null,
+                "rpe": null,
+                "warmup": 0,
+                "range_of_motion": null,
+                "notes": null,
+                "import_batch_id": null,
+                "set_uuid": "f65228e4-666c-46f8-bb71-8b8f618bfdc6",
+                "user_id": "local",
+                "revision": 2,
+                "catalog_id": "psa.ex.farmer_carry",
+                "definition_version": 1,
+                "catalog_mapping_status": "user_confirmed",
+                "session_exercise_id": "42e67552-274e-4ce8-9ad7-5fd68333d77a",
+                "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.farmer_carry\",\"load_basis\":\"per_dumbbell_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"distance\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                "condition_key": null,
+                "comparability_status": "comparability_unknown",
+                "planned_json": "{}",
+                "completion_state": "completed",
+                "set_type": "work",
+                "load_value": "12.5",
+                "load_unit": "kg",
+                "load_basis": "per_dumbbell_kg",
+                "legacy_raw_value": null,
+                "body_mass_kg": null,
+                "added_load_kg": null,
+                "assistance_value": null,
+                "duration_s": null,
+                "distance_m": 23.75,
+                "rir_qualifier": null,
+                "rpe_scale": null,
+                "stop_reason": null,
+                "repetition_semantics": "unknown",
+                "rest_actual_s": null,
+                "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "ended_at": "2026-11-25T18:00:00+08:00",
+                "recorded_at": "2026-11-25T18:05:00+08:00",
+                "available_at": "2026-11-25T18:05:00+08:00",
+                "source_method": "manual",
+                "source_record_id": null,
+                "pain_flag": null,
+                "quality_note": null,
+                "quality_status": null,
+                "relation_kind": null,
+                "relation_group_id": null,
+                "parent_set_uuid": null,
+                "reference_set": null,
+                "reference_declared_at": null,
+                "reference_selection_json": null,
+                "deleted_at": null,
+                "condition": {
+                  "comparability_status": "comparability_unknown",
+                  "condition_key": null,
+                  "definition_version": 1,
+                  "effective_bar_mass_kg": null,
+                  "equipment_instance_id": null,
+                  "exercise_id": "psa.ex.farmer_carry",
+                  "load_basis": "per_dumbbell_kg",
+                  "load_basis_confirmed": true,
+                  "measurement_mode": "distance",
+                  "missing_comparability_fields": [
+                    "equipment_instance_id",
+                    "side",
+                    "repetition_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "repetition_semantics": "unknown",
+                  "rom_protocol": null,
+                  "settings": {
+                    "description": ""
+                  },
+                  "settings_confirmed": false,
+                  "side": "unknown",
+                  "symmetric_loading": false,
+                  "user_id": "local"
+                },
+                "planned": {},
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": null,
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "missing_current_start"
+                },
+                "reference_selection": null,
+                "reviewed_anatomy_snapshot": null
+              },
+              {
+                "id": 3,
+                "fingerprint": "v13:e2f94c7d-cbf6-4137-a150-e9395869cac9",
+                "session_id": 1,
+                "set_date": "2026-11-25",
+                "started_at": null,
+                "exercise_id": "psa.ex.assisted_pull_up",
+                "exercise_name": "辅助引体向上",
+                "equipment": "assisted_machine",
+                "variation": null,
+                "side": "unknown",
+                "set_number": 1,
+                "weight_kg": 12.5,
+                "reps": 6,
+                "rir": 0.0,
+                "rpe": null,
+                "warmup": 0,
+                "range_of_motion": null,
+                "notes": null,
+                "import_batch_id": null,
+                "set_uuid": "e2f94c7d-cbf6-4137-a150-e9395869cac9",
+                "user_id": "local",
+                "revision": 2,
+                "catalog_id": "psa.ex.assisted_pull_up",
+                "definition_version": 1,
+                "catalog_mapping_status": "user_confirmed",
+                "session_exercise_id": "54f19126-eb8d-4f48-b9ad-6058bb48b02c",
+                "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"effective_bar_mass_kg\":null,\"equipment_instance_id\":null,\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"repetition_semantics\":\"unknown\",\"rom_protocol\":null,\"settings\":{\"description\":\"\"},\"settings_confirmed\":false,\"side\":\"unknown\",\"symmetric_loading\":false,\"user_id\":\"local\"}",
+                "condition_key": null,
+                "comparability_status": "comparability_unknown",
+                "planned_json": "{}",
+                "completion_state": "completed",
+                "set_type": "work",
+                "load_value": "12.5",
+                "load_unit": "kg",
+                "load_basis": "assistance_setting",
+                "legacy_raw_value": null,
+                "body_mass_kg": null,
+                "added_load_kg": null,
+                "assistance_value": null,
+                "duration_s": null,
+                "distance_m": null,
+                "rir_qualifier": null,
+                "rpe_scale": null,
+                "stop_reason": null,
+                "repetition_semantics": "unknown",
+                "rest_actual_s": null,
+                "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "ended_at": "2026-11-25T18:00:00+08:00",
+                "recorded_at": "2026-11-25T18:05:00+08:00",
+                "available_at": "2026-11-25T18:05:00+08:00",
+                "source_method": "manual",
+                "source_record_id": null,
+                "pain_flag": null,
+                "quality_note": null,
+                "quality_status": null,
+                "relation_kind": null,
+                "relation_group_id": null,
+                "parent_set_uuid": null,
+                "reference_set": null,
+                "reference_declared_at": null,
+                "reference_selection_json": null,
+                "deleted_at": null,
+                "condition": {
+                  "comparability_status": "comparability_unknown",
+                  "condition_key": null,
+                  "definition_version": 1,
+                  "effective_bar_mass_kg": null,
+                  "equipment_instance_id": null,
+                  "exercise_id": "psa.ex.assisted_pull_up",
+                  "load_basis": "assistance_setting",
+                  "load_basis_confirmed": true,
+                  "measurement_mode": "repetitions",
+                  "missing_comparability_fields": [
+                    "equipment_instance_id",
+                    "side",
+                    "repetition_semantics",
+                    "rom_protocol",
+                    "mechanically_relevant_settings"
+                  ],
+                  "repetition_semantics": "unknown",
+                  "rom_protocol": null,
+                  "settings": {
+                    "description": ""
+                  },
+                  "settings_confirmed": false,
+                  "side": "unknown",
+                  "symmetric_loading": false,
+                  "user_id": "local"
+                },
+                "planned": {},
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": null,
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "missing_current_start"
+                },
+                "reference_selection": null,
+                "reviewed_anatomy_snapshot": null
+              }
+            ],
+            "completed_sets": 3,
+            "rest_timer": null,
+            "event_id": "9bcc7ba6-7fc6-4d3d-9938-6f0202fc1148"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  }
+]

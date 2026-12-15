@@ -1,0 +1,34 @@
+...........................................................F.........    [100%]
+=================================== FAILURES ===================================
+_________ test_supplied_original_zip_backfills_alternate_metadata_once _________
+
+tmp_path = PosixPath('$R/tmp/pytest-of-synthetic/pytest-14/test_supplied_original_zip_bac0')
+
+    def test_supplied_original_zip_backfills_alternate_metadata_once(tmp_path):
+        repo = imported(
+            tmp_path,
+            """
+          <Record type="HKQuantityTypeIdentifierStepCount" value="20" unit="count" sourceName="S" startDate="2026-11-01T08:00:00+08:00" endDate="2026-11-01T08:05:00+08:00"/>
+          <Workout workoutActivityType="HKWorkoutActivityTypeWalking" sourceName="S" startDate="2026-11-01T10:00:00+08:00" endDate="2026-11-01T11:00:00+08:00" duration="60" durationUnit="min"><MetadataEntry key="route" value="source route"/></Workout>
+          <ActivitySummary dateComponents="2026-11-01" activeEnergyBurned="500" activeEnergyBurnedUnit="kcal"/>
+        """,
+        )
+        repo.conn.execute("UPDATE activity_summary SET metadata_json='{}'")
+        repo.conn.execute("UPDATE workout SET metadata_json='{}'")
+        repo.conn.commit()
+        receipt = import_apple_zip(tmp_path / "alternate.zip", repo)
+        assert receipt.records_seen == 2 and receipt.errors_count == 0
+        assert repo.count("health_sample") == 1 and repo.count("workout") == 1
+        metadata = json.loads(repo.one("SELECT metadata_json FROM workout")[0])
+        assert metadata["original_timestamps"]["start"] == "2026-11-01T10:00:00+08:00"
+        assert metadata["MetadataEntry"][0]["value"] == "source route"
+>       assert import_apple_zip(tmp_path / "alternate.zip", repo).status == "already_imported"
+E       AssertionError: assert 'completed' == 'already_imported'
+E         
+E         - already_imported
+E         + completed
+
+tests/science/test_alternate_observations.py:251: AssertionError
+=========================== short test summary info ============================
+FAILED tests/science/test_alternate_observations.py::test_supplied_original_zip_backfills_alternate_metadata_once
+1 failed, 68 passed in 40.40s

@@ -1,0 +1,59 @@
+F........                                                                [100%]
+=================================== FAILURES ===================================
+_____________ test_cycle_later_permission_is_narrow_and_idempotent _____________
+
+repo = <healthzip.db.repository.Repository object at 0xffff9b797610>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9b84bc90>
+
+    def test_cycle_later_permission_is_narrow_and_idempotent(repo, monkeypatch):
+        original = package(repo, "narrow")
+        calls = []
+        init = apple_xml._record_data
+    
+        def spy(attrs, *args):
+            calls.append(attrs.get("value"))
+            return init(attrs, *args)
+    
+        monkeypatch.setattr(apple_xml, "_record_data", spy)
+        counts = []
+        for include in [False, True, True, False]:
+            result = apple_xml.import_apple_zip(original, repo, include_cycle=include)
+            counts.append(repo.count("cycle_event"))
+            text = import_feedback(result.as_dict())[1]
+            assert "sensitive-sentinel" not in text and "已存在" in text
+            assert "未选择 1" in text if not include else "未选择 0" in text
+            if len(counts) == 1:
+                assert "sensitive-sentinel" not in calls
+                assert not repo.one(
+                    "SELECT 1 FROM source_revision WHERE payload_json LIKE '%sentinel%'"
+                )
+                calls.clear()
+        assert calls == ["sensitive-sentinel"]
+        assert counts == [0, 1, 1, 1]
+>       assert repo.count("health_sample") == 5 and repo.count("import_batch") == 2
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_apple_history_424.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <healthzip.db.repository.Repository object at 0xffff9b797610>
+table = 'import_batch'
+
+    def count(self, table: str) -> int:
+        if table not in {
+            "health_sample",
+            "workout",
+            "strength_session",
+            "strength_set",
+            "nutrition_day",
+            "body_measurement",
+            "subjective_log",
+            "cycle_event",
+        }:
+>           raise ValueError(table)
+E           ValueError: import_batch
+
+src/healthzip/db/repository.py:702: ValueError
+=========================== short test summary info ============================
+FAILED tests/integration/test_apple_history_424.py::test_cycle_later_permission_is_narrow_and_idempotent
+1 failed, 8 passed in 2.19s

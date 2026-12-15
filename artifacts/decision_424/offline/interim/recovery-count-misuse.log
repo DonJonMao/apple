@@ -1,0 +1,98 @@
+FF...                                                                    [100%]
+=================================== FAILURES ===================================
+______________ test_decision_receipt_and_restart[keep_current-9] _______________
+
+svc = <healthzip.training.service.TrainingService object at 0xffff848664d0>
+choice = 'keep_current', expected = 9
+
+    @pytest.mark.parametrize(("choice", "expected"), [("keep_current",9),("apply_proposed",8)])
+    def test_decision_receipt_and_restart(svc,choice,expected):
+        session,_,row=record(svc)
+        key=row["set_uuid"]
+        svc.edit_set(key, {"reps":9},base_revision=1)
+        bad=svc.edit_set(key, {"reps":8},base_revision=1)
+        for index in range(31):
+            svc.start_session(started_at=f"2026-12-{index+1:02d}T17:00:00+08:00")
+        assert session["session_uuid"] not in [s["session_uuid"] for s in browser_bootstrap(svc.repo)["sessions"]]
+        request=event("decision","resolve_conflict",choice=choice,conflict_id=bad["conflict_id"],expected_revision=2)
+        answer=apply_event_batch(svc.repo,[request])["results"][0]
+        assert answer["status"]=="applied"
+        accepted=answer["result"]
+        assert accepted["set_uuid"]==key and accepted["reps"]==expected and accepted["ended_at"]==row["ended_at"]
+        with closing(Repository(svc.repo.path)) as repo:
+            other=TrainingService(repo)
+            fresh=other.edit_set(key,{"rir":1},base_revision=accepted["revision"])
+>           total=repo.count("training_event")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/training/test_offline_recovery_424.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <healthzip.db.repository.Repository object at 0xffff84914150>
+table = 'training_event'
+
+    def count(self, table: str) -> int:
+        if table not in {
+            "health_sample",
+            "workout",
+            "strength_session",
+            "strength_set",
+            "nutrition_day",
+            "body_measurement",
+            "subjective_log",
+            "cycle_event",
+        }:
+>           raise ValueError(table)
+E           ValueError: training_event
+
+src/healthzip/db/repository.py:702: ValueError
+_____________ test_decision_receipt_and_restart[apply_proposed-8] ______________
+
+svc = <healthzip.training.service.TrainingService object at 0xffff84dfb4d0>
+choice = 'apply_proposed', expected = 8
+
+    @pytest.mark.parametrize(("choice", "expected"), [("keep_current",9),("apply_proposed",8)])
+    def test_decision_receipt_and_restart(svc,choice,expected):
+        session,_,row=record(svc)
+        key=row["set_uuid"]
+        svc.edit_set(key, {"reps":9},base_revision=1)
+        bad=svc.edit_set(key, {"reps":8},base_revision=1)
+        for index in range(31):
+            svc.start_session(started_at=f"2026-12-{index+1:02d}T17:00:00+08:00")
+        assert session["session_uuid"] not in [s["session_uuid"] for s in browser_bootstrap(svc.repo)["sessions"]]
+        request=event("decision","resolve_conflict",choice=choice,conflict_id=bad["conflict_id"],expected_revision=2)
+        answer=apply_event_batch(svc.repo,[request])["results"][0]
+        assert answer["status"]=="applied"
+        accepted=answer["result"]
+        assert accepted["set_uuid"]==key and accepted["reps"]==expected and accepted["ended_at"]==row["ended_at"]
+        with closing(Repository(svc.repo.path)) as repo:
+            other=TrainingService(repo)
+            fresh=other.edit_set(key,{"rir":1},base_revision=accepted["revision"])
+>           total=repo.count("training_event")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/training/test_offline_recovery_424.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <healthzip.db.repository.Repository object at 0xffff8477c7d0>
+table = 'training_event'
+
+    def count(self, table: str) -> int:
+        if table not in {
+            "health_sample",
+            "workout",
+            "strength_session",
+            "strength_set",
+            "nutrition_day",
+            "body_measurement",
+            "subjective_log",
+            "cycle_event",
+        }:
+>           raise ValueError(table)
+E           ValueError: training_event
+
+src/healthzip/db/repository.py:702: ValueError
+=========================== short test summary info ============================
+FAILED tests/training/test_offline_recovery_424.py::test_decision_receipt_and_restart[keep_current-9]
+FAILED tests/training/test_offline_recovery_424.py::test_decision_receipt_and_restart[apply_proposed-8]
+2 failed, 3 passed in 1.05s

@@ -1,0 +1,57 @@
+light-expander 14.2 None [50, 252.546875, 152.078125, 22.390625] True
+light-date 1.01 None [44, 418.140625, 39.640625, 19.59375] True
+light-number 1.01 None [31, 330.75, 264, 44] True
+light-date-border 1.01 1.84 [30, 407.9375, 330, 40] True
+light-number-border 1.01 1.84 [30, 332.75, 330, 40] True
+light-decrement 15.75 None [295, 333.75, 32, 44] True
+light-increment 15.75 None [327, 333.75, 32, 44] True
+light-placeholder 6.94 None [13, 533.3125, 332, 44] True
+light-hover 14.2 None [50, 252.546875, 152.078125, 22.390625] True
+light-focus 9.63 None [88.359375, 418.140625, 21.828125, 19.59375] True
+calendar-ordinary 1.15 None [239, 531.78125, 24, 24] True
+calendar-selected 1.16 None [235, 595.78125, 32, 24] True
+calendar-range 1.21 None [43, 627.78125, 32, 24] True
+calendar-disabled 3.58 None [47, 531.78125, 24, 24] True
+calendar-quick 16.45 None [43, 736.78125, 78.625, 22.390625] True
+number-invalid 1.01 None [31, 330.75, 264, 44] True
+decrement-disabled 6.25 1.31 [295, 333.75, 32, 44] True
+Traceback (most recent call last):
+  File "$P/artifacts/decision_424/apple/controls.py", line 160, in <module>
+    p.get_by_test_id("stNumberInputStepUp").click()
+  File "$P/.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py", line 11045, in click
+    self._sync(
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/locator.py", line 222, in click
+    return await self._frame.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/frame.py", line 587, in click
+    return await self._channel.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
+    raise e from None
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 5200ms exceeded.
+Call log:
+  - waiting for get_by_test_id("stNumberInputStepUp")
+    - locator resolved to <button type="button" tabindex="-1" aria-label="Increment" data-testid="stNumberInputStepUp" class="st-emotion-cache-18b1x60 e579mqo2">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    10 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+

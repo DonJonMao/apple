@@ -1,0 +1,116 @@
+/run/user/22632/hz424/base
+/run/user/22632/hz424/base/src/healthzip/__init__.py
+FFFFF.                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_unknown_basis_is_optional_and_checked_at_write[psa.ex.barbell_bench_press-external_total_kg-per_dumbbell_kg] _
+
+phone = (<healthzip.training.service.TrainingService object at 0xffffa4c20a50>, <function phone.<locals>.start at 0xffffa4ad87c0>, <function phone.<locals>.command at 0xffffa4c3e8e0>)
+exercise = 'psa.ex.barbell_bench_press', valid = 'external_total_kg'
+invalid = 'per_dumbbell_kg'
+
+    @pytest.mark.parametrize(("exercise","valid","invalid"),[
+        ("psa.ex.barbell_bench_press","external_total_kg","per_dumbbell_kg"),
+        ("psa.ex.assisted_pull_up","assistance_setting","external_total_kg"),
+        ("psa.ex.plank","bodyweight_no_external","machine_setting"),
+        ("psa.ex.farmer_carry","per_dumbbell_kg","assistance_setting"),
+    ])
+    def test_unknown_basis_is_optional_and_checked_at_write(phone,exercise,valid,invalid):
+        service,start,send=phone
+        instance=start(exercise)
+>       options=instance["free_recording"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'free_recording'
+
+../trial/test_free_recording_424.py:41: KeyError
+_ test_unknown_basis_is_optional_and_checked_at_write[psa.ex.assisted_pull_up-assistance_setting-external_total_kg] _
+
+phone = (<healthzip.training.service.TrainingService object at 0xffffa4a98d50>, <function phone.<locals>.start at 0xffffa2212d40>, <function phone.<locals>.command at 0xffffa215a2a0>)
+exercise = 'psa.ex.assisted_pull_up', valid = 'assistance_setting'
+invalid = 'external_total_kg'
+
+    @pytest.mark.parametrize(("exercise","valid","invalid"),[
+        ("psa.ex.barbell_bench_press","external_total_kg","per_dumbbell_kg"),
+        ("psa.ex.assisted_pull_up","assistance_setting","external_total_kg"),
+        ("psa.ex.plank","bodyweight_no_external","machine_setting"),
+        ("psa.ex.farmer_carry","per_dumbbell_kg","assistance_setting"),
+    ])
+    def test_unknown_basis_is_optional_and_checked_at_write(phone,exercise,valid,invalid):
+        service,start,send=phone
+        instance=start(exercise)
+>       options=instance["free_recording"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'free_recording'
+
+../trial/test_free_recording_424.py:41: KeyError
+_ test_unknown_basis_is_optional_and_checked_at_write[psa.ex.plank-bodyweight_no_external-machine_setting] _
+
+phone = (<healthzip.training.service.TrainingService object at 0xffffa4bebc10>, <function phone.<locals>.start at 0xffffa20a13a0>, <function phone.<locals>.command at 0xffffa20a11c0>)
+exercise = 'psa.ex.plank', valid = 'bodyweight_no_external'
+invalid = 'machine_setting'
+
+    @pytest.mark.parametrize(("exercise","valid","invalid"),[
+        ("psa.ex.barbell_bench_press","external_total_kg","per_dumbbell_kg"),
+        ("psa.ex.assisted_pull_up","assistance_setting","external_total_kg"),
+        ("psa.ex.plank","bodyweight_no_external","machine_setting"),
+        ("psa.ex.farmer_carry","per_dumbbell_kg","assistance_setting"),
+    ])
+    def test_unknown_basis_is_optional_and_checked_at_write(phone,exercise,valid,invalid):
+        service,start,send=phone
+        instance=start(exercise)
+>       options=instance["free_recording"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'free_recording'
+
+../trial/test_free_recording_424.py:41: KeyError
+_ test_unknown_basis_is_optional_and_checked_at_write[psa.ex.farmer_carry-per_dumbbell_kg-assistance_setting] _
+
+phone = (<healthzip.training.service.TrainingService object at 0xffffa218d010>, <function phone.<locals>.start at 0xffffa20a1b20>, <function phone.<locals>.command at 0xffffa20a1800>)
+exercise = 'psa.ex.farmer_carry', valid = 'per_dumbbell_kg'
+invalid = 'assistance_setting'
+
+    @pytest.mark.parametrize(("exercise","valid","invalid"),[
+        ("psa.ex.barbell_bench_press","external_total_kg","per_dumbbell_kg"),
+        ("psa.ex.assisted_pull_up","assistance_setting","external_total_kg"),
+        ("psa.ex.plank","bodyweight_no_external","machine_setting"),
+        ("psa.ex.farmer_carry","per_dumbbell_kg","assistance_setting"),
+    ])
+    def test_unknown_basis_is_optional_and_checked_at_write(phone,exercise,valid,invalid):
+        service,start,send=phone
+        instance=start(exercise)
+>       options=instance["free_recording"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'free_recording'
+
+../trial/test_free_recording_424.py:41: KeyError
+_ test_two_identically_named_dumbbells_cross_year_side_choice_and_stale_input __
+
+phone = (<healthzip.training.service.TrainingService object at 0xffffa4c20b10>, <function phone.<locals>.start at 0xffffa20a2340>, <function phone.<locals>.command at 0xffffa20a2980>)
+
+    def test_two_identically_named_dumbbells_cross_year_side_choice_and_stale_input(phone):
+        svc,start,send=phone
+        exercise="psa.ex.single_arm_dumbbell_row"
+        previous=[]
+        for i,side in enumerate(("left","right")):
+            s=svc.start_session(started_at=f"2024-12-31T1{i}:00:00+08:00")
+            machine=svc.create_equipment("同名哑铃","dumbbell")
+            item=svc.add_exercise(s["id"],exercise,{"side":side,"load_basis":"single_implement_kg",
+                "load_basis_confirmed":True,"equipment_instance_id":machine["id"],
+                "settings_confirmed":True,"settings":{"grip":"neutral"},"rom_protocol":"full",
+                "repetition_semantics":"per_limb"})
+            row=svc.add_set(item["id"],{"completion_state":"completed","reps":10+i,"rir":None,
+                "load_value":"12.5","load_unit":"kg","ended_at":f"2024-12-31T1{i}:03:00+08:00"})
+            previous.append(row)
+            svc.end_session(s["id"],ended_at=f"2024-12-31T1{i}:04:00+08:00")
+        instance=start(exercise)
+>       sources=instance["free_recording"]["sources"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'free_recording'
+
+../trial/test_free_recording_424.py:69: KeyError
+=========================== short test summary info ============================
+FAILED ../trial/test_free_recording_424.py::test_unknown_basis_is_optional_and_checked_at_write[psa.ex.barbell_bench_press-external_total_kg-per_dumbbell_kg]
+FAILED ../trial/test_free_recording_424.py::test_unknown_basis_is_optional_and_checked_at_write[psa.ex.assisted_pull_up-assistance_setting-external_total_kg]
+FAILED ../trial/test_free_recording_424.py::test_unknown_basis_is_optional_and_checked_at_write[psa.ex.plank-bodyweight_no_external-machine_setting]
+FAILED ../trial/test_free_recording_424.py::test_unknown_basis_is_optional_and_checked_at_write[psa.ex.farmer_carry-per_dumbbell_kg-assistance_setting]
+FAILED ../trial/test_free_recording_424.py::test_two_identically_named_dumbbells_cross_year_side_choice_and_stale_input
+5 failed, 1 passed in 1.51s

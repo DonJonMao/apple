@@ -1,0 +1,1346 @@
+[
+  {
+    "posted": {
+      "device_id": "6bc2a205-04ae-40f2-bbdc-ecf549f9fc8d",
+      "events": [
+        {
+          "event_id": "11018df1-f083-4689-acbf-63e210da3413",
+          "operation": "start_session",
+          "arguments": {
+            "name": "离线卧推",
+            "session_id": "b13a9d61-539d-4188-9878-c8fb40455a54",
+            "started_at": "2026-11-25T18:00:00.000+08:00",
+            "template_id": "a8114d9c-1066-5880-a206-b4414eb190d7",
+            "template_version": 1,
+            "populate_template": false,
+            "client_plan_slots": [
+              {
+                "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+                "targets": {
+                  "reps_max": 12,
+                  "reps_min": 8,
+                  "set_type": "work"
+                },
+                "exercise_id": "psa.ex.smith_incline_press",
+                "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "11018df1-f083-4689-acbf-63e210da3413",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:b13a9d61-539d-4188-9878-c8fb40455a54",
+            "session_date": "2026-11-25",
+            "started_at": "2026-11-25T18:00:00+08:00",
+            "name": "离线卧推",
+            "source": "manual_v13",
+            "notes": "",
+            "import_batch_id": null,
+            "session_uuid": "b13a9d61-539d-4188-9878-c8fb40455a54",
+            "user_id": "local",
+            "revision": 1,
+            "session_status": "in_progress",
+            "template_id": "a8114d9c-1066-5880-a206-b4414eb190d7",
+            "template_version": 1,
+            "plan_snapshot_json": "{\"client_plan_slots\":[{\"exercise_id\":\"psa.ex.smith_incline_press\",\"session_exercise_id\":\"8a9b0cc1-c663-437c-ba20-134b2cbd110b\",\"set_uuid\":\"3ab335de-0dab-4916-a3d7-ea7edcb1b491\",\"targets\":{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}}],\"created_at\":\"2026-11-25T17:59:00+08:00\",\"current_version\":1,\"deleted_at\":null,\"id\":\"a8114d9c-1066-5880-a206-b4414eb190d7\",\"items\":[{\"condition\":{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"},\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"exercise_snapshot\":{\"active\":true,\"aliases_zh\":[\"史密斯上斜卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"bar_mass_or_counterbalance_known\",\"rail_angle\",\"bench_or_foot_setup\",\"bench_angle\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"plates_per_side_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"smith\",\"exercise_id\":\"psa.ex.smith_incline_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"上斜史密斯卧推\",\"name_zh\":\"上斜史密斯卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]},\"targets\":{\"sets\":[{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}]}}],\"items_json\":\"[{\\\"condition\\\":{\\\"comparability_status\\\":\\\"comparability_unknown\\\",\\\"condition_key\\\":null,\\\"definition_version\\\":1,\\\"exercise_id\\\":\\\"psa.ex.smith_incline_press\\\",\\\"load_basis\\\":\\\"plates_per_side_kg\\\",\\\"load_basis_confirmed\\\":true,\\\"measurement_mode\\\":\\\"repetitions\\\",\\\"missing_comparability_fields\\\":[\\\"equipment_instance_id\\\",\\\"side\\\",\\\"repetition_semantics\\\",\\\"rom_protocol\\\",\\\"mechanically_relevant_settings\\\"],\\\"user_id\\\":\\\"local\\\"},\\\"definition_version\\\":1,\\\"exercise_id\\\":\\\"psa.ex.smith_incline_press\\\",\\\"exercise_snapshot\\\":{\\\"active\\\":true,\\\"aliases_zh\\\":[\\\"史密斯上斜卧推\\\"],\\\"comparability_dimensions\\\":[\\\"exercise_definition_version\\\",\\\"equipment_instance_id\\\",\\\"load_basis\\\",\\\"laterality_and_rep_semantics\\\",\\\"rom_protocol\\\",\\\"mechanically_relevant_settings\\\",\\\"bar_mass_or_counterbalance_known\\\",\\\"rail_angle\\\",\\\"bench_or_foot_setup\\\",\\\"bench_angle\\\"],\\\"contraction_or_task_type\\\":\\\"dynamic\\\",\\\"custom\\\":false,\\\"default_load_basis\\\":\\\"plates_per_side_kg\\\",\\\"definition_version\\\":1,\\\"display_regions\\\":[\\\"chest\\\"],\\\"e1rm_policy\\\":\\\"not_authorized_by_catalog; route through measurement eligibility contract\\\",\\\"equipment_type\\\":\\\"smith\\\",\\\"exercise_id\\\":\\\"psa.ex.smith_incline_press\\\",\\\"history_display_policy\\\":\\\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\\\",\\\"laterality\\\":\\\"bilateral\\\",\\\"load_basis_must_be_user_confirmed\\\":true,\\\"load_fields\\\":[\\\"load_value\\\",\\\"load_unit\\\",\\\"load_basis\\\"],\\\"media\\\":[],\\\"movement_patterns\\\":[\\\"horizontal_push\\\"],\\\"muscle_participation_proposals\\\":[{\\\"muscle_id\\\":\\\"pectoralis_major\\\",\\\"proposed_role\\\":\\\"direct\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]},{\\\"muscle_id\\\":\\\"triceps_brachii\\\",\\\"proposed_role\\\":\\\"indirect\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]},{\\\"muscle_id\\\":\\\"anterior_deltoid\\\",\\\"proposed_role\\\":\\\"indirect\\\",\\\"quantitative_use_allowed\\\":false,\\\"review_status\\\":\\\"unreviewed\\\",\\\"source_ids\\\":[]}],\\\"name\\\":\\\"上斜史密斯卧推\\\",\\\"name_zh\\\":\\\"上斜史密斯卧推\\\",\\\"optional_actual_fields\\\":[\\\"rir\\\",\\\"rpe_with_scale\\\",\\\"stop_reason\\\",\\\"quality_note\\\",\\\"pain_flag\\\",\\\"actual_rest_s\\\"],\\\"owner_id\\\":\\\"public\\\",\\\"recording_mode\\\":\\\"repetitions\\\",\\\"required_actual_fields\\\":[\\\"reps\\\",\\\"completion_state\\\"],\\\"revision\\\":1,\\\"scientific_review\\\":{\\\"reviewed_at\\\":null,\\\"reviewer\\\":null,\\\"source_ids\\\":[],\\\"status\\\":\\\"unreviewed\\\"},\\\"technique_cues\\\":[]},\\\"targets\\\":{\\\"sets\\\":[{\\\"reps_max\\\":12,\\\"reps_min\\\":8,\\\"set_type\\\":\\\"work\\\"}]}}]\",\"name\":\"离线卧推\",\"revision\":1,\"template_id\":\"a8114d9c-1066-5880-a206-b4414eb190d7\",\"user_id\":\"local\",\"version\":1}",
+            "ended_at": null,
+            "recorded_at": "2026-11-25T18:04:00+08:00",
+            "available_at": "2026-11-25T18:04:00+08:00",
+            "feedback_json": null,
+            "session_rpe": null,
+            "session_rpe_scale": null,
+            "session_rpe_collected_at": null,
+            "duration_seconds": null,
+            "duration_protocol": null,
+            "deleted_at": null,
+            "plan_snapshot": {
+              "client_plan_slots": [
+                {
+                  "exercise_id": "psa.ex.smith_incline_press",
+                  "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+                  "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+                  "targets": {
+                    "reps_max": 12,
+                    "reps_min": 8,
+                    "set_type": "work"
+                  }
+                }
+              ],
+              "created_at": "2026-11-25T17:59:00+08:00",
+              "current_version": 1,
+              "deleted_at": null,
+              "id": "a8114d9c-1066-5880-a206-b4414eb190d7",
+              "items": [
+                {
+                  "condition": {
+                    "comparability_status": "comparability_unknown",
+                    "condition_key": null,
+                    "definition_version": 1,
+                    "exercise_id": "psa.ex.smith_incline_press",
+                    "load_basis": "plates_per_side_kg",
+                    "load_basis_confirmed": true,
+                    "measurement_mode": "repetitions",
+                    "missing_comparability_fields": [
+                      "equipment_instance_id",
+                      "side",
+                      "repetition_semantics",
+                      "rom_protocol",
+                      "mechanically_relevant_settings"
+                    ],
+                    "user_id": "local"
+                  },
+                  "definition_version": 1,
+                  "exercise_id": "psa.ex.smith_incline_press",
+                  "exercise_snapshot": {
+                    "active": true,
+                    "aliases_zh": [
+                      "史密斯上斜卧推"
+                    ],
+                    "comparability_dimensions": [
+                      "exercise_definition_version",
+                      "equipment_instance_id",
+                      "load_basis",
+                      "laterality_and_rep_semantics",
+                      "rom_protocol",
+                      "mechanically_relevant_settings",
+                      "bar_mass_or_counterbalance_known",
+                      "rail_angle",
+                      "bench_or_foot_setup",
+                      "bench_angle"
+                    ],
+                    "contraction_or_task_type": "dynamic",
+                    "custom": false,
+                    "default_load_basis": "plates_per_side_kg",
+                    "definition_version": 1,
+                    "display_regions": [
+                      "chest"
+                    ],
+                    "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+                    "equipment_type": "smith",
+                    "exercise_id": "psa.ex.smith_incline_press",
+                    "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+                    "laterality": "bilateral",
+                    "load_basis_must_be_user_confirmed": true,
+                    "load_fields": [
+                      "load_value",
+                      "load_unit",
+                      "load_basis"
+                    ],
+                    "media": [],
+                    "movement_patterns": [
+                      "horizontal_push"
+                    ],
+                    "muscle_participation_proposals": [
+                      {
+                        "muscle_id": "pectoralis_major",
+                        "proposed_role": "direct",
+                        "quantitative_use_allowed": false,
+                        "review_status": "unreviewed",
+                        "source_ids": []
+                      },
+                      {
+                        "muscle_id": "triceps_brachii",
+                        "proposed_role": "indirect",
+                        "quantitative_use_allowed": false,
+                        "review_status": "unreviewed",
+                        "source_ids": []
+                      },
+                      {
+                        "muscle_id": "anterior_deltoid",
+                        "proposed_role": "indirect",
+                        "quantitative_use_allowed": false,
+                        "review_status": "unreviewed",
+                        "source_ids": []
+                      }
+                    ],
+                    "name": "上斜史密斯卧推",
+                    "name_zh": "上斜史密斯卧推",
+                    "optional_actual_fields": [
+                      "rir",
+                      "rpe_with_scale",
+                      "stop_reason",
+                      "quality_note",
+                      "pain_flag",
+                      "actual_rest_s"
+                    ],
+                    "owner_id": "public",
+                    "recording_mode": "repetitions",
+                    "required_actual_fields": [
+                      "reps",
+                      "completion_state"
+                    ],
+                    "revision": 1,
+                    "scientific_review": {
+                      "reviewed_at": null,
+                      "reviewer": null,
+                      "source_ids": [],
+                      "status": "unreviewed"
+                    },
+                    "technique_cues": []
+                  },
+                  "targets": {
+                    "sets": [
+                      {
+                        "reps_max": 12,
+                        "reps_min": 8,
+                        "set_type": "work"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "items_json": "[{\"condition\":{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"},\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"exercise_snapshot\":{\"active\":true,\"aliases_zh\":[\"史密斯上斜卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"bar_mass_or_counterbalance_known\",\"rail_angle\",\"bench_or_foot_setup\",\"bench_angle\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"plates_per_side_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"smith\",\"exercise_id\":\"psa.ex.smith_incline_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"上斜史密斯卧推\",\"name_zh\":\"上斜史密斯卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]},\"targets\":{\"sets\":[{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}]}}]",
+              "name": "离线卧推",
+              "revision": 1,
+              "template_id": "a8114d9c-1066-5880-a206-b4414eb190d7",
+              "user_id": "local",
+              "version": 1
+            },
+            "feedback": null,
+            "exercises": [],
+            "sets": [],
+            "completed_sets": 0,
+            "rest_timer": null,
+            "event_id": "11018df1-f083-4689-acbf-63e210da3413"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "6bc2a205-04ae-40f2-bbdc-ecf549f9fc8d",
+      "events": [
+        {
+          "event_id": "3c33b5a7-509a-4f1e-ae5b-4fd5ece659c5",
+          "operation": "add_exercise",
+          "arguments": {
+            "session_id": "b13a9d61-539d-4188-9878-c8fb40455a54",
+            "exercise_id": "psa.ex.smith_incline_press",
+            "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "targets": {
+              "sets": [
+                {
+                  "reps_max": 12,
+                  "reps_min": 8,
+                  "set_type": "work"
+                }
+              ]
+            },
+            "populate_sets": false,
+            "definition_version": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "3c33b5a7-509a-4f1e-ae5b-4fd5ece659c5",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "session_id": 1,
+            "user_id": "local",
+            "position": 0,
+            "catalog_id": "psa.ex.smith_incline_press",
+            "definition_version": 1,
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{\"sets\":[{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}]}",
+            "replaced_from_exercise_id": null,
+            "replacement_reason": null,
+            "revision": 1,
+            "deleted_at": null,
+            "replaced_by_instance_id": null,
+            "definition_snapshot_json": "{\"active\":true,\"aliases_zh\":[\"史密斯上斜卧推\"],\"comparability_dimensions\":[\"exercise_definition_version\",\"equipment_instance_id\",\"load_basis\",\"laterality_and_rep_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\",\"bar_mass_or_counterbalance_known\",\"rail_angle\",\"bench_or_foot_setup\",\"bench_angle\"],\"contraction_or_task_type\":\"dynamic\",\"custom\":false,\"default_load_basis\":\"plates_per_side_kg\",\"definition_version\":1,\"display_regions\":[\"chest\"],\"e1rm_policy\":\"not_authorized_by_catalog; route through measurement eligibility contract\",\"equipment_type\":\"smith\",\"exercise_id\":\"psa.ex.smith_incline_press\",\"history_display_policy\":\"preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions\",\"laterality\":\"bilateral\",\"load_basis_must_be_user_confirmed\":true,\"load_fields\":[\"load_value\",\"load_unit\",\"load_basis\"],\"media\":[],\"movement_patterns\":[\"horizontal_push\"],\"muscle_participation_proposals\":[{\"muscle_id\":\"pectoralis_major\",\"proposed_role\":\"direct\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"triceps_brachii\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]},{\"muscle_id\":\"anterior_deltoid\",\"proposed_role\":\"indirect\",\"quantitative_use_allowed\":false,\"review_status\":\"unreviewed\",\"source_ids\":[]}],\"name\":\"上斜史密斯卧推\",\"name_zh\":\"上斜史密斯卧推\",\"optional_actual_fields\":[\"rir\",\"rpe_with_scale\",\"stop_reason\",\"quality_note\",\"pain_flag\",\"actual_rest_s\"],\"owner_id\":\"public\",\"recording_mode\":\"repetitions\",\"required_actual_fields\":[\"reps\",\"completion_state\"],\"revision\":1,\"scientific_review\":{\"reviewed_at\":null,\"reviewer\":null,\"source_ids\":[],\"status\":\"unreviewed\"},\"technique_cues\":[]}",
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "planned": {
+              "sets": [
+                {
+                  "reps_max": 12,
+                  "reps_min": 8,
+                  "set_type": "work"
+                }
+              ]
+            },
+            "definition_snapshot": {
+              "active": true,
+              "aliases_zh": [
+                "史密斯上斜卧推"
+              ],
+              "comparability_dimensions": [
+                "exercise_definition_version",
+                "equipment_instance_id",
+                "load_basis",
+                "laterality_and_rep_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings",
+                "bar_mass_or_counterbalance_known",
+                "rail_angle",
+                "bench_or_foot_setup",
+                "bench_angle"
+              ],
+              "contraction_or_task_type": "dynamic",
+              "custom": false,
+              "default_load_basis": "plates_per_side_kg",
+              "definition_version": 1,
+              "display_regions": [
+                "chest"
+              ],
+              "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+              "equipment_type": "smith",
+              "exercise_id": "psa.ex.smith_incline_press",
+              "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+              "laterality": "bilateral",
+              "load_basis_must_be_user_confirmed": true,
+              "load_fields": [
+                "load_value",
+                "load_unit",
+                "load_basis"
+              ],
+              "media": [],
+              "movement_patterns": [
+                "horizontal_push"
+              ],
+              "muscle_participation_proposals": [
+                {
+                  "muscle_id": "pectoralis_major",
+                  "proposed_role": "direct",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                },
+                {
+                  "muscle_id": "triceps_brachii",
+                  "proposed_role": "indirect",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                },
+                {
+                  "muscle_id": "anterior_deltoid",
+                  "proposed_role": "indirect",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                }
+              ],
+              "name": "上斜史密斯卧推",
+              "name_zh": "上斜史密斯卧推",
+              "optional_actual_fields": [
+                "rir",
+                "rpe_with_scale",
+                "stop_reason",
+                "quality_note",
+                "pain_flag",
+                "actual_rest_s"
+              ],
+              "owner_id": "public",
+              "recording_mode": "repetitions",
+              "required_actual_fields": [
+                "reps",
+                "completion_state"
+              ],
+              "revision": 1,
+              "scientific_review": {
+                "reviewed_at": null,
+                "reviewer": null,
+                "source_ids": [],
+                "status": "unreviewed"
+              },
+              "technique_cues": []
+            },
+            "reviewed_anatomy_snapshot": null,
+            "exercise": {
+              "active": true,
+              "aliases_zh": [
+                "史密斯上斜卧推"
+              ],
+              "comparability_dimensions": [
+                "exercise_definition_version",
+                "equipment_instance_id",
+                "load_basis",
+                "laterality_and_rep_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings",
+                "bar_mass_or_counterbalance_known",
+                "rail_angle",
+                "bench_or_foot_setup",
+                "bench_angle"
+              ],
+              "contraction_or_task_type": "dynamic",
+              "custom": false,
+              "default_load_basis": "plates_per_side_kg",
+              "definition_version": 1,
+              "display_regions": [
+                "chest"
+              ],
+              "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+              "equipment_type": "smith",
+              "exercise_id": "psa.ex.smith_incline_press",
+              "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+              "laterality": "bilateral",
+              "load_basis_must_be_user_confirmed": true,
+              "load_fields": [
+                "load_value",
+                "load_unit",
+                "load_basis"
+              ],
+              "media": [],
+              "movement_patterns": [
+                "horizontal_push"
+              ],
+              "muscle_participation_proposals": [
+                {
+                  "muscle_id": "pectoralis_major",
+                  "proposed_role": "direct",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                },
+                {
+                  "muscle_id": "triceps_brachii",
+                  "proposed_role": "indirect",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                },
+                {
+                  "muscle_id": "anterior_deltoid",
+                  "proposed_role": "indirect",
+                  "quantitative_use_allowed": false,
+                  "review_status": "unreviewed",
+                  "source_ids": []
+                }
+              ],
+              "name": "上斜史密斯卧推",
+              "name_zh": "上斜史密斯卧推",
+              "optional_actual_fields": [
+                "rir",
+                "rpe_with_scale",
+                "stop_reason",
+                "quality_note",
+                "pain_flag",
+                "actual_rest_s"
+              ],
+              "owner_id": "public",
+              "recording_mode": "repetitions",
+              "required_actual_fields": [
+                "reps",
+                "completion_state"
+              ],
+              "revision": 1,
+              "scientific_review": {
+                "reviewed_at": null,
+                "reviewer": null,
+                "source_ids": [],
+                "status": "unreviewed"
+              },
+              "technique_cues": []
+            },
+            "catalog_active": true,
+            "sets": [],
+            "event_id": "3c33b5a7-509a-4f1e-ae5b-4fd5ece659c5"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "6bc2a205-04ae-40f2-bbdc-ecf549f9fc8d",
+      "events": [
+        {
+          "event_id": "e5ca725d-7a10-4225-b72b-f6fe3648bf46",
+          "operation": "add_set",
+          "arguments": {
+            "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "set_id": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "actual": {
+              "completion_state": "draft",
+              "load_unit": "kg"
+            },
+            "planned": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "set_type": "work"
+            }
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "e5ca725d-7a10-4225-b72b-f6fe3648bf46",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "exercise_name": "上斜史密斯卧推",
+            "equipment": "smith",
+            "variation": null,
+            "side": null,
+            "set_number": 1,
+            "weight_kg": null,
+            "reps": null,
+            "rir": null,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "user_id": "local",
+            "revision": 1,
+            "catalog_id": "psa.ex.smith_incline_press",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}",
+            "completion_state": "draft",
+            "set_type": "work",
+            "load_value": null,
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": null,
+            "rest_actual_s": null,
+            "rest_derivation_json": null,
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": null,
+            "recorded_at": "2026-11-25T18:04:00+08:00",
+            "available_at": "2026-11-25T18:04:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "planned": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "set_type": "work"
+            },
+            "rest_derivation": null,
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "e5ca725d-7a10-4225-b72b-f6fe3648bf46"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "6bc2a205-04ae-40f2-bbdc-ecf549f9fc8d",
+      "events": [
+        {
+          "event_id": "7d07feb2-7353-41d6-9339-70598d1de1ce",
+          "operation": "edit_set",
+          "arguments": {
+            "set_id": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "changes": {
+              "load_value": 30,
+              "reps": 10,
+              "rir": 2,
+              "completion_state": "completed",
+              "ended_at": "2026-11-25T18:04:00.000+08:00"
+            },
+            "base_revision": 1
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "7d07feb2-7353-41d6-9339-70598d1de1ce",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "exercise_name": "上斜史密斯卧推",
+            "equipment": "smith",
+            "variation": null,
+            "side": null,
+            "set_number": 1,
+            "weight_kg": 30.0,
+            "reps": 10,
+            "rir": 2.0,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "user_id": "local",
+            "revision": 2,
+            "catalog_id": "psa.ex.smith_incline_press",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}",
+            "completion_state": "completed",
+            "set_type": "work",
+            "load_value": "30",
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": null,
+            "rest_actual_s": null,
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": "2026-11-25T18:04:00+08:00",
+            "recorded_at": "2026-11-25T18:04:00+08:00",
+            "available_at": "2026-11-25T18:04:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "planned": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "set_type": "work"
+            },
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "7d07feb2-7353-41d6-9339-70598d1de1ce"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "6bc2a205-04ae-40f2-bbdc-ecf549f9fc8d",
+      "events": [
+        {
+          "event_id": "9600d7f0-3d95-4734-9552-36046ec98d57",
+          "operation": "edit_set",
+          "arguments": {
+            "set_id": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "changes": {
+              "reps": 8
+            },
+            "base_revision": 2
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "9600d7f0-3d95-4734-9552-36046ec98d57",
+          "status": "conflicted",
+          "result": {
+            "status": "conflicted",
+            "conflict_id": "8bce06a6-0755-5a58-8cd7-fe598d3a0e84",
+            "event_id": "9600d7f0-3d95-4734-9552-36046ec98d57",
+            "current_revision": 3,
+            "current": {
+              "id": 1,
+              "fingerprint": "v13:3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+              "session_id": 1,
+              "set_date": "2026-11-25",
+              "started_at": null,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "exercise_name": "上斜史密斯卧推",
+              "equipment": "smith",
+              "variation": null,
+              "side": null,
+              "set_number": 1,
+              "weight_kg": 30.0,
+              "reps": 9,
+              "rir": 2.0,
+              "rpe": null,
+              "warmup": 0,
+              "range_of_motion": null,
+              "notes": null,
+              "import_batch_id": null,
+              "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+              "user_id": "local",
+              "revision": 3,
+              "catalog_id": "psa.ex.smith_incline_press",
+              "definition_version": 1,
+              "catalog_mapping_status": "user_confirmed",
+              "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+              "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+              "condition_key": null,
+              "comparability_status": "comparability_unknown",
+              "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}",
+              "completion_state": "completed",
+              "set_type": "work",
+              "load_value": "30",
+              "load_unit": "kg",
+              "load_basis": "plates_per_side_kg",
+              "legacy_raw_value": null,
+              "body_mass_kg": null,
+              "added_load_kg": null,
+              "assistance_value": null,
+              "duration_s": null,
+              "distance_m": null,
+              "rir_qualifier": null,
+              "rpe_scale": null,
+              "stop_reason": null,
+              "repetition_semantics": null,
+              "rest_actual_s": null,
+              "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+              "rest_recorded_s": null,
+              "rest_recorded_method": null,
+              "ended_at": "2026-11-25T18:04:00+08:00",
+              "recorded_at": "2026-11-25T18:04:00+08:00",
+              "available_at": "2026-11-25T18:05:00+08:00",
+              "source_method": "manual",
+              "source_record_id": null,
+              "pain_flag": null,
+              "quality_note": null,
+              "quality_status": null,
+              "relation_kind": null,
+              "relation_group_id": null,
+              "parent_set_uuid": null,
+              "reference_set": null,
+              "reference_declared_at": null,
+              "reference_selection_json": null,
+              "deleted_at": null,
+              "condition": {
+                "comparability_status": "comparability_unknown",
+                "condition_key": null,
+                "definition_version": 1,
+                "exercise_id": "psa.ex.smith_incline_press",
+                "load_basis": "plates_per_side_kg",
+                "load_basis_confirmed": true,
+                "measurement_mode": "repetitions",
+                "missing_comparability_fields": [
+                  "equipment_instance_id",
+                  "side",
+                  "repetition_semantics",
+                  "rom_protocol",
+                  "mechanically_relevant_settings"
+                ],
+                "user_id": "local"
+              },
+              "planned": {
+                "reps_max": 12,
+                "reps_min": 8,
+                "set_type": "work"
+              },
+              "rest_derivation": {
+                "algorithm_version": "adjacent_endpoints_v2",
+                "current_started_at": null,
+                "previous_ended_at": null,
+                "previous_set_uuid": null,
+                "reason": "missing_current_start"
+              },
+              "reference_selection": null,
+              "reviewed_anatomy_snapshot": null
+            },
+            "proposed": {
+              "reps": 8
+            }
+          },
+          "authoritative": {
+            "id": 1,
+            "fingerprint": "v13:3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "exercise_name": "上斜史密斯卧推",
+            "equipment": "smith",
+            "variation": null,
+            "side": null,
+            "set_number": 1,
+            "weight_kg": 30.0,
+            "reps": 9,
+            "rir": 2.0,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "user_id": "local",
+            "revision": 3,
+            "catalog_id": "psa.ex.smith_incline_press",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}",
+            "completion_state": "completed",
+            "set_type": "work",
+            "load_value": "30",
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": null,
+            "rest_actual_s": null,
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": "2026-11-25T18:04:00+08:00",
+            "recorded_at": "2026-11-25T18:04:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "planned": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "set_type": "work"
+            },
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null
+          },
+          "resolved": false
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "6bc2a205-04ae-40f2-bbdc-ecf549f9fc8d",
+      "events": [
+        {
+          "event_id": "aea9dfcc-55a7-4832-a973-3409d0ee19c9",
+          "operation": "resolve_conflict",
+          "arguments": {
+            "conflict_id": "8bce06a6-0755-5a58-8cd7-fe598d3a0e84",
+            "choice": "keep_current",
+            "expected_revision": 3
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "aea9dfcc-55a7-4832-a973-3409d0ee19c9",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "exercise_name": "上斜史密斯卧推",
+            "equipment": "smith",
+            "variation": null,
+            "side": null,
+            "set_number": 1,
+            "weight_kg": 30.0,
+            "reps": 9,
+            "rir": 2.0,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "user_id": "local",
+            "revision": 3,
+            "catalog_id": "psa.ex.smith_incline_press",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}",
+            "completion_state": "completed",
+            "set_type": "work",
+            "load_value": "30",
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": null,
+            "rest_actual_s": null,
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": "2026-11-25T18:04:00+08:00",
+            "recorded_at": "2026-11-25T18:04:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "planned": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "set_type": "work"
+            },
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "resolution": "keep_current",
+            "conflict_id": "8bce06a6-0755-5a58-8cd7-fe598d3a0e84",
+            "event_id": "aea9dfcc-55a7-4832-a973-3409d0ee19c9"
+          },
+          "authoritative": {
+            "id": 1,
+            "fingerprint": "v13:3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "exercise_name": "上斜史密斯卧推",
+            "equipment": "smith",
+            "variation": null,
+            "side": null,
+            "set_number": 1,
+            "weight_kg": 30.0,
+            "reps": 9,
+            "rir": 2.0,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "user_id": "local",
+            "revision": 3,
+            "catalog_id": "psa.ex.smith_incline_press",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}",
+            "completion_state": "completed",
+            "set_type": "work",
+            "load_value": "30",
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": null,
+            "rest_actual_s": null,
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": "2026-11-25T18:04:00+08:00",
+            "recorded_at": "2026-11-25T18:04:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "planned": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "set_type": "work"
+            },
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null
+          },
+          "resolved": true
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  },
+  {
+    "posted": {
+      "device_id": "6bc2a205-04ae-40f2-bbdc-ecf549f9fc8d",
+      "events": [
+        {
+          "event_id": "a392d29a-6e38-4667-9c6b-67020bb24196",
+          "operation": "edit_set",
+          "arguments": {
+            "set_id": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "changes": {
+              "rir": 1
+            },
+            "base_revision": 3
+          }
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "results": [
+        {
+          "event_id": "a392d29a-6e38-4667-9c6b-67020bb24196",
+          "status": "applied",
+          "result": {
+            "status": "saved",
+            "id": 1,
+            "fingerprint": "v13:3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "session_id": 1,
+            "set_date": "2026-11-25",
+            "started_at": null,
+            "exercise_id": "psa.ex.smith_incline_press",
+            "exercise_name": "上斜史密斯卧推",
+            "equipment": "smith",
+            "variation": null,
+            "side": null,
+            "set_number": 1,
+            "weight_kg": 30.0,
+            "reps": 9,
+            "rir": 1.0,
+            "rpe": null,
+            "warmup": 0,
+            "range_of_motion": null,
+            "notes": null,
+            "import_batch_id": null,
+            "set_uuid": "3ab335de-0dab-4916-a3d7-ea7edcb1b491",
+            "user_id": "local",
+            "revision": 4,
+            "catalog_id": "psa.ex.smith_incline_press",
+            "definition_version": 1,
+            "catalog_mapping_status": "user_confirmed",
+            "session_exercise_id": "8a9b0cc1-c663-437c-ba20-134b2cbd110b",
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.smith_incline_press\",\"load_basis\":\"plates_per_side_kg\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "comparability_status": "comparability_unknown",
+            "planned_json": "{\"reps_max\":12,\"reps_min\":8,\"set_type\":\"work\"}",
+            "completion_state": "completed",
+            "set_type": "work",
+            "load_value": "30",
+            "load_unit": "kg",
+            "load_basis": "plates_per_side_kg",
+            "legacy_raw_value": null,
+            "body_mass_kg": null,
+            "added_load_kg": null,
+            "assistance_value": null,
+            "duration_s": null,
+            "distance_m": null,
+            "rir_qualifier": null,
+            "rpe_scale": null,
+            "stop_reason": null,
+            "repetition_semantics": null,
+            "rest_actual_s": null,
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_s": null,
+            "rest_recorded_method": null,
+            "ended_at": "2026-11-25T18:04:00+08:00",
+            "recorded_at": "2026-11-25T18:04:00+08:00",
+            "available_at": "2026-11-25T18:05:00+08:00",
+            "source_method": "manual",
+            "source_record_id": null,
+            "pain_flag": null,
+            "quality_note": null,
+            "quality_status": null,
+            "relation_kind": null,
+            "relation_group_id": null,
+            "parent_set_uuid": null,
+            "reference_set": null,
+            "reference_declared_at": null,
+            "reference_selection_json": null,
+            "deleted_at": null,
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.smith_incline_press",
+              "load_basis": "plates_per_side_kg",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "planned": {
+              "reps_max": 12,
+              "reps_min": 8,
+              "set_type": "work"
+            },
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "reference_selection": null,
+            "reviewed_anatomy_snapshot": null,
+            "event_id": "a392d29a-6e38-4667-9c6b-67020bb24196"
+          }
+        }
+      ],
+      "processed": 1,
+      "submitted": 1
+    }
+  }
+]

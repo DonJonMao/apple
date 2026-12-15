@@ -1,0 +1,39 @@
+01-overview {'import_batch': 0, 'health_sample': 0, 'cycle_event': 0, 'workout': 0, 'workout_statistic': 0, 'workout_event': 0, 'source_revision': 0, 'joint_period_report': 0} Skip to main content HealthZIP  菜单 · 总览  expand_more  外观  expand_more 总览  本周  本月  2026-12-14 — 2026-12-14 17:00 · Asia/Shanghai  本期还没有健康与训练记录。可以直接开始力量训练，或在设置中导入健康数据。  下一次训练，从一组开始  直接添加动作并记录；无需先创建计划。  开始训练  查看身体主题  导入与同步  周月复盘  keyboard_arro
+02-import {'import_batch': 1, 'health_sample': 13, 'cycle_event': 0, 'workout': 1, 'workout_statistic': 1, 'workout_event': 1, 'source_revision': 16, 'joint_period_report': 0} Skip to main content HealthZIP  菜单 · 设置  expand_more  外观  expand_more 设置  管理当前数据工作区、导入来源和可选解释服务。  设置内容  基础资料  导入与同步  模型与资料库  数据诊断  SQLite 路径  分析时区  保存工作区设置  导入与同步  上传 Apple Health ZIP  weekend.zip 1.0KB add icon add  Apple Health ZIP 路径  可上
+03-month {'import_batch': 1, 'health_sample': 13, 'cycle_event': 0, 'workout': 1, 'workout_statistic': 1, 'workout_event': 1, 'source_revision': 16, 'joint_period_report': 0} Skip to main content HealthZIP  菜单 · 总览  expand_more  外观  expand_more 总览  本周  本月  2026-12-01 — 2026-12-14 17:00 · Asia/Shanghai  本月已记录 1 次运动，共 60 分钟  查看本月运动  睡眠中位数  7.5 小时  腕表（来源 2）  查看睡眠中位数  体重日值平均  80.5 kg  家用秤  查看体重  体重日值 · 家用秤  12/12 12
+04-month-weight {'import_batch': 1, 'health_sample': 13, 'cycle_event': 0, 'workout': 1, 'workout_statistic': 1, 'workout_event': 1, 'source_revision': 16, 'joint_period_report': 0} Skip to main content HealthZIP  菜单 · 总览  expand_more  外观  expand_more 总览  本周  本月  2026-12-01 — 2026-12-14 17:00 · Asia/Shanghai  本月已记录 1 次运动，共 60 分钟  查看本月运动  睡眠中位数  7.5 小时  腕表（来源 2）  查看睡眠中位数  体重日值平均  80.5 kg  家用秤  查看体重  体重日值 · 家用秤  12/12 12
+05-weight-card {'import_batch': 1, 'health_sample': 13, 'cycle_event': 0, 'workout': 1, 'workout_statistic': 1, 'workout_event': 1, 'source_revision': 16, 'joint_period_report': 0} Skip to main content HealthZIP  菜单 · 身体  expand_more  外观  expand_more 体重  切换主题或指标  expand_more  本周  本月  近30天  长期  自定义  记录来源  家用秤 · 本月截至当前 · 日值平均  80.5 kg · 2 天  keyboard_arrow_right  核对卡片记录 · 12/14 17:00 · Asia/Shanghai  返回总览卡片  所选范围：2026-1
+06-custom-weight {'import_batch': 1, 'health_sample': 13, 'cycle_event': 0, 'workout': 1, 'workout_statistic': 1, 'workout_event': 1, 'source_revision': 16, 'joint_period_report': 0} 13 选定的范围：2026/11/1星期日 至 2026/12/14星期一 选定的范围：2026/11/12星期四 至 2026/12/14星期一 选定的范围：2026/1/12星期一 至 2026/12/14星期一 选定的范围：2026/12/12星期六 至 2026/12/14星期一 选定的范围：2026/12/12星期六 至 2026/12/13星期日 Skip to main content HealthZIP  菜单 · 身体  expand_more  外观  e
+07-custom-weight-chart {'import_batch': 1, 'health_sample': 13, 'cycle_event': 0, 'workout': 1, 'workout_statistic': 1, 'workout_event': 1, 'source_revision': 16, 'joint_period_report': 0} 13 选定的范围：2026/12/12星期六 至 2026/12/13星期日 Skip to main content HealthZIP  菜单 · 身体  expand_more  外观  expand_more 体重  切换主题或指标  expand_more  本周  本月  近30天  长期  自定义  keyboard_arrow_right  自定义范围 · 最近 30 天  记录来源  所选范围：2026-12-12 00:00 至 2026-12-14 00
+09-activity {'import_batch': 1, 'health_sample': 13, 'cycle_event': 0, 'workout': 1, 'workout_statistic': 1, 'workout_event': 1, 'source_revision': 16, 'joint_period_report': 0} 9 options available. Skip to main content HealthZIP  菜单 · 身体  expand_more  外观  expand_more 活动与行动能力  切换主题或指标  expand_more  步数  本周  本月  近30天  长期  自定义  keyboard_arrow_right  自定义范围 · 最近 30 天  2026-12-12 00:00 — 2026-12-14 00:00 · Asia/Shanghai（
+Traceback (most recent call last):
+  File "$P/artifacts/decision_424/apple/journey.py", line 203, in <module>
+    snap("10-phone",near="手机")
+  File "$P/artifacts/decision_424/apple/journey.py", line 64, in snap
+    page.get_by_text(near, exact=True).first.evaluate("el=>el.scrollIntoView({block:'center'})")
+  File "$P/.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py", line 11515, in evaluate
+    self._sync(
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
+    raise e from None
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/locator.py", line 327, in evaluate
+    return await self._with_element(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/locator.py", line 162, in _with_element
+    result = await self._frame._channel.waitForSelector(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$P/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Locator.evaluate: Timeout 7800ms exceeded.
+Call log:
+  - waiting for get_by_text("手机", exact=True).first
+

@@ -1,0 +1,108 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+______________ test_decision_receipt_and_restart[keep_current-9] _______________
+
+svc = <healthzip.training.service.TrainingService object at 0xffff9d6ad990>
+choice = 'keep_current', expected = 9
+
+    @pytest.mark.parametrize(("choice", "expected"), [("keep_current",9),("apply_proposed",8)])
+    def test_decision_receipt_and_restart(svc,choice,expected):
+        session,_,row=record(svc)
+        key=row["set_uuid"]
+        svc.edit_set(key, {"reps":9},base_revision=1)
+        bad=svc.edit_set(key, {"reps":8},base_revision=1)
+        for index in range(31):
+            svc.start_session(started_at=f"2026-12-{index+1:02d}T17:00:00+08:00")
+        assert session["session_uuid"] not in [s["session_uuid"] for s in browser_bootstrap(svc.repo)["sessions"]]
+        request=event("decision","resolve_conflict",choice=choice,conflict_id=bad["conflict_id"],expected_revision=2)
+        answer=apply_event_batch(svc.repo,[request])["results"][0]
+>       assert answer["status"]=="applied"
+E       AssertionError: assert 'failed' == 'applied'
+E         
+E         - applied
+E         + failed
+
+../trial/test_offline_recovery_424.py:42: AssertionError
+_____________ test_decision_receipt_and_restart[apply_proposed-8] ______________
+
+svc = <healthzip.training.service.TrainingService object at 0xffff9d6add10>
+choice = 'apply_proposed', expected = 8
+
+    @pytest.mark.parametrize(("choice", "expected"), [("keep_current",9),("apply_proposed",8)])
+    def test_decision_receipt_and_restart(svc,choice,expected):
+        session,_,row=record(svc)
+        key=row["set_uuid"]
+        svc.edit_set(key, {"reps":9},base_revision=1)
+        bad=svc.edit_set(key, {"reps":8},base_revision=1)
+        for index in range(31):
+            svc.start_session(started_at=f"2026-12-{index+1:02d}T17:00:00+08:00")
+        assert session["session_uuid"] not in [s["session_uuid"] for s in browser_bootstrap(svc.repo)["sessions"]]
+        request=event("decision","resolve_conflict",choice=choice,conflict_id=bad["conflict_id"],expected_revision=2)
+        answer=apply_event_batch(svc.repo,[request])["results"][0]
+>       assert answer["status"]=="applied"
+E       AssertionError: assert 'failed' == 'applied'
+E         
+E         - applied
+E         + failed
+
+../trial/test_offline_recovery_424.py:42: AssertionError
+___________ test_choice_changed_concurrently_requires_another_review ___________
+
+svc = <healthzip.training.service.TrainingService object at 0xffff9daa0650>
+
+    def test_choice_changed_concurrently_requires_another_review(svc):
+        _,_,row=record(svc)
+        key=row["set_uuid"]
+        svc.edit_set(key, {"reps":9},base_revision=1)
+        conflict=svc.edit_set(key, {"reps":8},base_revision=1)
+        svc.edit_set(key, {"reps":11},base_revision=2)
+        submitted=event("stale","resolve_conflict",choice="apply_proposed",
+                        conflict_id=conflict["conflict_id"],expected_revision=2)
+        refused=apply_event_batch(svc.repo,[submitted])["results"][0]
+>       assert refused["status"]=="failed" and refused["authoritative"]["reps"]==11
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'authoritative'
+
+../trial/test_offline_recovery_424.py:68: KeyError
+___________________ test_old_end_and_sparse_nested_feedback ____________________
+
+svc = <healthzip.training.service.TrainingService object at 0xffff9d4e9e90>
+
+    def test_old_end_and_sparse_nested_feedback(svc):
+        s,_,_=record(svc)
+        args={"feedback":{"notes":"原文","survey":{"quality":4,"fatigue":1}},"notes":"训练名下备注",
+            "session_rpe":7,"rpe_scale":"Foster_modified_CR10","rpe_collected_at":"2026-11-18T17:46:00+08:00",
+            "duration_seconds":2700,"duration_protocol":"reported","ended_at":"2026-11-18T17:45:00+08:00"}
+        done=svc.end_session(s["id"],event_id="ended",**args)
+        assert svc.end_session(s["id"],event_id="ended",**args)["replayed"]
+        with pytest.raises(TrainingError):
+            svc.end_session(s["id"],event_id="ended",**{**args,"session_rpe":6})
+>       with pytest.raises(TrainingError):
+E       Failed: DID NOT RAISE TrainingError
+
+../trial/test_offline_recovery_424.py:81: Failed
+________ test_closed_group_cannot_reopen_or_poison_independent_session _________
+
+svc = <healthzip.training.service.TrainingService object at 0xffff9d71df10>
+
+    def test_closed_group_cannot_reopen_or_poison_independent_session(svc):
+        s,a,row=record(svc)
+        svc.end_session(s["id"])
+        old=event("blocked","add_set",session_exercise_id=a["id"],set_id="late")
+        follow=event("dependent","edit_set",set_id=row["set_uuid"],base_revision=1,changes={"reps":8})
+        valid=event("next","start_session",session_id="B")
+        batch=apply_event_batch(svc.repo,[old,follow,valid])
+>       assert [(r["event_id"],r["status"]) for r in batch["results"]]==[("blocked","failed"),("next","applied")]
+E       AssertionError: assert [('blocked', 'failed')] == [('blocked', ...', 'applied')]
+E         
+E         Right contains one more item: ('next', 'applied')
+E         Use -v to get more diff
+
+../trial/test_offline_recovery_424.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED ../trial/test_offline_recovery_424.py::test_decision_receipt_and_restart[keep_current-9]
+FAILED ../trial/test_offline_recovery_424.py::test_decision_receipt_and_restart[apply_proposed-8]
+FAILED ../trial/test_offline_recovery_424.py::test_choice_changed_concurrently_requires_another_review
+FAILED ../trial/test_offline_recovery_424.py::test_old_end_and_sparse_nested_feedback
+FAILED ../trial/test_offline_recovery_424.py::test_closed_group_cannot_reopen_or_poison_independent_session
+5 failed in 1.16s

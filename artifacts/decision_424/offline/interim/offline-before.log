@@ -1,0 +1,96 @@
+/run/user/22632/hz424/base
+/run/user/22632/hz424/base/src/healthzip/__init__.py
+healthzip-sync OPTIONS /v1/training/bootstrap "OPTIONS /v1/training/bootstrap HTTP/1.1" 204 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline {'server': {}, 'ui': {'notice': '目录、模板和最近训练已缓存在这台设备。可断网继续记录。', 'queue': '4 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': ['start_session', 'add_exercise', 'add_set', 'edit_set'], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced {'server': {'revision': 1, 'session_status': 'in_progress', 'session_rpe': None, 'duration_seconds': None, 'ended_at': None, 'feedback': None, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': [], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+08_end {'server': {'revision': 2, 'session_status': 'completed', 'session_rpe': 7.0, 'duration_seconds': 2700.0, 'ended_at': '2026-12-14T17:39:15.693000+08:00', 'feedback': {'notes': '按计划完成'}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': [], 'local_status': 'completed'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+10_copy_after_end {'server': {'revision': 2, 'session_status': 'completed', 'session_rpe': 7.0, 'duration_seconds': 2700.0, 'ended_at': '2026-12-14T17:39:15.693000+08:00', 'feedback': {'notes': '按计划完成'}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '同步未完成：训练结束后请通过历史修订记录变更。草稿和原事件仍在本机。', 'queue': '1 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10', '10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': ['add_set'], 'local_status': 'completed'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+11_next_session {'server': {'revision': 2, 'session_status': 'completed', 'session_rpe': 7.0, 'duration_seconds': 2700.0, 'ended_at': '2026-12-14T17:39:15.693000+08:00', 'feedback': {'notes': '按计划完成'}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '同步未完成：训练结束后请通过历史修订记录变更。草稿和原事件仍在本机。', 'queue': '6 个事件待同步；本机保存 2 场训练。', 'conflicts': '', 'reps': ['12'], 'local_session_count': 2, 'current_set_revision': 2, 'pending': ['add_set', 'start_session', 'add_exercise', 'add_set', 'edit_set', 'end_session'], 'local_status': 'completed'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+12_retry {'server': {'revision': 2, 'session_status': 'completed', 'session_rpe': 7.0, 'duration_seconds': 2700.0, 'ended_at': '2026-12-14T17:39:15.693000+08:00', 'feedback': {'notes': '按计划完成'}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '同步未完成：训练结束后请通过历史修订记录变更。草稿和原事件仍在本机。', 'queue': '6 个事件待同步；本机保存 2 场训练。', 'conflicts': '', 'reps': ['12'], 'local_session_count': 2, 'current_set_revision': 2, 'pending': ['add_set', 'start_session', 'add_exercise', 'add_set', 'edit_set', 'end_session'], 'local_status': 'completed'}}
+healthzip-sync OPTIONS /v1/training/bootstrap "OPTIONS /v1/training/bootstrap HTTP/1.1" 204 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline {'server': {}, 'ui': {'notice': '目录、模板和最近训练已缓存在这台设备。可断网继续记录。', 'queue': '4 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': ['start_session', 'add_exercise', 'add_set', 'edit_set'], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced {'server': {'revision': 1, 'session_status': 'in_progress', 'session_rpe': None, 'duration_seconds': None, 'ended_at': None, 'feedback': None, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': [], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+08_end {'server': {'revision': 2, 'session_status': 'completed', 'session_rpe': 7.0, 'duration_seconds': 2700.0, 'ended_at': '2026-12-14T17:39:18.926000+08:00', 'feedback': {'notes': '按计划完成'}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': [], 'local_status': 'completed'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+11_next_session {'server': {'revision': 2, 'session_status': 'completed', 'session_rpe': None, 'duration_seconds': None, 'ended_at': '2026-12-14T17:39:19.308000+08:00', 'feedback': {'notes': ''}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 12, 'rir': 1.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 2}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 2 场训练。', 'conflicts': '', 'reps': ['12'], 'local_session_count': 2, 'current_set_revision': 2, 'pending': [], 'local_status': 'completed'}}
+12_retry {'server': {'revision': 2, 'session_status': 'completed', 'session_rpe': None, 'duration_seconds': None, 'ended_at': '2026-12-14T17:39:19.308000+08:00', 'feedback': {'notes': ''}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 12, 'rir': 1.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 2}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 2 场训练。', 'conflicts': '', 'reps': ['12'], 'local_session_count': 2, 'current_set_revision': 2, 'pending': [], 'local_status': 'completed'}}
+healthzip-sync OPTIONS /v1/training/bootstrap "OPTIONS /v1/training/bootstrap HTTP/1.1" 204 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline {'server': {}, 'ui': {'notice': '目录、模板和最近训练已缓存在这台设备。可断网继续记录。', 'queue': '4 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': ['start_session', 'add_exercise', 'add_set', 'edit_set'], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced {'server': {'revision': 1, 'session_status': 'in_progress', 'session_rpe': None, 'duration_seconds': None, 'ended_at': None, 'feedback': None, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': [], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+08_end {'server': {'revision': 2, 'session_status': 'completed', 'session_rpe': 7.0, 'duration_seconds': 2700.0, 'ended_at': '2026-12-14T17:39:21.592000+08:00', 'feedback': {'notes': '按计划完成'}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': [], 'local_status': 'completed'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+09_note_only {'server': {'revision': 3, 'session_status': 'completed', 'session_rpe': None, 'duration_seconds': None, 'ended_at': '2026-12-14T17:39:21.842000+08:00', 'feedback': {'notes': '按计划完成，备注已更新'}, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': [], 'local_status': 'completed'}}
+healthzip-sync OPTIONS /v1/training/bootstrap "OPTIONS /v1/training/bootstrap HTTP/1.1" 204 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline {'server': {}, 'ui': {'notice': '目录、模板和最近训练已缓存在这台设备。可断网继续记录。', 'queue': '4 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': ['start_session', 'add_exercise', 'add_set', 'edit_set'], 'local_status': 'in_progress'}}
+02_restored {'server': {}, 'ui': {'notice': '', 'queue': '4 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': ['start_session', 'add_exercise', 'add_set', 'edit_set'], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced {'server': {'revision': 1, 'session_status': 'in_progress', 'session_rpe': None, 'duration_seconds': None, 'ended_at': None, 'feedback': None, 'completed_sets': 1, 'sets': [{'revision': 2, 'reps': 10, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['10'], 'local_session_count': 1, 'current_set_revision': 2, 'pending': [], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+04_conflict {'server': {'revision': 1, 'session_status': 'in_progress', 'session_rpe': None, 'duration_seconds': None, 'ended_at': None, 'feedback': None, 'completed_sets': 1, 'sets': [{'revision': 3, 'reps': 9, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 1, 'session_count': 1}, 'ui': {'notice': '同步未完成：发现版本冲突；请选择保留哪一版本后再同步。草稿和原事件仍在本机。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '同一组出现另一版本，原事实未被覆盖。\n\n当前：30 kg × 9；提交：30 × 8\n\n保留当前应用我的更改', 'reps': ['8'], 'local_session_count': 1, 'current_set_revision': 3, 'pending': [], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+05_keep_current {'server': {'revision': 1, 'session_status': 'in_progress', 'session_rpe': None, 'duration_seconds': None, 'ended_at': None, 'feedback': None, 'completed_sets': 1, 'sets': [{'revision': 3, 'reps': 9, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['8'], 'local_session_count': 1, 'current_set_revision': 3, 'pending': [], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/bootstrap "OPTIONS /v1/training/bootstrap HTTP/1.1" 204 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+06_reconnect {'server': {'revision': 1, 'session_status': 'in_progress', 'session_rpe': None, 'duration_seconds': None, 'ended_at': None, 'feedback': None, 'completed_sets': 1, 'sets': [{'revision': 3, 'reps': 9, 'rir': 2.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '目录、模板和最近训练已缓存在这台设备。可断网继续记录。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['8'], 'local_session_count': 1, 'current_set_revision': 3, 'pending': [], 'local_status': 'in_progress'}}
+healthzip-sync OPTIONS /v1/training/events "OPTIONS /v1/training/events HTTP/1.1" 204 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+07_after_edit_only_rir {'server': {'revision': 1, 'session_status': 'in_progress', 'session_rpe': None, 'duration_seconds': None, 'ended_at': None, 'feedback': None, 'completed_sets': 1, 'sets': [{'revision': 4, 'reps': 8, 'rir': 1.0, 'completion_state': 'completed'}], 'unresolved': 0, 'session_count': 1}, 'ui': {'notice': '全部待发送事件已收到回执；重复请求不会增加真实训练组。', 'queue': '0 个事件待同步；本机保存 1 场训练。', 'conflicts': '', 'reps': ['8'], 'local_session_count': 1, 'current_set_revision': 4, 'pending': [], 'local_status': 'in_progress'}}
