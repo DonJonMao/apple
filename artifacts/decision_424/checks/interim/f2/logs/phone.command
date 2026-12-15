@@ -1,0 +1,1 @@
+python tests/training/offline_browser_check.py 

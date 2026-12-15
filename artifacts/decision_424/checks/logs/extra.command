@@ -1,0 +1,1 @@
+bash /home/sn_maozhifang/apple/artifacts/decision_424/scripts/prior/reports.sh /run/user/22632/hz424/f4/extras 

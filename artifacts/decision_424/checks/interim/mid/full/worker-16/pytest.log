@@ -1,0 +1,146 @@
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+.................................................................F...... [ 97%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_questions_share_training_replay_but_keep_exact_original_endpoint_scopes _
+
+tmp_path = PosixPath('/run/user/22632/hz424/fullmid/worker-16/pytest-base/test_questions_share_training_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff91f82910>
+
+    def test_questions_share_training_replay_but_keep_exact_original_endpoint_scopes(tmp_path, monkeypatch):
+        with closing(Repository(tmp_path / "question-reuse.db")) as repo:
+            seed_monthly_v3(repo)
+            for day in ("2026-10-31", "2026-12-01"):
+                _actual_session(repo, day, {BENCH: 8, INCLINE: 8, FLY: 12}, ORDER)
+            start, end, cutoff = map(instant, ("2026-11-01T00:00:00+08:00", "2026-12-01T00:00:00+08:00",
+                                             "2026-12-02T00:00:00+08:00"))
+            expected_main = body_questions._training(repo, start, end, cutoff.isoformat())
+            expected_events = body_questions._training(repo, start - timedelta(hours=24), cutoff, cutoff.isoformat())
+            real_training, real_render = body_questions._training, body_questions._render_question
+            training_calls, captured = [], {}
+    
+            def training(*args):
+                training_calls.append(args[1:])
+                return real_training(*args)
+    
+            def render(qid, series, sessions, sets, *args, **kwargs):
+                captured[qid] = {"main": (sessions, sets), "events": (kwargs["event_sessions"], kwargs["event_sets"])}
+                return real_render(qid, series, sessions, sets, *args, **kwargs)
+    
+            monkeypatch.setattr(body_questions, "_training", training)
+            monkeypatch.setattr(body_questions, "_render_question", render)
+>           body_questions.question_views(repo, window_start=start.isoformat(), window_end=end.isoformat(),
+                cutoff_time=cutoff.isoformat(), timezone_name="Asia/Shanghai", source_filter=(),
+                question_ids=("W1", "E"), period="month", cycle_enabled=False)
+
+tests/integration/test_report_assembly_reuse.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/healthzip/analytics/body_questions.py:1260: in question_views
+    return cached(
+src/healthzip/analytics/cache.py:80: in cached
+    value = compute()
+            ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def compute():
+        # Ordinary heart rate is high-frequency. W3 needs actual workout samples
+        # only; use the indexed workout supports rather than loading the year of HR.
+        scientific_fields = [
+            f for f in fields if f not in {"heart_rate_bpm", "workout_heart_rate_bpm"}
+        ]
+        workouts = (
+            _rows(repo, "workout", None, start, end, cutoff.isoformat(), sources)
+            if "W3" in ids
+            else []
+        )
+        health = (
+            _rows(repo, "health_sample", scientific_fields, lower, end, cutoff.isoformat(), sources)
+            if scientific_fields
+            else []
+        )
+        # Read only the extra SDNN dates needed by the predeclared exploratory
+        # scope. The report-period comparisons keep their existing boundaries.
+        if association_window is not None and association_start < lower:
+            health += [row for row in _rows(repo, "health_sample", ["hrv_sdnn_ms"],
+                       association_start, lower, cutoff.isoformat(), sources)
+                       if instant(row["event_end"]) < lower]
+        workout_hrs = {}
+        for w in workouts:
+            a, b = max(start, instant(w["event_start"])), min(end, instant(w["event_end"]))
+            if a >= b:
+                continue
+            for hr in _rows(
+                repo, "health_sample", ["heart_rate_bpm"], a, b, cutoff.isoformat(), sources
+            ):
+                if a <= instant(hr["event_end"]) < b:
+                    obs = workout_hrs.setdefault(hr["id"], {**hr, "workout_ids": []})
+                    obs["workout_ids"].append(w["id"])
+        health += list(workout_hrs.values())
+        for field in set(fields) & {
+            "body_mass_kg",
+            "height_cm",
+            "body_fat_fraction",
+            "lean_body_mass_kg",
+        }:
+            health += _rows(
+                repo, "body_measurement", [field], lower, end, cutoff.isoformat(), sources
+            )
+        for field in fields:
+            health += alternate_rows(
+                repo, field, lower, end, cutoff.isoformat(), timezone_name, sources, health
+            )
+        grouped = defaultdict(list)
+        for r in health:
+            grouped[r.get("canonical_type")].append(r)
+        grouped["workout_heart_rate_bpm"] = list(workout_hrs.values())
+        support_window = Window(
+            (min(lower, association_start) - timedelta(hours=24)).isoformat()
+            if association_window is not None else (lower - timedelta(hours=24)).isoformat(),
+            min(cutoff, end + timedelta(hours=48)).isoformat(),
+            cutoff.isoformat(),
+            timezone_name,
+        )
+        sleep_rows = (
+            _rows(
+                repo,
+                "health_sample",
+                ["sleep_stage"],
+                instant(support_window.start),
+                instant(support_window.end),
+                cutoff.isoformat(),
+                sources,
+            )
+            if "sleep_stage" in fields
+            else []
+        )
+        episodes = observed_sleep_episodes(sleep_rows, support_window)
+        intervals = [
+            (instant(i["start"]), instant(i["end"]), e["episode_id"])
+            for e in episodes
+            for i in e["intervals"]
+        ]
+        for field in (
+            "oxygen_saturation_fraction",
+            "respiratory_rate_bpm",
+            "sleeping_wrist_temperature_c",
+        ):
+            for row in grouped.get(field, []):
+                row["sleep_episode_ids"] = [
+                    eid for a, b, eid in intervals if a <= instant(row["event_end"]) < b
+                ]
+        comparison_series = {k: _points(k, grouped[k], comparison_window, [], episodes) for k in fields}
+        series = {k: {stream: [p for p in values if start <= instant(p.get("allocation_at", p["observed_at"])) < end]
+                      for stream, values in streams.items()} for k, streams in comparison_series.items()}
+        training_needed = any(q in {"W1", "W2", "W4", "W5", "W8", "E"} for q in ids)
+        event_sessions, event_sets = (None, None)
+        attempts = [] if "W1" in ids else None
+        if any(i in {"E", "W8"} for i in ids):
+>           event_sessions, event_sets = _training(
+                repo, start - timedelta(hours=24), min(end + timedelta(hours=24), cutoff), cutoff.isoformat(), attempts=attempts)
+E           TypeError: test_questions_share_training_replay_but_keep_exact_original_endpoint_scopes.<locals>.training() got an unexpected keyword argument 'attempts'
+
+src/healthzip/analytics/body_questions.py:1182: TypeError
+=========================== short test summary info ============================
+FAILED tests/integration/test_report_assembly_reuse.py::test_questions_share_training_replay_but_keep_exact_original_endpoint_scopes
+1 failed, 221 passed in 95.88s (0:01:35)

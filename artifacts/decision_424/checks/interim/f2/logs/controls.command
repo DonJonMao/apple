@@ -1,0 +1,1 @@
+python /run/user/22632/hz424/f2/root/controls.py 

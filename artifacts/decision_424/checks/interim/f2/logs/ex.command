@@ -1,0 +1,1 @@
+env OUT=/run/user/22632/hz424/f2/explanation READY=1 python /home/sn_maozhifang/apple/artifacts/decision_422/explanation/success.py 

@@ -1,0 +1,1 @@
+node --test tests/training/strength_calendar_keys_check.cjs tests/training/strength_picker_events_check.cjs 

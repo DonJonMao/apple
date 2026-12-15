@@ -1,0 +1,1986 @@
+{
+  "inputs": [
+    {
+      "at": "2026-11-18T18:00:00+08:00",
+      "exercise": "psa.ex.assisted_pull_up",
+      "condition": {
+        "equipment_instance_id": "device",
+        "load_basis": "assistance_setting",
+        "load_basis_confirmed": true,
+        "side": "both",
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "grip": "normal"
+        },
+        "settings_confirmed": true
+      },
+      "actual": {
+        "completion_state": "completed",
+        "reps": 12,
+        "rir": 2,
+        "load_value": 15,
+        "load_unit": "kg"
+      }
+    },
+    {
+      "at": "2026-11-21T18:00:00+08:00",
+      "exercise": "psa.ex.assisted_pull_up",
+      "condition": {
+        "equipment_instance_id": "device",
+        "load_basis": "assistance_setting",
+        "load_basis_confirmed": true,
+        "side": "both",
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "grip": "normal"
+        },
+        "settings_confirmed": true
+      },
+      "actual": {
+        "completion_state": "completed",
+        "reps": 10,
+        "rir": 2,
+        "load_value": 15,
+        "load_unit": "kg"
+      }
+    },
+    {
+      "at": "2026-11-25T18:00:00+08:00",
+      "exercise": "psa.ex.assisted_pull_up",
+      "condition": {
+        "equipment_instance_id": "device",
+        "load_basis": "assistance_setting",
+        "load_basis_confirmed": true,
+        "side": "both",
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "grip": "normal"
+        },
+        "settings_confirmed": true
+      },
+      "actual": {
+        "completion_state": "completed",
+        "reps": 8,
+        "rir": 2,
+        "load_value": 15,
+        "load_unit": "kg"
+      }
+    }
+  ],
+  "definition": {
+    "aliases_zh": [
+      "助力引体向上"
+    ],
+    "comparability_dimensions": [
+      "exercise_definition_version",
+      "equipment_instance_id",
+      "load_basis",
+      "laterality_and_rep_semantics",
+      "rom_protocol",
+      "mechanically_relevant_settings",
+      "seat_or_pad_setting",
+      "load_label_unit"
+    ],
+    "contraction_or_task_type": "assisted_dynamic",
+    "default_load_basis": "assistance_setting",
+    "definition_version": 1,
+    "display_regions": [
+      "back"
+    ],
+    "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+    "equipment_type": "assisted_machine",
+    "exercise_id": "psa.ex.assisted_pull_up",
+    "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+    "laterality": "bilateral",
+    "load_basis_must_be_user_confirmed": true,
+    "load_fields": [
+      "body_mass_kg_optional",
+      "assistance_value",
+      "assistance_unit"
+    ],
+    "media": [],
+    "movement_patterns": [
+      "vertical_pull"
+    ],
+    "muscle_participation_proposals": [
+      {
+        "muscle_id": "latissimus_dorsi",
+        "proposed_role": "direct",
+        "quantitative_use_allowed": false,
+        "review_status": "unreviewed",
+        "source_ids": []
+      },
+      {
+        "muscle_id": "elbow_flexors",
+        "proposed_role": "indirect",
+        "quantitative_use_allowed": false,
+        "review_status": "unreviewed",
+        "source_ids": []
+      }
+    ],
+    "name_zh": "辅助引体向上",
+    "optional_actual_fields": [
+      "rir",
+      "rpe_with_scale",
+      "stop_reason",
+      "quality_note",
+      "pain_flag",
+      "actual_rest_s"
+    ],
+    "recording_mode": "repetitions",
+    "required_actual_fields": [
+      "reps",
+      "completion_state"
+    ],
+    "scientific_review": {
+      "reviewed_at": null,
+      "reviewer": null,
+      "source_ids": [],
+      "status": "unreviewed"
+    },
+    "technique_cues": [],
+    "custom": false,
+    "owner_id": "public",
+    "name": "辅助引体向上",
+    "revision": 1,
+    "active": true
+  },
+  "raw": [
+    {
+      "added_load_kg": null,
+      "assistance_value": null,
+      "available_at": "2026-11-18T18:04:00+08:00",
+      "body_mass_kg": null,
+      "catalog_id": "psa.ex.assisted_pull_up",
+      "catalog_mapping_status": "user_confirmed",
+      "comparability_status": "user_confirmed",
+      "completion_state": "completed",
+      "condition": {
+        "comparability_status": "user_confirmed",
+        "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+        "definition_version": 1,
+        "equipment_instance_id": "device",
+        "exercise_id": "psa.ex.assisted_pull_up",
+        "load_basis": "assistance_setting",
+        "load_basis_confirmed": true,
+        "measurement_mode": "repetitions",
+        "missing_comparability_fields": [],
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "grip": "normal"
+        },
+        "settings_confirmed": true,
+        "side": "both",
+        "user_id": "local"
+      },
+      "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e\",\"definition_version\":1,\"equipment_instance_id\":\"device\",\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"grip\":\"normal\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+      "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+      "definition_version": 1,
+      "deleted_at": null,
+      "distance_m": null,
+      "duration_s": null,
+      "ended_at": "2026-11-18T18:04:00+08:00",
+      "equipment": "assisted_machine",
+      "event_id": "3ae01479-0759-4bee-bd2a-a43a51a7c0ee",
+      "exercise_id": "psa.ex.assisted_pull_up",
+      "exercise_name": "辅助引体向上",
+      "fingerprint": "v13:cf269b45-b21b-5755-b60e-02ceb626472f",
+      "id": 1,
+      "import_batch_id": null,
+      "legacy_raw_value": null,
+      "load_basis": "assistance_setting",
+      "load_unit": "kg",
+      "load_value": "15",
+      "notes": null,
+      "pain_flag": null,
+      "parent_set_uuid": null,
+      "planned": {},
+      "planned_json": "{}",
+      "quality_note": null,
+      "quality_status": null,
+      "range_of_motion": "full",
+      "recorded_at": "2026-11-18T18:00:00+08:00",
+      "reference_declared_at": null,
+      "reference_selection": null,
+      "reference_selection_json": null,
+      "reference_set": null,
+      "relation_group_id": null,
+      "relation_kind": null,
+      "repetition_semantics": "simultaneous",
+      "reps": 12,
+      "rest_actual_s": null,
+      "rest_derivation": {
+        "algorithm_version": "adjacent_endpoints_v2",
+        "current_started_at": null,
+        "previous_ended_at": null,
+        "previous_set_uuid": null,
+        "reason": "missing_current_start"
+      },
+      "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+      "rest_recorded_method": null,
+      "rest_recorded_s": null,
+      "reviewed_anatomy_snapshot": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_qualifier": null,
+      "rpe": null,
+      "rpe_scale": null,
+      "session_exercise_id": "5aaa8e75-1d46-5887-87b8-93036e17a781",
+      "session_id": 1,
+      "set_date": "2026-11-18",
+      "set_number": 1,
+      "set_type": "work",
+      "set_uuid": "cf269b45-b21b-5755-b60e-02ceb626472f",
+      "side": "both",
+      "source_method": "manual",
+      "source_record_id": null,
+      "started_at": null,
+      "status": "saved",
+      "stop_reason": null,
+      "user_id": "local",
+      "variation": null,
+      "warmup": 0,
+      "weight_kg": 15.0,
+      "session_deleted_at": null,
+      "session_status": "completed",
+      "session_started_at": "2026-11-18T18:00:00+08:00",
+      "conflicted": false
+    },
+    {
+      "added_load_kg": null,
+      "assistance_value": null,
+      "available_at": "2026-11-21T18:04:00+08:00",
+      "body_mass_kg": null,
+      "catalog_id": "psa.ex.assisted_pull_up",
+      "catalog_mapping_status": "user_confirmed",
+      "comparability_status": "user_confirmed",
+      "completion_state": "completed",
+      "condition": {
+        "comparability_status": "user_confirmed",
+        "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+        "definition_version": 1,
+        "equipment_instance_id": "device",
+        "exercise_id": "psa.ex.assisted_pull_up",
+        "load_basis": "assistance_setting",
+        "load_basis_confirmed": true,
+        "measurement_mode": "repetitions",
+        "missing_comparability_fields": [],
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "grip": "normal"
+        },
+        "settings_confirmed": true,
+        "side": "both",
+        "user_id": "local"
+      },
+      "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e\",\"definition_version\":1,\"equipment_instance_id\":\"device\",\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"grip\":\"normal\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+      "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+      "definition_version": 1,
+      "deleted_at": null,
+      "distance_m": null,
+      "duration_s": null,
+      "ended_at": "2026-11-21T18:04:00+08:00",
+      "equipment": "assisted_machine",
+      "event_id": "5b37c33f-883d-42cc-83e1-74691f915109",
+      "exercise_id": "psa.ex.assisted_pull_up",
+      "exercise_name": "辅助引体向上",
+      "fingerprint": "v13:0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+      "id": 2,
+      "import_batch_id": null,
+      "legacy_raw_value": null,
+      "load_basis": "assistance_setting",
+      "load_unit": "kg",
+      "load_value": "15",
+      "notes": null,
+      "pain_flag": null,
+      "parent_set_uuid": null,
+      "planned": {},
+      "planned_json": "{}",
+      "quality_note": null,
+      "quality_status": null,
+      "range_of_motion": "full",
+      "recorded_at": "2026-11-21T18:00:00+08:00",
+      "reference_declared_at": null,
+      "reference_selection": null,
+      "reference_selection_json": null,
+      "reference_set": null,
+      "relation_group_id": null,
+      "relation_kind": null,
+      "repetition_semantics": "simultaneous",
+      "reps": 10,
+      "rest_actual_s": null,
+      "rest_derivation": {
+        "algorithm_version": "adjacent_endpoints_v2",
+        "current_started_at": null,
+        "previous_ended_at": null,
+        "previous_set_uuid": null,
+        "reason": "missing_current_start"
+      },
+      "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+      "rest_recorded_method": null,
+      "rest_recorded_s": null,
+      "reviewed_anatomy_snapshot": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_qualifier": null,
+      "rpe": null,
+      "rpe_scale": null,
+      "session_exercise_id": "fdfed737-a0ec-5eb4-849c-94f0e536a495",
+      "session_id": 2,
+      "set_date": "2026-11-21",
+      "set_number": 1,
+      "set_type": "work",
+      "set_uuid": "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+      "side": "both",
+      "source_method": "manual",
+      "source_record_id": null,
+      "started_at": null,
+      "status": "saved",
+      "stop_reason": null,
+      "user_id": "local",
+      "variation": null,
+      "warmup": 0,
+      "weight_kg": 15.0,
+      "session_deleted_at": null,
+      "session_status": "completed",
+      "session_started_at": "2026-11-21T18:00:00+08:00",
+      "conflicted": false
+    },
+    {
+      "added_load_kg": null,
+      "assistance_value": null,
+      "available_at": "2026-11-25T18:04:00+08:00",
+      "body_mass_kg": null,
+      "catalog_id": "psa.ex.assisted_pull_up",
+      "catalog_mapping_status": "user_confirmed",
+      "comparability_status": "user_confirmed",
+      "completion_state": "completed",
+      "condition": {
+        "comparability_status": "user_confirmed",
+        "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+        "definition_version": 1,
+        "equipment_instance_id": "device",
+        "exercise_id": "psa.ex.assisted_pull_up",
+        "load_basis": "assistance_setting",
+        "load_basis_confirmed": true,
+        "measurement_mode": "repetitions",
+        "missing_comparability_fields": [],
+        "repetition_semantics": "simultaneous",
+        "rom_protocol": "full",
+        "settings": {
+          "grip": "normal"
+        },
+        "settings_confirmed": true,
+        "side": "both",
+        "user_id": "local"
+      },
+      "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e\",\"definition_version\":1,\"equipment_instance_id\":\"device\",\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"grip\":\"normal\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+      "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+      "definition_version": 1,
+      "deleted_at": null,
+      "distance_m": null,
+      "duration_s": null,
+      "ended_at": "2026-11-25T18:04:00+08:00",
+      "equipment": "assisted_machine",
+      "event_id": "8369a24f-14f7-4d31-9d44-db3b56ada003",
+      "exercise_id": "psa.ex.assisted_pull_up",
+      "exercise_name": "辅助引体向上",
+      "fingerprint": "v13:0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+      "id": 3,
+      "import_batch_id": null,
+      "legacy_raw_value": null,
+      "load_basis": "assistance_setting",
+      "load_unit": "kg",
+      "load_value": "15",
+      "notes": null,
+      "pain_flag": null,
+      "parent_set_uuid": null,
+      "planned": {},
+      "planned_json": "{}",
+      "quality_note": null,
+      "quality_status": null,
+      "range_of_motion": "full",
+      "recorded_at": "2026-11-25T18:00:00+08:00",
+      "reference_declared_at": null,
+      "reference_selection": null,
+      "reference_selection_json": null,
+      "reference_set": null,
+      "relation_group_id": null,
+      "relation_kind": null,
+      "repetition_semantics": "simultaneous",
+      "reps": 8,
+      "rest_actual_s": null,
+      "rest_derivation": {
+        "algorithm_version": "adjacent_endpoints_v2",
+        "current_started_at": null,
+        "previous_ended_at": null,
+        "previous_set_uuid": null,
+        "reason": "missing_current_start"
+      },
+      "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+      "rest_recorded_method": null,
+      "rest_recorded_s": null,
+      "reviewed_anatomy_snapshot": null,
+      "revision": 2,
+      "rir": 2.0,
+      "rir_qualifier": null,
+      "rpe": null,
+      "rpe_scale": null,
+      "session_exercise_id": "ccd606f2-c4ef-505d-97b5-8465eca5eb05",
+      "session_id": 3,
+      "set_date": "2026-11-25",
+      "set_number": 1,
+      "set_type": "work",
+      "set_uuid": "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+      "side": "both",
+      "source_method": "manual",
+      "source_record_id": null,
+      "started_at": null,
+      "status": "saved",
+      "stop_reason": null,
+      "user_id": "local",
+      "variation": null,
+      "warmup": 0,
+      "weight_kg": 15.0,
+      "session_deleted_at": null,
+      "session_status": "completed",
+      "session_started_at": "2026-11-25T18:00:00+08:00",
+      "conflicted": false
+    }
+  ],
+  "history": {
+    "restriction_records": [],
+    "resolved_restrictions": [],
+    "latest_work_completions": [],
+    "status": "history_not_comparable",
+    "match_version": "daily-exercise-history-1.1.0",
+    "latest_session": {
+      "id": 3,
+      "session_uuid": "1a7610b0-8da9-5a40-baad-b7ab6a4327f1",
+      "session_status": "completed",
+      "revision": 2,
+      "started_at": "2026-11-25T18:00:00+08:00",
+      "ended_at": "2026-11-25T18:07:00+08:00",
+      "available_at": "2026-11-25T18:07:00+08:00",
+      "deleted_at": null,
+      "status": "completed",
+      "latest_known_time_only": false,
+      "occurred_at": "2026-11-25T10:04:00+00:00",
+      "days_since": 5.247210648148148,
+      "recorded_set_uuids": [
+        "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+      ]
+    },
+    "latest_known_time_only": false,
+    "records": [
+      {
+        "added_load_kg": null,
+        "assistance_value": null,
+        "available_at": "2026-11-25T18:04:00+08:00",
+        "body_mass_kg": null,
+        "catalog_id": "psa.ex.assisted_pull_up",
+        "catalog_mapping_status": "user_confirmed",
+        "comparability_status": "user_confirmed",
+        "completion_state": "completed",
+        "condition": {
+          "comparability_status": "user_confirmed",
+          "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+          "definition_version": 1,
+          "equipment_instance_id": "device",
+          "exercise_id": "psa.ex.assisted_pull_up",
+          "load_basis": "assistance_setting",
+          "load_basis_confirmed": true,
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [],
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "grip": "normal"
+          },
+          "settings_confirmed": true,
+          "side": "both",
+          "user_id": "local"
+        },
+        "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e\",\"definition_version\":1,\"equipment_instance_id\":\"device\",\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"grip\":\"normal\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+        "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+        "definition_version": 1,
+        "deleted_at": null,
+        "distance_m": null,
+        "duration_s": null,
+        "ended_at": "2026-11-25T18:04:00+08:00",
+        "equipment": "assisted_machine",
+        "event_id": "8369a24f-14f7-4d31-9d44-db3b56ada003",
+        "exercise_id": "psa.ex.assisted_pull_up",
+        "exercise_name": "辅助引体向上",
+        "fingerprint": "v13:0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+        "id": 3,
+        "import_batch_id": null,
+        "legacy_raw_value": null,
+        "load_basis": "assistance_setting",
+        "load_unit": "kg",
+        "load_value": "15",
+        "notes": null,
+        "pain_flag": null,
+        "parent_set_uuid": null,
+        "planned": {},
+        "planned_json": "{}",
+        "quality_note": null,
+        "quality_status": null,
+        "range_of_motion": "full",
+        "recorded_at": "2026-11-25T18:00:00+08:00",
+        "reference_declared_at": null,
+        "reference_selection": null,
+        "reference_selection_json": null,
+        "reference_set": null,
+        "relation_group_id": null,
+        "relation_kind": null,
+        "repetition_semantics": "simultaneous",
+        "reps": 8,
+        "rest_actual_s": null,
+        "rest_derivation": {
+          "algorithm_version": "adjacent_endpoints_v2",
+          "current_started_at": null,
+          "previous_ended_at": null,
+          "previous_set_uuid": null,
+          "reason": "missing_current_start"
+        },
+        "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+        "rest_recorded_method": null,
+        "rest_recorded_s": null,
+        "reviewed_anatomy_snapshot": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_qualifier": null,
+        "rpe": null,
+        "rpe_scale": null,
+        "session_exercise_id": "ccd606f2-c4ef-505d-97b5-8465eca5eb05",
+        "session_id": 3,
+        "set_date": "2026-11-25",
+        "set_number": 1,
+        "set_type": "work",
+        "set_uuid": "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+        "side": "both",
+        "source_method": "manual",
+        "source_record_id": null,
+        "started_at": null,
+        "status": "saved",
+        "stop_reason": null,
+        "user_id": "local",
+        "variation": null,
+        "warmup": 0,
+        "weight_kg": 15.0,
+        "session_deleted_at": null,
+        "session_status": "completed",
+        "session_started_at": "2026-11-25T18:00:00+08:00",
+        "conflicted": false,
+        "session_uuid": "1a7610b0-8da9-5a40-baad-b7ab6a4327f1",
+        "daily_comparability": {
+          "comparable": false,
+          "reason_codes": [
+            "daily_physical_condition_changed"
+          ],
+          "daily_identity": {
+            "version": "daily-exercise-history-1.1.0",
+            "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+            "reason_codes": []
+          },
+          "current_daily_identity": {
+            "version": "daily-exercise-history-1.1.0",
+            "condition_key": "1ac5a30a897b33d0de6bb1e4732a477a079908d169b9af082c53e1bc944a34c5",
+            "reason_codes": []
+          },
+          "strict_task_id": "1675f32d01d37f3fdf698bef890bd350e802796f3da0e89184848470a3772855",
+          "current_strict_task_id": "f6e971a50809fae1df20f259b06fb70fcc4eb43f63c01992020736db7f99ee3a"
+        },
+        "instance_position": 0,
+        "daily_fact_limitations": [],
+        "daily_occurrence_time": "2026-11-25T10:04:00+00:00",
+        "daily_occurrence_time_source": "set_actual_time"
+      }
+    ],
+    "unranked_records": [],
+    "limitations": [
+      "recorded_sets_do_not_establish_complete_session_coverage",
+      "historical_performance_is_observation_not_current_capacity",
+      "some_latest_records_not_physically_comparable"
+    ],
+    "unresolved_inventory": [],
+    "older_sessions": [
+      {
+        "session_id": 1,
+        "occurred_at": "2026-11-18T10:04:00+00:00",
+        "status": "completed",
+        "records": [
+          {
+            "added_load_kg": null,
+            "assistance_value": null,
+            "available_at": "2026-11-18T18:04:00+08:00",
+            "body_mass_kg": null,
+            "catalog_id": "psa.ex.assisted_pull_up",
+            "catalog_mapping_status": "user_confirmed",
+            "comparability_status": "user_confirmed",
+            "completion_state": "completed",
+            "condition": {
+              "comparability_status": "user_confirmed",
+              "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+              "definition_version": 1,
+              "equipment_instance_id": "device",
+              "exercise_id": "psa.ex.assisted_pull_up",
+              "load_basis": "assistance_setting",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [],
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "full",
+              "settings": {
+                "grip": "normal"
+              },
+              "settings_confirmed": true,
+              "side": "both",
+              "user_id": "local"
+            },
+            "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e\",\"definition_version\":1,\"equipment_instance_id\":\"device\",\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"grip\":\"normal\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+            "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+            "definition_version": 1,
+            "deleted_at": null,
+            "distance_m": null,
+            "duration_s": null,
+            "ended_at": "2026-11-18T18:04:00+08:00",
+            "equipment": "assisted_machine",
+            "event_id": "3ae01479-0759-4bee-bd2a-a43a51a7c0ee",
+            "exercise_id": "psa.ex.assisted_pull_up",
+            "exercise_name": "辅助引体向上",
+            "fingerprint": "v13:cf269b45-b21b-5755-b60e-02ceb626472f",
+            "id": 1,
+            "import_batch_id": null,
+            "legacy_raw_value": null,
+            "load_basis": "assistance_setting",
+            "load_unit": "kg",
+            "load_value": "15",
+            "notes": null,
+            "pain_flag": null,
+            "parent_set_uuid": null,
+            "planned": {},
+            "planned_json": "{}",
+            "quality_note": null,
+            "quality_status": null,
+            "range_of_motion": "full",
+            "recorded_at": "2026-11-18T18:00:00+08:00",
+            "reference_declared_at": null,
+            "reference_selection": null,
+            "reference_selection_json": null,
+            "reference_set": null,
+            "relation_group_id": null,
+            "relation_kind": null,
+            "repetition_semantics": "simultaneous",
+            "reps": 12,
+            "rest_actual_s": null,
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_method": null,
+            "rest_recorded_s": null,
+            "reviewed_anatomy_snapshot": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_qualifier": null,
+            "rpe": null,
+            "rpe_scale": null,
+            "session_exercise_id": "5aaa8e75-1d46-5887-87b8-93036e17a781",
+            "session_id": 1,
+            "set_date": "2026-11-18",
+            "set_number": 1,
+            "set_type": "work",
+            "set_uuid": "cf269b45-b21b-5755-b60e-02ceb626472f",
+            "side": "both",
+            "source_method": "manual",
+            "source_record_id": null,
+            "started_at": null,
+            "status": "saved",
+            "stop_reason": null,
+            "user_id": "local",
+            "variation": null,
+            "warmup": 0,
+            "weight_kg": 15.0,
+            "session_deleted_at": null,
+            "session_status": "completed",
+            "session_started_at": "2026-11-18T18:00:00+08:00",
+            "conflicted": false,
+            "session_uuid": "a1394244-b700-5431-b7d7-7a8a049aac72",
+            "daily_comparability": {
+              "comparable": false,
+              "reason_codes": [
+                "daily_physical_condition_changed"
+              ],
+              "daily_identity": {
+                "version": "daily-exercise-history-1.1.0",
+                "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+                "reason_codes": []
+              },
+              "current_daily_identity": {
+                "version": "daily-exercise-history-1.1.0",
+                "condition_key": "1ac5a30a897b33d0de6bb1e4732a477a079908d169b9af082c53e1bc944a34c5",
+                "reason_codes": []
+              },
+              "strict_task_id": "1675f32d01d37f3fdf698bef890bd350e802796f3da0e89184848470a3772855",
+              "current_strict_task_id": "f6e971a50809fae1df20f259b06fb70fcc4eb43f63c01992020736db7f99ee3a"
+            },
+            "instance_position": 0,
+            "daily_fact_limitations": [],
+            "daily_occurrence_time": "2026-11-18T10:04:00+00:00",
+            "daily_occurrence_time_source": "set_actual_time"
+          }
+        ]
+      },
+      {
+        "session_id": 2,
+        "occurred_at": "2026-11-21T10:04:00+00:00",
+        "status": "completed",
+        "records": [
+          {
+            "added_load_kg": null,
+            "assistance_value": null,
+            "available_at": "2026-11-21T18:04:00+08:00",
+            "body_mass_kg": null,
+            "catalog_id": "psa.ex.assisted_pull_up",
+            "catalog_mapping_status": "user_confirmed",
+            "comparability_status": "user_confirmed",
+            "completion_state": "completed",
+            "condition": {
+              "comparability_status": "user_confirmed",
+              "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+              "definition_version": 1,
+              "equipment_instance_id": "device",
+              "exercise_id": "psa.ex.assisted_pull_up",
+              "load_basis": "assistance_setting",
+              "load_basis_confirmed": true,
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [],
+              "repetition_semantics": "simultaneous",
+              "rom_protocol": "full",
+              "settings": {
+                "grip": "normal"
+              },
+              "settings_confirmed": true,
+              "side": "both",
+              "user_id": "local"
+            },
+            "condition_json": "{\"comparability_status\":\"user_confirmed\",\"condition_key\":\"e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e\",\"definition_version\":1,\"equipment_instance_id\":\"device\",\"exercise_id\":\"psa.ex.assisted_pull_up\",\"load_basis\":\"assistance_setting\",\"load_basis_confirmed\":true,\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[],\"repetition_semantics\":\"simultaneous\",\"rom_protocol\":\"full\",\"settings\":{\"grip\":\"normal\"},\"settings_confirmed\":true,\"side\":\"both\",\"user_id\":\"local\"}",
+            "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+            "definition_version": 1,
+            "deleted_at": null,
+            "distance_m": null,
+            "duration_s": null,
+            "ended_at": "2026-11-21T18:04:00+08:00",
+            "equipment": "assisted_machine",
+            "event_id": "5b37c33f-883d-42cc-83e1-74691f915109",
+            "exercise_id": "psa.ex.assisted_pull_up",
+            "exercise_name": "辅助引体向上",
+            "fingerprint": "v13:0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+            "id": 2,
+            "import_batch_id": null,
+            "legacy_raw_value": null,
+            "load_basis": "assistance_setting",
+            "load_unit": "kg",
+            "load_value": "15",
+            "notes": null,
+            "pain_flag": null,
+            "parent_set_uuid": null,
+            "planned": {},
+            "planned_json": "{}",
+            "quality_note": null,
+            "quality_status": null,
+            "range_of_motion": "full",
+            "recorded_at": "2026-11-21T18:00:00+08:00",
+            "reference_declared_at": null,
+            "reference_selection": null,
+            "reference_selection_json": null,
+            "reference_set": null,
+            "relation_group_id": null,
+            "relation_kind": null,
+            "repetition_semantics": "simultaneous",
+            "reps": 10,
+            "rest_actual_s": null,
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_method": null,
+            "rest_recorded_s": null,
+            "reviewed_anatomy_snapshot": null,
+            "revision": 2,
+            "rir": 2.0,
+            "rir_qualifier": null,
+            "rpe": null,
+            "rpe_scale": null,
+            "session_exercise_id": "fdfed737-a0ec-5eb4-849c-94f0e536a495",
+            "session_id": 2,
+            "set_date": "2026-11-21",
+            "set_number": 1,
+            "set_type": "work",
+            "set_uuid": "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+            "side": "both",
+            "source_method": "manual",
+            "source_record_id": null,
+            "started_at": null,
+            "status": "saved",
+            "stop_reason": null,
+            "user_id": "local",
+            "variation": null,
+            "warmup": 0,
+            "weight_kg": 15.0,
+            "session_deleted_at": null,
+            "session_status": "completed",
+            "session_started_at": "2026-11-21T18:00:00+08:00",
+            "conflicted": false,
+            "session_uuid": "b604ffc1-53df-5e29-8e31-112bb68f7ede",
+            "daily_comparability": {
+              "comparable": false,
+              "reason_codes": [
+                "daily_physical_condition_changed"
+              ],
+              "daily_identity": {
+                "version": "daily-exercise-history-1.1.0",
+                "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+                "reason_codes": []
+              },
+              "current_daily_identity": {
+                "version": "daily-exercise-history-1.1.0",
+                "condition_key": "1ac5a30a897b33d0de6bb1e4732a477a079908d169b9af082c53e1bc944a34c5",
+                "reason_codes": []
+              },
+              "strict_task_id": "1675f32d01d37f3fdf698bef890bd350e802796f3da0e89184848470a3772855",
+              "current_strict_task_id": "f6e971a50809fae1df20f259b06fb70fcc4eb43f63c01992020736db7f99ee3a"
+            },
+            "instance_position": 0,
+            "daily_fact_limitations": [],
+            "daily_occurrence_time": "2026-11-21T10:04:00+00:00",
+            "daily_occurrence_time_source": "set_actual_time"
+          }
+        ]
+      }
+    ],
+    "selection": {
+      "match_version": "daily-exercise-history-1.1.0",
+      "cutoff_time": "2026-11-30T23:59:59+08:00",
+      "search_scope": "all_visible_training_events_no_history_horizon",
+      "current_session_excluded": -1,
+      "candidate_sessions": [
+        1,
+        2,
+        3
+      ],
+      "tied_latest_session_ids": [],
+      "deleted_history": [],
+      "task_mapping": [
+        {
+          "set_uuid": "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+          "session_exercise_id": "ccd606f2-c4ef-505d-97b5-8465eca5eb05",
+          "strict_task_id": "1675f32d01d37f3fdf698bef890bd350e802796f3da0e89184848470a3772855",
+          "daily_identity": {
+            "version": "daily-exercise-history-1.1.0",
+            "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+            "reason_codes": []
+          }
+        }
+      ]
+    },
+    "selection_hash": "f54e512b7a2a5c07578e020f85788e98b0071b12f0985982112a32fb4bdf369e",
+    "comparable_set_uuids": []
+  },
+  "questions": [
+    {
+      "id": "W1",
+      "title": "同动作的完成表现怎样变化？",
+      "topic_status": {
+        "state": "descriptive",
+        "has_primary_records": true,
+        "primary_metrics": [],
+        "primary_source_record_ids": [],
+        "has_training": true,
+        "has_goal": false,
+        "action_count": 0,
+        "background_record_count": 0,
+        "missing_dimensions": []
+      },
+      "report_status": "available",
+      "observation": "辅助引体向上 · 第 1 组 · 共 3 场，末两场 2026-11-21 18:04 助力15 kg × 10 次、2026-11-25 18:04 助力15 kg × 8 次，最近 -2 次。",
+      "support": [],
+      "counterevidence": [],
+      "support_count": 0,
+      "counterevidence_count": 0,
+      "steps": [
+        "下次先核对器械、组位与重量口径，再记录实际完成量。有不适先处理，不追上次次数。"
+      ],
+      "rows": [
+        {
+          "type": "set_pair",
+          "exercise": "辅助引体向上",
+          "exercise_id": "psa.ex.assisted_pull_up",
+          "position": 1,
+          "date": "2026-11-25T18:04:00+08:00",
+          "session_id": 3,
+          "first_session_id": 2,
+          "source_record_ids": [
+            "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+            "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+          ],
+          "revisions": [
+            2,
+            2
+          ],
+          "difference": -2.0,
+          "unit": "repetitions",
+          "description": "辅助引体向上 · 第 1 组 · 共 3 场，末两场 2026-11-21 18:04 助力15 kg × 10 次、2026-11-25 18:04 助力15 kg × 8 次，最近 -2 次",
+          "reason": ""
+        },
+        {
+          "type": "strength",
+          "exercise_id": "psa.ex.assisted_pull_up",
+          "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+          "condition_known": true,
+          "condition_limitations": [],
+          "load_basis": "assistance_setting",
+          "set_type": "work",
+          "exercise": "辅助引体向上",
+          "position": 1,
+          "load": 15.0,
+          "unit": "kg",
+          "reps": 8.0,
+          "rir": 2.0,
+          "date": "2026-11-25T18:04:00+08:00",
+          "session_id": 3,
+          "record_count": 3,
+          "first_date": "2026-11-18T18:04:00+08:00",
+          "first_session_id": 1,
+          "first_reps": 12.0,
+          "difference": -4.0,
+          "comparison_identity": "explicit_first_last_recorded_repetitions_not_period_summary",
+          "period_reps_median": 10.0,
+          "source_record_ids": [
+            "cf269b45-b21b-5755-b60e-02ceb626472f",
+            "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+            "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+          ],
+          "rest_seconds": null,
+          "first_rest_seconds": null,
+          "stop_reason": null
+        }
+      ],
+      "association": null,
+      "limitations": [],
+      "training_pairs": {
+        "before_training": [
+          {
+            "session_id": 1,
+            "started_at": "2026-11-18T18:00:00+08:00",
+            "ended_at": "2026-11-18T18:07:00+08:00",
+            "direction": "before_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          },
+          {
+            "session_id": 2,
+            "started_at": "2026-11-21T18:00:00+08:00",
+            "ended_at": "2026-11-21T18:07:00+08:00",
+            "direction": "before_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          },
+          {
+            "session_id": 3,
+            "started_at": "2026-11-25T18:00:00+08:00",
+            "ended_at": "2026-11-25T18:07:00+08:00",
+            "direction": "before_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          }
+        ],
+        "after_training": [
+          {
+            "session_id": 1,
+            "started_at": "2026-11-18T18:00:00+08:00",
+            "ended_at": "2026-11-18T18:07:00+08:00",
+            "direction": "after_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          },
+          {
+            "session_id": 2,
+            "started_at": "2026-11-21T18:00:00+08:00",
+            "ended_at": "2026-11-21T18:07:00+08:00",
+            "direction": "after_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          },
+          {
+            "session_id": 3,
+            "started_at": "2026-11-25T18:00:00+08:00",
+            "ended_at": "2026-11-25T18:07:00+08:00",
+            "direction": "after_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          }
+        ]
+      },
+      "source_workflow": "W1",
+      "ordinary_training": {
+        "version": "ordinary-training-description-1.0",
+        "window": {
+          "start": "2026-10-31T16:00:00+00:00",
+          "end": "2026-11-30T15:59:59+00:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        },
+        "identity": "all_completed_sets_no_reference_or_best_set_selection",
+        "series": [
+          {
+            "series_id": "d3516c26f4ced0be05de2c2389bf3ba6356256cb0bdeaa4ca4b80e33db4dd20e",
+            "exercise_id": "psa.ex.assisted_pull_up",
+            "exercise": "辅助引体向上",
+            "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+            "position": 1,
+            "set_type": "work",
+            "load_basis": "assistance_setting",
+            "unit": "kg",
+            "condition_known": true,
+            "points": [
+              {
+                "record_id": "cf269b45-b21b-5755-b60e-02ceb626472f",
+                "source_record_id": 1,
+                "session_id": 1,
+                "session_exercise_id": "5aaa8e75-1d46-5887-87b8-93036e17a781",
+                "date": "2026-11-18T18:04:00+08:00",
+                "revision": 2,
+                "exercise": "辅助引体向上",
+                "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+                "condition_limitations": [],
+                "recorded_load": "15",
+                "recorded_unit": "kg",
+                "load": 15.0,
+                "unit": "kg",
+                "reps": 12.0,
+                "rir": 2.0,
+                "rir_interval": null,
+                "duration_s": null,
+                "distance_m": null,
+                "stop_reason": null,
+                "pain_flag": null,
+                "quality": null,
+                "rest_seconds": null,
+                "reference_set": false,
+                "physical_condition": {
+                  "equipment_instance_id": "device",
+                  "settings": {
+                    "grip": "normal"
+                  },
+                  "side": "both",
+                  "rom_protocol": "full",
+                  "load_basis": "assistance_setting",
+                  "repetition_semantics": "simultaneous",
+                  "definition_version": 1,
+                  "measurement_mode": "repetitions"
+                }
+              },
+              {
+                "record_id": "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+                "source_record_id": 2,
+                "session_id": 2,
+                "session_exercise_id": "fdfed737-a0ec-5eb4-849c-94f0e536a495",
+                "date": "2026-11-21T18:04:00+08:00",
+                "revision": 2,
+                "exercise": "辅助引体向上",
+                "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+                "condition_limitations": [],
+                "recorded_load": "15",
+                "recorded_unit": "kg",
+                "load": 15.0,
+                "unit": "kg",
+                "reps": 10.0,
+                "rir": 2.0,
+                "rir_interval": null,
+                "duration_s": null,
+                "distance_m": null,
+                "stop_reason": null,
+                "pain_flag": null,
+                "quality": null,
+                "rest_seconds": null,
+                "reference_set": false,
+                "physical_condition": {
+                  "equipment_instance_id": "device",
+                  "settings": {
+                    "grip": "normal"
+                  },
+                  "side": "both",
+                  "rom_protocol": "full",
+                  "load_basis": "assistance_setting",
+                  "repetition_semantics": "simultaneous",
+                  "definition_version": 1,
+                  "measurement_mode": "repetitions"
+                }
+              },
+              {
+                "record_id": "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+                "source_record_id": 3,
+                "session_id": 3,
+                "session_exercise_id": "ccd606f2-c4ef-505d-97b5-8465eca5eb05",
+                "date": "2026-11-25T18:04:00+08:00",
+                "revision": 2,
+                "exercise": "辅助引体向上",
+                "condition_key": "e2c3c7124660ff133917f337b9e76c5121705dba4b140714432bff0db807fe4e",
+                "condition_limitations": [],
+                "recorded_load": "15",
+                "recorded_unit": "kg",
+                "load": 15.0,
+                "unit": "kg",
+                "reps": 8.0,
+                "rir": 2.0,
+                "rir_interval": null,
+                "duration_s": null,
+                "distance_m": null,
+                "stop_reason": null,
+                "pain_flag": null,
+                "quality": null,
+                "rest_seconds": null,
+                "reference_set": false,
+                "physical_condition": {
+                  "equipment_instance_id": "device",
+                  "settings": {
+                    "grip": "normal"
+                  },
+                  "side": "both",
+                  "rom_protocol": "full",
+                  "load_basis": "assistance_setting",
+                  "repetition_semantics": "simultaneous",
+                  "definition_version": 1,
+                  "measurement_mode": "repetitions"
+                }
+              }
+            ],
+            "record_count": 3,
+            "session_count": 3,
+            "comparisons": [
+              {
+                "previous_record_id": "cf269b45-b21b-5755-b60e-02ceb626472f",
+                "record_id": "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+                "first_date": "2026-11-18T18:04:00+08:00",
+                "date": "2026-11-21T18:04:00+08:00",
+                "load_change": 0.0,
+                "load_unit": "kg",
+                "same_load": true,
+                "repetitions_change": -2.0,
+                "same_load_repetitions_change": -2.0,
+                "rir_change": 0.0,
+                "load_meaning": "recorded_load_change",
+                "effort_comparability": "recorded_rir_available_not_calibrated_capacity"
+              },
+              {
+                "previous_record_id": "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+                "record_id": "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+                "first_date": "2026-11-21T18:04:00+08:00",
+                "date": "2026-11-25T18:04:00+08:00",
+                "load_change": 0.0,
+                "load_unit": "kg",
+                "same_load": true,
+                "repetitions_change": -2.0,
+                "same_load_repetitions_change": -2.0,
+                "rir_change": 0.0,
+                "load_meaning": "recorded_load_change",
+                "effort_comparability": "recorded_rir_available_not_calibrated_capacity"
+              }
+            ],
+            "periods": [
+              {
+                "period": "earlier",
+                "start": "2026-10-31T16:00:00+00:00",
+                "end": "2026-11-15T15:59:59.500000+00:00",
+                "record_count": 0,
+                "session_count": 0,
+                "same_load_summaries": []
+              },
+              {
+                "period": "recent",
+                "start": "2026-11-15T15:59:59.500000+00:00",
+                "end": "2026-11-30T15:59:59+00:00",
+                "record_count": 3,
+                "session_count": 3,
+                "same_load_summaries": [
+                  {
+                    "load": 15.0,
+                    "unit": "kg",
+                    "record_count": 3,
+                    "reps": {
+                      "n": 3,
+                      "median": 10.0,
+                      "min": 8.0,
+                      "max": 12.0
+                    },
+                    "rir": {
+                      "n": 3,
+                      "median": 2.0,
+                      "min": 2.0,
+                      "max": 2.0
+                    },
+                    "record_ids": [
+                      "cf269b45-b21b-5755-b60e-02ceb626472f",
+                      "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+                      "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "limitations": [],
+            "unpaired_record_ids": [],
+            "summary": "辅助引体向上第 1 组，3 条实际记录；2026-11-18 15 kg × 12 次 至 2026-11-25 15 kg × 8 次，中间各次记录均保留",
+            "rir_missing_n": 0
+          }
+        ],
+        "record_count": 3,
+        "summary": [
+          "辅助引体向上第 1 组，3 条实际记录；2026-11-18 15 kg × 12 次 至 2026-11-25 15 kg × 8 次，中间各次记录均保留"
+        ],
+        "period_definition": "equal_elapsed_duration_halves_of_requested_window_product_display_choice",
+        "matching_rule": "physical_condition_set_type_original_position_unique_per_session_chronological_adjacent",
+        "limitations": [
+          "实际重量、次数与已填写 RIR 分别展示，不合成为能力百分比或停滞判断。",
+          "较早与近期是所选观察范围的等时长两段，阶段内按同负荷列示全部记录的中位数与范围。",
+          "未知条件仍保留原始轨迹；同场同条件同组位出现多个实例时不挑最优记录配对。",
+          "组位、器械、负荷口径或组类型改变会分开；缺 RIR 不妨碍查看完成量，但努力程度保持未知。"
+        ]
+      },
+      "window": {
+        "start": "2026-10-31T16:00:00+00:00",
+        "end": "2026-11-30T15:59:59+00:00",
+        "timezone": "Asia/Shanghai",
+        "closure": "[start,end)"
+      },
+      "evidence_observations": {
+        "version": "question-evidence-observations-1",
+        "window": {
+          "start": "2026-10-31T16:00:00+00:00",
+          "end": "2026-11-30T15:59:59+00:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        },
+        "cutoff_time": "2026-11-30T15:59:59+00:00",
+        "source_filter": [],
+        "training_sets": [
+          {
+            "record_id": "cf269b45-b21b-5755-b60e-02ceb626472f",
+            "source_record_id": 1,
+            "revision": 2,
+            "session_id": 1,
+            "session_exercise_id": "5aaa8e75-1d46-5887-87b8-93036e17a781",
+            "ended_at": "2026-11-18T18:04:00+08:00",
+            "status": "completed",
+            "deleted_at": null,
+            "rir": 2.0,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "rpe": null,
+            "scale_type": null,
+            "converted": null
+          },
+          {
+            "record_id": "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+            "source_record_id": 2,
+            "revision": 2,
+            "session_id": 2,
+            "session_exercise_id": "fdfed737-a0ec-5eb4-849c-94f0e536a495",
+            "ended_at": "2026-11-21T18:04:00+08:00",
+            "status": "completed",
+            "deleted_at": null,
+            "rir": 2.0,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "rpe": null,
+            "scale_type": null,
+            "converted": null
+          },
+          {
+            "record_id": "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+            "source_record_id": 3,
+            "revision": 2,
+            "session_id": 3,
+            "session_exercise_id": "ccd606f2-c4ef-505d-97b5-8465eca5eb05",
+            "ended_at": "2026-11-25T18:04:00+08:00",
+            "status": "completed",
+            "deleted_at": null,
+            "rir": 2.0,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "rpe": null,
+            "scale_type": null,
+            "converted": null
+          }
+        ]
+      },
+      "cutoff_time": "2026-11-30T15:59:59+00:00",
+      "evidence_context_version": "computed-question-evidence-context-1",
+      "analysis_version": "body-questions-1.6",
+      "guidance_version": "question-guidance-1.2",
+      "product_context_version": "question-period-context-2",
+      "source_filter": [],
+      "comparison_bounds": {
+        "current": {
+          "start": "2026-10-31T16:00:00+00:00",
+          "end": "2026-11-30T15:59:59+00:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        },
+        "previous": {
+          "start": "2026-10-02T00:00:01+08:00",
+          "end": "2026-11-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        },
+        "reference": {
+          "start": "2026-10-04T00:00:00+08:00",
+          "end": "2026-11-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        }
+      },
+      "period": null,
+      "sleep_definition": "observed_episode_duration_allocated_by_end_local_date",
+      "fact_id": "question:5b622e8c9e51367896858341b7dfc0fe313611abb52b0feb96134bc49e2517dc"
+    }
+  ],
+  "report_id": "df6adc8f738608a42914987912b5f50ace6b5d712cfde7edb6b1d6e4b13ac471",
+  "summary": {
+    "action_groups": [
+      {
+        "conclusion": "辅助引体向上第 1 组，18 日至25 日，从 12 次回落到 8 次。",
+        "findings": [
+          "辅助引体向上（助力15 kg，第 1 个工作组）：2026-11-18至2026-11-25，从 12 次回落到 8 次，各次记录逐次减少。 本期中位数 10 次。"
+        ],
+        "headline": "按动作看｜1 项下降",
+        "label": "按动作看",
+        "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。RIR 是自报还能做几次，不能排除实际努力波动。",
+        "priority": "",
+        "series_ids": [
+          "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024"
+        ],
+        "shared_target_ids": [
+          null
+        ],
+        "target_id": null
+      }
+    ],
+    "actions": [
+      {
+        "baseline": {
+          "comparison_eligible": true,
+          "date": "2026-11-25",
+          "exercise_position": 0,
+          "id": "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+          "occurred_at": "2026-11-25T18:04:00+08:00",
+          "prior_completed_work_sets": null,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "session_id": 3,
+          "unit": "repetitions",
+          "value": 8.0
+        },
+        "body_evidence": [],
+        "comparison_condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "device",
+          "equipment_type": null,
+          "implement_count": null,
+          "load_basis": "assistance_setting",
+          "measurement_mode": "repetitions",
+          "protocol": null,
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "grip": "normal"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "condition_key": "c6fd8be38cbfba27f462232d7e65565665e8ac005b7407a1c78d12d11f6eae42",
+        "conditions": [
+          "usual_state_and_no_discomfort",
+          "fatigue_or_unusual_warmup",
+          "discomfort",
+          "unknown_state",
+          "not_scheduled"
+        ],
+        "display_exercise": "辅助引体向上",
+        "exercise": "辅助引体向上",
+        "exercise_id": "psa.ex.assisted_pull_up",
+        "finding_refs": [
+          "cf269b45-b21b-5755-b60e-02ceb626472f",
+          "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+          "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+        ],
+        "id": "569b3af98af106735ea400e67ca155667c5a6a0dad98345ad78b1d86263b9c57",
+        "order_changed": false,
+        "plan": null,
+        "plan_condition_changes": [],
+        "plan_status": "not_selected",
+        "reading_version": 3,
+        "recorded_load": 15.0,
+        "recorded_load_unit": "kg",
+        "review_focus": "missing",
+        "series_id": "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024",
+        "set_position": 1,
+        "status": "awaiting_observation",
+        "target_id": null,
+        "updates": [
+          "rise",
+          "level_below_prior_high",
+          "fall",
+          "divergent",
+          "no_new_record",
+          "incompatible_conditions"
+        ]
+      }
+    ],
+    "body": [
+      "辅助引体向上第 1 个工作组：2 次回落中没有可比的睡眠对照。不能用部分或缺失的记录概括这些回落。",
+      "辅助引体向上第 1 个工作组：没有可用的练前身体配对，先核对已记录执行条件，并在训练当天确认状态。",
+      "身体与表现的共同变化不证明原因。睡眠质量、未测生活因素和实际努力仍可能影响解释。"
+    ],
+    "brief": {
+      "action": "先确认下一次安排，不直接沿用历史负荷。下次看辅助引体向上能否回升并保持，不必追平高点。下次先记下练前疲劳感受，核对同条件表现。",
+      "body": "没有可用的练前身体配对，仍能核对动作实绩。",
+      "finding": "按动作看｜1 项下降。辅助引体向上第 1 组，18 日至25 日，从 12 次回落到 8 次。",
+      "safety": "仅在计划有安排、状态如常且热身正常时观察。有不适就停，明显疲劳或热身异常按原规则调整。",
+      "update": "原条件下回升会削弱继续下降的判断。持平仅说明未再降，若再降先核对执行条件。"
+    },
+    "brief_claims": [
+      {
+        "evidence": [
+          0
+        ],
+        "role": "finding",
+        "series_ids": [
+          "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024"
+        ],
+        "text": "辅助引体向上第 1 组，18 日至25 日，从 12 次回落到 8 次。"
+      },
+      {
+        "evidence": [
+          1
+        ],
+        "role": "action",
+        "series_ids": [
+          "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024"
+        ],
+        "text": "先确认下一次安排，不直接沿用历史负荷。下次看辅助引体向上能否回升并保持，不必追平高点。下次先记下练前疲劳感受，核对同条件表现。"
+      }
+    ],
+    "brief_links": {
+      "action": [
+        1
+      ],
+      "body": [],
+      "finding": [
+        0
+      ]
+    },
+    "coverage": {
+      "distinct_main_sleep_nights": 0,
+      "recorded_work_sets": 3,
+      "sessions": 3
+    },
+    "evidence": [
+      {
+        "refs": [
+          "cf269b45-b21b-5755-b60e-02ceb626472f",
+          "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+          "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+        ],
+        "role": "finding",
+        "series_id": "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024",
+        "target_id": null,
+        "text": "辅助引体向上（助力15 kg，第 1 个工作组）：2026-11-18至2026-11-25，从 12 次回落到 8 次，各次记录逐次减少。 本期中位数 10 次。"
+      },
+      {
+        "refs": [
+          "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+          "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+          "cf269b45-b21b-5755-b60e-02ceb626472f"
+        ],
+        "role": "action",
+        "series_id": "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024",
+        "target_id": null,
+        "text": "辅助引体向上第 1 个工作组，2026-11-25 实际记录为 8 次。未选择适用的当前计划，先核对下一次安排。"
+      }
+    ],
+    "graph": {
+      "marks": {
+        "0dfb9afe-7e8d-52df-8fd1-3737eea396ca": {
+          "actual_label": null,
+          "available_at": "2026-11-25T18:04:00+08:00",
+          "comparison_eligible": true,
+          "completion_state": null,
+          "condition_id": "65b78114b0f2683dca24dade81aac11935265eed4658b878522301e864032011",
+          "date": "2026-11-25",
+          "equipment_instance_id": "device",
+          "exercise": "辅助引体向上",
+          "exercise_id": "psa.ex.assisted_pull_up",
+          "exercise_position": 0,
+          "load": "助力15 kg",
+          "load_basis": "assistance_setting",
+          "load_unit": "kg",
+          "load_value": 15.0,
+          "local_time": "18:04",
+          "observations": [],
+          "occurred_at": "2026-11-25T18:04:00+08:00",
+          "raw_stop_reason": null,
+          "rest_inferred": null,
+          "rest_planned": null,
+          "rest_recorded_method": null,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "rir_label": "2",
+          "rir_qualifier": null,
+          "session_exercise_id": "ccd606f2-c4ef-505d-97b5-8465eca5eb05",
+          "session_id": 3,
+          "set_position": 1,
+          "side": "both",
+          "source_event_id": "8369a24f-14f7-4d31-9d44-db3b56ada003",
+          "status": "",
+          "stop_reason": null,
+          "unit": "次",
+          "value": 8.0
+        },
+        "0ecdee5b-cb19-5177-ab8b-5103eebd2f83": {
+          "actual_label": null,
+          "available_at": "2026-11-21T18:04:00+08:00",
+          "comparison_eligible": true,
+          "completion_state": null,
+          "condition_id": "65b78114b0f2683dca24dade81aac11935265eed4658b878522301e864032011",
+          "date": "2026-11-21",
+          "equipment_instance_id": "device",
+          "exercise": "辅助引体向上",
+          "exercise_id": "psa.ex.assisted_pull_up",
+          "exercise_position": 0,
+          "load": "助力15 kg",
+          "load_basis": "assistance_setting",
+          "load_unit": "kg",
+          "load_value": 15.0,
+          "local_time": "18:04",
+          "observations": [],
+          "occurred_at": "2026-11-21T18:04:00+08:00",
+          "raw_stop_reason": null,
+          "rest_inferred": null,
+          "rest_planned": null,
+          "rest_recorded_method": null,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "rir_label": "2",
+          "rir_qualifier": null,
+          "session_exercise_id": "fdfed737-a0ec-5eb4-849c-94f0e536a495",
+          "session_id": 2,
+          "set_position": 1,
+          "side": "both",
+          "source_event_id": "5b37c33f-883d-42cc-83e1-74691f915109",
+          "status": "",
+          "stop_reason": null,
+          "unit": "次",
+          "value": 10.0
+        },
+        "cf269b45-b21b-5755-b60e-02ceb626472f": {
+          "actual_label": null,
+          "available_at": "2026-11-18T18:04:00+08:00",
+          "comparison_eligible": true,
+          "completion_state": null,
+          "condition_id": "65b78114b0f2683dca24dade81aac11935265eed4658b878522301e864032011",
+          "date": "2026-11-18",
+          "equipment_instance_id": "device",
+          "exercise": "辅助引体向上",
+          "exercise_id": "psa.ex.assisted_pull_up",
+          "exercise_position": 0,
+          "load": "助力15 kg",
+          "load_basis": "assistance_setting",
+          "load_unit": "kg",
+          "load_value": 15.0,
+          "local_time": "18:04",
+          "observations": [],
+          "occurred_at": "2026-11-18T18:04:00+08:00",
+          "raw_stop_reason": null,
+          "rest_inferred": null,
+          "rest_planned": null,
+          "rest_recorded_method": null,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": 2.0,
+          "rir_interval": null,
+          "rir_label": "2",
+          "rir_qualifier": null,
+          "session_exercise_id": "5aaa8e75-1d46-5887-87b8-93036e17a781",
+          "session_id": 1,
+          "set_position": 1,
+          "side": "both",
+          "source_event_id": "3ae01479-0759-4bee-bd2a-a43a51a7c0ee",
+          "status": "",
+          "stop_reason": null,
+          "unit": "次",
+          "value": 12.0
+        }
+      },
+      "scopes": [
+        {
+          "body_label": "",
+          "dates": [
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-25"
+          ],
+          "guide": {
+            "sleep": "2 次回落中没有可比的睡眠对照。不能用部分或缺失的记录概括这些回落。"
+          },
+          "label": "按动作看",
+          "partial_body": false,
+          "pending": [],
+          "rows": [
+            {
+              "aligned": {
+                "after": 10.0,
+                "before": null,
+                "delta": null,
+                "refs": [
+                  "cf269b45-b21b-5755-b60e-02ceb626472f",
+                  "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+                  "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+                ],
+                "sizes": [
+                  0,
+                  3
+                ]
+              },
+              "ambiguous": [],
+              "breaks": {},
+              "changed": [],
+              "context": "",
+              "course": "回落",
+              "coverage": {
+                "falls": 2,
+                "paired_falls": 0,
+                "recent_missing": 2
+              },
+              "direction": "fall",
+              "evidence": [
+                {
+                  "metric": "main_sleep_minutes",
+                  "note": "辅助引体向上 · 11-21 · 主睡眠两端都缺记录，无法配对",
+                  "refs": [
+                    "cf269b45-b21b-5755-b60e-02ceb626472f",
+                    "0ecdee5b-cb19-5177-ab8b-5103eebd2f83"
+                  ]
+                },
+                {
+                  "metric": "main_sleep_minutes",
+                  "note": "辅助引体向上 · 11-25 · 主睡眠两端都缺记录，无法配对",
+                  "refs": [
+                    "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+                    "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+                  ]
+                }
+              ],
+              "exercise_id": "psa.ex.assisted_pull_up",
+              "first": 12.0,
+              "label": "辅助引体向上",
+              "last": {
+                "after": 8.0,
+                "before": null,
+                "delta": null,
+                "reason": "",
+                "refs": [
+                  "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+                ]
+              },
+              "less_reserve": false,
+              "load": "助力15 kg",
+              "name": "辅助引体向上",
+              "not_sustained": false,
+              "pairs": [],
+              "peaks": [
+                "cf269b45-b21b-5755-b60e-02ceb626472f"
+              ],
+              "position": 1,
+              "refs": [
+                "cf269b45-b21b-5755-b60e-02ceb626472f",
+                "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+                "0dfb9afe-7e8d-52df-8fd1-3737eea396ca"
+              ],
+              "rest_changed": false,
+              "series_id": "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024",
+              "sessions": [
+                1,
+                2,
+                3
+              ],
+              "unconfirmed": [],
+              "unit": "次"
+            }
+          ],
+          "sessions": 3,
+          "target_id": null,
+          "titles": {
+            "month": "辅助引体向上回落"
+          },
+          "tracks": [
+            [
+              0
+            ]
+          ]
+        }
+      ],
+      "sleep": {},
+      "version": "working-set-graph-3"
+    },
+    "last_training_date": "2026-11-25",
+    "overall_review": {
+      "exercise_ids": [],
+      "limitations": [
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ],
+      "pairs": [],
+      "priority": "individual_task_review",
+      "reading": [],
+      "status": "not_established",
+      "target_ids": [],
+      "version": "cross-target-body-observations-1"
+    },
+    "period": "month",
+    "records": [
+      {
+        "available_at": "2026-11-18T18:04:00+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "device",
+          "equipment_type": null,
+          "implement_count": null,
+          "load_basis": "assistance_setting",
+          "measurement_mode": "repetitions",
+          "protocol": null,
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "grip": "normal"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-18",
+        "display_exercise": "辅助引体向上",
+        "exercise": "辅助引体向上",
+        "exercise_id": "psa.ex.assisted_pull_up",
+        "exercise_position": 0,
+        "id": "cf269b45-b21b-5755-b60e-02ceb626472f",
+        "late_body": [],
+        "limitations": [],
+        "load": 15.0,
+        "load_basis": "assistance_setting",
+        "load_unit": "kg",
+        "local_time": "18:04",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-18T18:04:00+08:00",
+        "pain_flag": null,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": null,
+        "quality": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "rir_qualifier": null,
+        "series_id": "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024",
+        "session_exercise_id": "5aaa8e75-1d46-5887-87b8-93036e17a781",
+        "session_id": 1,
+        "set_position": 1,
+        "sleep": null,
+        "source_event_id": "3ae01479-0759-4bee-bd2a-a43a51a7c0ee",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-21T18:04:00+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "device",
+          "equipment_type": null,
+          "implement_count": null,
+          "load_basis": "assistance_setting",
+          "measurement_mode": "repetitions",
+          "protocol": null,
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "grip": "normal"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-21",
+        "display_exercise": "辅助引体向上",
+        "exercise": "辅助引体向上",
+        "exercise_id": "psa.ex.assisted_pull_up",
+        "exercise_position": 0,
+        "id": "0ecdee5b-cb19-5177-ab8b-5103eebd2f83",
+        "late_body": [],
+        "limitations": [],
+        "load": 15.0,
+        "load_basis": "assistance_setting",
+        "load_unit": "kg",
+        "local_time": "18:04",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-21T18:04:00+08:00",
+        "pain_flag": null,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": null,
+        "quality": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "rir_qualifier": null,
+        "series_id": "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024",
+        "session_exercise_id": "fdfed737-a0ec-5eb4-849c-94f0e536a495",
+        "session_id": 2,
+        "set_position": 1,
+        "sleep": null,
+        "source_event_id": "5b37c33f-883d-42cc-83e1-74691f915109",
+        "unit": "repetitions",
+        "value": 10.0
+      },
+      {
+        "available_at": "2026-11-25T18:04:00+08:00",
+        "comparison_eligible": true,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": "device",
+          "equipment_type": null,
+          "implement_count": null,
+          "load_basis": "assistance_setting",
+          "measurement_mode": "repetitions",
+          "protocol": null,
+          "repetition_semantics": "simultaneous",
+          "rom_protocol": "full",
+          "settings": {
+            "grip": "normal"
+          },
+          "side": "both",
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-25",
+        "display_exercise": "辅助引体向上",
+        "exercise": "辅助引体向上",
+        "exercise_id": "psa.ex.assisted_pull_up",
+        "exercise_position": 0,
+        "id": "0dfb9afe-7e8d-52df-8fd1-3737eea396ca",
+        "late_body": [],
+        "limitations": [],
+        "load": 15.0,
+        "load_basis": "assistance_setting",
+        "load_unit": "kg",
+        "local_time": "18:04",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-25T18:04:00+08:00",
+        "pain_flag": null,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": null,
+        "quality": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": 2.0,
+        "rir_interval": null,
+        "rir_qualifier": null,
+        "series_id": "330b21dd528a1501669b6989be7fc4c8b2c2abd186c65472cf84523288666024",
+        "session_exercise_id": "ccd606f2-c4ef-505d-97b5-8465eca5eb05",
+        "session_id": 3,
+        "set_position": 1,
+        "sleep": null,
+        "source_event_id": "8369a24f-14f7-4d31-9d44-db3b56ada003",
+        "unit": "repetitions",
+        "value": 8.0
+      }
+    ],
+    "review_focus": "missing",
+    "targets": [],
+    "version": "observation-reading-10",
+    "window": {
+      "calendar_days": 30,
+      "complete": false,
+      "end": "2026-12-01T00:00:00+08:00",
+      "fair_end": "2026-11-30T23:59:59+08:00",
+      "fair_observable_days": 30,
+      "observable_days": 30,
+      "observed_end": "2026-11-30T23:59:59+08:00",
+      "start": "2026-11-01T00:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "training": {
+        "actual_training_dates": [
+          "2026-11-18",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "completed_sessions": 3,
+        "completed_sessions_per_observable_day": 0.1,
+        "completed_work_sets": 3,
+        "fair_completed_sessions": 3,
+        "fair_completed_work_sets": 3,
+        "scope": "recorded_actual_opportunities_unknown_missing_days_not_rest",
+        "session_refs": [
+          1,
+          2,
+          3
+        ],
+        "started_sessions": 3,
+        "work_dates": [
+          "2026-11-18",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "work_sessions": 3
+      }
+    }
+  }
+}

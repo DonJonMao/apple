@@ -1,0 +1,1 @@
+python tools/decision_compat_419.py /run/user/22632/hz424/f3/compat/421/reopened /run/user/22632/hz424/sealed-421 --previous /home/sn_maozhifang/apple/artifacts/decision_424/compat/421/old 

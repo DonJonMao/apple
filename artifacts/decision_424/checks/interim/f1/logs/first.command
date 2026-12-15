@@ -1,0 +1,1 @@
+python tests/training/flow_422_browser.py --output /run/user/22632/hz424/f1/first 

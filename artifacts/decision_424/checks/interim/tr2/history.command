@@ -1,0 +1,1 @@
+bash -ec bash\ \"\$1/history/replay.sh\"\ \"\$2\"\ \"\$3/HZ421\"\ \"\$4/history\"\;\ python\ \"\$1/history/check.py\"\ \"\$4/history\" -- /home/sn_maozhifang/apple/artifacts/decision_422 /run/user/22632/hz424/trial2 /home/sn_maozhifang/apple/artifacts/decision_424/scripts/prior /run/user/22632/hz424/tr2 

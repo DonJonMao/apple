@@ -1,0 +1,1 @@
+bash -ec mkdir\ \"\$1\"\;\ python\ \"\$2/probe.py\"\ \"\$1\"\;\ python\ \"\$2/reader.py\"\ \"\$1\" -- /run/user/22632/hz424/f1/component /run/user/22632/hz424/f1/reports 

@@ -1,0 +1,134 @@
+browser 159.0.8154.6 /run/user/22632/hz424/final4/src/healthzip/__init__.py H
+healthzip-sync GET /training/offline "GET /training/offline HTTP/1.1" 200 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline 4 0
+02_restored 4 0
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced 0 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+04_conflict 1 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+05_lost_reply 2 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+06_decided 0 1
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+07_rir_only 0 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+08_end 0 1
+09_draft_after_reload 1 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+10_note_only 0 1
+11_repeat_no_write 0 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+12_legacy_rejected 1 1
+13_next_offline 6 1
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+14_receiver_restart 1 2
+15_cancel_only_failed 0 2
+16_320_light_100 0 2
+16_390_dark_150 0 2
+16_1440_light_100 0 2
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+17_concurrent_feedback 1 2
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+18_merge 0 2
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+19_zero_duration_clear 0 2
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+20_zero_duration_clear 0 2
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+21_zero_duration_clear 0 2
+browser 159.0.8154.6 /run/user/22632/hz424/final4/src/healthzip/__init__.py phone
+healthzip-sync GET /training/offline "GET /training/offline HTTP/1.1" 200 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline 4 0
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced 0 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+04_conflict 1 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+06_decided 0 1
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+07_rir_only 0 1
+browser 159.0.8154.6 /run/user/22632/hz424/final4/src/healthzip/__init__.py successor
+healthzip-sync GET /training/offline "GET /training/offline HTTP/1.1" 200 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline 4 0
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced 0 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+04_conflict 2 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+06_decided 1 1
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+07_rir_only 0 1
+browser 159.0.8154.6 /run/user/22632/hz424/final4/src/healthzip/__init__.py old
+healthzip-sync GET /training/offline "GET /training/offline HTTP/1.1" 200 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline 4 0
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced 0 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+04_conflict 1 1
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+06_decided 0 1
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+07_rir_only 0 1
+browser 159.0.8154.6 /run/user/22632/hz424/final4/src/healthzip/__init__.py server_changes
+healthzip-sync GET /training/offline "GET /training/offline HTTP/1.1" 200 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+01_offline 4 0
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+03_synced 0 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+04_conflict 1 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+05_not_silent 1 1
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+06_decided 0 1
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+07_rir_only 0 1
+browser 159.0.8154.6 /run/user/22632/hz424/final4/src/healthzip/__init__.py mixed
+healthzip-sync GET /training/offline "GET /training/offline HTTP/1.1" 200 -
+healthzip-sync GET /v1/training/bootstrap "GET /v1/training/bootstrap HTTP/1.1" 200 -
+02_wrong_unit 6 0
+03_fractional_reps 9 0
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+healthzip-sync POST /v1/training/events "POST /v1/training/events HTTP/1.1" 200 -
+04_synced_train 0 1

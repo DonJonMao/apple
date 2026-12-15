@@ -1,0 +1,18 @@
+link-light-normal-border 3.03 1.83 [12, 533.859375, 180, 40] True
+link-light-normal 1.08 None [25, 542.65625, 154, 22.390625] True
+link-light-hover-border 4.59 1.02 [12, 533.859375, 180, 40] True
+link-light-hover 12.91 None [25, 542.65625, 154, 22.390625] True
+link-light-focus-border 4.59 1.02 [12, 533.859375, 180, 40] True
+link-light-focus 12.91 None [25, 542.65625, 154, 22.390625] True
+link-dark-normal-border 10.39 1.83 [12, 533.859375, 180, 40] True
+link-dark-normal 15.49 None [25, 542.65625, 154, 22.390625] True
+link-dark-hover-border 8.34 1.83 [12, 533.859375, 180, 40] True
+link-dark-hover 12.43 None [25, 542.65625, 154, 22.390625] True
+link-dark-focus-border 8.34 1.83 [12, 533.859375, 180, 40] True
+link-dark-focus 12.43 None [25, 542.65625, 154, 22.390625] True
+Traceback (most recent call last):
+  File "$P/artifacts/decision_424/apple/controls.py", line 208, in <module>
+    report_links()
+  File "$P/artifacts/decision_424/apple/controls.py", line 173, in report_links
+    assert all(v["ratio"] >= 4.5 for k, v in links.items() if not k.endswith("-border"))
+AssertionError

@@ -1,0 +1,1 @@
+node --check src/healthzip/ui/report_graph.js 

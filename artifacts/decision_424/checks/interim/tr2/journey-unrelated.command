@@ -1,0 +1,1 @@
+python /home/sn_maozhifang/apple/artifacts/decision_424/scripts/prior/journey.py /run/user/22632/hz424/tr2/journey unrelated 

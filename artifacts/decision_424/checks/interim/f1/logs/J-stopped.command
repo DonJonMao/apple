@@ -1,0 +1,1 @@
+python /home/sn_maozhifang/apple/artifacts/decision_424/scripts/inspect_j.py /run/user/22632/hz424/f1/J stopped 

@@ -1,0 +1,65 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> src/healthzip/importers/apple_xml.py:3:1
+   |
+ 1 |   """Incremental, local-only Apple Health XML importer."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import json
+ 6 | | from dataclasses import dataclass, field
+ 7 | | from pathlib import Path
+ 8 | | from typing import Any, Iterator, Optional, Union
+ 9 | | from zipfile import ZipFile
+10 | |
+11 | | from lxml import etree
+12 | |
+13 | | from healthzip.config import ImportLimits
+14 | | from healthzip.db.apple_history import append_children, insert_apple_weight
+15 | | from healthzip.db.repository import Repository
+16 | | from healthzip.importers.apple_zip import inspect_zip
+17 | | from healthzip.normalize import (
+18 | |     SLEEP_VALUES,
+19 | |     TYPE_MAP,
+20 | |     UNIT_CONVERSION_VERSION,
+21 | |     normalize_value,
+22 | |     parse_apple_datetime,
+23 | |     parse_number,
+24 | |     stable_fingerprint,
+25 | | )
+   | |_^
+help: Organize imports
+   |
+26 |
+   -
+27 | CYCLE_TYPES = frozenset({"menstrual_flow", "intermenstrual_bleeding", "cervical_mucus_quality",
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> src/healthzip/ui/training_workbench.py:419:5
+    |
+418 |   def _pre_state(repo, session_id=None, symptom_id=None):
+419 | /     from healthzip.science.contracts import canonical_hash
+420 | |     from healthzip.state_log import ANCHORS, action_binding, binding_matches, read_action_scope, save_state
+421 | |     from healthzip.training.semantics import timestamp
+422 | |     from healthzip.training.state_scope import latest_symptom_reports, scope_labels, visible_answers
+423 | |     from healthzip.ui.training_page import _act
+    | |_______________________________________________^
+424 |
+425 |       labels = scope_labels()
+    |
+help: Organize imports
+    |
+419 |     from healthzip.science.contracts import canonical_hash
+    -     from healthzip.state_log import ANCHORS, action_binding, binding_matches, read_action_scope, save_state
+420 +     from healthzip.state_log import (
+421 +         ANCHORS,
+422 +         action_binding,
+423 +         binding_matches,
+424 +         read_action_scope,
+425 +         save_state,
+426 +     )
+427 |     from healthzip.training.semantics import timestamp
+    |
+
+Found 2 errors.
+[*] 2 fixable with `--fix`.

@@ -1,0 +1,37 @@
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+........................................................................ [ 96%]
+F......                                                                  [100%]
+=================================== FAILURES ===================================
+______ test_r3_workbench_add_uses_licensed_approval_and_respects_changes _______
+
+workspace = namespace(repo=<healthzip.db.repository.Repository object at 0xffff7ba7da10>, service=<healthzip.training.service.Trai...ction workspace.<locals>.advance at 0xffff7bbb5800>, register=<function workspace.<locals>.register at 0xffff801d25c0>)
+tmp_path = PosixPath('/run/user/22632/hz424/fullmid/worker-03/pytest-base/test_r3_workbench_add_uses_lic0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff7bc6ffd0>
+
+    def test_r3_workbench_add_uses_licensed_approval_and_respects_changes(workspace, tmp_path, monkeypatch):
+        w = workspace
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / ".local").mkdir()
+        (tmp_path / ".local/knowledge").symlink_to(w.library.root)
+        mapping = candidate()
+        approved = w.register(mapping)
+        original = instance(w)  # prior conditions have been confirmed without an explicit mapping
+        add(w, original)
+    
+        def ordinary_add():
+            w.advance()
+            session = w.service.start_session()
+            receipt = _add_exercises(w.service, {"session_id": session["id"], "base_revision": session["revision"],
+                "exercises": [EXERCISE]}, f"r3-add-{session['id']}")
+            return w.service.get_session_exercise(receipt["added_instance_ids"][0])
+    
+        bound = ordinary_add()
+>       assert bound["reviewed_anatomy_snapshot"]["review_event_id"] == approved["mapping"]["review_event_id"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+/run/user/22632/hz424/mid/tests/training/test_original_design_mapping_review.py:84: TypeError
+=========================== short test summary info ============================
+FAILED tests/training/test_original_design_mapping_review.py::test_r3_workbench_add_uses_licensed_approval_and_respects_changes
+1 failed, 222 passed in 86.47s (0:01:26)

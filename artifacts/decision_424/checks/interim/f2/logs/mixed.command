@@ -1,0 +1,1 @@
+python -m pytest -p no:cacheprovider -q tests/integration/test_workspace_summary_ui.py::test_shared_navigation_retains_an_active_saved_draft_when_switching_body_workspaces tests/integration/test_calendar_cards_423.py tests/integration/test_workspace_switching.py::test_overview_direct_training_counts_only_completed_facts tests/integration/test_workspace_analysis_scope.py 

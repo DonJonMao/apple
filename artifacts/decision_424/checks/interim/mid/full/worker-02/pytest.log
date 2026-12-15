@@ -1,0 +1,26 @@
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+...................................F.................................... [ 96%]
+.......                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_p3_05_conflicts_do_not_become_reference_and_empty_actions_remain_recordable _
+
+tmp_path = PosixPath('/run/user/22632/hz424/fullmid/worker-02/pytest-base/test_p3_05_conflicts_do_not_be0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff661cd650>
+
+    def test_p3_05_conflicts_do_not_become_reference_and_empty_actions_remain_recordable(tmp_path, monkeypatch):
+        repo, service, instance, original, _, _ = ordinary_setup(tmp_path, monkeypatch)
+        try:
+            row = service.get_set(original[0]["set_uuid"])
+            assert service.edit_set(row["set_uuid"], {"reps": 1}, base_revision=0)["status"] == "conflicted"
+            result = evaluated(repo, service, instance, tmp_path / ".local/knowledge")
+            assert [r["set_uuid"] for r in result["history"]["records"]] == [r["set_uuid"] for r in original[1:]]
+            assert {"set_uuid": row["set_uuid"], "reason": "history_record_conflicted"} in result["history"]["exclusions"]
+>           assert not numbers(result)
+E           AssertionError: assert not [('heavier_lower_reps', '1a49ad90-69d2-5ea7-ba4c-bb6faa598492', 60.0, 'kg', 8), ('heavier_lower_reps', 'b817792d-d8a0-5690-b992-4e65c079dc4c', 55.0, 'kg', 8)]
+E            +  where [('heavier_lower_reps', '1a49ad90-69d2-5ea7-ba4c-bb6faa598492', 60.0, 'kg', 8), ('heavier_lower_reps', 'b817792d-d8a0-5690-b992-4e65c079dc4c', 55.0, 'kg', 8)] = numbers({'version': 'session-review-action-1.5.0', 'cutoff_time': '2026-12-14T09:52:12.504651+00:00', 'session_id': 2, 'session_exercise_id': '49d9fb73-3adc-5312-82a7-6caae334308e', ...})
+
+/run/user/22632/hz424/mid/tests/integration/test_v171_phase3_action_review.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_v171_phase3_action_review.py::test_p3_05_conflicts_do_not_become_reference_and_empty_actions_remain_recordable
+1 failed, 222 passed in 125.16s (0:02:05)

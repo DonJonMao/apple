@@ -1,0 +1,39 @@
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+.............................F.......................................... [ 96%]
+.......                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding __
+
+tmp_path = PosixPath('/run/user/22632/hz424/fullmid/worker-14/pytest-base/test_f4_review_schema_upgrade_0')
+
+    def test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding(tmp_path):
+        database = tmp_path / "synthetic.sqlite3"
+        template, _ = seed_target_history(database, CUTOFF, two_action_history())
+        clock = CUTOFF
+    
+        def stamp(value=None):
+            return timestamp(value) if value is not None else clock.isoformat()
+    
+        with (closing(Repository(database)) as repo, patch.object(training_service, "timestamp", stamp),
+              patch.object(session_review, "timestamp", stamp)):
+            svc = TrainingService(repo)
+            session = svc.start_session(template_id=template)
+            root = tmp_path / "knowledge"
+    
+            def capture(identity, *, session_id=session["id"]):
+                return session_review.capture_request(repo, session_id, request_id=identity, knowledge_root=root)
+    
+            version = session_review.VERSION
+>           assert version == "session-pretraining-review-1.10.0"
+E           AssertionError: assert 'session-pret...review-1.11.0' == 'session-pret...review-1.10.0'
+E             
+E             - session-pretraining-review-1.10.0
+E             ?                               ^
+E             + session-pretraining-review-1.11.0
+E             ?                               ^
+
+tests/integration/test_f1f4_target_coverage.py:120: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_f1f4_target_coverage.py::test_f4_review_schema_upgrade_retains_request_replay_and_first_work_binding
+1 failed, 222 passed in 92.57s (0:01:32)

@@ -1,0 +1,1 @@
+node --check src/healthzip/ui/strength_component/workbench.js 

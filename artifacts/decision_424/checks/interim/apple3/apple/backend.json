@@ -1,0 +1,1819 @@
+{
+  "a": {
+    "receipt": [
+      "info",
+      "读取 15 条，未选周期数据，跳过 1 条，新增 14 条。其他健康与运动新增 14、已存在 0。周期新增 0、已存在 0、未选择 1。暂不支持 0 条。另增运动统计 1 条、运动事件 1 条。"
+    ],
+    "counts": {
+      "import_batch": 1,
+      "health_sample": 13,
+      "cycle_event": 0,
+      "workout": 1,
+      "workout_statistic": 1,
+      "workout_event": 1
+    },
+    "weight_raw": [
+      [
+        "2026-12-12T08:00:00+08:00",
+        81.0,
+        "家用秤",
+        "active",
+        "f6ea425e71b46a11b555865a280965bbb61efd642f18168572feb84691e1eb38"
+      ],
+      [
+        "2026-12-13T08:00:00+08:00",
+        78.0,
+        "家用秤",
+        "active",
+        "ba4ca175612e4279d26ea77e4e3673a1f2c01c4f41e719cfb8534b5efbd23696"
+      ],
+      [
+        "2026-12-13T20:00:00+08:00",
+        82.0,
+        "家用秤",
+        "active",
+        "53690a9714725cb1f5d5f9b345e71caea642a8172e102754a57398071bb47018"
+      ],
+      [
+        "2026-12-12T09:00:00+08:00",
+        74.0,
+        "旅行秤",
+        "active",
+        "8465035cda734a157b04f3e6c368bca9796f4e12878b99dc2b888778ff2f195c"
+      ]
+    ],
+    "weight": [
+      {
+        "date": "2026-12-12",
+        "kg": 81.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:1"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:1",
+            "value": 81.0,
+            "unit": "kg",
+            "start": "2026-12-12T00:00:00Z",
+            "end": "2026-12-12T00:00:00+00:00",
+            "local_time": "2026-12-12T08:00:00+08:00",
+            "original_start": "2026-12-12 08:00:00 +0800",
+            "original_end": "2026-12-12 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.037Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 81.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "81",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      },
+      {
+        "date": "2026-12-13",
+        "kg": 80.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:2",
+          "health_sample:3"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:2",
+            "value": 78.0,
+            "unit": "kg",
+            "start": "2026-12-13T00:00:00Z",
+            "end": "2026-12-13T00:00:00+00:00",
+            "local_time": "2026-12-13T08:00:00+08:00",
+            "original_start": "2026-12-13 08:00:00 +0800",
+            "original_end": "2026-12-13 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.037Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          },
+          {
+            "source_record_id": "health_sample:3",
+            "value": 82.0,
+            "unit": "kg",
+            "start": "2026-12-13T12:00:00Z",
+            "end": "2026-12-13T12:00:00+00:00",
+            "local_time": "2026-12-13T20:00:00+08:00",
+            "original_start": "2026-12-13 20:00:00 +0800",
+            "original_end": "2026-12-13 20:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.038Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 78.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "78",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          },
+          {
+            "value": 82.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "82",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 2
+      },
+      {
+        "date": "2026-12-12",
+        "kg": 74.0,
+        "source": "('旅行秤', '旅行秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:4"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:4",
+            "value": 74.0,
+            "unit": "kg",
+            "start": "2026-12-12T01:00:00Z",
+            "end": "2026-12-12T01:00:00+00:00",
+            "local_time": "2026-12-12T09:00:00+08:00",
+            "original_start": "2026-12-12 09:00:00 +0800",
+            "original_end": "2026-12-12 09:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.038Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 74.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "74",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      }
+    ],
+    "sleep": [
+      {
+        "date": "2026-12-13",
+        "hours": 7.5,
+        "source": "('腕表', '腕表 01', None, '1')"
+      },
+      {
+        "date": "2026-12-13",
+        "hours": 6.0,
+        "source": "('手机', '手机 01', None, '1')"
+      }
+    ],
+    "steps": {
+      "腕表": [
+        [
+          "2026-12-12",
+          300.0
+        ],
+        [
+          "2026-12-13",
+          1100.0
+        ]
+      ],
+      "手机": [
+        [
+          "2026-12-13",
+          900.0
+        ]
+      ]
+    }
+  },
+  "a_cycle": {
+    "receipt": [
+      "success",
+      "读取 1 条，新增 1 条。其他健康与运动新增 0、已存在 14。周期新增 1、已存在 0、未选择 0。暂不支持 0 条。"
+    ],
+    "counts": {
+      "import_batch": 2,
+      "health_sample": 14,
+      "cycle_event": 1,
+      "workout": 1,
+      "workout_statistic": 1,
+      "workout_event": 1
+    },
+    "weight_raw": [
+      [
+        "2026-12-12T08:00:00+08:00",
+        81.0,
+        "家用秤",
+        "active",
+        "f6ea425e71b46a11b555865a280965bbb61efd642f18168572feb84691e1eb38"
+      ],
+      [
+        "2026-12-13T08:00:00+08:00",
+        78.0,
+        "家用秤",
+        "active",
+        "ba4ca175612e4279d26ea77e4e3673a1f2c01c4f41e719cfb8534b5efbd23696"
+      ],
+      [
+        "2026-12-13T20:00:00+08:00",
+        82.0,
+        "家用秤",
+        "active",
+        "53690a9714725cb1f5d5f9b345e71caea642a8172e102754a57398071bb47018"
+      ],
+      [
+        "2026-12-12T09:00:00+08:00",
+        74.0,
+        "旅行秤",
+        "active",
+        "8465035cda734a157b04f3e6c368bca9796f4e12878b99dc2b888778ff2f195c"
+      ]
+    ],
+    "weight": [
+      {
+        "date": "2026-12-12",
+        "kg": 81.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:1"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:1",
+            "value": 81.0,
+            "unit": "kg",
+            "start": "2026-12-12T00:00:00Z",
+            "end": "2026-12-12T00:00:00+00:00",
+            "local_time": "2026-12-12T08:00:00+08:00",
+            "original_start": "2026-12-12 08:00:00 +0800",
+            "original_end": "2026-12-12 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.037Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 81.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "81",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      },
+      {
+        "date": "2026-12-13",
+        "kg": 80.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:2",
+          "health_sample:3"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:2",
+            "value": 78.0,
+            "unit": "kg",
+            "start": "2026-12-13T00:00:00Z",
+            "end": "2026-12-13T00:00:00+00:00",
+            "local_time": "2026-12-13T08:00:00+08:00",
+            "original_start": "2026-12-13 08:00:00 +0800",
+            "original_end": "2026-12-13 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.037Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          },
+          {
+            "source_record_id": "health_sample:3",
+            "value": 82.0,
+            "unit": "kg",
+            "start": "2026-12-13T12:00:00Z",
+            "end": "2026-12-13T12:00:00+00:00",
+            "local_time": "2026-12-13T20:00:00+08:00",
+            "original_start": "2026-12-13 20:00:00 +0800",
+            "original_end": "2026-12-13 20:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.038Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 78.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "78",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          },
+          {
+            "value": 82.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "82",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 2
+      },
+      {
+        "date": "2026-12-12",
+        "kg": 74.0,
+        "source": "('旅行秤', '旅行秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:4"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:4",
+            "value": 74.0,
+            "unit": "kg",
+            "start": "2026-12-12T01:00:00Z",
+            "end": "2026-12-12T01:00:00+00:00",
+            "local_time": "2026-12-12T09:00:00+08:00",
+            "original_start": "2026-12-12 09:00:00 +0800",
+            "original_end": "2026-12-12 09:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.038Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 74.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "74",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      }
+    ],
+    "sleep": [
+      {
+        "date": "2026-12-13",
+        "hours": 7.5,
+        "source": "('腕表', '腕表 01', None, '1')"
+      },
+      {
+        "date": "2026-12-13",
+        "hours": 6.0,
+        "source": "('手机', '手机 01', None, '1')"
+      }
+    ],
+    "steps": {
+      "腕表": [
+        [
+          "2026-12-12",
+          300.0
+        ],
+        [
+          "2026-12-13",
+          1100.0
+        ]
+      ],
+      "手机": [
+        [
+          "2026-12-13",
+          900.0
+        ]
+      ]
+    }
+  },
+  "reexport": {
+    "receipt": [
+      "info",
+      "读取 15 条，未新增，重复 15 条。其他健康与运动新增 0、已存在 14。周期新增 0、已存在 1、未选择 0。暂不支持 0 条。"
+    ],
+    "counts": {
+      "import_batch": 3,
+      "health_sample": 14,
+      "cycle_event": 1,
+      "workout": 1,
+      "workout_statistic": 1,
+      "workout_event": 1
+    },
+    "weight_raw": [
+      [
+        "2026-12-12T08:00:00+08:00",
+        81.0,
+        "家用秤",
+        "active",
+        "f6ea425e71b46a11b555865a280965bbb61efd642f18168572feb84691e1eb38"
+      ],
+      [
+        "2026-12-13T08:00:00+08:00",
+        78.0,
+        "家用秤",
+        "active",
+        "ba4ca175612e4279d26ea77e4e3673a1f2c01c4f41e719cfb8534b5efbd23696"
+      ],
+      [
+        "2026-12-13T20:00:00+08:00",
+        82.0,
+        "家用秤",
+        "active",
+        "53690a9714725cb1f5d5f9b345e71caea642a8172e102754a57398071bb47018"
+      ],
+      [
+        "2026-12-12T09:00:00+08:00",
+        74.0,
+        "旅行秤",
+        "active",
+        "8465035cda734a157b04f3e6c368bca9796f4e12878b99dc2b888778ff2f195c"
+      ]
+    ],
+    "weight": [
+      {
+        "date": "2026-12-12",
+        "kg": 81.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:1"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:1",
+            "value": 81.0,
+            "unit": "kg",
+            "start": "2026-12-12T00:00:00Z",
+            "end": "2026-12-12T00:00:00+00:00",
+            "local_time": "2026-12-12T08:00:00+08:00",
+            "original_start": "2026-12-12 08:00:00 +0800",
+            "original_end": "2026-12-12 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.037Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 81.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "81",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      },
+      {
+        "date": "2026-12-13",
+        "kg": 80.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:2",
+          "health_sample:3"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:2",
+            "value": 78.0,
+            "unit": "kg",
+            "start": "2026-12-13T00:00:00Z",
+            "end": "2026-12-13T00:00:00+00:00",
+            "local_time": "2026-12-13T08:00:00+08:00",
+            "original_start": "2026-12-13 08:00:00 +0800",
+            "original_end": "2026-12-13 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.037Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          },
+          {
+            "source_record_id": "health_sample:3",
+            "value": 82.0,
+            "unit": "kg",
+            "start": "2026-12-13T12:00:00Z",
+            "end": "2026-12-13T12:00:00+00:00",
+            "local_time": "2026-12-13T20:00:00+08:00",
+            "original_start": "2026-12-13 20:00:00 +0800",
+            "original_end": "2026-12-13 20:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.038Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 78.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "78",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          },
+          {
+            "value": 82.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "82",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 2
+      },
+      {
+        "date": "2026-12-12",
+        "kg": 74.0,
+        "source": "('旅行秤', '旅行秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:4"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:4",
+            "value": 74.0,
+            "unit": "kg",
+            "start": "2026-12-12T01:00:00Z",
+            "end": "2026-12-12T01:00:00+00:00",
+            "local_time": "2026-12-12T09:00:00+08:00",
+            "original_start": "2026-12-12 09:00:00 +0800",
+            "original_end": "2026-12-12 09:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.038Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 74.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "74",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      }
+    ],
+    "sleep": [
+      {
+        "date": "2026-12-13",
+        "hours": 7.5,
+        "source": "('腕表', '腕表 01', None, '1')"
+      },
+      {
+        "date": "2026-12-13",
+        "hours": 6.0,
+        "source": "('手机', '手机 01', None, '1')"
+      }
+    ],
+    "steps": {
+      "腕表": [
+        [
+          "2026-12-12",
+          300.0
+        ],
+        [
+          "2026-12-13",
+          1100.0
+        ]
+      ],
+      "手机": [
+        [
+          "2026-12-13",
+          900.0
+        ]
+      ]
+    }
+  },
+  "correction": {
+    "receipt": [
+      "success",
+      "读取 15 条，新增 1 条，重复 14 条。其他健康与运动新增 1、已存在 13。周期新增 0、已存在 1、未选择 0。暂不支持 0 条。"
+    ],
+    "counts": {
+      "import_batch": 4,
+      "health_sample": 15,
+      "cycle_event": 1,
+      "workout": 1,
+      "workout_statistic": 1,
+      "workout_event": 1
+    },
+    "weight_raw": [
+      [
+        "2026-12-12T08:00:00+08:00",
+        81.0,
+        "家用秤",
+        "active",
+        "f6ea425e71b46a11b555865a280965bbb61efd642f18168572feb84691e1eb38"
+      ],
+      [
+        "2026-12-13T08:00:00+08:00",
+        78.0,
+        "家用秤",
+        "active",
+        "ba4ca175612e4279d26ea77e4e3673a1f2c01c4f41e719cfb8534b5efbd23696"
+      ],
+      [
+        "2026-12-13T20:00:00+08:00",
+        82.0,
+        "家用秤",
+        "pending_review",
+        "53690a9714725cb1f5d5f9b345e71caea642a8172e102754a57398071bb47018"
+      ],
+      [
+        "2026-12-12T09:00:00+08:00",
+        74.0,
+        "旅行秤",
+        "active",
+        "8465035cda734a157b04f3e6c368bca9796f4e12878b99dc2b888778ff2f195c"
+      ],
+      [
+        "2026-12-13T20:00:00+08:00",
+        80.0,
+        "家用秤",
+        "pending_review",
+        "53690a9714725cb1f5d5f9b345e71caea642a8172e102754a57398071bb47018"
+      ]
+    ],
+    "weight": [
+      {
+        "date": "2026-12-12",
+        "kg": 81.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:1"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:1",
+            "value": 81.0,
+            "unit": "kg",
+            "start": "2026-12-12T00:00:00Z",
+            "end": "2026-12-12T00:00:00+00:00",
+            "local_time": "2026-12-12T08:00:00+08:00",
+            "original_start": "2026-12-12 08:00:00 +0800",
+            "original_end": "2026-12-12 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.037Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 81.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "81",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      },
+      {
+        "date": "2026-12-13",
+        "kg": 78.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:2"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:2",
+            "value": 78.0,
+            "unit": "kg",
+            "start": "2026-12-13T00:00:00Z",
+            "end": "2026-12-13T00:00:00+00:00",
+            "local_time": "2026-12-13T08:00:00+08:00",
+            "original_start": "2026-12-13 08:00:00 +0800",
+            "original_end": "2026-12-13 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.037Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 78.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "78",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      },
+      {
+        "date": "2026-12-12",
+        "kg": 74.0,
+        "source": "('旅行秤', '旅行秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:4"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:4",
+            "value": 74.0,
+            "unit": "kg",
+            "start": "2026-12-12T01:00:00Z",
+            "end": "2026-12-12T01:00:00+00:00",
+            "local_time": "2026-12-12T09:00:00+08:00",
+            "original_start": "2026-12-12 09:00:00 +0800",
+            "original_end": "2026-12-12 09:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.038Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 74.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "74",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      }
+    ],
+    "sleep": [
+      {
+        "date": "2026-12-13",
+        "hours": 7.5,
+        "source": "('腕表', '腕表 01', None, '1')"
+      },
+      {
+        "date": "2026-12-13",
+        "hours": 6.0,
+        "source": "('手机', '手机 01', None, '1')"
+      }
+    ],
+    "steps": {
+      "腕表": [
+        [
+          "2026-12-12",
+          300.0
+        ],
+        [
+          "2026-12-13",
+          1100.0
+        ]
+      ],
+      "手机": [
+        [
+          "2026-12-13",
+          900.0
+        ]
+      ]
+    }
+  },
+  "correction_alone": {
+    "weight": [
+      {
+        "date": "2026-12-12",
+        "kg": 81.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:1"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:1",
+            "value": 81.0,
+            "unit": "kg",
+            "start": "2026-12-12T00:00:00Z",
+            "end": "2026-12-12T00:00:00+00:00",
+            "local_time": "2026-12-12T08:00:00+08:00",
+            "original_start": "2026-12-12 08:00:00 +0800",
+            "original_end": "2026-12-12 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.337Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 81.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "81",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      },
+      {
+        "date": "2026-12-13",
+        "kg": 79.0,
+        "source": "('家用秤', '家用秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:2",
+          "health_sample:3"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:2",
+            "value": 78.0,
+            "unit": "kg",
+            "start": "2026-12-13T00:00:00Z",
+            "end": "2026-12-13T00:00:00+00:00",
+            "local_time": "2026-12-13T08:00:00+08:00",
+            "original_start": "2026-12-13 08:00:00 +0800",
+            "original_end": "2026-12-13 08:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.338Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          },
+          {
+            "source_record_id": "health_sample:3",
+            "value": 80.0,
+            "unit": "kg",
+            "start": "2026-12-13T12:00:00Z",
+            "end": "2026-12-13T12:00:00+00:00",
+            "local_time": "2026-12-13T20:00:00+08:00",
+            "original_start": "2026-12-13 20:00:00 +0800",
+            "original_end": "2026-12-13 20:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.338Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 78.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "78",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          },
+          {
+            "value": 80.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "80",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 2
+      },
+      {
+        "date": "2026-12-12",
+        "kg": 74.0,
+        "source": "('旅行秤', '旅行秤 01', None, '1')",
+        "source_ids": [
+          "health_sample:4"
+        ],
+        "algorithm_version": "healthzip-science-1.6.0",
+        "observations": [
+          {
+            "source_record_id": "health_sample:4",
+            "value": 74.0,
+            "unit": "kg",
+            "start": "2026-12-12T01:00:00Z",
+            "end": "2026-12-12T01:00:00+00:00",
+            "local_time": "2026-12-12T09:00:00+08:00",
+            "original_start": "2026-12-12 09:00:00 +0800",
+            "original_end": "2026-12-12 09:00:00 +0800",
+            "start_offset_minutes": 480,
+            "end_offset_minutes": 480,
+            "analysis_timezone": "Asia/Shanghai",
+            "available_at": "2026-12-14T10:26:28.339Z",
+            "conditions": {
+              "sampling_mode": {
+                "value": null,
+                "source": "unknown"
+              },
+              "measurement_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "breathing_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "posture": {
+                "value": null,
+                "source": "unknown"
+              },
+              "respiration": {
+                "value": null,
+                "source": "unknown"
+              },
+              "activity_context": {
+                "value": null,
+                "source": "unknown"
+              },
+              "recording_duration_seconds": {
+                "value": null,
+                "source": "unknown"
+              },
+              "os_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "algorithm_version": {
+                "value": null,
+                "source": "unknown"
+              },
+              "metric_identity": {
+                "value": null,
+                "source": "unknown"
+              }
+            }
+          }
+        ],
+        "numeric_provenance": [
+          {
+            "value": 74.0,
+            "unit": "kg",
+            "status": "known",
+            "raw_value": "74",
+            "raw_unit": "kg",
+            "conversion_id": "body_mass_kg:kg->kg",
+            "conversion_version": "healthzip-units-1.5.0",
+            "reprocessed_from_raw": false,
+            "reason_codes": []
+          }
+        ],
+        "statistic_kind": "median",
+        "n": 1
+      }
+    ]
+  }
+}

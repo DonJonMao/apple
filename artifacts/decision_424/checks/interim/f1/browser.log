@@ -1,0 +1,125 @@
+zero_latest week 最近尝试受限 · 杠铃平板卧推高 1.5 次 {'seconds': 0.07255943864583969, 'bytes': 18119, 'sha256': '403009075ce05e8f766f9fd99223a837481c4de3ca502e7652eb4192bdb8d7a5', 'frozen_exact': True}
+Traceback (most recent call last):
+  File "/run/user/22632/hz424/f1/extras/live.py", line 65, in <module>
+    try:live(b,k)
+        ^^^^^^^^^
+  File "/run/user/22632/hz424/f1/extras/live.py", line 56, in live
+    rec=web.download_report(p,report['markdown'],folder/f'{period}.md');assert not errors,errors
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/user/22632/hz424/final1/tools/monthly_report_v3_browser.py", line 212, in download_report
+    button.click()
+  File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/playwright/sync_api/_generated.py", line 11045, in click
+    self._sync(
+  File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/playwright/_impl/locator.py", line 222, in click
+    return await self._frame.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/playwright/_impl/frame.py", line 587, in click
+    return await self._channel.click(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
+    raise e from None
+  File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sn_maozhifang/apple/.venv/lib/python3.11/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name=re.compile(r"^下载(这份复盘|身体与力量联合报告)$"))
+    - locator resolved to <button kind="secondary" data-testid="stBaseButton-secondary" class="st-emotion-cache-ki3803 e1aouyeq2">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div>杠铃平板卧推 · 第 1 组 · 合计外重60 kg</div> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <summary>原组与修订</summary> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>杠铃平板卧推 · 第 1 组 · 合计外重60 kg</div> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    14 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div>杠铃平板卧推 · 第 1 组 · 合计外重60 kg</div> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <summary>原组与修订</summary> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div>杠铃平板卧推 · 第 1 组 · 合计外重60 kg</div> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div>杠铃平板卧推 · 第 1 组 · 合计外重60 kg</div> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div>杠铃平板卧推 · 第 1 组 · 合计外重60 kg</div> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <summary>原组与修订</summary> from <div width="100%" height="auto" data-stale="false" overflow="visible" data-testid="stElementContainer" class="stElementContainer element-container st-emotion-cache-188psdo e399r291">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting 500ms
+
+gap_most week 杠铃平板卧推低 1.5 次 {'seconds': 0.04985516518354416, 'bytes': 18164, 'sha256': '1152d133745ac873d589e95c60980caa84e581e985aac96574a57bd9dff7ccc7', 'frozen_exact': True}
+gap_most month 杠铃平板卧推见顶后回落 {'seconds': 0.04700517654418945, 'bytes': 21734, 'sha256': 'b22f4ec74f69e49ec23d4339f685e3c8956baccddfbcbfdaab007f996911a5f2', 'frozen_exact': True}
+chest_conflict week 两项卧推第 1 组各高 1.5 次，两项卧推第 2 组各低 1.5 次，绳索夹胸持平 {'seconds': 0.05656184256076813, 'bytes': 50178, 'sha256': '9f4ce7d718d85654f8e43e4877da822c13058e90ae887c8c5a23a14a31c38b11', 'frozen_exact': True}
+chest_conflict month 两项卧推第 1 组提高 8→11 次，两项卧推第 2 组回落 12→9 次，绳索夹胸持平（4 场均为 12 次） {'seconds': 0.04923168569803238, 'bytes': 56632, 'sha256': '2388ccd6394f15085664d14f11b69568f6c04bf86293538d6d9ec9146912d4f6', 'frozen_exact': True}
+timing_inversion week 杠铃平板卧推低 5 次 {'seconds': 0.06161054968833923, 'bytes': 19642, 'sha256': '9eeff80a49e637a959b76ec0281024f6d5028819eade9e7e555e67329b375cf8', 'frozen_exact': True}
+timing_inversion month 杠铃平板卧推末次回升，未回高点 6→9 次 {'seconds': 0.0473870187997818, 'bytes': 20779, 'sha256': 'bf98f2d669ca8651e70eb09020e58c91d49379ea369f26b60d75b00b429a8388', 'frozen_exact': True}
+unusable_end week 最近尝试受限 · 杠铃平板卧推暂无同期对照 {'seconds': 0.04729586839675903, 'bytes': 18533, 'sha256': 'f5a5c95d26a63c177c63c9ece5e20184bf4b288c6401d992eb114bb0100f4446', 'frozen_exact': True}
+unusable_end month 最近尝试受限 · 杠铃平板卧推分段看 {'seconds': 0.06250961869955063, 'bytes': 20824, 'sha256': '701008c91411ae319b7d84e224dd2dabb9ad7376730839dd6f4c31f05666092b', 'frozen_exact': True}
+rir_drop week 高位下拉高 1.5 次 {'seconds': 0.053177110850811005, 'bytes': 18700, 'sha256': '65ef7d160cb2ada8e491dccfd346fc72bf3e03ac9d78e2a6ce8a522c29ded0aa', 'frozen_exact': True}
+rir_drop month 高位下拉提高 {'seconds': 0.04931672662496567, 'bytes': 20131, 'sha256': '434fa27038f83d698858584b04f0e494e132f33edbe4344ad5694c62e5e63d45', 'frozen_exact': True}
+gap_sleep week 杠铃平板卧推低 2.5 次 {'seconds': 0.049657464027404785, 'bytes': 16944, 'sha256': '27b63ff9d33f79ff5ae1cad155325442ddf6830a88a13136ccc2ad5093b56712', 'frozen_exact': True}
+gap_sleep month 杠铃平板卧推见顶后回落 {'seconds': 0.05427920073270798, 'bytes': 19977, 'sha256': '223f295eb36f4ab07e36da5cc4c8d576293b79f008f0256aaef8975402cd7977', 'frozen_exact': True}
+interrupted week 杠铃平板卧推（合计外重60 kg）暂无同期对照，杠铃平板卧推（合计外重65 kg）暂无同期对照 {'seconds': 0.04798675328493118, 'bytes': 23631, 'sha256': 'bb96d6bb5cd99fe49d9085fbc2e50d1e52944b47f6543beb5bd75924743168e6', 'frozen_exact': True}
+interrupted month 杠铃平板卧推（合计外重60 kg）分段看，杠铃平板卧推（合计外重65 kg）分段看 {'seconds': 0.04284290224313736, 'bytes': 24321, 'sha256': '6f447d73a8a5050f6df832bbe2b3692247a1ed564cd97b9ed62150816abbba30', 'frozen_exact': True}
+lost_position week 上斜哑铃卧推、绳索夹胸暂无同期对照，杠铃平板卧推高 1.5 次 {'seconds': 0.058536313474178314, 'bytes': 38163, 'sha256': '6a8c6cdffa072fae27513b777b2421874a47c5f5bf09a59adc7d3c5f95d3f9b1', 'frozen_exact': True}
+lost_position month 杠铃平板卧推第 1 组提高 9→12 次，杠铃平板卧推第 2 组回落 10→8 次，上斜哑铃卧推、绳索夹胸分段看 {'seconds': 0.07519281655550003, 'bytes': 46891, 'sha256': '8117d8ee88534d16090fc05a22f8f3f77670107f963a98d890d786fb1bcf88cd', 'frozen_exact': True}
+same_time week 杠铃平板卧推暂无同期对照 {'seconds': 0.05735994130373001, 'bytes': 13068, 'sha256': '7292a4002425c04cfa834dbf0f7d53cc2903f2484e71fa8279be08978990e376', 'frozen_exact': True}
+same_time month 杠铃平板卧推分段看 {'seconds': 0.06150687485933304, 'bytes': 13061, 'sha256': 'cd9b421d0586a52d6d7c2fa43a4445473f0ed537f42e9a7740d6f6cb557bb69a', 'frozen_exact': True}
+two_sessions week 杠铃平板卧推持平 {'seconds': 0.05914629250764847, 'bytes': 13483, 'sha256': '8841a627b296718fbb16ef808413de8419b33183d91a639469292db3ddd5bf45', 'frozen_exact': True}
+two_sessions month 杠铃平板卧推见顶后回落 {'seconds': 0.048295386135578156, 'bytes': 13785, 'sha256': '8d11d91c2e6c0525b8171906d91d4ad171d66eafca1eefcb6c2cdc1216937978', 'frozen_exact': True}
+two_targets week 高位下拉高 3 次 {'seconds': 0.06049381196498871, 'bytes': 25077, 'sha256': '9b0aa67037f7a65aeb7561d901576c27db452ae0f0a84126c16feb31e4b753c1', 'frozen_exact': True}
+two_targets month 高位下拉提高 {'seconds': 0.05129756033420563, 'bytes': 26584, 'sha256': '8b947b61980c7e9b53dbea2140be09dd15ad6f8fcd22b222ca1f131e61346645', 'frozen_exact': True}
+two_targets_changed week 高位下拉高 3 次 {'seconds': 0.059033848345279694, 'bytes': 25544, 'sha256': 'b2efbb204d1f5398990c5efa4528b1ee4d7aa2addcc7688487bc5c41dcb7c9a7', 'frozen_exact': True}
+two_targets_changed month 高位下拉提高 {'seconds': 0.0530521422624588, 'bytes': 30471, 'sha256': '599262573b48c32a419a96130aa275ff3ed3faa113663ab35bf1627e8311425e', 'frozen_exact': True}
+uneven_trend week 坐姿绳索划船高 2.5 次 {'seconds': 0.04894016683101654, 'bytes': 15622, 'sha256': 'db0d24f0385ee2e49b14fa2fd0e1809e7a5396ada3207b8fd1f0570a63b335de', 'frozen_exact': True}
+uneven_trend month 坐姿绳索划船末段连续 4 次回升 7→9→10→11→12 次 {'seconds': 0.06258723884820938, 'bytes': 18418, 'sha256': '8e2f9ec04f342c42ac840807376f9b514fdafa2f5df1b3b1623e6c0df4298b7c', 'frozen_exact': True}
+zero_mid week 杠铃平板卧推暂无同期对照 {'seconds': 0.050026386976242065, 'bytes': 17815, 'sha256': 'a2bb392f56c2a7ac97c8d86381a62f2af538bc42257c1d4f1d2ecc1ab4573602', 'frozen_exact': True}
+zero_mid month 杠铃平板卧推分段看 {'seconds': 0.06599680334329605, 'bytes': 18601, 'sha256': '8f8a74c46fd445aa9c6d5b97bb9f92d48c630d55ffd0faa8ab23b9b286b912d2', 'frozen_exact': True}

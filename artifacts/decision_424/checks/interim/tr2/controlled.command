@@ -1,0 +1,1 @@
+python tests/training/pretraining_explanation_browser.py --chromium /home/sn_maozhifang/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux-arm64/chrome-headless-shell --output /run/user/22632/hz424/tr2/controlled 

@@ -1,0 +1,1 @@
+python tests/training/offline_browser_check.py --chromium /home/sn_maozhifang/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux-arm64/chrome-headless-shell 

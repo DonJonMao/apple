@@ -1,0 +1,1 @@
+ruff check --no-cache src tests tools app.py 

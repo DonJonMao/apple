@@ -1,0 +1,1 @@
+env -u PYTHONPATH python tools/monthly_pytest_shards.py --root /run/user/22632/hz424/final1 --workers 20 --output /run/user/22632/hz424/f1/full 

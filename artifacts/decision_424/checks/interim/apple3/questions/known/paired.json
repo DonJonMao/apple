@@ -1,0 +1,390 @@
+{
+  "status": "descriptive_only",
+  "version": "calendar-gap-ar1-reml-profile-1.1",
+  "slope_per_day": null,
+  "interval": null,
+  "estimated_change": null,
+  "unit": "ms",
+  "factor": "sleep_hours",
+  "reason": "可比日期过少，无法同时核查残差、影响度与区间。",
+  "stream": "(('腕表', '腕表 01', 'synthetic-window-1;{\"posture\": \"seated\", \"sampling_mode\": \"active\"}', '1'), ('腕表', '腕表 01', 'synthetic-window-1', '1'), 1, '66aeb05092bd49e95f4fda59aa97c77384ed7c2ce6579e2fae5ff9529f5c8488', 'observed_sleep_event')",
+  "group_id": "96f6e3c450cfd24bddc1a56a4f2026edd9dcecce186888487c5ca046f63048f7",
+  "identity": {
+    "source": "腕表",
+    "device": "腕表 01",
+    "protocol": "synthetic-window-1;{\"posture\": \"seated\", \"sampling_mode\": \"active\"}",
+    "source_version": "1",
+    "measurement_signature": "66aeb05092bd49e95f4fda59aa97c77384ed7c2ce6579e2fae5ff9529f5c8488",
+    "sleep_source": {
+      "source": "腕表",
+      "device": "腕表 01",
+      "protocol": "synthetic-window-1",
+      "source_version": "1"
+    },
+    "known_conditions": {
+      "sampling_mode": [
+        "active"
+      ],
+      "posture": [
+        "seated"
+      ]
+    },
+    "timezone": "Asia/Shanghai",
+    "sleep_definition": "observed_sleep_event",
+    "time_band": {
+      "start_hour": 6,
+      "end_hour": 12,
+      "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+    },
+    "actual_local_time_range": [
+      "08:30:00",
+      "08:30:00"
+    ],
+    "date_range": [
+      "2026-12-13",
+      "2026-12-13"
+    ],
+    "paired_dates": 1,
+    "paired_observations": 1,
+    "sdnn_sample_count": 1
+  },
+  "pairs": [
+    {
+      "date": "2026-12-13",
+      "value": 46.0,
+      "sleep_hours": 7.5,
+      "sleep_start": "2026-12-12T15:00:00+00:00",
+      "sleep_end": "2026-12-12T23:00:00+00:00",
+      "sleep_classification": "unclassified",
+      "sleep_episode_complete": null,
+      "sleep_source_record_ids": [
+        "health_sample:2",
+        "health_sample:4",
+        "health_sample:3"
+      ],
+      "sdnn_first": "2026-12-13T00:30:00Z",
+      "sdnn_last": "2026-12-13T00:30:00Z",
+      "episode_id": "observed-sleep:5b305281d1bd5eabc4bf4ff7209a47b36be43b558a00cf1bae0ddd0a54f3b43a",
+      "source_record_ids": [
+        "health_sample:7"
+      ],
+      "sampling_times": [
+        {
+          "start": "2026-12-13T00:30:00Z",
+          "end": "2026-12-13T00:30:00Z",
+          "conditions": {
+            "sampling_mode": {
+              "value": "active",
+              "source": "metadata"
+            },
+            "measurement_context": {
+              "value": null,
+              "source": "unknown"
+            },
+            "breathing_context": {
+              "value": null,
+              "source": "unknown"
+            },
+            "posture": {
+              "value": "seated",
+              "source": "metadata"
+            },
+            "respiration": {
+              "value": null,
+              "source": "unknown"
+            },
+            "activity_context": {
+              "value": null,
+              "source": "unknown"
+            },
+            "recording_duration_seconds": {
+              "value": null,
+              "source": "unknown"
+            },
+            "os_version": {
+              "value": null,
+              "source": "unknown"
+            },
+            "algorithm_version": {
+              "value": null,
+              "source": "unknown"
+            },
+            "metric_identity": {
+              "value": null,
+              "source": "unknown"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "direction": "not_estimable",
+  "neutral_observations": [],
+  "hypothesis": {
+    "status": "exploratory_no_prespecified_direction"
+  },
+  "groups": [
+    {
+      "status": "descriptive_only",
+      "version": "calendar-gap-ar1-reml-profile-1.1",
+      "slope_per_day": null,
+      "interval": null,
+      "estimated_change": null,
+      "unit": "ms",
+      "factor": "sleep_hours",
+      "reason": "可比日期过少，无法同时核查残差、影响度与区间。",
+      "stream": "(('腕表', '腕表 01', 'synthetic-window-1;{\"posture\": \"seated\", \"sampling_mode\": \"active\"}', '1'), ('腕表', '腕表 01', 'synthetic-window-1', '1'), 1, '66aeb05092bd49e95f4fda59aa97c77384ed7c2ce6579e2fae5ff9529f5c8488', 'observed_sleep_event')",
+      "group_id": "96f6e3c450cfd24bddc1a56a4f2026edd9dcecce186888487c5ca046f63048f7",
+      "identity": {
+        "source": "腕表",
+        "device": "腕表 01",
+        "protocol": "synthetic-window-1;{\"posture\": \"seated\", \"sampling_mode\": \"active\"}",
+        "source_version": "1",
+        "measurement_signature": "66aeb05092bd49e95f4fda59aa97c77384ed7c2ce6579e2fae5ff9529f5c8488",
+        "sleep_source": {
+          "source": "腕表",
+          "device": "腕表 01",
+          "protocol": "synthetic-window-1",
+          "source_version": "1"
+        },
+        "known_conditions": {
+          "sampling_mode": [
+            "active"
+          ],
+          "posture": [
+            "seated"
+          ]
+        },
+        "timezone": "Asia/Shanghai",
+        "sleep_definition": "observed_sleep_event",
+        "time_band": {
+          "start_hour": 6,
+          "end_hour": 12,
+          "basis": "product_six_hour_start_time_bucket_not_equivalent_physiology"
+        },
+        "actual_local_time_range": [
+          "08:30:00",
+          "08:30:00"
+        ],
+        "date_range": [
+          "2026-12-13",
+          "2026-12-13"
+        ],
+        "paired_dates": 1,
+        "paired_observations": 1,
+        "sdnn_sample_count": 1
+      },
+      "pairs": [
+        {
+          "date": "2026-12-13",
+          "value": 46.0,
+          "sleep_hours": 7.5,
+          "sleep_start": "2026-12-12T15:00:00+00:00",
+          "sleep_end": "2026-12-12T23:00:00+00:00",
+          "sleep_classification": "unclassified",
+          "sleep_episode_complete": null,
+          "sleep_source_record_ids": [
+            "health_sample:2",
+            "health_sample:4",
+            "health_sample:3"
+          ],
+          "sdnn_first": "2026-12-13T00:30:00Z",
+          "sdnn_last": "2026-12-13T00:30:00Z",
+          "episode_id": "observed-sleep:5b305281d1bd5eabc4bf4ff7209a47b36be43b558a00cf1bae0ddd0a54f3b43a",
+          "source_record_ids": [
+            "health_sample:7"
+          ],
+          "sampling_times": [
+            {
+              "start": "2026-12-13T00:30:00Z",
+              "end": "2026-12-13T00:30:00Z",
+              "conditions": {
+                "sampling_mode": {
+                  "value": "active",
+                  "source": "metadata"
+                },
+                "measurement_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "breathing_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "posture": {
+                  "value": "seated",
+                  "source": "metadata"
+                },
+                "respiration": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "activity_context": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "recording_duration_seconds": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "os_version": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "algorithm_version": {
+                  "value": null,
+                  "source": "unknown"
+                },
+                "metric_identity": {
+                  "value": null,
+                  "source": "unknown"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "direction": "not_estimable",
+      "neutral_observations": [],
+      "hypothesis": {
+        "status": "exploratory_no_prespecified_direction"
+      }
+    }
+  ],
+  "unmatched": [
+    {
+      "date": "2026-12-13",
+      "source": "腕表",
+      "device": "腕表 01",
+      "protocol": "synthetic-window-1;{\"posture\": \"seated\", \"sampling_mode\": \"active\"}",
+      "source_version": "1",
+      "value": 99.0,
+      "unit": "ms",
+      "source_record_id": "health_sample:6",
+      "start": "2026-12-12T22:15:00Z",
+      "end": "2026-12-12T22:15:00Z",
+      "reason": "同日测量前未见睡眠结束记录"
+    }
+  ],
+  "timezone": "Asia/Shanghai",
+  "raw_sdnn_observations": [
+    {
+      "date": "2026-12-13",
+      "source": "腕表",
+      "device": "腕表 01",
+      "protocol": "synthetic-window-1;{\"posture\": \"seated\", \"sampling_mode\": \"active\"}",
+      "source_version": "1",
+      "value": 99.0,
+      "unit": "ms",
+      "source_record_id": "health_sample:6",
+      "start": "2026-12-12T22:15:00Z",
+      "end": "2026-12-12T22:15:00Z"
+    },
+    {
+      "date": "2026-12-13",
+      "source": "腕表",
+      "device": "腕表 01",
+      "protocol": "synthetic-window-1;{\"posture\": \"seated\", \"sampling_mode\": \"active\"}",
+      "source_version": "1",
+      "value": 46.0,
+      "unit": "ms",
+      "source_record_id": "health_sample:7",
+      "start": "2026-12-13T00:30:00Z",
+      "end": "2026-12-13T00:30:00Z"
+    }
+  ],
+  "raw_sleep_events": [
+    {
+      "date": "2026-12-13",
+      "episode_id": "observed-sleep:5b305281d1bd5eabc4bf4ff7209a47b36be43b558a00cf1bae0ddd0a54f3b43a",
+      "event_start": "2026-12-12T15:00:00+00:00",
+      "event_end": "2026-12-12T23:00:00+00:00",
+      "value": 450.0,
+      "unit": "min",
+      "protocol": [
+        "腕表",
+        "腕表 01",
+        "synthetic-window-1",
+        "1"
+      ],
+      "classification": "unclassified",
+      "episode_complete": null,
+      "source_record_ids": [
+        "health_sample:2",
+        "health_sample:4",
+        "health_sample:3"
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "episode_id": "observed-sleep:0ab1dfc2b0db5266e0df278a96305dbe8fce0c4f674c0b2fd9b4dc964917581c",
+      "event_start": "2026-12-12T17:00:00+00:00",
+      "event_end": "2026-12-12T23:00:00+00:00",
+      "value": 360.0,
+      "unit": "min",
+      "protocol": [
+        "手机",
+        "手机 01",
+        "synthetic-window-1",
+        "1"
+      ],
+      "classification": "unclassified",
+      "episode_complete": null,
+      "source_record_ids": [
+        "health_sample:5"
+      ]
+    }
+  ],
+  "coverage": {
+    "observation_unit": "same_condition_daily_sdnn_after_recorded_sleep_event",
+    "sleep_sources": [
+      {
+        "identity": [
+          "手机",
+          "手机 01",
+          "synthetic-window-1",
+          "1"
+        ],
+        "recorded_dates": [
+          "2026-12-13"
+        ],
+        "episodes": 1
+      },
+      {
+        "identity": [
+          "腕表",
+          "腕表 01",
+          "synthetic-window-1",
+          "1"
+        ],
+        "recorded_dates": [
+          "2026-12-13"
+        ],
+        "episodes": 1
+      }
+    ],
+    "sdnn_sources": [
+      {
+        "identity": [
+          "腕表",
+          "腕表 01",
+          "synthetic-window-1;{\"posture\": \"seated\", \"sampling_mode\": \"active\"}",
+          "1"
+        ],
+        "recorded_dates": [
+          "2026-12-13"
+        ],
+        "samples": 2
+      }
+    ],
+    "paired_dates": [
+      "2026-12-13"
+    ],
+    "paired_observations": 1,
+    "unmatched_observations": 1,
+    "unmatched_reasons": {
+      "同日测量前未见睡眠结束记录": 1
+    }
+  },
+  "model_scope_limitation": "模型只调整经过时间，未完整控制实际训练、压力、感染及其他生活因素；不是个人预测或训练处方。"
+}

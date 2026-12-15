@@ -1,0 +1,72 @@
+{
+  "02-week": {
+    "case": "zero_latest",
+    "expected": "11/24 完成，11/27 中止可查，不进完成组",
+    "passed": true
+  },
+  "02-month": {
+    "case": "zero_latest",
+    "expected": "11/24 完成，11/27 中止可查，不进完成组",
+    "passed": true
+  },
+  "02-quality": {
+    "case": "unusable_end",
+    "expected": "两种限制",
+    "passed": true
+  },
+  "03": {
+    "case": "gap_most",
+    "expected": "5 次中只有 1 对，最近 4 次缺，反例独立",
+    "passed": true
+  },
+  "04-week": {
+    "case": "chest_conflict",
+    "expected": "首组增加次组回落、夹胸持平",
+    "passed": true
+  },
+  "04-month": {
+    "case": "chest_conflict",
+    "expected": "首组增加次组回落、夹胸持平",
+    "passed": true
+  },
+  "07": {
+    "case": "rhr_M08",
+    "expected": "选日保留心率及两端",
+    "passed": true
+  },
+  "07-single": {
+    "case": "only_last",
+    "expected": "单晚可查",
+    "passed": true
+  },
+  "07-both": {
+    "case": "signals_aligned",
+    "expected": "睡眠和心率都可查",
+    "passed": true
+  },
+  "11": {
+    "case": "timing_inversion",
+    "expected": "同期低 5，最近 6→9",
+    "passed": true
+  },
+  "11-rest": {
+    "case": "rest",
+    "expected": "上斜实记与余力",
+    "passed": true
+  },
+  "11-rir": {
+    "case": "rir_drop",
+    "expected": "下拉努力变化",
+    "passed": true
+  },
+  "control": {
+    "case": "two_sessions",
+    "expected": "同日早晚不合并",
+    "passed": true
+  },
+  "controls": {
+    "case": "zero_mid",
+    "expected": "中止阻断趋势",
+    "passed": true
+  }
+}

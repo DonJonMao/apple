@@ -1,0 +1,1 @@
+git diff --check -- src tests tools app.py 

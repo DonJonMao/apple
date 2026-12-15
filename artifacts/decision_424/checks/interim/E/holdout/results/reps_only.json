@@ -1,0 +1,2262 @@
+{
+  "inputs": [
+    {
+      "at": "2026-11-18T18:00:00+08:00",
+      "exercise": "psa.ex.push_up",
+      "condition": {},
+      "actual": {
+        "completion_state": "completed",
+        "reps": 12
+      }
+    },
+    {
+      "at": "2026-11-21T18:00:00+08:00",
+      "exercise": "psa.ex.push_up",
+      "condition": {},
+      "actual": {
+        "completion_state": "completed",
+        "reps": 10
+      }
+    },
+    {
+      "at": "2026-11-25T18:00:00+08:00",
+      "exercise": "psa.ex.push_up",
+      "condition": {},
+      "actual": {
+        "completion_state": "completed",
+        "reps": 8
+      }
+    }
+  ],
+  "definition": {
+    "aliases_zh": [
+      "标准俯卧撑"
+    ],
+    "comparability_dimensions": [
+      "exercise_definition_version",
+      "equipment_instance_id",
+      "load_basis",
+      "laterality_and_rep_semantics",
+      "rom_protocol",
+      "mechanically_relevant_settings"
+    ],
+    "contraction_or_task_type": "bodyweight_dynamic",
+    "default_load_basis": "bodyweight_no_external",
+    "definition_version": 1,
+    "display_regions": [
+      "chest",
+      "core"
+    ],
+    "e1rm_policy": "not_authorized_by_catalog; route through measurement eligibility contract",
+    "equipment_type": "bodyweight",
+    "exercise_id": "psa.ex.push_up",
+    "history_display_policy": "preserve raw records; compare only within reviewed or explicit user-confirmed measurement conditions",
+    "laterality": "bilateral",
+    "load_basis_must_be_user_confirmed": true,
+    "load_fields": [
+      "body_mass_kg_optional"
+    ],
+    "media": [],
+    "movement_patterns": [
+      "horizontal_push"
+    ],
+    "muscle_participation_proposals": [
+      {
+        "muscle_id": "pectoralis_major",
+        "proposed_role": "direct",
+        "quantitative_use_allowed": false,
+        "review_status": "unreviewed",
+        "source_ids": []
+      },
+      {
+        "muscle_id": "triceps_brachii",
+        "proposed_role": "direct",
+        "quantitative_use_allowed": false,
+        "review_status": "unreviewed",
+        "source_ids": []
+      },
+      {
+        "muscle_id": "anterior_deltoid",
+        "proposed_role": "indirect",
+        "quantitative_use_allowed": false,
+        "review_status": "unreviewed",
+        "source_ids": []
+      }
+    ],
+    "name_zh": "俯卧撑",
+    "optional_actual_fields": [
+      "rir",
+      "rpe_with_scale",
+      "stop_reason",
+      "quality_note",
+      "pain_flag",
+      "actual_rest_s"
+    ],
+    "recording_mode": "repetitions",
+    "required_actual_fields": [
+      "reps",
+      "completion_state"
+    ],
+    "scientific_review": {
+      "reviewed_at": null,
+      "reviewer": null,
+      "source_ids": [],
+      "status": "unreviewed"
+    },
+    "technique_cues": [],
+    "custom": false,
+    "owner_id": "public",
+    "name": "俯卧撑",
+    "revision": 1,
+    "active": true
+  },
+  "raw": [
+    {
+      "added_load_kg": null,
+      "assistance_value": null,
+      "available_at": "2026-11-18T18:04:00+08:00",
+      "body_mass_kg": null,
+      "catalog_id": "psa.ex.push_up",
+      "catalog_mapping_status": "user_confirmed",
+      "comparability_status": "comparability_unknown",
+      "completion_state": "completed",
+      "condition": {
+        "comparability_status": "comparability_unknown",
+        "condition_key": null,
+        "definition_version": 1,
+        "exercise_id": "psa.ex.push_up",
+        "load_basis": "unknown",
+        "measurement_mode": "repetitions",
+        "missing_comparability_fields": [
+          "equipment_instance_id",
+          "side",
+          "repetition_semantics",
+          "rom_protocol",
+          "load_basis",
+          "mechanically_relevant_settings"
+        ],
+        "user_id": "local"
+      },
+      "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.push_up\",\"load_basis\":\"unknown\",\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"load_basis\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+      "condition_key": null,
+      "definition_version": 1,
+      "deleted_at": null,
+      "distance_m": null,
+      "duration_s": null,
+      "ended_at": "2026-11-18T18:04:00+08:00",
+      "equipment": "bodyweight",
+      "event_id": "7d8e5b79-ece9-45f5-a276-cb34ff2425d7",
+      "exercise_id": "psa.ex.push_up",
+      "exercise_name": "俯卧撑",
+      "fingerprint": "v13:c2159446-2a20-5a69-9155-ab00d7e35ad5",
+      "id": 1,
+      "import_batch_id": null,
+      "legacy_raw_value": null,
+      "load_basis": "unknown",
+      "load_unit": null,
+      "load_value": null,
+      "notes": null,
+      "pain_flag": null,
+      "parent_set_uuid": null,
+      "planned": {},
+      "planned_json": "{}",
+      "quality_note": null,
+      "quality_status": null,
+      "range_of_motion": null,
+      "recorded_at": "2026-11-18T18:00:00+08:00",
+      "reference_declared_at": null,
+      "reference_selection": null,
+      "reference_selection_json": null,
+      "reference_set": null,
+      "relation_group_id": null,
+      "relation_kind": null,
+      "repetition_semantics": null,
+      "reps": 12,
+      "rest_actual_s": null,
+      "rest_derivation": {
+        "algorithm_version": "adjacent_endpoints_v2",
+        "current_started_at": null,
+        "previous_ended_at": null,
+        "previous_set_uuid": null,
+        "reason": "missing_current_start"
+      },
+      "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+      "rest_recorded_method": null,
+      "rest_recorded_s": null,
+      "reviewed_anatomy_snapshot": null,
+      "revision": 2,
+      "rir": null,
+      "rir_qualifier": null,
+      "rpe": null,
+      "rpe_scale": null,
+      "session_exercise_id": "14118d0b-8a9b-578c-9d47-ba17b73631c4",
+      "session_id": 1,
+      "set_date": "2026-11-18",
+      "set_number": 1,
+      "set_type": "work",
+      "set_uuid": "c2159446-2a20-5a69-9155-ab00d7e35ad5",
+      "side": null,
+      "source_method": "manual",
+      "source_record_id": null,
+      "started_at": null,
+      "status": "saved",
+      "stop_reason": null,
+      "user_id": "local",
+      "variation": null,
+      "warmup": 0,
+      "weight_kg": null,
+      "session_deleted_at": null,
+      "session_status": "completed",
+      "session_started_at": "2026-11-18T18:00:00+08:00",
+      "conflicted": false
+    },
+    {
+      "added_load_kg": null,
+      "assistance_value": null,
+      "available_at": "2026-11-21T18:04:00+08:00",
+      "body_mass_kg": null,
+      "catalog_id": "psa.ex.push_up",
+      "catalog_mapping_status": "user_confirmed",
+      "comparability_status": "comparability_unknown",
+      "completion_state": "completed",
+      "condition": {
+        "comparability_status": "comparability_unknown",
+        "condition_key": null,
+        "definition_version": 1,
+        "exercise_id": "psa.ex.push_up",
+        "load_basis": "unknown",
+        "measurement_mode": "repetitions",
+        "missing_comparability_fields": [
+          "equipment_instance_id",
+          "side",
+          "repetition_semantics",
+          "rom_protocol",
+          "load_basis",
+          "mechanically_relevant_settings"
+        ],
+        "user_id": "local"
+      },
+      "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.push_up\",\"load_basis\":\"unknown\",\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"load_basis\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+      "condition_key": null,
+      "definition_version": 1,
+      "deleted_at": null,
+      "distance_m": null,
+      "duration_s": null,
+      "ended_at": "2026-11-21T18:04:00+08:00",
+      "equipment": "bodyweight",
+      "event_id": "adcc719d-4b30-4c8d-bf1a-42746e05eb8a",
+      "exercise_id": "psa.ex.push_up",
+      "exercise_name": "俯卧撑",
+      "fingerprint": "v13:5c76cfcb-50f4-52fa-a0a0-67da371196bf",
+      "id": 2,
+      "import_batch_id": null,
+      "legacy_raw_value": null,
+      "load_basis": "unknown",
+      "load_unit": null,
+      "load_value": null,
+      "notes": null,
+      "pain_flag": null,
+      "parent_set_uuid": null,
+      "planned": {},
+      "planned_json": "{}",
+      "quality_note": null,
+      "quality_status": null,
+      "range_of_motion": null,
+      "recorded_at": "2026-11-21T18:00:00+08:00",
+      "reference_declared_at": null,
+      "reference_selection": null,
+      "reference_selection_json": null,
+      "reference_set": null,
+      "relation_group_id": null,
+      "relation_kind": null,
+      "repetition_semantics": null,
+      "reps": 10,
+      "rest_actual_s": null,
+      "rest_derivation": {
+        "algorithm_version": "adjacent_endpoints_v2",
+        "current_started_at": null,
+        "previous_ended_at": null,
+        "previous_set_uuid": null,
+        "reason": "missing_current_start"
+      },
+      "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+      "rest_recorded_method": null,
+      "rest_recorded_s": null,
+      "reviewed_anatomy_snapshot": null,
+      "revision": 2,
+      "rir": null,
+      "rir_qualifier": null,
+      "rpe": null,
+      "rpe_scale": null,
+      "session_exercise_id": "902cb334-e028-5f51-862f-f63cd86ef74e",
+      "session_id": 2,
+      "set_date": "2026-11-21",
+      "set_number": 1,
+      "set_type": "work",
+      "set_uuid": "5c76cfcb-50f4-52fa-a0a0-67da371196bf",
+      "side": null,
+      "source_method": "manual",
+      "source_record_id": null,
+      "started_at": null,
+      "status": "saved",
+      "stop_reason": null,
+      "user_id": "local",
+      "variation": null,
+      "warmup": 0,
+      "weight_kg": null,
+      "session_deleted_at": null,
+      "session_status": "completed",
+      "session_started_at": "2026-11-21T18:00:00+08:00",
+      "conflicted": false
+    },
+    {
+      "added_load_kg": null,
+      "assistance_value": null,
+      "available_at": "2026-11-25T18:04:00+08:00",
+      "body_mass_kg": null,
+      "catalog_id": "psa.ex.push_up",
+      "catalog_mapping_status": "user_confirmed",
+      "comparability_status": "comparability_unknown",
+      "completion_state": "completed",
+      "condition": {
+        "comparability_status": "comparability_unknown",
+        "condition_key": null,
+        "definition_version": 1,
+        "exercise_id": "psa.ex.push_up",
+        "load_basis": "unknown",
+        "measurement_mode": "repetitions",
+        "missing_comparability_fields": [
+          "equipment_instance_id",
+          "side",
+          "repetition_semantics",
+          "rom_protocol",
+          "load_basis",
+          "mechanically_relevant_settings"
+        ],
+        "user_id": "local"
+      },
+      "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.push_up\",\"load_basis\":\"unknown\",\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"load_basis\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+      "condition_key": null,
+      "definition_version": 1,
+      "deleted_at": null,
+      "distance_m": null,
+      "duration_s": null,
+      "ended_at": "2026-11-25T18:04:00+08:00",
+      "equipment": "bodyweight",
+      "event_id": "67ccb0ed-8b5f-4bee-bbec-833db5d32fd1",
+      "exercise_id": "psa.ex.push_up",
+      "exercise_name": "俯卧撑",
+      "fingerprint": "v13:54865506-5e91-528e-bd20-9f08467f709e",
+      "id": 3,
+      "import_batch_id": null,
+      "legacy_raw_value": null,
+      "load_basis": "unknown",
+      "load_unit": null,
+      "load_value": null,
+      "notes": null,
+      "pain_flag": null,
+      "parent_set_uuid": null,
+      "planned": {},
+      "planned_json": "{}",
+      "quality_note": null,
+      "quality_status": null,
+      "range_of_motion": null,
+      "recorded_at": "2026-11-25T18:00:00+08:00",
+      "reference_declared_at": null,
+      "reference_selection": null,
+      "reference_selection_json": null,
+      "reference_set": null,
+      "relation_group_id": null,
+      "relation_kind": null,
+      "repetition_semantics": null,
+      "reps": 8,
+      "rest_actual_s": null,
+      "rest_derivation": {
+        "algorithm_version": "adjacent_endpoints_v2",
+        "current_started_at": null,
+        "previous_ended_at": null,
+        "previous_set_uuid": null,
+        "reason": "missing_current_start"
+      },
+      "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+      "rest_recorded_method": null,
+      "rest_recorded_s": null,
+      "reviewed_anatomy_snapshot": null,
+      "revision": 2,
+      "rir": null,
+      "rir_qualifier": null,
+      "rpe": null,
+      "rpe_scale": null,
+      "session_exercise_id": "515478bd-fdfe-58e8-8e6b-8ea3f16bc389",
+      "session_id": 3,
+      "set_date": "2026-11-25",
+      "set_number": 1,
+      "set_type": "work",
+      "set_uuid": "54865506-5e91-528e-bd20-9f08467f709e",
+      "side": null,
+      "source_method": "manual",
+      "source_record_id": null,
+      "started_at": null,
+      "status": "saved",
+      "stop_reason": null,
+      "user_id": "local",
+      "variation": null,
+      "warmup": 0,
+      "weight_kg": null,
+      "session_deleted_at": null,
+      "session_status": "completed",
+      "session_started_at": "2026-11-25T18:00:00+08:00",
+      "conflicted": false
+    }
+  ],
+  "history": {
+    "restriction_records": [],
+    "resolved_restrictions": [],
+    "latest_work_completions": [],
+    "status": "history_not_comparable",
+    "match_version": "daily-exercise-history-1.1.0",
+    "latest_session": {
+      "id": 3,
+      "session_uuid": "2cebb676-ca7d-54a3-bcc6-6c9c6c5009ea",
+      "session_status": "completed",
+      "revision": 2,
+      "started_at": "2026-11-25T18:00:00+08:00",
+      "ended_at": "2026-11-25T18:07:00+08:00",
+      "available_at": "2026-11-25T18:07:00+08:00",
+      "deleted_at": null,
+      "status": "completed",
+      "latest_known_time_only": false,
+      "occurred_at": "2026-11-25T10:04:00+00:00",
+      "days_since": 5.247210648148148,
+      "recorded_set_uuids": [
+        "54865506-5e91-528e-bd20-9f08467f709e"
+      ]
+    },
+    "latest_known_time_only": false,
+    "records": [
+      {
+        "added_load_kg": null,
+        "assistance_value": null,
+        "available_at": "2026-11-25T18:04:00+08:00",
+        "body_mass_kg": null,
+        "catalog_id": "psa.ex.push_up",
+        "catalog_mapping_status": "user_confirmed",
+        "comparability_status": "comparability_unknown",
+        "completion_state": "completed",
+        "condition": {
+          "comparability_status": "comparability_unknown",
+          "condition_key": null,
+          "definition_version": 1,
+          "exercise_id": "psa.ex.push_up",
+          "load_basis": "unknown",
+          "measurement_mode": "repetitions",
+          "missing_comparability_fields": [
+            "equipment_instance_id",
+            "side",
+            "repetition_semantics",
+            "rom_protocol",
+            "load_basis",
+            "mechanically_relevant_settings"
+          ],
+          "user_id": "local"
+        },
+        "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.push_up\",\"load_basis\":\"unknown\",\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"load_basis\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+        "condition_key": null,
+        "definition_version": 1,
+        "deleted_at": null,
+        "distance_m": null,
+        "duration_s": null,
+        "ended_at": "2026-11-25T18:04:00+08:00",
+        "equipment": "bodyweight",
+        "event_id": "67ccb0ed-8b5f-4bee-bbec-833db5d32fd1",
+        "exercise_id": "psa.ex.push_up",
+        "exercise_name": "俯卧撑",
+        "fingerprint": "v13:54865506-5e91-528e-bd20-9f08467f709e",
+        "id": 3,
+        "import_batch_id": null,
+        "legacy_raw_value": null,
+        "load_basis": "unknown",
+        "load_unit": null,
+        "load_value": null,
+        "notes": null,
+        "pain_flag": null,
+        "parent_set_uuid": null,
+        "planned": {},
+        "planned_json": "{}",
+        "quality_note": null,
+        "quality_status": null,
+        "range_of_motion": null,
+        "recorded_at": "2026-11-25T18:00:00+08:00",
+        "reference_declared_at": null,
+        "reference_selection": null,
+        "reference_selection_json": null,
+        "reference_set": null,
+        "relation_group_id": null,
+        "relation_kind": null,
+        "repetition_semantics": null,
+        "reps": 8,
+        "rest_actual_s": null,
+        "rest_derivation": {
+          "algorithm_version": "adjacent_endpoints_v2",
+          "current_started_at": null,
+          "previous_ended_at": null,
+          "previous_set_uuid": null,
+          "reason": "missing_current_start"
+        },
+        "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+        "rest_recorded_method": null,
+        "rest_recorded_s": null,
+        "reviewed_anatomy_snapshot": null,
+        "revision": 2,
+        "rir": null,
+        "rir_qualifier": null,
+        "rpe": null,
+        "rpe_scale": null,
+        "session_exercise_id": "515478bd-fdfe-58e8-8e6b-8ea3f16bc389",
+        "session_id": 3,
+        "set_date": "2026-11-25",
+        "set_number": 1,
+        "set_type": "work",
+        "set_uuid": "54865506-5e91-528e-bd20-9f08467f709e",
+        "side": null,
+        "source_method": "manual",
+        "source_record_id": null,
+        "started_at": null,
+        "status": "saved",
+        "stop_reason": null,
+        "user_id": "local",
+        "variation": null,
+        "warmup": 0,
+        "weight_kg": null,
+        "session_deleted_at": null,
+        "session_status": "completed",
+        "session_started_at": "2026-11-25T18:00:00+08:00",
+        "conflicted": false,
+        "session_uuid": "2cebb676-ca7d-54a3-bcc6-6c9c6c5009ea",
+        "daily_comparability": {
+          "comparable": false,
+          "reason_codes": [
+            "daily_missing_equipment_instance_id",
+            "daily_missing_side",
+            "daily_missing_repetition_semantics",
+            "daily_missing_rom_protocol",
+            "daily_missing_load_basis",
+            "daily_missing_mechanically_relevant_settings"
+          ],
+          "daily_identity": {
+            "version": "daily-exercise-history-1.1.0",
+            "condition_key": null,
+            "reason_codes": [
+              "daily_missing_equipment_instance_id",
+              "daily_missing_side",
+              "daily_missing_repetition_semantics",
+              "daily_missing_rom_protocol",
+              "daily_missing_load_basis",
+              "daily_missing_mechanically_relevant_settings"
+            ]
+          },
+          "current_daily_identity": {
+            "version": "daily-exercise-history-1.1.0",
+            "condition_key": null,
+            "reason_codes": [
+              "daily_missing_equipment_instance_id",
+              "daily_missing_side",
+              "daily_missing_repetition_semantics",
+              "daily_missing_rom_protocol",
+              "daily_missing_load_basis",
+              "daily_missing_mechanically_relevant_settings"
+            ]
+          },
+          "strict_task_id": "146a9c3db952cc656c462194188ab79a0d188598a2727e6c9011680042c4a513",
+          "current_strict_task_id": "6c8f576d8985dfc1e30cec9cd25e5c3d60845ce82fb379ac32884774eb1503cd"
+        },
+        "instance_position": 0,
+        "daily_fact_limitations": [],
+        "daily_occurrence_time": "2026-11-25T10:04:00+00:00",
+        "daily_occurrence_time_source": "set_actual_time"
+      }
+    ],
+    "unranked_records": [],
+    "limitations": [
+      "recorded_sets_do_not_establish_complete_session_coverage",
+      "historical_performance_is_observation_not_current_capacity",
+      "some_latest_records_not_physically_comparable"
+    ],
+    "unresolved_inventory": [],
+    "older_sessions": [
+      {
+        "session_id": 1,
+        "occurred_at": "2026-11-18T10:04:00+00:00",
+        "status": "completed",
+        "records": [
+          {
+            "added_load_kg": null,
+            "assistance_value": null,
+            "available_at": "2026-11-18T18:04:00+08:00",
+            "body_mass_kg": null,
+            "catalog_id": "psa.ex.push_up",
+            "catalog_mapping_status": "user_confirmed",
+            "comparability_status": "comparability_unknown",
+            "completion_state": "completed",
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.push_up",
+              "load_basis": "unknown",
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "load_basis",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.push_up\",\"load_basis\":\"unknown\",\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"load_basis\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "definition_version": 1,
+            "deleted_at": null,
+            "distance_m": null,
+            "duration_s": null,
+            "ended_at": "2026-11-18T18:04:00+08:00",
+            "equipment": "bodyweight",
+            "event_id": "7d8e5b79-ece9-45f5-a276-cb34ff2425d7",
+            "exercise_id": "psa.ex.push_up",
+            "exercise_name": "俯卧撑",
+            "fingerprint": "v13:c2159446-2a20-5a69-9155-ab00d7e35ad5",
+            "id": 1,
+            "import_batch_id": null,
+            "legacy_raw_value": null,
+            "load_basis": "unknown",
+            "load_unit": null,
+            "load_value": null,
+            "notes": null,
+            "pain_flag": null,
+            "parent_set_uuid": null,
+            "planned": {},
+            "planned_json": "{}",
+            "quality_note": null,
+            "quality_status": null,
+            "range_of_motion": null,
+            "recorded_at": "2026-11-18T18:00:00+08:00",
+            "reference_declared_at": null,
+            "reference_selection": null,
+            "reference_selection_json": null,
+            "reference_set": null,
+            "relation_group_id": null,
+            "relation_kind": null,
+            "repetition_semantics": null,
+            "reps": 12,
+            "rest_actual_s": null,
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_method": null,
+            "rest_recorded_s": null,
+            "reviewed_anatomy_snapshot": null,
+            "revision": 2,
+            "rir": null,
+            "rir_qualifier": null,
+            "rpe": null,
+            "rpe_scale": null,
+            "session_exercise_id": "14118d0b-8a9b-578c-9d47-ba17b73631c4",
+            "session_id": 1,
+            "set_date": "2026-11-18",
+            "set_number": 1,
+            "set_type": "work",
+            "set_uuid": "c2159446-2a20-5a69-9155-ab00d7e35ad5",
+            "side": null,
+            "source_method": "manual",
+            "source_record_id": null,
+            "started_at": null,
+            "status": "saved",
+            "stop_reason": null,
+            "user_id": "local",
+            "variation": null,
+            "warmup": 0,
+            "weight_kg": null,
+            "session_deleted_at": null,
+            "session_status": "completed",
+            "session_started_at": "2026-11-18T18:00:00+08:00",
+            "conflicted": false,
+            "session_uuid": "78f6d13c-0699-5cb2-bb82-74abcb189232",
+            "daily_comparability": {
+              "comparable": false,
+              "reason_codes": [
+                "daily_missing_equipment_instance_id",
+                "daily_missing_side",
+                "daily_missing_repetition_semantics",
+                "daily_missing_rom_protocol",
+                "daily_missing_load_basis",
+                "daily_missing_mechanically_relevant_settings"
+              ],
+              "daily_identity": {
+                "version": "daily-exercise-history-1.1.0",
+                "condition_key": null,
+                "reason_codes": [
+                  "daily_missing_equipment_instance_id",
+                  "daily_missing_side",
+                  "daily_missing_repetition_semantics",
+                  "daily_missing_rom_protocol",
+                  "daily_missing_load_basis",
+                  "daily_missing_mechanically_relevant_settings"
+                ]
+              },
+              "current_daily_identity": {
+                "version": "daily-exercise-history-1.1.0",
+                "condition_key": null,
+                "reason_codes": [
+                  "daily_missing_equipment_instance_id",
+                  "daily_missing_side",
+                  "daily_missing_repetition_semantics",
+                  "daily_missing_rom_protocol",
+                  "daily_missing_load_basis",
+                  "daily_missing_mechanically_relevant_settings"
+                ]
+              },
+              "strict_task_id": "9a79e75d4b2f9bb11a6ad05a7b793f218204c8cc37fb0bde2722c97e5607b7ee",
+              "current_strict_task_id": "6c8f576d8985dfc1e30cec9cd25e5c3d60845ce82fb379ac32884774eb1503cd"
+            },
+            "instance_position": 0,
+            "daily_fact_limitations": [],
+            "daily_occurrence_time": "2026-11-18T10:04:00+00:00",
+            "daily_occurrence_time_source": "set_actual_time"
+          }
+        ]
+      },
+      {
+        "session_id": 2,
+        "occurred_at": "2026-11-21T10:04:00+00:00",
+        "status": "completed",
+        "records": [
+          {
+            "added_load_kg": null,
+            "assistance_value": null,
+            "available_at": "2026-11-21T18:04:00+08:00",
+            "body_mass_kg": null,
+            "catalog_id": "psa.ex.push_up",
+            "catalog_mapping_status": "user_confirmed",
+            "comparability_status": "comparability_unknown",
+            "completion_state": "completed",
+            "condition": {
+              "comparability_status": "comparability_unknown",
+              "condition_key": null,
+              "definition_version": 1,
+              "exercise_id": "psa.ex.push_up",
+              "load_basis": "unknown",
+              "measurement_mode": "repetitions",
+              "missing_comparability_fields": [
+                "equipment_instance_id",
+                "side",
+                "repetition_semantics",
+                "rom_protocol",
+                "load_basis",
+                "mechanically_relevant_settings"
+              ],
+              "user_id": "local"
+            },
+            "condition_json": "{\"comparability_status\":\"comparability_unknown\",\"condition_key\":null,\"definition_version\":1,\"exercise_id\":\"psa.ex.push_up\",\"load_basis\":\"unknown\",\"measurement_mode\":\"repetitions\",\"missing_comparability_fields\":[\"equipment_instance_id\",\"side\",\"repetition_semantics\",\"rom_protocol\",\"load_basis\",\"mechanically_relevant_settings\"],\"user_id\":\"local\"}",
+            "condition_key": null,
+            "definition_version": 1,
+            "deleted_at": null,
+            "distance_m": null,
+            "duration_s": null,
+            "ended_at": "2026-11-21T18:04:00+08:00",
+            "equipment": "bodyweight",
+            "event_id": "adcc719d-4b30-4c8d-bf1a-42746e05eb8a",
+            "exercise_id": "psa.ex.push_up",
+            "exercise_name": "俯卧撑",
+            "fingerprint": "v13:5c76cfcb-50f4-52fa-a0a0-67da371196bf",
+            "id": 2,
+            "import_batch_id": null,
+            "legacy_raw_value": null,
+            "load_basis": "unknown",
+            "load_unit": null,
+            "load_value": null,
+            "notes": null,
+            "pain_flag": null,
+            "parent_set_uuid": null,
+            "planned": {},
+            "planned_json": "{}",
+            "quality_note": null,
+            "quality_status": null,
+            "range_of_motion": null,
+            "recorded_at": "2026-11-21T18:00:00+08:00",
+            "reference_declared_at": null,
+            "reference_selection": null,
+            "reference_selection_json": null,
+            "reference_set": null,
+            "relation_group_id": null,
+            "relation_kind": null,
+            "repetition_semantics": null,
+            "reps": 10,
+            "rest_actual_s": null,
+            "rest_derivation": {
+              "algorithm_version": "adjacent_endpoints_v2",
+              "current_started_at": null,
+              "previous_ended_at": null,
+              "previous_set_uuid": null,
+              "reason": "missing_current_start"
+            },
+            "rest_derivation_json": "{\"algorithm_version\":\"adjacent_endpoints_v2\",\"current_started_at\":null,\"previous_ended_at\":null,\"previous_set_uuid\":null,\"reason\":\"missing_current_start\"}",
+            "rest_recorded_method": null,
+            "rest_recorded_s": null,
+            "reviewed_anatomy_snapshot": null,
+            "revision": 2,
+            "rir": null,
+            "rir_qualifier": null,
+            "rpe": null,
+            "rpe_scale": null,
+            "session_exercise_id": "902cb334-e028-5f51-862f-f63cd86ef74e",
+            "session_id": 2,
+            "set_date": "2026-11-21",
+            "set_number": 1,
+            "set_type": "work",
+            "set_uuid": "5c76cfcb-50f4-52fa-a0a0-67da371196bf",
+            "side": null,
+            "source_method": "manual",
+            "source_record_id": null,
+            "started_at": null,
+            "status": "saved",
+            "stop_reason": null,
+            "user_id": "local",
+            "variation": null,
+            "warmup": 0,
+            "weight_kg": null,
+            "session_deleted_at": null,
+            "session_status": "completed",
+            "session_started_at": "2026-11-21T18:00:00+08:00",
+            "conflicted": false,
+            "session_uuid": "129f0844-aa3b-5731-a0e1-84dd41824fcf",
+            "daily_comparability": {
+              "comparable": false,
+              "reason_codes": [
+                "daily_missing_equipment_instance_id",
+                "daily_missing_side",
+                "daily_missing_repetition_semantics",
+                "daily_missing_rom_protocol",
+                "daily_missing_load_basis",
+                "daily_missing_mechanically_relevant_settings"
+              ],
+              "daily_identity": {
+                "version": "daily-exercise-history-1.1.0",
+                "condition_key": null,
+                "reason_codes": [
+                  "daily_missing_equipment_instance_id",
+                  "daily_missing_side",
+                  "daily_missing_repetition_semantics",
+                  "daily_missing_rom_protocol",
+                  "daily_missing_load_basis",
+                  "daily_missing_mechanically_relevant_settings"
+                ]
+              },
+              "current_daily_identity": {
+                "version": "daily-exercise-history-1.1.0",
+                "condition_key": null,
+                "reason_codes": [
+                  "daily_missing_equipment_instance_id",
+                  "daily_missing_side",
+                  "daily_missing_repetition_semantics",
+                  "daily_missing_rom_protocol",
+                  "daily_missing_load_basis",
+                  "daily_missing_mechanically_relevant_settings"
+                ]
+              },
+              "strict_task_id": "262c0bc8df9f5766689e4470a357653c0575282bb8432053fe39e56d2994b3a4",
+              "current_strict_task_id": "6c8f576d8985dfc1e30cec9cd25e5c3d60845ce82fb379ac32884774eb1503cd"
+            },
+            "instance_position": 0,
+            "daily_fact_limitations": [],
+            "daily_occurrence_time": "2026-11-21T10:04:00+00:00",
+            "daily_occurrence_time_source": "set_actual_time"
+          }
+        ]
+      }
+    ],
+    "selection": {
+      "match_version": "daily-exercise-history-1.1.0",
+      "cutoff_time": "2026-11-30T23:59:59+08:00",
+      "search_scope": "all_visible_training_events_no_history_horizon",
+      "current_session_excluded": -1,
+      "candidate_sessions": [
+        1,
+        2,
+        3
+      ],
+      "tied_latest_session_ids": [],
+      "deleted_history": [],
+      "task_mapping": [
+        {
+          "set_uuid": "54865506-5e91-528e-bd20-9f08467f709e",
+          "session_exercise_id": "515478bd-fdfe-58e8-8e6b-8ea3f16bc389",
+          "strict_task_id": "146a9c3db952cc656c462194188ab79a0d188598a2727e6c9011680042c4a513",
+          "daily_identity": {
+            "version": "daily-exercise-history-1.1.0",
+            "condition_key": null,
+            "reason_codes": [
+              "daily_missing_equipment_instance_id",
+              "daily_missing_side",
+              "daily_missing_repetition_semantics",
+              "daily_missing_rom_protocol",
+              "daily_missing_load_basis",
+              "daily_missing_mechanically_relevant_settings"
+            ]
+          }
+        }
+      ]
+    },
+    "selection_hash": "6335468b8bb141a76ae1edc6d521778a142d43925e9b63f5440c46135fa172d1",
+    "comparable_set_uuids": []
+  },
+  "questions": [
+    {
+      "id": "W1",
+      "title": "同动作的完成表现怎样变化？",
+      "topic_status": {
+        "state": "descriptive",
+        "has_primary_records": true,
+        "primary_metrics": [],
+        "primary_source_record_ids": [],
+        "has_training": true,
+        "has_goal": false,
+        "action_count": 0,
+        "background_record_count": 0,
+        "missing_dimensions": []
+      },
+      "report_status": "available",
+      "observation": "俯卧撑 · 第 1 组 · 共 3 场，末两场 2026-11-21 18:04 负荷未记录 × 10 次、2026-11-25 18:04 负荷未记录 × 8 次。待确认器械、重量口径、侧别、重复方式、动作幅度、器械设置，测量或负荷缺项，暂不比较。",
+      "support": [],
+      "counterevidence": [],
+      "support_count": 0,
+      "counterevidence_count": 0,
+      "steps": [
+        "下次先核对器械、组位与重量口径，再记录实际完成量。有不适先处理，不追上次次数。"
+      ],
+      "rows": [
+        {
+          "type": "set_pair",
+          "exercise": "俯卧撑",
+          "exercise_id": "psa.ex.push_up",
+          "position": 1,
+          "date": "2026-11-25T18:04:00+08:00",
+          "session_id": 3,
+          "first_session_id": 2,
+          "source_record_ids": [
+            "5c76cfcb-50f4-52fa-a0a0-67da371196bf",
+            "54865506-5e91-528e-bd20-9f08467f709e"
+          ],
+          "revisions": [
+            2,
+            2
+          ],
+          "difference": null,
+          "unit": "repetitions",
+          "description": "俯卧撑 · 第 1 组 · 共 3 场，末两场 2026-11-21 18:04 负荷未记录 × 10 次、2026-11-25 18:04 负荷未记录 × 8 次。待确认器械、重量口径、侧别、重复方式、动作幅度、器械设置，测量或负荷缺项，暂不比较",
+          "reason": "待确认器械、重量口径、侧别、重复方式、动作幅度、器械设置，测量或负荷缺项"
+        }
+      ],
+      "association": null,
+      "limitations": [
+        "受限、换条件或缺少记录时只列实记，不能将上次值当成今天的目标。"
+      ],
+      "training_pairs": {
+        "before_training": [
+          {
+            "session_id": 1,
+            "started_at": "2026-11-18T18:00:00+08:00",
+            "ended_at": "2026-11-18T18:07:00+08:00",
+            "direction": "before_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          },
+          {
+            "session_id": 2,
+            "started_at": "2026-11-21T18:00:00+08:00",
+            "ended_at": "2026-11-21T18:07:00+08:00",
+            "direction": "before_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          },
+          {
+            "session_id": 3,
+            "started_at": "2026-11-25T18:00:00+08:00",
+            "ended_at": "2026-11-25T18:07:00+08:00",
+            "direction": "before_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          }
+        ],
+        "after_training": [
+          {
+            "session_id": 1,
+            "started_at": "2026-11-18T18:00:00+08:00",
+            "ended_at": "2026-11-18T18:07:00+08:00",
+            "direction": "after_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          },
+          {
+            "session_id": 2,
+            "started_at": "2026-11-21T18:00:00+08:00",
+            "ended_at": "2026-11-21T18:07:00+08:00",
+            "direction": "after_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          },
+          {
+            "session_id": 3,
+            "started_at": "2026-11-25T18:00:00+08:00",
+            "ended_at": "2026-11-25T18:07:00+08:00",
+            "direction": "after_training",
+            "matches": [],
+            "unmatched_reason": "前后 24 小时所选范围内未见该方向睡眠"
+          }
+        ]
+      },
+      "source_workflow": "W1",
+      "ordinary_training": {
+        "version": "ordinary-training-description-1.0",
+        "window": {
+          "start": "2026-10-31T16:00:00+00:00",
+          "end": "2026-11-30T15:59:59+00:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        },
+        "identity": "all_completed_sets_no_reference_or_best_set_selection",
+        "series": [
+          {
+            "series_id": "03ca51b1a91820f1e4762623c13d6fa316e3f1d8f8ae771b274ef70a77cda88e",
+            "exercise_id": "psa.ex.push_up",
+            "exercise": "俯卧撑",
+            "condition_key": null,
+            "position": 1,
+            "set_type": "work",
+            "load_basis": "unknown",
+            "unit": null,
+            "condition_known": false,
+            "points": [
+              {
+                "record_id": "54865506-5e91-528e-bd20-9f08467f709e",
+                "source_record_id": 3,
+                "session_id": 3,
+                "session_exercise_id": "515478bd-fdfe-58e8-8e6b-8ea3f16bc389",
+                "date": "2026-11-25T18:04:00+08:00",
+                "revision": 2,
+                "exercise": "俯卧撑",
+                "condition_key": null,
+                "condition_limitations": [
+                  "daily_missing_equipment_instance_id",
+                  "daily_missing_side",
+                  "daily_missing_repetition_semantics",
+                  "daily_missing_rom_protocol",
+                  "daily_missing_load_basis",
+                  "daily_missing_mechanically_relevant_settings"
+                ],
+                "recorded_load": null,
+                "recorded_unit": null,
+                "load": null,
+                "unit": null,
+                "reps": 8.0,
+                "rir": null,
+                "rir_interval": null,
+                "duration_s": null,
+                "distance_m": null,
+                "stop_reason": null,
+                "pain_flag": null,
+                "quality": null,
+                "rest_seconds": null,
+                "reference_set": false,
+                "physical_condition": {
+                  "equipment_instance_id": null,
+                  "settings": null,
+                  "side": null,
+                  "rom_protocol": null,
+                  "load_basis": "unknown",
+                  "repetition_semantics": null,
+                  "definition_version": 1,
+                  "measurement_mode": "repetitions"
+                }
+              }
+            ],
+            "record_count": 1,
+            "session_count": 1,
+            "comparisons": [],
+            "periods": [
+              {
+                "period": "earlier",
+                "start": "2026-10-31T16:00:00+00:00",
+                "end": "2026-11-15T15:59:59.500000+00:00",
+                "record_count": 0,
+                "session_count": 0,
+                "same_load_summaries": []
+              },
+              {
+                "period": "recent",
+                "start": "2026-11-15T15:59:59.500000+00:00",
+                "end": "2026-11-30T15:59:59+00:00",
+                "record_count": 1,
+                "session_count": 1,
+                "same_load_summaries": [
+                  {
+                    "load": null,
+                    "unit": null,
+                    "record_count": 1,
+                    "reps": {
+                      "n": 1,
+                      "median": 8.0,
+                      "min": 8.0,
+                      "max": 8.0
+                    },
+                    "rir": {
+                      "n": 0,
+                      "median": null,
+                      "min": null,
+                      "max": null
+                    },
+                    "record_ids": [
+                      "54865506-5e91-528e-bd20-9f08467f709e"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "limitations": [
+              "daily_missing_equipment_instance_id",
+              "daily_missing_side",
+              "daily_missing_repetition_semantics",
+              "daily_missing_rom_protocol",
+              "daily_missing_load_basis",
+              "daily_missing_mechanically_relevant_settings",
+              "rir_missing_effort_unknown"
+            ],
+            "unpaired_record_ids": [
+              "54865506-5e91-528e-bd20-9f08467f709e"
+            ],
+            "summary": "俯卧撑第 1 组，1 条实际记录；2026-11-25 自重或未填写负荷 × 8 次；条件尚不能唯一对齐，先查看实际轨迹",
+            "rir_missing_n": 1
+          },
+          {
+            "series_id": "371786b40773c930249e23d04b08090823adc011c39bab04a75e903098bd891a",
+            "exercise_id": "psa.ex.push_up",
+            "exercise": "俯卧撑",
+            "condition_key": null,
+            "position": 1,
+            "set_type": "work",
+            "load_basis": "unknown",
+            "unit": null,
+            "condition_known": false,
+            "points": [
+              {
+                "record_id": "5c76cfcb-50f4-52fa-a0a0-67da371196bf",
+                "source_record_id": 2,
+                "session_id": 2,
+                "session_exercise_id": "902cb334-e028-5f51-862f-f63cd86ef74e",
+                "date": "2026-11-21T18:04:00+08:00",
+                "revision": 2,
+                "exercise": "俯卧撑",
+                "condition_key": null,
+                "condition_limitations": [
+                  "daily_missing_equipment_instance_id",
+                  "daily_missing_side",
+                  "daily_missing_repetition_semantics",
+                  "daily_missing_rom_protocol",
+                  "daily_missing_load_basis",
+                  "daily_missing_mechanically_relevant_settings"
+                ],
+                "recorded_load": null,
+                "recorded_unit": null,
+                "load": null,
+                "unit": null,
+                "reps": 10.0,
+                "rir": null,
+                "rir_interval": null,
+                "duration_s": null,
+                "distance_m": null,
+                "stop_reason": null,
+                "pain_flag": null,
+                "quality": null,
+                "rest_seconds": null,
+                "reference_set": false,
+                "physical_condition": {
+                  "equipment_instance_id": null,
+                  "settings": null,
+                  "side": null,
+                  "rom_protocol": null,
+                  "load_basis": "unknown",
+                  "repetition_semantics": null,
+                  "definition_version": 1,
+                  "measurement_mode": "repetitions"
+                }
+              }
+            ],
+            "record_count": 1,
+            "session_count": 1,
+            "comparisons": [],
+            "periods": [
+              {
+                "period": "earlier",
+                "start": "2026-10-31T16:00:00+00:00",
+                "end": "2026-11-15T15:59:59.500000+00:00",
+                "record_count": 0,
+                "session_count": 0,
+                "same_load_summaries": []
+              },
+              {
+                "period": "recent",
+                "start": "2026-11-15T15:59:59.500000+00:00",
+                "end": "2026-11-30T15:59:59+00:00",
+                "record_count": 1,
+                "session_count": 1,
+                "same_load_summaries": [
+                  {
+                    "load": null,
+                    "unit": null,
+                    "record_count": 1,
+                    "reps": {
+                      "n": 1,
+                      "median": 10.0,
+                      "min": 10.0,
+                      "max": 10.0
+                    },
+                    "rir": {
+                      "n": 0,
+                      "median": null,
+                      "min": null,
+                      "max": null
+                    },
+                    "record_ids": [
+                      "5c76cfcb-50f4-52fa-a0a0-67da371196bf"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "limitations": [
+              "daily_missing_equipment_instance_id",
+              "daily_missing_side",
+              "daily_missing_repetition_semantics",
+              "daily_missing_rom_protocol",
+              "daily_missing_load_basis",
+              "daily_missing_mechanically_relevant_settings",
+              "rir_missing_effort_unknown"
+            ],
+            "unpaired_record_ids": [
+              "5c76cfcb-50f4-52fa-a0a0-67da371196bf"
+            ],
+            "summary": "俯卧撑第 1 组，1 条实际记录；2026-11-21 自重或未填写负荷 × 10 次；条件尚不能唯一对齐，先查看实际轨迹",
+            "rir_missing_n": 1
+          },
+          {
+            "series_id": "ecacedb65c6f140beef4790c7b0fb1ecc3accf67e3cf26e029b3b78b75611d01",
+            "exercise_id": "psa.ex.push_up",
+            "exercise": "俯卧撑",
+            "condition_key": null,
+            "position": 1,
+            "set_type": "work",
+            "load_basis": "unknown",
+            "unit": null,
+            "condition_known": false,
+            "points": [
+              {
+                "record_id": "c2159446-2a20-5a69-9155-ab00d7e35ad5",
+                "source_record_id": 1,
+                "session_id": 1,
+                "session_exercise_id": "14118d0b-8a9b-578c-9d47-ba17b73631c4",
+                "date": "2026-11-18T18:04:00+08:00",
+                "revision": 2,
+                "exercise": "俯卧撑",
+                "condition_key": null,
+                "condition_limitations": [
+                  "daily_missing_equipment_instance_id",
+                  "daily_missing_side",
+                  "daily_missing_repetition_semantics",
+                  "daily_missing_rom_protocol",
+                  "daily_missing_load_basis",
+                  "daily_missing_mechanically_relevant_settings"
+                ],
+                "recorded_load": null,
+                "recorded_unit": null,
+                "load": null,
+                "unit": null,
+                "reps": 12.0,
+                "rir": null,
+                "rir_interval": null,
+                "duration_s": null,
+                "distance_m": null,
+                "stop_reason": null,
+                "pain_flag": null,
+                "quality": null,
+                "rest_seconds": null,
+                "reference_set": false,
+                "physical_condition": {
+                  "equipment_instance_id": null,
+                  "settings": null,
+                  "side": null,
+                  "rom_protocol": null,
+                  "load_basis": "unknown",
+                  "repetition_semantics": null,
+                  "definition_version": 1,
+                  "measurement_mode": "repetitions"
+                }
+              }
+            ],
+            "record_count": 1,
+            "session_count": 1,
+            "comparisons": [],
+            "periods": [
+              {
+                "period": "earlier",
+                "start": "2026-10-31T16:00:00+00:00",
+                "end": "2026-11-15T15:59:59.500000+00:00",
+                "record_count": 0,
+                "session_count": 0,
+                "same_load_summaries": []
+              },
+              {
+                "period": "recent",
+                "start": "2026-11-15T15:59:59.500000+00:00",
+                "end": "2026-11-30T15:59:59+00:00",
+                "record_count": 1,
+                "session_count": 1,
+                "same_load_summaries": [
+                  {
+                    "load": null,
+                    "unit": null,
+                    "record_count": 1,
+                    "reps": {
+                      "n": 1,
+                      "median": 12.0,
+                      "min": 12.0,
+                      "max": 12.0
+                    },
+                    "rir": {
+                      "n": 0,
+                      "median": null,
+                      "min": null,
+                      "max": null
+                    },
+                    "record_ids": [
+                      "c2159446-2a20-5a69-9155-ab00d7e35ad5"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "limitations": [
+              "daily_missing_equipment_instance_id",
+              "daily_missing_side",
+              "daily_missing_repetition_semantics",
+              "daily_missing_rom_protocol",
+              "daily_missing_load_basis",
+              "daily_missing_mechanically_relevant_settings",
+              "rir_missing_effort_unknown"
+            ],
+            "unpaired_record_ids": [
+              "c2159446-2a20-5a69-9155-ab00d7e35ad5"
+            ],
+            "summary": "俯卧撑第 1 组，1 条实际记录；2026-11-18 自重或未填写负荷 × 12 次；条件尚不能唯一对齐，先查看实际轨迹",
+            "rir_missing_n": 1
+          }
+        ],
+        "record_count": 3,
+        "summary": [
+          "俯卧撑第 1 组，1 条实际记录；2026-11-25 自重或未填写负荷 × 8 次；条件尚不能唯一对齐，先查看实际轨迹",
+          "俯卧撑第 1 组，1 条实际记录；2026-11-21 自重或未填写负荷 × 10 次；条件尚不能唯一对齐，先查看实际轨迹",
+          "俯卧撑第 1 组，1 条实际记录；2026-11-18 自重或未填写负荷 × 12 次；条件尚不能唯一对齐，先查看实际轨迹"
+        ],
+        "period_definition": "equal_elapsed_duration_halves_of_requested_window_product_display_choice",
+        "matching_rule": "physical_condition_set_type_original_position_unique_per_session_chronological_adjacent",
+        "limitations": [
+          "实际重量、次数与已填写 RIR 分别展示，不合成为能力百分比或停滞判断。",
+          "较早与近期是所选观察范围的等时长两段，阶段内按同负荷列示全部记录的中位数与范围。",
+          "未知条件仍保留原始轨迹；同场同条件同组位出现多个实例时不挑最优记录配对。",
+          "组位、器械、负荷口径或组类型改变会分开；缺 RIR 不妨碍查看完成量，但努力程度保持未知。"
+        ]
+      },
+      "window": {
+        "start": "2026-10-31T16:00:00+00:00",
+        "end": "2026-11-30T15:59:59+00:00",
+        "timezone": "Asia/Shanghai",
+        "closure": "[start,end)"
+      },
+      "evidence_observations": {
+        "version": "question-evidence-observations-1",
+        "window": {
+          "start": "2026-10-31T16:00:00+00:00",
+          "end": "2026-11-30T15:59:59+00:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        },
+        "cutoff_time": "2026-11-30T15:59:59+00:00",
+        "source_filter": [],
+        "training_sets": [
+          {
+            "record_id": "c2159446-2a20-5a69-9155-ab00d7e35ad5",
+            "source_record_id": 1,
+            "revision": 2,
+            "session_id": 1,
+            "session_exercise_id": "14118d0b-8a9b-578c-9d47-ba17b73631c4",
+            "ended_at": "2026-11-18T18:04:00+08:00",
+            "status": "completed",
+            "deleted_at": null,
+            "rir": null,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "rpe": null,
+            "scale_type": null,
+            "converted": null
+          },
+          {
+            "record_id": "5c76cfcb-50f4-52fa-a0a0-67da371196bf",
+            "source_record_id": 2,
+            "revision": 2,
+            "session_id": 2,
+            "session_exercise_id": "902cb334-e028-5f51-862f-f63cd86ef74e",
+            "ended_at": "2026-11-21T18:04:00+08:00",
+            "status": "completed",
+            "deleted_at": null,
+            "rir": null,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "rpe": null,
+            "scale_type": null,
+            "converted": null
+          },
+          {
+            "record_id": "54865506-5e91-528e-bd20-9f08467f709e",
+            "source_record_id": 3,
+            "revision": 2,
+            "session_id": 3,
+            "session_exercise_id": "515478bd-fdfe-58e8-8e6b-8ea3f16bc389",
+            "ended_at": "2026-11-25T18:04:00+08:00",
+            "status": "completed",
+            "deleted_at": null,
+            "rir": null,
+            "rir_interval": null,
+            "rir_qualifier": null,
+            "rpe": null,
+            "scale_type": null,
+            "converted": null
+          }
+        ]
+      },
+      "cutoff_time": "2026-11-30T15:59:59+00:00",
+      "evidence_context_version": "computed-question-evidence-context-1",
+      "analysis_version": "body-questions-1.6",
+      "guidance_version": "question-guidance-1.2",
+      "product_context_version": "question-period-context-2",
+      "source_filter": [],
+      "comparison_bounds": {
+        "current": {
+          "start": "2026-10-31T16:00:00+00:00",
+          "end": "2026-11-30T15:59:59+00:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        },
+        "previous": {
+          "start": "2026-10-02T00:00:01+08:00",
+          "end": "2026-11-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        },
+        "reference": {
+          "start": "2026-10-04T00:00:00+08:00",
+          "end": "2026-11-01T00:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "closure": "[start,end)"
+        }
+      },
+      "period": null,
+      "sleep_definition": "observed_episode_duration_allocated_by_end_local_date",
+      "fact_id": "question:4566ded4bef1ec35d605785213c60b83753d7471a58cc9e8eb6a858c8b308c60"
+    }
+  ],
+  "report_id": "c8b19cb1d4e4324442bb3a8cd079f60f3ae32143a0fc8f2bd78eec3d723aac58",
+  "summary": {
+    "action_groups": [
+      {
+        "conclusion": "俯卧撑第 1 组，3 场实记 负荷未记录，11/18 12 次、11/21 10 次、11/25 8 次。器械、重量口径、侧别、重复方式、动作幅度、器械设置尚未确认，暂不比较同条件表现。",
+        "findings": [
+          "俯卧撑（负荷未记录，第 1 个工作组）：2026-11-18 记录 12 次，末次受执行条件、质量或实例限制，不用于判升降。 本期中位数 12 次。",
+          "俯卧撑（负荷未记录，第 1 个工作组）：2026-11-21 记录 10 次，末次受执行条件、质量或实例限制，不用于判升降。 本期中位数 10 次。",
+          "俯卧撑（负荷未记录，第 1 个工作组）：2026-11-25 记录 8 次，末次受执行条件、质量或实例限制，不用于判升降。 本期中位数 8 次。"
+        ],
+        "headline": "按动作看｜1 项条件待确认",
+        "label": "按动作看",
+        "limitation": "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。缺少实际休息记录，无法确认休息是否相同。",
+        "priority": "",
+        "series_ids": [
+          "1db1e3e16e0933ccec419c85fa6ddc68e5ccaa8318430a4f208b6281f6d205eb",
+          "00183da36dcc008c26156f83252a30e94fb3373fe8e27e836b28bb2ace6534de",
+          "410ab24ca3405ae250bff0bcdc032cd2c0a034dae878da43bba44db28078fdcb"
+        ],
+        "shared_target_ids": [
+          null
+        ],
+        "target_id": null
+      }
+    ],
+    "actions": [
+      {
+        "baseline": {
+          "comparison_eligible": false,
+          "date": "2026-11-25",
+          "exercise_position": 0,
+          "id": "54865506-5e91-528e-bd20-9f08467f709e",
+          "occurred_at": "2026-11-25T18:04:00+08:00",
+          "prior_completed_work_sets": null,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": null,
+          "rir_interval": null,
+          "session_id": 3,
+          "unit": "repetitions",
+          "value": 8.0
+        },
+        "body_evidence": [],
+        "comparison_condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": null,
+          "equipment_type": null,
+          "implement_count": null,
+          "load_basis": "unknown",
+          "measurement_mode": "repetitions",
+          "protocol": null,
+          "repetition_semantics": null,
+          "rom_protocol": null,
+          "settings": null,
+          "side": null,
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "condition_key": "a4bae5dcf663681fba766b3c54d4c0875c9cb927d3acb8765ee23d5ed47c4220",
+        "conditions": [
+          "usual_state_and_no_discomfort",
+          "fatigue_or_unusual_warmup",
+          "discomfort",
+          "unknown_state",
+          "not_scheduled"
+        ],
+        "display_exercise": "俯卧撑",
+        "exercise": "俯卧撑",
+        "exercise_id": "psa.ex.push_up",
+        "finding_refs": [
+          "54865506-5e91-528e-bd20-9f08467f709e"
+        ],
+        "id": "b3d75c0be5d1deadf18bbbc3c8905baf25697534849894103e823f330465f720",
+        "order_changed": false,
+        "plan": null,
+        "plan_condition_changes": [],
+        "plan_status": "not_selected",
+        "reading_version": 3,
+        "recorded_load": null,
+        "recorded_load_unit": null,
+        "review_focus": "missing",
+        "series_id": "410ab24ca3405ae250bff0bcdc032cd2c0a034dae878da43bba44db28078fdcb",
+        "set_position": 1,
+        "status": "awaiting_observation",
+        "target_id": null,
+        "updates": [
+          "rise",
+          "level_below_prior_high",
+          "fall",
+          "divergent",
+          "no_new_record",
+          "incompatible_conditions"
+        ]
+      }
+    ],
+    "body": [
+      "俯卧撑第 1 个工作组：没有可用的练前身体配对，先核对已记录执行条件，并在训练当天确认状态。",
+      "身体与表现的共同变化不证明原因。睡眠质量、未测生活因素和实际努力仍可能影响解释。"
+    ],
+    "brief": {
+      "action": "先确认下一次安排，不直接沿用历史负荷。下次先核对器械、重量口径，也可以直接记录本次完成情况。",
+      "body": "没有可用的练前身体配对，仍能核对动作实绩。",
+      "finding": "按动作看｜1 项条件待确认。俯卧撑第 1 组，3 场实记 负荷未记录，11/18 12 次、11/21 10 次、11/25 8 次。器械、重量口径、侧别、重复方式、动作幅度、器械设置尚未确认，暂不比较同条件表现。",
+      "safety": "仅在计划有安排、状态如常且热身正常时观察。有不适就停，明显疲劳或热身异常按原规则调整。",
+      "update": "从确认后开始积累可比记录，不追认以往条件。"
+    },
+    "brief_claims": [
+      {
+        "evidence": [
+          0,
+          1,
+          2
+        ],
+        "role": "finding",
+        "series_ids": [
+          "1db1e3e16e0933ccec419c85fa6ddc68e5ccaa8318430a4f208b6281f6d205eb",
+          "00183da36dcc008c26156f83252a30e94fb3373fe8e27e836b28bb2ace6534de",
+          "410ab24ca3405ae250bff0bcdc032cd2c0a034dae878da43bba44db28078fdcb"
+        ],
+        "text": "俯卧撑第 1 组，3 场实记 负荷未记录，11/18 12 次、11/21 10 次、11/25 8 次。器械、重量口径、侧别、重复方式、动作幅度、器械设置尚未确认，暂不比较同条件表现。"
+      },
+      {
+        "evidence": [
+          3
+        ],
+        "role": "action",
+        "series_ids": [
+          "1db1e3e16e0933ccec419c85fa6ddc68e5ccaa8318430a4f208b6281f6d205eb",
+          "00183da36dcc008c26156f83252a30e94fb3373fe8e27e836b28bb2ace6534de",
+          "410ab24ca3405ae250bff0bcdc032cd2c0a034dae878da43bba44db28078fdcb"
+        ],
+        "text": "先确认下一次安排，不直接沿用历史负荷。下次先核对器械、重量口径，也可以直接记录本次完成情况。"
+      }
+    ],
+    "brief_links": {
+      "action": [
+        3
+      ],
+      "body": [],
+      "finding": [
+        0,
+        1,
+        2
+      ]
+    },
+    "coverage": {
+      "distinct_main_sleep_nights": 0,
+      "recorded_work_sets": 3,
+      "sessions": 3
+    },
+    "evidence": [
+      {
+        "refs": [
+          "54865506-5e91-528e-bd20-9f08467f709e"
+        ],
+        "role": "finding",
+        "series_id": "410ab24ca3405ae250bff0bcdc032cd2c0a034dae878da43bba44db28078fdcb",
+        "target_id": null,
+        "text": "俯卧撑（负荷未记录，第 1 个工作组）：2026-11-25 记录 8 次，末次受执行条件、质量或实例限制，不用于判升降。 本期中位数 8 次。"
+      },
+      {
+        "refs": [
+          "c2159446-2a20-5a69-9155-ab00d7e35ad5"
+        ],
+        "role": "finding",
+        "series_id": "1db1e3e16e0933ccec419c85fa6ddc68e5ccaa8318430a4f208b6281f6d205eb",
+        "target_id": null,
+        "text": "俯卧撑（负荷未记录，第 1 个工作组）：2026-11-18 记录 12 次，末次受执行条件、质量或实例限制，不用于判升降。 本期中位数 12 次。"
+      },
+      {
+        "refs": [
+          "5c76cfcb-50f4-52fa-a0a0-67da371196bf"
+        ],
+        "role": "finding",
+        "series_id": "00183da36dcc008c26156f83252a30e94fb3373fe8e27e836b28bb2ace6534de",
+        "target_id": null,
+        "text": "俯卧撑（负荷未记录，第 1 个工作组）：2026-11-21 记录 10 次，末次受执行条件、质量或实例限制，不用于判升降。 本期中位数 10 次。"
+      },
+      {
+        "refs": [
+          "54865506-5e91-528e-bd20-9f08467f709e"
+        ],
+        "role": "action",
+        "series_id": "410ab24ca3405ae250bff0bcdc032cd2c0a034dae878da43bba44db28078fdcb",
+        "target_id": null,
+        "text": "俯卧撑第 1 个工作组，2026-11-25 实际记录为 8 次。这条记录不用于判断升降，先核对动作质量与条件。未选择适用的当前计划，先核对下一次安排。"
+      }
+    ],
+    "graph": {
+      "marks": {
+        "54865506-5e91-528e-bd20-9f08467f709e": {
+          "actual_label": null,
+          "available_at": "2026-11-25T18:04:00+08:00",
+          "comparison_eligible": false,
+          "completion_state": null,
+          "condition_id": "abef3fde6f69bc20f5e94bfaf03b284a32c4ad9188c91f69a7a4d8dc9df62181",
+          "date": "2026-11-25",
+          "equipment_instance_id": null,
+          "exercise": "俯卧撑",
+          "exercise_id": "psa.ex.push_up",
+          "exercise_position": 0,
+          "load": "负荷未记录",
+          "load_basis": "unknown",
+          "load_unit": null,
+          "load_value": null,
+          "local_time": "18:04",
+          "observations": [],
+          "occurred_at": "2026-11-25T18:04:00+08:00",
+          "raw_stop_reason": null,
+          "rest_inferred": null,
+          "rest_planned": null,
+          "rest_recorded_method": null,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": null,
+          "rir_interval": null,
+          "rir_label": "未填",
+          "rir_qualifier": null,
+          "session_exercise_id": "515478bd-fdfe-58e8-8e6b-8ea3f16bc389",
+          "session_id": 3,
+          "set_position": 1,
+          "side": null,
+          "source_event_id": "67ccb0ed-8b5f-4bee-bbec-833db5d32fd1",
+          "status": "",
+          "stop_reason": null,
+          "unit": "次",
+          "value": 8.0
+        },
+        "5c76cfcb-50f4-52fa-a0a0-67da371196bf": {
+          "actual_label": null,
+          "available_at": "2026-11-21T18:04:00+08:00",
+          "comparison_eligible": false,
+          "completion_state": null,
+          "condition_id": "abef3fde6f69bc20f5e94bfaf03b284a32c4ad9188c91f69a7a4d8dc9df62181",
+          "date": "2026-11-21",
+          "equipment_instance_id": null,
+          "exercise": "俯卧撑",
+          "exercise_id": "psa.ex.push_up",
+          "exercise_position": 0,
+          "load": "负荷未记录",
+          "load_basis": "unknown",
+          "load_unit": null,
+          "load_value": null,
+          "local_time": "18:04",
+          "observations": [],
+          "occurred_at": "2026-11-21T18:04:00+08:00",
+          "raw_stop_reason": null,
+          "rest_inferred": null,
+          "rest_planned": null,
+          "rest_recorded_method": null,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": null,
+          "rir_interval": null,
+          "rir_label": "未填",
+          "rir_qualifier": null,
+          "session_exercise_id": "902cb334-e028-5f51-862f-f63cd86ef74e",
+          "session_id": 2,
+          "set_position": 1,
+          "side": null,
+          "source_event_id": "adcc719d-4b30-4c8d-bf1a-42746e05eb8a",
+          "status": "",
+          "stop_reason": null,
+          "unit": "次",
+          "value": 10.0
+        },
+        "c2159446-2a20-5a69-9155-ab00d7e35ad5": {
+          "actual_label": null,
+          "available_at": "2026-11-18T18:04:00+08:00",
+          "comparison_eligible": false,
+          "completion_state": null,
+          "condition_id": "abef3fde6f69bc20f5e94bfaf03b284a32c4ad9188c91f69a7a4d8dc9df62181",
+          "date": "2026-11-18",
+          "equipment_instance_id": null,
+          "exercise": "俯卧撑",
+          "exercise_id": "psa.ex.push_up",
+          "exercise_position": 0,
+          "load": "负荷未记录",
+          "load_basis": "unknown",
+          "load_unit": null,
+          "load_value": null,
+          "local_time": "18:04",
+          "observations": [],
+          "occurred_at": "2026-11-18T18:04:00+08:00",
+          "raw_stop_reason": null,
+          "rest_inferred": null,
+          "rest_planned": null,
+          "rest_recorded_method": null,
+          "rest_seconds": null,
+          "revision": 2,
+          "rir": null,
+          "rir_interval": null,
+          "rir_label": "未填",
+          "rir_qualifier": null,
+          "session_exercise_id": "14118d0b-8a9b-578c-9d47-ba17b73631c4",
+          "session_id": 1,
+          "set_position": 1,
+          "side": null,
+          "source_event_id": "7d8e5b79-ece9-45f5-a276-cb34ff2425d7",
+          "status": "",
+          "stop_reason": null,
+          "unit": "次",
+          "value": 12.0
+        }
+      },
+      "scopes": [
+        {
+          "body_label": "",
+          "dates": [
+            "2026-11-18",
+            "2026-11-21",
+            "2026-11-25"
+          ],
+          "guide": {
+            "change": "确认后从本次起比较，不追认以前的记录。",
+            "next": "下次先确认器械、重量口径，也可以直接记录实际完成量。"
+          },
+          "label": "按动作看",
+          "partial_body": false,
+          "pending": [],
+          "rows": [
+            {
+              "aligned": {
+                "after": 12.0,
+                "before": null,
+                "delta": null,
+                "refs": [
+                  "c2159446-2a20-5a69-9155-ab00d7e35ad5"
+                ],
+                "sizes": [
+                  0,
+                  1
+                ]
+              },
+              "ambiguous": [],
+              "breaks": {},
+              "changed": [],
+              "context": "",
+              "course": "仅看记录",
+              "coverage": {
+                "falls": 0,
+                "paired_falls": 0,
+                "recent_missing": 0
+              },
+              "direction": null,
+              "evidence": [],
+              "exercise_id": "psa.ex.push_up",
+              "first": 12.0,
+              "label": "俯卧撑",
+              "last": {
+                "after": 12.0,
+                "before": null,
+                "delta": null,
+                "reason": "",
+                "refs": [
+                  "c2159446-2a20-5a69-9155-ab00d7e35ad5"
+                ]
+              },
+              "less_reserve": false,
+              "load": "负荷未记录",
+              "name": "俯卧撑",
+              "not_sustained": false,
+              "pairs": [],
+              "peaks": [
+                "c2159446-2a20-5a69-9155-ab00d7e35ad5"
+              ],
+              "position": 1,
+              "refs": [
+                "c2159446-2a20-5a69-9155-ab00d7e35ad5"
+              ],
+              "rest_changed": false,
+              "series_id": "1db1e3e16e0933ccec419c85fa6ddc68e5ccaa8318430a4f208b6281f6d205eb",
+              "sessions": [
+                1
+              ],
+              "unconfirmed": [
+                "器械",
+                "重量口径",
+                "侧别",
+                "重复方式",
+                "动作幅度",
+                "器械设置"
+              ],
+              "unit": "次"
+            },
+            {
+              "aligned": {
+                "after": 10.0,
+                "before": null,
+                "delta": null,
+                "refs": [
+                  "5c76cfcb-50f4-52fa-a0a0-67da371196bf"
+                ],
+                "sizes": [
+                  0,
+                  1
+                ]
+              },
+              "ambiguous": [],
+              "breaks": {
+                "5c76cfcb-50f4-52fa-a0a0-67da371196bf": "待确认器械、重量口径、侧别、重复方式、动作幅度、器械设置"
+              },
+              "changed": [],
+              "context": "",
+              "course": "分段看",
+              "coverage": {
+                "falls": 0,
+                "paired_falls": 0,
+                "recent_missing": 0
+              },
+              "direction": null,
+              "evidence": [],
+              "exercise_id": "psa.ex.push_up",
+              "first": 10.0,
+              "label": "俯卧撑",
+              "last": {
+                "after": 10.0,
+                "before": null,
+                "delta": null,
+                "reason": "",
+                "refs": [
+                  "5c76cfcb-50f4-52fa-a0a0-67da371196bf"
+                ]
+              },
+              "less_reserve": false,
+              "load": "负荷未记录",
+              "name": "俯卧撑",
+              "not_sustained": false,
+              "pairs": [],
+              "peaks": [],
+              "position": 1,
+              "refs": [
+                "5c76cfcb-50f4-52fa-a0a0-67da371196bf"
+              ],
+              "rest_changed": false,
+              "series_id": "00183da36dcc008c26156f83252a30e94fb3373fe8e27e836b28bb2ace6534de",
+              "sessions": [
+                2
+              ],
+              "unconfirmed": [
+                "器械",
+                "重量口径",
+                "侧别",
+                "重复方式",
+                "动作幅度",
+                "器械设置"
+              ],
+              "unit": "次"
+            },
+            {
+              "aligned": {
+                "after": 8.0,
+                "before": null,
+                "delta": null,
+                "refs": [
+                  "54865506-5e91-528e-bd20-9f08467f709e"
+                ],
+                "sizes": [
+                  0,
+                  1
+                ]
+              },
+              "ambiguous": [],
+              "breaks": {
+                "54865506-5e91-528e-bd20-9f08467f709e": "待确认器械、重量口径、侧别、重复方式、动作幅度、器械设置"
+              },
+              "changed": [],
+              "context": "",
+              "course": "分段看",
+              "coverage": {
+                "falls": 0,
+                "paired_falls": 0,
+                "recent_missing": 0
+              },
+              "direction": null,
+              "evidence": [],
+              "exercise_id": "psa.ex.push_up",
+              "first": 8.0,
+              "label": "俯卧撑",
+              "last": {
+                "after": 8.0,
+                "before": null,
+                "delta": null,
+                "reason": "",
+                "refs": [
+                  "54865506-5e91-528e-bd20-9f08467f709e"
+                ]
+              },
+              "less_reserve": false,
+              "load": "负荷未记录",
+              "name": "俯卧撑",
+              "not_sustained": false,
+              "pairs": [],
+              "peaks": [],
+              "position": 1,
+              "refs": [
+                "54865506-5e91-528e-bd20-9f08467f709e"
+              ],
+              "rest_changed": false,
+              "series_id": "410ab24ca3405ae250bff0bcdc032cd2c0a034dae878da43bba44db28078fdcb",
+              "sessions": [
+                3
+              ],
+              "unconfirmed": [
+                "器械",
+                "重量口径",
+                "侧别",
+                "重复方式",
+                "动作幅度",
+                "器械设置"
+              ],
+              "unit": "次"
+            }
+          ],
+          "sessions": 3,
+          "target_id": null,
+          "titles": {
+            "month": "俯卧撑 · 仅看实记，条件待确认"
+          },
+          "tracks": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "sleep": {},
+      "version": "working-set-graph-3"
+    },
+    "last_training_date": "2026-11-25",
+    "overall_review": {
+      "exercise_ids": [],
+      "limitations": [
+        "不同部位关联的同一身体记录仍是同一次观察，不增加独立身体样本。",
+        "共同变化不能确定原因，也不证明全身或局部恢复异常；各动作及相反观察仍需分别核对。"
+      ],
+      "pairs": [],
+      "priority": "individual_task_review",
+      "reading": [],
+      "status": "not_established",
+      "target_ids": [],
+      "version": "cross-target-body-observations-1"
+    },
+    "period": "month",
+    "records": [
+      {
+        "available_at": "2026-11-18T18:04:00+08:00",
+        "comparison_eligible": false,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": null,
+          "equipment_type": null,
+          "implement_count": null,
+          "load_basis": "unknown",
+          "measurement_mode": "repetitions",
+          "protocol": null,
+          "repetition_semantics": null,
+          "rom_protocol": null,
+          "settings": null,
+          "side": null,
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-18",
+        "display_exercise": "俯卧撑",
+        "exercise": "俯卧撑",
+        "exercise_id": "psa.ex.push_up",
+        "exercise_position": 0,
+        "id": "c2159446-2a20-5a69-9155-ab00d7e35ad5",
+        "late_body": [],
+        "limitations": [
+          "conditions_unknown",
+          "daily_missing_equipment_instance_id",
+          "daily_missing_load_basis",
+          "daily_missing_mechanically_relevant_settings",
+          "daily_missing_repetition_semantics",
+          "daily_missing_rom_protocol",
+          "daily_missing_side"
+        ],
+        "load": null,
+        "load_basis": "unknown",
+        "load_unit": null,
+        "local_time": "18:04",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-18T18:04:00+08:00",
+        "pain_flag": null,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": null,
+        "quality": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": null,
+        "rir_interval": null,
+        "rir_qualifier": null,
+        "series_id": "1db1e3e16e0933ccec419c85fa6ddc68e5ccaa8318430a4f208b6281f6d205eb",
+        "session_exercise_id": "14118d0b-8a9b-578c-9d47-ba17b73631c4",
+        "session_id": 1,
+        "set_position": 1,
+        "sleep": null,
+        "source_event_id": "7d8e5b79-ece9-45f5-a276-cb34ff2425d7",
+        "unit": "repetitions",
+        "value": 12.0
+      },
+      {
+        "available_at": "2026-11-21T18:04:00+08:00",
+        "comparison_eligible": false,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": null,
+          "equipment_type": null,
+          "implement_count": null,
+          "load_basis": "unknown",
+          "measurement_mode": "repetitions",
+          "protocol": null,
+          "repetition_semantics": null,
+          "rom_protocol": null,
+          "settings": null,
+          "side": null,
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-21",
+        "display_exercise": "俯卧撑",
+        "exercise": "俯卧撑",
+        "exercise_id": "psa.ex.push_up",
+        "exercise_position": 0,
+        "id": "5c76cfcb-50f4-52fa-a0a0-67da371196bf",
+        "late_body": [],
+        "limitations": [
+          "conditions_unknown",
+          "daily_missing_equipment_instance_id",
+          "daily_missing_load_basis",
+          "daily_missing_mechanically_relevant_settings",
+          "daily_missing_repetition_semantics",
+          "daily_missing_rom_protocol",
+          "daily_missing_side"
+        ],
+        "load": null,
+        "load_basis": "unknown",
+        "load_unit": null,
+        "local_time": "18:04",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-21T18:04:00+08:00",
+        "pain_flag": null,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": null,
+        "quality": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": null,
+        "rir_interval": null,
+        "rir_qualifier": null,
+        "series_id": "00183da36dcc008c26156f83252a30e94fb3373fe8e27e836b28bb2ace6534de",
+        "session_exercise_id": "902cb334-e028-5f51-862f-f63cd86ef74e",
+        "session_id": 2,
+        "set_position": 1,
+        "sleep": null,
+        "source_event_id": "adcc719d-4b30-4c8d-bf1a-42746e05eb8a",
+        "unit": "repetitions",
+        "value": 10.0
+      },
+      {
+        "available_at": "2026-11-25T18:04:00+08:00",
+        "comparison_eligible": false,
+        "condition": {
+          "assistance_method": null,
+          "definition_version": 1,
+          "effective_bar_mass_kg": null,
+          "equipment_instance_id": null,
+          "equipment_type": null,
+          "implement_count": null,
+          "load_basis": "unknown",
+          "measurement_mode": "repetitions",
+          "protocol": null,
+          "repetition_semantics": null,
+          "rom_protocol": null,
+          "settings": null,
+          "side": null,
+          "symmetric_loading": null,
+          "variant_id": null
+        },
+        "date": "2026-11-25",
+        "display_exercise": "俯卧撑",
+        "exercise": "俯卧撑",
+        "exercise_id": "psa.ex.push_up",
+        "exercise_position": 0,
+        "id": "54865506-5e91-528e-bd20-9f08467f709e",
+        "late_body": [],
+        "limitations": [
+          "conditions_unknown",
+          "daily_missing_equipment_instance_id",
+          "daily_missing_load_basis",
+          "daily_missing_mechanically_relevant_settings",
+          "daily_missing_repetition_semantics",
+          "daily_missing_rom_protocol",
+          "daily_missing_side"
+        ],
+        "load": null,
+        "load_basis": "unknown",
+        "load_unit": null,
+        "local_time": "18:04",
+        "mode": "repetitions",
+        "occurred_at": "2026-11-25T18:04:00+08:00",
+        "pain_flag": null,
+        "phase": "in_period",
+        "physiology": [],
+        "prior_completed_work_sets": null,
+        "quality": null,
+        "rest_recorded_method": null,
+        "rest_seconds": null,
+        "revision": 2,
+        "rir": null,
+        "rir_interval": null,
+        "rir_qualifier": null,
+        "series_id": "410ab24ca3405ae250bff0bcdc032cd2c0a034dae878da43bba44db28078fdcb",
+        "session_exercise_id": "515478bd-fdfe-58e8-8e6b-8ea3f16bc389",
+        "session_id": 3,
+        "set_position": 1,
+        "sleep": null,
+        "source_event_id": "67ccb0ed-8b5f-4bee-bbec-833db5d32fd1",
+        "unit": "repetitions",
+        "value": 8.0
+      }
+    ],
+    "review_focus": "missing",
+    "targets": [],
+    "version": "observation-reading-10",
+    "window": {
+      "calendar_days": 30,
+      "complete": false,
+      "end": "2026-12-01T00:00:00+08:00",
+      "fair_end": "2026-11-30T23:59:59+08:00",
+      "fair_observable_days": 30,
+      "observable_days": 30,
+      "observed_end": "2026-11-30T23:59:59+08:00",
+      "start": "2026-11-01T00:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "training": {
+        "actual_training_dates": [
+          "2026-11-18",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "completed_sessions": 3,
+        "completed_sessions_per_observable_day": 0.1,
+        "completed_work_sets": 3,
+        "fair_completed_sessions": 3,
+        "fair_completed_work_sets": 3,
+        "scope": "recorded_actual_opportunities_unknown_missing_days_not_rest",
+        "session_refs": [
+          1,
+          2,
+          3
+        ],
+        "started_sessions": 3,
+        "work_dates": [
+          "2026-11-18",
+          "2026-11-21",
+          "2026-11-25"
+        ],
+        "work_sessions": 3
+      }
+    }
+  }
+}
