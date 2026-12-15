@@ -1,0 +1,856 @@
+{
+  "mode": "fresh",
+  "chromium": "159.0.8154.6",
+  "steps": [
+    {
+      "name": "01-initial",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kJ",
+          "state": null,
+          "suspected": false,
+          "other": [],
+          "variants": []
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 5,
+      "reports": []
+    },
+    {
+      "name": "02-dispute",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "pending_review"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ]
+      ],
+      "weight_decisions": [],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 8,
+      "reports": []
+    },
+    {
+      "name": "03-weight",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 10,
+      "reports": []
+    },
+    {
+      "name": "04-reordered",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 10,
+      "reports": []
+    },
+    {
+      "name": "04b-weight-after",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 10,
+      "reports": []
+    },
+    {
+      "name": "05-session",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 10,
+      "reports": []
+    },
+    {
+      "name": "06-choices",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": false,
+      "disabled": [
+        true
+      ],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 10,
+      "reports": []
+    },
+    {
+      "name": "07-select",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": true,
+      "disabled": [
+        false
+      ],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 10,
+      "reports": []
+    },
+    {
+      "name": "08-confirmed",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kcal",
+          "state": "confirmed",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 11,
+      "reports": []
+    },
+    {
+      "name": "09-rejected",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kcal",
+          "state": "confirmed",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 11,
+      "reports": []
+    },
+    {
+      "name": "10-new",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ],
+            [
+              "320",
+              "kcal",
+              320.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 12,
+      "reports": []
+    },
+    {
+      "name": "11-reopened",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": false,
+      "disabled": [
+        true
+      ],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ],
+            [
+              "320",
+              "kcal",
+              320.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 12,
+      "reports": []
+    },
+    {
+      "name": "12-replay",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "11",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": null,
+          "unit": null,
+          "state": "pending",
+          "suspected": false,
+          "other": [],
+          "variants": [
+            [
+              "350",
+              "kJ",
+              83.65200764818356,
+              null
+            ],
+            [
+              "350",
+              "kcal",
+              350.0,
+              null
+            ],
+            [
+              "320",
+              "kcal",
+              320.0,
+              null
+            ]
+          ]
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 12,
+      "reports": []
+    }
+  ],
+  "errors": [],
+  "blocked": []
+}

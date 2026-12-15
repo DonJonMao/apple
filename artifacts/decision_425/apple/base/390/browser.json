@@ -1,0 +1,402 @@
+{
+  "mode": "legacy",
+  "chromium": "159.0.8154.6",
+  "steps": [
+    {
+      "name": "01-initial",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "10",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kJ",
+          "state": null,
+          "suspected": false,
+          "other": [],
+          "variants": []
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 5,
+      "reports": []
+    },
+    {
+      "name": "02-dispute",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "10",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kJ",
+          "state": null,
+          "suspected": false,
+          "other": [],
+          "variants": []
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "pending_review"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ]
+      ],
+      "weight_decisions": [],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 8,
+      "reports": []
+    },
+    {
+      "name": "03-weight",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "10",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kJ",
+          "state": null,
+          "suspected": false,
+          "other": [],
+          "variants": []
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "active"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "active"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 1
+        },
+        "statistic": {
+          "active": 1
+        }
+      },
+      "revisions": 10,
+      "reports": []
+    },
+    {
+      "name": "04-reordered",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "10",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kJ",
+          "state": null,
+          "suspected": false,
+          "other": [],
+          "variants": []
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "pending_review"
+        ],
+        [
+          78.0,
+          "pending_review"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 2
+        },
+        "statistic": {
+          "active": 2
+        }
+      },
+      "revisions": 16,
+      "reports": []
+    },
+    {
+      "name": "04b-weight-after",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "10",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kJ",
+          "state": null,
+          "suspected": false,
+          "other": [],
+          "variants": []
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "pending_review"
+        ],
+        [
+          78.0,
+          "pending_review"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 2
+        },
+        "statistic": {
+          "active": 2
+        }
+      },
+      "revisions": 16,
+      "reports": []
+    },
+    {
+      "name": "05-session",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "10",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kJ",
+          "state": null,
+          "suspected": false,
+          "other": [],
+          "variants": []
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "pending_review"
+        ],
+        [
+          78.0,
+          "pending_review"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 2
+        },
+        "statistic": {
+          "active": 2
+        }
+      },
+      "revisions": 16,
+      "reports": []
+    },
+    {
+      "name": "12-original",
+      "dimensions": [
+        390,
+        390,
+        390
+      ],
+      "choice": null,
+      "disabled": [],
+      "migration": "10",
+      "workout": [
+        {
+          "id": 1,
+          "uuid": "f61fc558-999a-4392-814c-61a5c4102029",
+          "status": "active",
+          "duration": 3600.0,
+          "energy": 350.0,
+          "unit": "kJ",
+          "state": null,
+          "suspected": false,
+          "other": [],
+          "variants": []
+        }
+      ],
+      "weight": [
+        [
+          78.0,
+          "pending_review"
+        ],
+        [
+          78.0,
+          "pending_review"
+        ],
+        [
+          82.0,
+          "superseded"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ],
+        [
+          80.0,
+          "pending_review"
+        ]
+      ],
+      "weight_decisions": [
+        "49fc34ba53c86bd4dc0a6c9fd57df5ff45ec2524a06d994182bb600db33ea16e"
+      ],
+      "children": {
+        "event": {
+          "active": 2
+        },
+        "statistic": {
+          "active": 2
+        }
+      },
+      "revisions": 16,
+      "reports": [
+        {
+          "id": "21a2ed0fd6b554c5a3b5137430b9e11162432755cdb74d0673cad68c7f292ed7",
+          "markdown": "48c6b5457d33750251d6c85666f049d82865e88791549c6b7c45aac5d72de8de",
+          "payload": "19024e3c9a5f3632a6e6ae05e5da80dcee1386c2fe5144402eaaebb6e5d24d23"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "blocked": []
+}

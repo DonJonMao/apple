@@ -1,5 +1,7 @@
 # HealthZIP 4.25 · 记录不被覆盖，报告能查到原组
 
+> 本文保留 f5fbbbb8 的候选版本记录。当前产品修正、独立反例、重跑结果及回滚说明见[4.25 独立验收](../artifacts/decision_425/README.md)。
+
 2026-12-15　｜　基线 cda61244，分支 feat/healthzip-monthly-v3。适用范围为本地离线文件、Apple 健康 ZIP 导入和力量训练工作台。
 
 ## 升级前

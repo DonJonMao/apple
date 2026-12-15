@@ -1,0 +1,50 @@
+{
+  "test_sha256": "9ace177a87c9f45d69c879c07531894133843fec32adcefe7362b020e2b60c0d",
+  "versions": {
+    "f5fbbbb8": {
+      "daily_history_sha256": "8c27dffc645aff3245a9b386f0d06fc9350952438c24944aba760dcb67a82123",
+      "passed": 4,
+      "failed": 4,
+      "cases": {
+        "test_prior_scope_reassessed_independently[rom-True]": "failed · assert False is True",
+        "test_prior_scope_reassessed_independently[settings-True]": "failed · assert False is True",
+        "test_prior_scope_reassessed_independently[work-True]": "failed · assert False is True",
+        "test_prior_scope_reassessed_independently[different_only-False]": "pass",
+        "test_prior_scope_reassessed_independently[lighter-False]": "pass",
+        "test_prior_scope_reassessed_independently[untied_required-False]": "pass",
+        "test_prior_scope_reassessed_independently[unknown-False]": "pass",
+        "test_late_withdrawal_of_prior_scope_evidence_revokes_confirmation": "failed · AssertionError: assert []"
+      }
+    },
+    "first_fix": {
+      "daily_history_sha256": "a65d250d78f1f34cb72e6ea45b6c285ca97070a9aab9be89f11a4855084e1b64",
+      "passed": 4,
+      "failed": 4,
+      "cases": {
+        "test_prior_scope_reassessed_independently[rom-True]": "failed · assert False is True",
+        "test_prior_scope_reassessed_independently[settings-True]": "failed · assert False is True",
+        "test_prior_scope_reassessed_independently[work-True]": "failed · assert False is True",
+        "test_prior_scope_reassessed_independently[different_only-False]": "pass",
+        "test_prior_scope_reassessed_independently[lighter-False]": "pass",
+        "test_prior_scope_reassessed_independently[untied_required-False]": "pass",
+        "test_prior_scope_reassessed_independently[unknown-False]": "pass",
+        "test_late_withdrawal_of_prior_scope_evidence_revokes_confirmation": "failed · AssertionError: assert []"
+      }
+    },
+    "reassessed": {
+      "daily_history_sha256": "0a4003e116dbd6e7be82439637422f85d59cade5dd2adb5977168dd4a4c79d39",
+      "passed": 8,
+      "failed": 0,
+      "cases": {
+        "test_prior_scope_reassessed_independently[rom-True]": "pass",
+        "test_prior_scope_reassessed_independently[settings-True]": "pass",
+        "test_prior_scope_reassessed_independently[work-True]": "pass",
+        "test_prior_scope_reassessed_independently[different_only-False]": "pass",
+        "test_prior_scope_reassessed_independently[lighter-False]": "pass",
+        "test_prior_scope_reassessed_independently[untied_required-False]": "pass",
+        "test_prior_scope_reassessed_independently[unknown-False]": "pass",
+        "test_late_withdrawal_of_prior_scope_evidence_revokes_confirmation": "pass"
+      }
+    }
+  }
+}

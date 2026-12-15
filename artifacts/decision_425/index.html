@@ -1,0 +1,344 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HealthZIP 4.25 · 三版实测</title><style>
+:root{color-scheme:light dark;--ink:#132f44;--hint:#40586b;--accent:#006c61;--paper:#f4f8fd;--card:#ffffffce;--line:#a6c6d3;--tint:#d2f3e9}
+@media(prefers-color-scheme:dark){:root{--ink:#eef9fc;--hint:#c2d2df;--accent:#69e4cd;--paper:#091724;--card:#132839f2;--line:#455b6c;--tint:#103e43}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,var(--tint),transparent 44rem),var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}
+main{width:min(1180px,94%);margin:auto;padding:2rem 0 4rem}small,p{color:var(--hint)}h1{font-size:clamp(1.8rem,4vw,3.3rem);line-height:1.16;letter-spacing:-.02em;margin:.6rem 0}h2,h3,figure{margin:.4rem 0}
+a{color:var(--accent);text-underline-offset:.18rem;overflow-wrap:anywhere}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+nav,footer,.more{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.2rem 0}
+button,nav a,.more a,footer a,summary{font:inherit;padding:.55rem .8rem;border-radius:1.15rem;border:1px solid var(--line);background:var(--card);color:var(--accent);cursor:pointer;text-decoration:none;min-height:44px}
+button[aria-pressed=true]{color:var(--paper);background:var(--accent);border-color:var(--accent);font-weight:700}
+section,details{padding:clamp(.8rem,2vw,1.4rem);border-radius:1.6rem;background:var(--card);border:1px solid var(--line);margin:1rem 0;box-shadow:0 12px 40px #173c5e08}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem}article{display:flex;flex-direction:column}article:last-child h3{color:var(--accent)}article p{margin-top:0}figure{margin-top:auto}img{width:100%;display:block;border-radius:1rem;border:1px solid var(--line)}figcaption{text-align:center;margin-top:.5rem}
+.entry{padding:.75rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.entry a{margin-right:.72rem;display:inline-block}summary{font-weight:bold}strong{color:var(--accent)}
+@media(max-width:730px){.grid{grid-template-columns:1fr}img{max-width:410px;margin:auto}nav{gap:.4rem}button{padding:.4rem .7rem}main{padding-top:1rem}}
+</style><main>
+<strong>HealthZIP　/　4.25　　独立复核 · 2026-12-15</strong><h1>从实绩到原组，逐项核对</h1><p>同一类输入分别在三个版本中录入。选一项比较，点图查看原尺寸，点下方证据追到具体记录。全部使用合成数据和本地服务。</p>
+<footer><a href="README.md" target="_blank" rel="noopener">验收与升级说明</a><a href="issues.csv" download>逐项 CSV</a><a href="#originals">周月报原文</a></footer><nav aria-label="选择问题">
+<button type="button" aria-controls="case1">01　离线接续</button>
+<button type="button" aria-controls="case2">02　热身中止</button>
+<button type="button" aria-controls="case3">03　运动与能量</button>
+<button type="button" aria-controls="case4">04　元数据重排</button>
+<button type="button" aria-controls="case5">05　并列末次</button>
+<button type="button" aria-controls="case6">06　条件与最近完成</button>
+<button type="button" aria-controls="case7">07　117 组月报</button>
+<button type="button" aria-controls="case8">08　动作换序</button>
+<button type="button" aria-controls="case9">09　换侧与采纳</button>
+</nav>
+<section id="case1"><h2>01　离线接续</h2><p>A 确认 45 kg × 11，B 只补备注或另记第 2 组 7 次。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>旧页把第 1 组覆盖成空。</p><figure><a href="offline/before/second/05-received.png" target="_blank" rel="noopener"><img loading="lazy" src="offline/before/second/05-received.png" alt="4.24 · cda61244 · 离线接续"></a><figcaption><a href="offline/before/second/receipt.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>普通接续保住 11、7。混合锁、存储异常或迟到响应仍可使两页不一致。</p><figure><a href="offline/candidate/second/05-received.png" target="_blank" rel="noopener"><img loading="lazy" src="offline/candidate/second/05-received.png" alt="4.25 候选 · f5fbbbb8 · 离线接续"></a><figcaption><a href="offline/candidate/second/receipt.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>同一存储范围内单页编辑，接续后重读。独立连接与备份一致，11、7 各入账一次。</p><figure><a href="offline/after/second/05-received.png" target="_blank" rel="noopener"><img loading="lazy" src="offline/after/second/05-received.png" alt="4.25 · 本次修正 · 离线接续"></a><figcaption><a href="offline/after/second/receipt.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>单页正常，关闭原页重试、无锁禁写、原生前进后退缓存另验。</p><div class="more"><a href="offline/README.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="offline/after/inflight/receipt.json" target="_blank" rel="noopener">在途回执</a>
+<a href="offline/bfcache/receipt.json" target="_blank" rel="noopener">原生后退</a>
+</div></section>
+<section id="case2"><h2>02　热身中止</h2><p>上次 60 kg × 12。另场 24 kg 热身因痛中止，随后仅完成更轻或其他组位。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>仍可取得进阶候选。</p><figure><a href="training/base/live/again.png" target="_blank" rel="noopener"><img loading="lazy" src="training/base/live/again.png" alt="4.24 · cda61244 · 热身中止"></a><figcaption><a href="training/base/cases.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>能识别中止，轻负荷或另一组却可解除限制。旧确认遇新冲突仍能写入。</p><figure><a href="training/candidate/live/again.png" target="_blank" rel="noopener"><img loading="lazy" src="training/candidate/live/again.png" alt="4.25 候选 · f5fbbbb8 · 热身中止"></a><figcaption><a href="training/candidate/cases.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>保留上次成绩及中止证据。旧确认拒写，计划保持 60 kg × 8–12，手记可用。</p><figure><a href="training/after/live/again.png" target="_blank" rel="noopener"><img loading="lazy" src="training/after/live/again.png" alt="4.25 · 本次修正 · 热身中止"></a><figcaption><a href="training/after/cases.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>另场原条件合格后可重评。仅完成其他行程不解除限制。</p><div class="more"><a href="training/acceptance.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="training/after/live/originals.png" target="_blank" rel="noopener">热身原组</a>
+<a href="training/recheck/results.json" target="_blank" rel="noopener">换回原条件</a>
+</div></section>
+<section id="case3"><h2>03　运动与能量</h2><p>重复导入同场 60 分钟跑步，分别给出 350 kJ 和 350 kcal，再加入新版本。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>同数异单位只显示首值。不同数值可能多记一场。</p><figure><a href="apple/base/390/05-session.png" target="_blank" rel="noopener"><img loading="lazy" src="apple/base/390/05-session.png" alt="4.24 · cda61244 · 运动与能量"></a><figcaption><a href="apple/base/matrix.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>可核对，但身体页仍可能从附属统计取回争议热量。</p><figure><a href="apple/candidate/390/05-session.png" target="_blank" rel="noopener"><img loading="lazy" src="apple/candidate/390/05-session.png" alt="4.25 候选 · f5fbbbb8 · 运动与能量"></a><figcaption><a href="apple/candidate/matrix.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>只计一次。未选前不计争议能量，保留原单位和换算。拒绝的旧版本重导不撤销人工结果。</p><figure><a href="apple/final/390/05-session.png" target="_blank" rel="noopener"><img loading="lazy" src="apple/final/390/05-session.png" alt="4.25 · 本次修正 · 运动与能量"></a><figcaption><a href="apple/final/matrix.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>零、缺项、等价换算、未知单位和不同来源独立运动。</p><div class="more"><a href="apple/README.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="apple/final/390/06-choices.png" target="_blank" rel="noopener">未选择</a>
+<a href="apple/final/390/08-confirmed.png" target="_blank" rel="noopener">已确认</a>
+</div></section>
+<section id="case4"><h2>04　元数据重排</h2><p>78 kg、82 kg，订正晚间值为 80。人工选择后只换标签顺序。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>再次出现相同的体重候选。</p><figure><a href="apple/base/390/04b-weight-after.png" target="_blank" rel="noopener"><img loading="lazy" src="apple/base/390/04b-weight-after.png" alt="4.24 · cda61244 · 元数据重排"></a><figcaption><a href="apple/base/390/browser.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>常规重排已通过，旧库独立选择和同步标识迁移仍有遗漏。</p><figure><a href="apple/candidate/390/04b-weight-after.png" target="_blank" rel="noopener"><img loading="lazy" src="apple/candidate/390/04b-weight-after.png" alt="4.25 候选 · f5fbbbb8 · 元数据重排"></a><figcaption><a href="apple/candidate/390/browser.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>最近实测 80，当日中位数 79。真实两次暂停保留两条，重导不翻倍。</p><figure><a href="apple/final/390/04b-weight-after.png" target="_blank" rel="noopener"><img loading="lazy" src="apple/final/390/04b-weight-after.png" alt="4.25 · 本次修正 · 元数据重排"></a><figcaption><a href="apple/final/390/browser.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>重复键的次数变化可区分。缺少批次依据的旧数据不自动删除。</p><div class="more"><a href="apple/README.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="apple/final/older/migration.json" target="_blank" rel="noopener">旧库迁移</a>
+</div></section>
+<section id="case5"><h2>05　并列末次</h2><p>同一时刻记两场，换成 60 kg × 5 和 65 kg × 13。另测并列后新增 7 次。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>默认高亮一场。</p><figure><a href="periods/base/tieload/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/base/tieload/month-390/first.png" alt="4.24 · cda61244 · 并列末次"></a><figcaption><a href="periods/base/tieload/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>同重已修，分成两种负荷后又选中一场。后继断点只带任一条。</p><figure><a href="periods/candidate/tieload/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/candidate/tieload/month-390/first.png" alt="4.25 候选 · f5fbbbb8 · 并列末次"></a><figcaption><a href="periods/candidate/tieload/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>并列时不默认选中，打开两条。之后 7 次是唯一末次，断点显示两条并列和 7 次。</p><figure><a href="periods/final/tieload/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/final/tieload/month-390/first.png" alt="4.25 · 本次修正 · 并列末次"></a><figcaption><a href="periods/final/tieload/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>同日早晚正反相差 8 次。本周实记 2 场，可比 0 场。</p><div class="more"><a href="periods/README.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="periods/final/tie/week-390/aligned.png" target="_blank" rel="noopener">同期视图</a>
+<a href="periods/final/later/month-390/result.json" target="_blank" rel="noopener">后继断点</a>
+</div></section>
+<section id="case6"><h2>06　条件与最近完成</h2><p>25 日、26 日均已确认，28 日缺条件。手选旧场次后返回最近完成。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>把旧段的提高当成当前行动依据。</p><figure><a href="periods/base/missing/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/base/missing/month-390/first.png" alt="4.24 · cda61244 · 条件与最近完成"></a><figcaption><a href="periods/base/missing/month.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>已修正早期缺项，反向时仍建议保持增加。动作进展遇并列会沿用旧对照。</p><figure><a href="periods/candidate/missing/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/candidate/missing/month-390/first.png" alt="4.25 候选 · f5fbbbb8 · 条件与最近完成"></a><figcaption><a href="periods/candidate/missing/month.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>标明 28 日缺项，只呈现已确认段 8→10。导航同步原组和两个选择框，并列时手选。</p><figure><a href="periods/final/missing/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/final/missing/month-390/first.png" alt="4.25 · 本次修正 · 条件与最近完成"></a><figcaption><a href="periods/final/missing/month.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>反向 26 日 10、28 日 11 仍可比。30 日中止单列。</p><div class="more"><a href="periods/README.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="periods/final/confirm/month-390/boundary0.png" target="_blank" rel="noopener">确认断点</a>
+<a href="training/after/single/back.png" target="_blank" rel="noopener">返回最近完成</a>
+</div></section>
+<section id="case7"><h2>07　117 组月报</h2><p>把唯一连续下降移至上斜第 2 组，同动作第 1 组增加。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>列举方向，未指出连续四次回落。</p><figure><a href="periods/base/incline/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/base/incline/month-390/first.png" alt="4.24 · cda61244 · 117 组月报"></a><figcaption><a href="periods/base/incline/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>平板示例能突出，上斜样本丢失重点和近期小图。</p><figure><a href="periods/candidate/incline/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/candidate/incline/month-390/first.png" alt="4.25 候选 · f5fbbbb8 · 117 组月报"></a><figcaption><a href="periods/candidate/incline/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>指出上斜第 2 组连续 4 次回落，15→8。保留反例、实测休息、执行与安全条件。</p><figure><a href="periods/final/incline/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/final/incline/month-390/first.png" alt="4.25 · 本次修正 · 117 组月报"></a><figcaption><a href="periods/final/incline/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>平板第 1 组、单组、两组同时下降、换重和换器械。</p><div class="more"><a href="periods/README.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="periods/final/dense/month-390/first.png" target="_blank" rel="noopener">平板第 1 组</a>
+<a href="periods/final/dense/month-320/first.png" target="_blank" rel="noopener">150% 字号</a>
+<a href="periods/final/dense/month-1440/first.png" target="_blank" rel="noopener">桌面深色</a>
+</div></section>
+<section id="case8"><h2>08　动作换序</h2><p>先后换序两次，原位置 9，新位置 10→7。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>首屏只说分段。</p><figure><a href="periods/base/again/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/base/again/month-390/first.png" alt="4.24 · cda61244 · 动作换序"></a><figcaption><a href="periods/base/again/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>能说清单次后移，两次换序时遗漏方向与日期。</p><figure><a href="periods/candidate/again/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/candidate/again/month-390/first.png" alt="4.25 候选 · f5fbbbb8 · 动作换序"></a><figcaption><a href="periods/candidate/again/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>指出 11/25 从夹胸后移到前，点开三组实绩。只比较同位置，不把顺序当成原因。</p><figure><a href="periods/final/again/month-390/first.png" target="_blank" rel="noopener"><img loading="lazy" src="periods/final/again/month-390/first.png" alt="4.25 · 本次修正 · 动作换序"></a><figcaption><a href="periods/final/again/month-390/result.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>另测 12、9、8 后移，前移、重复同名、回升与两动作均持平。</p><div class="more"><a href="periods/README.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="periods/final/order/month-390/order.png" target="_blank" rel="noopener">三组实绩</a>
+<a href="periods/final/steady/month-390/first.png" target="_blank" rel="noopener">换序后持平</a>
+</div></section>
+<section id="case9"><h2>09　换侧与采纳</h2><p>单臂划船由左换右，尝试旧确认，再采纳右侧 22.5 kg × 8。</p><div class="grid">
+<article><h3>4.24 · cda61244</h3><p>回执缺侧别、器械和聚焦。</p><figure><a href="training/base/side/accepted.png" target="_blank" rel="noopener"><img loading="lazy" src="training/base/side/accepted.png" alt="4.24 · cda61244 · 换侧与采纳"></a><figcaption><a href="training/base/side/proof.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 候选 · f5fbbbb8</h3><p>常规换侧能阻止旧提交，批量回执仍缺工作组类型。</p><figure><a href="training/candidate/side/accepted.png" target="_blank" rel="noopener"><img loading="lazy" src="training/candidate/side/accepted.png" alt="4.25 候选 · f5fbbbb8 · 换侧与采纳"></a><figcaption><a href="training/candidate/side/proof.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+<article><h3>4.25 · 本次修正</h3><p>按钮和回执均注明右侧、器械、动作及工作组。回执获焦，仅更新明确采纳的计划。</p><figure><a href="training/after/side/accepted.png" target="_blank" rel="noopener"><img loading="lazy" src="training/after/side/accepted.png" alt="4.25 · 本次修正 · 换侧与采纳"></a><figcaption><a href="training/after/side/proof.json" target="_blank" rel="noopener">查看读回证据</a></figcaption></figure></article>
+</div><p><strong>对照　</strong>实际值仍空，18 kg、6 次、余力 3 草稿保留。未知侧别不代猜。</p><div class="more"><a href="training/acceptance.md" target="_blank" rel="noopener">复现与结果</a>
+<a href="training/after/side/right-button.png" target="_blank" rel="noopener">确认前</a>
+<a href="training/after/side/stale-receipt.png" target="_blank" rel="noopener">拒绝旧确认</a>
+<a href="training/after/side/retained.png" target="_blank" rel="noopener">原草稿</a>
+</div></section>
+<details id="originals"><summary>按场景浏览周月报原文与签发字段</summary>
+<div class="entry"><strong>again · 月报</strong>　多次换序，最近一次上斜哑铃卧推原在绳索夹胸后，11/25 起移到其前。新位置 10→7 次，原位置 9 次另看<br>
+<a href="periods/base/again/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/again/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/again/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/again/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/again/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>barrier · 月报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/barrier/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/barrier/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/barrier/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/barrier/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/barrier/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>barrier · 周报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/barrier/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/barrier/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/barrier/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/barrier/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/barrier/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>confirm · 月报</strong>　杠铃平板卧推分段看，最近 10→11 次。杠铃平板卧推第 1 组 11/25 条件未确认<br>
+<a href="periods/base/confirm/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/confirm/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/confirm/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/confirm/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/confirm/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>confirm · 周报</strong>　杠铃平板卧推多 1 次。杠铃平板卧推第 1 组 11/25 条件未确认<br>
+<a href="periods/base/confirm/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/confirm/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/confirm/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/confirm/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/confirm/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>dense · 月报</strong>　杠铃平板卧推第 1 组连续 4 次回落，15→8 次。第 2、3 组末次下降。上斜哑铃卧推第 1 组近期增加，第 3 组末两场持平，第 2 组持平。绳索夹胸各组持平<br>
+<a href="periods/base/dense/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/dense/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/dense/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/dense/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/dense/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>duplicate · 月报</strong>　上斜哑铃卧推从第 1 项移到第 2 项（11/21）。新位置 9→8 次，原位置 12 次另看<br>
+<a href="periods/base/duplicate/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/duplicate/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/duplicate/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/duplicate/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/duplicate/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>effort · 月报</strong>　杠铃平板卧推第 1 组见顶后回落、第 2、3 组回落，上斜哑铃卧推第 1 组提高、第 2 组持平、第 3 组末两次持平，绳索夹胸第 1、2、3 组持平<br>
+<a href="periods/base/effort/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/effort/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/effort/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/effort/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/effort/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>equal · 月报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/equal/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/equal/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/equal/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/equal/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/equal/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>evening · 月报</strong>　杠铃平板卧推回落<br>
+<a href="periods/base/evening/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/evening/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/evening/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/evening/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/evening/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>evening · 周报</strong>　杠铃平板卧推少 8 次<br>
+<a href="periods/base/evening/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/evening/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/evening/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/evening/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/evening/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>forward · 月报</strong>　上斜哑铃卧推原在绳索夹胸后，11/21 起移到其前。新位置 9→8 次，原位置 12 次另看<br>
+<a href="periods/base/forward/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/forward/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/forward/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/forward/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/forward/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>incline · 月报</strong>　上斜哑铃卧推第 2 组连续 4 次回落，15→8 次。第 1 组近期增加，第 3 组末两场持平。杠铃平板卧推第 2、3 组末次下降，第 1 组持平。绳索夹胸各组持平<br>
+<a href="periods/base/incline/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/incline/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/incline/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/incline/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/incline/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>later · 月报</strong>　杠铃平板卧推末次 7 次，前次同刻，分开看<br>
+<a href="periods/base/later/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/later/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/later/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/later/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/later/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>later · 周报</strong>　杠铃平板卧推单独记录<br>
+<a href="periods/base/later/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/later/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/later/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/later/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/later/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>later2 · 月报</strong>　杠铃平板卧推分段看，最近 7→6 次<br>
+<a href="periods/base/later2/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/later2/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/later2/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/later2/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/later2/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>longtie · 月报</strong>　杠铃平板卧推第 1、2、5、6 组末次同刻，先后不明、第 3、4 组末次同刻，先后不明，上斜哑铃卧推第 1、2、3、4、6 组末次同刻，先后不明、第 5 组末次同刻，先后不明，绳索夹胸第 1、2、6 组末次同刻，先后不明、第 3、4、5 组末次同刻，先后不明<br>
+<a href="periods/base/longtie/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/longtie/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/longtie/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/longtie/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/longtie/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>many · 月报</strong>　杠铃平板卧推第 1 组连续 12 次回落，20→8 次。第 2、3 组末次下降。上斜哑铃卧推第 1 组近期增加，第 3 组末两场持平，第 2 组持平。绳索夹胸各组持平<br>
+<a href="periods/base/many/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/many/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/many/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/many/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/many/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>missing · 月报</strong>　杠铃平板卧推截至 11/26 已确认段 8→10 次。杠铃平板卧推第 1 组 11/28 条件未确认<br>
+<a href="periods/base/missing/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/missing/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/missing/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/missing/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/missing/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>missing · 周报</strong>　杠铃平板卧推单独记录。杠铃平板卧推第 1 组 11/28 条件未确认<br>
+<a href="periods/base/missing/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/missing/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/missing/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/missing/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/missing/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>mixed · 月报</strong>　杠铃平板卧推第 1 组连续 4 次回落，15→8 次。第 2 组近期增加，第 3 组末次下降。上斜哑铃卧推第 1 组近期增加，第 3 组末两场持平，第 2 组持平。绳索夹胸各组持平<br>
+<a href="periods/base/mixed/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/mixed/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/mixed/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/mixed/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/mixed/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>morning · 月报</strong>　杠铃平板卧推提高<br>
+<a href="periods/base/morning/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/morning/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/morning/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/morning/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/morning/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>morning · 周报</strong>　杠铃平板卧推多 8 次<br>
+<a href="periods/base/morning/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/morning/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/morning/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/morning/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/morning/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>moved · 月报</strong>　杠铃平板卧推（合计外重60 kg，第 1 组）见顶后回落，上斜哑铃卧推第 1 组提高 10→11 次，绳索夹胸第 1 组持平（13 场均为 12 次），杠铃平板卧推（合计外重65 kg，第 1 组）分段看，杠铃平板卧推（合计外重60 kg，第 2 组）持平（12 场均为 12 次），上斜哑铃卧推第 2 组持平（13 场均为 10 次），绳索夹胸第 2 组持平（13 场均为 12 次），杠铃平板卧推（合计外重65 kg，第 2 组）分段看，上斜哑铃卧推第 3 组末两次持平，杠铃平板卧推（合计外重60 kg，第 3 组）持平（12 场均为 9 次），绳索夹胸第 3 组持平（13 场均为 12 次），杠铃平板卧推（合计外重65 kg，第 3 组）分段看<br>
+<a href="periods/base/moved/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/moved/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/moved/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/moved/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/moved/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>offset · 月报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/offset/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/offset/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/offset/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/offset/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/offset/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>offset · 周报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/offset/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/offset/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/offset/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/offset/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/offset/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>only · 月报</strong>　杠铃平板卧推第 1 组连续 4 次回落，15→8 次。第 2、3 组末次下降。上斜哑铃卧推各组持平。绳索夹胸各组持平<br>
+<a href="periods/base/only/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/only/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/only/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/only/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/only/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>order · 月报</strong>　上斜哑铃卧推原在绳索夹胸前，11/21 起移到其后。新位置 9→8 次，原位置 12 次另看<br>
+<a href="periods/base/order/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/order/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/order/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/order/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/order/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>order · 周报</strong>　上斜哑铃卧推少 1 次，绳索夹胸持平<br>
+<a href="periods/base/order/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/order/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/order/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/order/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/order/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>other · 月报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/other/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/other/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/other/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/other/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/other/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>recover · 月报</strong>　上斜哑铃卧推原在绳索夹胸前，11/21 起移到其后。新位置 9→11 次，原位置 12 次另看<br>
+<a href="periods/base/recover/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/recover/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/recover/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/recover/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/recover/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>repeat · 月报</strong>　杠铃平板卧推分段看，最近 10→11 次。杠铃平板卧推第 1 组 11/25 条件未确认<br>
+<a href="periods/base/repeat/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/repeat/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/repeat/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/repeat/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/repeat/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>reverse · 月报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/reverse/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/reverse/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/reverse/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/reverse/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/reverse/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>reverse · 周报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/reverse/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/reverse/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/reverse/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/reverse/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/reverse/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>short · 月报</strong>　杠铃平板卧推第 1 组连续 4 次回落，15→8 次。第 2、3 组末次下降<br>
+<a href="periods/base/short/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/short/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/short/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/short/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/short/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>sleeptie · 月报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/sleeptie/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/sleeptie/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/sleeptie/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/sleeptie/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/sleeptie/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>sleeptie · 周报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/sleeptie/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/sleeptie/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/sleeptie/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/sleeptie/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/sleeptie/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>solo · 月报</strong>　杠铃平板卧推第 1 组连续 4 次回落，15→8 次<br>
+<a href="periods/base/solo/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/solo/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/solo/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/solo/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/solo/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>split · 月报</strong>　杠铃平板卧推（器械 1，第 1 组）见顶后回落，上斜哑铃卧推第 1 组提高 10→11 次，绳索夹胸第 1 组持平（13 场均为 12 次），杠铃平板卧推（器械 2，第 1 组）分段看，杠铃平板卧推（器械 1，第 2 组）持平（12 场均为 12 次），上斜哑铃卧推第 2 组持平（13 场均为 10 次），绳索夹胸第 2 组持平（13 场均为 12 次），杠铃平板卧推（器械 2，第 2 组）分段看，上斜哑铃卧推第 3 组末两次持平，杠铃平板卧推（器械 1，第 3 组）持平（12 场均为 9 次），绳索夹胸第 3 组持平（13 场均为 12 次），杠铃平板卧推（器械 2，第 3 组）分段看<br>
+<a href="periods/base/split/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/split/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/split/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/split/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/split/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>steady · 月报</strong>　上斜哑铃卧推原在绳索夹胸前，11/21 起移到其后。新位置 9→9 次，原位置 12 次另看。绳索夹胸原在上斜哑铃卧推后，11/21 起移到其前。新位置 12→12 次，原位置 12 次另看<br>
+<a href="periods/base/steady/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/steady/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/steady/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/steady/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/steady/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>steady · 周报</strong>　绳索夹胸、上斜哑铃卧推持平<br>
+<a href="periods/base/steady/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/steady/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/steady/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/steady/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/steady/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>three · 月报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/three/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/three/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/three/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/three/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/three/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>tie · 月报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/tie/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/tie/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/tie/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/tie/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/tie/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>tie · 周报</strong>　杠铃平板卧推末次同刻，先后不明<br>
+<a href="periods/base/tie/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/tie/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/tie/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/tie/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/tie/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>tieload · 月报</strong>　杠铃平板卧推（合计外重60 kg）末次同刻，先后不明，杠铃平板卧推（合计外重65 kg）末次同刻，先后不明<br>
+<a href="periods/base/tieload/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/tieload/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/tieload/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/tieload/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/tieload/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>tieload · 周报</strong>　杠铃平板卧推（合计外重65 kg）末次同刻，先后不明，杠铃平板卧推（合计外重60 kg）末次同刻，先后不明<br>
+<a href="periods/base/tieload/week.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/tieload/week.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/tieload/week.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/tieload/week.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/tieload/raw.json" target="_blank" rel="noopener">原组</a></div>
+<div class="entry"><strong>two · 月报</strong>　杠铃平板卧推第 1 组见顶后回落、第 2、3 组回落，上斜哑铃卧推第 1 组提高、第 2 组见顶后回落、第 3 组末两次持平，绳索夹胸第 1、2、3 组持平<br>
+<a href="periods/base/two/month.md" target="_blank" rel="noopener">4.24 · cda61244</a>
+<a href="periods/candidate/two/month.md" target="_blank" rel="noopener">4.25 候选 · f5fbbbb8</a>
+<a href="periods/final/two/month.md" target="_blank" rel="noopener">4.25 · 本次修正</a>
+<a href="periods/final/two/month.json" target="_blank" rel="noopener">签发字段</a><a href="periods/final/two/raw.json" target="_blank" rel="noopener">原组</a></div>
+</details><p>限本机合成数据。未接入真实模型或生产环境，未验证真人训练效果。浏览器的页面写入保护限于共享同一存储范围的新版页面。</p></main>
+<script>
+const nav=[...document.querySelectorAll("nav button")], sections=[...document.querySelectorAll("main section")];
+function select(i){nav.forEach((b,k)=>b.setAttribute("aria-pressed",k===i));sections.forEach((s,k)=>s.hidden=k!==i)}
+nav.forEach((b,i)=>b.onclick=()=>{select(i);history.replaceState(null,"","#case"+(i+1))});
+function locate(){const id=location.hash.slice(1);if(id==="originals")document.getElementById(id).open=true;
+else select(Math.max(0,sections.findIndex(s=>s.id===id)))}
+select(0);locate();window.addEventListener("hashchange",locate)
+</script></html>
