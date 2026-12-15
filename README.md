@@ -1,5 +1,7 @@
 # HealthZIP v1.4
 
+2026-12-15 · [4.25 离线接续、训练限制与报告原组](docs/training_decision_425.md)　升级前先同步或备份旧离线记录并关闭旧页。新版支持跨页接续、运动能量冲突核对和月报逐点查证。
+
 2026-12-13 · [4.22 从上次的问题到今天第一组](docs/training_decision_422.md)　周报可切换上次与同期，月报可按场查证，练前并排看计划与实绩。[离线对照与工作台实录](artifacts/decision_422/index.html)
 
 2026-12-13 · [4.21 从上次的问题到今天第一组](docs/training_decision_421.md) 周报回答上次的关注项有没有新结果，月报保留月中转折与身体反例。练前逐组核对计划、实绩和余力，能查看已有许可的进阶选项。[离线样例](artifacts/decision_421/index.html) · [实际验证](artifacts/decision_421/acceptance.md)

@@ -95,6 +95,19 @@ def _period_comparison(points):
     return len(dates) >= 2 and len(sessions - {None}) >= 2
 
 
+def _latest_tie(points):
+    groups = defaultdict(list)
+    for day, point in points:
+        groups[instant(point["event_end"])].append((day, point))
+    return next((group for group in reversed(groups.values()) if len(group) > 1), None)
+
+
+def _parallel_values(records, unit):
+    """Display values in numerical order, without implying a sequence."""
+    values = sorted(p["value"] for p in records if p.get("value") is not None)
+    return "、".join(f"{number(value)} {unit}" for value in values)
+
+
 def _period_outcome_reading(exercise, series, points):
     from .report_catalog import performance_series_reading
 
@@ -111,6 +124,9 @@ def _period_outcome_reading(exercise, series, points):
         load_label = f"第 {number(first['recorded_load'])} 档"
     unit = outcome_unit_label(series["outcome_unit"])
     scope = f"{exercise} · 本期 {load_label} · 原第 {first['set_position']} 组 · "
+    if group := _latest_tie(points):
+        values = _parallel_values([p for _, p in group], unit)
+        return f"{scope}{group[0][0]} 同刻记录 {values}，先后不明，不将整段连成走势。"
     if not _period_comparison(points):
         samples = "、".join(f"{day} {number(point['value'])} {unit}" for day, point in points[:3])
         if len(points) > 3:
@@ -199,15 +215,18 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
         for series, points in ordered[:3]:
             statement = _period_outcome_reading(name, series, points)
             lines.append(statement)
-            first, last = points[0][1], points[-1][1]
-            last_ref = str(last["record_id"])
-            if destinations := ids_by_ref[last_ref]:
+            tied = _latest_tie(points)
+            linked = tied or [points[0], points[-1]]
+            refs = list(dict.fromkeys(str(p["record_id"]) for _, p in linked))
+            if destinations := ids_by_ref[refs[-1]]:
                 sid, anchor = min(destinations, key=lambda row: row[0])
+                location = {"date": anchor["date"], "session_id": anchor["session_id"], "record_ref": refs[-1]}
+                if tied:
+                    location.update(session_id=None, record_ref=None, tied_refs=refs)
                 findings.append({"statement": statement, "kind": "current_action", "series_ids": [sid],
-                    "series_locations": {sid: {"date": anchor["date"], "session_id": anchor["session_id"],
-                                              "record_ref": last_ref}},
+                    "series_locations": {sid: location},
                     "outcome_series_id": series["outcome_series_id"],
-                    "reference_group_ids": [str(first["record_id"]), last_ref] if first is not last else [last_ref],
+                    "reference_group_ids": refs,
                     "current_window": current["window"]})
         if len(ordered) > 3:
             lines.append(f"{name}另有 {len(ordered) - 3} 条本期轨迹，可从完整轨迹核对。")
@@ -677,7 +696,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-10", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-11", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
@@ -1187,13 +1206,15 @@ def _strength_context(item):
     return "完整实际日期、相邻变化和覆盖见逐组记录。"
 
 
-def _current_comparable_points(item):
+def _current_comparable_points(item, *, include_ties=False):
     periods = item.get("periods") or []
     if not periods:
         return []
     period = periods[-1]
     start, end = period["start"], period.get("observed_end") or period["end"]
-    return [point for point in item.get("points", []) if point.get("comparison_eligible")
+    return [point for point in item.get("points", [])
+        if (point.get("comparison_eligible")
+            or (include_ties and "ambiguous_time" in point.get("comparison_limitations", ())))
         and (instant(start) <= instant(point["occurred_at"]) < instant(end) if point.get("occurred_at")
             else start[:10] <= point["date"] <= end[:10])]
 
@@ -1244,7 +1265,11 @@ def strength_findings(series):
             prefix = f"{exercise}的 {len(items)} 个可比原组位{outcome}均{direction}。"
         else:
             prefix = exercise + "。"
-        latest = _current_comparable_points(first)[-1:]
+        candidates = _current_comparable_points(first, include_ties=True)
+        latest = candidates[-1:]
+        if latest and latest[0].get("occurred_at"):
+            at = instant(latest[0]["occurred_at"])
+            latest = [p for p in candidates if p.get("occurred_at") and instant(p["occurred_at"]) == at]
         comparison = first.get("comparison") or {}
         current = comparison.get("current")
         change = comparison.get("difference")
@@ -1259,6 +1284,13 @@ def strength_findings(series):
             load = f"第 {number(load_value)} 档，"
         delta = f"（较上期{'+' if change > 0 else ''}{number(change)}）" if change is not None else "（缺少上期配对）"
         count = (first.get("periods") or [{}])[-1].get("session_count", 0)
+        if latest and (len(latest) > 1 or "ambiguous_time" in latest[0].get("comparison_limitations", ())):
+            values = _parallel_values(latest, unit)
+            description = f"同刻记录 {values}" if len(latest) > 1 else f"记录 {values}，同刻另有其他负荷记录"
+            actual = (f"原第 {first['position']} 组：{load}{latest[0]['date']} {description}，"
+                      "先后不明，不能指定唯一末次。")
+            findings.append(prefix + actual)
+            continue
         if latest and current is not None:
             if count == 1:
                 actual = f"代表原第 {first['position']} 组：{load}RIR {rir_label(latest[0])}；本期 {number(current)} {unit}{delta}，记录 1 场。"

@@ -8,12 +8,53 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from healthzip.analytics.workouts import _totals, scoped_workout_inventory, summarize_workouts
+from healthzip.db.apple_workouts import resolve_energy
 from healthzip.ui.body_pages import _cards, _empty, _window
 from healthzip.ui.calendar_cards import resolve_card, return_button
 
 
 def _number(value, divisor=1):
     return "未记录" if value is None else f"{value / divisor:,.1f}"
+
+
+def _review_energy(repo, rows, read_only):
+    pending = [r for r in rows if r.get("energy_review")]
+    if not pending:
+        return
+    st.warning(f"{len(pending)} 场运动的能量待核对。场次和时长只计一次，能量暂不计入汇总。")
+    if read_only:
+        st.caption("这是当时的记录。请退出回放，按当前资料核对。")
+    for row in pending:
+        review = row["energy_review"]
+        when = row["local_start"].strftime("%Y/%m/%d %H:%M")
+        with st.expander(f"{when} · {row['activity_name']} · 核对能量"):
+            st.text(f"来源 {row['source_name'] or '未注明'}。请对照 Apple 健康中的这次运动。")
+            labels = {}
+            for variant in review["variants"]:
+                label = f"{variant['raw']} {variant['unit'] or '单位未注明'}"
+                if variant["kcal"] is not None:
+                    if variant["unit"].lower() != "kcal":
+                        label += f"（约 {variant['kcal']:.2f} kcal）"
+                    labels[variant["key"]] = label
+                if read_only or variant["kcal"] is None:
+                    st.text(label)
+            if read_only:
+                continue
+            if not labels:
+                st.caption("无法确认单位或数值。请核实来源后重新导入。")
+                continue
+            key = review["token"]
+            selected = st.radio("本次采用哪个值？", list(labels), format_func=labels.get,
+                                index=None, key="energy_choice:" + key)
+            st.caption("仅更新当前统计，保留原记录和旧报告。不确定时可暂不选择。")
+            if st.button("确认运动能量", disabled=selected is None, key="energy_confirm:" + key):
+                try:
+                    resolve_energy(repo, row["id"], key, selected)
+                except ValueError:
+                    st.warning("记录已变化，未应用选择。请刷新后重新核对。")
+                else:
+                    st.session_state["energy_confirmation"] = (str(repo.path), labels[selected])
+                    st.rerun()
 
 
 def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff_time=None,
@@ -40,6 +81,10 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
             {"label": "运动日期", "value": f"{len({row['local_date'] for row in rows})} 天"}])
     if card:
         return_button(period)
+    confirmation = st.session_state.pop("energy_confirmation", None)
+    if confirmation and confirmation[0] == str(repo.path):
+        st.success(f"已按 {confirmation[1]} 更新运动能量。")
+    _review_energy(repo, rows, bool(card or (window_start and st.session_state.get("body_replay"))))
     chart_labels = {"记录时长（分钟）": ("duration_seconds", 60), "运动次数": ("workout_count", 1),
                     "记录能量（kcal）": ("energy_kcal", 1)}
     chart = st.selectbox("趋势内容", list(chart_labels), key="workout_chart")

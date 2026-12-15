@@ -37,14 +37,58 @@ def _review_key(row):
     )
 
 
+def semantic_metadata(meta):
+    """Compare XML entries as a multiset without reordering the stored source."""
+    if not isinstance(meta, dict) or not isinstance(meta.get("MetadataEntry"), list):
+        return meta
+    ordered = sorted(meta["MetadataEntry"], key=lambda item: json.dumps(item, sort_keys=True))
+    return {**meta, "MetadataEntry": ordered}
+
+
+def _weight_identity(row):
+    # Earlier readers hashed the XML sequence. Compare content across both
+    # formats, including rejected variants, without rewriting their hashes.
+    try:
+        meta = json.loads(row["metadata_json"] or "{}")
+    except (ValueError, TypeError):
+        meta = row["metadata_json"]
+    if isinstance(meta, dict):
+        meta.pop("unit_normalization", None)
+        meta.pop("original_timestamps", None)
+    return stable_fingerprint(
+        [
+            row[k]
+            for k in (
+                "raw_type",
+                "raw_value",
+                "raw_unit",
+                "start_utc",
+                "end_utc",
+                "creation_utc",
+                "source_name",
+                "source_version",
+                "device",
+                "source_record_id",
+            )
+        ]
+        + [semantic_metadata(meta)]
+    )
+
+
 def insert_apple_weight(repo, batch_id, data):
     key = _review_key(data)
-    if not key:
-        return repo.insert_sample(batch_id, data)
-    # Acquire the writer before looking up peers so parallel imports cannot
-    # both miss the other arrival. Do not publish the incoming variant as active.
     if not repo.conn.in_transaction:
         repo.conn.execute("BEGIN IMMEDIATE")
+    rows = repo.rows(
+        """SELECT * FROM health_sample WHERE source_kind='apple_zip'
+           AND canonical_type='body_mass_kg' AND logical_key=?""",
+        (data["logical_key"],),
+    )
+    identity = _weight_identity(data)
+    if any(_weight_identity(row) == identity for row in rows):
+        return False
+    if not key:
+        return repo.insert_sample(batch_id, data)
     peers = [
         row
         for row in repo.rows(
@@ -163,7 +207,7 @@ def _child_identity(table, child):
         parts = [child["event_type"], moment(child["event_date"]), child["duration_seconds"]]
         if isinstance(meta, dict):
             meta = {k: v for k, v in meta.items() if k not in ("type", "date", "duration")}
-    return stable_fingerprint([parts, meta])
+    return stable_fingerprint([parts, semantic_metadata(meta)])
 
 
 def append_children(repo, workout_id, workout):
@@ -259,3 +303,47 @@ def migrate_apple_history(conn):
                 )
             identities.add(key)
     conn.execute("INSERT INTO schema_meta(key,value) VALUES('apple_history','1')")
+
+
+def reconcile_pending_weights(conn):
+    """Repair only legacy pending collisions. Never undo an explicit independent choice."""
+    groups = defaultdict(list)
+    for row in conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
+           AND canonical_type='body_mass_kg' AND record_status='pending_review' ORDER BY id"""):
+        key = _review_key(row)
+        if key:
+            groups[key].append(row)
+    if not groups:
+        return
+    independent = {
+        item
+        for row in conn.execute(
+            "SELECT members_json FROM apple_weight_decision WHERE selection='independent'"
+        )
+        for item in json.loads(row[0])
+    }
+    for rows in groups.values():
+        if independent.intersection(r["fingerprint"] for r in rows):
+            continue
+        rejected = {
+            _weight_identity(row)
+            for row in conn.execute(
+                """SELECT * FROM health_sample WHERE source_kind='apple_zip'
+                    AND canonical_type='body_mass_kg' AND start_utc=? AND record_status='superseded'""",
+                (rows[0]["start_utc"],),
+            )
+        }
+        unique = {}
+        for row in rows:
+            identity = _weight_identity(row)
+            if identity in unique or identity in rejected:
+                conn.execute(
+                    "UPDATE health_sample SET record_status='superseded' WHERE id=?", (row["id"],)
+                )
+            else:
+                unique[identity] = row
+        if len(unique) == 1 and len(rows) > 1:
+            selected = next(iter(unique.values()))
+            conn.execute(
+                "UPDATE health_sample SET record_status='active' WHERE id=?", (selected["id"],)
+            )

@@ -9,8 +9,11 @@ section.set{background:#f5faf8;border-left:4px solid #7fb89d}input:disabled,sele
 section,article,details,section.set{background:#203633e6;border-color:#44625d}
 input,select,button{color:#edf8f3;background:#213f37;border-color:#7c9d95}
 button.primary{color:#0a2c20;background:#9fe2bf}small,.notice{color:#c5e8db}.error{color:#ffb9b3}}
+fieldset{border:0;min-width:0;padding:0;margin:0}
 </style></head><body>
 <h1>HealthZIP 离线训练记录</h1><p>在这台设备保存草稿，连接电脑接收器后重试。无需手表或 AI。</p><div id="notice" class="notice" role="status"></div>
+<section id="gate" hidden><h2>本机训练记录</h2><p id="gateText" role="status"></p><button id="takeover" class="primary" hidden>在此页继续记录</button></section>
+<fieldset id="recorder" disabled>
 <a id="issuesLink" href="#queueCount" hidden>查看需要处理的同步记录</a><details id="connection"><summary>连接与本机保存</summary>
 <label>电脑接收器地址<input id="base" placeholder="http://192.168.1.20:8765" inputmode="url"></label>
 <label>接收器 token<input id="token" type="password" autocomplete="off"></label>
@@ -20,6 +23,7 @@ button.primary{color:#0a2c20;background:#9fe2bf}small,.notice{color:#c5e8db}.err
 </details>
 <section><h2>开始训练</h2><label>训练名称<input id="sessionName" placeholder="临时训练"></label><label>选择模板<select id="template"></select></label><button id="start" class="primary">开始新训练</button><label>恢复本机或已缓存训练<select id="resume"></select></label><button id="openSession">继续所选训练</button></section>
 <main id="active"></main><section><h2>同步状态</h2><p id="queueCount"></p><div id="conflicts"></div><div id="failures" class="error"></div></section>
+</fieldset>
 <script>
 'use strict';
 const PUBLIC_CATALOG=__PUBLIC_CATALOG_JSON__;
@@ -30,7 +34,147 @@ const CHINESE_NAME_STATUS_LABELS=__CHINESE_NAME_STATUS_LABELS_JSON__;
 const uuid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;return [...b].map((v,i)=>([4,6,8,10].includes(i)?'-':'')+v.toString(16).padStart(2,'0')).join('')};
 const now=()=>{const d=new Date(),off=-d.getTimezoneOffset(),sign=off>=0?'+':'-',pad=x=>String(Math.floor(Math.abs(x))).padStart(2,'0');return new Date(d.getTime()+off*60000).toISOString().slice(0,23)+sign+pad(off/60)+':'+pad(off%60)};
 const empty=()=>({version:'1.3.0',device_id:uuid(),base:location.protocol.startsWith('http')?location.origin:'',token:'',catalog:PUBLIC_CATALOG,catalog_snapshot_id:CATALOG_SNAPSHOT,catalog_public_ids:PUBLIC_CATALOG.map(x=>x.exercise_id),catalog_definitions:[],equipment:[],templates:[],sessions:[],active:null,outbox:[],conflicts:[],last_error:null});
-let state;try{state=JSON.parse(localStorage.getItem(KEY))||empty()}catch(e){state=empty()}
+// A page may only edit while it owns the exclusive local writer. Another
+// page can request a handover, but cannot steal an in-flight sync or restore.
+const editor=document.getElementById('recorder'),gate=document.getElementById('gate');
+const transfer=document.getElementById('takeover'),handoff=KEY+'.handoff';
+editor.disabled=true;
+let releaseWriter=null, handingOver=false, operations=0, suspended=false;
+let waitingForDatabase=false, requestedTransfer=false;
+let snapshot=null, state;
+function readLatest(){
+ snapshot=localStorage.getItem(KEY);
+ state=snapshot===null?empty():JSON.parse(snapshot);
+ migrateDrafts();
+ document.getElementById('base').value=state.base;
+ document.getElementById('token').value=state.token;
+ document.getElementById('import').value='';
+ render();
+}
+function standBy(text,canTake=true){
+ editor.disabled=true;
+ editor.hidden=true;
+ gate.hidden=false;
+ document.getElementById('gateText').textContent=text;
+ transfer.hidden=!canTake;
+}
+function release(){
+ const done=releaseWriter;
+ releaseWriter=null;
+ handingOver=false;
+ if(done)done();
+}
+function yieldWriter(){
+ if(!releaseWriter)return;
+ if(localStorage.getItem(KEY)!==snapshot){changedOutside();return}
+ handingOver=true;
+ standBy('已在其他页面请求继续记录。待本页操作结束后移交，未同步的组和草稿会保留。',false);
+ if(!operations){
+  release();
+  standBy('已将记录权交给其他页面。本页已暂停，切回后会重新载入本机记录。');
+ }
+}
+async function withWriter(fn){
+ if(!releaseWriter||handingOver)return;
+ operations++;
+ try{await fn()}catch(err){say(err.message,true)}
+ finally{
+  operations--;
+  if(handingOver)yieldWriter();
+ }
+}
+function activate(unlock){
+ if(suspended){unlock();return}
+ try{
+  // A previous DOM or page cache is never a usable edit baseline.
+  readLatest();
+  releaseWriter=unlock;
+  editor.hidden=false;editor.disabled=false;gate.hidden=true;say('');
+  const initial=state;
+  cachedMedia('catalog:'+state.catalog_snapshot_id).then(saved=>{
+   if(!saved?.catalog||!releaseWriter||initial!==state)return;
+   const known=new Set(saved.catalog.map(x=>x.exercise_id));
+   state.catalog=[...saved.catalog,...state.catalog.filter(x=>!known.has(x.exercise_id))];
+   render();
+  }).catch(()=>{});
+ }catch(err){
+  unlock();
+  standBy('无法读取本机记录。请检查浏览器的本地存储权限，原记录未覆盖。',false);
+ }
+}
+function unavailable(){
+ release();
+ standBy('浏览器无法保护多页写入，请换用支持本机存储的浏览器打开离线文件。',false);
+}
+const occupied='另一页正在记录。本页已暂停编辑，避免覆盖未同步的组。你可以回到原页面，或在此页继续。';
+// Plain HTTP on a LAN may lack Web Locks. An otherwise empty IndexedDB
+// database acts as a gate: only the connection that actually ran an
+// exclusive upgrade can edit. Other upgrades wait until it closes.
+function requestDatabaseGate(version){
+ waitingForDatabase=true;
+ const request=indexedDB.open(KEY+'.writer',version);
+ let upgraded=false, blocked=false;
+ request.onblocked=()=>{blocked=true};
+ request.onupgradeneeded=()=>{upgraded=true};
+ request.onerror=unavailable;
+ request.onsuccess=()=>{
+  const db=request.result;
+  if(!upgraded){
+   db.close();
+   if(!suspended)requestDatabaseGate(db.version+1);
+   return;
+  }
+  waitingForDatabase=false;
+  // A background tab queued ahead of the requested page must not
+  // silently take over just because the previous writer has closed.
+  if(blocked&&!requestedTransfer){db.close();return}
+  requestedTransfer=false;
+  db.onclose=unavailable;
+  activate(()=>db.close());
+ };
+}
+function requestWriter(take=false){
+ try{
+  if(take){
+   requestedTransfer=true;
+   standBy('正在移交。请等待另一页完成同步或恢复。若另一页没有响应，请将它关闭。',false);
+   localStorage.setItem(handoff,uuid());
+   localStorage.removeItem(handoff);
+  }
+  if(!navigator.locks?.request){
+   if(!take)standBy(occupied);
+   if(!waitingForDatabase)requestDatabaseGate();
+   return;
+  }
+  navigator.locks.request(KEY,{ifAvailable:!take},lock=>{
+   if(!lock){standBy(occupied);return}
+   return new Promise(resolve=>activate(resolve));
+  }).catch(unavailable);
+ }catch(err){unavailable()}
+}
+function changedOutside(){
+ handingOver=true;
+ standBy('本机记录已在其他页面改变。请关闭旧版页面，接续后核对刚才的修改。',!operations);
+ if(!operations)release();
+}
+function checkWriter(){
+ if(!releaseWriter)throw Error('此页已暂停编辑。请先接续记录。');
+ if(localStorage.getItem(KEY)!==snapshot){
+  changedOutside();
+  throw Error('本机记录已变更。');
+ }
+}
+transfer.onclick=()=>requestWriter(true);
+window.addEventListener('storage',event=>{
+ if(!releaseWriter)return;
+ if(event.key===handoff&&event.newValue)yieldWriter();
+ // Legacy files do not participate in the lock. Recheck the current
+ // value, since a delayed storage event may predate this handover.
+ if((event.key===KEY||event.key===null)&&localStorage.getItem(KEY)!==snapshot)changedOutside();
+});
+window.addEventListener('pagehide',()=>{suspended=true;release()});
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+
 // Version 1.3 stored a full copy of the editor. Keep only genuine input
 // differences before replacing an acknowledged row, including on import.
 function migrateDrafts(){
@@ -44,11 +188,16 @@ function migrateDrafts(){
  }
  state.sparse_editors=true;
 }
-migrateDrafts();
 let syncing=false;
 function el(tag,text,attrs={}){const n=document.createElement(tag);if(text!==null&&text!==undefined)n.textContent=text;for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else n.setAttribute(k,v)}return n}
 function say(text,error=false){const n=document.getElementById('notice');n.textContent=text;n.className=error?'error':'notice'}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({...state,catalog:state.catalog.map(compactExercise)}));document.getElementById('queueCount').textContent=`${state.outbox.length} 个事件待同步；本机保存 ${state.sessions.length} 场训练。`}catch(e){say('本机存储失败，请立即导出备份；当前浏览器可能禁用存储或空间不足。',true);throw e}}
+function persist(){
+ checkWriter();
+ try{
+  const next=JSON.stringify({...state,catalog:state.catalog.map(compactExercise)});
+  localStorage.setItem(KEY,next);
+  snapshot=next;
+  document.getElementById('queueCount').textContent=`${state.outbox.length} 个事件待同步；本机保存 ${state.sessions.length} 场训练。`}catch(e){say('本机存储失败，请立即导出备份；当前浏览器可能禁用存储或空间不足。',true);throw e}}
 function enqueue(operation,args){const event={event_id:uuid(),operation,session_key:state.active,arguments:JSON.parse(JSON.stringify(args))};state.outbox.push(event);persist();return event.event_id}
 function field(parent,label,value='',type='text'){const l=el('label',label),n=el('input',null,{type,'aria-label':label});n.value=value??'';if(type==='number'){n.step='any';n.min='0'}l.append(n);parent.append(l);return n}
 function choose(parent,label,options,value){const l=el('label',label),n=el('select',null,{'aria-label':label});for(const o of options){const[k,t]=Array.isArray(o)?o:[o,o];const opt=el('option',t,{value:k});n.append(opt)}if(value!==undefined)n.value=value;l.append(n);parent.append(l);return n}
@@ -68,6 +217,7 @@ const statuses={completed:'已完成',in_progress:'进行中',paused:'已暂停'
 const closed=s=>!['draft','in_progress','paused'].includes(s.status);
 const equivalent=(a,b)=>String(a??'')===String(b??'');
 function draftField(owner,key,value,base){
+ if(!releaseWriter||handingOver)return;
  if(equivalent(value,base))delete owner[key];else owner[key]=value;
  persist();
 }
@@ -95,7 +245,7 @@ function render(){
  }
  for(const x of s.exercises)renderInstance(root,s,x);
  renderFeedback(root,s);
- renderSync();persist();
+ renderSync();if(releaseWriter)persist();
 }
 function renderFeedback(root,s){
  const end=el('section'), finished=closed(s), local=s.feedback_draft??={};
@@ -532,7 +682,8 @@ function acceptReceipt(event,receipt){
   removeEvent(event);acceptRow(receipt.result);
  }
 }
-async function sync(){
+function sync(){return withWriter(sendEvents)}
+async function sendEvents(){
  if(syncing)return;
  syncing=true;
  const paused=new Set();
@@ -569,15 +720,13 @@ async function sync(){
  finally{syncing=false;render()}
 }
 function download(name,content,type){const a=el('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-document.getElementById('base').value=state.base;document.getElementById('token').value=state.token;
 document.getElementById('start').onclick=()=>{try{start()}catch(e){say(e.message,true)}};
 document.getElementById('openSession').onclick=()=>{state.active=document.getElementById('resume').value;persist();render()};
-document.getElementById('cacheMedia').onclick=()=>cacheAllMedia().catch(e=>say(e.message,true));
-document.getElementById('connect').onclick=()=>connect().catch(e=>say(e.message,true));document.getElementById('sync').onclick=sync;
-document.getElementById('download').onclick=()=>{const doc=document.documentElement.cloneNode(true);const script=doc.querySelector('script');const publicIds=new Set(state.catalog_public_ids||PUBLIC_CATALOG.map(x=>x.exercise_id));const publicItems=state.catalog.filter(x=>publicIds.has(x.exercise_id)).map(x=>{const y=compactExercise(x);delete y.user_aliases;return y});const a=script.textContent.indexOf('const PUBLIC_CATALOG='),b=script.textContent.indexOf('const KEY=',a);script.textContent=script.textContent.slice(0,a)+'const PUBLIC_CATALOG='+JSON.stringify(publicItems).replaceAll('<','\\u003c')+';\nconst CATALOG_SNAPSHOT='+JSON.stringify(state.catalog_snapshot_id)+';\n'+script.textContent.slice(b);doc.querySelector('#base').setAttribute('value','');doc.querySelector('#token').setAttribute('value','');doc.querySelector('#active').replaceChildren();doc.querySelector('#conflicts').replaceChildren();doc.querySelector('#issuesLink').hidden=true;doc.querySelector('#notice').textContent='';doc.querySelector('#failures').textContent='';doc.querySelector('#queueCount').textContent='';doc.querySelector('#template').replaceChildren();doc.querySelector('#resume').replaceChildren();doc.querySelector('#sessionName').setAttribute('value','');download('HealthZIP-offline.html','<!doctype html>\n'+doc.outerHTML,'text/html')};
+document.getElementById('cacheMedia').onclick=()=>withWriter(cacheAllMedia);
+document.getElementById('connect').onclick=()=>withWriter(connect);document.getElementById('sync').onclick=sync;
+document.getElementById('download').onclick=()=>{const doc=document.documentElement.cloneNode(true);const script=doc.querySelector('script');const publicIds=new Set(state.catalog_public_ids||PUBLIC_CATALOG.map(x=>x.exercise_id));const publicItems=state.catalog.filter(x=>publicIds.has(x.exercise_id)).map(x=>{const y=compactExercise(x);delete y.user_aliases;return y});const a=script.textContent.indexOf('const PUBLIC_CATALOG='),b=script.textContent.indexOf('const KEY=',a);script.textContent=script.textContent.slice(0,a)+'const PUBLIC_CATALOG='+JSON.stringify(publicItems).replaceAll('<','\\u003c')+';\nconst CATALOG_SNAPSHOT='+JSON.stringify(state.catalog_snapshot_id)+';\n'+script.textContent.slice(b);doc.querySelector('#recorder').disabled=true;doc.querySelector('#gateText').textContent='';doc.querySelector('#base').setAttribute('value','');doc.querySelector('#token').setAttribute('value','');doc.querySelector('#active').replaceChildren();doc.querySelector('#conflicts').replaceChildren();doc.querySelector('#issuesLink').hidden=true;doc.querySelector('#notice').textContent='';doc.querySelector('#failures').textContent='';doc.querySelector('#queueCount').textContent='';doc.querySelector('#template').replaceChildren();doc.querySelector('#resume').replaceChildren();doc.querySelector('#sessionName').setAttribute('value','');download('HealthZIP-offline.html','<!doctype html>\n'+doc.outerHTML,'text/html')};
 document.getElementById('export').onclick=()=>download('HealthZIP-private-backup.json',JSON.stringify({...state,token:''},null,2),'application/json');
-document.getElementById('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const incoming=JSON.parse(await f.text());if(incoming.version!=='1.3.0'||!Array.isArray(incoming.sessions)||!Array.isArray(incoming.outbox))throw Error('不是本应用的备份');if(state.outbox.length||syncing)throw Error('请先处理本机待发送记录，或在新浏览器恢复。');if(!confirm('将替换这台设备的本机草稿，建议先导出当前备份。继续恢复？'))return;state=incoming;migrateDrafts();state.token='';document.getElementById('token').value='';document.getElementById('base').value=state.base;persist();render()}catch(err){say(err.message,true)}};
-document.getElementById('clear').onclick=()=>{if(state.outbox.length||syncing){say('还有待发记录，请先核对同步状态。',true);return}if(confirm('仅清除这台设备的本机缓存和待发送事件；电脑数据库不变。是否继续？')){localStorage.removeItem(KEY);indexedDB.deleteDatabase('healthzip.public.media');state=empty();document.getElementById('token').value='';render()}};
-render();
-cachedMedia('catalog:'+state.catalog_snapshot_id).then(saved=>{if(saved?.catalog){const known=new Set(saved.catalog.map(x=>x.exercise_id));state.catalog=[...saved.catalog,...state.catalog.filter(x=>!known.has(x.exercise_id))];render()}}).catch(()=>{});
+document.getElementById('import').onchange=e=>withWriter(async()=>{const f=e.target.files[0];if(!f)return;const incoming=JSON.parse(await f.text());if(incoming.version!=='1.3.0'||!Array.isArray(incoming.sessions)||!Array.isArray(incoming.outbox))throw Error('不是本应用的备份');if(state.outbox.length||syncing)throw Error('请先处理本机待发送记录，或在新浏览器恢复。');if(!confirm('将替换这台设备的本机草稿，建议先导出当前备份。继续恢复？'))return;state=incoming;migrateDrafts();state.token='';document.getElementById('token').value='';document.getElementById('base').value=state.base;persist();render()});
+document.getElementById('clear').onclick=()=>{if(state.outbox.length||syncing){say('还有待发记录，请先核对同步状态。',true);return}if(confirm('仅清除这台设备的本机缓存和待发送事件；电脑数据库不变。是否继续？')){checkWriter();localStorage.removeItem(KEY);snapshot=null;indexedDB.deleteDatabase('healthzip.public.media');state=empty();document.getElementById('token').value='';render()}};
+requestWriter();
 </script></body></html>

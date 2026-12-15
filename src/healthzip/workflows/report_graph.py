@@ -6,13 +6,14 @@ from os.path import commonprefix
 
 from healthzip.analytics.report_observations import load_label, sleep_coverage
 from healthzip.analytics.work_set_reading import known_changes, missing_labels
-from healthzip.science.contracts import canonical_hash
+from healthzip.science.contracts import canonical_hash, instant
 
 from .observation_handoff import _outcome
 from .report_attempts import restriction
-from .report_reading import outcome_unit_label, rir_label
+from .report_highlights import annotate_month
+from .report_reading import _parallel_values, outcome_unit_label, rir_label
 
-VERSION = "working-set-graph-3"
+VERSION = "working-set-graph-4"
 
 
 def _aligned(f, week):
@@ -50,14 +51,23 @@ def _aligned(f, week):
 def _restriction(before, after):
     if cause := restriction(after) or restriction(before):
         return cause
-    if before["occurred_at"] == after["occurred_at"]:
+    if instant(before["occurred_at"]) == instant(after["occurred_at"]):
         return "同刻，先后不明"
     if any("repeated_session_instance" in p.get("limitations", ()) for p in (before, after)):
         return "同场有重复动作，先核对动作实例"
-    missing = list(dict.fromkeys(missing_labels(before) + missing_labels(after)))
-    if missing:
+    if missing_labels(before) or missing_labels(after):
         changed = known_changes(before, after)
-        return ("、".join(changed) + "改变，" if changed else "") + "待确认" + "、".join(missing)
+
+        def endpoint(point):
+            when = point["date"][5:].replace("-", "/")
+            if before["date"] == after["date"]:
+                when += " " + point["local_time"]
+            if missing_labels(point):
+                return when + " 条件未确认"
+            return when + (" 条件已确认" if point["comparison_eligible"] else " 单独记录")
+
+        prefix = "、".join(changed) + "改变，" if changed else ""
+        return f"{prefix}{endpoint(before)}，{endpoint(after)}，不能跨段比较"
     if before.get("exercise_position") != after.get("exercise_position"):
         if any(p.get("exercise_position") is None for p in (before, after)):
             return "动作顺序待核对"
@@ -133,6 +143,8 @@ def _headline(rows, mode):
             delta = row[mode]["delta"]
             if delta is None:
                 change = "暂无同期对照" if mode == "aligned" else "单独记录"
+                if mode == "last" and row[mode].get("tied"):
+                    change = "末次同刻，先后不明"
             elif not delta:
                 change = "持平"
             else:
@@ -325,6 +337,7 @@ def _mark(point):
         )
     }
     row.update(
+        missing=missing_labels(point),
         side=(point.get("condition") or point).get("side"),
         equipment_instance_id=(point.get("condition") or point).get("equipment_instance_id"),
         load_value=point.get("load"),
@@ -348,7 +361,11 @@ def _row(f, points, week, inventory, sleep, paired):
     segment = f["in_period"]
     summary = _aligned(f, week)
     last = dict(before=None, after=segment["last"], delta=None, refs=[points[-1]["id"]], reason="")
-    if week:
+    if segment["latest_ref"] is None:
+        at = instant(points[-1]["occurred_at"])
+        refs = [p["id"] for p in points if instant(p["occurred_at"]) == at]
+        last.update(tied=True, tied_refs=refs, refs=refs, after=None, reason="同刻，先后不明")
+    elif week:
         if week["latest_variant"] and (pair := week["pair"]):
             last.update(
                 before=pair["before"],
@@ -394,10 +411,14 @@ def _row(f, points, week, inventory, sleep, paired):
         e["to_ref"]: _restriction(inventory[e["from_ref"]], inventory[e["to_ref"]])
         for e in segment["excluded_transitions"]
     }
+    break_refs = {e["to_ref"]: e["from_ref"] for e in segment["excluded_transitions"]}
     for point in points:
         prior = inventory.get(point.get("previous_actual_ref"))
         if prior and prior["phase"] == "in_period" and prior["series_id"] != point["series_id"]:
             stops[point["id"]] = _restriction(prior, point)
+            break_refs[point["id"]] = prior["id"]
+        if "ambiguous_time" in point.get("limitations", ()) and not restriction(point):
+            stops[point["id"]] = "同刻，先后不明"
     course = _course(segment)
     if not week and segment["pattern"] == "fluctuating" and segment["recent_direction"] == "rise":
         rise = segment["recent"]
@@ -413,6 +434,8 @@ def _row(f, points, week, inventory, sleep, paired):
         if segment["recent"]:
             first, last_pair = segment["recent"][0], segment["recent"][-1]
             course = f"分段看，最近 {first['before']:g}→{last_pair['after']:g} {outcome_unit_label(f['unit'])}"
+    if last.get("tied"):
+        course = "末次同刻，先后不明"
     run = week["recent"] if week else segment["recent"]
     chain = [inventory[run[0]["from_ref"]], *(inventory[p["to_ref"]] for p in run)] if run else []
     context, less = _context(chain)
@@ -456,6 +479,7 @@ def _row(f, points, week, inventory, sleep, paired):
             and segment["last"] <= summary["before"]
         ),
         breaks=stops,
+        break_refs=break_refs,
         peaks=[] if stops or segment["ambiguous_refs"] else segment["max_refs"],
         pairs=pairs,
         ambiguous=segment["ambiguous_refs"],
@@ -601,6 +625,7 @@ def project(targets, facts, inventory, actions, weekly, focus):
             question = questions.get((target["target_id"], sid))
             previous = (question or {}).get("followup") or {}
             refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+            refs.extend(row["break_refs"].values())
             original = (previous.get("from_ref") or {}).get("id")
             if original in inventory:
                 history = [
@@ -788,6 +813,12 @@ def project(targets, facts, inventory, actions, weekly, focus):
                 titles=titles,
             )
         )
+        if not weekly:
+            annotate_month(scopes[-1], facts, focus)
+            if transition := scopes[-1].get("order"):
+                others = [r for r in rows if r["series_id"] != transition["series_id"]]
+                titles["month"] = transition["title"]
+                transition["others"] = _headline(others, "month") if others else ""
     for ref, night in paired.items():
         if ref in marks:
             marks[ref]["night"] = night
@@ -831,8 +862,16 @@ def graph_lines(graph, weekly):
                 if "sizes" in pair:
                     title += f"（{pair['sizes'][0]}、{pair['sizes'][1]} 场）"
                 diff = f"{delta:+g} {unit}" if delta is not None else "不作比较"
+                current = show(pair["after"], unit)
+                if pair.get("tied"):
+                    values = _parallel_values([marks[ref] for ref in pair["tied_refs"]], unit)
+                    current = f"同刻记录 {values}，先后不明"
+                elif field == "aligned" and weekly and len(set(row["sessions"])) != pair["sizes"][1]:
+                    title = f"上周同期中位数（可比 {pair['sizes'][0]} 场）"
+                    count = f"实记 {len(set(row['sessions']))} 场，可比 {pair['sizes'][1]} 场"
+                    current = count if pair["after"] is None else f"{current}（{count}）"
                 lines.append(
-                    f"|{name}|{cell(row['load'])}|{title}|{show(pair['before'], unit)}|{show(pair['after'], unit)}|{diff}|"
+                    f"|{name}|{cell(row['load'])}|{title}|{show(pair['before'], unit)}|{current}|{diff}|"
                 )
         lines.append("")
         for item in scope.get("attempts", []):
@@ -850,6 +889,7 @@ def graph_lines(graph, weekly):
                 sleep = graph["sleep"].get(p.get("night"))
                 paired = f" · 练前主睡眠 {sleep['minutes']:g} 分钟" if sleep else ""
                 reason = row["breaks"].get(ref)
+                missing = "、".join(p.get("missing", ()))
                 method = p["rest_recorded_method"]
                 rest = show(p["rest_seconds"], "秒")
                 lines.append(
@@ -868,6 +908,7 @@ def graph_lines(graph, weekly):
                         else ""
                     )
                     + (f" · {reason}" if reason else "")
+                    + (f" · 待确认{missing}" if missing else "")
                     + f" · 原组 {ref} · 修订 {p['revision']}"
                 )
         lines.append("")

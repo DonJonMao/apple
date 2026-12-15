@@ -443,3 +443,43 @@ test('later observation on the same exercise opens the linked original work set 
   recordEntry(h,'bench','first',/卧推第 1 组/);
   assert.equal(h.commands().length,0);
 });
+
+test('the option, final confirmation and saved plan identify the correct side, equipment and work ordinal', () => {
+  const h=planned([['row','单臂划船',[['r1']]]],'row'),view=h.snapshot.session_review;
+  const inst=h.snapshot.session.exercises[0],row=inst.sets[0],action=view.review.actions[0];
+  inst.condition.side='right';
+  inst.equipment_instance_label='哑铃 <A>';
+  Object.assign(view.review,{reading_permission:'permitted',plan_revision:view.plan_revision,session_uuid:'session-1'});
+  const selector={instance_id:'row',target_set_uuid:'r1',id:'option-1',group_index:0,option_index:0};
+  const option={strategy:'double_progression',load:22.5,load_unit:'kg',
+    basis:{target_set_uuid:'r1',source_set_id:'prior',source_observation:{reps:12},repetitions_origin:'按原计划'},
+    confirmation:{source_position:1,target_position:1,from_history:2.5,from_plan:2.5,
+      proposed:{load_value:22.5,load_unit:'kg',reps_max:8,reps_min:8}}};
+  Object.assign(action,{condition:{...inst.condition},local_applicability:{instance_id:'row',candidate_permitted:true},
+    option_selectors:[selector],groups:[{set_uuid:'r1',original_target:{...row,target:row.planned},options:[option]}]});
+  h.render();
+  h.click('advice','row');
+  assert.match(h.html(),/第 1 个工作组 · 右侧 · 哑铃 &lt;A&gt;/);
+  assert.match(h.html(),/单臂划船 · 右侧 · 哑铃 &lt;A&gt; · 第 1 个工作组<\/p>\s*<button [^>]*apply-review-option/);
+  inst.condition.side='left';
+  h.render();
+  assert.doesNotMatch(h.html(),/apply-review-option/);
+  row.adopted_from=row.planned;
+  row.adopted_scope={side:'right',equipment:inst.equipment_instance_label,position:1,changed:true};
+  row.planned=option.confirmation.proposed;
+  h.click('history-back');
+  assert.match(h.html(),/左侧 · 哑铃 &lt;A&gt;[\s\S]*采纳时为右侧 · 哑铃 &lt;A&gt;，当时第 1 个工作组/);
+  assert.equal(h.commands().length,0);
+});
+
+test('restricted non-work originals retain their role, recorded zero and revision', () => {
+  const h=planned([['bench','平板卧推',[['b1']]]],'bench');
+  h.snapshot.session_review.review.actions[0].history={
+    restriction_records:[{set_uuid:'warm',revision:3,set_type:'warmup',set_number:1,reps:0,load_value:20,load_unit:'kg'}],
+    latest_work_completions:[{set_uuid:'work',revision:4,set_type:'work',work_position:1,set_number:2,reps:12}],
+  };
+  h.click('advice','bench');
+  assert.match(h.html(),/data-history-set-id="warm" data-revision="3">[^<]*热身组<br>\s*20 kg × 0 次/);
+  assert.match(h.html(),/data-history-set-id="work" data-revision="4">[^<]*第 1 个工作组/);
+  assert.equal(h.commands().length,0);
+});

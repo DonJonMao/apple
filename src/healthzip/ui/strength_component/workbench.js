@@ -159,6 +159,8 @@
         const body=p.command.payload,row=rowById(body.set_id),local=row&&ui.drafts[identity(row)];
         if(local?.base_revision===body.base_revision&&r.data?.revision===row?.revision&&
            row?.revision===body.base_revision+1&&r.data?.set_uuid===body.set_id)local.base_revision=row.revision;
+        if(ui.view==='advice'&&row?.adopted_from&&r.data?.set_uuid===body.set_id)
+          ui.scrollTo='review-plan-adoption-'+body.set_id;
         notice={kind:'ok',text:'已保存本组计划，实际记录仍可填写。'};
       }
       if(p.command.action==='record_conditions')conditionReceipt(p.command.payload,r.data);
@@ -236,6 +238,8 @@
     const view=reviewState(),review=view.review,check=action?.local_applicability,inst=instance(action?.instance_id);
     if(view.status!=='ready'||review?.reading_permission!=='permitted'||!activeSession(current())||
        review.session_uuid!==current().session_uuid||review.plan_revision!==view.plan_revision||
+       action?.condition?.side!==inst?.condition?.side||
+       action?.condition?.equipment_instance_id!==inst?.condition?.equipment_instance_id||
        !inst||check?.candidate_permitted!==true||check.instance_id!==inst.id)return [];
     return (action.option_selectors||[]).flatMap(selector=>{
       const {group_index:groupIndex,option_index:optionIndex,target_set_uuid:id}=selector;
@@ -409,8 +413,9 @@
     if(!rows.length)return '';
     const originals=(list,label)=>list.map(row=>{
       const stamp=row.ended_at||row.started_at;
+      const role=row.work_position?'第 '+row.work_position+' 个工作组':setTypes[row.set_type]||'组类型待确认';
       return `<p data-history-set-id="${esc(row.set_uuid)}" data-revision="${esc(row.revision)}">
-        ${label} · ${stamp?date(stamp,true):'时间待核对'} · 第 ${esc(row.work_position??'—')} 个工作组<br>
+        ${label} · ${stamp?date(stamp,true):'时间待核对'} · ${esc(role)}<br>
         ${observation(row)} · 原组 ${esc(row.set_number??'—')} · 修订 ${esc(row.revision)}</p>`;
     }).join('');
     return `<details class="tight" data-testid="restricted-originals"><summary>核对受限原组和最近可比完成</summary>
@@ -984,8 +989,11 @@
         ?`<p class="helper" data-testid="review-close-timing">实际结束 ${boundary.ended_at?date(boundary.ended_at,true):'时间未能核实'} · 记录保存 ${date(boundary.recorded_at,true)}</p>`:''}
       ${review?.reading_permission&&review.reading_permission!=='permitted'?'<p class="helper">当前权限限制了原回顾的建议与依据。</p>':''}
       ${!locked?liveItems().flatMap(inst=>sets(inst).filter(r=>r.adopted_from).map(r=>
-        `<div class="decision-tile" data-testid="adopted-plan" data-set-id="${esc(r.set_uuid)}">
+        `<div class="decision-tile" id="review-plan-adoption-${esc(r.set_uuid)}" tabindex="-1"
+            data-testid="adopted-plan" data-set-id="${esc(r.set_uuid)}">
           <h3>${esc(itemTitle(inst)+setLabel(inst,r))}</h3>
+          <p>${esc(planScope(inst.condition?.side,inst.equipment_instance_label,inst.equipment_label))}</p>
+          ${r.adopted_scope?.changed?`<p class="warning-line">采纳时为${esc(planScope(r.adopted_scope.side,r.adopted_scope.equipment))}，当时第 ${esc(r.adopted_scope.position??'—')} 个工作组。条件已变，请重新核对。</p>`:''}
           <p><strong>当前计划（已采纳）</strong> · ${esc(targetText(r.planned))}</p>
           <p>采纳前 · ${esc(targetText(r.adopted_from))}</p></div>`)).join(''):''}
       ${canRefresh&&status==='stale'?button('refresh-advice','重新核对本场','primary tight'):''}
@@ -1070,6 +1078,10 @@
     return {top:`${back('home')}<div class="title">${detail?`<h1>${esc(s.name||'自由训练')}</h1>`:button('rename',esc(s.name||'自由训练')+' '+I('edit'),'session-name','aria-label="修改训练名称"')}<div class="caption"><span data-clock="session">${elapsed(s.started_at,s.ended_at)}</span> · 已记 ${done} 组 · ${list.length} 个动作</div></div>${detail?button('session-more',I('more'),'icon','aria-label="历史训练更多操作"'):button('open-finish','结束训练','end-button','data-testid="end-training"')}`,body:`${s.plan_snapshot?.copy_source?`<div class="readonly-note" data-testid="copied-source">沿用 ${esc(s.plan_snapshot.copy_source.name)} · ${date(s.plan_snapshot.copy_source.started_at)} 的逐组安排。${button('open-copy-source','查看上次训练','quiet',`data-id="${esc(s.plan_snapshot.copy_source.session_id)}"`)}<p class="helper">上次的实际 RIR 不带入今天；完成前不计入实际训练量。</p>${s.plan_snapshot.copy_source.relation_adjustments?.length?`<p class="helper">${s.plan_snapshot.copy_source.relation_adjustments.length} 条前序组引用已不在当前安排中，未带入副本；其余可见组间安排保留。</p>`:''}</div>`:''}${detail?resultSummary(s,list,all):''}${list.length?(detail?`<details class="old-review"><summary>开练时记录与回顾</summary>${reviewSummary()}</details>`:reviewSummary()):''}${detail&&!s.deleted_at?button('copy-session',`${I('copy')}复制到今天`,'quiet full spaced',pending?'disabled':''):''}<div class="workout-summary"><span>${detail?'训练记录':'逐组记录本次实际'}</span><span>RIR 可留空，0 表示无剩余次数</span></div>${list.length?list.map(inst=>exerciseCard(inst,detail)).join(''):`<div class="empty">${I('dumbbell').replace('<svg','<svg class="empty-icon"')}<h3>准备好，开始第一组</h3><p>先添加今天想练的动作。新动作会准备一个空白草稿组。</p></div>`}${sessionNotes(s)?`<div class="form-panel spaced"><h3>训练备注</h3><p class="helper">${esc(sessionNotes(s))}</p></div>`:''}`,footer:detail?`${button('home',`${I('calendar')}返回月历`,'secondary grow')}${button('session-more',I('more')+' 更多','quiet')}`:`${button('open-catalog',`${I('plus')}添加动作`,'primary','id="add-exercises-entry" data-testid="add-exercises"')}${button('notes',I('note')+'<span>训练备注</span>','icon-label')}${button('workout-more',I('more')+'<span>更多</span>','icon-label')}`,testid:detail?'training-detail':'training-workbench'};
   }
   const freeSides={unknown:'尚未确认',both:'双侧',left:'左侧',right:'右侧',alternating:'交替'};
+  function planScope(side,equipment,kind) {
+    const label=side&&side!=='unknown'?freeSides[side]:null;
+    return (label||'侧别待确认')+' · '+(equipment||(kind?kind+'（具体器械待确认）':'器械待确认'));
+  }
   const freeCounts={unknown:'尚未确认',simultaneous:'一次计一次',per_limb:'每侧分别计数',alternating_total:'交替合计',not_applicable:'不按次数记录'};
   const freeFields={load_basis:'重量口径',equipment_instance_id:'本次器械',new_equipment:'新器械名称',side:'侧别',repetition_semantics:'次数含义',rom_protocol:'动作幅度',description:'动作设置'};
   function freeSource(inst){
@@ -1460,6 +1472,7 @@
         const basis=option.basis,source=basis.source_observation||{};
         const unit=loadBasisLabels[action.condition?.load_basis]||'负荷口径待核对';
         const access=option.confirmation;
+        const scope=planScope(action.condition?.side,inst?.equipment_instance_label,inst?.equipment_label);
         const sourceLabel='原第 '+access.source_position+' 个工作组';
         const checkPlan=access.status==='check_plan',mustCheck=checkPlan&&checkedTrial?.key!==checkedOption(review,selector);
         const candidate=access.proposed,base=group.original_target.target;
@@ -1470,7 +1483,8 @@
           basis.repetitions_origin+'，'+difference+'。';
         return `<section class="form-panel spaced hz-option" data-candidate-id="${esc(selector.id)}"
             data-source-id="${esc(basis.source_set_id)}" data-source-revision="${esc(source.revision)}">
-          <h3>${esc(setLabel(inst,row,true))} · ${esc(optionLabels[option.strategy]||'可选安排')}</h3>
+          <h3>${esc(setLabel(inst,row,true))} · ${esc(scope)}</h3>
+          <p class="helper">${esc(optionLabels[option.strategy]||'可选安排')}</p>
           <p>依据 · ${date(source.ended_at||source.started_at)} ${esc(sourceLabel)} · ${esc(unit)} ${observation(source)}</p>
           <div class="hz-option-plans">
             ${trialTarget('当前计划',group.original_target.target,unit)}
@@ -1492,6 +1506,7 @@
             ${(basis.rules||[]).map(rule=>`<p class="helper">${esc(rule.application_logic||rule.rule_id||'')} ${esc(rule.theory_id||'')} ${esc(rule.version||'')}</p>`).join('')}
             ${(option.limitations||[]).map(limit=>`<p class="helper">${esc(limit)}</p>`).join('')}
           </details>
+          <p class="tight" data-testid="option-target">${esc(itemTitle(inst))} · ${esc(scope)} · ${esc(setLabel(inst,row,true))}</p>
           ${button(mustCheck?'check-option-plan':'apply-review-option',mustCheck?'已核对原计划，查看确认':'确认写入本组计划','primary full tight',
             `data-id="${esc(row.set_uuid)}" data-group-index="${groupIndex}" data-option-index="${optionIndex}"
               data-control="${groupIndex}-${optionIndex}"`)}

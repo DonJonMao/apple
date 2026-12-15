@@ -12,6 +12,7 @@ from lxml import etree
 
 from healthzip.config import ImportLimits
 from healthzip.db.apple_history import append_children, insert_apple_weight
+from healthzip.db.apple_workouts import insert_apple_workout, workout_identity
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_zip import inspect_zip
 from healthzip.normalize import (
@@ -44,6 +45,7 @@ class ImportResult:
     records_seen: int = 0
     records_inserted: int = 0
     records_deduplicated: int = 0
+    records_updated: int = 0
     records_skipped: int = 0
     errors_count: int = 0
     unknown_type_counts: dict[str, int] = field(default_factory=dict)
@@ -63,6 +65,7 @@ class ImportResult:
             "records_seen": self.records_seen,
             "records_inserted": self.records_inserted,
             "records_deduplicated": self.records_deduplicated,
+            "records_updated": self.records_updated,
             "records_skipped": self.records_skipped,
             "skipped_by_reason": self.skipped_by_reason,
             "errors_count": self.errors_count,
@@ -189,20 +192,7 @@ def _workout_data(attrs: dict[str, str]) -> dict[str, Any]:
     ):
         distance *= 1000
         distance_unit = "m"
-    fp = stable_fingerprint(
-        [
-            attrs.get("workoutActivityType"),
-            start_utc,
-            end_utc,
-            duration,
-            distance,
-            attrs.get("totalEnergyBurned"),
-            attrs.get("sourceName"),
-            attrs.get("device"),
-        ]
-    )
     return {
-        "fingerprint": fp,
         "source_kind": "apple_zip",
         "source_record_id": attrs.get("uuid") or attrs.get("id"),
         "logical_key": stable_fingerprint(
@@ -350,6 +340,9 @@ def _iter_export(
                     metadata = json.loads(data["metadata_json"])
                     metadata["MetadataEntry"] = metadata_entries
                     data["metadata_json"] = json.dumps(metadata, ensure_ascii=False, sort_keys=True)
+                data["fingerprint"] = stable_fingerprint(
+                    ["apple_workout", workout_identity(data), attrs.get("totalEnergyBurned"), data["energy_unit"]]
+                )
                 data["statistics"] = stats
                 data["events"] = events
                 yield "workout", data
@@ -444,6 +437,7 @@ def import_apple_zip(
             for kind, data in _iter_export(stream, result, include_cycle, only_types, backfill_tags):
                 try:
                     category = "general"
+                    energy_change = None
                     if kind == "sample":
                         if data["canonical_type"] == "body_mass_kg":
                             inserted = insert_apple_weight(repo, batch_id, data)
@@ -453,11 +447,10 @@ def import_apple_zip(
                             category = "cycle"
                             repo.insert_cycle_event(batch_id, data)
                     elif kind == "workout":
-                        workout_id, inserted = repo.insert_workout(batch_id, data)
-                        if not inserted:
-                            old = repo.one("SELECT metadata_json,record_status FROM workout WHERE id=?", (workout_id,))
-                            if old and old["record_status"] == "active" and old["metadata_json"] != data["metadata_json"]:
-                                repo.conn.execute("UPDATE workout SET metadata_json=? WHERE id=?", (data["metadata_json"], workout_id))
+                        workout_id, inserted, energy_change = insert_apple_workout(repo, batch_id, data)
+                        if energy_change:
+                            energy = counts.setdefault("workout_energy", {"backfilled": 0, "pending": 0})
+                            energy[energy_change] += 1
                         if workout_id:
                             for field, num in append_children(repo, workout_id, data).items():
                                 counts["new_children"][field] += num
@@ -474,6 +467,8 @@ def import_apple_zip(
                         counts[category]["added" if inserted else "existing"] += 1
                     if inserted:
                         result.records_inserted += 1
+                    elif energy_change:
+                        result.records_updated += 1
                     else:
                         result.records_deduplicated += 1
                     if inserted and result.records_inserted % limits.batch_size == 0:
@@ -499,6 +494,7 @@ def import_apple_zip(
         records_seen=result.records_seen,
         records_inserted=result.records_inserted,
         records_deduplicated=result.records_deduplicated,
+        records_updated=result.records_updated,
         records_skipped=result.records_skipped,
         errors_count=result.errors_count,
         date_min=result.date_min,

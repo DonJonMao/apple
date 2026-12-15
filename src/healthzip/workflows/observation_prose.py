@@ -21,6 +21,23 @@ def _names(facts):
     return "、".join(dict.fromkeys(_name(f) for f in facts))
 
 
+def _execution_check(falling):
+    # Keep the group number visible once. A repeated change in one group
+    # should not suggest that every set of this exercise changed as often.
+    slots = [f["set_position"] for f in falling]
+    if (len(falling) > 1 and all(slots) and len(set(slots)) == len(slots)
+            and len({f["exercise_id"] for f in falling}) == 1
+            and all(not f.get("condition_split") and not f.get("unconfirmed")
+                    and not f["in_period"]["excluded_transitions"] for f in falling)):
+        repeated = [f for f in falling if f["in_period"]["trailing_decreases"] > 1]
+        if len(repeated) == 1:
+            first = repeated[0]
+            others = "、".join(str(i) for i in sorted(slots) if i != first["set_position"])
+            return (f"先核对{_name(first)}的动作执行和实际休息。"
+                    f"第 {others} 组分别记录，不必追平高点。")
+    return f"先核对{_names(falling)}的动作执行和实际休息" + preceding_work(falling) + "。"
+
+
 def preceding_work(facts):
     """A count of completed sets is neither prescribed nor measured rest."""
     for f in facts:
@@ -39,9 +56,17 @@ def _order_change(fact, sessions):
         a, b = before["exercise_position"], after["exercise_position"]
         if a is None or b is None or a == b:
             continue
-        crossed = [name for name, position in sessions[after["session_id"]].items()
-                   if position is not None and a <= position < b
-                   and (sessions[before["session_id"]].get(name) or 0) > a]
+        if any("ambiguous_time" in p.get("limitations", ()) for p in (before, after)):
+            return ""
+        earlier = sessions[before["session_id"]]
+        later = sessions[after["session_id"]]
+        crossed = [name for name, positions in later.items()
+                   if name != fact["exercise"] and len(positions) == 1
+                   and len(earlier.get(name, ())) == 1
+                   and all(pos is not None and pos < b for pos in positions)
+                   and all(pos is not None and pos > a for pos in earlier[name])]
+        fact["order_transition"] = dict(before=before["id"], after=after["id"],
+                                        date=after["date"], old=a + 1, new=b + 1, crossed=crossed)
         if crossed:
             return f"{_name(fact)}移到{'、'.join(crossed)}之后"
         return f"{_name(fact)}从第 {a + 1} 项移至第 {b + 1} 项"
@@ -50,10 +75,10 @@ def _order_change(fact, sessions):
 
 def label_tracks(facts):
     """Separate equipment/loads by their recorded conditions and dates of use."""
-    tasks, sessions = defaultdict(list), defaultdict(dict)
+    tasks, sessions = defaultdict(list), defaultdict(lambda: defaultdict(set))
     for fact in facts:
         for point in current_points(fact):
-            sessions[point["session_id"]][point["exercise"]] = point["exercise_position"]
+            sessions[point["session_id"]][point["exercise"]].add(point["exercise_position"])
         tasks[fact["exercise_id"]].append(fact)
     for variants in tasks.values():
         variants.sort(key=lambda f: instant(current_points(f)[0]["occurred_at"]))
@@ -308,7 +333,7 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
             update = "恢复原顺序后若回升，值得继续核对，但一次不能确定原因。"
         elif focus == "divergent":
             body = "同一部位的动作方向不同，不能用身体记录统一解释。"
-            action = f"先核对{_names(falling)}的动作执行和实际休息" + preceding_work(falling) + "。"
+            action = _execution_check(falling)
             update = "下次分别核对。回落的动作若回升，会削弱继续下降的判断。"
         elif all(f.get("unconfirmed") for f in relevant):
             needs = list(dict.fromkeys(text for f in relevant for text in f["unconfirmed"]))

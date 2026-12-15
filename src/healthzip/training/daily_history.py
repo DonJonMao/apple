@@ -15,7 +15,7 @@ from healthzip.science.strength import _completed
 from .semantics import condition_snapshot, timestamp
 
 MATCH_VERSION = "daily-exercise-history-1.1.0"
-SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.3.0"
+SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.4.0"
 
 
 def daily_identity(record):
@@ -70,8 +70,9 @@ def _observed(row):
 def _work_attempts(rows, current, cutoff):
     """Keep the latest usable work and unresolved restrictions independently.
 
-    A later completion can close only its own position, physical task and
-    recorded load. Never order ties/undated attempts by ID or by import time.
+    Work limitations need the same work position and load. Non-work attempts
+    have no work position. Only a later session with explicit, eligible work
+    in the same physical conditions can supersede those observations.
     """
     from healthzip.science.applicability import candidate_applicability
 
@@ -80,8 +81,9 @@ def _work_attempts(rows, current, cutoff):
 
     positions = work_positions(rows)
     completed, cleared_by, barriers = {}, {}, []
+    reassessed = None
     for row in rows:
-        if row.get("set_type") != "work" or not _observed(row):
+        if not _observed(row):
             continue
         when = _time(row.get("ended_at"))
         available = _time(row.get("available_at"))
@@ -114,12 +116,17 @@ def _work_attempts(rows, current, cutoff):
             if (task[1] is not None and task[2] and candidate_applicability(actual)["applicable"] is True
                     and (task not in cleared_by or when > cleared_by[task][0])):
                 cleared_by[task] = (when, row)
+                if reassessed is None or when > reassessed[0]:
+                    reassessed = (when, row)
     pending, resolved = [], []
     for when, task, row in barriers:
-        if when and task in cleared_by and cleared_by[task][0] > when:
-            later = cleared_by[task][1]
+        work = row.get("set_type") == "work"
+        check = cleared_by.get(task) if work else reassessed
+        if (when and task and check and check[0] > when
+                and (work or check[1]["session_id"] != row["session_id"])):
+            later = check[1]
             resolved.append({"set_uuid": row["set_uuid"], "revision": row["revision"],
-                             "reason": "later_qualified_same_work_set",
+                             "reason": "later_qualified_same_work_set" if work else "later_session_qualified_work",
                              "later_set_uuid": later["set_uuid"], "later_revision": later["revision"]})
         else:
             pending.append(row)

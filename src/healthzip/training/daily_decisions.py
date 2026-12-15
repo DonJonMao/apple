@@ -23,7 +23,7 @@ from .state_scope import (
 __all__ = ["latest_symptom_reports", "session_applicability", "session_state_observations", "decisions", "option",
            "session_review_observations", "session_review_conflicted_targets", "observation"]
 
-VERSION = "daily-set-options-1.5.0"
+VERSION = "daily-set-options-1.6.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 
@@ -61,7 +61,7 @@ def account_for_attempts(decision, history, timezone_name):
     attempts = history.get("restriction_records", history["records"])
     positions = work_positions(attempts)
     for row in attempts:
-        if row.get("deleted_at") or row.get("set_type") != "work":
+        if row.get("deleted_at"):
             continue
         reasons = attempt_limits(flatten_record(row))
         if not reasons:
@@ -70,13 +70,17 @@ def account_for_attempts(decision, history, timezone_name):
         position = row.get("work_position", positions.get(ref))
         stamp = row.get("ended_at") or row.get("started_at")
         date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
-        label = f"第 {position} 组" if position else "工作组"
-        latest = [r for r in history.get("latest_work_completions", []) if r["work_position"] == position]
+        work = row.get("set_type") == "work"
+        label = (f"第 {position} 组" if position else "工作组") if work else {
+            "warmup": "热身组", "assessment": "测试组", "other": "其他组"
+        }.get(row.get("set_type"), "组类型待确认")
+        latest = [r for r in history.get("latest_work_completions", [])
+                  if not work or r["work_position"] == position]
         detail = f"{date} {label}{'、'.join(reasons)}，本动作暂停进阶"
         if len(latest) == 1:
             done = latest[0]
             day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
-            detail += f"。最近可比完成在 {day}"
+            detail += f"。最近可比完成在 {day}" if work else f"。最近可比工作组完成于 {day}"
             if done.get("reps") is not None:
                 detail += f"，{done['reps']} 次"
             if (load := finite(done.get("load_value"))) is not None and done.get("load_unit"):

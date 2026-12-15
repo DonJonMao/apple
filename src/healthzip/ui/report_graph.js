@@ -45,7 +45,8 @@
     // endpoint status, coverage or recommendations for a historical issuance.
     const legacy = view.version === "working-set-graph-1";
     root.classList.toggle("hz-current",!legacy);
-    const current = view.version === "working-set-graph-3";
+    const annotated = view.version === "working-set-graph-4";
+    const current = annotated || view.version === "working-set-graph-3";
     const reserve = p => p.rir_label ?? show(p.rir,"次");
     const actual = p => p.actual_label || show(p.value,p.unit);
     const weekly = view.period === "week";
@@ -108,7 +109,9 @@
         for (const line of source) if (line) details.append(div("hz-source",line));
         const entry=elem("section","hz-proof-row",
           div("hz-between",strong(p.date+" "+p.local_time),strong(actual(p))),
-          div("",identity(p)),p.status?div("hz-status",p.status):null,
+          div("",identity(p)),
+          p.missing?.length?div("hz-note","该组待确认 · "+p.missing.join("、")):null,
+          p.status?div("hz-status",p.status):null,
           div("hz-note","实际休息 "+rest(p)+" · 自报余力 "+reserve(p)),
           conditions(p)?div("hz-note",conditions(p)):null,
           night?div("hz-night","练前主睡眠 "+hours(night.minutes)+"（"+night.minutes+" 分钟）"):null,
@@ -184,6 +187,32 @@
       return task;
     }
     const body=div("hz-graph-body");
+    function highlights(context) {
+      if(scope.order){
+        const info=scope.order;
+        if(info.others)context.append(div("hz-companions",info.others));
+        context.append(evidence("hz-order-link","核对换序前后的实绩",info.refs,info.title,
+          span("","查看换序前后的 "+info.refs.length+" 组实绩 ›")));
+      }
+      if(!scope.highlight)return;
+      const {refs,title,load,others}=scope.highlight;
+      if(others)context.append(div("hz-companions",others));
+      const points=refs.slice(-5).map(point);
+      const peak=Math.max(...points.map(p=>p.value));
+      const recent=div("hz-mini-run");
+      const label=identity(points[0]);
+      context.append(div("hz-mini-label",strong(label),span("hz-note",
+        (refs.length>5?"末五条 · ":"")+"点按查原组")),recent);
+      for(const ref of refs.slice(-5)){
+        const p=point(ref);
+        const bar=span("hz-mini-bar");
+        bar.style.height=(peak>0?p.value/peak*100:0)+"%";
+        const description=timing(p)+" · "+label+" · "+actual(p);
+        const date=points.filter(x=>x.date===p.date).length>1?timing(p):Number(p.date.slice(-2))+"日";
+        recent.append(evidence("hz-mini-point",description,[ref],title+" · "+load,
+          strong(actual(p)),span("hz-mini-base",bar),span("hz-note",date)));
+      }
+    }
     function render() {
       const rows=scope.rows, guide=scope.guide||{}, brief=scope.brief||view.brief;
       [...areas.children].forEach((b,i)=>{
@@ -191,7 +220,7 @@
         b.setAttribute("aria-label",legacy?b.textContent:b.textContent+" · "+scopes[i].titles[mode]);
       });
       const multi=scopes.length>1;
-      const headline=elem("h2","hz-headline",scope.titles[mode]);
+      const headline=elem("h2","hz-headline",scope.highlight?.title||scope.titles[mode]);
       headline.dataset.hzMonthlyFirstFinding="true"; headline.setAttribute("aria-live","polite");
       const meta=weekly?day(view.start)+" 至 "+day(view.end):view.start.slice(0,7)+" · 截至 "+day(view.end);
       const amount=scope.sessions+" 场";
@@ -209,6 +238,7 @@
       const foot=div("hz-chart-links");
       const context=div("hz-header",div("hz-kicker",icon("calendar"),meta+"　·　"+scope.label),headline,
         div("hz-note",legacy?sub:extent+" · "+latest));
+      if(annotated&&!weekly)highlights(context);
       const task=taskCard(rows,brief,guide,foot);
       const grid=div("hz-grid");
       if(legacy)grid.append(graph,aside);
@@ -300,7 +330,13 @@
       const labels=rows.map(r=>{
         const pair=r[mode];
         scales.set(r.unit,Math.max(scales.get(r.unit)||0,pair.before||0,pair.after||0));
+        if(annotated&&aligned){
+          const n=new Set(r.sessions).size;
+          return ["上周同期可比 "+pair.sizes[0]+" 场",
+            "本周"+(n!==pair.sizes[1]?"实记 "+n+" 场，":"")+"可比 "+pair.sizes[1]+" 场"];
+        }
         if(aligned)return ["上周同期 "+pair.sizes[0]+" 场","本周 "+pair.sizes[1]+" 场"];
+        if(pair.tied)return ["同刻实记",timing(point(pair.tied_refs[0]))];
         const [a,b]=pair.refs.map(point);
         if(!b)return ["无参照","本次 "+day(a.date)];
         return ["上次 "+(a.date===b.date?timing(a):day(a.date)),"本次 "+(a.date===b.date?timing(b):day(b.date))];
@@ -314,6 +350,15 @@
       }
       for(const [i,r] of rows.entries()){
         const pair=r[mode];
+        if(pair.tied){
+          if(!shared)graph.append(legend(labels[i]));
+          const readings=pair.tied_refs.map(point).sort((a,b)=>a.value-b.value).map(actual);
+          const note="同刻记录 "+readings.join("、")+"，先后不明，不判升降";
+          const label=r.label+" · "+r.load;
+          graph.append(evidence("hz-question",label+"，"+note,pair.tied_refs,note,
+            strong(label),div("",note+" ›")));
+          continue;
+        }
         const refs=pair.refs.length?pair.refs:r.refs;
         const delta=signed(pair.delta,r.unit);
         const note=pair.reason||(pair.delta==null?"缺少连续、可比的"+(aligned?"同期样本":"上次记录"):"");
@@ -332,7 +377,7 @@
         const detail=aligned?pair.windows.map(([a,b])=>a+" 至 "+b+"（不含）").join("，"):"";
         const item=evidence("hz-week-row",label,refs,detail||note,name,bars,span("hz-delta"+(pair.delta < 0?" fall":""),delta+" ›"));
         item.dataset.row=i;graph.append(item);
-        if(!legacy&&aligned&&r.last.delta * r.aligned.delta >= 0)
+        if(!legacy&&aligned&&!r.last.tied&&r.last.delta * r.aligned.delta >= 0)
           graph.append(div("hz-note hz-compare",comparison(r)));
         if(r.context)graph.append(div("hz-condition",r.context));
         if(note)graph.append(div("hz-note hz-barrier",note));
@@ -395,7 +440,11 @@
       selectedText.setAttribute("aria-live","polite");
       const monthCard=body.querySelector(".hz-body-facts .hz-pair");
       const saved=slots.findIndex(s=>point(s.refs[0]).session_id===selectedSessions.get(scope));
-      let selected=saved>=0?saved:slots.length-1;
+      // A tie cannot be resolved by the order of UUIDs in a frozen array.
+      const tied=all.flatMap(r=>r.last.tied_refs||[]);
+      const tiedIds=new Set(tied.map(id=>point(id).session_id));
+      const latest=tiedIds.has(point(slots.at(-1).refs[0]).session_id)?-1:slots.length-1;
+      let selected=saved>=0?saved:latest;
       function dateFacts(slot,when,clicked){
         dayPanel.replaceChildren();
         if(monthCard){
@@ -431,7 +480,7 @@
             [...summaryRows,...notes].join("。"),
             span("hz-between",strong(title),span("hz-more","看依据 ›")),extra),
           button("hz-back-month","返回全月",()=>{
-            choose(slots.length-1);
+            choose(latest);
             const target=monthCard||body.querySelector(".hz-headline");
             if(!monthCard)target.tabIndex=-1;
             target.focus({preventScroll:true});
@@ -441,6 +490,16 @@
       const choose=(i,clicked=false)=>{
         selected=i;
         selectors.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+        if(i===-1){
+          const notice="末次同刻，先后不明";
+          selectedSessions.delete(scope);
+          summary.replaceChildren(strong(notice),
+            evidence("hz-more",notice,tied,notice,"查看 "+tied.length+" 条记录 ›"));
+          selectedText.replaceChildren();
+          selectedText.removeAttribute("aria-label");
+          dayPanel.replaceChildren();
+          return;
+        }
         const slot=slots[i], values=slot.refs.map(point);
         const prev=all.flatMap(r=>r.pairs).filter(pair=>slot.refs.includes(pair[1]));
         const notes=[...new Set(prev.filter(([a,b])=>point(a).value!==point(b).value).map(([a,b])=>show(point(a).value,point(a).unit)+" → "+show(point(b).value,point(b).unit)))];
@@ -514,7 +573,7 @@
             choose(i,true);
             if(slot.refs.some(ref=>point(ref).completion_state==="aborted"))
               originals(b,day(slot.date)+" · 中止记录",slot.refs,text);
-          },...cells,span("hz-date",labels[i]),
+          },...cells,annotated&&!perDate?span("hz-date",day(slot.date),elem("br",""),slot.time):span("hz-date",labels[i]),
                     hasSleep?span("hz-night",duration==null?"—":hours(duration)):null);
           col.dataset.date=slot.date;col.dataset.session=point(slot.refs[0]).session_id;
           selectors.push(col);panel.append(col);
@@ -568,10 +627,10 @@
           for(let offset=0;offset < start;offset+=count)
             earlier.append(renderPage(offset,count,Math.min(start,offset+count)));
           columns.append(earlier,renderPage(start,count));
-          earlier.open=expanded||selected < start;
+          earlier.open=expanded||(selected>=0&&selected < start);
           earlier.addEventListener("toggle",()=>{
             earlier.firstChild.textContent=(earlier.open?"收起":"从起点查看")+"前 "+start+" 场";
-            if(earlier.isConnected&&!earlier.open&&selected < start)choose(slots.length-1);
+            if(earlier.isConnected&&!earlier.open&&selected>=0&&selected < start)choose(latest);
           });
         }else if(list.length>2){
           const middleCount=slots.length-count-list.at(-1).childElementCount+1;
@@ -580,10 +639,10 @@
           more.open=expanded||more.contains(selectors[selected]);
           more.addEventListener("toggle",()=>{
             if(!legacy)more.firstChild.textContent=(more.open?"收起":"展开")+"中间 "+middleCount+" 场";
-            if(more.isConnected&&!more.open&&more.contains(selectors[selected]))choose(slots.length-1);
+            if(more.isConnected&&!more.open&&more.contains(selectors[selected]))choose(latest);
           });
         } else columns.append(...list);
-        if(summary.childElementCount)selectors[selected].setAttribute("aria-pressed","true");
+        if(selected>=0&&summary.childElementCount)selectors[selected].setAttribute("aria-pressed","true");
         else choose(selected,saved>=0);
         if(focused>=0)selectors[focused].focus({preventScroll:true});
       };
@@ -593,7 +652,11 @@
           r.followup.note,r.name+" "+group(r)+" · "+r.followup.note+" ›"));
       }
       for (const r of rows) for(const [ref,reason] of Object.entries(r.breaks)){
-        graph.append(evidence("hz-question",r.label+" · "+reason,[ref],reason,day(point(ref).date)+" "+r.label+" · "+reason+"，分开看 ›"));
+        if(latest===-1&&tied.includes(ref)&&!point(ref).status)continue;
+        const previous=r.break_refs?.[ref];
+        const sources=previous?[previous,ref]:[ref];
+        const text=day(point(ref).date)+" "+r.label+(annotated?" "+actual(point(ref)):"")+" · "+reason;
+        graph.append(evidence("hz-question",text,sources,reason,text+"，分开看 ›"));
       }
       const middle=elem("details","hz-median",elem("summary","","月代表值与历史参照"));
       for(const row of all){
@@ -602,9 +665,10 @@
         const label=row.name+" "+group(row)+" · "+row.load;
         const historical=a.refs.map(point).filter(p=>p.date < view.start);
         const earlier=historical.length?"历史 "+day(historical[0].date)+" 至 "+day(historical.at(-1).date):"历史";
-        const note=earlier+" · "+a.sizes[0]+" 场 "+show(a.before,row.unit)+" → 本月 "+a.sizes[1]+" 场 "+show(a.after,row.unit)+"，"+signed(a.delta,row.unit);
+        const size=annotated&&row.last.tied?"仅描述实记 "+a.sizes[1]:a.sizes[1];
+        const note=earlier+" · "+a.sizes[0]+" 场 "+show(a.before,row.unit)+" → 本月 "+size+" 场 "+show(a.after,row.unit)+"，"+signed(a.delta,row.unit);
         const end=point(row.refs.at(-1));
-        const limit=row.not_sustained?"。升幅未维持到末次（"+show(end.value,row.unit)+"）":"";
+        const limit=row.not_sustained&&!row.last.tied?"。升幅未维持到末次（"+show(end.value,row.unit)+"）":"";
         middle.append(evidence("hz-median-row",label+" 中位数 · "+note+limit,a.refs,note+limit,strong(label),span("",note+limit+" ›")));
       }
       middle.append(div("hz-note","中位数不能代替最近一场。已记组数只反映记录，不能据此判断肌肉增减。"));

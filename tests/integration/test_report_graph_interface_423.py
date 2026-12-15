@@ -21,7 +21,7 @@ def test_signed_chart_compatibility_and_escaping():
         "version": "frozen",
         "last_training_date": "2026-11-25",
     }
-    for contract in ["working-set-graph-1", "working-set-graph-2", "working-set-graph-3"]:
+    for contract in ["working-set-graph-1", "working-set-graph-2", "working-set-graph-3", "working-set-graph-4"]:
         html = graph_html(report, dict(summary, graph={"version": contract}))
         assert contract in html and "data-hz-view=" in html
         assert html.count("<script>") == html.count("</script>") == 1

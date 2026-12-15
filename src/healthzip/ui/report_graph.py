@@ -20,7 +20,7 @@ def reader_script():
 
 def graph_html(report, summary, *, preview=False):
     graph = summary.get("graph")
-    if not graph or graph["version"] not in {VERSION, "working-set-graph-1", "working-set-graph-2"}:
+    if not graph or graph["version"] not in {VERSION, "working-set-graph-1", "working-set-graph-2", "working-set-graph-3"}:
         return ""
     window = summary["window"]
     data = dict(
@@ -47,13 +47,16 @@ def graph_html(report, summary, *, preview=False):
     if compressed:
         brief = summary.get("brief") or {}
         fallback = [brief.get(k) for k in ("finding", "body", "action", "update")]
-        if graph.get("version") == VERSION:
+        if graph.get("version") in {"working-set-graph-3", VERSION}:
             for scope in graph.get("scopes", ()):
                 for row in scope.get("rows", ()):
-                    latest = [graph["marks"][ref] for ref in row.get("refs", ())[-2:]]
+                    tied = (row.get("last") or {}).get("tied_refs")
+                    latest = [graph["marks"][ref] for ref in (tied or row.get("refs", ())[-2:])]
                     dates = "、".join(f"{m['date']} {m['value']:g} {m['unit']}" for m in latest
                                      if m.get("value") is not None)
                     if dates:
+                        if tied:
+                            dates = "同刻，先后不明 · " + dates
                         fallback.append(f"{row['name']} · 第 {row['position'] or '待核对'} 组 · {row['load']} · {dates}")
                 fallback.extend(item["note"] for item in scope.get("attempts", ()))
         lines = "\n".join(x for x in fallback if isinstance(x, str))

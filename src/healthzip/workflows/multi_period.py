@@ -6,7 +6,7 @@ No best-set selection, window search, interpolation or capacity score is used.
 from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date as calendar_date
 from datetime import timedelta
 from statistics import median
@@ -352,6 +352,8 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
     output, transitions = [], []
     for group in ordinary["series"]:
         by_load = defaultdict(list)
+        # Distinct IDs keep the original sets, but cannot break a time tie.
+        times = Counter(instant(p["date"]) for p in group["points"])
         for p in group["points"]:
             raw_point = raw_by_ref.get(p["record_id"], {})
             mode = p["physical_condition"].get("measurement_mode") or "repetitions"
@@ -364,6 +366,9 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
                 "date": instant(p["date"]).astimezone(ZoneInfo(windows[0]["timezone"])).date().isoformat(),
                 "value": finite(p.get(field)), "record_refs": [p["record_id"]],
                 "comparison_eligible": p["record_id"] not in group["unpaired_record_ids"]}
+            if times[instant(p["date"])] > 1:
+                point["comparison_eligible"] = False
+                point["comparison_limitations"] = [*p.get("comparison_limitations", ()), "ambiguous_time"]
             if mode != "repetitions":
                 _, outcome = _series(flatten_record(raw_point))
                 reasons = outcome["reason_codes"]
@@ -373,7 +378,7 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
                 for ref in point.get("prior_set_refs", []) if ref in raw_by_ref and raw_by_ref[ref].get("set_type") == "work"})
             by_load[(p["load"], p["unit"], mode)].append(point)
         for left, right in zip(group["points"], group["points"][1:]):
-            if left["load"] != right["load"]:
+            if left["load"] != right["load"] and all(times[instant(p["date"])] == 1 for p in (left, right)):
                 mode = left["physical_condition"].get("measurement_mode") or "repetitions"
                 field, endpoint_unit = ENDPOINTS.get(mode, (None, None))
                 display_unit = outcome_unit_label(endpoint_unit)
@@ -571,10 +576,16 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
                 "prior_set_refs": point.get("prior_set_refs", [])})
         if series.get("measurement_mode", "repetitions") != "repetitions":
             continue
-        eligible = [p for p in series["points"] if p.get("value") is not None
-                    and p.get("comparison_eligible") and series["condition_known"]]
         contrasts = []
-        for a, b in zip(eligible, eligible[1:]):
+        # Keep time ties in the candidate sequence as barriers. Otherwise,
+        # removing a whole block creates a spurious pair across that block.
+        candidates = [p for p in series["points"] if series["condition_known"] and (
+            (p.get("comparison_eligible") and p.get("value") is not None)
+            or "ambiguous_time" in p.get("comparison_limitations", ())
+        )]
+        for a, b in zip(candidates, candidates[1:]):
+            if not a.get("comparison_eligible") or not b.get("comparison_eligible"):
+                continue
             contrasts.append({"previous": a["record_refs"], "current": b["record_refs"],
                 "session_id": b["session_id"], "previous_session_id": a["session_id"], "previous_date": a["date"], "date": b["date"],
                 "reps_change": b["value"] - a["value"],

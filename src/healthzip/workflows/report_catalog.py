@@ -577,7 +577,7 @@ def _observation_links(summary):
             point = records[ref]
             location = {field: point[field] for field in (
                 "series_id", "date", "session_id", "revision", "local_time", "set_position")}
-            if summary.get("version") in {"observation-reading-5", "observation-reading-6", "observation-reading-7", "observation-reading-8", "observation-reading-9", "observation-reading-10"}:
+            if summary.get("version") in {"observation-reading-5", "observation-reading-6", "observation-reading-7", "observation-reading-8", "observation-reading-9", "observation-reading-10", "observation-reading-11"}:
                 location.update({field: point.get(field) for field in (
                     "exercise_id", "session_exercise_id", "occurred_at", "available_at", "source_event_id")})
                 location["target_id"] = evidence.get("target_id")
@@ -592,6 +592,23 @@ def _observation_links(summary):
                 observations.reverse()
             yield {"statement": evidence["text"], "observation_role": evidence["role"],
                    "series_ids": list(labels), "series_labels": labels, "observations": observations}
+
+
+def _finding_location(points):
+    """A date-only link opens every original in a tie, without choosing one by UUID."""
+    times = [(instant(at), p) for p in points if (at := p.get("occurred_at") or p.get("event_end"))]
+    if times:
+        last_at, chosen = max(times, key=lambda item: item[0])
+        if "ambiguous_time" in chosen.get("comparison_limitations", ()):
+            refs = [ref for when, p in times if when == last_at for ref in _record_refs(p)]
+            if len(refs) > 1:
+                return {"date": chosen["date"], "session_id": None, "record_ref": None, "tied_refs": refs}
+    else:
+        chosen = max(points, key=lambda p: (p.get("occurred_at") or p.get("observed_at")
+                     or p.get("date") or "", str(p.get("session_id"))), default={})
+    refs = _record_refs(chosen)
+    return {"date": chosen.get("date"), "session_id": chosen.get("session_id"),
+            "record_ref": refs[0] if refs else None}
 
 
 def build_report_finding_links(multi):
@@ -623,23 +640,21 @@ def build_report_finding_links(multi):
         # The strength statement's representative position is first, the same
         # position used by strength_findings. It supplies exact drilldown.
         first = index[identities[0]].get("points", [])
-        points = [point for point in first if point.get("comparison_eligible", True) and point.get("value") is not None]
-        chosen = max(points or first, key=lambda p: (p.get("occurred_at") or p.get("observed_at") or p.get("date") or "", str(p.get("session_id"))), default={})
-        refs = _record_refs(chosen)
+        points = [p for p in first if p.get("value") is not None and (
+            p.get("comparison_eligible", True) or "ambiguous_time" in p.get("comparison_limitations", ())
+        )]
         labels = {identity: _series_directory_label(index[identity]) for identity in identities}
-        link = {"statement": statement, "series_ids": identities, "series_labels": labels, "date": chosen.get("date"),
-                "session_id": chosen.get("session_id"), "record_ref": refs[0] if refs else None}
+        link = {"statement": statement, "series_ids": identities, "series_labels": labels,
+                **_finding_location(points or first)}
         if bounds := group.get("current_window"):
             start, until = instant(bounds["start"]), instant(bounds["observed_end"])
             locations = {}
             for identity in identities:
-                current = [(instant(at), p) for p in index[identity]["points"]
+                current = [p for p in index[identity]["points"]
                            if (at := p.get("occurred_at") or p.get("event_end")) and start <= instant(at) < until
                            and _record_refs(p)]
                 if current:
-                    _, point = max(current, key=lambda row: row[0])
-                    locations[identity] = {"date": point.get("date"), "session_id": point.get("session_id"),
-                                           "record_ref": _record_refs(point)[0]}
+                    locations[identity] = _finding_location(current)
             if locations:
                 ordered = [sid for sid in identities if sid in locations]
                 link.update(locations[ordered[0]], series_ids=ordered, series_locations=locations)

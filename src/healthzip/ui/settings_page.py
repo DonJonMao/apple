@@ -34,6 +34,11 @@ def import_feedback(result, *, sync=False):
         children = categories.get("new_children", {})
         if any(children.values()):
             breakdown += f"另增运动统计 {children['statistics']} 条、运动事件 {children['events']} 条。"
+        energy = categories.get("workout_energy", {})
+        if energy.get("backfilled"):
+            breakdown += f"已补齐 {energy['backfilled']} 条运动能量，场次和时长不重复计算。"
+        if energy.get("pending"):
+            breakdown += "运动能量存在不同记录，暂不汇总。请在「训练 → 运动记录」中选择对应日期核对。"
     if result.get("status") == "already_imported":
         return "info", "此前已导入，未重复写入。" + breakdown
     batches = result.get("batches", []) if sync else [result]
@@ -42,7 +47,7 @@ def import_feedback(result, *, sync=False):
         return sum(int(row.get(key, row.get(fallback, 0)) or 0) for row in batches)
 
     added, duplicate = total("new", "records_inserted"), total("duplicate", "records_deduplicated")
-    updated, deleted = total("updated"), total("deleted")
+    updated, deleted = total("updated", "records_updated"), total("deleted")
     seen, skipped = total("records_seen"), total("records_skipped")
     issues = total("invalid", "errors_count") + len(result.get("errors") or [])
     failed = issues or result.get("status") in {"partial_failed", "failed"}

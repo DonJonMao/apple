@@ -237,3 +237,25 @@ body [data-testid=stMain] .hz-current .hz-plot:not(.hz-expanded) .hz-secondary {
 .hz-current .hz-recorded {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6rem,100%),1fr));gap:.42rem;margin:.65rem 0}
 body [data-testid=stMain] .hz-decisions button.hz-record {display:grid;gap:.24rem;background:var(--hz-selected);border-radius:.85rem;min-height:44px;padding:.68rem .25rem;text-align:center;overflow-wrap:anywhere}
 .hz-record strong {font-size:1.06rem}
+
+/* The compact run and full graph both open the same frozen set details. */
+.hz-companions {margin:.35rem 0;font-size:1rem;line-height:1.42}
+.hz-mini-label,.hz-mini-run {display:flex;align-items:stretch;gap:.32rem}
+.hz-mini-label {justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin:.55rem 0 .25rem}
+.hz-mini-run {max-width:32rem}
+body [data-testid=stMain] .hz-decisions button.hz-mini-point[data-hz-chart] {
+  flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:.08rem;padding:.16rem 0;background:var(--hz-soft);border-radius:.7rem;text-align:center
+}
+.hz-mini-base {display:flex;align-items:end;width:60%;height:1.5rem}
+.hz-mini-bar {width:100%;border-radius:.22rem .22rem 0 0;background:var(--hz-accent)}
+body [data-testid=stMain] .hz-decisions button.hz-order-link[data-hz-chart] {
+  margin-top:.4rem;border-radius:.8rem;padding:.5rem .7rem;background:var(--hz-selected);
+  color:var(--hz-text);font-weight:600
+}
+@media (forced-colors: active){.hz-mini-bar {background:CanvasText;forced-color-adjust:none}}
+.hz-mini-run {container-type:inline-size}
+@container (max-width:17rem) {
+  .hz-mini-point strong {display:grid;place-content:end center;min-height:2.8em}
+  .hz-mini-point .hz-note {font-size:.84rem;letter-spacing:-.03em}
+}

@@ -145,7 +145,9 @@ def render_sequence_review(repo):
 
 def render_exercise_progress(repo, catalog_id=None):
     """Read two selected actual instances from the same local exercise catalog."""
+    from collections import Counter
     from datetime import datetime
+    from itertools import groupby
     from zoneinfo import ZoneInfo
 
     from healthzip.training.sequence_review import compare_work_sets
@@ -163,6 +165,7 @@ def render_exercise_progress(repo, catalog_id=None):
     records = repo.conn.execute(
         "SELECT e.id,e.session_id,e.catalog_id,e.position,s.name,s.started_at,s.session_date,"
         "s.session_uuid,MAX(julianday(COALESCE(g.ended_at,g.started_at))) AS start_jd,"
+        "MAX(CASE WHEN g.completion_state='completed' THEN julianday(COALESCE(g.ended_at,g.started_at)) END) AS completed_jd,"
         "MAX(g.completion_state='completed') AS completed,"
         "COALESCE(json_extract(e.definition_snapshot_json,'$.name_zh'),"
         "json_extract(e.definition_snapshot_json,'$.name'),e.catalog_id) AS exercise_name "
@@ -178,10 +181,19 @@ def render_exercise_progress(repo, catalog_id=None):
     scope = str(repo.path.resolve())
     saved = st.session_state.setdefault("exercise_progress_selection", {}).setdefault(scope, {})
 
-    def choose(label, options, labels, key):
+    def widget_key(key):
+        return "progress_" + key + str(hash(scope))
+
+    def choose(label, options, labels, key, *, ambiguous=False, reset=False):
         default = saved.get(key)
-        value = st.selectbox(label, options, index=options.index(default) if default in options else 0,
-                             format_func=labels.get, key="progress_" + key + str(hash(scope)))
+        index = options.index(default) if default in options else (None if ambiguous else 0)
+        if reset:
+            # Removing a keyed widget's state can leave the old value visible
+            # in the browser. Send an explicit value for both selectors.
+            index = None if ambiguous else 0
+            st.session_state[widget_key(key)] = None if ambiguous else options[0]
+        value = st.selectbox(label, options, index=index, format_func=labels.get,
+                             key=widget_key(key), placeholder="请选择具体场次")
         saved[key] = value
         return value
 
@@ -226,30 +238,62 @@ def render_exercise_progress(repo, catalog_id=None):
         recent.extend(show_attempt(entry, "最近尝试" if entry["start_jd"] else "时刻不明的尝试"))
     if any(p["status"] for p in recent):
         st.warning("受限或中止组不用于判断提高。先核对原组和当时的限制。")
-    completed = [r for r in rows if r["completed"]]
+    # A later aborted attempt must not move an older completion to the front.
+    completed = sorted((r for r in rows if r["completed"]),
+                       key=lambda r: r["completed_jd"] or 0, reverse=True)
     if not completed:
         st.caption("已有尝试，尚无完成组。中止不作零次退步计算。")
         return
     # A successful first set does not resolve the last attempt at a later slot.
     needs = {p["set_position"] for p in recent if p["status"]}
-    for group in completed:
+    for at, groups in groupby(completed, key=lambda r: r["completed_jd"]):
         if not needs:
             break
-        for point in attempts(group):
+        points = [p for g in groups for p in attempts(g) if p["set_position"] in needs
+                  and p["completion_state"] == "completed" and not p["status"]]
+        counts = Counter(p["set_position"] for p in points)
+        needs.difference_update(counts)
+        for point in points:
             slot = point["set_position"]
-            if slot not in needs or point["completion_state"] != "completed" or point["status"]:
-                continue
-            needs.remove(slot)
-            st.write("最近完成 · " + describe(point))
+            label = "最近完成（场次并列）" if counts[slot] > 1 else "最近完成"
+            st.write((label if at else "完成时刻不明") + " · " + describe(point))
             if any(known_changes(p, point) for p in recent if p["set_position"] == slot):
                 st.caption("条件或负荷不同，不能据此认定原任务已恢复。")
     st.caption("下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。")
-    current = choose("查看场次", [r["id"] for r in completed], labels, "current_" + catalog_id)
-    entry = next(row for row in rows if row["id"] == current)
-    previous_choices = [row["id"] for row in completed if row["session_id"] != entry["session_id"] and
-                        row["start_jd"] is not None and entry["start_jd"] is not None and
-                        row["start_jd"] < entry["start_jd"]]
-    previous = choose("比较场次", previous_choices, labels, "previous_" + catalog_id) if previous_choices else None
+    counts = Counter(labels[r["id"]] for r in completed)
+    for row in completed:
+        if counts[labels[row["id"]]] > 1:
+            first = next(p for p in attempts(row) if p["completion_state"] == "completed")
+            labels[row["id"]] += f" · {first['actual_label']} · {row['session_uuid'][:8]}"
+
+    def ambiguous(entries):
+        return entries[0]["completed_jd"] is None or (
+            len(entries) > 1 and entries[0]["completed_jd"] == entries[1]["completed_jd"])
+
+    current_key, previous_key = "current_" + catalog_id, "previous_" + catalog_id
+    jump_key = widget_key("jump_" + catalog_id)
+    reset = st.session_state.pop(jump_key, False)
+
+    def reset_selection():
+        st.session_state[jump_key] = True
+
+    shortcut = st.container()
+    current = choose("查看场次", [r["id"] for r in completed], labels, current_key,
+                     ambiguous=ambiguous(completed), reset=reset)
+    if current is None:
+        st.caption("完成时刻并列或不明，请选择要查看的场次。")
+        return
+    entry = next(r for r in completed if r["id"] == current)
+    earlier = [row for row in completed if row["session_id"] != entry["session_id"] and
+               row["completed_jd"] is not None and entry["completed_jd"] is not None and
+               row["completed_jd"] < entry["completed_jd"]]
+    previous = choose("比较场次", [r["id"] for r in earlier], labels, previous_key,
+                      ambiguous=ambiguous(earlier), reset=reset) if earlier else None
+    if not ambiguous(completed) and (
+        current != completed[0]["id"] or (earlier and not ambiguous(earlier) and previous != earlier[0]["id"])
+    ):
+        shortcut.button("返回最近完成记录", key=widget_key("recent_" + catalog_id),
+                        on_click=reset_selection)
     sources = [("本次", svc.get_session_exercise(current))]
     if previous:
         sources.insert(0, ("比较场次", svc.get_session_exercise(previous)))
@@ -270,7 +314,7 @@ def render_exercise_progress(repo, catalog_id=None):
     if previous:
         prior = next(r for r in rows if r["id"] == previous)
         for between in rows:
-            if between["start_jd"] and prior["start_jd"] < between["start_jd"] < entry["start_jd"]:
+            if between["start_jd"] and prior["completed_jd"] < between["start_jd"] < entry["completed_jd"]:
                 for point in attempts(between):
                     if point["status"]:
                         st.caption("两场之间另有尝试 · " + describe(point) + "。以下只比较所选完成组。")
@@ -291,6 +335,8 @@ def render_exercise_progress(repo, catalog_id=None):
             st.caption("两场部分工作组的原组序不一致，已单独列出。")
         for step in comparison["next_steps"]:
             st.write(step)
+    elif earlier:
+        st.caption("较早的完成时刻并列，请选择要比较的场次。")
     else:
         st.caption("此场之前尚无可定位的同动作训练。")
     if values:

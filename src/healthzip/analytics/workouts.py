@@ -11,6 +11,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from healthzip.db.apple_workouts import energy_review
 from healthzip.normalize import normalize_value, parse_number
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 
@@ -76,6 +77,8 @@ def _energy(value, unit):
 
 
 def _recorded_energy(workout, statistics):
+    if energy_review(workout):
+        return None, "运动能量待核对", "同一运动的总能量或单位有冲突，待核对后再汇总"
     header = _energy(workout["energy_value"], workout["energy_unit"])
     if header is not None:
         return header, "Workout 总能量字段", ""
@@ -122,6 +125,7 @@ def workout_inventory(repo, timezone_name="Asia/Shanghai"):
             "raw_activity_type": workout["activity_type"],
             "duration_seconds": _nonnegative(workout["duration_seconds"]),
             "energy_kcal": energy, "energy_source": energy_source, "energy_reason": reason,
+            "energy_review": energy_review(workout),
             "raw_energy_value": workout["energy_value"], "raw_energy_unit": workout["energy_unit"],
             "source_name": workout["source_name"],
             "suspected_duplicate": bool(workout["suspected_duplicate"]),
@@ -180,6 +184,7 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
                     "raw_activity_type": workout.get("activity_type"),
                     "duration_seconds": _nonnegative(workout.get("duration_seconds")),
                     "energy_kcal": energy, "energy_source": energy_source, "energy_reason": reason,
+                    "energy_review": energy_review(workout),
                     "raw_energy_value": workout.get("energy_value"), "raw_energy_unit": workout.get("energy_unit"),
                     "source_name": workout.get("source_name"),
                     "suspected_duplicate": bool(workout.get("suspected_duplicate"))})
@@ -189,11 +194,11 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
                     "undated_count": 0, "timezone": timezone_name,
                     "workspace_scope": {"window_start": start.isoformat(), "window_end": cutoff.isoformat(),
                         "cutoff_time": visible_at.isoformat(), "timezone": timezone_name, "period": period,
-                        "scope_version": "workout-page-2.2.0", "source": "latest_visible_workout_revision",
+                        "scope_version": "workout-page-2.3.0", "source": "latest_visible_workout_revision",
                         "limitations": ["能量优先采用运动本身的记录。缺失时只采用当时已可见且无冲突的整场活动能量统计。"]}}
 
         try:
-            value = cached(repo, "workout-page-2.2.0", arguments, compute, dependencies=dependencies,
+            value = cached(repo, "workout-page-2.3.0", arguments, compute, dependencies=dependencies,
                            max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS)
         except WorkspaceInputsChanged:
             continue

@@ -143,14 +143,23 @@ def _session(svc, identity):
         "AND t.status='applied' AND t.rowid>a.rowid) ORDER BY a.rowid",
         (svc.user_id, session["id"]),
     ):
-        receipt = json.loads(record[0])["adoption"]
-        adoptions[receipt["target_set_uuid"]] = receipt
+        result = json.loads(record[0])
+        receipt = result["adoption"]
+        adoptions[receipt["target_set_uuid"]] = (receipt, result.get("condition"))
     for item in session["exercises"]:
         for row in item["sets"]:
-            receipt = adoptions.get(row["set_uuid"])
+            receipt, original = adoptions.get(row["set_uuid"], (None, None))
             if (receipt and receipt.get("plan_after") == row["planned"] and receipt["instance_id"] == item["id"]
                     and receipt["revision_after"] <= row["revision"]):
                 row["adopted_from"] = receipt["plan_before"]
+                if original:
+                    row["adopted_scope"] = {
+                        "side": original.get("side"),
+                        "equipment": equipment.get(original.get("equipment_instance_id")),
+                        "position": receipt.get("target_work_position"),
+                        "changed": any(original.get(k) != item["condition"].get(k)
+                                       for k in ("side", "equipment_instance_id", "condition_key")),
+                    }
         item["equipment_instance_label"] = equipment.get(item["condition"].get("equipment_instance_id"))
         item["thumbnail"], item["media"] = _media(svc, item["catalog_id"])
         item["load_label"] = LOAD_LABELS.get(item["condition"].get("load_basis"), "口径待确认")
