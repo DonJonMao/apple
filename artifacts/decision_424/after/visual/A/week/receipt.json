@@ -1,0 +1,1695 @@
+{
+  "browser": "159.0.8154.6",
+  "period": "week",
+  "errors": [],
+  "console": [],
+  "external": [],
+  "before": {
+    "joint_period_report": 3,
+    "analysis_run": 3,
+    "workflow_run": 0,
+    "report_content_object": 506,
+    "strength_set": 27,
+    "training_event": 106,
+    "source_revision": 9,
+    "frozen_sha256": "36b810772a161aaf8a33056baed21d9886137b2f875b1e26723fd72c31e97e32"
+  },
+  "views": {
+    "390": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 262.390625,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 285.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 288.296875,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 334.359375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 338.359375,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 359.234375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 377.65625,
+          "width": 366,
+          "height": 292.4375,
+          "bottom": 670.09375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 677.28125,
+          "width": 366,
+          "height": 94.78125,
+          "bottom": 772.0625,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "dark-390": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(16, 35, 51, 0.93)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 262.390625,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 285.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 288.296875,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 334.359375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 338.359375,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 359.234375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 377.65625,
+          "width": 366,
+          "height": 292.4375,
+          "bottom": 670.09375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 677.28125,
+          "width": 366,
+          "height": 94.78125,
+          "bottom": 772.0625,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    },
+    "dark-1440": {
+      "width": 1440,
+      "height": 900,
+      "scroll": 1440,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(16, 35, 51, 0.93)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 148,
+          "y": 170.828125,
+          "width": 1144,
+          "height": 36.6875,
+          "bottom": 207.515625,
+          "font": 29.6,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 849.171875,
+          "y": 295.25,
+          "width": 424.21875,
+          "height": 25.890625,
+          "bottom": 321.140625,
+          "font": 18.24,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 849.171875,
+          "y": 326.40625,
+          "width": 424.21875,
+          "height": 46.0625,
+          "bottom": 372.46875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 849.171875,
+          "y": 378.546875,
+          "width": 424.21875,
+          "height": 20.875,
+          "bottom": 399.421875,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 144,
+          "y": 243.578125,
+          "width": 666.578125,
+          "height": 353.5625,
+          "bottom": 597.140625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 826.578125,
+          "y": 435.609375,
+          "width": 469.40625,
+          "height": 100.84375,
+          "bottom": 536.453125,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    },
+    "dark-320": {
+      "width": 320,
+      "height": 844,
+      "scroll": 320,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(16, 35, 51, 0.93)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 288,
+          "height": 58.3125,
+          "bottom": 219.484375,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 312.421875,
+          "width": 264.25,
+          "height": 45.4375,
+          "bottom": 357.859375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 361.046875,
+          "width": 264.25,
+          "height": 46.0625,
+          "bottom": 407.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 411.109375,
+          "width": 264.25,
+          "height": 41.75,
+          "bottom": 452.859375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 471.28125,
+          "width": 296,
+          "height": 364.484375,
+          "bottom": 835.765625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 842.953125,
+          "width": 296,
+          "height": 117.96875,
+          "bottom": 960.921875,
+          "font": 16,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    },
+    "dark-844": {
+      "width": 844,
+      "height": 390,
+      "scroll": 844,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(16, 35, 51, 0.93)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 29.59375,
+          "y": 170.828125,
+          "width": 784.8125,
+          "height": 29.15625,
+          "bottom": 199.984375,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 42.59375,
+          "y": 281,
+          "width": 758.8125,
+          "height": 22.71875,
+          "bottom": 303.71875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 42.59375,
+          "y": 308.984375,
+          "width": 758.8125,
+          "height": 23.03125,
+          "bottom": 332.015625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 42.59375,
+          "y": 338.09375,
+          "width": 758.8125,
+          "height": 20.875,
+          "bottom": 358.96875,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 25.59375,
+          "y": 382.828125,
+          "width": 792.8125,
+          "height": 296.90625,
+          "bottom": 679.734375,
+          "font": 16,
+          "visible": false
+        },
+        "hz-pair": {
+          "x": 25.59375,
+          "y": 690.125,
+          "width": 792.8125,
+          "height": 100.84375,
+          "bottom": 790.96875,
+          "font": 16,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    },
+    "light-390": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 262.390625,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 285.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 288.296875,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 334.359375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 338.359375,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 359.234375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 377.65625,
+          "width": 366,
+          "height": 292.4375,
+          "bottom": 670.09375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 677.28125,
+          "width": 366,
+          "height": 94.78125,
+          "bottom": 772.0625,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "light-1440": {
+      "width": 1440,
+      "height": 900,
+      "scroll": 1440,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 148,
+          "y": 170.828125,
+          "width": 1144,
+          "height": 36.6875,
+          "bottom": 207.515625,
+          "font": 29.6,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 849.171875,
+          "y": 295.25,
+          "width": 424.21875,
+          "height": 25.890625,
+          "bottom": 321.140625,
+          "font": 18.24,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 849.171875,
+          "y": 326.40625,
+          "width": 424.21875,
+          "height": 46.0625,
+          "bottom": 372.46875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 849.171875,
+          "y": 378.546875,
+          "width": 424.21875,
+          "height": 20.875,
+          "bottom": 399.421875,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 144,
+          "y": 243.578125,
+          "width": 666.578125,
+          "height": 353.5625,
+          "bottom": 597.140625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 826.578125,
+          "y": 435.609375,
+          "width": 469.40625,
+          "height": 100.84375,
+          "bottom": 536.453125,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "light-320": {
+      "width": 320,
+      "height": 844,
+      "scroll": 320,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 288,
+          "height": 58.3125,
+          "bottom": 219.484375,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 312.421875,
+          "width": 264.25,
+          "height": 45.4375,
+          "bottom": 357.859375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 361.046875,
+          "width": 264.25,
+          "height": 46.0625,
+          "bottom": 407.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 411.109375,
+          "width": 264.25,
+          "height": 41.75,
+          "bottom": 452.859375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 471.28125,
+          "width": 296,
+          "height": 364.484375,
+          "bottom": 835.765625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 842.953125,
+          "width": 296,
+          "height": 117.96875,
+          "bottom": 960.921875,
+          "font": 16,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "light-844": {
+      "width": 844,
+      "height": 390,
+      "scroll": 844,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 29.59375,
+          "y": 170.828125,
+          "width": 784.8125,
+          "height": 29.15625,
+          "bottom": 199.984375,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 42.59375,
+          "y": 281,
+          "width": 758.8125,
+          "height": 22.71875,
+          "bottom": 303.71875,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 42.59375,
+          "y": 308.984375,
+          "width": 758.8125,
+          "height": 23.03125,
+          "bottom": 332.015625,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 42.59375,
+          "y": 338.09375,
+          "width": 758.8125,
+          "height": 20.875,
+          "bottom": 358.96875,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 25.59375,
+          "y": 382.828125,
+          "width": 792.8125,
+          "height": 296.90625,
+          "bottom": 679.734375,
+          "font": 16,
+          "visible": false
+        },
+        "hz-pair": {
+          "x": 25.59375,
+          "y": 690.125,
+          "width": 792.8125,
+          "height": 100.84375,
+          "bottom": 790.96875,
+          "font": 16,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "large-320": {
+      "width": 320,
+      "height": 844,
+      "scroll": 320,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 18,
+          "y": 303.921875,
+          "width": 284,
+          "height": 87.46875,
+          "bottom": 391.390625,
+          "font": 35.28,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 35.3125,
+          "y": 530.3125,
+          "width": 249.375,
+          "height": 68.15625,
+          "bottom": 598.46875,
+          "font": 24,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 35.3125,
+          "y": 603.265625,
+          "width": 249.375,
+          "height": 138.1875,
+          "bottom": 741.453125,
+          "font": 24,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 35.3125,
+          "y": 747.453125,
+          "width": 249.375,
+          "height": 62.59375,
+          "bottom": 810.046875,
+          "font": 21.6,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 837.203125,
+          "width": 296,
+          "height": 739.734375,
+          "bottom": 1576.9375,
+          "font": 24,
+          "visible": false
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 1587.734375,
+          "width": 296,
+          "height": 262.03125,
+          "bottom": 1849.765625,
+          "font": 24,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "large-390": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "saturate(1.4) blur(18px)",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 18,
+          "y": 247.6875,
+          "width": 354,
+          "height": 87.46875,
+          "bottom": 335.15625,
+          "font": 35.28,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 35.3125,
+          "y": 474.078125,
+          "width": 319.375,
+          "height": 68.15625,
+          "bottom": 542.234375,
+          "font": 24,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 35.3125,
+          "y": 547.03125,
+          "width": 319.375,
+          "height": 103.640625,
+          "bottom": 650.671875,
+          "font": 24,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 35.3125,
+          "y": 656.671875,
+          "width": 319.375,
+          "height": 62.59375,
+          "bottom": 719.265625,
+          "font": 21.6,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 746.421875,
+          "width": 366,
+          "height": 606.9375,
+          "bottom": 1353.359375,
+          "font": 24,
+          "visible": false
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 1364.15625,
+          "width": 366,
+          "height": 262.03125,
+          "bottom": 1626.1875,
+          "font": 24,
+          "visible": false
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "contrast": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "none",
+      "bar": "rgb(255, 255, 255)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 262.390625,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 285.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 288.296875,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 334.359375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 338.359375,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 359.234375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 377.65625,
+          "width": 366,
+          "height": 292.4375,
+          "bottom": 670.09375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 677.28125,
+          "width": 366,
+          "height": 94.78125,
+          "bottom": 772.0625,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "forced": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "none",
+      "bar": "rgb(255, 255, 255)",
+      "scheme": "light dark",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 262.390625,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 285.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 288.296875,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 334.359375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 338.359375,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 359.234375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 377.65625,
+          "width": 366,
+          "height": 292.4375,
+          "bottom": 670.09375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 677.28125,
+          "width": 366,
+          "height": 94.78125,
+          "bottom": 772.0625,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "no-filter": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "none",
+      "bar": "rgba(246, 251, 255, 0.88)",
+      "scheme": "light",
+      "colors": {
+        "text": "#102439",
+        "card": "#fff",
+        "control": "#eef4f8",
+        "accent": "#007569",
+        "button": "#006e65",
+        "on": "#fff",
+        "selected": "#d5f5ed",
+        "muted": "#455c72",
+        "purple": "#5838ae",
+        "old": "#607891",
+        "warn": "#a53d0a",
+        "glass": "#f6fbffe0",
+        "focus": "#075ca7",
+        "bg": "#ecf3fa"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 262.390625,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 285.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 288.296875,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 334.359375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 338.359375,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 359.234375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 377.65625,
+          "width": 366,
+          "height": 292.4375,
+          "bottom": 670.09375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 677.28125,
+          "width": 366,
+          "height": 94.78125,
+          "bottom": 772.0625,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 15.748,
+        "text-selected": 13.583,
+        "muted-card": 6.938,
+        "muted-control": 6.254,
+        "purple-selected": 6.989,
+        "warn-card": 6.419,
+        "on-button": 6.143,
+        "accent-card": 5.602,
+        "old-card": 4.572,
+        "old-selected": 3.944,
+        "focus-card": 6.779,
+        "focus-selected": 5.847,
+        "accent-selected": 4.832,
+        "text-glass-on-0": 11.464,
+        "muted-glass-on-0": 5.051,
+        "focus-glass-on-0": 4.935,
+        "text-glass-on-1": 15.195,
+        "muted-glass-on-1": 6.694,
+        "focus-glass-on-1": 6.541
+      }
+    },
+    "solid": {
+      "width": 390,
+      "height": 844,
+      "scroll": 390,
+      "material": "none",
+      "bar": "rgb(28, 50, 70)",
+      "scheme": "dark",
+      "colors": {
+        "text": "#eef5ff",
+        "card": "#142535",
+        "control": "#1c3246",
+        "accent": "#54e0c4",
+        "button": "#53dfc4",
+        "on": "#062b30",
+        "selected": "#10443f",
+        "muted": "#b6c9dc",
+        "purple": "#c6b6ff",
+        "old": "#95abc5",
+        "warn": "#ffb386",
+        "glass": "#102333ed",
+        "focus": "#96d1ff",
+        "bg": "#0c1724"
+      },
+      "boxes": {
+        "hz-headline": {
+          "x": 16,
+          "y": 161.171875,
+          "width": 358,
+          "height": 29.15625,
+          "bottom": 190.328125,
+          "font": 23.52,
+          "visible": true
+        },
+        "hz-step": {
+          "x": 27.875,
+          "y": 262.390625,
+          "width": 334.25,
+          "height": 22.71875,
+          "bottom": 285.109375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-safety": {
+          "x": 27.875,
+          "y": 288.296875,
+          "width": 334.25,
+          "height": 46.0625,
+          "bottom": 334.359375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-update": {
+          "x": 27.875,
+          "y": 338.359375,
+          "width": 334.25,
+          "height": 20.875,
+          "bottom": 359.234375,
+          "font": 14.4,
+          "visible": true
+        },
+        "hz-plot": {
+          "x": 12,
+          "y": 377.65625,
+          "width": 366,
+          "height": 292.4375,
+          "bottom": 670.09375,
+          "font": 16,
+          "visible": true
+        },
+        "hz-pair": {
+          "x": 12,
+          "y": 677.28125,
+          "width": 366,
+          "height": 94.78125,
+          "bottom": 772.0625,
+          "font": 16,
+          "visible": true
+        }
+      },
+      "bad": [],
+      "ratios": {
+        "text-card": 14.223,
+        "text-selected": 9.966,
+        "muted-card": 9.197,
+        "muted-control": 7.765,
+        "purple-selected": 6.006,
+        "warn-card": 8.95,
+        "on-button": 9.112,
+        "accent-card": 9.538,
+        "old-card": 6.62,
+        "old-selected": 4.639,
+        "focus-card": 9.557,
+        "focus-selected": 6.696,
+        "accent-selected": 6.683,
+        "text-glass-on-0": 15.022,
+        "muted-glass-on-0": 9.714,
+        "focus-glass-on-0": 10.094,
+        "text-glass-on-1": 11.912,
+        "muted-glass-on-1": 7.703,
+        "focus-glass-on-1": 8.004
+      }
+    }
+  },
+  "open_s": 1.5348757654428482,
+  "switches": {
+    "last": [
+      {
+        "seconds": 0.04483501613140106,
+        "bars": [
+          [
+            10,
+            76.359375
+          ],
+          [
+            8,
+            61.09375
+          ],
+          [
+            10,
+            76.359375
+          ],
+          [
+            8,
+            61.09375
+          ],
+          [
+            12,
+            91.640625
+          ],
+          [
+            12,
+            91.640625
+          ]
+        ],
+        "body": "11/23 至 11/29　·　胸大肌\n两项卧推各少 2 次，绳索夹胸持平\n全周 1 场 3 组 · 最近完成 11/25，无周内走势\n下一步\n看两项卧推能否回升，记下实际休息。\n有安排、状态如常且热身正常再对照。不适或明显疲劳先调整。\n哪项回升，就减弱对那项持续回落的判断。\n第 1 组 · 次\n比上次\n比上周同期\n上次 11/21\n本次 11/25\n杠铃平板卧推\n合计外重60 kg\n10\n8\n−2 次 ›\n上斜哑铃卧推\n每只20 kg\n10\n8\n−2 次 ›\n绳索夹胸\n第 4 档\n12\n12\n持平 ›\n最近对照 · 主睡眠\n看依据 ›\n11/21　7:30\n→\n11/25　7:30\n两次一样长，少睡解释不了这次回落。\n逐组数据表与实记休息"
+      },
+      {
+        "seconds": 0.053456686437129974,
+        "bars": [
+          [
+            10,
+            76.359375
+          ],
+          [
+            8,
+            61.09375
+          ],
+          [
+            10,
+            76.359375
+          ],
+          [
+            8,
+            61.09375
+          ],
+          [
+            12,
+            91.640625
+          ],
+          [
+            12,
+            91.640625
+          ]
+        ],
+        "body": "11/23 至 11/29　·　胸大肌\n两项卧推各少 2 次，绳索夹胸持平\n全周 1 场 3 组 · 最近完成 11/25，无周内走势\n下一步\n看两项卧推能否回升，记下实际休息。\n有安排、状态如常且热身正常再对照。不适或明显疲劳先调整。\n哪项回升，就减弱对那项持续回落的判断。\n第 1 组 · 次\n比上次\n比上周同期\n上次 11/21\n本次 11/25\n杠铃平板卧推\n合计外重60 kg\n10\n8\n−2 次 ›\n上斜哑铃卧推\n每只20 kg\n10\n8\n−2 次 ›\n绳索夹胸\n第 4 档\n12\n12\n持平 ›\n最近对照 · 主睡眠\n看依据 ›\n11/21　7:30\n→\n11/25　7:30\n两次一样长，少睡解释不了这次回落。\n逐组数据表与实记休息"
+      }
+    ],
+    "aligned": [
+      {
+        "seconds": 0.05578526854515076,
+        "bars": [
+          [
+            11,
+            84
+          ],
+          [
+            8,
+            61.09375
+          ],
+          [
+            11,
+            84
+          ],
+          [
+            8,
+            61.09375
+          ],
+          [
+            12,
+            91.640625
+          ],
+          [
+            12,
+            91.640625
+          ]
+        ],
+        "body": "11/23 至 11/29　·　胸大肌\n两项卧推各低 3 次，绳索夹胸持平\n全周 1 场 3 组 · 最近完成 11/25，无周内走势\n下一步\n上方标题比同期中位数，下面按最近记录核对。\n看两项卧推能否回升，记下实际休息。\n有安排、状态如常且热身正常再对照。不适或明显疲劳先调整。\n哪项回升，就减弱对那项持续回落的判断。\n第 1 组 · 次\n比上次\n比上周同期\n上周同期 2 场\n本周 1 场\n各期中位数 · 11/16 至 11/22 对 11/23 至 11/29\n杠铃平板卧推\n合计外重60 kg\n11\n8\n−3 次 ›\n最近一场 10→8 次（−2 次） · 同期中位数 11→8 次（−3 次）\n上斜哑铃卧推\n每只20 kg\n11\n8\n−3 次 ›\n最近一场 10→8 次（−2 次） · 同期中位数 11→8 次（−3 次）\n绳索夹胸\n第 4 档\n12\n12\n持平 ›\n最近一场 12→12 次（持平） · 同期中位数 12→12 次（持平）\n最近对照 · 主睡眠\n看依据 ›\n11/21　7:30\n→\n11/25　7:30\n两次一样长，少睡解释不了这次回落。\n逐组数据表与实记休息"
+      }
+    ]
+  },
+  "incline-last": {
+    "seconds": 0.02817460149526596,
+    "refs": [
+      "fe7ebd73-ea58-5695-9334-de7d026790ba",
+      "f711a99f-8b62-5b3e-a5cc-fd5264bdc993"
+    ],
+    "text": "原组与依据\n关闭 ×\n上斜哑铃卧推 第 1 组 每只20 kg，上次 11/21 10 次，本次 11/25 8 次，−2 次\n2026-11-21 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · fe7ebd73-ea58-5695-9334-de7d026790ba\n实例 f27e0fb5-be80-55ec-b000-b91b59112b12\n训练场次 7\n2026-11-21T18:07:40+08:00 · 可见于 2026-11-21T18:07:40+08:00\nper_dumbbell_kg · kg\nf4560306-38a7-45da-b8d4-3233e542ac4e\n睡眠 2026-11-20T23:00:00+00:00\n可见于 2026-11-21T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n19f6b6a06281f1d9d0954ecb0790118a656d017904f2fefbd2b7aef05411cc6a\n2026-11-25 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · f711a99f-8b62-5b3e-a5cc-fd5264bdc993\n实例 bebe02a5-879d-54e8-bf15-c0a5862ebd9c\n训练场次 8\n2026-11-25T18:07:40+08:00 · 可见于 2026-11-25T18:07:40+08:00\nper_dumbbell_kg · kg\n4bfd9c9d-2860-4907-946f-d77a02568e4f\n睡眠 2026-11-24T23:00:00+00:00\n可见于 2026-11-25T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\n87234a0b51915db4c6542c0b1079ddc5e4b01b0ee5c8275d3600f9da8573f47c",
+    "focus_returned": true
+  },
+  "incline-aligned": {
+    "seconds": 0.033539727330207825,
+    "refs": [
+      "6556d021-0cdb-5fd2-8680-fe514dd4ed46",
+      "fe7ebd73-ea58-5695-9334-de7d026790ba",
+      "f711a99f-8b62-5b3e-a5cc-fd5264bdc993"
+    ],
+    "text": "原组与依据\n关闭 ×\n上斜哑铃卧推 第 1 组 每只20 kg，上周同期 2 场 11 次，本周 1 场 8 次，−3 次\n2026-11-16T00:00:00+08:00 至 2026-11-22T23:59:59+08:00（不含），2026-11-23T00:00:00+08:00 至 2026-11-29T23:59:59+08:00（不含）\n2026-11-16 18:07\n12 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n原组与修订\n原组修订 2 · 6556d021-0cdb-5fd2-8680-fe514dd4ed46\n实例 ff58e0ae-df86-5088-8c57-26c6016eb7fd\n训练场次 6\n2026-11-16T18:07:40+08:00 · 可见于 2026-11-16T18:07:40+08:00\nper_dumbbell_kg · kg\n91b31e54-060a-48a6-b510-8278aa700a67\n2026-11-21 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · fe7ebd73-ea58-5695-9334-de7d026790ba\n实例 f27e0fb5-be80-55ec-b000-b91b59112b12\n训练场次 7\n2026-11-21T18:07:40+08:00 · 可见于 2026-11-21T18:07:40+08:00\nper_dumbbell_kg · kg\nf4560306-38a7-45da-b8d4-3233e542ac4e\n睡眠 2026-11-20T23:00:00+00:00\n可见于 2026-11-21T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n19f6b6a06281f1d9d0954ecb0790118a656d017904f2fefbd2b7aef05411cc6a\n2026-11-25 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · f711a99f-8b62-5b3e-a5cc-fd5264bdc993\n实例 bebe02a5-879d-54e8-bf15-c0a5862ebd9c\n训练场次 8\n2026-11-25T18:07:40+08:00 · 可见于 2026-11-25T18:07:40+08:00\nper_dumbbell_kg · kg\n4bfd9c9d-2860-4907-946f-d77a02568e4f\n睡眠 2026-11-24T23:00:00+00:00\n可见于 2026-11-25T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\n87234a0b51915db4c6542c0b1079ddc5e4b01b0ee5c8275d3600f9da8573f47c",
+    "focus_returned": true
+  },
+  "sleep-pair": {
+    "seconds": 0.03845169395208359,
+    "refs": [
+      "8c6ee480-8eba-5b98-8ed9-611378b47f8a",
+      "6bc8553d-3424-5bc5-9405-d33366bc5ded",
+      "fe7ebd73-ea58-5695-9334-de7d026790ba",
+      "f711a99f-8b62-5b3e-a5cc-fd5264bdc993",
+      "cea927dd-5089-57c5-9b53-de26a6b4dd9f",
+      "e1c2b477-d019-59c8-8b14-8cbc8edde555"
+    ],
+    "text": "原组与依据\n关闭 ×\n看依据 · 胸大肌\n两次一样长，少睡解释不了这次回落。\n逐项核对配对与缺口\n2026-11-21 18:03\n10 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 8c6ee480-8eba-5b98-8ed9-611378b47f8a\n实例 a412af9b-4430-5624-9493-254fd9e2bb40\n训练场次 7\n2026-11-21T18:03:40+08:00 · 可见于 2026-11-21T18:03:40+08:00\nexternal_total_kg · kg\nc9b9da9d-9d22-4901-b5b2-27b090a3e793\n睡眠 2026-11-20T23:00:00+00:00\n可见于 2026-11-21T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n19f6b6a06281f1d9d0954ecb0790118a656d017904f2fefbd2b7aef05411cc6a\n2026-11-25 18:03\n8 次\n杠铃平板卧推 · 第 1 组 · 合计外重60 kg\n实际休息 未填 · 自报余力 2\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · 6bc8553d-3424-5bc5-9405-d33366bc5ded\n实例 5f365251-f88a-53e1-ba88-64b5e214ea59\n训练场次 8\n2026-11-25T18:03:40+08:00 · 可见于 2026-11-25T18:03:40+08:00\nexternal_total_kg · kg\n6c42abe5-df99-4dcd-8668-5272f0e7ab2e\n睡眠 2026-11-24T23:00:00+00:00\n可见于 2026-11-25T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\n87234a0b51915db4c6542c0b1079ddc5e4b01b0ee5c8275d3600f9da8573f47c\n2026-11-21 18:07\n10 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · fe7ebd73-ea58-5695-9334-de7d026790ba\n实例 f27e0fb5-be80-55ec-b000-b91b59112b12\n训练场次 7\n2026-11-21T18:07:40+08:00 · 可见于 2026-11-21T18:07:40+08:00\nper_dumbbell_kg · kg\nf4560306-38a7-45da-b8d4-3233e542ac4e\n睡眠 2026-11-20T23:00:00+00:00\n可见于 2026-11-21T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n19f6b6a06281f1d9d0954ecb0790118a656d017904f2fefbd2b7aef05411cc6a\n2026-11-25 18:07\n8 次\n上斜哑铃卧推 · 第 1 组 · 每只20 kg\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · f711a99f-8b62-5b3e-a5cc-fd5264bdc993\n实例 bebe02a5-879d-54e8-bf15-c0a5862ebd9c\n训练场次 8\n2026-11-25T18:07:40+08:00 · 可见于 2026-11-25T18:07:40+08:00\nper_dumbbell_kg · kg\n4bfd9c9d-2860-4907-946f-d77a02568e4f\n睡眠 2026-11-24T23:00:00+00:00\n可见于 2026-11-25T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\n87234a0b51915db4c6542c0b1079ddc5e4b01b0ee5c8275d3600f9da8573f47c\n2026-11-21 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · cea927dd-5089-57c5-9b53-de26a6b4dd9f\n实例 b2263e84-e871-5d03-b7b9-2fd1ee3524ca\n训练场次 7\n2026-11-21T18:11:40+08:00 · 可见于 2026-11-21T18:11:40+08:00\nmachine_setting · level\n797bf704-db51-4518-9d03-5ce59d18658a\n睡眠 2026-11-20T23:00:00+00:00\n可见于 2026-11-21T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:5\n19f6b6a06281f1d9d0954ecb0790118a656d017904f2fefbd2b7aef05411cc6a\n2026-11-25 18:11\n12 次\n绳索夹胸 · 第 1 组 · 第 4 档\n实际休息 未填 · 自报余力 2\n依时刻推算间隔 200 秒\n练前主睡眠 7:30（450 分钟）\n原组与修订\n原组修订 2 · e1c2b477-d019-59c8-8b14-8cbc8edde555\n实例 9b47934c-4bf3-569b-acbe-dda9ced23a14\n训练场次 8\n2026-11-25T18:11:40+08:00 · 可见于 2026-11-25T18:11:40+08:00\nmachine_setting · level\n79501a1d-ccf6-47f6-b3b7-586cfda6ecd8\n睡眠 2026-11-24T23:00:00+00:00\n可见于 2026-11-25T07:05:00+08:00\n合成主睡眠手表 · synthetic-watch · synthetic-confirmed-main-v1 · synthetic-v1\nhealth_sample:6\n87234a0b51915db4c6542c0b1079ddc5e4b01b0ee5c8275d3600f9da8573f47c",
+    "focus_returned": true
+  },
+  "download": {
+    "seconds": 0.06314104050397873,
+    "bytes": 41277,
+    "sha256": "79ef407aa5d95b206ea08e50b3942d3c1d607541f58f11131d815d4634a2d5b0",
+    "frozen_exact": true
+  },
+  "after": {
+    "joint_period_report": 3,
+    "analysis_run": 3,
+    "workflow_run": 0,
+    "report_content_object": 506,
+    "strength_set": 27,
+    "training_event": 106,
+    "source_revision": 9,
+    "frozen_sha256": "36b810772a161aaf8a33056baed21d9886137b2f875b1e26723fd72c31e97e32"
+  },
+  "model_attempts": 0
+}
