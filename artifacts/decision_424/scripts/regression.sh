@@ -1,0 +1,2 @@
+set -eu
+python -m pytest -q -p no:cacheprovider tests/integration/test_*423.py tests/integration/test_{review_candidate_flow,option_scope_422,import_and_analysis,workspace_calendar_summary,workspace_summary_ui,workspace_switching,workout_workspace,training_history_followup_support,observation_history_422,weight_history_reference,product_body_conditions,report_graphs_422}.py tests/unit/test_{body_pages,incremental,report_observations}.py tests/training/test_{offline*,daily_history,sequence_review*}.py

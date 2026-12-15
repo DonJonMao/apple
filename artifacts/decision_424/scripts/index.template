@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HealthZIP 4.24 · 训练与健康实测</title>
+<style>
+:root{color-scheme:light dark;--bg:#eff5f7;--ink:#112e40;--mute:#466273;--card:#fff;--ctrl:#e7eff4;--line:#bacdd7;--on:#006e63;--tint:#dbf6ee;--glass:#ffffffdf;--amber:#7b420b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,"Noto Sans CJK SC",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 2% 0,#4bd8c73a,transparent 45rem),radial-gradient(ellipse at 95% 6%,#8298ef40,transparent 40rem),var(--bg);min-height:100vh}header{background:var(--glass);backdrop-filter:blur(22px);border-bottom:1px solid var(--line)}a{color:var(--on);text-underline-offset:.19em;overflow-wrap:anywhere}nav,main{max-width:1430px;margin:auto;padding:15px 3%}nav,.flex,.tabs,.seg{display:flex;flex-wrap:wrap;align-items:center;gap:9px}nav{gap:10px 22px}nav strong{margin-right:auto;font-size:1.16rem}nav b{display:inline-grid;place-items:center;background:var(--on);color:var(--card);width:35px;height:35px;border-radius:13px;margin-right:8px}nav a{font-size:.93rem;font-weight:550}main{display:grid;grid-template-columns:265px minmax(0,1fr);gap:23px;padding-top:26px}h1{font-size:clamp(1.45rem,3vw,2.18rem);line-height:1.25;margin:10px 0 8px;letter-spacing:-.03em}h2{font-size:1.12rem;margin:4px 0 9px}p{margin:7px 0 11px}small,.sub{color:var(--mute);font-size:.89rem}button,select,input{min-height:44px;padding:9px 14px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:13px;max-width:100%}button,select{cursor:pointer}button:hover{box-shadow:0 0 0 2px var(--on) inset}button[aria-pressed=true]{background:var(--on);color:var(--card);border-color:var(--on)}:focus-visible{outline:3px solid #226adc;outline-offset:3px}aside{min-width:0}aside .seg{margin-bottom:12px}aside .seg button{flex:1}#entries{display:grid;gap:6px;margin:10px 0}#entries button{text-align:left;display:flex;gap:11px;align-items:baseline;border-color:transparent;background:transparent;line-height:1.45;font-size:.94rem}#entries button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 3px 20px #12384b0d;border:1px solid var(--line)}#entries b{color:var(--on);font-variant-numeric:tabular-nums}#choose,#step-picker{width:100%;display:none}.paper,.plate{background:var(--card);padding:20px 23px;border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 26px #163b5508}.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--on);font-weight:650;font-size:.91rem}.tag{border-radius:10px;padding:4px 10px;background:var(--tint)}.warn{color:var(--amber)}#links{font-size:.92rem;gap:10px 22px}.tabs{justify-content:space-between;margin:17px 0 12px}.tabs .seg{gap:4px;background:var(--glass);border-radius:16px;padding:4px}button{font-weight:550;font-size:.93rem}.tabs button{border-color:transparent;background:transparent}.tabs button[aria-pressed=true]{background:var(--on)}#shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}.plate{padding:11px;min-width:0}.plate>a{display:block;text-align:center}.plate h2{padding:3px 6px}.plate img{display:block;margin:auto;border-radius:13px;width:100%;max-width:100%;height:auto}.plate.phone img{max-width:390px}.plate details,.paper details{padding:9px 5px}summary{cursor:pointer;color:var(--on);font-weight:550}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}#steps{margin:5px 0 12px}#steps button{border-radius:25px;padding:7px 13px}footer{padding:18px 3px 45px;color:var(--mute);font-size:.87rem}.note{border-left:3px solid var(--on);padding-left:12px}.pass{margin:17px 0;padding:15px;font-size:.91rem;background:var(--glass);border-radius:17px}.pass b{color:var(--on)}.pass a{display:block;padding-top:7px}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);gap:13px;padding:13px}#choose,#step-picker{display:block}#step-picker{margin-bottom:12px}#entries,aside .pass,#steps{display:none}nav{padding:12px 14px;gap:5px 13px}nav strong{width:100%}nav a{padding:5px 0}.paper{padding:15px}.tabs{gap:7px}.tabs button{padding:8px 11px}}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1d29;--ink:#f0f6ff;--mute:#b3cadc;--line:#476377;--on:#60e4c9;--card:#132938;--glass:#10202ee8;--ctrl:#243b4b;--tint:#12453f;--amber:#ffd49e}}
+</style>
+<header><nav><strong><b>H</b>HealthZIP　4.24</strong><a href="library.html">报告原文</a><a href="acceptance.html">验收报告</a><a href="review.html">体验审阅</a><a href="acceptance_424.csv">逐项 CSV</a><a href="source/HealthZIP_4.24.patch">补丁</a><a href="replay.html">复验</a><a href="rollback.html">回滚</a></nav></header>
+<main><aside><div class="seg" id="mode"></div><select id="choose" aria-label="选择用户任务"></select><div id="entries"></div>
+<div class="pass"><b>验收概览</b><br>19 项通过 · 第 17 项部分验证<br>10 条用户流程<br>4,518 项全量测试<br>124 次规模下载比对<br>7 个历史签发版本<a href="checks/full/summary.json">全量回执</a><a href="scale/summary.json">性能原始值</a><a href="checks/independent.md">独立试读</a><a href="version.json">版本与源文件</a><a href="SHA256SUMS">文件校验清单</a></div></aside>
+<section><article class="paper"><div class="kicker"><span id="key"></span><span class="tag" id="status"></span><span id="scope" class="sub"></span></div><h1 id="title"></h1><p id="description"></p><p class="note sub" id="old"></p><div class="flex" id="links"></div><details id="more"><summary>正常对照与限制</summary><p id="controls"></p></details></article>
+<div class="tabs"><div id="compare" class="seg"></div><div id="width" class="seg"></div></div>
+<div class="flex" id="steps"></div><select id="step-picker" aria-label="选择操作步骤"></select><div id="shots"></div>
+<footer>原始 Chromium 截图 · 点图可按原尺寸查看。阶段标签区分首屏、滚动和后续操作，仅提供已实测的视口。标为整页的截图保留了全部滚动内容。身份、修订和时间以同库回执为准。<p>全部为隔离的合成资料。可选解释只测受控返回。未对真人训练效果、真实模型、实体设备或完整无障碍能力作验证。</p><a href="after/visual/A/month/replay.html">操作月报图</a>　<a href="after/visual/A/week/replay.html">操作周报图</a>　<a href="after/fallback/390.txt">无解压能力时的文字</a>　<a href="cases.json">截图路径清单</a></footer>
+</section></main>
+<script>
+const all=__DATA__,id=s=>document.getElementById(s),mk=(t,s)=>{let x=document.createElement(t);x.textContent=s;return x};
+let mode=0,focusItem=all[0],stage=0,viewport=390,side=0;
+function tabs(name,labels,value,onclick){id(name).replaceChildren(...labels.map((s,i)=>{let b=mk('button',s);b.setAttribute('aria-pressed',i===value);b.onclick=()=>onclick(i);return b}))}
+function draw(){
+ let item=focusItem;
+ tabs('mode',['用户任务','问题 01–20'],mode,i=>go(all[i?10:0]));
+ const list=mode?all.slice(10):all.slice(0,10);
+ tabs('entries',list.map(x=>x.title),list.indexOf(item),n=>go(list[n]));
+ Array.from(id('entries').children).forEach((b,i)=>b.prepend(mk('b',list[i].id)));
+ id('choose').replaceChildren(...list.map(x=>mk('option',x.id+'　'+x.title)));id('choose').selectedIndex=list.indexOf(item);id('choose').onchange=e=>go(list[e.target.selectedIndex]);
+ for (let [key,v] of Object.entries({title:item.title,description:item.desc,key:item.group,status:item.status,scope:(mode?'关联流程 ':'关联问题 ')+item.scope,old:item.before?'修前 · '+item.before:'',controls:(item.control||'')+' '+(item.risk||'')}))id(key).textContent=v;
+ id('status').classList.toggle('warn',item.status!=='已通过');id('old').hidden=!mode;id('more').hidden=!mode;
+ id('links').replaceChildren(...item.refs.map((path,i)=>{let a=mk('a',(mode?['失败原件','修后原件','对照与复核']:['查看结果','查证记录','阅读说明'])[i]);a.href=path;return a}));
+ const extra={
+   A:[['从总览进入','after/menu/A/menu/steps.json'],['操作与写入','after/menu/A/receipt.json'],['下周重开','after/menu/A/menu/14-next-reopen.png']],
+   B:[['从总览进入','after/menu/B/menu/steps.json'],['第 2 组','after/menu/B/second.png'],['操作与写入','after/menu/B/receipt.json']],
+   D:[['日历订正','after/menu/D/07-edit.png'],['保存后','after/menu/D/08-corrected.png'],['旧月报','after/menu/D/month/reopened.md'],['新月报','after/menu/D/new-month/report.md'],['操作与写入','after/menu/D/receipt.json']],
+   E:[['第四场确认','after/E/4_confirmation.png'],['第五场沿用','after/E/5_reuse_blank-panel.png'],['第六场换器械','after/E/6_confirmation.png'],['订正后月报','after/E/new-month.png']],
+   G:[['旧按钮拒绝','after/G/390/side/stale-receipt.txt'],['重新确认','after/G/390/side/recheck-form.png']],
+   H:[['丢回执','after/H4/H/05_lost_reply.png'],['接收器重启','after/H4/H/14_receiver_restart.png'],['撤销坏项','after/H4/H/15_cancel_only_failed.png']],
+   I:[['回放','after/apple/I/08-replay.png'],['手动核对','after/apple/I/20-options.png'],['核对后','after/apple/I/21-revised.png']],
+   J:[['无解压能力','after/fallback/390.png'],['原组和中止','after/J/stopped/390/04-details.png']],
+   '11':[['睡眠结束前测量','apple/questions/known/W6-unpaired.png'],['配对详情','apple/questions/known/W6-pair.png']],
+   '12':[['旅行秤与家用秤','after/apple/browser.json']],
+   '14':[['补导与重复导入','after/apple/backend.json']],
+   '15':[['冲突原值','after/apple/I/20-options.png'],['独立查库','after/apple/I/steps.json']],
+   '16':[['总览与继续训练','after/apple/resume/resume.json']],
+   '17':[['控件测色','after/apple/controls/controls.json'],['报告链接测色','after/apple/links/controls.json']],
+   '20':[['原顺序','after/apple/regression-234.log'],['反序','after/apple/reordered-234.log']]
+ };
+ for(let [label,path] of extra[item.id]||[]){let a=mk('a',label);a.href=path;id('links').append(a)}
+ tabs('compare',['并排','修前','修后'],side,i=>{side=i;draw()});
+ const stages=item.steps,options=stages[stage][1],widths=Object.keys(options).map(Number);
+ if(!widths.includes(viewport))viewport=widths[0];
+ tabs('width',widths.map(v=>v===1440?'桌面 1440':'手机 '+v),widths.indexOf(viewport),i=>{viewport=widths[i];draw()});
+ tabs('steps',stages.map(s=>s[0]),stage,i=>{stage=i;draw()});
+ const picker=id('step-picker');
+ picker.replaceChildren(...stages.map((step,i)=>mk('option',(i+1)+' / '+stages.length+'　'+step[0])));
+ picker.selectedIndex=stage;picker.onchange=()=>{stage=picker.selectedIndex;draw()};
+ const area=id('shots');area.replaceChildren();
+ options[viewport].forEach(([src,txt],n)=>{
+   if(side&&side!==n+1)return;
+   let plate=mk('article','');plate.className='plate'+(viewport!==1440?' phone':'');
+   let h=mk('h2',n?'4.24　修后':'4.23　修前'),a=mk('a',''),img=new Image();img.src=src;img.onload=()=>{if(img.naturalHeight>900)h.textContent+=' · 整页'};img.alt=h.textContent+' · '+stages[stage][0];a.href=src;a.target='_blank';a.append(img);plate.append(h,a);
+   if(txt&&!src.includes('/reports/')){let el=mk('a',txt.endsWith('.json')?'查看操作回执':'查看页面文字');el.href=txt;el.style.padding='11px';plate.append(el)}
+   if(src.includes('/reports/')){
+     let base=src.replace(/(-detail[0-9]+)?[.]png$/,'');
+     for(let [text,path] of [['查看原文',base+'.md'],['查看弹窗与读数',base+'_reader.json']]){
+       let el=mk('a',text);el.href=path;el.style.padding='10px';plate.append(el)
+     }
+   }area.append(plate);
+ });
+}
+function go(item){focusItem=item;stage=0;mode=all.indexOf(item)>=10?1:0;history.replaceState({},'', '#'+item.id);id('more').open=false;draw()}
+function openTask(){go(all.find(x=>x.id===location.hash.slice(1))||all.find(x=>x.id==='E'))}
+window.onhashchange=openTask;openTask()
+</script></html>

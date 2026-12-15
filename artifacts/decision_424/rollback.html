@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HealthZIP 4.24 · 回滚说明</title><style>
+:root {color-scheme:light dark;--bg:#f0f7f8;--card:white;--ink:#10283c;--link:#00655c;--muted:#3e6174;--line:#c2d5dc;--soft:#e4f2f0;--glass:#f7fcfcf2}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1b28;--ink:#e5eef9;--card:#112536;--link:#71ecd8;--muted:#b0c8db;--line:#36596d;--soft:#193d46;--glass:#0d1b28f5}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.8 system-ui,"Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere}
+a{color:var(--link);text-underline-offset:.22em}a:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header{border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:blur(22px)}
+nav{display:flex;gap:0 1.1rem;align-items:center;flex-wrap:wrap;width:min(96%,1140px);margin:auto;padding:.7rem 1rem}
+nav a,nav b{padding:.5rem 0}nav b{color:var(--ink)}main{max-width:1140px;margin:1.5rem auto 4rem;padding:0 1rem;display:grid;grid-template-columns:14rem minmax(0,1fr);gap:1.6rem;align-items:start}
+details{position:sticky;top:18px;max-height:95vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 15px}
+details summary{cursor:pointer;font-weight:700;padding:.5em 0}details a{display:block;padding:.5em 0}article{background:var(--card);padding:clamp(1rem,3vw,2.5rem);border:1px solid var(--line);border-radius:22px}
+h1,h2,h3{line-height:1.5;text-wrap:pretty;scroll-margin-top:1rem}h1{font-size:1.75rem;margin:0 0 1rem}h2{font-size:1.4rem;margin:2rem 0 1rem;padding-top:1.1rem;border-top:1px solid var(--line)}h3{font-size:1.12rem;color:var(--link);padding:.8rem 1rem;border-radius:1rem;background:var(--soft);margin:1.5rem 0 .65rem}
+ol,ul{padding-left:1.6rem}li+li{margin-top:.65rem}p{margin:.82rem 0}pre{padding:1rem;border-radius:12px;overflow:auto;background:var(--bg);font-size:.9rem}code{font-size:.93em;line-height:1.6}
+table{border-collapse:collapse;width:100%}th,td{padding:.65rem .7rem;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft)}td:first-child{font-weight:600;min-width:6.5rem}.to-top{display:block;margin-top:2rem}
+@media(max-width:850px){main{display:block;margin:1rem auto;padding:0 .7rem}details{position:static;max-height:none;margin-bottom:1rem}nav{gap:0 .9rem;padding:.5rem}h1{font-size:1.48rem}h2{font-size:1.2rem}}
+@media(max-width:620px){table,tbody,tr,td{display:block;min-width:0}thead{display:none}tr{border:1px solid var(--line);border-radius:14px;margin:1rem 0;overflow:hidden}td{border:none;padding:.65rem}td+td{border-top:1px solid var(--line)}td:first-child{background:var(--soft)}td:before{content:attr(data-heading);color:var(--muted);display:block;font-size:.92em;text-align:left;font-weight:500}}
+@media print{header,details,.to-top{display:none}main{display:block}article{border:0;padding:0}pre{white-space:pre-wrap}}
+</style>
+<header id="top"><nav><a href="index.html">← 实测对照</a><a href="library.html">报告原文</a><a href="acceptance.html">验收报告</a><a href="review.html">体验审阅</a><a href="replay.html">复核命令</a><b aria-current="page">回滚说明</b><a href="rollback.md" download>下载 Markdown 原文</a></nav></header>
+<main><details open><summary>本页目录</summary><a href="#part-1">何时停止切换</a><a href="#part-2">1　先制作可恢复的数据副本</a><a href="#part-3">2　复验本轮迁移与恢复</a><a href="#part-4">3　仅在独立克隆中验证程序正反应用</a><a href="#part-5">4　按同一时点恢复与核对</a></details><article><h1>4.24 回退与恢复演练</h1>
+<p>本次仅在独立合成 SQLite、临时浏览器和本地源码副本验证。没有对个人库或生产环境升级、降级、部署。回退有三处独立状态需要核对，分别为程序文件、SQLite 和相关工作区、各设备上的离线记录。<strong>补丁反向检查只能证明程序文件可逆。旧程序要与升级前保存的同批数据副本配套恢复。</strong></p>
+<h2 id="part-1">何时停止切换</h2>
+<p>发现摘要不符、迁移中断、签发原文或载荷变化、待核对记录被误计、队列重复或数据缺失时，暂停写入及自动重试。保留当前版本、升级前备份、升级后工作区、各设备本机备份和错误日志，分别记录时间与来源。缺少可信备份时不能通过改版本号、删字段、删修订、清缓存或用旧版程序重开新库来恢复。先核对可用副本与差异，再决定可恢复的时点。</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>这版的变化与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-heading="对象">程序</td>
+<td data-heading="这版的变化与边界"><a href="source/files.json">源码差异</a>含新增文件，基线和最终文件摘要见 <a href="version.json">版本记录</a>。旧索引、未提交资料、其他版本的交付及用户生成文件不在本轮补丁范围内</td>
+</tr>
+<tr>
+<td data-heading="对象">SQLite</td>
+<td data-heading="这版的变化与边界"><code>schema_meta.schema_version</code> 值仍为 5，<code>repository_migration_revision</code> 从 9 升至 10，<code>alternate_observation_ledger</code> 从 1 升至 2。4.23 的 Repository 会检查高于自身能力的修订并拒绝打开。不要手工把 10 改回 9</td>
+</tr>
+<tr>
+<td data-heading="对象">导入与账本</td>
+<td data-heading="这版的变化与边界"><code>import_batch.apple_scope_json</code> 记录范围，<code>apple_weight_decision</code> 保存体重冲突选择。升级可能将旧同标识冲突改为 <code>pending_review</code>，把部分重复附属行标为 <code>legacy_duplicate_unverified</code>。同值旧行原始批次身份不完整，无法仅凭当前库重建每次真实发生的次数</td>
+</tr>
+<tr>
+<td data-heading="对象">签发</td>
+<td data-heading="这版的变化与边界">旧签发保持报告 ID、创建时间、原文和冻结载荷。新版本可读旧件。旧程序能否解析新版本的计划、报告、图或练前采纳没有作为降级路径验证。回到旧快照会看不到之后新签发、订正、授权和冲突处理</td>
+</tr>
+<tr>
+<td data-heading="对象">手机记录</td>
+<td data-heading="这版的变化与边界">本机备份沿用 <code>1.3.0</code> 和原事件身份。新回执、冲突解决、反馈更新和旧页面事件语义存在差异。独立 HTML 更换代码须重新下载，恢复备份另需重新输入接收器凭据</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-2">1　先制作可恢复的数据副本</h2>
+<ol>
+<li>暂停导入、签发、训练记录写入、接收器和后台写入任务。记下源码版本、使用的工作区和数据库路径、测试时钟与时区、最近签发 ID、最近训练与修订、待同步数量。不要把个人路径、原始数据或令牌写进公开交付包。</li>
+<li>每台设备从离线页点击“导出本机记录备份”。备份清空 token，但可能包含训练、草稿、接收器地址、冲突与待发事件，仍按私有资料保管。下载独立 HTML 仅保存页面代码，不包含这份私有记录。保留旧页面、浏览器配置和备份的对应关系。</li>
+<li>使用 SQLite backup API 从一致的只读源制作新文件。在数据区分开保留源库、只读基线备份和可写演练副本。WAL 模式下只复制主文件可能漏掉已提交事务。不要把不同时间的主文件与 <code>-wal</code>、<code>-shm</code> 混合，也不要手删日志文件。恢复用全新目录，避免残留同名伴随文件。对仍有关联的导入源、工作区配置、知识资料和媒体按同一时点另留私有副本，凭据单独保管。</li>
+<li>检查副本 <code>PRAGMA integrity_check</code> 返回 <code>ok</code>，读取 <code>schema_meta</code>、当前状态分布、修订数量与签发清单。按 ID 对可见原文与载荷逐一取散列。先从另一个新副本试读，保持基线备份不动。数据文件整体的哈希用于保管期间的校验，逻辑等价的 SQLite 备份不要求所有物理页字节相同。</li>
+</ol>
+<h2 id="part-3">2　复验本轮迁移与恢复</h2>
+<p>不需要产品源码，可在解压根目录直接复核<a href="after/apple/migration.json">实际迁移回执</a>。下列命令只读合成数据的回执。升级前共两份旧签发，注入中断后与起点一致。升级后旧运动统计 3 行和事件 4 行保留历史，当前有效分别为 1 和 2。新库另试了体重核对、重复导入、再次重开和备份恢复。</p>
+<pre><code class="language-bash">set -euo pipefail
+python -B - &lt;&lt;'PY'
+import json
+from pathlib import Path
+m=json.loads(Path(&quot;after/apple/migration.json&quot;).read_text())
+b=m[&quot;baseline&quot;]
+assert len(b[&quot;reports&quot;])==2 and b[&quot;marker&quot;]==&quot;9&quot;
+for key in [&quot;interrupted&quot;,&quot;restored&quot;,&quot;original&quot;]:
+    assert m[key]==b, key
+for key in [&quot;baseline&quot;,&quot;interrupted&quot;,&quot;upgraded&quot;,&quot;resolved&quot;,&quot;reopened&quot;,&quot;restored&quot;,&quot;original&quot;]:
+    row=m[key]
+    assert row[&quot;integrity&quot;]==&quot;ok&quot; and row[&quot;reports&quot;]==b[&quot;reports&quot;], key
+    print(key,row[&quot;marker&quot;],row[&quot;integrity&quot;],row[&quot;revisions&quot;])
+for key in [&quot;upgraded&quot;,&quot;resolved&quot;,&quot;reopened&quot;]:
+    assert m[key][&quot;marker&quot;]==&quot;10&quot;
+assert m[&quot;resolved&quot;]==m[&quot;reopened&quot;]
+for t,old,new in [(&quot;workout_statistic&quot;,3,1),(&quot;workout_event&quot;,4,2)]:
+    assert b[&quot;state&quot;][t][&quot;active&quot;]==old
+    assert m[&quot;upgraded&quot;][&quot;state&quot;][t][&quot;active&quot;]==new
+assert sorted(m[&quot;current&quot;])==[74,79,81]
+PY
+</code></pre>
+<p>从源码重建请先按<a href="replay.html">合成数据重跑</a>第 2–5 节执行到 C、I。<code>apple/base.sh after</code> 已调用一次 <a href="apple/migration.py">migration.py</a>。如需再独立演练，沿用该会话中定义的变量和函数，在新目录执行下列命令。交付没有包含正在使用的数据库，需要<strong>新生成的修前 I</strong> 连同 <code>steps.json</code>、<code>weekend.zip</code> 和 <code>.local/healthzip.sqlite3</code>。</p>
+<pre><code class="language-bash">select_healthzip_tree &quot;$CANDIDATE&quot;
+test -f &quot;$RUN/before/apple/I/.local/healthzip.sqlite3&quot;
+test -f &quot;$RUN/before/apple/I/steps.json&quot;
+test -f &quot;$RUN/before/apple/I/weekend.zip&quot;
+drill=&quot;$(mktemp -d &quot;$R/restore.XXXXXXXX&quot;)&quot;
+python -B &quot;$A/apple/migration.py&quot; &quot;$RUN/before/apple/I&quot; &quot;$drill/migration.json&quot;
+</code></pre>
+<p>脚本通过 <code>mode=ro</code> 和 SQLite backup API 制作未动备份及演练副本。Repository 在写锁下复核版本，迁移成功才提交修订标记。脚本在迁移代码完成、事务提交前注入 KeyboardInterrupt，检查自动回滚后再成功升级。随后重读两份签发、确认 80 kg、重导同包、用新连接复核，最后从备份恢复并再次核对原件。脚本在临时目录结束时释放演练库。模拟中断覆盖这一事务位置，未覆盖磁盘损坏、突然断电或全部硬件故障。</p>
+<h2 id="part-4">3　仅在独立克隆中验证程序正反应用</h2>
+<p>使用<a href="replay.html">重跑说明</a>第 3 节准备好的专用会话、虚拟环境、<code>START</code>、<code>PATCH</code> 以及两个函数。下列命令新建第三个克隆。反向阶段仅操作这个克隆，既不改现有工作树也不改已经测试的候选副本。若只需回看 4.23，可直接使用已校验过的 <code>BASE</code>。</p>
+<pre><code class="language-bash">(
+  set -euo pipefail
+  repo_copy=&quot;$(mktemp -d &quot;$R/reverse.XXXXXXXX&quot;)/tree&quot;
+  git clone --local --no-hardlinks --no-checkout &quot;$REPO&quot; &quot;$repo_copy&quot;
+  git -C &quot;$repo_copy&quot; checkout --detach &quot;$START&quot;
+  select_healthzip_tree &quot;$repo_copy&quot;
+  verify_healthzip_tree starting
+  git apply --check --whitespace=error &quot;$PATCH&quot;
+  git apply --whitespace=error &quot;$PATCH&quot;
+  verify_healthzip_tree final
+  git apply --reverse --check --whitespace=error &quot;$PATCH&quot;
+  git apply --reverse --whitespace=error &quot;$PATCH&quot;
+  verify_healthzip_tree starting
+  git diff --exit-code -- src tests tools app.py pyproject.toml .streamlit/config.toml
+)
+</code></pre>
+<p>检查 <a href="checks/patch.log">正反应用记录</a> 与 <a href="source/final-files.json">最终清单</a>。如果补丁不适用或摘要不符，不要强制套用、丢弃未提交改动或清理他人的工作树。保留差异，回到匹配的独立起点。</p>
+<h2 id="part-5">4　按同一时点恢复与核对</h2>
+<ol>
+<li>在隔离位置准备校验过的旧程序及其依赖。将升级前备份再复制成恢复用新库，配齐同一时点的相关工作区资料。清楚区分升级后的副本和恢复副本。避免旧接收器、已开页面或后台任务自动写入任何一份库。</li>
+<li>启动前用只读连接核对旧修订、完整性及两份旧签发。旧程序先在隔离工作区试读恢复副本，保持接收器关闭。逐步核对历史训练、组 ID、实绩、更正、可见资料范围和旧报告下载。若不一致，保留两份库及问题回执，停止切换。</li>
+<li>单列备份之后发生的变化，包括新训练、已接受但回执丢失的事件、未发事件、个人反馈、体重选择、范围许可、导入和新签发。还原旧库不会自动合并这些变化。需要保留的新版记录可用对应新版在隔离副本中只读核实。未验证通用的反向数据合并或无损降级，不能用新库行覆盖旧库，也不能通过重签替代原件。</li>
+<li>手机在空浏览器配置中核对备份，保留原配置。原页面有待发项或正在同步时不要清理缓存或替换草稿。核对场次 ID、组 ID、修订、事件 ID、冲突决定与接收端结果。回执未知时先在<strong>原来接受请求的同一数据库状态</strong>核实，不要换 ID 重发或把整批新版队列直接送给旧接收器。旧快照可能没有这些事件的去重记录。详见<a href="offline/README.md">离线回执与恢复</a>。</li>
+<li>确认旧程序与旧资料匹配、签发原文和载荷一致、未合并变化已有清单、各设备待发状态可解释后，才可考虑恢复写入。本轮仅验证合成副本上的恢复流程。未执行真实环境切换、个人备份恢复、实机跨浏览器升级或旧程序直接写入新版库。</li>
+</ol><a class="to-top" href="#top">回到顶部</a></article></main>
+<script>if(matchMedia('(max-width:850px)').matches)document.querySelector('details').open=false</script></html>
