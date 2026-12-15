@@ -1,0 +1,2078 @@
+{
+  "None_None": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "6102707c-3131-5e18-98eb-fb9bcfae699f",
+        "side": "both",
+        "set_uuid": "f652a49b-b278-5907-960b-4014c3643e32",
+        "session_id": 1,
+        "session_exercise_id": "57861133-e64e-5796-816b-f9f3655b6438",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:09.286832+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "6102707c-3131-5e18-98eb-fb9bcfae699f",
+      "side": "both",
+      "set_uuid": "498a09b0-515c-5dfc-8470-44e75553e1ee",
+      "session_id": 2,
+      "session_exercise_id": "df25ba1f-4236-53c3-8866-c6b0b8794cee",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "reason": "相同条件下的可比记录还不够。",
+      "reassess": "下次同条件下核对同一组位。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "df25ba1f-4236-53c3-8866-c6b0b8794cee"
+    },
+    "actions": [
+      {
+        "id": "df25ba1f-4236-53c3-8866-c6b0b8794cee",
+        "side": "both",
+        "source_selection": [
+          "f652a49b-b278-5907-960b-4014c3643e32"
+        ],
+        "restriction_records": [
+          "f652a49b-b278-5907-960b-4014c3643e32"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "bridge_options": 1,
+        "candidates": [
+          {
+            "group_index": 0,
+            "option_index": 0,
+            "strategy": "double_progression",
+            "load": 65.0,
+            "reps": 8,
+            "source_set_id": "f652a49b-b278-5907-960b-4014c3643e32",
+            "target_set_uuid": "498a09b0-515c-5dfc-8470-44e75553e1ee"
+          }
+        ]
+      }
+    ],
+    "attempt": {
+      "binding": {
+        "source_position": 1,
+        "target_position": 1,
+        "plan_scope": "56ec709d275d69f18c0c24fa4efa6a7b902b3e9c2137d6f8cc9f7633bc7bbec3",
+        "checks": [],
+        "proposed": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "reps_change": -4.0,
+        "reached_upper": true,
+        "status": "direct",
+        "from_history": 5.0,
+        "from_plan": 5.0
+      },
+      "status": "saved",
+      "message": null,
+      "adoption": {
+        "review_id": "f43a6c25116e0b7111b367484f093539293a5a7c2d528460b97a9028409c1885",
+        "plan_revision": "20c15995af226d08fe624e90491bc3e78d188a9a30ea6dd1e68fb50a92319797",
+        "source_revision": 1,
+        "revision_before": 1,
+        "state_versions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "candidate_id": "83307c2c435c79c9ab025bdad883b2ce48cc504fe915703c35ec82cef9aadc75",
+        "source_set_id": "f652a49b-b278-5907-960b-4014c3643e32",
+        "instance_id": "df25ba1f-4236-53c3-8866-c6b0b8794cee",
+        "target_set_uuid": "498a09b0-515c-5dfc-8470-44e75553e1ee",
+        "source_work_position": 1,
+        "target_work_position": 1,
+        "strategy": "double_progression",
+        "plan_before": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "plan_after": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "check_reasons": [],
+        "plan_checked": false,
+        "recorded_at": "2026-12-14T09:39:09.931040+00:00",
+        "target_event_id": "0dbfbb06-68d0-586d-8a1d-1a75ec28f455",
+        "revision_after": 2
+      }
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "6102707c-3131-5e18-98eb-fb9bcfae699f",
+          "side": "both",
+          "set_uuid": "498a09b0-515c-5dfc-8470-44e75553e1ee",
+          "session_id": 2,
+          "session_exercise_id": "df25ba1f-4236-53c3-8866-c6b0b8794cee",
+          "revision": 2,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 8,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    }
+  },
+  "aborted_None": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "42f025ba-d0a6-5516-b046-91b7d91dec49",
+        "side": "both",
+        "set_uuid": "57d952d7-e2af-53ff-bfa0-2e5124120eb5",
+        "session_id": 1,
+        "session_exercise_id": "91b7b6dc-e555-5c68-aa64-9e7094527331",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:10.094798+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "42f025ba-d0a6-5516-b046-91b7d91dec49",
+        "side": "both",
+        "set_uuid": "dda690cd-4779-51f0-8678-8750249adb72",
+        "session_id": 2,
+        "session_exercise_id": "d13c575d-37c7-51de-8ffb-a6662bf82b66",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "aborted",
+        "ended_at": "2026-12-11T09:40:10.107298+00:00",
+        "load_value": "60",
+        "reps": 0,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "42f025ba-d0a6-5516-b046-91b7d91dec49",
+      "side": "both",
+      "set_uuid": "61714680-b572-548c-8cf9-f07470a11643",
+      "session_id": 3,
+      "session_exercise_id": "97d30129-b2e2-5569-86b9-04e19b15de81",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "97d30129-b2e2-5569-86b9-04e19b15de81"
+    },
+    "actions": [
+      {
+        "id": "97d30129-b2e2-5569-86b9-04e19b15de81",
+        "side": "both",
+        "source_selection": [
+          "57d952d7-e2af-53ff-bfa0-2e5124120eb5"
+        ],
+        "restriction_records": [
+          "dda690cd-4779-51f0-8678-8750249adb72"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": false,
+          "limitations": [
+            "上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶"
+          ],
+          "pending": [],
+          "record_refs": [
+            "dda690cd-4779-51f0-8678-8750249adb72"
+          ]
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": false,
+          "limitations": [
+            "上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶"
+          ],
+          "pending": [],
+          "record_refs": [
+            "dda690cd-4779-51f0-8678-8750249adb72"
+          ]
+        },
+        "bridge_options": 0,
+        "candidates": []
+      }
+    ],
+    "attempt": {
+      "status": "error",
+      "message": "请先核对今日状态，暂不能采用这个安排；输入已保留",
+      "adoption": null
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "42f025ba-d0a6-5516-b046-91b7d91dec49",
+          "side": "both",
+          "set_uuid": "61714680-b572-548c-8cf9-f07470a11643",
+          "session_id": 3,
+          "session_exercise_id": "97d30129-b2e2-5569-86b9-04e19b15de81",
+          "revision": 1,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "reject_session_review_option"
+      ]
+    }
+  },
+  "aborted_warmup": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "5b235081-21c5-5346-b83b-79d506b24914",
+        "side": "both",
+        "set_uuid": "7963df79-75fa-5657-bce7-227ec2ee5cb7",
+        "session_id": 1,
+        "session_exercise_id": "55f702bf-3e64-5fd6-9be0-3bf299d4df75",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:10.541692+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "5b235081-21c5-5346-b83b-79d506b24914",
+        "side": "both",
+        "set_uuid": "65e423c8-6b7b-56d1-9956-28423c5c84f8",
+        "session_id": 2,
+        "session_exercise_id": "5d0613d0-40e7-554a-a03d-5b8f18d714fa",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "aborted",
+        "ended_at": "2026-12-11T09:40:10.554086+00:00",
+        "load_value": "60",
+        "reps": 0,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      },
+      {
+        "equipment": "5b235081-21c5-5346-b83b-79d506b24914",
+        "side": "both",
+        "set_uuid": "c08a0364-112e-54d4-b0d9-f89a955be754",
+        "session_id": 3,
+        "session_exercise_id": "97b6dd0b-9700-5d76-b2bf-230d065c2aa7",
+        "revision": 1,
+        "set_type": "warmup",
+        "completion_state": "completed",
+        "ended_at": "2026-12-13T09:40:10.563461+00:00",
+        "load_value": "20",
+        "reps": 5,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "5b235081-21c5-5346-b83b-79d506b24914",
+      "side": "both",
+      "set_uuid": "b9f123c5-f68b-5091-b7ce-c8802a976c12",
+      "session_id": 4,
+      "session_exercise_id": "28444f6b-d176-5827-aa90-bc64c16a4aa7",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "reason": "相同条件下的可比记录还不够。",
+      "reassess": "下次同条件下核对同一组位。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "28444f6b-d176-5827-aa90-bc64c16a4aa7"
+    },
+    "actions": [
+      {
+        "id": "28444f6b-d176-5827-aa90-bc64c16a4aa7",
+        "side": "both",
+        "source_selection": [
+          "7963df79-75fa-5657-bce7-227ec2ee5cb7"
+        ],
+        "restriction_records": [
+          "c08a0364-112e-54d4-b0d9-f89a955be754"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "bridge_options": 1,
+        "candidates": [
+          {
+            "group_index": 0,
+            "option_index": 0,
+            "strategy": "double_progression",
+            "load": 65.0,
+            "reps": 8,
+            "source_set_id": "7963df79-75fa-5657-bce7-227ec2ee5cb7",
+            "target_set_uuid": "b9f123c5-f68b-5091-b7ce-c8802a976c12"
+          }
+        ]
+      }
+    ],
+    "attempt": {
+      "binding": {
+        "source_position": 1,
+        "target_position": 1,
+        "plan_scope": "df30a68e2670fd042bbb8522d27fb8548f44934d60c1286bf25cb016f90c0db9",
+        "checks": [],
+        "proposed": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "reps_change": -4.0,
+        "reached_upper": true,
+        "status": "direct",
+        "from_history": 5.0,
+        "from_plan": 5.0
+      },
+      "status": "saved",
+      "message": null,
+      "adoption": {
+        "review_id": "71e490b2ef1ba324107ee2ba2cf5bab05d7eefc78d4198a6a517c02432b5ec79",
+        "plan_revision": "6177b34a4ca05e34800001bec51f3ea4077c2594031366d2550d6f2d76c64561",
+        "source_revision": 1,
+        "revision_before": 1,
+        "state_versions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "candidate_id": "663a24501160bb2ba309deba864b61facfca7450d1e90273503c25bdc0083a87",
+        "source_set_id": "7963df79-75fa-5657-bce7-227ec2ee5cb7",
+        "instance_id": "28444f6b-d176-5827-aa90-bc64c16a4aa7",
+        "target_set_uuid": "b9f123c5-f68b-5091-b7ce-c8802a976c12",
+        "source_work_position": 1,
+        "target_work_position": 1,
+        "strategy": "double_progression",
+        "plan_before": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "plan_after": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "check_reasons": [],
+        "plan_checked": false,
+        "recorded_at": "2026-12-14T09:39:10.860951+00:00",
+        "target_event_id": "effdca07-c495-57fe-8d0c-ac3f0fb372d3",
+        "revision_after": 2
+      }
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "5b235081-21c5-5346-b83b-79d506b24914",
+          "side": "both",
+          "set_uuid": "b9f123c5-f68b-5091-b7ce-c8802a976c12",
+          "session_id": 4,
+          "session_exercise_id": "28444f6b-d176-5827-aa90-bc64c16a4aa7",
+          "revision": 2,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 8,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    }
+  },
+  "pain_None": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "ce2e96ca-97c5-5d0f-af5f-04b1bb173957",
+        "side": "both",
+        "set_uuid": "c0eea31c-e325-5565-921e-1bb04acabf87",
+        "session_id": 1,
+        "session_exercise_id": "a9235dca-33aa-5ede-ad1f-9016caafd33e",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:11.023269+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "ce2e96ca-97c5-5d0f-af5f-04b1bb173957",
+        "side": "both",
+        "set_uuid": "99b160e8-f725-5700-9726-ba5a04b90f37",
+        "session_id": 2,
+        "session_exercise_id": "656f0073-597b-5244-a03f-fd9e9cd3af22",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-11T09:40:11.035255+00:00",
+        "load_value": "60",
+        "reps": 5,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "ce2e96ca-97c5-5d0f-af5f-04b1bb173957",
+      "side": "both",
+      "set_uuid": "e661b3c8-028c-5dc2-99ac-cb60b2d9132d",
+      "session_id": 3,
+      "session_exercise_id": "cb3e0a4c-966f-5974-a75a-0273993c3e51",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜暂不可比",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12、5 次，有不适或质量限制，不作严格对照。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，上次 12/11 17:40 第 1 组不适，本动作暂停进阶。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，上次 12/11 17:40 第 1 组不适，本动作暂停进阶。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 11 日记录 合计外重 60 kg × 5 次。",
+      "group_changes": "",
+      "instance_id": "cb3e0a4c-966f-5974-a75a-0273993c3e51"
+    },
+    "actions": [
+      {
+        "id": "cb3e0a4c-966f-5974-a75a-0273993c3e51",
+        "side": "both",
+        "source_selection": [
+          "99b160e8-f725-5700-9726-ba5a04b90f37"
+        ],
+        "restriction_records": [
+          "99b160e8-f725-5700-9726-ba5a04b90f37"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": false,
+          "limitations": [
+            "上次 12/11 17:40 第 1 组不适，本动作暂停进阶"
+          ],
+          "pending": [],
+          "record_refs": [
+            "99b160e8-f725-5700-9726-ba5a04b90f37"
+          ]
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": false,
+          "limitations": [
+            "上次 12/11 17:40 第 1 组不适，本动作暂停进阶"
+          ],
+          "pending": [],
+          "record_refs": [
+            "99b160e8-f725-5700-9726-ba5a04b90f37"
+          ]
+        },
+        "bridge_options": 0,
+        "candidates": []
+      }
+    ],
+    "attempt": {
+      "status": "error",
+      "message": "请先核对今日状态，暂不能采用这个安排；输入已保留",
+      "adoption": null
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "ce2e96ca-97c5-5d0f-af5f-04b1bb173957",
+          "side": "both",
+          "set_uuid": "e661b3c8-028c-5dc2-99ac-cb60b2d9132d",
+          "session_id": 3,
+          "session_exercise_id": "cb3e0a4c-966f-5974-a75a-0273993c3e51",
+          "revision": 1,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "reject_session_review_option"
+      ]
+    }
+  },
+  "pain_warmup": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "aea02eb2-b274-5f00-ab15-28f7acfc5a90",
+        "side": "both",
+        "set_uuid": "0d382974-4133-5e1c-921a-8cc25138cd14",
+        "session_id": 1,
+        "session_exercise_id": "6d80a801-6444-5620-ac59-cae9bfde1a90",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:11.452615+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "aea02eb2-b274-5f00-ab15-28f7acfc5a90",
+        "side": "both",
+        "set_uuid": "1bfb5622-7d17-51c3-81f8-3a43254f1354",
+        "session_id": 2,
+        "session_exercise_id": "3a31e124-4f77-5b0d-9d2c-92bc0b4e9249",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-11T09:40:11.464864+00:00",
+        "load_value": "60",
+        "reps": 5,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      },
+      {
+        "equipment": "aea02eb2-b274-5f00-ab15-28f7acfc5a90",
+        "side": "both",
+        "set_uuid": "4b40460a-b9e1-5923-b1d2-ba8f13af06be",
+        "session_id": 3,
+        "session_exercise_id": "cda5e29a-5fec-5ee8-8d58-3f13a5d40cb1",
+        "revision": 1,
+        "set_type": "warmup",
+        "completion_state": "completed",
+        "ended_at": "2026-12-13T09:40:11.474002+00:00",
+        "load_value": "20",
+        "reps": 5,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "aea02eb2-b274-5f00-ab15-28f7acfc5a90",
+      "side": "both",
+      "set_uuid": "8f041518-606a-5524-a84d-019f8c23a59f",
+      "session_id": 4,
+      "session_exercise_id": "c98d70a9-52d3-5b34-92eb-a37a8f3b4882",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜暂不可比",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12、5 次，有不适或质量限制，不作严格对照。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与此前做完的组，按新条件另记起点。",
+      "reason": "近期有不可比记录。",
+      "reassess": "同条件下再有实绩才看变化。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 11 日记录 合计外重 60 kg × 5 次。",
+      "group_changes": "",
+      "instance_id": "c98d70a9-52d3-5b34-92eb-a37a8f3b4882"
+    },
+    "actions": [
+      {
+        "id": "c98d70a9-52d3-5b34-92eb-a37a8f3b4882",
+        "side": "both",
+        "source_selection": [
+          "1bfb5622-7d17-51c3-81f8-3a43254f1354"
+        ],
+        "restriction_records": [
+          "4b40460a-b9e1-5923-b1d2-ba8f13af06be"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "bridge_options": 0,
+        "candidates": []
+      }
+    ],
+    "attempt": {
+      "status": "error",
+      "message": "该安排没有可写入的授权数值；输入已保留",
+      "adoption": null
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "aea02eb2-b274-5f00-ab15-28f7acfc5a90",
+          "side": "both",
+          "set_uuid": "8f041518-606a-5524-a84d-019f8c23a59f",
+          "session_id": 4,
+          "session_exercise_id": "c98d70a9-52d3-5b34-92eb-a37a8f3b4882",
+          "revision": 1,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "reject_session_review_option"
+      ]
+    }
+  },
+  "limited_warmup": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "df90a9d8-f61a-53c7-bfc2-293e6b585f21",
+        "side": "both",
+        "set_uuid": "fa3f4257-8f62-5e4c-acfc-e8f012d27740",
+        "session_id": 1,
+        "session_exercise_id": "22e57e85-5841-5f47-87d2-04df2dc61479",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:11.908518+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "df90a9d8-f61a-53c7-bfc2-293e6b585f21",
+        "side": "both",
+        "set_uuid": "c2591de7-ad5f-5093-99b6-42f02769171a",
+        "session_id": 2,
+        "session_exercise_id": "4bad8baa-98eb-5be0-a6df-e86f81c0c7da",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-11T09:40:11.921321+00:00",
+        "load_value": "60",
+        "reps": 5,
+        "rir": 2.0,
+        "quality_status": "technique_limited",
+        "stop_reason": "technical_limit",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "df90a9d8-f61a-53c7-bfc2-293e6b585f21",
+        "side": "both",
+        "set_uuid": "3609e190-af8a-589f-a7d0-6431b5c2818b",
+        "session_id": 3,
+        "session_exercise_id": "b21b60ee-71c3-5ce9-bcbf-e7b09b6da315",
+        "revision": 1,
+        "set_type": "warmup",
+        "completion_state": "completed",
+        "ended_at": "2026-12-13T09:40:11.931084+00:00",
+        "load_value": "20",
+        "reps": 5,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "df90a9d8-f61a-53c7-bfc2-293e6b585f21",
+      "side": "both",
+      "set_uuid": "aa4171ef-5a34-569c-af27-bdc0efbbec87",
+      "session_id": 4,
+      "session_exercise_id": "ce8a5f56-7398-5ef4-b6e4-a8cd702e1e9a",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜暂不可比",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12、5 次，有不适或质量限制，不作严格对照。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。核对顺序与此前做完的组，按新条件另记起点。",
+      "reason": "近期有不可比记录。",
+      "reassess": "同条件下再有实绩才看变化。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 11 日记录 合计外重 60 kg × 5 次。",
+      "group_changes": "",
+      "instance_id": "ce8a5f56-7398-5ef4-b6e4-a8cd702e1e9a"
+    },
+    "actions": [
+      {
+        "id": "ce8a5f56-7398-5ef4-b6e4-a8cd702e1e9a",
+        "side": "both",
+        "source_selection": [
+          "c2591de7-ad5f-5093-99b6-42f02769171a"
+        ],
+        "restriction_records": [
+          "3609e190-af8a-589f-a7d0-6431b5c2818b"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "bridge_options": 0,
+        "candidates": []
+      }
+    ],
+    "attempt": {
+      "status": "error",
+      "message": "该安排没有可写入的授权数值；输入已保留",
+      "adoption": null
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "df90a9d8-f61a-53c7-bfc2-293e6b585f21",
+          "side": "both",
+          "set_uuid": "aa4171ef-5a34-569c-af27-bdc0efbbec87",
+          "session_id": 4,
+          "session_exercise_id": "ce8a5f56-7398-5ef4-b6e4-a8cd702e1e9a",
+          "revision": 1,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "reject_session_review_option"
+      ]
+    }
+  },
+  "aborted_draft": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "d26cb8bd-6d07-523d-888f-1a6b6c5978e4",
+        "side": "both",
+        "set_uuid": "bf91d3dc-0fac-5aa0-8098-03c573661dd5",
+        "session_id": 1,
+        "session_exercise_id": "c412c677-bc1a-5730-9b14-df02cb481245",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:12.383275+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "d26cb8bd-6d07-523d-888f-1a6b6c5978e4",
+        "side": "both",
+        "set_uuid": "ae04eb32-d8ec-5c0d-b2bf-8b58fe846cd4",
+        "session_id": 2,
+        "session_exercise_id": "6537e431-eff5-5732-aae2-52066a18aca2",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "aborted",
+        "ended_at": "2026-12-11T09:40:12.395228+00:00",
+        "load_value": "60",
+        "reps": 0,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      },
+      {
+        "equipment": "d26cb8bd-6d07-523d-888f-1a6b6c5978e4",
+        "side": "both",
+        "set_uuid": "55418d00-6617-5101-a356-75a2f320f211",
+        "session_id": 3,
+        "session_exercise_id": "89a057e4-4b69-50a4-8308-285c22dd888d",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "draft",
+        "ended_at": null,
+        "load_value": null,
+        "reps": null,
+        "rir": null,
+        "quality_status": null,
+        "stop_reason": null,
+        "pain_flag": null,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "d26cb8bd-6d07-523d-888f-1a6b6c5978e4",
+      "side": "both",
+      "set_uuid": "f6d0af5f-d9bd-5db5-97b9-d4d4e5bde879",
+      "session_id": 4,
+      "session_exercise_id": "04a24910-3818-5b01-861f-95f151b62d98",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "04a24910-3818-5b01-861f-95f151b62d98"
+    },
+    "actions": [
+      {
+        "id": "04a24910-3818-5b01-861f-95f151b62d98",
+        "side": "both",
+        "source_selection": [
+          "bf91d3dc-0fac-5aa0-8098-03c573661dd5"
+        ],
+        "restriction_records": [
+          "ae04eb32-d8ec-5c0d-b2bf-8b58fe846cd4"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": false,
+          "limitations": [
+            "上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶"
+          ],
+          "pending": [],
+          "record_refs": [
+            "ae04eb32-d8ec-5c0d-b2bf-8b58fe846cd4"
+          ]
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": false,
+          "limitations": [
+            "上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶"
+          ],
+          "pending": [],
+          "record_refs": [
+            "ae04eb32-d8ec-5c0d-b2bf-8b58fe846cd4"
+          ]
+        },
+        "bridge_options": 0,
+        "candidates": []
+      }
+    ],
+    "attempt": {
+      "status": "error",
+      "message": "请先核对今日状态，暂不能采用这个安排；输入已保留",
+      "adoption": null
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "d26cb8bd-6d07-523d-888f-1a6b6c5978e4",
+          "side": "both",
+          "set_uuid": "f6d0af5f-d9bd-5db5-97b9-d4d4e5bde879",
+          "session_id": 4,
+          "session_exercise_id": "04a24910-3818-5b01-861f-95f151b62d98",
+          "revision": 1,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "reject_session_review_option"
+      ]
+    }
+  },
+  "aborted_skipped": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "ec87998b-0649-5b86-918c-1de649864b45",
+        "side": "both",
+        "set_uuid": "6c997f43-fd59-5fb8-8537-602e3263bc29",
+        "session_id": 1,
+        "session_exercise_id": "1d81548a-d87d-5d8b-a043-4028fb1f31ed",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:12.833927+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "ec87998b-0649-5b86-918c-1de649864b45",
+        "side": "both",
+        "set_uuid": "5c274281-b0ed-5745-861e-f86b2df478b1",
+        "session_id": 2,
+        "session_exercise_id": "9ff10486-7d03-5a6a-bcec-7924dea46e5b",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "aborted",
+        "ended_at": "2026-12-11T09:40:12.845841+00:00",
+        "load_value": "60",
+        "reps": 0,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      },
+      {
+        "equipment": "ec87998b-0649-5b86-918c-1de649864b45",
+        "side": "both",
+        "set_uuid": "0bb3d029-2a2e-5388-a56b-a6cd1aa9e007",
+        "session_id": 3,
+        "session_exercise_id": "b3cecf63-ac4e-513e-90c6-ec8a07dd78cd",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "skipped",
+        "ended_at": null,
+        "load_value": null,
+        "reps": null,
+        "rir": null,
+        "quality_status": null,
+        "stop_reason": null,
+        "pain_flag": null,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "ec87998b-0649-5b86-918c-1de649864b45",
+      "side": "both",
+      "set_uuid": "267d7fd0-5691-5b73-9dc5-9cfef35c4145",
+      "session_id": 4,
+      "session_exercise_id": "9e3db956-0de8-54f2-bb0f-88b36c4508de",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "杠铃平板卧推，上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶。先处理当天状态，不为复测追次数。",
+      "state": "verify",
+      "action": "杠铃平板卧推，上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶。先处理当天状态，不为复测追次数。",
+      "reason": "当天状态优先于历史表现。",
+      "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "9e3db956-0de8-54f2-bb0f-88b36c4508de"
+    },
+    "actions": [
+      {
+        "id": "9e3db956-0de8-54f2-bb0f-88b36c4508de",
+        "side": "both",
+        "source_selection": [
+          "6c997f43-fd59-5fb8-8537-602e3263bc29"
+        ],
+        "restriction_records": [
+          "5c274281-b0ed-5745-861e-f86b2df478b1"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": false,
+          "limitations": [
+            "上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶"
+          ],
+          "pending": [],
+          "record_refs": [
+            "5c274281-b0ed-5745-861e-f86b2df478b1"
+          ]
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": false,
+          "limitations": [
+            "上次 12/11 17:40 第 1 组中止、不适，本动作暂停进阶"
+          ],
+          "pending": [],
+          "record_refs": [
+            "5c274281-b0ed-5745-861e-f86b2df478b1"
+          ]
+        },
+        "bridge_options": 0,
+        "candidates": []
+      }
+    ],
+    "attempt": {
+      "status": "error",
+      "message": "请先核对今日状态，暂不能采用这个安排；输入已保留",
+      "adoption": null
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "ec87998b-0649-5b86-918c-1de649864b45",
+          "side": "both",
+          "set_uuid": "267d7fd0-5691-5b73-9dc5-9cfef35c4145",
+          "session_id": 4,
+          "session_exercise_id": "9e3db956-0de8-54f2-bb0f-88b36c4508de",
+          "revision": 1,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "reject_session_review_option"
+      ]
+    }
+  },
+  "aborted_other_equipment": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "9f763308-1637-5234-ad18-4710d62e240b",
+        "side": "both",
+        "set_uuid": "49e49b06-ca6b-5e08-a835-2aa63b4541df",
+        "session_id": 1,
+        "session_exercise_id": "e8a9d496-c3a6-5ad1-ae6b-d8d83ddc9b9a",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:13.311850+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "9f763308-1637-5234-ad18-4710d62e240b",
+        "side": "both",
+        "set_uuid": "72bedf82-77f1-5c6c-bd20-901acb279176",
+        "session_id": 2,
+        "session_exercise_id": "0647c8d0-e729-552b-90bb-62745de57757",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "aborted",
+        "ended_at": "2026-12-11T09:40:13.323866+00:00",
+        "load_value": "60",
+        "reps": 0,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      },
+      {
+        "equipment": "69f875b7-48ff-5f5e-bc5e-a1748e1ac87c",
+        "side": "both",
+        "set_uuid": "82870500-3563-5969-b37a-eec1281518c0",
+        "session_id": 3,
+        "session_exercise_id": "8a693dd4-402f-5240-82f0-b048baf693a2",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-13T09:40:13.332993+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "9f763308-1637-5234-ad18-4710d62e240b",
+      "side": "both",
+      "set_uuid": "87ed4a30-bce4-59c8-a068-8d0048b5c911",
+      "session_id": 4,
+      "session_exercise_id": "dd8dd839-0b42-5452-8df4-414008a35cb1",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜条件有变，按原组分别看",
+      "brief": "近 30 天，第 1 组 合计外重 60 kg 12 次、合计外重 60 kg 12 次，只对照相邻同条件原组。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "reason": "相同条件下的可比记录还不够。",
+      "reassess": "下次同条件下核对同一组位。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "dd8dd839-0b42-5452-8df4-414008a35cb1"
+    },
+    "actions": [
+      {
+        "id": "dd8dd839-0b42-5452-8df4-414008a35cb1",
+        "side": "both",
+        "source_selection": [
+          "49e49b06-ca6b-5e08-a835-2aa63b4541df"
+        ],
+        "restriction_records": [
+          "82870500-3563-5969-b37a-eec1281518c0"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "bridge_options": 1,
+        "candidates": [
+          {
+            "group_index": 0,
+            "option_index": 0,
+            "strategy": "double_progression",
+            "load": 65.0,
+            "reps": 8,
+            "source_set_id": "49e49b06-ca6b-5e08-a835-2aa63b4541df",
+            "target_set_uuid": "87ed4a30-bce4-59c8-a068-8d0048b5c911"
+          }
+        ]
+      }
+    ],
+    "attempt": {
+      "binding": {
+        "source_position": 1,
+        "target_position": 1,
+        "plan_scope": "22c4d8a87799e2c223f6efe3193338c45f9274841c22fd3ae002b5e6ffd50078",
+        "checks": [],
+        "proposed": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "reps_change": -4.0,
+        "reached_upper": true,
+        "status": "direct",
+        "from_history": 5.0,
+        "from_plan": 5.0
+      },
+      "status": "saved",
+      "message": null,
+      "adoption": {
+        "review_id": "b2d128b4690c12c91df694c521ca31e90a5fac03e5d0cf623f9daee55003145b",
+        "plan_revision": "ae45a896666946c4b16490b21c0c62c2008b3c8afb1ad3d24790b08d67cd4a41",
+        "source_revision": 1,
+        "revision_before": 1,
+        "state_versions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "candidate_id": "eedc7a83c23decd69baa1fb212055290cfd4de9e339d8d15d3eea0da76f127b2",
+        "source_set_id": "49e49b06-ca6b-5e08-a835-2aa63b4541df",
+        "instance_id": "dd8dd839-0b42-5452-8df4-414008a35cb1",
+        "target_set_uuid": "87ed4a30-bce4-59c8-a068-8d0048b5c911",
+        "source_work_position": 1,
+        "target_work_position": 1,
+        "strategy": "double_progression",
+        "plan_before": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "plan_after": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "check_reasons": [],
+        "plan_checked": false,
+        "recorded_at": "2026-12-14T09:39:13.626661+00:00",
+        "target_event_id": "73198cdc-74a4-5fad-9e88-370d6169ad0e",
+        "revision_after": 2
+      }
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "9f763308-1637-5234-ad18-4710d62e240b",
+          "side": "both",
+          "set_uuid": "87ed4a30-bce4-59c8-a068-8d0048b5c911",
+          "session_id": 4,
+          "session_exercise_id": "dd8dd839-0b42-5452-8df4-414008a35cb1",
+          "revision": 2,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 8,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    }
+  },
+  "aborted_completed": {
+    "permission": true,
+    "input": [
+      {
+        "equipment": "20fcc7e9-ce2d-5f66-ab6c-479b81f86b9b",
+        "side": "both",
+        "set_uuid": "c463225d-bd78-5197-bd82-4c4a9a4fc70c",
+        "session_id": 1,
+        "session_exercise_id": "98c6d307-0e11-5aab-9151-b0451e695469",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:13.795049+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "20fcc7e9-ce2d-5f66-ab6c-479b81f86b9b",
+        "side": "both",
+        "set_uuid": "aaacfa58-4c3f-5ced-afe2-be50659f21ee",
+        "session_id": 2,
+        "session_exercise_id": "01c735b9-6eab-57f8-98a4-5fd5065e950a",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "aborted",
+        "ended_at": "2026-12-11T09:40:13.807637+00:00",
+        "load_value": "60",
+        "reps": 0,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      },
+      {
+        "equipment": "20fcc7e9-ce2d-5f66-ab6c-479b81f86b9b",
+        "side": "both",
+        "set_uuid": "a9cf6889-66ee-51c4-8622-102716786481",
+        "session_id": 3,
+        "session_exercise_id": "ac7dfc83-ee70-5a3b-bd60-f7d93af14e4f",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-13T09:40:13.817271+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "20fcc7e9-ce2d-5f66-ab6c-479b81f86b9b",
+      "side": "both",
+      "set_uuid": "52d8dec8-c4c2-5252-8302-e9b8755ad183",
+      "session_id": 4,
+      "session_exercise_id": "ac83f9b1-a57d-5f4e-91b6-4107a6a5fd77",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜持平",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12→12 次。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。按当前计划常规记录即可。",
+      "reason": "最近两次同条件实绩持平。",
+      "reassess": "若负荷、努力程度或任务改变，按新条件另比。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 13 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "ac83f9b1-a57d-5f4e-91b6-4107a6a5fd77"
+    },
+    "actions": [
+      {
+        "id": "ac83f9b1-a57d-5f4e-91b6-4107a6a5fd77",
+        "side": "both",
+        "source_selection": [
+          "a9cf6889-66ee-51c4-8622-102716786481"
+        ],
+        "restriction_records": [
+          "a9cf6889-66ee-51c4-8622-102716786481"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "bridge_options": 1,
+        "candidates": [
+          {
+            "group_index": 0,
+            "option_index": 0,
+            "strategy": "double_progression",
+            "load": 65.0,
+            "reps": 8,
+            "source_set_id": "a9cf6889-66ee-51c4-8622-102716786481",
+            "target_set_uuid": "52d8dec8-c4c2-5252-8302-e9b8755ad183"
+          }
+        ]
+      }
+    ],
+    "attempt": {
+      "binding": {
+        "source_position": 1,
+        "target_position": 1,
+        "plan_scope": "5c5518ed97e9e161c20f8628a6e09cd4311b79abd08d1ebdd7ea339abe4771d6",
+        "checks": [],
+        "proposed": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "reps_change": -4.0,
+        "reached_upper": true,
+        "status": "direct",
+        "from_history": 5.0,
+        "from_plan": 5.0
+      },
+      "status": "saved",
+      "message": null,
+      "adoption": {
+        "review_id": "67eee39d3f371eb289e68251e7176841578aaa299bf4b35b2ef7bffbd5c4c64a",
+        "plan_revision": "7d72fe87aad57eee0447657406bfd8e0c09aaf3a50cdc337357d4b73d386a0b7",
+        "source_revision": 1,
+        "revision_before": 1,
+        "state_versions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "candidate_id": "a5cba46d47d6ebd985a0e83f3117dd3c08a7b74384c4f156b156a86e0f7e53a6",
+        "source_set_id": "a9cf6889-66ee-51c4-8622-102716786481",
+        "instance_id": "ac83f9b1-a57d-5f4e-91b6-4107a6a5fd77",
+        "target_set_uuid": "52d8dec8-c4c2-5252-8302-e9b8755ad183",
+        "source_work_position": 1,
+        "target_work_position": 1,
+        "strategy": "double_progression",
+        "plan_before": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 60.0,
+          "reps_max": 12,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "plan_after": {
+          "load_basis": "external_total_kg",
+          "load_unit": "kg",
+          "load_value": 65.0,
+          "reps_max": 8,
+          "reps_min": 8,
+          "rest_seconds": 180.0,
+          "rir": 2.0
+        },
+        "check_reasons": [],
+        "plan_checked": false,
+        "recorded_at": "2026-12-14T09:39:14.103456+00:00",
+        "target_event_id": "97c241e6-ecb3-5b19-b7bc-78c039d48373",
+        "revision_after": 2
+      }
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "20fcc7e9-ce2d-5f66-ab6c-479b81f86b9b",
+          "side": "both",
+          "set_uuid": "52d8dec8-c4c2-5252-8302-e9b8755ad183",
+          "session_id": 4,
+          "session_exercise_id": "ac83f9b1-a57d-5f4e-91b6-4107a6a5fd77",
+          "revision": 2,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 65.0,
+            "reps_max": 8,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    }
+  },
+  "aborted_warmup_no_permission": {
+    "permission": false,
+    "input": [
+      {
+        "equipment": "73699625-e247-593c-bdec-6ced26138e45",
+        "side": "both",
+        "set_uuid": "ecbde871-fea3-5d09-92fd-9dcb1660db7c",
+        "session_id": 1,
+        "session_exercise_id": "821164dd-c90e-52d5-8bbd-eab71f5a81ec",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "completed",
+        "ended_at": "2026-12-09T09:40:14.242346+00:00",
+        "load_value": "60",
+        "reps": 12,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      },
+      {
+        "equipment": "73699625-e247-593c-bdec-6ced26138e45",
+        "side": "both",
+        "set_uuid": "a0f81bd0-ddfe-562e-a268-d962616af058",
+        "session_id": 2,
+        "session_exercise_id": "9f6c8753-8b78-5818-ab6f-620336d88cd8",
+        "revision": 1,
+        "set_type": "work",
+        "completion_state": "aborted",
+        "ended_at": "2026-12-11T09:40:14.254045+00:00",
+        "load_value": "60",
+        "reps": 0,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "pain",
+        "pain_flag": 1,
+        "planned": {}
+      },
+      {
+        "equipment": "73699625-e247-593c-bdec-6ced26138e45",
+        "side": "both",
+        "set_uuid": "f69ece04-3165-5ea7-be20-e0cd9c0f0d53",
+        "session_id": 3,
+        "session_exercise_id": "4d9bc7c0-4b80-5363-9849-4d0bb9f7f680",
+        "revision": 1,
+        "set_type": "warmup",
+        "completion_state": "completed",
+        "ended_at": "2026-12-13T09:40:14.262716+00:00",
+        "load_value": "20",
+        "reps": 5,
+        "rir": 2.0,
+        "quality_status": "acceptable",
+        "stop_reason": "target_rir",
+        "pain_flag": 0,
+        "planned": {}
+      }
+    ],
+    "target": {
+      "equipment": "73699625-e247-593c-bdec-6ced26138e45",
+      "side": "both",
+      "set_uuid": "02e9412a-53ea-56af-8b3c-b985062b297e",
+      "session_id": 4,
+      "session_exercise_id": "25f9221e-bb25-55ed-b4d3-0709f88e8404",
+      "revision": 1,
+      "set_type": "work",
+      "completion_state": "draft",
+      "ended_at": null,
+      "load_value": null,
+      "reps": null,
+      "rir": null,
+      "quality_status": null,
+      "stop_reason": null,
+      "pain_flag": null,
+      "planned": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 180.0,
+        "rir": 2.0
+      }
+    },
+    "today": {
+      "version": "pretraining-reading-6",
+      "headline": "杠铃平板卧推｜已有实绩，尚不能判断趋势",
+      "brief": "近 30 天，合计外重 60 kg，第 1 组 12 次，仅有一次实绩。",
+      "followup": "",
+      "history_notice": "",
+      "alert": "",
+      "state": "verify",
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "reason": "相同条件下的可比记录还不够。",
+      "reassess": "下次同条件下核对同一组位。",
+      "body": "",
+      "current_plan": "杠铃平板卧推第 1 组，今天计划 合计外重 60 kg × 8–12 次，计划余力 2 次。12 月 9 日记录 合计外重 60 kg × 12 次。",
+      "group_changes": "",
+      "instance_id": "25f9221e-bb25-55ed-b4d3-0709f88e8404"
+    },
+    "actions": [
+      {
+        "id": "25f9221e-bb25-55ed-b4d3-0709f88e8404",
+        "side": "both",
+        "source_selection": [
+          "ecbde871-fea3-5d09-92fd-9dcb1660db7c"
+        ],
+        "restriction_records": [
+          "f69ece04-3165-5ea7-be20-e0cd9c0f0d53"
+        ],
+        "symptom_matches": [],
+        "review": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "current_advice": {
+          "status": "verify",
+          "candidate_permitted": true,
+          "limitations": [],
+          "pending": [],
+          "record_refs": []
+        },
+        "bridge_options": 0,
+        "candidates": []
+      }
+    ],
+    "attempt": {
+      "status": "error",
+      "message": "该安排没有可写入的授权数值；输入已保留",
+      "adoption": null
+    },
+    "after": {
+      "rows": [
+        {
+          "equipment": "73699625-e247-593c-bdec-6ced26138e45",
+          "side": "both",
+          "set_uuid": "02e9412a-53ea-56af-8b3c-b985062b297e",
+          "session_id": 4,
+          "session_exercise_id": "25f9221e-bb25-55ed-b4d3-0709f88e8404",
+          "revision": 1,
+          "set_type": "work",
+          "completion_state": "draft",
+          "ended_at": null,
+          "load_value": null,
+          "reps": null,
+          "rir": null,
+          "quality_status": null,
+          "stop_reason": null,
+          "pain_flag": null,
+          "planned": {
+            "load_basis": "external_total_kg",
+            "load_unit": "kg",
+            "load_value": 60.0,
+            "reps_max": 12,
+            "reps_min": 8,
+            "rest_seconds": 180.0,
+            "rir": 2.0
+          }
+        }
+      ],
+      "events": [
+        "reject_session_review_option"
+      ]
+    }
+  }
+}

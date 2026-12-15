@@ -1,0 +1,213 @@
+{
+  "source": "401b4e61",
+  "synthetic": true,
+  "viewport": "390x844",
+  "errors": [],
+  "browser": "159.0.8154.6",
+  "01_offline": {
+    "server": {},
+    "ui": {
+      "notice": "目录、模板和最近训练已缓存在这台设备。可断网继续记录。",
+      "queue": "4 个事件待同步；本机保存 1 场训练。",
+      "conflicts": "",
+      "reps": [
+        "10"
+      ],
+      "local_session_count": 1,
+      "current_set_revision": 2,
+      "pending": [
+        "start_session",
+        "add_exercise",
+        "add_set",
+        "edit_set"
+      ],
+      "local_status": "in_progress"
+    }
+  },
+  "backup_token_blank": true,
+  "02_restored": {
+    "server": {},
+    "ui": {
+      "notice": "",
+      "queue": "4 个事件待同步；本机保存 1 场训练。",
+      "conflicts": "",
+      "reps": [
+        "10"
+      ],
+      "local_session_count": 1,
+      "current_set_revision": 2,
+      "pending": [
+        "start_session",
+        "add_exercise",
+        "add_set",
+        "edit_set"
+      ],
+      "local_status": "in_progress"
+    }
+  },
+  "03_synced": {
+    "server": {
+      "revision": 1,
+      "session_status": "in_progress",
+      "session_rpe": null,
+      "duration_seconds": null,
+      "ended_at": null,
+      "feedback": null,
+      "completed_sets": 1,
+      "sets": [
+        {
+          "revision": 2,
+          "reps": 10,
+          "rir": 2.0,
+          "completion_state": "completed"
+        }
+      ],
+      "unresolved": 0,
+      "session_count": 1
+    },
+    "ui": {
+      "notice": "全部待发送事件已收到回执；重复请求不会增加真实训练组。",
+      "queue": "0 个事件待同步；本机保存 1 场训练。",
+      "conflicts": "",
+      "reps": [
+        "10"
+      ],
+      "local_session_count": 1,
+      "current_set_revision": 2,
+      "pending": [],
+      "local_status": "in_progress"
+    }
+  },
+  "04_conflict": {
+    "server": {
+      "revision": 1,
+      "session_status": "in_progress",
+      "session_rpe": null,
+      "duration_seconds": null,
+      "ended_at": null,
+      "feedback": null,
+      "completed_sets": 1,
+      "sets": [
+        {
+          "revision": 3,
+          "reps": 9,
+          "rir": 2.0,
+          "completion_state": "completed"
+        }
+      ],
+      "unresolved": 1,
+      "session_count": 1
+    },
+    "ui": {
+      "notice": "同步未完成：发现版本冲突；请选择保留哪一版本后再同步。草稿和原事件仍在本机。",
+      "queue": "0 个事件待同步；本机保存 1 场训练。",
+      "conflicts": "同一组出现另一版本，原事实未被覆盖。\n\n当前：30 kg × 9；提交：30 × 8\n\n保留当前应用我的更改",
+      "reps": [
+        "8"
+      ],
+      "local_session_count": 1,
+      "current_set_revision": 3,
+      "pending": [],
+      "local_status": "in_progress"
+    }
+  },
+  "05_keep_current": {
+    "server": {
+      "revision": 1,
+      "session_status": "in_progress",
+      "session_rpe": null,
+      "duration_seconds": null,
+      "ended_at": null,
+      "feedback": null,
+      "completed_sets": 1,
+      "sets": [
+        {
+          "revision": 3,
+          "reps": 9,
+          "rir": 2.0,
+          "completion_state": "completed"
+        }
+      ],
+      "unresolved": 0,
+      "session_count": 1
+    },
+    "ui": {
+      "notice": "全部待发送事件已收到回执；重复请求不会增加真实训练组。",
+      "queue": "0 个事件待同步；本机保存 1 场训练。",
+      "conflicts": "",
+      "reps": [
+        "8"
+      ],
+      "local_session_count": 1,
+      "current_set_revision": 3,
+      "pending": [],
+      "local_status": "in_progress"
+    }
+  },
+  "06_reconnect": {
+    "server": {
+      "revision": 1,
+      "session_status": "in_progress",
+      "session_rpe": null,
+      "duration_seconds": null,
+      "ended_at": null,
+      "feedback": null,
+      "completed_sets": 1,
+      "sets": [
+        {
+          "revision": 3,
+          "reps": 9,
+          "rir": 2.0,
+          "completion_state": "completed"
+        }
+      ],
+      "unresolved": 0,
+      "session_count": 1
+    },
+    "ui": {
+      "notice": "目录、模板和最近训练已缓存在这台设备。可断网继续记录。",
+      "queue": "0 个事件待同步；本机保存 1 场训练。",
+      "conflicts": "",
+      "reps": [
+        "8"
+      ],
+      "local_session_count": 1,
+      "current_set_revision": 3,
+      "pending": [],
+      "local_status": "in_progress"
+    }
+  },
+  "07_after_edit_only_rir": {
+    "server": {
+      "revision": 1,
+      "session_status": "in_progress",
+      "session_rpe": null,
+      "duration_seconds": null,
+      "ended_at": null,
+      "feedback": null,
+      "completed_sets": 1,
+      "sets": [
+        {
+          "revision": 4,
+          "reps": 8,
+          "rir": 1.0,
+          "completion_state": "completed"
+        }
+      ],
+      "unresolved": 0,
+      "session_count": 1
+    },
+    "ui": {
+      "notice": "全部待发送事件已收到回执；重复请求不会增加真实训练组。",
+      "queue": "0 个事件待同步；本机保存 1 场训练。",
+      "conflicts": "",
+      "reps": [
+        "8"
+      ],
+      "local_session_count": 1,
+      "current_set_revision": 4,
+      "pending": [],
+      "local_status": "in_progress"
+    }
+  }
+}

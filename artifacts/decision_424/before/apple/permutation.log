@@ -1,0 +1,39 @@
+.................F                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_overview_direct_training_counts_only_completed_facts ___________
+
+isolated_workspace = PosixPath('$R/tmp/pytest-of-sn_maozhifang/pytest-10/test_overview_direct_training_0/.local/healthzip.sqlite3')
+
+    def test_overview_direct_training_counts_only_completed_facts(isolated_workspace):
+        app = AppTest.from_file(str(APP), default_timeout=30).run()
+        assert_page_ok(app)
+        assert not app.metric  # Missing health data is not a wall of zero-filled cards.
+        assert not app.dataframe and not app.json
+        app.button(key="overview_open_training").click().run()
+        assert app.radio(key="main_workspace").value == "训练"
+        UI["send"](app, "start_session")
+        session = UI["snapshot"](app)["session"]
+        assert UI["send"](app, "add_exercises", {"session_id": session["session_uuid"],
+            "base_revision": session["revision"], "exercises": ["psa.ex.barbell_bench_press"]})["status"] == "saved"
+        row = UI["snapshot"](app)["session"]["sets"][0]
+        assert UI["send"](app, "save_set", {"set_id": row["set_uuid"], "base_revision": row["revision"],
+            "complete": True, "changes": {"load_value": "32.5", "load_unit": "kg", "reps": "8", "rir": 0}})["status"] == "saved"
+        go(app, "总览")
+>       assert next(item.value for item in app.metric if item.label == "完成训练") == "0 次"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+$R/base/tests/integration/test_workspace_switching.py:166: StopIteration
+----------------------------- Captured stderr call -----------------------------
+2026-12-14 17:43:29.810 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-14 17:43:30.843 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-14 17:43:30.913 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-14 17:43:30.998 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/integration/test_workspace_switching.py::test_overview_direct_training_counts_only_completed_facts
+1 failed, 17 passed in 8.57s

@@ -1,0 +1,1138 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>月报 · 签发只读回放</title>
+ <style>:root {
+  --hz-bg:#0B0F14; --hz-card:#141A22; --hz-border:#2B3543;
+  --hz-text:#F1F5F9; --hz-muted:#A3AFBF; --hz-accent:#38BFA3;
+  --hz-radius:14px; --hz-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+html,body,[data-testid="stApp"] {background:var(--hz-bg);color:var(--hz-text);font-family:var(--hz-font);}
+[data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none;}
+[data-testid="stMain"] {margin:0;}
+[data-testid="stMainBlockContainer"] {max-width:1328px;padding:24px 40px 32px;min-width:0;}
+[data-testid="stVerticalBlock"] {gap:20px;min-width:0;}
+[data-testid="stMarkdownContainer"] table {display:block;max-width:100%;overflow-x:auto;}
+h1,h2,h3,h4,p,label,button,input,select,textarea {font-family:var(--hz-font);}
+h1 {font-size:32px;font-weight:680;letter-spacing:-.6px;}
+h2 {font-size:26px;font-weight:650;letter-spacing:-.35px;}
+h3 {font-size:20px;font-weight:620;}
+p {line-height:1.6;}
+[data-testid="stApp"] [data-testid="stCaptionContainer"] {color:var(--hz-muted);opacity:1;}
+[data-testid="stCaptionContainer"] p {color:var(--hz-muted);}
+a {color:var(--hz-accent);text-underline-offset:3px;}
+[data-testid="stApp"] [data-testid="stMain"] button,
+[data-testid="stPopoverBody"] button,
+[data-baseweb="select"] {min-height:44px;border-radius:10px;}
+[data-testid="stApp"] [data-testid="stMain"] input,
+[data-testid="stApp"] [data-testid="stMain"] textarea,
+[data-testid="stApp"] [data-testid="stMain"] select {font-size:16px;min-height:44px;}
+[data-testid="stNumberInput"] [data-baseweb="input"],
+[data-testid="stNumberInput"] [data-baseweb="base-input"] {min-height:44px;}
+[data-testid="stButton"] button {border:1px solid var(--hz-border);background:var(--hz-card);color:var(--hz-text);}
+[data-testid="stButton"] button[kind="primary"], [data-testid="stFormSubmitButton"] button[kind="primary"] {background:var(--hz-accent);border-color:var(--hz-accent);color:var(--hz-bg);font-weight:650;}
+[data-testid="stButton"] button:hover {border-color:var(--hz-accent);}
+button:focus-visible,input:focus-visible,summary:focus-visible {outline:2px solid var(--hz-accent);outline-offset:3px;}
+[data-testid="stMetric"] {padding:20px;background:var(--hz-card);border:1px solid var(--hz-border);border-radius:var(--hz-radius);min-width:0;}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;letter-spacing:-.8px;font-size:32px;}
+[data-testid="stMetricLabel"] {color:var(--hz-muted);}
+[data-testid="stMetricDelta"] {color:var(--hz-muted);}
+[data-testid="stMetricValue"],
+[data-testid="stMetricDelta"],
+[data-testid="stMetricValue"] > *,
+[data-testid="stMetricDelta"] > *,
+[data-testid="stMetricValue"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stMetricDelta"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stMetricLabel"] p {min-width:0;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;}
+[data-testid="stMetricDelta"] {height:auto;max-height:none;align-items:flex-start;}
+[data-testid="stMetricDelta"] svg {flex-shrink:0;}
+[data-testid="stExpander"] {border:1px solid var(--hz-border);border-radius:12px;background:transparent;}
+[data-testid="stExpander"] summary {min-height:48px;}
+[data-testid="stAlert"] {border-radius:10px;}
+[data-testid="stAlert"] svg {width:18px;height:18px;flex:0 0 18px;}
+[data-testid="stPlotlyChart"] {border:1px solid var(--hz-border);border-radius:var(--hz-radius);padding:12px 4px;background:var(--hz-card);}
+.st-key-app_header {border-bottom:1px solid var(--hz-border);padding-bottom:20px;margin-bottom:8px;}
+.st-key-app_header [data-testid="stVerticalBlock"] {gap:0;}
+.app-brand {white-space:nowrap;font-size:20px;letter-spacing:-.5px;font-weight:700;}
+.app-brand span {color:var(--hz-accent);margin-right:6px;}
+.st-key-desktop_navigation [role="radiogroup"] {justify-content:flex-end;gap:2px;flex-wrap:nowrap;}
+.st-key-desktop_navigation [data-testid="stRadioOption"] {margin:0;min-height:44px;padding:10px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;}
+.st-key-desktop_navigation [data-testid="stRadioOption"]:has(input:checked) {background:#1B3834;color:var(--hz-accent);}
+.st-key-desktop_navigation [data-testid="stRadioOption"] > div > div:first-child:not([data-testid="stMarkdownContainer"]) {display:none;}
+.st-key-desktop_navigation [data-testid="stRadioOption"] p {font-size:15px;}
+.st-key-desktop_navigation [data-testid="stRadioOption"]:has(input:focus-visible) {outline:2px solid var(--hz-accent);}
+.st-key-mobile_navigation {display:none;}
+.st-key-page_period [role="radiogroup"],.st-key-overview_period [role="radiogroup"] {gap:4px;}
+.st-key-page_period [data-testid="stRadioOption"],.st-key-overview_period [data-testid="stRadioOption"] {padding:8px 12px;min-height:44px;background:var(--hz-card);border:1px solid var(--hz-border);border-radius:9px;}
+.st-key-page_period [data-testid="stRadioOption"]:has(input:checked),.st-key-overview_period [data-testid="stRadioOption"]:has(input:checked) {border-color:var(--hz-accent);color:var(--hz-accent);}
+.st-key-page_period [data-testid="stRadioOption"]:has(input:focus-visible),.st-key-overview_period [data-testid="stRadioOption"]:has(input:focus-visible) {outline:2px solid var(--hz-accent);outline-offset:3px;}
+.st-key-page_period [data-testid="stRadioOption"] > div > div:first-child:not([data-testid="stMarkdownContainer"]),.st-key-overview_period [data-testid="stRadioOption"] > div > div:first-child:not([data-testid="stMarkdownContainer"]) {display:none;}
+.app-footer {margin-top:32px;padding-top:16px;border-top:1px solid var(--hz-border);font-size:12px;color:var(--hz-muted);}
+.hz-empty {padding:24px;border:1px dashed var(--hz-border);border-radius:var(--hz-radius);color:var(--hz-muted);}
+@media(max-width:1100px){
+  [data-testid="stMainBlockContainer"] {padding:20px 24px 28px;}
+  .st-key-desktop_navigation [data-testid="stRadioOption"] {padding:10px 8px;}
+}
+@media(max-width:900px){
+  .st-key-desktop_navigation {display:none;}
+  .st-key-mobile_navigation {display:block;}
+  .st-key-app_header > [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] {flex-wrap:nowrap;align-items:center;}
+  .st-key-app_header [data-testid="stColumn"] {width:auto;min-width:0;flex:1;}
+  .st-key-app_header [data-testid="stColumn"]:last-child {max-width:190px;}
+}
+@media(max-width:600px){
+  [data-testid="stMainBlockContainer"] {padding:16px 16px 24px;}
+  [data-testid="stVerticalBlock"] {gap:16px;}
+  h1 {font-size:27px;} h2 {font-size:24px;} h3 {font-size:19px;}
+  .st-key-app_header {padding-bottom:16px;margin-bottom:0;}
+  .app-brand {font-size:18px;}
+  [data-testid="stMetric"] {padding:16px;}
+  [data-testid="stMetricValue"] {font-size:29px;}
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {flex-wrap:wrap;gap:12px;}
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) > [data-testid="stColumn"] {flex:1 1 calc(50% - 12px);min-width:0;}
+  [data-testid="stMetricLabel"] p {font-size:13px;}
+}
+@media(prefers-reduced-motion:reduce){* {scroll-behavior:auto;}}
+
+/* Signed month reader. Flow is natural even when text is enlarged. */
+.hz-month {max-width:60rem;overflow-wrap:anywhere;}
+.hz-month [data-hz-brief="finding"] {white-space:pre-line;}
+.hz-month .hz-month-meta {font-size:1rem;color:var(--hz-accent);font-weight:600;}
+[data-testid="stMain"] .hz-month h2 {padding:0;margin:.65rem 0;font-size:1.25rem;line-height:1.55;letter-spacing:0;}
+[data-testid="stMain"] .hz-month h3 {padding:0;margin:0 0 .35rem;color:var(--hz-accent);font-size:1.125rem;}
+[data-testid="stMain"] .hz-month p {padding:0;margin:.5rem 0;font-size:1rem;line-height:1.6;}
+.hz-month section {background:var(--hz-card);border-left:3px solid var(--hz-accent);border-radius:0 12px 12px 0;
+                  padding:.65rem .9rem;margin:.8rem 0;}
+[data-testid="stMain"] .hz-month section p:last-child {margin-bottom:0;}
+[data-testid="stMain"] .hz-month :is(.hz-observation-link,.hz-observation-claim) {font-size:inherit;font-weight:inherit;color:inherit;
+    text-decoration:none;}
+.hz-month .hz-observation-link::after {display:inline-block;margin-left:.4em;font-size:1rem;
+    color:var(--hz-accent);font-weight:500;white-space:nowrap;}
+.hz-month [data-hz-brief="finding"] .hz-observation-link::after {content:"看原组 ›";}
+.hz-month [data-hz-brief="body"] .hz-observation-link::after {content:"看配对 ›";}
+.hz-month [data-hz-brief="action"] .hz-observation-link::after {content:"看依据 ›";}
+:is(.hz-observation-link,.hz-observation-claim):focus-visible {outline:2px solid var(--hz-accent);outline-offset:4px;}
+[data-testid="stMain"] .hz-month :is(.hz-observation-link,.hz-observation-claim):hover {color:var(--hz-accent);}
+@media(max-width:600px){
+    [data-testid="stMainBlockContainer"]:has(.hz-month) {padding-top:10px;}
+    [data-testid="stMainBlockContainer"]:has(.hz-month) .st-key-app_header {padding-bottom:8px;}
+    [data-testid="stVerticalBlock"]:has(.hz-month) {gap:8px;}
+}
+@media(min-width:900px){
+    [data-testid="stMain"] .hz-month h2 {font-size:1.5rem;}
+    .hz-month section {padding:1.1rem 1.3rem;}
+}
+
+/* Materials belong to controls. The data has a stable opaque surface. */
+:root {
+  --hz-bg:#ecf3fa; --hz-card:#fff; --hz-border:#c9d8e3; --hz-muted:#455c72;
+  --hz-text:#102439; --hz-accent:#007569; --hz-button:#006e65; --hz-on:#fff;
+  --hz-control:#eef4f8; --hz-selected:#d5f5ed; --hz-rim:#ffffffc9; --hz-highlight:#ffffffed;
+  --hz-glass:#f6fbffe0; --hz-shadow:#21395413; --hz-old:#607891; --hz-warn:#a53d0a;
+  --hz-purple:#5838ae; --hz-focus:#075ca7; --hz-grid:#dae3ec; --hz-soft:#edeaff;
+  --hz-aurora:radial-gradient(ellipse 76% 24rem at 3% 1%,#acf2e5,transparent),
+    radial-gradient(ellipse 78% 30rem at 95% 0%,#ccd4ff,transparent);
+  color-scheme:light;
+}
+:root:has([data-hz-theme="dark"]) {
+  --hz-bg:#0c1724; --hz-card:#142535; --hz-border:#344b5f; --hz-muted:#b6c9dc;
+  --hz-text:#eef5ff; --hz-accent:#54e0c4; --hz-button:#53dfc4; --hz-on:#062b30;
+  --hz-control:#1c3246; --hz-selected:#10443f; --hz-rim:#ffffff30; --hz-highlight:#ffffff18;
+  --hz-glass:#102333ed; --hz-shadow:#0002; --hz-old:#95abc5; --hz-warn:#ffb386;
+  --hz-purple:#c6b6ff; --hz-focus:#96d1ff; --hz-grid:#38536a; --hz-soft:#332d58;
+  --hz-aurora:radial-gradient(ellipse 68% 24rem at 3% 1%,#104040,transparent),
+    radial-gradient(ellipse 78% 30rem at 95% 0%,#202c50,transparent);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:has([data-hz-theme="system"]) {
+  --hz-bg:#0c1724; --hz-card:#142535; --hz-border:#344b5f; --hz-muted:#b6c9dc;
+  --hz-text:#eef5ff; --hz-accent:#54e0c4; --hz-button:#53dfc4; --hz-on:#062b30;
+  --hz-control:#1c3246; --hz-selected:#10443f; --hz-rim:#ffffff30; --hz-highlight:#ffffff18;
+  --hz-glass:#102333ed; --hz-shadow:#0002; --hz-old:#95abc5; --hz-warn:#ffb386;
+  --hz-purple:#c6b6ff; --hz-focus:#96d1ff; --hz-grid:#38536a; --hz-soft:#332d58;
+  --hz-aurora:radial-gradient(ellipse 68% 24rem at 3% 1%,#104040,transparent),
+    radial-gradient(ellipse 78% 30rem at 95% 0%,#202c50,transparent);
+  color-scheme:dark;
+}}
+body [data-testid=stApp] {
+  color:var(--hz-text);background:var(--hz-aurora),var(--hz-bg);background-attachment:fixed;
+  font:1rem/1.45 var(--hz-font);font-variant-numeric:tabular-nums;
+}
+body [data-testid=stMainBlockContainer] {max-width:1240px;padding: max(env(safe-area-inset-top),.6rem) 1.6rem 3rem}
+body [data-testid=stVerticalBlock] {gap:.75rem}
+body :is([data-testid=stWidgetLabel], [data-testid=stMarkdownContainer], [data-testid=stExpander], [data-testid=stRadioOption], [data-testid=stHeading]) {color:var(--hz-text)}
+body [data-testid=stMarkdownContainer] :is(p,h1,h2,h3,h4,li),body [data-testid=stWidgetLabel] p {color:inherit}
+body :is([data-testid=stApp], [data-testid=stPopoverBody]) button:not([kind=primary]):not([data-hz-chart]) {
+  color:var(--hz-text);background:var(--hz-card);border-color:var(--hz-border);
+}
+body :is([data-testid=stApp], [data-testid=stPopoverBody]) button[kind=primary] {
+  color:var(--hz-on);background:var(--hz-button);border-color:var(--hz-button)
+}
+body button [data-testid=stMarkdownContainer],body button p {color:inherit!important}
+body :is([data-testid=stApp],[data-testid=stPopoverBody]) button:disabled {opacity:1!important;color:var(--hz-muted)!important;background:var(--hz-control)!important;border-style:dashed}
+body [data-testid=stApp] :where(a) {color:var(--hz-accent)}
+body [data-testid=stMain] :is(button,input,select,summary,a,[tabindex]):focus-visible,body [data-testid=stPopoverBody] :focus-visible {
+  outline:3px solid var(--hz-focus)!important;outline-offset:2px;scroll-margin-block:6rem
+}
+body [data-testid=stMain] {scroll-padding-top:5rem;scroll-padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+body [data-testid=stMain] button:active:not(:disabled) {box-shadow:inset 0 0 0 2px var(--hz-accent)}
+body :is([data-testid=stPopoverBody],[data-baseweb=popover]>div,[data-baseweb=menu],[role=listbox],[role=option],
+  [data-baseweb=calendar],[data-testid=stDialog] [role=dialog],[data-testid=stExpander] details,
+  [data-baseweb=input],[data-baseweb=base-input],[data-baseweb=select]>div,[data-baseweb=textarea],
+  [data-testid=stAlertContainer]) {background:var(--hz-card)!important;color:var(--hz-text)!important;border-color:var(--hz-border)}
+body :is([data-baseweb=select], [data-baseweb=input], [data-baseweb=textarea],[data-testid=stPopoverBody]) :is(input,textarea,svg,[role=combobox]) {color:var(--hz-text);-webkit-text-fill-color:var(--hz-text)}
+body :is(input,textarea)::placeholder {color:var(--hz-muted);-webkit-text-fill-color:var(--hz-muted)}
+body [data-baseweb=select] > div > div {color:var(--hz-text)}
+body :is([role=option]:hover,[role=option][aria-selected=true]) {background:var(--hz-selected)!important;color:var(--hz-accent)!important}
+body [data-testid=stExpander] summary {color:var(--hz-text)}
+body [data-testid=stExpander] summary:hover {color:var(--hz-accent);background:var(--hz-control)}
+body [data-testid=stPopoverBody] {border-radius:1.25rem;box-shadow:0 8px 25px var(--hz-shadow)}
+body :is(.st-key-app_header,.hz-glass) {
+  background:var(--hz-control);border:1px solid var(--hz-rim);color:var(--hz-text);
+  border-radius:1.7rem;box-shadow:inset 0 1px 1px var(--hz-highlight),0 6px 18px var(--hz-shadow)
+}
+body .st-key-app_header {padding:.24rem .48rem .24rem .7rem;position:sticky;top:max(.4rem,env(safe-area-inset-top));z-index:40;margin:0}
+body .st-key-app_header [data-testid=stHorizontalBlock] {gap:.35rem;flex-wrap:nowrap;align-items:center}
+body .st-key-app_header [data-testid=stColumn] {min-width:0;width:auto;flex:0 0 auto}
+body .st-key-app_header [data-testid=stColumn]:nth-child(2) {flex:1 1 auto}
+body .st-key-app_header [data-testid=stColumn]:last-child {flex:0 0 auto}
+body .st-key-app_header .app-brand {display:flex;align-items:center;gap:.4rem;color:var(--hz-text);font-size:1.125rem}
+.app-brand svg {border-radius:32%;background:linear-gradient(145deg,#009882,#005669);box-shadow:0 2px 6px #00556524}
+body .st-key-app_header [data-testid=stPopover] button {padding:0 .65rem;border:0;border-radius:2rem!important;font-weight:600}
+body .st-key-app_header [data-testid=stPopover] button p {font-size:.95rem}
+body .st-key-app_header [data-testid=stPopover] button svg {color:inherit}
+body .st-key-app_header [data-testid=stColumn] [data-testid=stVerticalBlock] {gap:0}
+body .st-key-desktop_navigation [role=radiogroup] {justify-content:center}
+body :is(.st-key-training_section,.st-key-desktop_navigation) [role=radiogroup] {gap:.25rem}
+body :is(.st-key-training_section,.st-key-desktop_navigation) [data-testid=stRadioOption] {
+  padding:.4rem 1rem;margin:0;min-height:44px;align-items:center;justify-content:center;border-radius:2rem;cursor:pointer;
+}
+body :is(.st-key-training_section,.st-key-desktop_navigation) [data-testid=stRadioOption]>div:first-child:not([data-testid=stMarkdownContainer]),
+body :is(.st-key-training_section,.st-key-desktop_navigation) [data-testid=stRadioOption]>div>div:first-child:not([data-testid=stMarkdownContainer]) {display:none}
+body :is(.st-key-training_section,.st-key-desktop_navigation) [data-testid=stRadioOption]:has(input:checked) {
+  background:var(--hz-card);box-shadow:0 3px 10px var(--hz-shadow);font-weight:700
+}
+body [data-testid=stRadioOption]:has(input:checked) p {font-weight:700;color:var(--hz-accent)}
+body [data-testid=stRadioOption]:has(input:focus-visible) {outline:3px solid var(--hz-focus);outline-offset:1px}
+body .st-key-training_section [data-testid=stRadioOption] {padding:.25rem .65rem}
+body .st-key-training_section [data-testid=stRadioOption] p {font-size:.94rem}
+body :is(.st-key-report_tools,.st-key-generated_tools) {justify-content:flex-start;align-items:center}
+body [data-testid=stMain] :is(.st-key-report_tools,.st-key-generated_tools) button {border-radius:1.6rem;padding:.4rem .8rem}
+/* Plotly draws the data, controls and hover layer in separate SVGs.
+   Only the paper and plot backgrounds should be opaque. */
+body .js-plotly-plot .svg-container > svg.main-svg:first-of-type {background:var(--hz-card)!important}
+body .js-plotly-plot :is(.bglayer .bg,.legend .bg) {fill:var(--hz-card)!important}
+body .js-plotly-plot :is(.xtick,.ytick,.g-xtitle,.g-ytitle,.legend,.hoverlayer,.gtitle) text,
+body .js-plotly-plot .hoverlayer tspan {fill:var(--hz-text)!important}
+body .js-plotly-plot .hoverlayer path {fill:var(--hz-card)!important;stroke:var(--hz-old)!important}
+body .js-plotly-plot .gridlayer path {stroke:var(--hz-grid)!important}
+body .js-plotly-plot .draglayer :focus-visible {outline:3px solid var(--hz-focus)}
+body [data-testid=stMetricDelta] {
+  color:var(--hz-text)!important;background:var(--hz-control)!important;border-radius:8px;
+  max-width:100%;padding:.125rem .375rem;line-height:1.5
+}
+body [data-testid=stMetricDelta] :is(p,svg) {color:inherit!important}
+body .st-key-calendar_fact,body .st-key-overview_workouts,body [class*="st-key-body_topic_"] {
+  background:var(--hz-card);border-color:var(--hz-border);border-radius:var(--hz-radius)
+}
+body .st-key-calendar_fact strong {font-size:1.45rem;font-variant-numeric:tabular-nums}
+@media(forced-colors:active) {
+  body .js-plotly-plot .point,body .js-plotly-plot .point path {fill:CanvasText!important}
+  body .js-plotly-plot .js-line {stroke:CanvasText!important}
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  body:has([data-material=glass]) :is(.st-key-app_header,.hz-glass) {
+    background:var(--hz-glass);backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px)
+  }
+}
+@media(max-width:900px) {
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:12rem;margin-left:auto}
+}
+@media(max-width:600px) {
+  body [data-testid=stMainBlockContainer]{padding:.44rem max(12px,env(safe-area-inset-right)) 2rem max(12px,env(safe-area-inset-left))}
+  body [data-testid=stVerticalBlock] {gap:.45rem}
+  body .st-key-app_header {padding:.2rem .3rem .2rem .55rem}
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:8rem}
+  body .st-key-app_header [data-testid=stPopover] button {padding:0 .44rem}
+  body [data-testid=stMain] :is(.st-key-report_tools,.st-key-generated_tools) button {padding:.3rem .57rem}
+}
+@media(max-width:22rem) {
+  body .st-key-app_header .app-brand b {display:none}
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:none}
+  body .st-key-app_header {position:static}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  body:has([data-material]) :is(.st-key-app_header,.hz-glass) {background:var(--hz-card);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:currentColor}
+}
+@media(prefers-reduced-motion:reduce) {* {transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-height:500px) {body .st-key-app_header {position:static}}
+body .app-brand .hz-logo {display:block;width:2rem;height:2rem;margin:0;flex:none;border-radius:.7rem;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 17h6l4-10 6 18 4-12 2 4h4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(145deg,#008c78,#005669)}
+/* Streamlit uses React Aria for inputs and comboboxes on recent hosts. */
+body :is([data-testid$="InputRootElement"],[data-testid=stTextArea] textarea,
+  .react-aria-ComboBox>div,.react-aria-DatePicker>div,.react-aria-DateInput,
+  .react-aria-NumberField>div,.react-aria-Popover,.react-aria-ListBox) {
+  background:var(--hz-card)!important;border-color:var(--hz-old);color:var(--hz-text)!important
+}
+body :is([data-testid=stPopoverBody],[data-testid=stApp]) :is(input,textarea,[role=combobox],[role=spinbutton]) {color:var(--hz-text);-webkit-text-fill-color:var(--hz-text)}
+body :is([data-testid=stPopoverBody],[data-testid=stApp]) :is(input,textarea)::placeholder {color:var(--hz-muted);-webkit-text-fill-color:var(--hz-muted)}
+body [data-testid=stCaptionContainer] p {color:var(--hz-muted)!important}
+body [data-testid=stText] > span {color:var(--hz-text)}
+body [data-testid=stMultiSelect] [data-tag] {
+  color:var(--hz-text);background:var(--hz-selected);height:auto;max-width:100%
+}
+body [data-testid=stMultiSelect] [data-tag] > span {
+  color:var(--hz-text);white-space:normal;overflow-wrap:anywhere
+}
+body :is([data-testid=stApp],[data-testid=stPopoverBody]) :is([role=combobox],button,[data-testid$="InputRootElement"]) {min-height:44px}
+/* The host can set its own scheme on the application or a portal. */
+:root {--hz-scheme:light}
+:root:has([data-hz-theme=dark]) {--hz-scheme:dark}
+@media(prefers-color-scheme:dark){:root:has([data-hz-theme=system]) {--hz-scheme:dark}}
+html:root,body,body [data-testid=stApp],body [data-testid=stMain],body [data-testid=stPopoverBody],body .hz-decisions {color-scheme:var(--hz-scheme)!important}
+body .st-key-app_header {container-type:inline-size;container-name:navigation}
+@container navigation (max-width:20rem) {
+  body .st-key-app_header .app-brand b {display:none}
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {max-width:none}
+}
+/* Keep whole labels on small screens, including when the root font grows.
+   A column wraps as a unit before a measurement or its action would truncate. */
+@media(max-width:600px) {
+  body [data-testid=stMain]:has(.st-key-overview_period)
+    [data-testid=stHorizontalBlock]:has(> [data-testid=stColumn] [data-testid=stMetric]) > [data-testid=stColumn] {
+    flex:1 1 max(10rem,calc(50% - 12px))
+  }
+  body [data-testid=stMain]:has(.st-key-overview_period) [data-testid=stButton] button
+    :is([data-testid=stMarkdownContainer],p) {
+    white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere
+  }
+}
+
+.hz-decisions,.hz-proof,.hz-signed-text {
+  color:var(--hz-text);font:1rem/1.42 var(--hz-font);font-variant-numeric:tabular-nums;
+  width:100%;min-width:0;overflow-wrap:anywhere
+}
+.hz-decisions {margin:0 auto;max-width:72rem}
+.hz-decisions *,.hz-proof * {box-sizing:border-box;min-width:0}
+.hz-decisions .hz-header {margin:.2rem .25rem .7rem}
+body [data-testid=stMain] .hz-headline {margin:.22rem 0 .25rem;padding:0;color:var(--hz-text);font:750 clamp(1.47rem,2.2vw,1.85rem)/1.24 var(--hz-font);letter-spacing:-.035em}
+.hz-kicker,.hz-caption,.hz-between,.hz-control-line,.hz-selection,.hz-legend,.hz-sleep-times,.hz-proof-head,.hz-toggle {display:flex;align-items:center;gap:.4rem}
+.hz-kicker,.hz-note,.hz-source,.hz-update,.hz-legend {font-size:.9rem;line-height:1.45;color:var(--hz-muted)}
+.hz-kicker {font-weight:650;color:var(--hz-accent)}
+.hz-icon {display:inline-flex;align-items:center;justify-content:center;border-radius:.6rem;background:var(--hz-selected);color:var(--hz-accent);padding:.23rem;flex:none}
+.hz-icon.calendar {background:none;padding:0}
+.hz-icon svg {height:1.18rem;width:1.18rem;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
+.hz-icon.sleep {color:var(--hz-purple);background:var(--hz-soft)}
+.hz-grid,.hz-side {display:grid;gap:.65rem;align-items:start;grid-template-columns:minmax(0,1fr)}
+.hz-caption {font-size:1.06rem;font-weight:700}
+.hz-between,.hz-selection,.hz-sleep-times,.hz-proof-head {justify-content:space-between;flex-wrap:wrap}
+body [data-testid=stMain] :is(.hz-decisions,.hz-proof) button[data-hz-chart] {
+  color:inherit;font:inherit;cursor:pointer;background:transparent;border:0;padding:0;line-height:1.4;
+  margin:0;white-space:normal;text-align:left;min-width:44px;min-height:44px;
+  -webkit-tap-highlight-color:transparent;transition:background-color .14s,box-shadow .14s
+}
+body [data-testid=stMain] :is(.hz-decisions,.hz-proof) button[data-hz-chart]:hover {background:var(--hz-control)}
+body [data-testid=stMain] .hz-decisions .hz-sheet {
+  display:block;width:100%;padding:.78rem 1rem;border-radius:1.36rem;box-shadow:0 5px 15px var(--hz-shadow);
+  background:var(--hz-card);color:var(--hz-text);border:1px solid var(--hz-rim)
+}
+body [data-testid=stMain] .hz-decisions button.hz-sheet:hover {box-shadow:inset 0 0 0 2px var(--hz-accent)}
+.hz-toggle {gap:0;padding:2px;background:var(--hz-control);border-radius:1.75rem}
+body [data-testid=stMain] .hz-toggle button[data-hz-chart] {padding:0 .64rem;border-radius:1.6rem;font-size:.91rem;font-weight:600;text-align:center;color:var(--hz-muted)}
+body [data-testid=stMain] .hz-toggle button[data-hz-chart][aria-pressed=true] {background:var(--hz-card);color:var(--hz-accent);box-shadow:0 2px 7px var(--hz-shadow);font-weight:750}
+.hz-legend {gap:.85rem;font-size:.88rem;flex-wrap:wrap;margin:.4rem 0 .1rem}
+.hz-prev:before,.hz-latest:before {content:"";display:inline-block;width:.68rem;height:.68rem;border-radius:50%;background:var(--hz-old);margin-right:.32rem}
+.hz-latest:before {background:var(--hz-accent);border-radius:.15rem}
+.hz-dates {margin:.4rem 0}
+body [data-testid=stMain] .hz-decisions button.hz-week-row {
+  display:grid;width:100%;grid-template-columns:41% 1fr 4rem;gap:.4rem;align-items:center;padding:.55rem 0;
+  border-radius:0;border-bottom:1px solid var(--hz-grid)
+}
+.hz-row-label {display:grid;gap:2px}
+.hz-bars {display:grid;gap:.25rem;padding-right:1.6rem}
+.hz-bar-line {display:flex;gap:.32rem;align-items:center}
+.hz-bar {display:block;flex:none;height:.58rem;border-radius:1rem;background:var(--hz-old)}
+.hz-bar.current {height:.76rem;background:var(--hz-accent)}
+.hz-num {white-space:nowrap;font-size:.92rem;font-weight:670;line-height:1.24}
+.hz-bar.current+.hz-num,.hz-delta {color:var(--hz-accent)}
+.hz-delta {font-weight:710;text-align:right;font-size:.96rem}
+.hz-delta.fall,.hz-barrier {color:var(--hz-warn)}
+.hz-sleep-times {margin:.22rem 0 .1rem;font-size:1.02rem}
+body [data-testid=stMain] .hz-decisions .hz-more {font-weight:650;font-size:.94rem;color:var(--hz-accent)}
+.hz-body-copy {display:block;font-size:1rem;line-height:1.45;margin-top:.27rem}
+.hz-task .hz-step {font-weight:650;margin:.33rem 0}
+.hz-safety {font-size:1rem;line-height:1.44;padding-left:.6rem;border-left:3px solid var(--hz-accent)}
+.hz-update {margin-top:.38rem}
+body [data-testid=stMain] .hz-decisions .hz-question {padding:.4rem .1rem;font-size:1rem;color:var(--hz-text)}
+.hz-selection {border-top:1px solid var(--hz-grid);margin-top:.45rem}
+.hz-selected-note {font-size:.95rem;color:var(--hz-muted)}
+.hz-chart-links,.hz-signed-text {margin:.46rem auto 0;max-width:72rem}
+.hz-decisions summary,.hz-signed-text>summary,.hz-proof summary {cursor:pointer;padding:.64rem 0;min-height:44px;font-weight:600;color:var(--hz-accent)}
+.hz-values {background:var(--hz-card);padding:0 .9rem;border-radius:1.12rem}
+.hz-values table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:.93rem}
+.hz-values :is(th,td) {padding:.4em .15em;vertical-align:top;border-bottom:1px solid var(--hz-grid);text-align:left}
+.hz-values :is(th,td):nth-child(2) {width:32%}
+body [data-testid=stMain] .hz-decisions button.hz-track {
+  display:flex;width:100%;gap:0 .42rem;align-items:center;flex-wrap:wrap;font-size:.95rem;border-bottom:1px solid var(--hz-grid);border-radius:0
+}
+.hz-track>span:first-child {font-weight:650}
+.hz-series-course {color:var(--hz-accent);font-size:.88rem;margin-left:auto}
+.hz-pages {margin:.45rem -.37rem 0}
+.hz-matrix {display:grid;grid-template-columns:2.35rem repeat(var(--cols),minmax(0,1fr));align-items:stretch}
+.hz-side-label,body [data-testid=stMain] .hz-decisions button.hz-session {display:flex;flex-direction:column;align-items:center;gap:.19rem;font-size:.94rem;line-height:1.2}
+body [data-testid=stMain] .hz-decisions button.hz-session {min-width:0;text-align:center;border-radius:1.03rem;padding:.25rem 0 .35rem}
+body [data-testid=stMain] .hz-decisions button.hz-session[aria-pressed=true] {background:var(--hz-selected);box-shadow:inset 0 0 0 2px var(--hz-accent)}
+.hz-cell-key {align-items:center;display:flex;justify-content:center;font-weight:600;color:var(--hz-muted)}
+.hz-side-label {padding:.25rem 0 .35rem}
+.hz-cell,.hz-cell-key {display:flex;align-items:center;justify-content:center;height:1.6rem;width:100%}
+.hz-cell:first-child,.hz-cell-key.first {height:7rem;align-items:flex-end}
+.hz-cell-key.first {padding-bottom:.3rem}
+.hz-cell-value {background:var(--hz-control);border-radius:.45rem;font-weight:640;padding:.15rem;width:83%}
+.hz-cell.stop {border-left:2px dashed var(--hz-warn)}
+.hz-well {width:53%;display:flex;height:4.4rem;align-items:flex-end;border-bottom:1px solid var(--hz-muted)}
+.hz-pillar {display:flex;position:relative;background:linear-gradient(var(--hz-accent),var(--hz-old));width:100%;border-radius:.49rem .49rem 0 0}
+.hz-pillar.high {background:var(--hz-accent)}
+.hz-column-number {position:absolute;bottom:calc(100% + .16rem);left:50%;transform:translateX(-50%);font-weight:700;line-height:1.15;white-space:nowrap}
+.hz-peak {display:block;font-size:.82rem;color:var(--hz-accent)}
+.hz-date,.hz-side-label .hz-note {font-size:.86rem;min-height:1.2rem}
+.hz-night {color:var(--hz-purple);font-size:.88rem;font-weight:600}
+.hz-median {margin-top:.32rem}
+.hz-median summary {padding:.62rem 0;font-size:.96rem}
+body [data-testid=stMain] .hz-decisions button.hz-median-row {display:grid;width:100%;gap:.3rem;padding:.5rem .25rem;border-bottom:1px solid var(--hz-grid)}
+.hz-areas {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.5rem}
+body [data-testid=stMain] .hz-decisions button.hz-area {display:grid;gap:.3rem;padding:.75rem 1rem;margin:.32rem 0;background:var(--hz-card);border-radius:1rem}
+body [data-testid=stMain] .hz-decisions button.hz-area[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--hz-accent)}
+.hz-proof {background:var(--hz-card);border:1px solid var(--hz-border);box-shadow:0 12px 60px #021f3444;max-width:min(100vw - 1.2rem,36rem);max-height:84dvh;margin:auto;padding:0;border-radius:1.5rem;overscroll-behavior:contain}
+.hz-proof::backdrop {background:#071c3577}
+.hz-proof-head {position:sticky;top:0;z-index:1;padding:.5rem 1rem;background:var(--hz-card)}
+body [data-testid=stMain] .hz-proof button.hz-close {font-weight:700;color:var(--hz-accent);padding:0 .6rem}
+.hz-proof-list {padding:.8rem 1rem max(env(safe-area-inset-bottom),1rem)}
+.hz-proof-row {border-bottom:1px solid var(--hz-grid);padding:.65rem 0}
+.hz-proof-row .hz-between {margin-bottom:.32rem}
+.hz-proof-row strong:last-child {color:var(--hz-accent)}
+.hz-proof-row :is(.hz-note,.hz-night) {margin-top:.25rem;font-size:1rem}
+.hz-source {overflow-wrap:anywhere}
+@media(min-width:940px) {
+  .hz-grid {grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:1rem}
+  .hz-side {gap:1rem}
+  body [data-testid=stMain] .hz-decisions .hz-sheet {padding:1.2rem 1.35rem}
+  body [data-testid=stMain] .hz-decisions button.hz-week-row {padding:1rem 0;grid-template-columns:36% 1fr 5rem}
+  .hz-cell:first-child,.hz-cell-key.first {height:11rem}
+  .hz-well {height:8rem}
+  .hz-step {font-size:1.14rem}
+}
+@media(max-width:370px) {
+  body [data-testid=stMain] .hz-decisions button.hz-week-row {grid-template-columns:1fr 4.5rem}
+  .hz-row-label {grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem}
+}
+@media(max-width:600px) {
+  .hz-proof {margin:auto auto 0;max-width:100%;border-radius:1.5rem 1.5rem 0 0}
+}
+@media(forced-colors:active) {
+  .hz-bar,.hz-pillar {background:CanvasText!important;border:2px solid CanvasText}
+  .hz-bar.previous {border-style:dashed;background:Canvas!important}
+  .hz-decisions button[aria-pressed=true] {outline:2px solid Highlight}
+}
+@media print {
+  .st-key-app_header,.st-key-report_tools,.st-key-generated_tools,.hz-toggle,.hz-proof {display:none!important}
+  .hz-decisions {break-inside:auto}
+  .hz-decisions button,.hz-sheet {break-inside:avoid}
+  .hz-decisions details>* {display:block!important}
+}
+body [data-testid=stMain] .hz-decisions button.hz-pair[data-hz-chart] {background:var(--hz-card);padding:.65rem 1rem;border-radius:1.36rem}
+.hz-median {background:var(--hz-card);padding:0 .9rem;border-radius:1.12rem;margin-bottom:.45rem}
+@media(max-width:600px){
+  .hz-grid,.hz-side {gap:.52rem}
+  .hz-decisions .hz-header {margin:.1rem .25rem .52rem}
+  body [data-testid=stMain] .hz-decisions .hz-sheet {padding:.64rem .93rem}
+  body [data-testid=stMain] .hz-decisions button.hz-pair[data-hz-chart] {padding:.63rem .93rem}
+  .hz-cell:first-child,.hz-cell-key.first {height:6.35rem}
+  .hz-well {height:3.8rem}
+  .hz-selection {margin-top:.18rem}
+  .hz-pages {margin:.24rem -.37rem 0}
+}
+body [data-testid=stMain] .hz-decisions .hz-kicker {color:var(--hz-text)}
+.hz-decisions .hz-header .hz-note {color:var(--hz-text)}
+.hz-proof-list {scroll-margin-block:6rem}
+.hz-proof {scroll-padding-top:5rem}
+.hz-step,.hz-safety,.hz-selected-note {text-wrap:pretty}
+@media(max-width:600px) {
+  body [data-testid=stMain] .hz-decisions .hz-task {padding-top:.53rem}
+  .hz-task .hz-step {margin:.2rem 0}
+  .hz-task .hz-update {margin-top:.25rem}
+}
+.hz-decisions[data-hz-fact-preview] {padding-top:.85rem}
+.hz-num {flex:none}
+.hz-bars {padding-right:1.8rem}
+.hz-grid {container-type:inline-size;container-name:report}
+@container report (max-width:20rem) {
+  body [data-testid=stMain] .hz-decisions button.hz-week-row {grid-template-columns:1fr 4.5rem}
+  .hz-row-label {grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem}
+}
+@media(max-width:600px){
+  .hz-grid,.hz-side {gap:.45rem}
+  .hz-cell:first-child,.hz-cell-key.first {height:6.12rem}
+}
+
+/* Current issuances put the decision first. On desktop the chart and
+   decision share a row, with supporting facts beneath the decision. */
+.hz-current .hz-grid {
+  grid-template-areas:"task" "plot" "facts";
+}
+.hz-current .hz-side {grid-area:task}
+.hz-current .hz-plot {grid-area:plot}
+.hz-current .hz-body-facts {grid-area:facts}
+.hz-current .hz-body-facts:empty {display:none}
+.hz-current .hz-areas {display:flex;gap:.4rem;flex-wrap:wrap}
+body [data-testid=stMain] .hz-current button.hz-area {
+  padding:.38rem .72rem;gap:0;place-items:center;margin:0 0 .5rem;
+  border-radius:1.6rem;flex:1 1 auto
+}
+body [data-testid=stMain] .hz-current button.hz-area[aria-pressed=true] {
+  background:var(--hz-selected);color:var(--hz-accent)
+}
+.hz-others {padding:.05rem .58rem .1rem;display:grid;gap:.32rem}
+.hz-current .hz-condition,.hz-current .hz-compare {padding:.42rem 0}
+.hz-current .hz-condition {color:var(--hz-warn)}
+.hz-status {font-weight:700;color:var(--hz-warn)}
+.hz-current .hz-caption {text-wrap:pretty}
+.hz-current .hz-body-copy,.hz-day-copy {display:grid;gap:.32rem}
+.hz-measure {font-weight:650;color:var(--hz-purple)}
+.hz-measure .hz-note {font-weight:400}
+.hz-proof-list .hz-note {white-space:pre-line}
+.hz-current .hz-proof-row .hz-measure {margin-top:.35rem}
+body [data-testid=stMain] .hz-current button[data-hz-chart]:is(.hz-reference,.hz-attempt,.hz-day-body) {
+  display:block;width:100%;border-radius:1rem;padding:.7rem .8rem;margin:.45rem 0;
+  color:var(--hz-text);background:var(--hz-control)
+}
+body [data-testid=stMain] .hz-current button.hz-attempt[data-hz-chart] {
+  color:var(--hz-warn);background:var(--hz-control);box-shadow:inset .2rem 0 currentColor;font-weight:680;border-radius:.5rem
+}
+body [data-testid=stMain] .hz-current .hz-day-body .hz-note {color:var(--hz-text);font-size:1rem}
+body [data-testid=stMain] .hz-current button[data-hz-chart]:is(.hz-back-month,.hz-expand) {
+  display:block;min-height:44px;padding:.42rem .9rem;background:var(--hz-selected);
+  border-radius:1.6rem;color:var(--hz-accent);font-weight:680
+}
+body [data-testid=stMain] .hz-current button.hz-expand[data-hz-chart] {margin:.4rem 0}
+body [data-testid=stMain] .hz-current button.hz-back-month[data-hz-chart] {margin:auto}
+body [data-testid=stMain] .hz-current .hz-plot:not(.hz-expanded) .hz-secondary {display:none}
+.hz-current .hz-all-dates {margin:.35rem 0}
+.hz-current .hz-all-dates summary {padding:.6rem .35rem}
+.hz-current .hz-matrix+.hz-matrix {margin-top:.7rem}
+.hz-current .hz-proof-head {align-items:start;flex-wrap:nowrap}
+.hz-current .hz-proof-head .hz-close {flex:none}
+@media(max-width:939px) {
+  .hz-current .hz-grid.hz-facts-first {grid-template-areas:"task" "facts" "plot"}
+}
+@media(max-width:600px) {
+  body [data-testid=stMain] .hz-current .hz-plot:has(.hz-selection) {padding-bottom:.28rem}
+  .hz-current .hz-selection {margin-top:0}
+  body [data-testid=stMain] .hz-current .hz-body-facts button.hz-sheet[data-hz-chart] {padding-block:.46rem}
+}
+@media(min-width:940px) {
+  .hz-current .hz-grid {
+    grid-template-areas:"plot task" "plot facts";
+    grid-template-rows:auto 1fr
+  }
+  body [data-testid=stMain] .hz-current button.hz-area {flex:0 1 auto}
+}
+@container report (max-width:16rem) {
+  .hz-current .hz-toggle {display:grid;width:100%;border-radius:1rem}
+  body [data-testid=stMain] .hz-current .hz-toggle button[data-hz-chart] {border-radius:1rem}
+}
+
+ body{margin:0}main{max-width:1200px;margin:auto;padding:12px}nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.4rem 0}nav button{min-height:44px;border-radius:2rem;padding:0 1rem;background:var(--hz-card);color:var(--hz-text);border:1px solid var(--hz-old)}a{color:var(--hz-accent)}
+ </style><body><div data-testid=stApp><main data-testid=stMain><nav data-material=glass data-hz-theme=light><a href=../../../../index.html>回对照页</a><b>月报 · 签发只读回放</b><button onclick="this.parentNode.dataset.hzTheme=this.parentNode.dataset.hzTheme=='dark'?'light':'dark'">切换明暗</button><a href=report.md>原件</a></nav><article class="hz-decisions" data-hz-report-id="f0b438b6d655f681a8ac71ea5beba2b64f7e20839440b7c5abd98943015afadc" data-hz-monthly-summary="observation-reading-9" data-reading-view="report-reading-view-11" data-hz-view="{&quot;marks&quot;:{&quot;0d8d6a5a-6e0d-510f-86d4-78eb5c1ef020&quot;:{&quot;available_at&quot;:&quot;2026-11-01T18:03:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-01&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-barbell&quot;,&quot;exercise&quot;:&quot;杠铃平板卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;exercise_position&quot;:0,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;load_basis&quot;:&quot;external_total_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:03&quot;,&quot;night&quot;:&quot;observed-sleep:a2e662f0e3ee133f325cd236de5a3a5f127721dd68bca8a3b8eb62682aa7926d&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-01T18:03:40+08:00&quot;,&quot;rest_inferred&quot;:null,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;7c784ce2-8d91-5c8f-91ef-5556dcf3113d&quot;,&quot;session_id&quot;:3,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;45be74d6-d1eb-4308-98a9-f011a1f6b92c&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:8.0},&quot;0fe84a97-57aa-5d76-9282-ffa2a38bfaf1&quot;:{&quot;available_at&quot;:&quot;2026-10-26T18:11:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-10-26&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-cables&quot;,&quot;exercise&quot;:&quot;绳索夹胸&quot;,&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;exercise_position&quot;:2,&quot;load&quot;:&quot;第 4 档&quot;,&quot;load_basis&quot;:&quot;machine_setting&quot;,&quot;load_unit&quot;:&quot;level&quot;,&quot;local_time&quot;:&quot;18:11&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-10-26T18:11:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;5ea368d0-d76b-56e9-bb7b-5f71b5dc79e1&quot;,&quot;session_id&quot;:2,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;fdc17f64-8f9f-42ad-9f9f-e8abc962d04a&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;1fa386f3-cb71-5b7b-8975-def00bcd492c&quot;:{&quot;available_at&quot;:&quot;2026-11-01T18:11:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-01&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-cables&quot;,&quot;exercise&quot;:&quot;绳索夹胸&quot;,&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;exercise_position&quot;:2,&quot;load&quot;:&quot;第 4 档&quot;,&quot;load_basis&quot;:&quot;machine_setting&quot;,&quot;load_unit&quot;:&quot;level&quot;,&quot;local_time&quot;:&quot;18:11&quot;,&quot;night&quot;:&quot;observed-sleep:a2e662f0e3ee133f325cd236de5a3a5f127721dd68bca8a3b8eb62682aa7926d&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-01T18:11:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;36e9aba6-66a4-5707-81ba-eb18468555c6&quot;,&quot;session_id&quot;:3,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;407a07dd-b9a6-4318-bfce-19bb69ba306e&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;278a13e5-51e4-52d6-bdfc-d4e59da82c16&quot;:{&quot;available_at&quot;:&quot;2026-10-19T18:07:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-10-19&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-dumbbell&quot;,&quot;exercise&quot;:&quot;上斜哑铃卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;exercise_position&quot;:1,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;load_basis&quot;:&quot;per_dumbbell_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:07&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-10-19T18:07:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;cd989ca0-e633-5745-b6dd-f502534d003f&quot;,&quot;session_id&quot;:1,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;57066af6-61f1-4d81-a8b2-51c6868404ec&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:8.0},&quot;2c520a19-c150-5fcb-bd37-ba2282b55b0c&quot;:{&quot;available_at&quot;:&quot;2026-10-26T18:03:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-10-26&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-barbell&quot;,&quot;exercise&quot;:&quot;杠铃平板卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;exercise_position&quot;:0,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;load_basis&quot;:&quot;external_total_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:03&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-10-26T18:03:40+08:00&quot;,&quot;rest_inferred&quot;:null,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;a77b46b0-c874-5032-80bd-f37b9af0a518&quot;,&quot;session_id&quot;:2,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;48ed0564-1909-499d-aa55-63873fc78a01&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:8.0},&quot;2c8d2dca-8ebe-5bce-b253-32ca6c3cf7a3&quot;:{&quot;available_at&quot;:&quot;2026-11-05T18:07:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-05&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-dumbbell&quot;,&quot;exercise&quot;:&quot;上斜哑铃卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;exercise_position&quot;:1,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;load_basis&quot;:&quot;per_dumbbell_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:07&quot;,&quot;night&quot;:&quot;observed-sleep:6b6d6ab4e0f2c28db79101e9da5b109ab4a21cabffcc0c426c2c352b905420de&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-05T18:07:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;6478cf26-0a3c-5c21-8cd5-0a442493bf6e&quot;,&quot;session_id&quot;:4,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;d75963b2-1b3c-4898-8ab0-d9aeeed5c563&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:9.0},&quot;41fdd492-98af-5e22-856f-cb14e119f898&quot;:{&quot;available_at&quot;:&quot;2026-11-10T18:11:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-10&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-cables&quot;,&quot;exercise&quot;:&quot;绳索夹胸&quot;,&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;exercise_position&quot;:2,&quot;load&quot;:&quot;第 4 档&quot;,&quot;load_basis&quot;:&quot;machine_setting&quot;,&quot;load_unit&quot;:&quot;level&quot;,&quot;local_time&quot;:&quot;18:11&quot;,&quot;night&quot;:&quot;observed-sleep:ec48285bf922ad65d98b3ba76f8098b3d71098aba8a9698bff9c872faa4c4bd5&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-10T18:11:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;1d0cf0b2-8e53-5d1b-a6aa-29e04c04e26b&quot;,&quot;session_id&quot;:5,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;a7b2f09d-4a28-41a8-b4aa-b899bb719a29&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;45c90e85-0bb3-54d9-8136-e256e442fac8&quot;:{&quot;available_at&quot;:&quot;2026-11-16T18:03:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-16&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-barbell&quot;,&quot;exercise&quot;:&quot;杠铃平板卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;exercise_position&quot;:0,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;load_basis&quot;:&quot;external_total_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:03&quot;,&quot;night&quot;:&quot;observed-sleep:240b1fdbfce7c531f9a806d9a52a855a0a75d6b506e696ca8c7226c6e7f368e4&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-16T18:03:40+08:00&quot;,&quot;rest_inferred&quot;:null,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;f64e724b-289d-584e-8f61-f6549ef701d8&quot;,&quot;session_id&quot;:6,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;e34dac3a-c968-4ebd-a83c-bebb3a8df4b5&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;50f4f4fa-8a25-505c-a202-0afb3afe58b9&quot;:{&quot;available_at&quot;:&quot;2026-10-19T18:11:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-10-19&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-cables&quot;,&quot;exercise&quot;:&quot;绳索夹胸&quot;,&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;exercise_position&quot;:2,&quot;load&quot;:&quot;第 4 档&quot;,&quot;load_basis&quot;:&quot;machine_setting&quot;,&quot;load_unit&quot;:&quot;level&quot;,&quot;local_time&quot;:&quot;18:11&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-10-19T18:11:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;7fef4d37-a4c3-5492-9da5-fc138cc362e1&quot;,&quot;session_id&quot;:1,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;4fe7ba60-9791-4ac3-83ce-810b913aee0a&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;69619af3-db72-548c-9aae-8c933f14ec8a&quot;:{&quot;available_at&quot;:&quot;2026-11-10T18:07:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-10&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-dumbbell&quot;,&quot;exercise&quot;:&quot;上斜哑铃卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;exercise_position&quot;:1,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;load_basis&quot;:&quot;per_dumbbell_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:07&quot;,&quot;night&quot;:&quot;observed-sleep:ec48285bf922ad65d98b3ba76f8098b3d71098aba8a9698bff9c872faa4c4bd5&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-10T18:07:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;793a4387-7932-5f26-9b65-34a0bf8d9790&quot;,&quot;session_id&quot;:5,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;f05e3b50-a4b3-4a55-b771-a83c1058f867&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:10.0},&quot;7aa7e8f5-dad7-5233-b8b9-c52c9b949af8&quot;:{&quot;available_at&quot;:&quot;2026-11-25T18:03:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-25&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-barbell&quot;,&quot;exercise&quot;:&quot;杠铃平板卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;exercise_position&quot;:0,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;load_basis&quot;:&quot;external_total_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:03&quot;,&quot;night&quot;:&quot;observed-sleep:e5a95507d4cde0064c42d2f732264a4b762fe4877018f9f1e7a10bcec288947f&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-25T18:03:40+08:00&quot;,&quot;rest_inferred&quot;:null,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;5c24721f-ec4e-5e3d-bc4e-f250a2b71f92&quot;,&quot;session_id&quot;:8,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;703f8c39-bc35-4761-bc36-b155eee1cf0e&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:8.0},&quot;7fdab80a-1745-541e-a890-e5d9ff5cd804&quot;:{&quot;available_at&quot;:&quot;2026-11-01T18:07:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-01&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-dumbbell&quot;,&quot;exercise&quot;:&quot;上斜哑铃卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;exercise_position&quot;:1,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;load_basis&quot;:&quot;per_dumbbell_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:07&quot;,&quot;night&quot;:&quot;observed-sleep:a2e662f0e3ee133f325cd236de5a3a5f127721dd68bca8a3b8eb62682aa7926d&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-01T18:07:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;1682a246-8691-5fc8-a28e-01ca4a868c66&quot;,&quot;session_id&quot;:3,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;de2675ef-256b-4206-a350-c4a98959e2c0&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:8.0},&quot;81a6f1c8-c3c8-5598-9d3e-aebf5e685db8&quot;:{&quot;available_at&quot;:&quot;2026-11-25T18:11:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-25&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-cables&quot;,&quot;exercise&quot;:&quot;绳索夹胸&quot;,&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;exercise_position&quot;:2,&quot;load&quot;:&quot;第 4 档&quot;,&quot;load_basis&quot;:&quot;machine_setting&quot;,&quot;load_unit&quot;:&quot;level&quot;,&quot;local_time&quot;:&quot;18:11&quot;,&quot;night&quot;:&quot;observed-sleep:e5a95507d4cde0064c42d2f732264a4b762fe4877018f9f1e7a10bcec288947f&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-25T18:11:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;43a0c7bc-e17e-5e21-ae1c-fefc732e5210&quot;,&quot;session_id&quot;:8,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;cc5a1ab1-34fb-4c65-a377-b028701fb1a3&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;856cebc2-5883-54b8-9609-e0d88c8f0d98&quot;:{&quot;available_at&quot;:&quot;2026-11-21T18:03:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-21&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-barbell&quot;,&quot;exercise&quot;:&quot;杠铃平板卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;exercise_position&quot;:0,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;load_basis&quot;:&quot;external_total_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:03&quot;,&quot;night&quot;:&quot;observed-sleep:a2c39d05f86e3b6c8a3f6806a92f35273d5cb6a01c99674e5e5a5875d559592a&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-21T18:03:40+08:00&quot;,&quot;rest_inferred&quot;:null,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;b5eda9c7-0b43-57ed-a61c-940dc352185a&quot;,&quot;session_id&quot;:7,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;5bf43f00-6f57-4397-88e4-b6185ae2e99c&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:10.0},&quot;96ee3a4a-a456-5194-936d-ac467726c9f5&quot;:{&quot;available_at&quot;:&quot;2026-10-19T18:03:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-10-19&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-barbell&quot;,&quot;exercise&quot;:&quot;杠铃平板卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;exercise_position&quot;:0,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;load_basis&quot;:&quot;external_total_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:03&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-10-19T18:03:40+08:00&quot;,&quot;rest_inferred&quot;:null,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;e5efcef4-82b1-568f-b8ce-dcdcc8cf3757&quot;,&quot;session_id&quot;:1,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;e887114a-8309-4a6a-a70d-447e21498918&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:8.0},&quot;98d8e7da-ff10-52f3-b302-73f069542a8e&quot;:{&quot;available_at&quot;:&quot;2026-11-05T18:11:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-05&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-cables&quot;,&quot;exercise&quot;:&quot;绳索夹胸&quot;,&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;exercise_position&quot;:2,&quot;load&quot;:&quot;第 4 档&quot;,&quot;load_basis&quot;:&quot;machine_setting&quot;,&quot;load_unit&quot;:&quot;level&quot;,&quot;local_time&quot;:&quot;18:11&quot;,&quot;night&quot;:&quot;observed-sleep:6b6d6ab4e0f2c28db79101e9da5b109ab4a21cabffcc0c426c2c352b905420de&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-05T18:11:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;f70db825-b3da-52df-8102-657b4c6ccb82&quot;,&quot;session_id&quot;:4,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;19c6203f-9370-40ce-8c51-684fd3366bc6&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;99f94d34-6fc8-5d70-8696-414253c8f8d2&quot;:{&quot;available_at&quot;:&quot;2026-11-10T18:03:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-10&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-barbell&quot;,&quot;exercise&quot;:&quot;杠铃平板卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;exercise_position&quot;:0,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;load_basis&quot;:&quot;external_total_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:03&quot;,&quot;night&quot;:&quot;observed-sleep:ec48285bf922ad65d98b3ba76f8098b3d71098aba8a9698bff9c872faa4c4bd5&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-10T18:03:40+08:00&quot;,&quot;rest_inferred&quot;:null,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;d265d3c7-2171-5de4-a8bc-9deea0b0fdae&quot;,&quot;session_id&quot;:5,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;b85dc12b-44a3-4620-87e5-695a2b350f35&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:10.0},&quot;ad838a1e-619d-5e30-8017-63eff4b47f5d&quot;:{&quot;available_at&quot;:&quot;2026-11-16T18:07:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-16&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-dumbbell&quot;,&quot;exercise&quot;:&quot;上斜哑铃卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;exercise_position&quot;:1,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;load_basis&quot;:&quot;per_dumbbell_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:07&quot;,&quot;night&quot;:&quot;observed-sleep:240b1fdbfce7c531f9a806d9a52a855a0a75d6b506e696ca8c7226c6e7f368e4&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-16T18:07:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;f1e78bda-3730-5523-894e-92ce83959718&quot;,&quot;session_id&quot;:6,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;fda06ece-32e3-4966-9e6f-35e9cf8fbbf5&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;c0d435aa-af1a-51dd-82a9-d9eaa2b00256&quot;:{&quot;available_at&quot;:&quot;2026-11-21T18:07:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-21&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-dumbbell&quot;,&quot;exercise&quot;:&quot;上斜哑铃卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;exercise_position&quot;:1,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;load_basis&quot;:&quot;per_dumbbell_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:07&quot;,&quot;night&quot;:&quot;observed-sleep:a2c39d05f86e3b6c8a3f6806a92f35273d5cb6a01c99674e5e5a5875d559592a&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-21T18:07:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;06e387f9-af38-5bc6-8c42-0e788433d286&quot;,&quot;session_id&quot;:7,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;e5228978-749e-4670-ac1e-8f5b702624cb&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:10.0},&quot;c325c7ba-d9ab-5531-85d6-8dd79d31a1e0&quot;:{&quot;available_at&quot;:&quot;2026-11-05T18:03:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-05&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-barbell&quot;,&quot;exercise&quot;:&quot;杠铃平板卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;exercise_position&quot;:0,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;load_basis&quot;:&quot;external_total_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:03&quot;,&quot;night&quot;:&quot;observed-sleep:6b6d6ab4e0f2c28db79101e9da5b109ab4a21cabffcc0c426c2c352b905420de&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-05T18:03:40+08:00&quot;,&quot;rest_inferred&quot;:null,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;493d713c-d1b4-55fe-b9de-548f34e8e42a&quot;,&quot;session_id&quot;:4,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;7a90552a-e330-4d00-bd3d-da1b22414ee9&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:9.0},&quot;c4bf31e7-d87e-57b0-a3d6-ccd88f15f47a&quot;:{&quot;available_at&quot;:&quot;2026-11-16T18:11:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-16&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-cables&quot;,&quot;exercise&quot;:&quot;绳索夹胸&quot;,&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;exercise_position&quot;:2,&quot;load&quot;:&quot;第 4 档&quot;,&quot;load_basis&quot;:&quot;machine_setting&quot;,&quot;load_unit&quot;:&quot;level&quot;,&quot;local_time&quot;:&quot;18:11&quot;,&quot;night&quot;:&quot;observed-sleep:240b1fdbfce7c531f9a806d9a52a855a0a75d6b506e696ca8c7226c6e7f368e4&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-16T18:11:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;67c59234-464e-516b-8ffe-4a78e1191272&quot;,&quot;session_id&quot;:6,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;3a9e8b98-ec3f-4067-95c6-9ba02880c65d&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;c670908b-f8a3-51d6-9626-5b57359be927&quot;:{&quot;available_at&quot;:&quot;2026-11-21T18:11:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-21&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-cables&quot;,&quot;exercise&quot;:&quot;绳索夹胸&quot;,&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;exercise_position&quot;:2,&quot;load&quot;:&quot;第 4 档&quot;,&quot;load_basis&quot;:&quot;machine_setting&quot;,&quot;load_unit&quot;:&quot;level&quot;,&quot;local_time&quot;:&quot;18:11&quot;,&quot;night&quot;:&quot;observed-sleep:a2c39d05f86e3b6c8a3f6806a92f35273d5cb6a01c99674e5e5a5875d559592a&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-21T18:11:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;90fec634-f2cd-5409-b9a4-00735bbae06e&quot;,&quot;session_id&quot;:7,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;60153b5a-8a4c-43f5-a4a4-e37e75dc359b&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:12.0},&quot;db4a892e-cab3-57aa-b585-f0223bd39f91&quot;:{&quot;available_at&quot;:&quot;2026-10-26T18:07:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-10-26&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-dumbbell&quot;,&quot;exercise&quot;:&quot;上斜哑铃卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;exercise_position&quot;:1,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;load_basis&quot;:&quot;per_dumbbell_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:07&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-10-26T18:07:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;8e1b8fbb-1856-548a-a6c0-dffa8c08f810&quot;,&quot;session_id&quot;:2,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;5c32afd9-3a78-4d51-9104-83cf754e6383&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:8.0},&quot;f6f0f859-aee1-5fe1-9934-7788c1c3dbdd&quot;:{&quot;available_at&quot;:&quot;2026-11-25T18:07:40+08:00&quot;,&quot;comparison_eligible&quot;:true,&quot;completion_state&quot;:null,&quot;date&quot;:&quot;2026-11-25&quot;,&quot;equipment_instance_id&quot;:&quot;synthetic-judgment-dumbbell&quot;,&quot;exercise&quot;:&quot;上斜哑铃卧推&quot;,&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;exercise_position&quot;:1,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;load_basis&quot;:&quot;per_dumbbell_kg&quot;,&quot;load_unit&quot;:&quot;kg&quot;,&quot;local_time&quot;:&quot;18:07&quot;,&quot;night&quot;:&quot;observed-sleep:e5a95507d4cde0064c42d2f732264a4b762fe4877018f9f1e7a10bcec288947f&quot;,&quot;observations&quot;:[],&quot;occurred_at&quot;:&quot;2026-11-25T18:07:40+08:00&quot;,&quot;rest_inferred&quot;:200.0,&quot;rest_planned&quot;:null,&quot;rest_recorded_method&quot;:null,&quot;rest_seconds&quot;:null,&quot;revision&quot;:2,&quot;rir&quot;:2.0,&quot;session_exercise_id&quot;:&quot;e2805d6c-7535-520e-b906-a3856bce0d1e&quot;,&quot;session_id&quot;:8,&quot;set_position&quot;:1,&quot;side&quot;:&quot;both&quot;,&quot;source_event_id&quot;:&quot;e551c7a8-84d9-4f9d-9a03-f162b315be81&quot;,&quot;status&quot;:&quot;&quot;,&quot;unit&quot;:&quot;次&quot;,&quot;value&quot;:8.0}},&quot;scopes&quot;:[{&quot;body_label&quot;:&quot;主睡眠&quot;,&quot;dates&quot;:[&quot;2026-11-01&quot;,&quot;2026-11-05&quot;,&quot;2026-11-10&quot;,&quot;2026-11-16&quot;,&quot;2026-11-21&quot;,&quot;2026-11-25&quot;],&quot;guide&quot;:{&quot;change&quot;:&quot;记录实际休息，回升的组单独更新。&quot;,&quot;next&quot;:&quot;看两项卧推能否回升并保持，不追高点。&quot;,&quot;safety&quot;:&quot;有安排、状态如常且热身正常再对照。不适或明显疲劳先调整。&quot;,&quot;sleep&quot;:&quot;10 日睡了 6 小时 45 分，反而从 9 增至 10 次。2 次回落均有对照，睡眠没有缩短。&quot;},&quot;label&quot;:&quot;胸大肌&quot;,&quot;partial_body&quot;:false,&quot;pending&quot;:[{&quot;cutoff_time&quot;:&quot;2026-11-25T23:59:59+08:00&quot;,&quot;label&quot;:&quot;此前关注 · 截至 2026-11-25&quot;,&quot;note&quot;:&quot;杠铃平板卧推第 1 组、上斜哑铃卧推第 1 组、绳索夹胸第 1 组，没有新记录，仍待观察&quot;,&quot;refs&quot;:[&quot;7aa7e8f5-dad7-5233-b8b9-c52c9b949af8&quot;,&quot;f6f0f859-aee1-5fe1-9934-7788c1c3dbdd&quot;,&quot;81a6f1c8-c3c8-5598-9d3e-aebf5e685db8&quot;],&quot;source&quot;:&quot;0a837ca4f36bafc4e412d007ccdaf119a58eee00237caf36b6c3f35845434618&quot;}],&quot;rows&quot;:[{&quot;aligned&quot;:{&quot;after&quot;:9.5,&quot;before&quot;:8.0,&quot;delta&quot;:1.5,&quot;refs&quot;:[&quot;96ee3a4a-a456-5194-936d-ac467726c9f5&quot;,&quot;2c520a19-c150-5fcb-bd37-ba2282b55b0c&quot;,&quot;0d8d6a5a-6e0d-510f-86d4-78eb5c1ef020&quot;,&quot;c325c7ba-d9ab-5531-85d6-8dd79d31a1e0&quot;,&quot;99f94d34-6fc8-5d70-8696-414253c8f8d2&quot;,&quot;45c90e85-0bb3-54d9-8136-e256e442fac8&quot;,&quot;856cebc2-5883-54b8-9609-e0d88c8f0d98&quot;,&quot;7aa7e8f5-dad7-5233-b8b9-c52c9b949af8&quot;],&quot;sizes&quot;:[2,6]},&quot;ambiguous&quot;:[],&quot;breaks&quot;:{},&quot;context&quot;:&quot;&quot;,&quot;course&quot;:&quot;见顶后回落&quot;,&quot;coverage&quot;:{&quot;falls&quot;:2,&quot;paired_falls&quot;:2,&quot;recent_missing&quot;:0},&quot;direction&quot;:&quot;fall&quot;,&quot;evidence&quot;:[{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;杠铃平板卧推 · 11-01 至 11-05 · 主睡眠对照 450→450 分钟&quot;,&quot;refs&quot;:[&quot;0d8d6a5a-6e0d-510f-86d4-78eb5c1ef020&quot;,&quot;c325c7ba-d9ab-5531-85d6-8dd79d31a1e0&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;杠铃平板卧推 · 11-05 至 11-10 · 主睡眠反例 450→405 分钟&quot;,&quot;refs&quot;:[&quot;c325c7ba-d9ab-5531-85d6-8dd79d31a1e0&quot;,&quot;99f94d34-6fc8-5d70-8696-414253c8f8d2&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;杠铃平板卧推 · 11-10 至 11-16 · 主睡眠对照 405→450 分钟&quot;,&quot;refs&quot;:[&quot;99f94d34-6fc8-5d70-8696-414253c8f8d2&quot;,&quot;45c90e85-0bb3-54d9-8136-e256e442fac8&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;杠铃平板卧推 · 11-16 至 11-21 · 主睡眠反例 450→450 分钟&quot;,&quot;refs&quot;:[&quot;45c90e85-0bb3-54d9-8136-e256e442fac8&quot;,&quot;856cebc2-5883-54b8-9609-e0d88c8f0d98&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;杠铃平板卧推 · 11-21 至 11-25 · 主睡眠反例 450→450 分钟&quot;,&quot;refs&quot;:[&quot;856cebc2-5883-54b8-9609-e0d88c8f0d98&quot;,&quot;7aa7e8f5-dad7-5233-b8b9-c52c9b949af8&quot;]}],&quot;exercise_id&quot;:&quot;psa.ex.barbell_bench_press&quot;,&quot;first&quot;:8.0,&quot;label&quot;:&quot;杠铃平板卧推&quot;,&quot;last&quot;:{&quot;after&quot;:8.0,&quot;before&quot;:null,&quot;delta&quot;:null,&quot;reason&quot;:&quot;&quot;,&quot;refs&quot;:[&quot;7aa7e8f5-dad7-5233-b8b9-c52c9b949af8&quot;]},&quot;less_reserve&quot;:false,&quot;load&quot;:&quot;合计外重60 kg&quot;,&quot;name&quot;:&quot;杠铃平板卧推&quot;,&quot;not_sustained&quot;:true,&quot;pairs&quot;:[[&quot;0d8d6a5a-6e0d-510f-86d4-78eb5c1ef020&quot;,&quot;c325c7ba-d9ab-5531-85d6-8dd79d31a1e0&quot;],[&quot;c325c7ba-d9ab-5531-85d6-8dd79d31a1e0&quot;,&quot;99f94d34-6fc8-5d70-8696-414253c8f8d2&quot;],[&quot;99f94d34-6fc8-5d70-8696-414253c8f8d2&quot;,&quot;45c90e85-0bb3-54d9-8136-e256e442fac8&quot;],[&quot;45c90e85-0bb3-54d9-8136-e256e442fac8&quot;,&quot;856cebc2-5883-54b8-9609-e0d88c8f0d98&quot;],[&quot;856cebc2-5883-54b8-9609-e0d88c8f0d98&quot;,&quot;7aa7e8f5-dad7-5233-b8b9-c52c9b949af8&quot;]],&quot;peaks&quot;:[&quot;45c90e85-0bb3-54d9-8136-e256e442fac8&quot;],&quot;position&quot;:1,&quot;refs&quot;:[&quot;0d8d6a5a-6e0d-510f-86d4-78eb5c1ef020&quot;,&quot;c325c7ba-d9ab-5531-85d6-8dd79d31a1e0&quot;,&quot;99f94d34-6fc8-5d70-8696-414253c8f8d2&quot;,&quot;45c90e85-0bb3-54d9-8136-e256e442fac8&quot;,&quot;856cebc2-5883-54b8-9609-e0d88c8f0d98&quot;,&quot;7aa7e8f5-dad7-5233-b8b9-c52c9b949af8&quot;],&quot;rest_changed&quot;:false,&quot;series_id&quot;:&quot;ec1713af24a534f583ca7902b670ed8e9091acee66ca669bb71fad96f8fe4321&quot;,&quot;sessions&quot;:[3,4,5,6,7,8],&quot;unit&quot;:&quot;次&quot;},{&quot;aligned&quot;:{&quot;after&quot;:9.5,&quot;before&quot;:8.0,&quot;delta&quot;:1.5,&quot;refs&quot;:[&quot;278a13e5-51e4-52d6-bdfc-d4e59da82c16&quot;,&quot;db4a892e-cab3-57aa-b585-f0223bd39f91&quot;,&quot;7fdab80a-1745-541e-a890-e5d9ff5cd804&quot;,&quot;2c8d2dca-8ebe-5bce-b253-32ca6c3cf7a3&quot;,&quot;69619af3-db72-548c-9aae-8c933f14ec8a&quot;,&quot;ad838a1e-619d-5e30-8017-63eff4b47f5d&quot;,&quot;c0d435aa-af1a-51dd-82a9-d9eaa2b00256&quot;,&quot;f6f0f859-aee1-5fe1-9934-7788c1c3dbdd&quot;],&quot;sizes&quot;:[2,6]},&quot;ambiguous&quot;:[],&quot;breaks&quot;:{},&quot;context&quot;:&quot;&quot;,&quot;course&quot;:&quot;见顶后回落&quot;,&quot;coverage&quot;:{&quot;falls&quot;:2,&quot;paired_falls&quot;:2,&quot;recent_missing&quot;:0},&quot;direction&quot;:&quot;fall&quot;,&quot;evidence&quot;:[{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;上斜哑铃卧推 · 11-01 至 11-05 · 主睡眠对照 450→450 分钟&quot;,&quot;refs&quot;:[&quot;7fdab80a-1745-541e-a890-e5d9ff5cd804&quot;,&quot;2c8d2dca-8ebe-5bce-b253-32ca6c3cf7a3&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;上斜哑铃卧推 · 11-05 至 11-10 · 主睡眠反例 450→405 分钟&quot;,&quot;refs&quot;:[&quot;2c8d2dca-8ebe-5bce-b253-32ca6c3cf7a3&quot;,&quot;69619af3-db72-548c-9aae-8c933f14ec8a&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;上斜哑铃卧推 · 11-10 至 11-16 · 主睡眠对照 405→450 分钟&quot;,&quot;refs&quot;:[&quot;69619af3-db72-548c-9aae-8c933f14ec8a&quot;,&quot;ad838a1e-619d-5e30-8017-63eff4b47f5d&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;上斜哑铃卧推 · 11-16 至 11-21 · 主睡眠反例 450→450 分钟&quot;,&quot;refs&quot;:[&quot;ad838a1e-619d-5e30-8017-63eff4b47f5d&quot;,&quot;c0d435aa-af1a-51dd-82a9-d9eaa2b00256&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;上斜哑铃卧推 · 11-21 至 11-25 · 主睡眠反例 450→450 分钟&quot;,&quot;refs&quot;:[&quot;c0d435aa-af1a-51dd-82a9-d9eaa2b00256&quot;,&quot;f6f0f859-aee1-5fe1-9934-7788c1c3dbdd&quot;]}],&quot;exercise_id&quot;:&quot;psa.ex.dumbbell_incline_press&quot;,&quot;first&quot;:8.0,&quot;label&quot;:&quot;上斜哑铃卧推&quot;,&quot;last&quot;:{&quot;after&quot;:8.0,&quot;before&quot;:null,&quot;delta&quot;:null,&quot;reason&quot;:&quot;&quot;,&quot;refs&quot;:[&quot;f6f0f859-aee1-5fe1-9934-7788c1c3dbdd&quot;]},&quot;less_reserve&quot;:false,&quot;load&quot;:&quot;每只20 kg&quot;,&quot;name&quot;:&quot;上斜哑铃卧推&quot;,&quot;not_sustained&quot;:true,&quot;pairs&quot;:[[&quot;7fdab80a-1745-541e-a890-e5d9ff5cd804&quot;,&quot;2c8d2dca-8ebe-5bce-b253-32ca6c3cf7a3&quot;],[&quot;2c8d2dca-8ebe-5bce-b253-32ca6c3cf7a3&quot;,&quot;69619af3-db72-548c-9aae-8c933f14ec8a&quot;],[&quot;69619af3-db72-548c-9aae-8c933f14ec8a&quot;,&quot;ad838a1e-619d-5e30-8017-63eff4b47f5d&quot;],[&quot;ad838a1e-619d-5e30-8017-63eff4b47f5d&quot;,&quot;c0d435aa-af1a-51dd-82a9-d9eaa2b00256&quot;],[&quot;c0d435aa-af1a-51dd-82a9-d9eaa2b00256&quot;,&quot;f6f0f859-aee1-5fe1-9934-7788c1c3dbdd&quot;]],&quot;peaks&quot;:[&quot;ad838a1e-619d-5e30-8017-63eff4b47f5d&quot;],&quot;position&quot;:1,&quot;refs&quot;:[&quot;7fdab80a-1745-541e-a890-e5d9ff5cd804&quot;,&quot;2c8d2dca-8ebe-5bce-b253-32ca6c3cf7a3&quot;,&quot;69619af3-db72-548c-9aae-8c933f14ec8a&quot;,&quot;ad838a1e-619d-5e30-8017-63eff4b47f5d&quot;,&quot;c0d435aa-af1a-51dd-82a9-d9eaa2b00256&quot;,&quot;f6f0f859-aee1-5fe1-9934-7788c1c3dbdd&quot;],&quot;rest_changed&quot;:false,&quot;series_id&quot;:&quot;0473f2a95e7250b767c57fba6b252c9f08c8d470b39ded9a1c8f0243c00d9fa1&quot;,&quot;sessions&quot;:[3,4,5,6,7,8],&quot;unit&quot;:&quot;次&quot;},{&quot;aligned&quot;:{&quot;after&quot;:12.0,&quot;before&quot;:12.0,&quot;delta&quot;:0.0,&quot;refs&quot;:[&quot;50f4f4fa-8a25-505c-a202-0afb3afe58b9&quot;,&quot;0fe84a97-57aa-5d76-9282-ffa2a38bfaf1&quot;,&quot;1fa386f3-cb71-5b7b-8975-def00bcd492c&quot;,&quot;98d8e7da-ff10-52f3-b302-73f069542a8e&quot;,&quot;41fdd492-98af-5e22-856f-cb14e119f898&quot;,&quot;c4bf31e7-d87e-57b0-a3d6-ccd88f15f47a&quot;,&quot;c670908b-f8a3-51d6-9626-5b57359be927&quot;,&quot;81a6f1c8-c3c8-5598-9d3e-aebf5e685db8&quot;],&quot;sizes&quot;:[2,6]},&quot;ambiguous&quot;:[],&quot;breaks&quot;:{},&quot;context&quot;:&quot;&quot;,&quot;course&quot;:&quot;持平&quot;,&quot;coverage&quot;:{&quot;falls&quot;:0,&quot;paired_falls&quot;:0,&quot;recent_missing&quot;:0},&quot;direction&quot;:&quot;level&quot;,&quot;evidence&quot;:[{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;绳索夹胸 · 11-01 至 11-05 · 主睡眠对照 450→450 分钟&quot;,&quot;refs&quot;:[&quot;1fa386f3-cb71-5b7b-8975-def00bcd492c&quot;,&quot;98d8e7da-ff10-52f3-b302-73f069542a8e&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;绳索夹胸 · 11-05 至 11-10 · 主睡眠反例 450→405 分钟&quot;,&quot;refs&quot;:[&quot;98d8e7da-ff10-52f3-b302-73f069542a8e&quot;,&quot;41fdd492-98af-5e22-856f-cb14e119f898&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;绳索夹胸 · 11-10 至 11-16 · 主睡眠对照 405→450 分钟&quot;,&quot;refs&quot;:[&quot;41fdd492-98af-5e22-856f-cb14e119f898&quot;,&quot;c4bf31e7-d87e-57b0-a3d6-ccd88f15f47a&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;绳索夹胸 · 11-16 至 11-21 · 主睡眠对照 450→450 分钟&quot;,&quot;refs&quot;:[&quot;c4bf31e7-d87e-57b0-a3d6-ccd88f15f47a&quot;,&quot;c670908b-f8a3-51d6-9626-5b57359be927&quot;]},{&quot;metric&quot;:&quot;main_sleep_minutes&quot;,&quot;note&quot;:&quot;绳索夹胸 · 11-21 至 11-25 · 主睡眠对照 450→450 分钟&quot;,&quot;refs&quot;:[&quot;c670908b-f8a3-51d6-9626-5b57359be927&quot;,&quot;81a6f1c8-c3c8-5598-9d3e-aebf5e685db8&quot;]}],&quot;exercise_id&quot;:&quot;psa.ex.cable_chest_fly&quot;,&quot;first&quot;:12.0,&quot;label&quot;:&quot;绳索夹胸&quot;,&quot;last&quot;:{&quot;after&quot;:12.0,&quot;before&quot;:null,&quot;delta&quot;:null,&quot;reason&quot;:&quot;&quot;,&quot;refs&quot;:[&quot;81a6f1c8-c3c8-5598-9d3e-aebf5e685db8&quot;]},&quot;less_reserve&quot;:false,&quot;load&quot;:&quot;第 4 档&quot;,&quot;name&quot;:&quot;绳索夹胸&quot;,&quot;not_sustained&quot;:false,&quot;pairs&quot;:[[&quot;1fa386f3-cb71-5b7b-8975-def00bcd492c&quot;,&quot;98d8e7da-ff10-52f3-b302-73f069542a8e&quot;],[&quot;98d8e7da-ff10-52f3-b302-73f069542a8e&quot;,&quot;41fdd492-98af-5e22-856f-cb14e119f898&quot;],[&quot;41fdd492-98af-5e22-856f-cb14e119f898&quot;,&quot;c4bf31e7-d87e-57b0-a3d6-ccd88f15f47a&quot;],[&quot;c4bf31e7-d87e-57b0-a3d6-ccd88f15f47a&quot;,&quot;c670908b-f8a3-51d6-9626-5b57359be927&quot;],[&quot;c670908b-f8a3-51d6-9626-5b57359be927&quot;,&quot;81a6f1c8-c3c8-5598-9d3e-aebf5e685db8&quot;]],&quot;peaks&quot;:[&quot;1fa386f3-cb71-5b7b-8975-def00bcd492c&quot;,&quot;98d8e7da-ff10-52f3-b302-73f069542a8e&quot;,&quot;41fdd492-98af-5e22-856f-cb14e119f898&quot;,&quot;c4bf31e7-d87e-57b0-a3d6-ccd88f15f47a&quot;,&quot;c670908b-f8a3-51d6-9626-5b57359be927&quot;,&quot;81a6f1c8-c3c8-5598-9d3e-aebf5e685db8&quot;],&quot;position&quot;:1,&quot;refs&quot;:[&quot;1fa386f3-cb71-5b7b-8975-def00bcd492c&quot;,&quot;98d8e7da-ff10-52f3-b302-73f069542a8e&quot;,&quot;41fdd492-98af-5e22-856f-cb14e119f898&quot;,&quot;c4bf31e7-d87e-57b0-a3d6-ccd88f15f47a&quot;,&quot;c670908b-f8a3-51d6-9626-5b57359be927&quot;,&quot;81a6f1c8-c3c8-5598-9d3e-aebf5e685db8&quot;],&quot;rest_changed&quot;:false,&quot;series_id&quot;:&quot;07040fafb970a60bdd5cb8c6f8c79a0288a494a861567d6f81531a5d8f5b0e47&quot;,&quot;sessions&quot;:[3,4,5,6,7,8],&quot;unit&quot;:&quot;次&quot;}],&quot;sessions&quot;:6,&quot;target_id&quot;:&quot;muscle.pectoralis_major&quot;,&quot;titles&quot;:{&quot;month&quot;:&quot;卧推见顶后回落，绳索夹胸持平&quot;},&quot;tracks&quot;:[[0,1],[2]]}],&quot;sleep&quot;:{&quot;observed-sleep:240b1fdbfce7c531f9a806d9a52a855a0a75d6b506e696ca8c7226c6e7f368e4&quot;:{&quot;available_at&quot;:&quot;2026-11-16T07:05:00+08:00&quot;,&quot;ended_at&quot;:&quot;2026-11-15T23:00:00+00:00&quot;,&quot;minutes&quot;:450.0,&quot;protocol&quot;:[&quot;合成主睡眠手表&quot;,&quot;synthetic-watch&quot;,&quot;synthetic-confirmed-main-v1&quot;,&quot;synthetic-v1&quot;],&quot;refs&quot;:[&quot;health_sample:4&quot;],&quot;revisions&quot;:[{&quot;available_at&quot;:&quot;2026-11-16T07:05:00+08:00&quot;,&quot;record_ref&quot;:&quot;health_sample:4&quot;,&quot;revision_sha256&quot;:&quot;fcc99dc1f75669945ecc197cefb5dffd6096d20f761c9a1c13b70652edbf49ad&quot;,&quot;source_record_id&quot;:&quot;synthetic-sleep-exporter:sleep-2026-11-16&quot;}]},&quot;observed-sleep:6b6d6ab4e0f2c28db79101e9da5b109ab4a21cabffcc0c426c2c352b905420de&quot;:{&quot;available_at&quot;:&quot;2026-11-05T07:05:00+08:00&quot;,&quot;ended_at&quot;:&quot;2026-11-04T23:00:00+00:00&quot;,&quot;minutes&quot;:450.0,&quot;protocol&quot;:[&quot;合成主睡眠手表&quot;,&quot;synthetic-watch&quot;,&quot;synthetic-confirmed-main-v1&quot;,&quot;synthetic-v1&quot;],&quot;refs&quot;:[&quot;health_sample:2&quot;],&quot;revisions&quot;:[{&quot;available_at&quot;:&quot;2026-11-05T07:05:00+08:00&quot;,&quot;record_ref&quot;:&quot;health_sample:2&quot;,&quot;revision_sha256&quot;:&quot;91cdc4f2089fccc56ff416fe64c95a722cd54640820e561fb8acf8709a7a8c86&quot;,&quot;source_record_id&quot;:&quot;synthetic-sleep-exporter:sleep-2026-11-05&quot;}]},&quot;observed-sleep:a2c39d05f86e3b6c8a3f6806a92f35273d5cb6a01c99674e5e5a5875d559592a&quot;:{&quot;available_at&quot;:&quot;2026-11-21T07:05:00+08:00&quot;,&quot;ended_at&quot;:&quot;2026-11-20T23:00:00+00:00&quot;,&quot;minutes&quot;:450.0,&quot;protocol&quot;:[&quot;合成主睡眠手表&quot;,&quot;synthetic-watch&quot;,&quot;synthetic-confirmed-main-v1&quot;,&quot;synthetic-v1&quot;],&quot;refs&quot;:[&quot;health_sample:5&quot;],&quot;revisions&quot;:[{&quot;available_at&quot;:&quot;2026-11-21T07:05:00+08:00&quot;,&quot;record_ref&quot;:&quot;health_sample:5&quot;,&quot;revision_sha256&quot;:&quot;102c468c6d1e66a786ea1fc634c2c8504107f2213435d59394011ddfe59c1860&quot;,&quot;source_record_id&quot;:&quot;synthetic-sleep-exporter:sleep-2026-11-21&quot;}]},&quot;observed-sleep:a2e662f0e3ee133f325cd236de5a3a5f127721dd68bca8a3b8eb62682aa7926d&quot;:{&quot;available_at&quot;:&quot;2026-11-01T07:05:00+08:00&quot;,&quot;ended_at&quot;:&quot;2026-10-31T23:00:00+00:00&quot;,&quot;minutes&quot;:450.0,&quot;protocol&quot;:[&quot;合成主睡眠手表&quot;,&quot;synthetic-watch&quot;,&quot;synthetic-confirmed-main-v1&quot;,&quot;synthetic-v1&quot;],&quot;refs&quot;:[&quot;health_sample:1&quot;],&quot;revisions&quot;:[{&quot;available_at&quot;:&quot;2026-11-01T07:05:00+08:00&quot;,&quot;record_ref&quot;:&quot;health_sample:1&quot;,&quot;revision_sha256&quot;:&quot;ac377f5ed1993dec5cccecc1f57597275642f4d282b6112581285fc2d1d1825d&quot;,&quot;source_record_id&quot;:&quot;synthetic-sleep-exporter:sleep-2026-11-01&quot;}]},&quot;observed-sleep:e5a95507d4cde0064c42d2f732264a4b762fe4877018f9f1e7a10bcec288947f&quot;:{&quot;available_at&quot;:&quot;2026-11-25T07:05:00+08:00&quot;,&quot;ended_at&quot;:&quot;2026-11-24T23:00:00+00:00&quot;,&quot;minutes&quot;:450.0,&quot;protocol&quot;:[&quot;合成主睡眠手表&quot;,&quot;synthetic-watch&quot;,&quot;synthetic-confirmed-main-v1&quot;,&quot;synthetic-v1&quot;],&quot;refs&quot;:[&quot;health_sample:6&quot;],&quot;revisions&quot;:[{&quot;available_at&quot;:&quot;2026-11-25T07:05:00+08:00&quot;,&quot;record_ref&quot;:&quot;health_sample:6&quot;,&quot;revision_sha256&quot;:&quot;7f932e16c6e706d720d2ca6d23062423dee97bff80bb05817fa67387c5efe6aa&quot;,&quot;source_record_id&quot;:&quot;synthetic-sleep-exporter:sleep-2026-11-25&quot;}]},&quot;observed-sleep:ec48285bf922ad65d98b3ba76f8098b3d71098aba8a9698bff9c872faa4c4bd5&quot;:{&quot;available_at&quot;:&quot;2026-11-10T07:05:00+08:00&quot;,&quot;ended_at&quot;:&quot;2026-11-09T23:00:00+00:00&quot;,&quot;minutes&quot;:405.0,&quot;protocol&quot;:[&quot;合成主睡眠手表&quot;,&quot;synthetic-watch&quot;,&quot;synthetic-confirmed-main-v1&quot;,&quot;synthetic-v1&quot;],&quot;refs&quot;:[&quot;health_sample:3&quot;],&quot;revisions&quot;:[{&quot;available_at&quot;:&quot;2026-11-10T07:05:00+08:00&quot;,&quot;record_ref&quot;:&quot;health_sample:3&quot;,&quot;revision_sha256&quot;:&quot;9d3a9fbcd7d16c07e1fb3baa22f9bc2b46621c7acc64a05f3e30ab7dc164e70d&quot;,&quot;source_record_id&quot;:&quot;synthetic-sleep-exporter:sleep-2026-11-10&quot;}]}},&quot;version&quot;:&quot;working-set-graph-2&quot;,&quot;period&quot;:&quot;month&quot;,&quot;start&quot;:&quot;2026-11-01&quot;,&quot;end&quot;:&quot;2026-11-30&quot;,&quot;last&quot;:&quot;2026-11-25&quot;,&quot;coverage&quot;:{&quot;distinct_main_sleep_nights&quot;:6,&quot;recorded_work_sets&quot;:18,&quot;sessions&quot;:6},&quot;brief&quot;:{&quot;action&quot;:&quot;先确认下一次安排，不直接沿用历史负荷。下次看杠铃平板卧推、上斜哑铃卧推能否回升并保持，不必追平高点。保持器械、负荷和顺序可比，记下实际休息。不单凭全月中位数更高就加量。&quot;,&quot;body&quot;:&quot;2 次回落前均睡了 7 小时 30 分钟。睡眠缩至 6 小时 45 分钟时，记录反而从 9 增至 10 次。仅凭睡眠解释不足，不能判断整体恢复。&quot;,&quot;finding&quot;:&quot;胸大肌｜2 项先升后回落，1 项持平。杠铃平板卧推、上斜哑铃卧推第 1 组，月初 8 次，16 日达到高点 12 次，连续 2 次回落至 10、8 次，回到月初记录。绳索夹胸第 1 组，6 场均为 12 次。截至 2026-11-25 的周报后，关注的组还没有新实绩。&quot;,&quot;safety&quot;:&quot;仅在计划有安排、状态如常且热身正常时观察。有不适就停，明显疲劳或热身异常按原规则调整。&quot;,&quot;update&quot;:&quot;原条件下回升会削弱继续下降的判断。持平仅说明未再降，若再降先核对执行条件。只回升一项就分开看。&quot;}}"></article><script>/* Read-only chart controls. All pair eligibility, membership and interpretation
+   come from a single signed projection. No listeners on the rest of the app. */
+(() => {
+  "use strict";
+  const elem = (tag, cls, ...children) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    for (const child of children) if (child != null) node.append(child);
+    return node;
+  };
+  const div = (cls, ...kids) => elem("div", cls, ...kids);
+  const span = (cls, ...kids) => elem("span", cls, ...kids);
+  const strong = str => elem("strong", "", str);
+  const day = date => date ? Number(date.slice(5, 7)) + "/" + Number(date.slice(8, 10)) : "时间未记";
+  const hours = n => n == null ? "未记录" : Math.floor(n/60) + ":" + String(Math.round(n%60)).padStart(2,"0");
+  const show = (value, unit) => value == null ? "未填" : value + " " + unit;
+  const signed = (n, unit) => n == null ? "分开看" : n === 0 ? "持平" : (n>0?"+":"−") + Math.abs(n) + " " + unit;
+  const button = (cls, name, run, ...children) => {
+    const btn = elem("button", cls, ...children);
+    btn.type = "button";
+    btn.setAttribute("aria-label", name);
+    btn.dataset.hzChart = "";
+    btn.addEventListener("click", () => run(btn));
+    return btn;
+  };
+  const icon = kind => {
+    const symbols = {
+      target:"M12 3a9 9 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 11a1 1 0 1 0 .01 0",
+      sleep:"M12 3a9 9 0 1 0 9 10 8 8 0 0 1-9-10M18 3v6M15 6h6",
+      calendar:"M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4M17 3v4M3 10h18M7 14h2m3 0h2M7 17h2",
+      chart:"M3 20h18M6 15v-5m6 5V4m6 11V8",
+    };
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24"); svg.setAttribute("aria-hidden","true");
+    const path = document.createElementNS(svg.namespaceURI,"path");
+    path.setAttribute("d",symbols[kind]);svg.append(path);
+    return span("hz-icon "+kind,svg);
+  };
+
+  function mount(root) {
+    if (root.querySelector(".hz-graph-body")) return;
+    const view = JSON.parse(root.dataset.hzView);
+    const {marks, sleep, scopes, coverage} = view;
+    // The first chart contract carried paired nights only. Never infer new
+    // endpoint status, coverage or recommendations for a historical issuance.
+    const legacy = view.version === "working-set-graph-1";
+    root.classList.toggle("hz-current",!legacy);
+    const weekly = view.period === "week";
+    let scope = scopes[0], mode = weekly ? "last" : "month";
+    const selectedSessions=new Map();
+    const point = ref => marks[ref];
+    const timing = p => day(p.date) + " " + p.local_time;
+    const trackKey = i => i < 26 ? String.fromCharCode(65+i) : "行"+(i+1);
+    const group = row => row.position == null ? "组位未确认" : "第 "+row.position+" 组";
+    const rest = p => p.rest_seconds == null ? "未填" :
+      (({manual:"手记",timer:"计时器",stopwatch:"秒表"})[p.rest_recorded_method] || p.rest_recorded_method || "方式未记")+" "+p.rest_seconds+" 秒";
+    const identity = p => p.exercise + " · " + group({position:p.set_position}) + " · " + p.load;
+
+    const reading = o => [o.label||o.metric,show(o.value,o.unit||""),o.reason].filter(Boolean).join(" ");
+    const sources = o => [
+      o.label+" · "+(o.time||"时刻未记"),o.available_at?"可见于 "+o.available_at:null,
+      o.source,...(o.protocol||[]),...(o.refs||[]),...(o.revisions||[]),
+    ].filter(Boolean);
+    function conditions(p) {
+      const restFacts=[];
+      if(p.rest_planned!=null)restFacts.push("计划休息 "+show(p.rest_planned,"秒"));
+      if(p.rest_inferred!=null)restFacts.push("依时刻推算间隔 "+show(p.rest_inferred,"秒"));
+      return restFacts.join(" · ");
+    }
+
+    const panel = elem("dialog","hz-proof");
+    panel.setAttribute("aria-label","签发时的原组与配对");
+    let origin;
+    panel.addEventListener("close", () => {
+      if (origin?.isConnected) origin.focus({preventScroll:true});
+    });
+    panel.addEventListener("click", e => {
+      if(e.target === panel) {
+        const box=panel.getBoundingClientRect();
+        if(e.clientX < box.left||e.clientX>box.right||e.clientY < box.top||e.clientY>box.bottom) panel.close();
+      }
+    });
+    function originals(trigger, title, refs, context="", notes=[]) {
+      origin=trigger;
+      const close = button("hz-close","关闭依据",()=>panel.close(),"关闭 ×");
+      const content = div("hz-proof-list", context?div("hz-note",context):null);
+      if(notes.length){
+        const audit=elem("details","hz-pair-notes",elem("summary","","逐项核对配对与缺口"));
+        for(const note of notes)audit.append(div("hz-note",note));
+        content.append(audit);
+      }
+      for (const ref of new Set(refs)) {
+        const p=point(ref), night=sleep[p.night];
+        const details=elem("details","",elem("summary","","原组与修订"));
+        const source = [
+          "原组修订 "+p.revision+" · "+ref, "实例 "+p.session_exercise_id, "训练场次 "+p.session_id,
+          p.occurred_at+" · 可见于 "+(p.available_at||"未注明"),
+          [p.load_basis,p.load_unit].filter(Boolean).join(" · "), p.source_event_id,
+        ];
+        if(night) source.push("睡眠 "+night.ended_at,night.available_at?"可见于 "+night.available_at:null,
+          (night.protocol||[]).join(" · "),
+          ...night.refs, ...(night.revisions||[]).map(x => x?.revision_sha256));
+        for(const o of p.observations||[])source.push(...sources(o));
+        for (const line of source) if (line) details.append(div("hz-source",line));
+        const entry=elem("section","hz-proof-row",
+          div("hz-between",strong(p.date+" "+p.local_time),strong(show(p.value,p.unit))),
+          div("",identity(p)),p.status?div("hz-status",p.status):null,
+          div("hz-note","实际休息 "+rest(p)+" · 自报余力 "+show(p.rir,"次")),
+          conditions(p)?div("hz-note",conditions(p)):null,
+          night?div("hz-night","练前主睡眠 "+hours(night.minutes)+"（"+night.minutes+" 分钟）"):null,
+          ...(p.observations||[]).map(o=>div("hz-measure",reading(o),
+            div("hz-note",[o.time,o.source].filter(Boolean).join(" · ")))),
+          details);
+        entry.dataset.ref=ref;entry.dataset.revision=p.revision;
+        content.append(entry);
+      }
+      if(!legacy&&title!==context)content.prepend(strong(title));
+      panel.replaceChildren(div("hz-proof-head hz-glass",strong(legacy?title:"原组与依据"),close),content);
+      panel.showModal(); panel.scrollTop=0; close.focus({preventScroll:true});
+    }
+    const evidence=(cls,label,refs,note,...children) =>
+      button(cls,label,b=>originals(b,label,refs,note),...children);
+    const areas=div("hz-areas");
+
+    function comparison(row) {
+      const a=row.last,b=row.aligned;
+      const change=pair=>pair.before+"→"+show(pair.after,row.unit)+"（"+signed(pair.delta,row.unit)+"）";
+      const latest=a.delta==null?"最近一场缺可比参照":"最近一场 "+change(a);
+      return latest+(b.delta!=null?" · 同期中位数 "+change(b):"");
+    }
+
+    function renderBody(container,rows,brief,guide) {
+      const pairs=rows.flatMap(r=>r.pairs);
+      const annotations=rows.flatMap(r=>r.evidence||[]);
+      const refs=new Set([...pairs.flat(),...annotations.flatMap(e=>e.refs)]);
+      if(!legacy)for(const row of rows)for(const ref of weekly?row.last.refs:row.refs){
+        const p=point(ref);
+        if(p.night||p.observations?.length)refs.add(ref);
+      }
+      const explanation=guide.sleep_coverage?guide.sleep_coverage+" "+brief.body:(guide.sleep||brief.body);
+      if(!refs.size){
+        if(brief.body)container.append(div("hz-sheet hz-no-pair",brief.body));
+        return;
+      }
+      let sleepLine;
+      if(weekly&&pairs.length){
+        const [a,b]=pairs[0].map(point);
+        const moment=x=>day(x.date)+"　"+hours(sleep[x.night]?.minutes);
+        if(pairs.every(pr=>point(pr[0]).night===a.night && point(pr[1]).night===b.night)){
+          sleepLine=div("hz-sleep-times",strong(moment(a)),span("hz-note","→"),strong(moment(b)));
+        }
+      }
+      const key=legacy?(weekly?"最近两次主睡眠":"练前主睡眠"):
+        (weekly?"最近对照":"全月")+" · "+(scope.body_label||"身体记录");
+      const label=legacy?"看配对":"看依据";
+      const notes=[...new Set(annotations.map(e=>e.note).filter(Boolean))];
+      const title=label+" · "+scope.label;
+      const card=button("hz-sheet hz-pair",title,b=>originals(b,title,[...refs],explanation,notes),
+        span("hz-between",span("hz-caption",icon(legacy||sleepLine?"sleep":"chart"),key),span("hz-more",label+" ›")),sleepLine,
+        span("hz-body-copy",explanation));
+      container.append(card);
+    }
+
+    function taskCard(rows,brief,guide,foot) {
+      const task=div("hz-sheet hz-task",div("hz-caption",icon("target"),"下一步"));
+      for(const item of scope.attempts||[]){
+        const alert=evidence("hz-attempt",item.note,item.refs,item.note,item.note+" ›");
+        (item.active?task:foot).append(alert);
+      }
+      if(!legacy&&weekly){
+        const opposite=rows.filter(r=>r.last.delta * r.aligned.delta < 0);
+        for(const row of opposite){
+          const text=(rows.length>1?row.label+" · ":"")+comparison(row);
+          task.append(evidence("hz-reference",text,[...row.last.refs,...row.aligned.refs],text,text+" ›"));
+        }
+        if(mode==="aligned"&&rows.some(r=>r.last.delta!=null))
+          task.append(div("hz-note","上方标题比同期中位数，下面按最近记录核对。"));
+      }
+      task.append(div("hz-step",guide.next||brief.action),div("hz-safety",guide.safety||brief.safety),div("hz-update",guide.change||brief.update));
+      return task;
+    }
+    const body=div("hz-graph-body");
+    function render() {
+      const rows=scope.rows, guide=scope.guide||{}, brief=scope.brief||view.brief;
+      [...areas.children].forEach((b,i)=>{
+        if(legacy)b.lastChild.textContent=scopes[i].titles[mode];
+        b.setAttribute("aria-label",legacy?b.textContent:b.textContent+" · "+scopes[i].titles[mode]);
+      });
+      const multi=scopes.length>1;
+      const headline=elem("h2","hz-headline",scope.titles[mode]);
+      headline.dataset.hzMonthlyFirstFinding="true"; headline.setAttribute("aria-live","polite");
+      const meta=weekly?day(view.start)+" 至 "+day(view.end):view.start.slice(0,7)+" · 截至 "+day(view.end);
+      const amount=scope.sessions+" 场";
+      const dates=scope.dates;
+      const lastDate=day(dates[dates.length-1]);
+      const sub=weekly?"本周已记 "+amount+" · 最近 "+lastDate+(scope.sessions===1?"，无周内走势":""):
+        "已记 "+amount+" · "+(multi?new Set(rows.flatMap(r=>r.refs)).size:coverage.recorded_work_sets)+" 个工作组 · 最近 "+lastDate;
+      const extent=(weekly?"全周 ":"全月 ")+coverage.sessions+" 场 "+coverage.recorded_work_sets+" 组"+
+        (multi?" · 当前"+scope.label+" "+amount:"");
+      const latest="最近完成 "+lastDate+(weekly&&scope.sessions===1?"，无周内走势":"");
+      const graph=div("hz-sheet hz-plot");
+      const aside=div("hz-side");
+      const foot=div("hz-chart-links");
+      const context=div("hz-header",div("hz-kicker",icon("calendar"),meta+"　·　"+scope.label),headline,
+        div("hz-note",legacy?sub:extent+" · "+latest));
+      const task=taskCard(rows,brief,guide,foot);
+      const grid=div("hz-grid");
+      if(legacy)grid.append(graph,aside);
+      else {
+        const facts=div("hz-body-facts");
+        aside.append(task);
+        if(multi){
+          const others=div("hz-others");
+          for(const other of scopes)if(other!==scope){
+            others.append(div("",strong(other.label+" · "),other.titles[mode]));
+          }
+          aside.append(others);
+        }
+        if(scope.partial_body||scope.sessions>6||rows.length>4){
+          grid.classList.add("hz-facts-first");
+          grid.append(aside,facts,graph);
+        } else grid.append(aside,graph,facts);
+        renderBody(facts,rows,brief,guide);
+      }
+      body.replaceChildren(context,grid,foot);
+      body.dataset.mode=mode;
+      if(weekly) drawWeek(graph,rows);
+      else drawMonth(graph,rows,foot,aside);
+      for(const q of scope.pending||[]){
+        const text=q.label+" · "+q.note;
+        (legacy?graph:foot).append(q.refs.length?evidence("hz-question",q.label,q.refs,q.note,text+" ›"):div("hz-note",text));
+      }
+      if(legacy){
+        renderBody(aside,rows,brief,guide);
+        aside.append(task);
+      }
+      const details=elem("details","hz-values",elem("summary","","逐组数据表与实记休息"));
+      foot.append(details);
+      const populate=()=>{
+        if(!details.open||details.querySelector("table"))return;
+        const tableRows=elem("tbody");
+        for(const r of rows) for(const ref of r.refs){
+          const p=point(ref);
+          tableRows.append(elem("tr","",...[timing(p),identity(p),show(p.value,p.unit),rest(p),show(p.rir,"次")].map(v=>elem("td","",v))));
+        }
+        const table=elem("table","",elem("thead","",elem("tr","",...["日期","动作 / 工作组","完成","实际休息","余力"].map(v=>elem("th","",v)))),tableRows);
+        details.append(table);
+      };
+      details.addEventListener("toggle",populate);
+    }
+
+    function drawWeek(graph,rows) {
+      const aligned=mode==="aligned";
+      const controls=div("hz-toggle hz-glass");
+      for(const [value,label] of [["last","比上次"],["aligned","比上周同期"]]){
+        const change=button("",label,()=>{
+          if(mode===value)return;
+          mode=value;render();body.querySelector('.hz-toggle [aria-pressed="true"]').focus({preventScroll:true});
+        },label);
+        change.setAttribute("aria-pressed",String(value===mode));controls.append(change);
+      }
+      const positions=new Set(rows.map(group)),units=new Set(rows.map(r=>r.unit));
+      graph.append(div("hz-between hz-control-line",strong((positions.size===1?group(rows[0]):"工作组")+(units.size===1?" · "+rows[0].unit:"")),controls));
+      const scales=new Map();
+      const labels=rows.map(r=>{
+        const pair=r[mode];
+        scales.set(r.unit,Math.max(scales.get(r.unit)||0,pair.before||0,pair.after||0));
+        if(aligned)return ["上周同期 "+pair.sizes[0]+" 场","本周 "+pair.sizes[1]+" 场"];
+        const [a,b]=pair.refs.map(point);
+        if(!b)return ["无参照","本次 "+day(a.date)];
+        return ["上次 "+(a.date===b.date?timing(a):day(a.date)),"本次 "+(a.date===b.date?timing(b):day(b.date))];
+      });
+      const shared=new Set(labels.map(x=>x.join("|"))).size===1;
+      const legend=([a,b])=>div("hz-legend",span("hz-prev",a),span("hz-latest",b));
+      if(shared)graph.append(legend(labels[0]));
+      if(aligned){
+        const dates=rows[0].aligned.windows;
+        graph.append(div("hz-note hz-dates","各期中位数 · "+dates.map(([a],i)=>day(a)+" 至 "+day(rows[0].aligned.through[i])).join(" 对 ")));
+      }
+      for(const [i,r] of rows.entries()){
+        const pair=r[mode];
+        const refs=pair.refs.length?pair.refs:r.refs;
+        const delta=signed(pair.delta,r.unit);
+        const note=pair.reason||(pair.delta==null?"缺少连续、可比的"+(aligned?"同期样本":"上次记录"):"");
+        const label=r.name+" "+group(r)+" "+r.load+"，"+labels[i][0]+" "+show(pair.before,r.unit)+"，"+labels[i][1]+" "+show(pair.after,r.unit)+"，"+delta;
+        const name=legacy?span("hz-row-label",strong(r.name),span("hz-note",(positions.size===1?"":group(r)+" · ")+r.load)):
+          span("hz-row-label",strong(r.label),span("hz-note",r.load));
+        const bars=span("hz-bars");
+        const scale=scales.get(r.unit);
+        for(const [k,n] of [pair.before,pair.after].entries()){
+          const bar=span("hz-bar "+(k?"current":"previous"));
+          bar.dataset.value=n??"";bar.style.width=(n!=null&&scale>0?100*n/scale:0)+"%";
+          bars.append(span("hz-bar-line",bar,span("hz-num",n??"—")));
+        }
+        if(!shared)graph.append(legend(labels[i]));
+        const detail=aligned?pair.windows.map(([a,b])=>a+" 至 "+b+"（不含）").join("，"):"";
+        const item=evidence("hz-week-row",label,refs,detail||note,name,bars,span("hz-delta"+(pair.delta < 0?" fall":""),delta+" ›"));
+        item.dataset.row=i;graph.append(item);
+        if(!legacy&&aligned&&r.last.delta * r.aligned.delta >= 0)
+          graph.append(div("hz-note hz-compare",comparison(r)));
+        if(r.context)graph.append(div("hz-condition",r.context));
+        if(note)graph.append(div("hz-note hz-barrier",note));
+        if(r.followup && (r.followup.status!=="observed_level" || r.followup.refs.length===2)){
+          graph.append(evidence("hz-question","上次关注 · "+r.name+" "+group(r),r.followup.refs,r.followup.note,r.followup.note+" ›"));
+        }
+      }
+    }
+
+    function drawMonth(graph,all,foot,aside){
+      const lines=scope.tracks.map(indices=>indices.map(i=>all[i]));
+      // All differing directions, breaks and execution changes remain visible.
+      const secondary=new Set();
+      if(!legacy&&lines.length>4){
+        lines.forEach((line,i)=>{
+          if(i&&line.every(r=>r.direction==="level"&&!r.context&&!r.followup&&
+               !r.ambiguous.length&&!Object.keys(r.breaks).length))secondary.add(i);
+        });
+      }
+      const rows=lines.map(group=>group[0]);
+      const units=new Set(rows.map(r=>r.unit));
+      const refs=[...new Set(all.flatMap(r=>r.refs))];
+      const sessions=new Map();
+      for(const ref of refs){
+        const p=point(ref);
+        const slot=sessions.get(p.session_id)||{date:p.date,time:p.local_time,at:Date.parse(p.occurred_at),refs:[]};
+        if(Date.parse(p.occurred_at) < slot.at){
+          slot.at=Date.parse(p.occurred_at);
+          if(!legacy){slot.time=p.local_time;slot.date=p.date;}
+        }
+        slot.refs.push(ref);sessions.set(p.session_id,slot);
+      }
+      const slots=[...sessions.values()].sort((a,b)=>a.at-b.at);
+      const perDate=new Set(slots.map(s=>s.date)).size===slots.length;
+      const labels=slots.map(s=>perDate?Number(s.date.slice(-2))+" 日":day(s.date)+" "+s.time);
+      const scales=new Map();
+      for(const ref of refs){
+        const p=point(ref);
+        scales.set(p.unit,Math.max(scales.get(p.unit)||0,p.value||0));
+      }
+
+      const tracks=rows.map(row=>{
+        const track=new Map();
+        for(const ref of row.refs){
+          const id=point(ref).session_id;
+          if(!track.has(id))track.set(id,[]);
+          track.get(id).push(ref);
+        }
+
+        return track;
+      });
+      const repeated=new Set(rows.map(r=>r.name)).size!==rows.length;
+      graph.append(div("hz-between",span("hz-caption",icon("chart"),"按训练场次"+(units.size===1?" · "+rows[0].unit:"")),
+        span("hz-note",new Set(rows.map(group)).size===1?group(rows[0]):"工作组 × 场次")));
+      const selectors=[];
+      const summary=div("hz-selection");
+      const selectedText=div("hz-selected-note");
+      const dayPanel=div("hz-day-panel");
+      dayPanel.setAttribute("aria-live","polite");
+      selectedText.setAttribute("aria-live","polite");
+      const monthCard=body.querySelector(".hz-body-facts .hz-pair");
+      const saved=slots.findIndex(s=>point(s.refs[0]).session_id===selectedSessions.get(scope));
+      let selected=saved>=0?saved:slots.length-1;
+      function dateFacts(slot,when,clicked){
+        dayPanel.replaceChildren();
+        if(monthCard){
+          monthCard.classList.toggle("hz-pair",!clicked);
+          monthCard.classList.toggle("hz-month-summary",clicked);
+        }
+        if(!clicked)return;
+        const dayRows=all.flatMap(r=>(r.evidence||[]).filter(e=>slot.refs.includes(e.refs.at(-1))));
+        const notes=[...new Set(dayRows.map(e=>e.note).filter(Boolean))];
+        const refs=[...new Set([...dayRows.flatMap(e=>e.refs),...slot.refs])];
+        const summaryRows=new Set();
+        const pairText=new Set();
+        for(const row of dayRows){
+          if(row.refs.length!==2)continue;
+          const [p,q]=row.refs.map(point);
+          const when=x=>p.date===q.date?timing(x):day(x.date);
+          const value=x=>when(x)+" "+show(x.value,x.unit);
+          pairText.add(q.exercise+" "+group({position:q.set_position})+" · "+value(p)+" → "+value(q));
+        }
+        for(const ref of refs){
+          const p=point(ref),night=sleep[p.night];
+          if(night)summaryRows.add(day(p.date)+" 主睡眠 "+hours(night.minutes)+"（"+night.minutes+" 分钟）");
+          for(const o of p.observations||[])summaryRows.add(day(p.date)+" "+reading(o));
+        }
+        if(!notes.length&&!pairText.size){
+          notes.push("这场缺少可比较的前后记录，单次观测仅供查看。");
+        }
+        const title=when+" · "+(scope.body_label||"身体记录");
+        const extra=div("hz-day-copy",...[...summaryRows].map(s=>div("hz-measure",s)));
+        for(const note of notes)extra.append(div("hz-note",note));
+        for(const text of pairText)extra.append(div("hz-change",text));
+        dayPanel.append(evidence("hz-pair hz-day-body","看依据 · "+title,refs,
+            [...summaryRows,...notes].join("。"),
+            span("hz-between",strong(title),span("hz-more","看依据 ›")),extra),
+          button("hz-back-month","返回全月",()=>{
+            choose(slots.length-1);
+            const target=monthCard||body.querySelector(".hz-headline");
+            if(!monthCard)target.tabIndex=-1;
+            target.focus({preventScroll:true});
+            target.scrollIntoView({block:"center"});
+          },"返回全月"));
+      }
+      const choose=(i,clicked=false)=>{
+        selected=i;
+        selectors.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+        const slot=slots[i], values=slot.refs.map(point);
+        const prev=all.flatMap(r=>r.pairs).filter(pair=>slot.refs.includes(pair[1]));
+        const notes=[...new Set(prev.filter(([a,b])=>point(a).value!==point(b).value).map(([a,b])=>show(point(a).value,point(a).unit)+" → "+show(point(b).value,point(b).unit)))];
+        const nights=[...new Set(values.map(p=>p.night).filter(Boolean))];
+        const detail=values.map(p=>p.exercise+" "+group({position:p.set_position})+" "+show(p.value,p.unit)).join("，");
+        const paired=nights.length===1?sleep[nights[0]]:null;
+        const note=legacy&&notes.length?notes.join("、")+" · 练前睡眠 "+(paired?show(paired.minutes,"分钟"):"无法配对"):detail;
+        const label=day(slot.date)+" · "+slot.refs.length+" 组";
+        const groupLabel=(perDate?"看当天 ":"看本场 ")+slot.refs.length+" 组";
+        summary.replaceChildren(strong(day(slot.date)+(perDate?"":" "+slot.time)), evidence("hz-more",groupLabel,slot.refs,note,groupLabel+" ›"));
+        if(!legacy){
+          if(clicked)selectedSessions.set(scope,point(slot.refs[0]).session_id);
+          else selectedSessions.delete(scope);
+          dateFacts(slot,day(slot.date)+(perDate?"":" "+slot.time),clicked);
+        } else if(clicked){
+          const when=day(slot.date)+(perDate?"":" "+slot.time);
+          const title=when+" · 练前主睡眠 "+(paired?hours(paired.minutes):"无法配对");
+          const explanation=prev.map(([a,b])=>{
+            const p=point(a),q=point(b);
+            return q.exercise+" "+group({position:q.set_position})+" · "+day(p.date)+" "+show(p.value,p.unit)+" → "+day(q.date)+" "+show(q.value,q.unit);
+          }).join("。");
+          const card=prev.length?evidence("hz-sheet hz-pair","看配对 · "+when,prev.flat(),explanation,
+            span("hz-between",span("hz-caption",icon("sleep"),title),span("hz-more","看配对 ›")),
+            span("hz-body-copy",explanation)):div("hz-sheet hz-no-pair",title+"。缺少与上一场的可靠配对。");
+          aside.querySelector(".hz-pair,.hz-no-pair")?.replaceWith(card);
+        }
+        selectedText.textContent=clicked&&legacy?detail:"";
+        selectedText.setAttribute("aria-label",label+"，"+detail+"，"+note);
+      };
+      const hasSleep=refs.some(ref=>point(ref).night);
+      // Paginate complete session columns. A cell never mixes two tasks.
+      const renderPage=(from,width)=>{
+        const panel=div("hz-matrix");
+        // Keep the last page at the same scale and width as the first.
+        panel.style.setProperty("--cols",Math.min(width,slots.length));
+        const key=div("hz-side-label");
+        rows.forEach((r,n)=>key.append(span("hz-cell-key"+(n===0?" first":"")+(secondary.has(n)?" hz-secondary":""),trackKey(n))));
+        key.append(span("hz-note","日期"));
+        if(hasSleep)key.append(span("hz-night","睡眠"));
+        panel.append(key);
+        for(let i=from;i < Math.min(from+width,slots.length);i++){
+          const slot=slots[i];
+          const cells=[];
+          const descriptions=[];
+          rows.forEach((r,n)=>{
+            const ids=tracks[n].get(point(slot.refs[0]).session_id)||[];
+            const pts=ids.map(point);
+            const val=pts.length===1?pts[0].value:null;
+            const printed=pts.length>1?pts.map(p=>p.value??"—").join(" / "):(val??"—");
+            const stop=ids.some(id=>r.breaks[id]||r.ambiguous.includes(id));
+            const peak=r.peaks.some(id=>ids.includes(id))&&r.peaks.length < r.refs.length;
+            const cell=span("hz-cell"+(stop?" stop":"")+(secondary.has(n)?" hz-secondary":""));
+            if(n===0){
+              const bar=span("hz-pillar"+(peak?" high":""));
+              bar.dataset.value=val??"";
+              bar.style.height=(val!=null&&scales.get(r.unit)>0?val/scales.get(r.unit)*100:0)+"%";
+              bar.append(span("hz-column-number",peak?span("hz-peak","高"):null,printed));
+              cell.append(span("hz-well",bar));
+            } else cell.append(span("hz-cell-value",printed));
+            cells.push(cell);
+            descriptions.push(lines[n].map(r=>r.name+group(r)).join("、")+" 各 "+printed+" "+r.unit+(stop?"，分段":""));
+          });
+          const nights=[...new Set(slot.refs.map(ref=>point(ref).night).filter(Boolean))];
+          const duration=nights.length===1?sleep[nights[0]]?.minutes:null;
+          const text=labels[i]+"，"+descriptions.join("，")+(hasSleep?"，主睡眠 "+show(duration,"分钟"):"");
+          const col=button("hz-session",text,()=>choose(i,true),...cells,span("hz-date",labels[i]),
+                    hasSleep?span("hz-night",duration==null?"—":hours(duration)):null);
+          col.dataset.date=slot.date;col.dataset.session=point(slot.refs[0]).session_id;
+          selectors.push(col);panel.append(col);
+        }
+        return panel;
+      };
+      const heading=div("hz-matrix-names");
+      if(secondary.size){
+        const count=[...secondary].reduce((total,i)=>total+lines[i].length,0);
+        const label="另有 "+count+" 项末次持平";
+        const toggle=button("hz-expand",label,b=>{
+          const open=graph.classList.toggle("hz-expanded");
+          b.setAttribute("aria-expanded",String(open));
+          b.textContent=label+(open?" · 收起":" · 展开");
+        },label+" · 展开");
+        toggle.setAttribute("aria-expanded","false");
+        heading.append(toggle);
+      }
+      rows.forEach((r,i)=>{
+        const change=r.course;
+        const title=trackKey(i)+"　"+lines[i].map(r=>legacy?r.name:r.label).join("、")+(lines[i].length>1?"（各自）":"")+
+          (legacy&&(repeated||new Set(rows.map(group)).size>1)?" "+group(r):"")+(units.size>1?" · "+r.unit:"");
+        const load=lines[i].map(x=>x.load).join("、");
+        heading.append(evidence("hz-track"+(secondary.has(i)?" hz-secondary":""),title+" · "+load+" · "+change,lines[i].flatMap(r=>r.refs),title+"，"+change,
+          span("",title),legacy&&lines[i].length>1?null:span("hz-note",load),
+          span("hz-series-course",legacy&&lines[i].length>1?"原组 ›":change+" ›")));
+        for(const row of lines[i])if(row.context){
+          heading.append(div("hz-condition",(lines[i].length>1?row.label+" · ":"")+row.context));
+        }
+      });
+      graph.append(heading);
+      const columns=div("hz-pages");
+      const layout=()=>{
+        const rem=parseFloat(getComputedStyle(root).fontSize);
+        const cell=Math.max(44,rem*(perDate?2.78:4.25));
+        const count=Math.max(1,Math.min(8,Math.floor((graph.clientWidth-4.15*rem)/cell)));
+        if(columns.dataset.count===String(count))return;
+        columns.dataset.count=count;
+        const focused=selectors.indexOf(document.activeElement);
+        const expanded=!!columns.querySelector("details[open]");
+        columns.replaceChildren();selectors.length=0;
+        const list=[];
+        for(let i=0;i < slots.length;i+=count)list.push(renderPage(i,count));
+        if(list.length>2){
+          const middleCount=slots.length-count-list.at(-1).childElementCount+1;
+          const more=elem("details","hz-all-dates",elem("summary","","展开中间 "+middleCount+" 场"));
+          more.append(...list.slice(1,-1)); columns.append(list[0],more,list.at(-1));
+          more.open=expanded||more.contains(selectors[selected]);
+          more.addEventListener("toggle",()=>{
+            if(!legacy)more.firstChild.textContent=(more.open?"收起":"展开")+"中间 "+middleCount+" 场";
+            if(more.isConnected&&!more.open&&more.contains(selectors[selected]))choose(slots.length-1);
+          });
+        } else columns.append(...list);
+        if(summary.childElementCount)selectors[selected].setAttribute("aria-pressed","true");
+        else choose(selected,saved>=0);
+        if(focused>=0)selectors[focused].focus({preventScroll:true});
+      };
+      graph.append(columns,summary,selectedText,dayPanel);
+      for(const r of all) if(r.followup && r.followup.status!=="observed_level"){
+        graph.append(evidence("hz-question","上次关注 · "+r.name+" "+group(r),r.followup.refs,
+          r.followup.note,r.name+" "+group(r)+" · "+r.followup.note+" ›"));
+      }
+      for (const r of rows) for(const [ref,reason] of Object.entries(r.breaks)){
+        graph.append(evidence("hz-question",r.label+" · "+reason,[ref],reason,day(point(ref).date)+" "+r.label+" · "+reason+"，分开看 ›"));
+      }
+      const middle=elem("details","hz-median",elem("summary","","月代表值与历史参照"));
+      for(const row of all){
+        const a=row.aligned;
+        if(!a.refs.length)continue;
+        const label=row.name+" "+group(row)+" · "+row.load;
+        const historical=a.refs.map(point).filter(p=>p.date < view.start);
+        const earlier=historical.length?"历史 "+day(historical[0].date)+" 至 "+day(historical.at(-1).date):"历史";
+        const note=earlier+" · "+a.sizes[0]+" 场 "+show(a.before,row.unit)+" → 本月 "+a.sizes[1]+" 场 "+show(a.after,row.unit)+"，"+signed(a.delta,row.unit);
+        const end=point(row.refs.at(-1));
+        const limit=row.not_sustained?"。升幅未维持到末次（"+show(end.value,row.unit)+"）":"";
+        middle.append(evidence("hz-median-row",label+" 中位数 · "+note+limit,a.refs,note+limit,strong(label),span("",note+limit+" ›")));
+      }
+      middle.append(div("hz-note","中位数不能代替最近一场。已记组数只反映记录，不能据此判断肌肉增减。"));
+      foot.append(middle);
+      layout();
+      const observer=new ResizeObserver(()=>{
+        if(!graph.isConnected)observer.disconnect();
+        else layout();
+      });
+      observer.observe(graph);
+    }
+
+    if(scopes.length>1){
+      for(const s of scopes){
+        const label=s.label+" · "+s.sessions+" 场 · "+day(s.dates[0])+" 至 "+day(s.dates.at(-1));
+        const choose=button("hz-area",label,el=>{
+          scope=s;
+          for(const b of areas.children)b.setAttribute("aria-pressed",String(b===el));
+          render();
+        },legacy?strong(label):strong(s.label+" · "+s.sessions+" 场"),legacy?span("",s.titles[mode]):null);
+        choose.setAttribute("aria-pressed",String(s===scope));areas.append(choose);
+      }
+    }
+    root.replaceChildren(areas,body,panel);
+    render();
+  }
+  async function unpack(root) {
+    if(root.dataset.hzLoading)return;
+    root.dataset.hzLoading="1";
+    const key=root.hasAttribute("data-hz-report-id-pending")?"data-hz-report-id":"data-hz-fact-preview";
+    const id=root.getAttribute(key+"-pending");
+    try {
+      const bytes=Uint8Array.from(atob(root.dataset.hzGzip),c=>c.charCodeAt(0));
+      const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      const text=await new Response(stream).text();
+      if(!root.isConnected||root.getAttribute(key+"-pending")!==id)return;
+      root.dataset.hzView=text;
+      delete root.dataset.hzGzip;
+      mount(root);
+      root.setAttribute(key,id);
+      root.removeAttribute(key+"-pending");
+    } catch {
+      root.textContent="当前浏览器未能展开大型图表。可在下方查看签发正文、逐组记录或下载原件。";
+    }
+  }
+  for (const root of document.querySelectorAll(".hz-decisions[data-hz-view]")) mount(root);
+  for (const root of document.querySelectorAll(".hz-decisions[data-hz-gzip]")) unpack(root);
+})();
+</script></main></div></body></html>
