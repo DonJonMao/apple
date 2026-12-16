@@ -114,3 +114,27 @@ def test_partial_month_carries_the_specific_weekly_question(repo):
     assert summary["coverage"]["recorded_work_sets"] == 1
     assert month["markdown"].count("上次实际签发") == 1
     assert load_report(repo, doc["report_id"])["markdown"] == doc["markdown"]
+
+
+def test_month_single_session_positions_stay_together(repo):
+    from healthzip.workflows.period_report import create_report
+    from healthzip.workflows.report_objects import read_multi_period
+    from tests.report_fixture_421 import _clock
+
+    record(repo, False, 5)
+    when = "2026-12-06T14:10:00+08:00"
+    with patch("healthzip.workflows.period_report.datetime", _clock(when)):
+        month = create_report(
+            repo,
+            dict(cutoff_time=when, timezone="Asia/Shanghai", selection_context={}),
+            period="month",
+            report_month="2026-12",
+        )
+    summary = read_multi_period(repo, month, fields=("observation_summary",))["observation_summary"]
+    finding = summary["brief"]["finding"]
+    assert "12/05 杠铃平板卧推（合计外重60 kg）第 1 至 4 组依次为 11、8、7、5 次" in finding
+    assert finding.count("跨场记录不足") == 1
+    assert "记录值减少 1 次" in finding and "不更新原判断" in finding
+    group = next(c for c in summary["brief_claims"] if "依次" in c["text"])
+    assert len(set(group["series_ids"])) == 4 and group["evidence"]
+    assert summary["coverage"]["recorded_work_sets"] == 4

@@ -119,3 +119,31 @@ def test_month_focus_has_full_decline_and_exact_sleep_counterexample(repo):
     entries = json.loads(base64.b64decode(payload))
     assert {k: rev for k, rev, _ in entries} == {k: p["revision"] for k, p in marks.items()}
     assert any("练前主睡眠 405 分钟" in label for _, _, label in entries)
+
+
+@pytest.mark.parametrize("edit", [None, {"reps": 11}, {"load_value": 70}])
+def test_original_decline_needs_two_current_matching_revisions(repo, edit):
+    from healthzip.training.service import TrainingService
+    from tests.report_fixture_421 import training_clock
+
+    pack = follow.prepare(repo)
+    start = pack["records"]["2026-11-21"][2]
+    end = pack["records"]["2026-11-27"][2]
+    if edit:
+        with training_clock("2026-12-05T17:10:00+08:00"):
+            TrainingService(repo).edit_set(start["set_uuid"], edit, base_revision=start["revision"])
+    receipt = follow.save(repo, pack, last=9, rest=158)
+    graph = receipt["summary"]["graph"]
+    (scope,) = graph["scopes"]
+    focus = scope["followup_focus"]
+    assert (
+        scope["action_refs"] == focus["refs"] == [end["set_uuid"], receipt["rows"][-1]["set_uuid"]]
+    )
+    if edit:
+        assert not focus["origin_refs"] and "11/21" not in focus["reason"]
+    else:
+        assert focus["origin_refs"] == [start["set_uuid"], end["set_uuid"]]
+        points = [graph["marks"][ref] for ref in focus["origin_refs"]]
+        assert [p["value"] for p in points] == [8, 7]
+        assert [p["revision"] for p in points] == [start["revision"], end["revision"]]
+        assert all(p["set_position"] == 3 for p in points)

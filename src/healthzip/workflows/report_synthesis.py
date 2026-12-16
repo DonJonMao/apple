@@ -761,6 +761,62 @@ def bind_month_scopes(scopes, targets, brief, claims, actions, focus):
         brief["finding"] = "".join(lines) + handoff(prior, monthly=True)
 
 
+def compact_retest(scope, brief, claims, actions, marks, weekly):
+    """Collapse repeated single-visit rows only with a complete position-to-reference map."""
+    from .observation_handoff import handoff
+    from .report_graph import _weekly_table
+
+    rows = scope["rows"]
+    if not scope.get("raw_series") or len(rows) < 2 or scope.get("latest_tied_refs"):
+        return
+    lines = []
+    if weekly:
+        order = _weekly_table(rows, marks)
+        if not order or scope["sessions"] != 1 or len({r["last"]["reason"] for r in rows}) != 1:
+            return
+        by_id = {r["series_id"]: r for r in rows}
+        if [by_id[s]["position"] for s in order] != list(range(1, len(order) + 1)):
+            return
+        pairs = [by_id[s]["last"]["refs"] for s in order]
+        if any(not marks[i]["session_exercise_id"] for pair in pairs for i in pair):
+            return
+        intro = scope["titles"]["last"] + "。" + scope["notes"]["last"]
+        lines.append((intro, order))
+        note = f'{scope["label"]}｜本周 1 场，无周内走势。'
+        for refs in zip(*pairs, strict=True):
+            first = marks[refs[0]]
+            values = "、".join(f'{marks[i]["value"]:g}' for i in refs)
+            note += f'{_date(first)} {first["load"]}，第 1 至 {len(refs)} 组依次为 {values} 次。'
+        lines.append((note, order))
+    else:
+        tables = scope.get("tables", [])
+        if len({t["name"] for t in tables}) != len(tables):
+            return
+        series = {r["refs"][0]: r["series_id"] for r in rows if len(r["refs"]) == 1}
+        seen = []
+        for table in tables:
+            if len(table["rows"]) != 1:
+                return
+            entry = table["rows"][0]
+            refs = entry["refs"]
+            if (entry["total"] is None or entry["reason"] or len(refs) < 2
+                    or not set(refs) <= series.keys()):
+                return
+            seen.extend(refs)
+            values = "、".join(f"{n:g}" for n in entry["values"])
+            text = (f'{_date(entry)} {table["name"]}（{entry["loads"][0]}）'
+                    f'第 1 至 {len(refs)} 组依次为 {values} 次。')
+            lines.append((text, [series[i] for i in refs]))
+        if len(seen) != len(rows) or set(seen) != set(series):
+            return
+        lines.insert(0, (f'{scope["label"]}｜本月每项仅 1 场，跨场记录不足。', list(series.values())))
+    claims[:] = [c for c in claims if c["role"] != "finding"]
+    claims.extend(dict(role="finding", text=t, series_ids=ids) for t, ids in lines)
+    brief["finding"] = "".join(t for t, _ in lines) + handoff(
+        actions, monthly=not weekly, claims=claims
+    )
+
+
 def bind_summary(scope, brief, claims, references):
     """Bind the same signed choice to navigation, downloadable text and the next issue."""
     weekly = references is not None

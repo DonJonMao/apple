@@ -952,6 +952,7 @@ def focused_followup(actions, inventory):
         return None
     origin = prior.get("origin") or {}
     revisit = ""
+    origin_refs = []
     preceding = origin.get("preceding_record")
     if (preceding and _same_fields(origin["baseline"], before, ("id", "revision", "value"))
             and not action.get("baseline_revision_change")
@@ -960,12 +961,19 @@ def focused_followup(actions, inventory):
         # Phrase the old decline as a signed observation. The next check
         # only uses it if its originals are still the same revisions today.
         earlier = records.get(preceding["id"])
-        if earlier and _matches_signed(preceding, earlier) and earlier.get("comparison_eligible"):
+        if (earlier and _matches_signed(origin["baseline"], before)
+                and before.get("previous_actual_ref") == earlier["id"]
+                and earlier.get("session_id") != before.get("session_id")
+                and _previous_record(before, [earlier], {}, [preceding])):
+            # Link the signed decline separately from the latest two actuals.
+            # Rechecking both revisions also rejects a moved/replaced predecessor.
+            origin_refs = [earlier["id"], before["id"]]
             reason = (f"此前从 {preceding['date'][5:].replace('-', '/')} 的 {preceding['value']:g} 次"
                       f"降到 {before['value']:g} 次。" + reason)
             if action["status"] in {"observed_under_changed_conditions", "awaiting_observation"}:
                 revisit = "同条件下回升会削弱此前回落的判断，再降则支持它。"
     return {"title": title, "reason": reason, "action": suggestion,
-            "record_change": difference, "resolution": resolution, "revisit": revisit, "origin": prior.get("origin"), "refs": refs, "sources": prior["sources"],
+            "record_change": difference, "resolution": resolution, "revisit": revisit,
+            "origin": prior.get("origin"), "origin_refs": origin_refs, "refs": refs, "sources": prior["sources"],
             "series_id": action["series_id"], "position": action["set_position"], "exercise_id": action["exercise_id"],
             "before": before["value"], "after": after["value"] if after else None, "status": action["status"]}

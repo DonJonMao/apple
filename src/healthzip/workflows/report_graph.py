@@ -937,7 +937,7 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
             selected.sort(key=lambda a: ranks.get(a["series_id"], len(preferred)))
         detail = focused_followup(selected, inventory) if weekly else None
         if detail:
-            for ref in detail["refs"]:
+            for ref in (*detail["refs"], *detail["origin_refs"]):
                 marks.setdefault(ref, _mark(inventory[ref]))
         summarize(scopes[-1], facts, inventory, marks, selected, weekly, detail)
         # The latest recorded set may still be an unresolved receipt from

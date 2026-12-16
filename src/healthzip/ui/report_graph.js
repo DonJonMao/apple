@@ -245,7 +245,17 @@
       } else task.append(div("hz-step",action));
       task.append(div("hz-safety",guide.safety||brief.safety),div("hz-update",guide.change||brief.update));
       if(indexed&&follow?.sources?.length){
-        const more=elem("details","hz-follow",elem("summary","","上次关注 · 查看签发来源"));
+        const original=scoped&&follow.origin_refs?.length===2;
+        const more=elem("details","hz-follow",elem("summary","",original?
+          "上次关注 · 最初原组与签发来源":"上次关注 · 查看签发来源"));
+        if(original){
+          const [start,end]=follow.origin_refs.map(point);
+          const dates=p=>start.date===end.date?timing(p):day(p.date);
+          const label="最初关注 · "+identity(end);
+          const note=dates(start)+" "+actual(start)+" → "+dates(end)+" "+actual(end);
+          more.append(evidence("hz-reference hz-origin",label+" · "+note,follow.origin_refs,
+            "原判断所依据的两组，和后来记录的实绩分开核对。",strong("看最初两组 ›"),div("",note)));
+        }
         for(const source of follow.sources){
           const kind=({week:"周报",month:"月报"})[source.kind]||"签发原件";
           more.append(div("hz-note",kind+" · 截至 "+source.cutoff_time.replace("T"," "),div("hz-source",source.source_id)));

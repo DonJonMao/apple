@@ -708,10 +708,11 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             followups = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
             brief["finding"] = main + handoff(followups, monthly=True, claims=claims)
     if graph and len(graph["scopes"]) == 1:
-        from .report_synthesis import bind_summary
+        from .report_synthesis import bind_summary, compact_retest
 
         scope = graph["scopes"][0]
         bind_summary(scope, brief, claims, references if weekly else None)
+        compact_retest(scope, brief, claims, actions, graph["marks"], weekly)
         if weekly and not references["body"] and (scope.get("followup_focus") or scope.get("raw_series")):
             endpoints = [inventory[ref] for ref in scope["action_refs"]]
             if scope.get("raw_series"):
