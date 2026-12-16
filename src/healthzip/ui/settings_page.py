@@ -40,6 +40,10 @@ def import_feedback(result, *, sync=False):
             breakdown += f"已补齐 {energy['backfilled']} 条运动能量，场次和时长不重复计算。"
         if energy.get("equivalent"):
             breakdown += "另存了相同能量的原值或版本，场次和时长未重复计算。"
+        if energy.get("measurement_pending"):
+            breakdown += "同场运动的距离或时长有分歧。场次只计一次，请在运动记录中核对。"
+        if energy.get("measurement_updated"):
+            breakdown += "已保存同场运动的测量修订，场次未重复计算。"
         if energy.get("pending"):
             breakdown += "导入时运动能量有分歧或单位、数值不明，核对前暂不汇总。请在「训练 → 运动记录」中选择对应日期核对。"
     if result.get("status") == "already_imported":
@@ -115,11 +119,14 @@ def _open_pending_energy(day):
 
 
 def _pending_energy_link(repo, timezone_name):
-    dates = repo.rows("""SELECT start_utc FROM workout WHERE source_kind='apple_zip'
-                 AND record_status='active' AND start_utc IS NOT NULL AND end_utc IS NOT NULL
-                 AND julianday(start_utc) IS NOT NULL AND julianday(end_utc)<=julianday('now')
-                 AND apple_energy_json IS NOT NULL AND json_extract(apple_energy_json,'$.reason')='pending'
-                 ORDER BY start_utc DESC""")
+    dates = repo.rows("""SELECT start_utc, energy FROM (
+                 SELECT start_utc, (coalesce(json_extract(apple_energy_json,'$.reason')='pending',0)
+                      OR (energy_value IS NULL AND coalesce(json_extract(apple_fields_json,'$.active.reason')='pending',0))) AS energy,
+                     json_extract(apple_fields_json,'$.distance.reason') AS distance,
+                     json_extract(apple_fields_json,'$.duration.reason') AS duration
+                 FROM workout WHERE source_kind='apple_zip' AND record_status='active'
+                 AND julianday(start_utc) IS NOT NULL AND julianday(end_utc)<=julianday('now'))
+                 WHERE energy OR distance='pending' OR duration='pending' ORDER BY start_utc DESC""")
     if not dates:
         return
     zone = ZoneInfo(timezone_name)
@@ -129,8 +136,9 @@ def _pending_energy_link(repo, timezone_name):
         return
     day = (st.selectbox("待核对的运动日期", available, format_func=lambda d: d.isoformat())
            if len(available) > 1 else available[0])
-    st.caption(f"当前资料中有 {len(dates)} 场运动的能量待核对。按开始日期查看 {day:%Y/%m/%d}。")
-    st.button("核对运动能量", key="open_pending_energy", on_click=_open_pending_energy, args=(day,))
+    st.caption(f"当前资料中有 {len(dates)} 场运动的测量待核对。按开始日期查看 {day:%Y/%m/%d}。")
+    label = "核对运动能量" if all(row[1] for row in dates) else "核对运动记录"
+    st.button(label, key="open_pending_energy", on_click=_open_pending_energy, args=(day,))
 
 
 def render_settings():

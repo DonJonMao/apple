@@ -10,6 +10,17 @@ section,article,details,section.set{background:#203633e6;border-color:#44625d}
 input,select,button{color:#edf8f3;background:#213f37;border-color:#7c9d95}
 button.primary{color:#0a2c20;background:#9fe2bf}small,.notice{color:#c5e8db}.error{color:#ffb9b3}}
 fieldset{border:0;min-width:0;padding:0;margin:0}
+.review{border:2px solid #397463}
+.review h3,.review p{margin:.5em 0}
+.review button{display:block;width:100%;margin:.5em 0}
+.review:focus,#sessionDelivery:focus{outline:3px solid #168478;outline-offset:3px}
+.draft-note{border-left:4px solid #ae5c13;padding:.4em .75em;background:#ffefd4;color:#603309;border-radius:6px}
+[tabindex],input,button,select{scroll-margin-block:24px}
+@media(prefers-color-scheme:dark){
+ .review{border-color:#81c8b6}
+ .draft-note{background:#42321e;border-color:#ffc67c;color:#ffe5bd}
+ :focus-visible,.review:focus,#sessionDelivery:focus{outline-color:#9fe2bf}
+}
 </style></head><body>
 <h1>HealthZIP 离线训练记录</h1><p>在这台设备保存草稿，连接电脑接收器后重试。无需手表或 AI。</p><div id="notice" class="notice" role="status"></div>
 <section id="gate" hidden><h2>本机训练记录</h2><p id="gateText" role="status"></p><button id="takeover" class="primary" hidden>在此页继续记录</button><button id="rescue" hidden>导出未保存的副本</button></section>
@@ -65,6 +76,7 @@ function validateRecord(s){
  return s;
 }
 function readLatest(){
+ reviewing=null;
  snapshot=localStorage.getItem(KEY);
  state=snapshot===null?empty():validateRecord(JSON.parse(snapshot));
  migrateDrafts();
@@ -239,12 +251,10 @@ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()}
 // Version 1.3 stored a full copy of the editor. Keep only genuine input
 // differences before replacing an acknowledged row, including on import.
 function migrateDrafts(){
- if(state.sparse_editors)return;
  for(const s of state.sessions)for(const x of s.exercises)for(const row of x.sets){
   if(!row.local_draft)continue;
   for(const [k,v] of Object.entries(row.local_draft)){
-   const initial=row.actual[k]??({load_unit:'kg',set_type:'work',stop_reason:'unknown'})[k];
-   if(String(v??'')===String(initial??''))delete row.local_draft[k];
+   if(equivalent(v,baseValue(row,k),k))delete row.local_draft[k];
   }
  }
  state.sparse_editors=true;
@@ -310,12 +320,132 @@ function start(){
 }
 const statuses={completed:'已完成',in_progress:'进行中',paused:'已暂停',draft:'草稿',aborted:'已中止',skipped:'跳过'};
 const closed=s=>!['draft','in_progress','paused'].includes(s.status);
-const equivalent=(a,b)=>String(a??'')===String(b??'');
+let reviewing=null;
+const defaults={load_unit:'kg',set_type:'work',stop_reason:'unknown'};
+const fieldNames={load_value:'重量 / 刻度',load_unit:'单位',reps:'实际次数',duration_s:'持续秒数',
+ distance_m:'距离米',rir:'实际 RIR',set_type:'组类型',stop_reason:'停止原因',quality_status:'动作质量'};
+const units={reps:' 次',duration_s:' 秒',distance_m:' 米',rir:'',load_value:''};
+const choices={
+ load_unit:['kg','lb','stack_level','level'].map(value=>[value,value]),
+ set_type:[['work','工作组'],['warmup','热身'],['assessment','测试'],['other','其他']],
+ stop_reason:[['unknown','未记录'],['plan_target','完成计划'],['target_rir','达到目标余力'],['volitional_failure','自愿力竭'],['fatigue','疲劳'],['technical_limit','技术限制'],['pain','疼痛'],['other','其他']],
+ quality_status:[['','未记录'],['acceptable','达到本次动作要求'],['technique_limited','技术限制'],['unknown','无法判断']]
+};
+const baseValue=(set,key)=>set.actual[key]??defaults[key];
+function equivalent(a,b,key){
+ if(String(a??'')===String(b??''))return true;
+ return Object.hasOwn(units,key)&&String(a??'').trim()!==''&&String(b??'').trim()!==''
+  &&Number.isFinite(Number(a))&&Number(a)===Number(b);
+}
+function displayValue(key,v){
+ if(v==null||v==='')return '未填';
+ return choices[key]?.find(([code])=>code===v)?.[1]??String(v)+(units[key]||'');
+}
+function differences(set){
+ return Object.entries(set.local_draft||{}).filter(([key,v])=>!equivalent(v,baseValue(set,key),key));
+}
+function explain(set,key,value){
+ const source=['draft','in_progress'].includes(set.actual.completion_state)?'草稿原值':'已确认';
+ return (fieldNames[key]||'旧版字段')+' · '+source+' '+displayValue(key,baseValue(set,key))+'，本机改为 '+displayValue(key,value);
+}
+function pendingEdits(s){
+ const items=[];
+ for(const x of s.exercises)for(const [index,set] of x.sets.entries()){
+  if(!set.deleted&&differences(set).length)items.push({x,index,set});
+ }
+ return items;
+}
+function deliveryStatus(s){
+ const queued=state.outbox.filter(e=>scope(e)===s.uuid);
+ if(isLocked(s)||queued.some(e=>['failed','review','conflicted'].includes(e.delivery)))return '本场同步未完成，需核对同步状态。';
+ if(queued.some(e=>e.delivery==='unknown'))return '本场等待电脑回执，请按原事件重试。';
+ if(queued.length)return '本场已保存在本机，待同步 '+queued.length+' 项。';
+ return s.received_revision===s.revision?'本场已同步到电脑。':'本机没有待发事件，尚未核实电脑回执。';
+}
+// A failed finish or review decision must not appear as a successful end
+// or erase the pending input in the rescue copy. Each action writes once.
+function saveDecision(row,patch,operation,args){
+ const original={...row},n=state.outbox.length;
+ if(operation)enqueue(operation,args);
+ Object.assign(row,patch);
+ try{persist()}catch(error){
+  for(const key of Object.keys(patch))if(!Object.hasOwn(original,key))delete row[key];
+  Object.assign(row,original);state.outbox.length=n;
+  throw error;
+ }
+}
+function saveSet(instance,set,values,review=false){
+ validateSet({...set.actual,...values},instance);
+ const changes=Object.fromEntries(Object.entries(values).filter(([key,v])=>!equivalent(v,baseValue(set,key),key)));
+ if(!Object.keys(changes).length){say('本组未发生变化。');return false}
+ if(['completed','aborted'].includes(values.completion_state)&&!['completed','aborted'].includes(set.actual.completion_state)&&!set.actual.ended_at)changes.ended_at=now();
+ const args={set_id:set.uuid,changes,base_revision:set.revision};
+ const patch={actual:{...set.actual,...changes},revision:set.revision+1,local_draft:undefined};
+ if(review)saveDecision(set,patch,'edit_set',args);
+ else{enqueue('edit_set',args);Object.assign(set,patch);persist()}
+ return true;
+}
+function focusControl(node){
+ if(!node)return;
+ node.focus({preventScroll:true});
+ node.scrollIntoView({block:node.id==='endReview'?'start':'center'});
+}
+function reviewBeforeEnd(root,s,items){
+ const panel=el('section',null,{class:'review',id:'endReview',tabindex:'-1','aria-labelledby':'reviewTitle'});
+ root.append(panel);
+ panel.append(el('h2','还有 '+items.length+' 组修改未确认',{id:'reviewTitle'}),
+  el('p','训练尚未结束。逐组核对后，再点“结束并保存反馈”。'));
+ for(const {x,index,set} of items){
+  const card=el('article'),status=set.actual.completion_state;
+  const newSet=['draft','in_progress'].includes(status);
+  const edits=differences(set),snapshot=JSON.stringify(set);
+  card.append(el('h3',labelExercise(x.exercise)+' · 第 '+(index+1)+' 组'),
+   el('small',newSet?'尚未确认。确认后将记为完成组。':'保留原组状态 · '+statuses[status]));
+  for(const [key,v] of edits)card.append(el('p',explain(set,key,v)));
+  const error=el('p','',{role:'alert',class:'error'});
+  function decide(save){
+   if(isLocked(s)){error.textContent='这场仍有冲突，请先核对同步状态。草稿已保留。';return}
+   if(current()!==s||findSet(s,set.uuid)!==set||JSON.stringify(set)!==snapshot){
+    render();say('记录已更新，请重新核对。');return;
+   }
+   try{
+    if(save){
+     // Validate the changed fields and the merged row, without replacing
+     // server-only fields, times or rest measurements from an old editor.
+     const updates={completion_state:newSet?'completed':status};
+     for(const [key,v] of edits){
+      const measure={repetitions:'reps',duration:'duration_s',distance:'distance_m'}[x.exercise.recording_mode];
+      if(!['load_value','rir',measure].includes(key)&&!choices[key]?.some(([code])=>code===v))
+       throw Error('本机字段无法确认，请返回检查。');
+      updates[key]=Object.hasOwn(units,key)?number(v,key==='reps'):v||null;
+     }
+     if(!saveSet(x,set,updates,true))return;
+    }else saveDecision(set,{local_draft:undefined});
+   }catch(e){error.textContent=e.message;error.scrollIntoView({block:'nearest'});return}
+   render();
+   if(!reviewing){
+    const note=document.getElementById('reviewDone');
+    note.textContent=(save?'本组修改已在本机确认。':'本组已恢复原值。')+'请确认整场反馈后结束。';
+    focusControl(document.getElementById('finishSession'));
+   }
+  }
+  button(card,newSet?'确认本组完成':'确认本组修改',()=>decide(true),true);
+  button(card,'放弃本组修改',()=>decide(false));
+  button(card,'返回检查',()=>{
+   reviewing=null;render();
+   const entry=[...root.querySelectorAll('section.set')].find(n=>n.dataset.setId===set.uuid);
+   focusControl([...entry.querySelectorAll('[data-key]')].find(e=>e.dataset.key===edits[0][0])||entry);
+  });
+  card.append(error);
+  panel.append(card);
+ }
+ renderSync();focusControl(panel);
+}
 function draftField(row,field,key,value,base){
  if(!releaseWriter||handingOver)return;
  withWriter(()=>{
   const owner=row[field]??={};
-  if(equivalent(value,base))delete owner[key];else owner[key]=value;
+  if(equivalent(value,base,key))delete owner[key];else owner[key]=value;
   persist();
  });
 }
@@ -335,9 +465,21 @@ function render(){
  const s=current();
  if(!s){root.append(el('p','选择模板或直接开始临时训练。'));renderSync();return}
  root.append(el('h2',s.name),el('p',s.started_at.slice(0,16).replace('T',' ')+' · '+statuses[s.status]+' · '+s.exercises.flatMap(x=>x.sets).filter(x=>!x.deleted&&x.actual.completion_state==='completed').length+' 组已确认完成'));
+ if(reviewing===s.uuid&&!closed(s)){
+  const pending=pendingEdits(s);
+  if(pending.length){reviewBeforeEnd(root,s,pending);return}
+ }
+ reviewing=null;
  if(!closed(s))renderAdd(root,s);
  else{
   if(s.ended_at)root.append(el('p','结束于 '+s.ended_at.slice(0,19).replace('T',' ')));
+  root.append(el('p',deliveryStatus(s),{class:'notice',id:'sessionDelivery',role:'status',tabindex:'-1'}));
+  const archived=pendingEdits(s);
+  if(archived.length){
+   root.append(el('p','另有 '+archived.length+' 组旧版未确认输入。仅供核对，不计入实绩，也不会自动同步。',{class:'draft-note'}));
+   button(root,'导出含草稿的备份',exportBackup);
+   root.append(el('small','在下方对应组查阅原值。需要订正时，请在电脑端“训练历史”找到本场，打开“历史逐组更正”。'));
+  }
   button(root,'复制到新训练',()=>copyToNew(s));
   root.append(el('small','仅复制动作和条件。已结束的组请在电脑端历史里订正。'));
  }
@@ -359,10 +501,19 @@ function renderFeedback(root,s){
  };
  for(const [key,input] of Object.entries(fields))input.oninput=()=>draftField(s,'feedback_draft',key,input.value,initial[key]);
  if(Object.keys(local).length)end.append(el('p','本机保留了未提交的反馈，请核对后保存。',{class:'notice'}));
- button(end,finished?'保存补记反馈':'结束并保存反馈',()=>{
-  if(state.conflicts.some(c=>sessionOf(c.current)?.uuid===s.uuid))throw Error('这场仍有冲突，请先到同步状态确认。输入已保留。');
+ const note=el('p','',{id:'reviewDone',class:'notice',role:'status'});
+ end.append(note);
+ const finish=button(end,finished?'保存补记反馈':'结束并保存反馈',()=>{
+  if(isLocked(s)){note.textContent='这场仍有冲突，请先到同步状态确认。输入已保留。';return}
+  // A partial number (for example a lone minus) has an empty .value.
+  // Do not mistake it for a request to clear a previously saved number.
+  const invalid=root.querySelector('input[type=number]:invalid');
+  if(invalid){note.textContent='请检查'+invalid.getAttribute('aria-label')+'的数字。';focusControl(invalid);invalid.reportValidity();return}
   const rp=readNumber(fields.session_rpe),mi=readNumber(fields.minutes),notes=fields.feedback.value;
-  if(rp!==null&&(rp<low||rp>high))throw Error('整次 RPE 须为 '+low+'–'+high);
+  if(rp!==null&&(rp<low||rp>high)){
+   note.textContent='整次 RPE 须为 '+low+'–'+high;focusControl(fields.session_rpe);return;
+  }
+  if(!finished&&pendingEdits(s).length){reviewing=s.uuid;render();return}
   const changes={};
   if(!finished||notes!==initial.feedback)changes.feedback={notes};
   if(!finished||rp!==(s.session_rpe??null)){
@@ -373,20 +524,22 @@ function renderFeedback(root,s){
    changes.duration_seconds=mi===null?null:mi*60;
    changes.duration_protocol=mi===null?null:s.duration_protocol||'user_elapsed_including_rest';
   }
+  const patch={...changes,feedback:notes,revision:s.revision+1,feedback_draft:undefined};
   if(finished){
    if(!Object.keys(changes).length){say('没有新的反馈改动。');return}
    const cleared=[changes.session_rpe===null&&'RPE',changes.duration_seconds===null&&'训练时长'].filter(Boolean);
    if(cleared.length&&!confirm('确认清空'+cleared.join('、')+'？'))return;
-   enqueue('update_session',{session_id:s.uuid,changes,base_revision:s.revision});
+   saveDecision(s,patch,'update_session',{session_id:s.uuid,changes,base_revision:s.revision});
   }else{
-   s.ended_at=now();s.status='completed';
-   enqueue('end_session',{session_id:s.uuid,ended_at:s.ended_at,feedback:changes.feedback,
+   Object.assign(patch,{ended_at:now(),status:'completed'});
+   saveDecision(s,patch,'end_session',{session_id:s.uuid,ended_at:patch.ended_at,feedback:changes.feedback,
     session_rpe:rp,rpe_scale:changes.session_rpe_scale,rpe_collected_at:changes.session_rpe_collected_at,
     duration_seconds:changes.duration_seconds,duration_protocol:changes.duration_protocol,base_revision:s.revision});
   }
-  Object.assign(s,changes,{feedback:notes});s.revision++;delete s.feedback_draft;
-  persist();render();say('反馈已保存在本机，连接后请同步。');
+  render();say('反馈已保存在本机，连接后请同步。');
+  focusControl(document.getElementById('sessionDelivery'));
  },true);
+ finish.id='finishSession';
  root.append(end);
 }
 function renderAdd(root,s){
@@ -481,7 +634,7 @@ function renderInstance(root,s,instance){
  const article=el('article'),finished=closed(s);
  article.append(el('h3',labelExercise(instance.exercise)),el('small',(bases.find(x=>x[0]===instance.condition.load_basis)||['','未知口径'])[1]));
  for(const [i,set] of instance.sets.entries()){
-  const box=el('section',null,{class:'set'});article.append(box);
+  const box=el('section',null,{class:'set',tabindex:'-1'});box.dataset.setId=set.uuid;article.append(box);
   if(set.deleted){
    box.append(el('p','已删除'));
    if(!finished&&set.delete_event_id)button(box,'撤销删除',()=>{
@@ -492,40 +645,53 @@ function renderInstance(root,s,instance){
   }
   box.append(el('p','第 '+(i+1)+' 组 · '+statuses[set.actual.completion_state]));
   if(set.planned?.reps_min||set.planned?.reps_max)box.append(el('small','目标 '+(set.planned.reps_min??'—')+'–'+(set.planned.reps_max??'—')+' 次，实际完成量请另填'));
-  const defaults={load_unit:'kg',set_type:'work',stop_reason:'unknown'};
-  const local=set.local_draft??{},base=key=>set.actual[key]??defaults[key],draft={...set.actual,...local};
+  const base=key=>baseValue(set,key),draft=finished?set.actual:{...set.actual,...set.local_draft};
+  if(finished&&differences(set).length){
+   const separate=el('details',null,{class:'draft-note'});
+   separate.append(el('summary','查看本机未确认草稿 · 不计入实绩'));
+   for(const [key,v] of differences(set))separate.append(el('p',explain(set,key,v)));
+   box.append(separate);
+  }
+  if(finished&&['draft','in_progress'].includes(set.actual.completion_state)){
+   const saved=el('details');
+   saved.append(el('summary','未确认完成 · 查看已保存草稿'));
+   for(const key of Object.keys(fieldNames))if(set.actual[key]!=null)saved.append(el('p',fieldNames[key]+' · '+displayValue(key,set.actual[key])));
+   box.append(saved);
+   continue;
+  }
   const mode=instance.exercise.recording_mode,measure={repetitions:'reps',duration:'duration_s',distance:'distance_m'}[mode];
   const inputs={
    load_value:field(box,'重量 / 刻度',draft.load_value,'number'),
    [measure]:field(box,{repetitions:'实际次数',duration:'持续秒数',distance:'距离米'}[mode],draft[measure],'number'),
-   load_unit:choose(box,'单位',['kg','lb','stack_level','level'],draft.load_unit||'kg'),
+   load_unit:choose(box,'单位',choices.load_unit,draft.load_unit||'kg'),
    rir:field(box,'实际 RIR（未知留空）',draft.rir,'number'),
-   set_type:choose(box,'组类型',[['work','工作组'],['warmup','热身'],['assessment','测试'],['other','其他']],draft.set_type||'work'),
-   stop_reason:choose(box,'停止原因',[['unknown','未记录'],['plan_target','完成计划'],['target_rir','达到目标余力'],['volitional_failure','自愿力竭'],['fatigue','疲劳'],['technical_limit','技术限制'],['pain','疼痛'],['other','其他']],draft.stop_reason||'unknown'),
-   quality_status:choose(box,'动作质量',[['','未记录'],['acceptable','达到本次动作要求'],['technique_limited','技术限制'],['unknown','无法判断']],draft.quality_status||'')
+   set_type:choose(box,'组类型',choices.set_type,draft.set_type||'work'),
+   stop_reason:choose(box,'停止原因',choices.stop_reason,draft.stop_reason||'unknown'),
+   quality_status:choose(box,'动作质量',choices.quality_status,draft.quality_status||'')
   };
-  for(const [key,input] of Object.entries(inputs)){
-   input.disabled=finished;
-   input.oninput=()=>draftField(set,'local_draft',key,input.value,base(key));
-  }
+  for(const input of Object.values(inputs))input.disabled=finished;
   if(finished)continue;
-  if(Object.keys(local).length){
-   box.append(el('p','有未提交的本机输入。上次确认 '+describe(set.actual)+'。请核对差异再保存。',{class:'notice'}));
-   button(box,'撤回未提交的输入',()=>{delete set.local_draft;persist();render()});
+  const hint=el('div',null,{class:'draft-note'});
+  box.append(hint);
+  function showChanges(){
+   const changes=differences(set);
+   hint.hidden=!changes.length;
+   hint.replaceChildren(el('strong','有未提交的本机输入'));
+   for(const [key,v] of changes)hint.append(el('p',explain(set,key,v)));
+   button(hint,'撤回未提交的输入',()=>{saveDecision(set,{local_draft:undefined});render()});
   }
+  for(const [key,input] of Object.entries(inputs)){
+   input.dataset.key=key;
+   input.oninput=()=>{draftField(set,'local_draft',key,input.value,base(key));showChanges()};
+  }
+  showChanges();
   function read(){
    return {load_value:readNumber(inputs.load_value),load_unit:inputs.load_unit.value,
     [measure]:readNumber(inputs[measure],measure==='reps'),rir:readNumber(inputs.rir),
     set_type:inputs.set_type.value,stop_reason:inputs.stop_reason.value,quality_status:inputs.quality_status.value||null};
   }
   function submit(status){
-   const values={...read(),completion_state:status};
-   validateSet(values,instance);
-   const changes=Object.fromEntries(Object.entries(values).filter(([key,value])=>!equivalent(value,base(key))));
-   if(!Object.keys(changes).length){say('本组未发生变化。');return}
-   if(['completed','aborted'].includes(status)&&!['completed','aborted'].includes(set.actual.completion_state)&&!set.actual.ended_at)changes.ended_at=now();
-   enqueue('edit_set',{set_id:set.uuid,changes,base_revision:set.revision});
-   Object.assign(set.actual,changes);set.revision++;delete set.local_draft;persist();render();
+   if(saveSet(instance,set,{...read(),completion_state:status}))render();
   }
   button(box,'保存草稿',()=>submit('draft'));
   button(box,'确认完成',()=>submit('completed'),true);
@@ -611,7 +777,7 @@ function describe(row){
   return ['RPE '+(row.session_rpe??'未填'),row.duration_seconds==null?'未填时长':row.duration_seconds/60+' 分钟',row.feedback?.notes||'无文字反馈'].join(' · ');
  }
  return [row.reps!=null&&row.reps+' 次',row.duration_s!=null&&row.duration_s+' 秒',row.distance_m!=null&&row.distance_m+' 米',
-  row.load_value!=null&&row.load_value+' '+(row.load_unit||''),'余力 '+(row.rir??'未填'),statuses[row.completion_state],row.deleted_at&&'已删除'].filter(Boolean).join(' · ');
+  row.load_value!=null&&row.load_value+' '+(row.load_unit||''),'余力 '+(row.rir??'未填'),row.stop_reason&&displayValue('stop_reason',row.stop_reason),statuses[row.completion_state],row.deleted_at&&'已删除'].filter(Boolean).join(' · ');
 }
 function proposed(c){
  const row={...c.current,...c.proposed};
@@ -689,7 +855,7 @@ function importedSet(r){
 }
 function sessionFields(server){
  const keys=['name','started_at','ended_at','session_rpe','session_rpe_scale','session_rpe_collected_at','duration_seconds','duration_protocol','revision'];
- return {...Object.fromEntries(keys.map(k=>[k,server[k]])),status:server.session_status||'completed',feedback:server.feedback?.notes??''};
+ return {...Object.fromEntries(keys.map(k=>[k,server[k]])),status:server.session_status||'completed',received_revision:server.revision,feedback:server.feedback?.notes??''};
 }
 function importSession(server){
  return {uuid:server.session_uuid,...sessionFields(server),exercises:(server.exercises||[]).map(x=>({

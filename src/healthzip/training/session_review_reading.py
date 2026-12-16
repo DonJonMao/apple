@@ -15,7 +15,7 @@ from .plan_comparison import (
     range_text,
 )
 
-VERSION = "pretraining-reading-7"
+VERSION = "pretraining-reading-8"
 _UNITS = {"repetitions": "次", "s": "秒", "m": "米"}
 _SIDE = {"left": "左侧", "right": "右侧"}
 
@@ -955,12 +955,16 @@ def today_reading(facts, window_days):
     issues = [o for o in observations if o.get("prior_observation")]
     selections = _select_all(actions, observations)
 
+    def has_own_limit(action):
+        return any(r.get("session_exercise_id") == action["instance_id"]
+                   for r in (action.get("history") or {}).get("restriction_records", ()))
+
     def priority(action):
         check = action.get("local_applicability") or {}
         selection = selections[action["instance_id"]]
         pending = any(o.get("prior_observation") and o["status"] == "awaiting_observation"
                       for o in selection["observations"])
-        return (check.get("status") != "restricted", check.get("candidate_permitted") is not False,
+        return (check.get("status") != "restricted", not has_own_limit(action), check.get("candidate_permitted") is not False,
                 check.get("status") != "fatigue", not check.get("limitations"), not selection["ambiguous"],
                 not selection["changes"], not selection["falling"], not selection["outside"],
                 not selection["efforts"], not pending, action["position"])
@@ -997,13 +1001,15 @@ def today_reading(facts, window_days):
     check = bool(selection["changes"] or selection["ambiguous"] or not selection["allowed"])
     changes = ""
     for other in selections.values():
-        if not other["changes"] or other is selection:
+        if not other["changes"] or other is selection or has_own_limit(focus):
             continue
         if selection["changes"] == other["changes"] and not other["comparisons"]:
             changes += other["label"] + _groups(other["changes"]) + "也有相同变化。"
         else:
             action += _changes(other)
     current = first["groups"][0]["current"] if first["groups"] else ""
+    if has_own_limit(focus):
+        current = next((g["current"] for g in selection["groups"] if g["set_position"] == position), "")
     if not _state_limited(focus):
         check |= bool(comparison and comparison["relation"] in {"below", "above"})
         if comparison and start is focus and position == first["groups"][0]["set_position"]:

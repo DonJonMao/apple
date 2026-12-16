@@ -98,7 +98,8 @@ def _has_source_changes(svc, first, last, window_days, timezone_name, *, include
                                            (timezone_name, first.isoformat(), last.isoformat())))
 
 
-def _training_changes(svc, session_id, first, last, window_days, catalog_ids):
+def _training_changes(svc, session_id, first, last, window_days, catalog_ids, *, include_skip_limits=False):
+    from .daily_decisions import limited_skip
     from .schema import EVENT_SESSION_SQL
 
     activity = (
@@ -126,6 +127,8 @@ def _training_changes(svc, session_id, first, last, window_days, catalog_ids):
             for row in records:
                 when = row.get("ended_at") or row.get("started_at")
                 catalog = row.get("catalog_id") or row.get("exercise_id")
+                if include_skip_limits and catalog in catalog_ids and limited_skip(row):
+                    return True
                 if when and instant(when) <= last and (catalog in catalog_ids or earliest <= instant(when)):
                     return True
     return False
@@ -189,8 +192,11 @@ def dependency_reasons(svc, session, events, review, at):
     original_context = _context_rows(svc, review.get("context_id"), first)
     if original_context is None or _context_rows(svc, review.get("context_id"), at) != original_context:
         reasons.append("applicable_context_changed_or_unverified")
+    # Replay a locked review with its signed policy. Only new issues can
+    # authorize a plan change, and always include explicit skipped limits.
     restrictions = _current_candidate_restrictions(
-        svc, sid, after_events, at.isoformat(), catalog_ids, legacy="action_version" not in authority)
+        svc, sid, after_events, at.isoformat(), catalog_ids, legacy="action_version" not in authority,
+        include_skip_limits=authority.get("include_skip_limits", False))
     if restrictions != authority.get("current_candidate_restrictions"):
         reasons.append("applicability_or_conflict_changed_before_boundary")
     issued_settings = {action["instance_id"]: action["settings"] for action in review.get("actions", ())
@@ -215,7 +221,7 @@ def dependency_reasons(svc, session, events, review, at):
                                 "OR julianday(resolution.recorded_at)>=julianday(?)-0.001/86400) LIMIT 1",
                                 (svc.user_id, first.isoformat(), first.isoformat())).fetchone()
     if (_history_revision(svc, sid) != saved.get("other_training_revision") or conflict) and _training_changes(
-            svc, sid, first, at, days, catalog_ids):
+            svc, sid, first, at, days, catalog_ids, include_skip_limits=authority.get("include_skip_limits", False)):
         reasons.append("training_input_changed_before_boundary")
     clocks = dict(svc.conn.execute("SELECT key,value FROM schema_meta WHERE key IN ('source_data_version','sleep_selection_version')"))
     if any(clocks.get(key, "0") != saved.get(key) for key in ("source_data_version", "sleep_selection_version")):

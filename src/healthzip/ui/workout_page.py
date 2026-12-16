@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from healthzip.analytics.workouts import _totals, scoped_workout_inventory, summarize_workouts
-from healthzip.db.apple_workouts import resolve_energy
+from healthzip.db.apple_workouts import resolve_energy, resolve_measurement
 from healthzip.ui.body_pages import _cards, _empty, _window
 from healthzip.ui.calendar_cards import resolve_card, return_button
 
@@ -33,6 +33,8 @@ def _review_energy(repo, rows, read_only):
             st.caption(f"本机运动记录 {row['id']}。请对照 Apple 健康中的这次运动。")
             if row["source_record_id"]:
                 st.text(f"来源标识 {row['source_record_id']}")
+            if review.get("field") == "active":
+                st.caption("运动头未提供总能量。以下是覆盖整场的活动能量统计，子区间不参与选择。")
             labels = {}
             for variant in review["variants"]:
                 label = f"{variant['raw']} {variant['unit'] or '单位未注明'}"
@@ -40,7 +42,7 @@ def _review_energy(repo, rows, read_only):
                     if variant["unit"].lower() != "kcal":
                         label += f"（约 {variant['kcal']:.2f} kcal）"
                     labels[variant["key"]] = label
-                if read_only or variant["kcal"] is None:
+                if not review["token"] or variant["kcal"] is None:
                     st.text(label)
                 observed = [variant, *variant.get("observations", [])]
                 if any(v.get("version") for v in observed) or len(observed) > 1:
@@ -50,6 +52,9 @@ def _review_energy(repo, rows, read_only):
                     )
                     st.text("原记录 " + originals)
             if read_only:
+                continue
+            if not review["token"]:
+                st.caption("缺少可靠的运动标识。请先在原设备核对来源，当前保留分歧，不能直接选择。")
                 continue
             if not labels:
                 st.caption("无法确认单位或数值。请核实来源后重新导入。")
@@ -68,6 +73,45 @@ def _review_energy(repo, rows, read_only):
                         str(repo.path), f"{when} · {source} · 本机记录 {row['id']} 已按 {labels[selected]} 更新运动能量。"
                     )
                     st.rerun()
+
+
+def _review_measurements(repo, rows, read_only):
+    for row in rows:
+        for review in row["measurement_reviews"]:
+            field = review["field"]
+            name = "距离" if field == "distance" else "时长"
+            when = row["local_start"].strftime("%Y/%m/%d %H:%M")
+            st.warning(f"{when} · {row['activity_name']} · {name}待核对。场次只计一次，暂不汇总有分歧的{name}。")
+            with st.expander(f"核对{name} · 本机记录 {row['id']}"):
+                st.text(f"来源 {row['source_name'] or '未注明'} · 设备 {row['device'] or '未注明'}")
+                labels = {}
+                for variant in review["variants"]:
+                    observed = [variant, *variant.get("observations", [])]
+                    st.text("、".join(
+                        f"{v['raw']} {v['unit'] or '单位未注明'}（同步版本 {v['version'] or '未注明'}）"
+                        for v in observed
+                    ))
+                    if variant["normalized"] is not None:
+                        labels[variant["key"]] = f"{variant['raw']} {variant['unit']}"
+                token = review["token"]
+                if read_only:
+                    st.caption("这是当时的记录。请退出回放，按当前资料核对。")
+                    continue
+                if not labels or not token:
+                    st.caption("无法确认运动身份、单位或数值。请核实来源后重新导入。")
+                    continue
+                selected = st.radio(f"本次采用哪个{name}？", list(labels), format_func=labels.get,
+                                   index=None, key="field_choice:" + token)
+                if st.button(f"确认运动{name}", disabled=selected is None, key="field_confirm:" + token):
+                    try:
+                        resolve_measurement(repo, row["id"], field, token, selected, read_only=read_only)
+                    except ValueError:
+                        st.warning("记录已变化，未应用选择。请刷新后重新核对。")
+                    else:
+                        st.session_state["energy_confirmation"] = (
+                            str(repo.path), f"{when} · 本机记录 {row['id']} 已按 {labels[selected]} 更新运动{name}。"
+                        )
+                        st.rerun()
 
 
 def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff_time=None,
@@ -99,6 +143,7 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
     if confirmation and confirmation[0] == str(repo.path):
         st.success(confirmation[1])
     _review_energy(repo, rows, read_only)
+    _review_measurements(repo, rows, read_only)
     chart_labels = {"记录时长（分钟）": ("duration_seconds", 60), "运动次数": ("workout_count", 1),
                     "记录能量（kcal）": ("energy_kcal", 1)}
     chart = st.selectbox("趋势内容", list(chart_labels), key="workout_chart")
@@ -145,7 +190,11 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
         st.caption(f"共 {len(rows)} 条记录，每页最多 50 条。")
     with st.expander("分析依据与范围", expanded=False):
         _window(inventory)
-        st.caption(f"时长缺失 {totals['missing_duration_count']} 次；能量缺失 {totals['missing_energy_count']} 次。"
+        pending_duration = sum(any(v["field"] == "duration" for v in r["measurement_reviews"]) for r in rows)
+        pending_energy = sum(bool(r["energy_review"]) for r in rows)
+        st.caption(f"时长缺失 {totals['missing_duration_count'] - pending_duration} 次；"
+                   f"能量缺失 {totals['missing_energy_count'] - pending_energy} 次。"
+                   f"另有时长待核对 {pending_duration} 次，能量待核对 {pending_energy} 次。"
                    "缺失不补零；真实记录的 0 保留为 0。")
         st.caption("时长使用原始记录，不根据起止时间补算。设备报告能量不等于真实代谢或全天总消耗（TEE）。")
         for limitation in scope.get("limitations", []):

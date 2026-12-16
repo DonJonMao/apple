@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from healthzip.db.apple_measurements import fields as workout_fields
 from healthzip.db.apple_workouts import eligible_energy_statistic
 from healthzip.db.temporal_schema import samples_as_of
 from healthzip.normalize import TYPE_MAP, normalize_value, parse_apple_datetime, parse_number
@@ -184,7 +185,14 @@ def alternate_rows(repo, field, start, end, cutoff, timezone_name, sources=(), p
             continue
         a, b = workout["start_utc"], workout["end_utc"]
         candidates = []
+        distance = workout_fields(workout).get("distance", {})
+        if field != "active_energy_kcal" and distance.get("reason") == "pending":
+            continue
         for stat in grouped[wid]:
+            if field != "active_energy_kcal" and distance.get("reason") == "confirmed":
+                # After the user picks a conflicting header measurement, use
+                # that measurement, never a rejected total from a child row.
+                break
             sa = parse_apple_datetime(stat.get("statistic_start"))[0]
             sb = parse_apple_datetime(stat.get("statistic_end"))[0]
             value, unit, _ = normalize_value(

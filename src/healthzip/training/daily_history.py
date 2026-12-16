@@ -15,7 +15,7 @@ from healthzip.science.strength import _completed
 from .semantics import condition_snapshot, timestamp
 
 MATCH_VERSION = "daily-exercise-history-1.1.0"
-SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.5.0"
+SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.6.0"
 
 
 def daily_identity(record):
@@ -76,7 +76,7 @@ def _work_attempts(rows, current, cutoff, planned):
     """
     from healthzip.science.applicability import candidate_applicability
 
-    from .daily_decisions import attempt_limits
+    from .daily_decisions import attempt_limits, limited_skip
     from .option_scope import work_positions
 
     positions = work_positions(rows)
@@ -91,7 +91,7 @@ def _work_attempts(rows, current, cutoff, planned):
     targets = {target_slots[r["set_uuid"]]: r.get("planned") or {} for r in planned
                if r.get("set_uuid") in target_slots and r.get("completion_state") == "draft"}
     for row in rows:
-        if not _observed(row):
+        if not (_observed(row) or limited_skip(row)):
             continue
         when = _time(row.get("ended_at"))
         available = _time(row.get("available_at"))
@@ -122,7 +122,17 @@ def _work_attempts(rows, current, cutoff, planned):
         task = (position, finite(actual.get("load_value")), actual.get("load_unit"))
         detail = {**row, "work_position": position}
         if limits:
-            barriers.append((when, scope, task if not row.get("conflicted") else None, detail))
+            # No occurrence time is invented for a skip. Only work in
+            # another session after its disclosure can reassess it.
+            boundary = when or (available if limited_skip(row) else None)
+            if position and limited_skip(row) and task[1] is None:
+                # The original plan can identify the task to be rechecked.
+                # It supplies no actual load, time or completed performance.
+                plan = row.get("planned") or {}
+                if (plan.get("load_basis") == actual.get("load_basis")
+                        and plan.get("load_unit") and (not task[2] or task[2] == plan["load_unit"])):
+                    task = (position, finite(plan.get("load_value")), plan["load_unit"])
+            barriers.append((boundary, scope, task if not row.get("conflicted") else None, detail))
         else:
             completed, cleared_by = evidence_by_scope.setdefault(scope, ({}, {}))
             latest = completed.setdefault(position, [])
@@ -367,8 +377,10 @@ def session_review_history_facts(service, *, cutoff_time):
                                     include_deleted=True, include_source_events=True, _events=events)
     # Canonical replay cannot place observations with no actual or parent time.
     # Their presence rules out a first-record label and a unique latest basis.
+    from .daily_decisions import limited_skip
+
     replayed_ids = {row["set_uuid"] for row in history}
-    untimed = [row for identity, row in raw.items() if identity not in replayed_ids and _observed(row)
+    untimed = [row for identity, row in raw.items() if identity not in replayed_ids and (_observed(row) or limited_skip(row))
                and not (row.get("started_at") or row.get("ended_at"))
                and not sessions.get(row["session_id"], {}).get("started_at")]
     by_exercise = {}

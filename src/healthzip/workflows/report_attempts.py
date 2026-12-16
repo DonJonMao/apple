@@ -210,6 +210,9 @@ def annotate_stopped_sets(summary, attempts, mark):
             scope["tracks"] = _layout_tracks(scope["rows"], marks)
             scope["attempts"] = sorted(alerts, key=lambda a: not a["active"])
         if any(a["active"] for a in alerts):
+            # A short highlight replaces the scope title in the reader.
+            # Keep the warning visible when a later stop is still unresolved.
+            scope.pop("highlight", None)
             for mode, title in scope["titles"].items():
                 scope["titles"][mode] = "最近尝试受限 · " + title
             scope["latest_attempt"] = max(

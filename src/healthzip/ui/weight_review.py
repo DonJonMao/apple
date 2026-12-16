@@ -28,7 +28,7 @@ def render_weight_review(repo, timezone_name, *, details=False):
     st.warning(
         "体重待核对 · "
         + "、".join(dates)
-        + "。同一设备的同步标识和测量时刻重合，无法确定是否为订正。冲突点暂不参与统计，其他有效测量仍计入。"
+        + "。同一来源的记录标识和测量时刻重合，无法确定是否为订正。冲突点暂不参与统计，其他有效测量仍计入。"
     )
     if not details:
         st.button("核对体重记录", key="open_weight_review", on_click=_open_review)
@@ -37,6 +37,8 @@ def render_weight_review(repo, timezone_name, *, details=False):
         measured = datetime.fromisoformat(group["measured"]).astimezone(zone)
         with st.container(border=True):
             st.write(f"{group['source']} · {measured:%Y/%m/%d %H:%M:%S} · {timezone_name}")
+            if group["identity"] == "uuid":
+                st.caption("这几条测量的来源 UUID 相同，未提供同步标识。")
             st.caption(
                 f"请对照原设备或 Apple 健康中的实测。设备 {group['device'] or '未注明'}，版本号仅供查证。"
             )

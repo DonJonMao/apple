@@ -9,6 +9,7 @@ from healthzip.analytics.work_set_reading import known_changes, missing_labels
 from healthzip.science.contracts import canonical_hash, instant
 
 from .observation_handoff import _outcome
+from .observation_prose import shared_change
 from .report_attempts import restriction
 from .report_highlights import annotate_month
 from .report_reading import _parallel_values, outcome_unit_label, rir_label
@@ -860,6 +861,8 @@ def project(targets, facts, inventory, actions, weekly, focus):
             )
         )
         if not weekly:
+            if common := shared_change([facts[sid] for sid in target["series_ids"]]):
+                titles["month"] = common
             annotate_month(scopes[-1], facts, focus)
             if transition := scopes[-1].get("order"):
                 moved = transition.get("series_ids") or [transition["series_id"]]

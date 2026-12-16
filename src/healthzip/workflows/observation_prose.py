@@ -145,6 +145,11 @@ def target_reading(facts, *, claims=None):
     if not order and all(_direction(f) == "level" for f in facts):
         order = [f for f in facts if f["order_note"] and not f.get("condition_split") and not f.get("unconfirmed")]
     parts = []
+    common = shared_change(facts)
+    if common:
+        parts.append(common)
+        if claims is not None:
+            claims.append(dict(role="finding", text=common + "。", series_ids=[f["series_id"] for f in facts]))
     if order:
         parts.append("先看动作顺序")
     elif divergent:
@@ -180,7 +185,9 @@ def target_reading(facts, *, claims=None):
         slot = first["set_position"]
         if slot and first not in order and not all(f"第 {slot} 组" in _name(f) for f in group):
             subject += f"第 {slot} 组"
-        if first["in_period"]["sessions"] == 2 and first["in_period"]["pattern"] != "recorded_equal":
+        if first["in_period"]["sessions"] == 1:
+            subject += "（仅 1 场）"
+        elif first["in_period"]["sessions"] == 2 and first["in_period"]["pattern"] != "recorded_equal":
             subject += "（仅 2 场）"
         line = subject + "，" + change_reading(first, short=True)
         parts.append(line)
@@ -452,24 +459,78 @@ def monthly_direction(f):
     return "下降" if direction == "fall" else "提高" if f["unit"] == "repetitions" else "记录值增加"
 
 
+def _comparable_motion(f):
+    # A label can describe coverage, duration or a turning point. Only a
+    # connected, eligible final run supplies the direction for a comparison.
+    segment = f["in_period"]
+    if (f.get("unconfirmed") or f["condition_split"] or f["order_note"]
+            or segment["excluded_transitions"] or not segment["recent"]):
+        return None
+    return _direction(f)
+
+
+def _exercise_change(variants):
+    if len(variants) == 1:
+        return monthly_direction(variants[0])
+    positions = {f["set_position"] for f in variants}
+    if any(f["condition_split"] for f in variants):
+        return "条件已变，另有实记待确认" if any(f.get("unconfirmed") for f in variants) else "条件已变"
+    if any(f.get("unconfirmed") for f in variants):
+        return "条件待确认"
+    if any(f["order_note"] for f in variants):
+        return "顺序已变"
+    directions = {_comparable_motion(f) for f in variants}
+    if {"rise", "fall"} <= directions and len(positions) > 1:
+        return "组位分化"
+    if None in directions:
+        return "部分组位待核对" if len(directions) > 1 else "待核对"
+    if directions == {"level"}:
+        return "持平" if all(f["in_period"]["pattern"] == "recorded_equal" for f in variants) else "近期持平"
+    if "level" in directions:
+        return "部分组增加，其余近期持平" if "rise" in directions else "部分组回落，其余近期持平"
+    if directions == {"fall"}:
+        return "近期回落" if any(f["in_period"]["pattern"] == "fluctuating" for f in variants) else "下降"
+    if any(f["in_period"]["pattern"] == "fluctuating" for f in variants):
+        return "近期增加"
+    return "提高" if all(f["unit"] == "repetitions" for f in variants) else "记录值增加"
+
+
+def shared_change(facts):
+    """Describe equal deltas only when the sets share both recent sessions."""
+    if (len(facts) < 2 or len({f["exercise_id"] for f in facts}) != 1
+            or len({f["set_position"] for f in facts}) != len(facts)
+            or any(not f["set_position"] or f["unit"] != "repetitions"
+                   or _comparable_motion(f) not in ("rise", "fall") for f in facts)):
+        return ""
+    last_pairs = {tuple(p["session_id"] for p in current_points(f)[-2:]) for f in facts}
+    deltas = {f["in_period"]["recent"][-1]["delta"] for f in facts}
+    if len(last_pairs) != 1 or len(deltas) != 1:
+        return ""
+    delta = next(iter(deltas))
+    count = "两组" if len(facts) == 2 else f"{len(facts)} 组"
+    how = "多做" if delta > 0 else "少做"
+    result = [f"{facts[0]['exercise']}{count}最近各{how} {abs(delta):g} 次"]
+    for f in sorted(facts, key=lambda item: item["set_position"]):
+        run = f["in_period"]
+        label = f"第 {f['set_position']} 组"
+        if run["sessions"] == 2:
+            result.append(label + "只记录了 2 场")
+        elif len(run["recent"]) > 1:
+            result.append(f"{label}已连续 {len(run['recent'])} 次" + ("增加" if delta > 0 else "减少"))
+        if delta > 0 and run["last"] < run["max"]:
+            result.append(f"{label}回升后仍低于月内最高的 {run['max']:g} 次")
+    return "，".join(result)
+
+
 def monthly_title(facts):
     by_exercise = defaultdict(list)
     for f in facts:
         by_exercise[f["exercise_id"]].append(f)
     counts = defaultdict(int)
     for variants in by_exercise.values():
-        changes = {monthly_direction(f) for f in variants}
-        if len(changes) == 1:
-            change = next(iter(changes))
-        elif len({f["set_position"] for f in variants}) > 1:
-            change = "组位分化"
-        elif any(f.get("condition_split") for f in variants):
-            change = "条件已变，另有实记待确认" if "条件待确认" in changes else "条件已变"
-        else:
-            change = "条件待确认"
-        counts[change] += 1
-    mixed = any(_direction(f) == "rise" and _direction(g) == "fall" and f["exercise_id"] != g["exercise_id"]
-                for f in facts for g in facts)
+        counts[_exercise_change(variants)] += 1
+    mixed = any(_comparable_motion(f) == "rise" and _comparable_motion(g) == "fall"
+                and f["exercise_id"] != g["exercise_id"] for f in facts for g in facts)
     return ("动作分化，" if mixed else "") + "，".join(f"{n} 项{change}" for change, n in counts.items())
 
 

@@ -415,7 +415,7 @@
       const stamp=row.ended_at||row.started_at;
       const role=row.work_position?'第 '+row.work_position+' 个工作组':setTypes[row.set_type]||'组类型待确认';
       const stopped=['aborted','failed'].includes(row.completion_state);
-      const details=[stopped?'中止':row.completion_state==='completed'?'已完成':'',
+      const details=[stopped?'中止':row.completion_state==='completed'?'已完成':row.completion_state==='skipped'?'已跳过':'',
         row.conflicted?'修订冲突待核对':'',
         row.stop_reason&&row.stop_reason!=='unknown'?stopReasons[row.stop_reason]||row.stop_reason:
           stopped?'中止原因未记录':'',
@@ -426,14 +426,16 @@
         row.source_method||'来源未记录';
       const equipment=row.condition?.equipment_instance_id;
       const tool=equipment&&equipment===inst?.condition?.equipment_instance_id?inst.equipment_instance_label:null;
-      return `<p data-history-set-id="${esc(row.set_uuid)}" data-revision="${esc(row.revision)}">
-        ${label} · ${stamp?date(stamp,true):'时间待核对'} · ${esc(role)}<br>
+      const origin=row.source_position!=null?'第 '+(row.source_position+1)+' 项 · ':'';
+      return `<p data-source-instance="${esc(row.session_exercise_id)}"
+        data-history-set-id="${esc(row.set_uuid)}" data-revision="${esc(row.revision)}">
+        ${label} · ${esc(origin)} ${stamp?date(stamp,true):'时间待核对'} · ${esc(role)}<br>
         ${observation(row)}${details.length?' · '+esc(details.join('、')):''}<br>
         <small>${esc(source)} · ${esc(planScope(row.condition?.side,tool))}<br>
         原组 ${esc(row.set_number??'—')} · 修订 ${esc(row.revision)}</small></p>`;
     }).join('');
     return `<details class="tight" data-testid="restricted-originals"><summary>核对受限原组和最近可比完成</summary>
-      ${originals(rows,'待核对')}${originals(history.latest_work_completions||[],'最近可比完成')}</details>`;
+      ${originals(rows,'待核对')}${originals(history.latest_work_completions||[],rows.some(r=>r.other_instance)?'本项最近可比完成':'最近可比完成')}</details>`;
   }
   function reviewCard(inst,rows,basis) {
     const view=reviewState(),action=reviewAction(inst.id);
@@ -613,8 +615,11 @@
   function repeatedItem(inst) {
     return liveItems().filter(other=>displayName(other)===displayName(inst)).length>1;
   }
+  function sideName(inst) {
+    return ({left:'左侧',right:'右侧'}[inst.condition?.side]||'')+displayName(inst);
+  }
   function itemTitle(inst) {
-    return displayName(inst)+(repeatedItem(inst)?'（'+itemPosition(inst)+'）':'');
+    return sideName(inst)+(repeatedItem(inst)?'（'+itemPosition(inst)+'）':'');
   }
   const roleOf = row => ui.drafts[identity(row)]?.values?.set_type??row.set_type;
   function roleNumber(inst,row) {
@@ -670,7 +675,7 @@
     if(subject===inst&&later?.set_position)caption='查看'+itemTitle(subject)+' · 原第 '+later.set_position+' 个工作组';
     else if(subject)caption='查看'+displayName(subject)+' · '+itemPosition(subject);
     else if(inst&&target){
-      if(inst!==target.inst)caption='查看'+displayName(inst)+' · '+itemPosition(inst);
+      if(inst!==target.inst)caption='查看'+sideName(inst)+' · '+itemPosition(inst);
       else if(position&&(roleOf(target.row)!=='work'||roleNumber(inst,target.row)!==position))
         caption='查看'+itemTitle(inst)+' · 原第 '+position+' 个工作组';
     }
@@ -859,7 +864,18 @@
     }).join('');
   }
   function decisionPanel(view,today,inst,target,first) {
-    const groups=today.groups||[],selected=target.row;
+    const groups=today.groups||[];
+    // A stopped warm-up can belong to a later item than the next editable
+    // row. Keep its signed plan and evidence together. The record button
+    // continues to follow the user's independent selection.
+    const history=reviewAction(inst?.id)?.history;
+    const own=history?.restriction_records?.some(r=>r.session_exercise_id===inst?.id);
+    if(own){
+      const focus=groups.find(g=>g.instance_id===inst.id&&g.set_position===today.set_position);
+      const row=focus&&sets(inst).find(r=>r.set_uuid===focus.set_uuid&&r.revision===focus.revision);
+      if(row)target={inst,row};
+    }
+    const selected=target.row;
     const work=roleOf(selected)==='work';
     const group=work&&groups.find(g=>g.instance_id===target.inst.id&&g.set_uuid===selected.set_uuid&&
       g.revision===selected.revision&&g.set_position===roleNumber(target.inst,selected));
@@ -889,7 +905,8 @@
       <div class="decision-grid">
         <section class="decision-tile plan-panel">
           ${today.alert?`<p class="decision-alert" data-testid="review-alert">${esc(today.alert)}</p>`:''}
-          ${comparisonPanel(target,group)}
+          ${own&&(target.inst.id!==inst.id||!group?.panel?.previous)?`<p>${esc(today.current_plan||'本项未设工作组目标')}</p>`:comparisonPanel(target,group)}
+          ${own?restrictedHistory(history,inst):''}
           ${ordinary?`<p class="watch-current">最近 · ${esc(group.course)}</p>`:''}
           ${verify?`<p>本场条件待核对 · ${esc(group.course)}。</p>`:''}
           ${outOfRange}
@@ -1223,7 +1240,7 @@
     notice={kind:'ok',text:'已记录本次条件。实绩仍由你填写，过去的记录不变。'};
   }
   function exerciseCard(inst,detail){const rows=sets(inst),done=countComplete(inst),withPlan=rows.length&&rows.every(planned),open=!ui.collapsed?.[inst.id];const basis=inst.load_label||inst.condition?.load_label||({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',dumbbells_total_kg:'哑铃合计',single_implement_kg:'单件器械',machine_setting:'器械刻度',bodyweight_no_external:'自重',added_load_kg:'额外负重',assistance_setting:'助力大小',band_configuration:'弹力带设置'}[inst.condition?.load_basis]||'口径待确认');
-    return `<article class="exercise-card ${open?'expanded':''}" data-testid="exercise-card-${esc(inst.id)}" id="exercise-card-${esc(inst.id)}"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="${esc(inst.id)}" aria-expanded="${open}" aria-label="${esc(displayName(inst))}，已记${done}组${withPlan?'，共'+rows.length+'组':''}">${thumbnail(inst)}<span class="grow"><span class="exercise-name">${esc(displayName(inst))}</span><span class="exercise-caption"><span>${esc(inst.equipment_label||'器械待确认')} · ${esc(basis)}</span><span>${withPlan?done+' / '+rows.length+' 组完成':'已记 '+done+' 组'}</span>${rows.some(r=>r.completion_state==='skipped')?`<span>${rows.filter(r=>r.completion_state==='skipped').length} 组跳过</span>`:''}${rows.some(r=>r.set_type==='warmup')?`<span>${rows.filter(r=>r.set_type==='warmup').length} 组热身</span>`:''}</span>${attribution(inst)}<span class="progress-dots">${rows.map(r=>`<i class="progress-dot ${esc(r.completion_state)}" title="${stateNames[r.completion_state]||'未知'}"></i>`).join('')}</span></span></button>${button('instance-more',I('more'),'icon',`data-id="${esc(inst.id)}" aria-label="${esc(displayName(inst))}设置"`)}</div>${open?`<div class="card-body" data-testid="expanded-exercise">${inst.free_recording?'':reviewCard(inst,rows,basis)}${inst.mapping_targets?.length?`<p class="helper" data-testid="exercise-anatomy-mapping">已采用审核映射 · ${esc(inst.mapping_targets.map(item=>item.label+"（版本 "+item.version+"）").join("、"))}</p>`:""}${detail?'':freeRecording(inst)}<div class="measurement-caption">本次实际 · ${esc(basis)}${!inst.catalog_active?' · 目录已停用，保留历史定义':''}</div><div class="sets-header"><span>组</span><span>${loadLabel(inst)}</span><span>${measureLabel(inst)}</span><span>RIR</span></div>${rows.map(r=>setRow(r,inst,detail)).join('')||'<p class="helper">还没有组记录。</p>'}${!detail?button('add-set',`${I('plus')}添加组`,'add-row',`data-id="${esc(inst.id)}"`):''}${inst.free_recording?`<details class="free-record"><summary>查看本场安排与回顾依据</summary>${reviewCard(inst,rows,basis)}</details>`:''}<div class="card-actions">${button('progress','动作进展','quiet',`data-id="${esc(inst.catalog_id)}"`)}${button('history',`${I('history')}动作历史`,'quiet',`data-id="${esc(inst.id)}"`)}${inst.media?.length?button('media-details','媒体与许可信息','quiet',`data-id="${esc(inst.catalog_id)}"`):''}${!detail?(reviewAction(inst.id)?.recent_reading?'':button('advice','查看可选建议','quiet',`data-id="${esc(inst.id)}"`)):button('comparison','历史建议与实际','quiet',`data-id="${esc(inst.id)}"`)}${!detail&&rows.length?button('copy-last','沿用上一组为草稿','quiet',`data-id="${esc(inst.id)}"`):''}</div>${!detail?`<div class="exercise-order">${button('move-up','上移','quiet',`data-id="${esc(inst.id)}" ${instances()[0]?.id===inst.id?'disabled':''}`)}${button('move-down','下移','quiet',`data-id="${esc(inst.id)}" ${instances().at(-1)?.id===inst.id?'disabled':''}`)}</div>`:''}</div>`:''}</article>`;
+    return `<article class="exercise-card ${open?'expanded':''}" data-testid="exercise-card-${esc(inst.id)}" id="exercise-card-${esc(inst.id)}"><div class="exercise-header"><button class="card-toggle" data-action="toggle-card" data-id="${esc(inst.id)}" aria-expanded="${open}" aria-label="${esc(itemTitle(inst))}，已记${done}组${withPlan?'，共'+rows.length+'组':''}">${thumbnail(inst)}<span class="grow"><span class="exercise-name">${esc(itemTitle(inst))}</span><span class="exercise-caption"><span>${esc(inst.equipment_label||'器械待确认')} · ${esc(basis)}</span><span>${withPlan?done+' / '+rows.length+' 组完成':'已记 '+done+' 组'}</span>${rows.some(r=>r.completion_state==='skipped')?`<span>${rows.filter(r=>r.completion_state==='skipped').length} 组跳过</span>`:''}${rows.some(r=>r.set_type==='warmup')?`<span>${rows.filter(r=>r.set_type==='warmup').length} 组热身</span>`:''}</span>${attribution(inst)}<span class="progress-dots">${rows.map(r=>`<i class="progress-dot ${esc(r.completion_state)}" title="${stateNames[r.completion_state]||'未知'}"></i>`).join('')}</span></span></button>${button('instance-more',I('more'),'icon',`data-id="${esc(inst.id)}" aria-label="${esc(itemTitle(inst))}设置"`)}</div>${open?`<div class="card-body" data-testid="expanded-exercise">${inst.free_recording?'':reviewCard(inst,rows,basis)}${inst.mapping_targets?.length?`<p class="helper" data-testid="exercise-anatomy-mapping">已采用审核映射 · ${esc(inst.mapping_targets.map(item=>item.label+"（版本 "+item.version+"）").join("、"))}</p>`:""}${detail?'':freeRecording(inst)}<div class="measurement-caption">本次实际 · ${esc(basis)}${!inst.catalog_active?' · 目录已停用，保留历史定义':''}</div><div class="sets-header"><span>组</span><span>${loadLabel(inst)}</span><span>${measureLabel(inst)}</span><span>RIR</span></div>${rows.map(r=>setRow(r,inst,detail)).join('')||'<p class="helper">还没有组记录。</p>'}${!detail?button('add-set',`${I('plus')}添加组`,'add-row',`data-id="${esc(inst.id)}"`):''}${inst.free_recording?`<details class="free-record"><summary>查看本场安排与回顾依据</summary>${reviewCard(inst,rows,basis)}</details>`:''}<div class="card-actions">${button('progress','动作进展','quiet',`data-id="${esc(inst.catalog_id)}"`)}${button('history',`${I('history')}动作历史`,'quiet',`data-id="${esc(inst.id)}"`)}${inst.media?.length?button('media-details','媒体与许可信息','quiet',`data-id="${esc(inst.catalog_id)}"`):''}${!detail?(reviewAction(inst.id)?.recent_reading?'':button('advice','查看可选建议','quiet',`data-id="${esc(inst.id)}"`)):button('comparison','历史建议与实际','quiet',`data-id="${esc(inst.id)}"`)}${!detail&&rows.length?button('copy-last','沿用上一组为草稿','quiet',`data-id="${esc(inst.id)}"`):''}</div>${!detail?`<div class="exercise-order">${button('move-up','上移','quiet',`data-id="${esc(inst.id)}" ${instances()[0]?.id===inst.id?'disabled':''}`)}${button('move-down','下移','quiet',`data-id="${esc(inst.id)}" ${instances().at(-1)?.id===inst.id?'disabled':''}`)}</div>`:''}</div>`:''}</article>`;
   }
   const setTypes = {work:'工作组', warmup:'热身组', assessment:'测试组', other:'其他组'};
   const stopReasons = {unknown:'未记录', plan_target:'达到目标', target_rir:'达到目标余力',

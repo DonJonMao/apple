@@ -54,7 +54,7 @@ def _paired_rest(old, new):
     return None, None, None
 
 
-def compare_work_sets(previous_rows, current_rows):
+def compare_work_sets(previous_rows, current_rows, *, chronological=False):
     """Two actual sequences. Match original ordinal, variant and load, without choosing a best set."""
     periods = [[row for row in rows if row.get("completion_state") == "completed"
                 and row.get("set_type") == "work" and not row.get("deleted_at")]
@@ -68,6 +68,17 @@ def compare_work_sets(previous_rows, current_rows):
     pairs, observations, next_steps = [], [], []
     for number in matched:
         old, new = indexed[0][number], indexed[1][number]
+        if chronological:
+            # Whole-session completion order only selects the two sessions.
+            # A later group cannot date an earlier group for comparison.
+            times = [row.get("ended_at") or row.get("started_at") for row in (old, new)]
+            if not all(times) or instant(times[0]) == instant(times[1]):
+                pairs.append({"set_number": number, "previous_set_id": old["set_uuid"],
+                              "current_set_id": new["set_uuid"], "unordered": True, "comparable": False,
+                              "reps_change": None, "same_reps_load_change": None, "target_limited": False})
+                continue
+            if instant(times[0]) > instant(times[1]):
+                old, new = new, old
         condition = daily_comparability(old, new)
         delta = {"recorded_change": None, "recorded_unit": None}
         if condition["comparable"]:
@@ -111,7 +122,8 @@ def compare_work_sets(previous_rows, current_rows):
                         for period, key in zip(periods, ("previous_set_id", "current_set_id"))) else None
     if first and first["reps_change"] == 0:
         for later in pairs[1:]:
-            if (later["reps_change"] is not None and later["reps_change"] < 0
+            if (later["current_set_id"] == indexed[1][later["set_number"]]["set_uuid"]
+                    and later["reps_change"] is not None and later["reps_change"] < 0
                     and later["current_rest_s"] is not None
                     and later["current_rest_s"] < later["previous_rest_s"]):
                 observations.append(f"首个工作组均完成 {first['current_reps']} 次。"

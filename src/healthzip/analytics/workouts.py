@@ -11,7 +11,8 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from healthzip.db.apple_workouts import energy_review
+from healthzip.db.apple_measurements import reviews, statistic_decision
+from healthzip.db.apple_workouts import eligible_energy_statistic, energy_review
 from healthzip.normalize import normalize_value, parse_number
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 
@@ -77,7 +78,9 @@ def _energy(value, unit):
 
 
 def _recorded_energy(workout, statistics):
-    if energy_review(workout):
+    if pending := energy_review(workout):
+        if pending.get("field") == "active":
+            return None, "整场活动能量待核对", "整场附属统计冲突或单位不明，待核对后再汇总"
         return None, "运动能量待核对", "同一运动的总能量或单位有冲突，待核对后再汇总"
     header = _energy(workout["energy_value"], workout["energy_unit"])
     if header is not None:
@@ -87,6 +90,11 @@ def _recorded_energy(workout, statistics):
              and _instant(stat["statistic_start"]) == start and _instant(stat["statistic_end"]) == end]
     if whole:
         values = [_energy(stat["sum_value"], stat["unit"]) for stat in whole]
+        decision, chosen = statistic_decision(workout)
+        if decision in ("confirmed", "recorded") and chosen is not None and any(
+                v is not None and eligible_energy_statistic(workout, v, whole=True)
+                and v == chosen for v in values):
+            return chosen, "Workout 整场活动能量统计", ""
         # Repeated identical imports may repeat the same statistic. Accept one
         # unique value, but never add duplicates, subintervals or conflicting sums.
         if all(value is not None for value in values) and len(set(values)) == 1:
@@ -128,6 +136,7 @@ def workout_inventory(repo, timezone_name="Asia/Shanghai"):
             "duration_seconds": _nonnegative(workout["duration_seconds"]),
             "energy_kcal": energy, "energy_source": energy_source, "energy_reason": reason,
             "id": workout["id"], "energy_review": energy_review(workout, workspace=workspace),
+            "measurement_reviews": reviews(workout, workspace),
             "raw_energy_value": workout["energy_value"], "raw_energy_unit": workout["energy_unit"],
             "source_name": workout["source_name"],
             "suspected_duplicate": bool(workout["suspected_duplicate"]),
@@ -189,6 +198,7 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
                     "duration_seconds": _nonnegative(workout.get("duration_seconds")),
                     "energy_kcal": energy, "energy_source": energy_source, "energy_reason": reason,
                     "energy_review": energy_review(workout, workspace=workspace, read_only=read_only),
+                    "measurement_reviews": reviews(workout, workspace, read_only),
                     "device": workout.get("device"), "source_record_id": workout.get("source_record_id"),
                     "raw_energy_value": workout.get("energy_value"), "raw_energy_unit": workout.get("energy_unit"),
                     "source_name": workout.get("source_name"),
@@ -199,11 +209,11 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
                     "undated_count": 0, "timezone": timezone_name,
                     "workspace_scope": {"window_start": start.isoformat(), "window_end": cutoff.isoformat(),
                         "cutoff_time": visible_at.isoformat(), "timezone": timezone_name, "period": period,
-                        "scope_version": "workout-page-2.4.0", "source": "latest_visible_workout_revision",
+                        "scope_version": "workout-page-2.5.0", "source": "latest_visible_workout_revision",
                         "limitations": ["能量优先采用运动本身的记录。缺失时只采用当时已可见且无冲突的整场活动能量统计。"]}}
 
         try:
-            value = cached(repo, "workout-page-2.4.0", arguments, compute, dependencies=dependencies,
+            value = cached(repo, "workout-page-2.5.0", arguments, compute, dependencies=dependencies,
                            max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS)
         except WorkspaceInputsChanged:
             continue

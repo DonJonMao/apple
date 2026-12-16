@@ -12,6 +12,7 @@ from lxml import etree
 
 from healthzip.config import ImportLimits
 from healthzip.db.apple_history import append_children, insert_apple_weight
+from healthzip.db.apple_measurements import dimensions
 from healthzip.db.apple_workouts import insert_apple_workout, workout_identity
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_zip import inspect_zip
@@ -180,18 +181,8 @@ def _record_data(
 def _workout_data(attrs: dict[str, str]) -> dict[str, Any]:
     start_utc, _, _, local_date = parse_apple_datetime(attrs.get("startDate"))
     end_utc, _, _, _ = parse_apple_datetime(attrs.get("endDate"))
-    duration = parse_number(attrs.get("duration"))
-    if duration is not None and attrs.get("durationUnit", "min").lower().startswith("min"):
-        duration *= 60
-    distance = parse_number(attrs.get("totalDistance"))
-    distance_unit = attrs.get("totalDistanceUnit")
-    if (
-        distance is not None
-        and distance_unit
-        and distance_unit.lower() in {"km", "kilometer", "kilometre"}
-    ):
-        distance *= 1000
-        distance_unit = "m"
+    distance, duration = dimensions(attrs)
+    distance_unit = "m" if distance is not None else None
     return {
         "source_kind": "apple_zip",
         "source_record_id": attrs.get("uuid") or attrs.get("id"),
@@ -209,8 +200,8 @@ def _workout_data(attrs: dict[str, str]) -> dict[str, Any]:
         "start_utc": start_utc,
         "end_utc": end_utc,
         "local_date": local_date,
-        "duration_seconds": duration,
-        "distance_value": distance,
+        "duration_seconds": parse_number(duration),
+        "distance_value": parse_number(distance),
         "distance_unit": distance_unit,
         "energy_value": parse_number(attrs.get("totalEnergyBurned")),
         "energy_unit": attrs.get("totalEnergyBurnedUnit"),
@@ -320,6 +311,7 @@ def _iter_export(
                                 "minimum": parse_number(c.get("minimum")),
                                 "maximum": parse_number(c.get("maximum")),
                                 "sum": parse_number(c.get("sum")),
+                                "raw_sum": c.get("sum"),
                                 "unit": c.get("unit"),
                                 "metadata": {k: v for k, v in c.items() if k not in {
                                     "type", "startDate", "endDate", "average", "minimum", "maximum", "sum", "unit"}},
@@ -452,13 +444,22 @@ def import_apple_zip(
                             category = "cycle"
                             repo.insert_cycle_event(batch_id, data)
                     elif kind == "workout":
-                        workout_id, inserted, energy_change = insert_apple_workout(repo, batch_id, data)
+                        if not repo.conn.in_transaction:
+                            repo.conn.execute("BEGIN IMMEDIATE")
+                        repo.conn.execute("SAVEPOINT apple_workout")
+                        try:
+                            workout_id, inserted, energy_change = insert_apple_workout(repo, batch_id, data)
+                            added = append_children(repo, workout_id, data) if workout_id else {}
+                        except BaseException:
+                            repo.conn.execute("ROLLBACK TO apple_workout")
+                            raise
+                        finally:
+                            repo.conn.execute("RELEASE apple_workout")
                         if energy_change:
                             energy = counts.setdefault("workout_energy", {"backfilled": 0, "pending": 0})
                             energy[energy_change] = energy.get(energy_change, 0) + 1
-                        if workout_id:
-                            for field, num in append_children(repo, workout_id, data).items():
-                                counts["new_children"][field] += num
+                        for field, num in added.items():
+                            counts["new_children"][field] += num
                     elif existing and "ActivitySummary" in backfill_tags:
                         repo.conn.execute("""UPDATE activity_summary SET metadata_json=?
                                           WHERE summary_date=? AND metadata_json='{}' AND import_batch_id IN

@@ -23,14 +23,20 @@ from .state_scope import (
 __all__ = ["latest_symptom_reports", "session_applicability", "session_state_observations", "decisions", "option",
            "session_review_observations", "session_review_conflicted_targets", "observation"]
 
-VERSION = "daily-set-options-1.7.0"
+VERSION = "daily-set-options-1.8.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 
 
-def session_review_observations(rows, session_id):
+def limited_skip(row):
+    """A skipped set can report a limitation without ever becoming an attempt."""
+    return row.get("completion_state") == "skipped" and bool(attempt_limits(flatten_record(row)))
+
+
+def session_review_observations(rows, session_id, *, include_skip_limits=True):
     """Select current-session observations from cutoff-visible history."""
-    return [row for row in rows if row["session_id"] == session_id and not row.get("deleted_at")
-            and (row.get("started_at") or row.get("ended_at")
+    return [row for row in rows if row["session_id"] == session_id
+            and not row.get("deleted_at") and not row.get("session_deleted_at")
+            and ((include_skip_limits and limited_skip(row)) or row.get("started_at") or row.get("ended_at")
                  or row.get("completion_state") in {"completed", "aborted", "failed", "in_progress"})]
 
 
@@ -55,13 +61,23 @@ def attempt_limits(actual):
     return reasons
 
 
-def account_for_attempts(decision, history, timezone_name, current_attempts=()):
+def account_for_attempts(decision, history, timezone_name, current_attempts=(), *, instances=()):
     """A stopped attempt can interrupt an otherwise eligible completed history."""
     from .option_scope import work_positions
 
     # Actual attempts reported after opening this session are still relevant
     # before the first work set. They must not replace historical performance.
-    recent = [r for r in current_attempts if not r.get("deleted_at") and attempt_limits(flatten_record(r))]
+    locations = {i["id"]: i["position"] for i in instances}
+    positions = work_positions([r for item in instances for r in item["sets"]])
+    recent = []
+    for row in current_attempts:
+        if row.get("deleted_at") or not attempt_limits(flatten_record(row)):
+            continue
+        source = row.get("session_exercise_id")
+        recent.append({**row, "source_position": locations.get(source),
+                       "other_instance": source != decision["instance_id"],
+                       "work_position": positions.get(row["set_uuid"])})
+    recent.sort(key=lambda r: r["other_instance"])
     attempts = [*recent, *history.get("restriction_records", history["records"])]
     if recent:
         history["restriction_records"] = attempts
@@ -90,8 +106,19 @@ def account_for_attempts(decision, history, timezone_name, current_attempts=()):
             if cause:
                 reasons.append(cause)
         amount = f"（{row['reps']} 次）" if not work and row.get("reps") is not None else ""
-        detail = f"{date} {label}{'、'.join(reasons)}{amount}，本动作暂停进阶"
-        if len(latest) == 1:
+        if row.get("completion_state") == "skipped":
+            reasons.insert(0, "已跳过")
+        detail = f"{date} {label}{'、'.join(reasons)}{amount}"
+        if row.get("other_instance"):
+            # The safety check crosses instances. Its originating side and
+            # the selected action's previous performance must never mix.
+            origin = row.get("source_position")
+            source = f"第 {origin + 1} 项" if origin is not None else "同动作另一项"
+            source += {"left": "左侧", "right": "右侧"}.get(flatten_record(row).get("side"), "")
+            detail = f"{source} · {detail}，本项也需先核对，暂停进阶"
+        else:
+            detail += "，本动作暂停进阶"
+        if not row.get("other_instance") and len(latest) == 1:
             done = latest[0]
             day = instant(done["ended_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M")
             detail += f"。最近可比完成在 {day}" if work else f"。最近可比工作组完成于 {day}"
@@ -121,7 +148,7 @@ def option(record, history, target, loads, strategy, authority, context, *, targ
     row = flatten_record(record) if record else None
     all_observations = [r for r in history["records"] + history.get("unranked_records", []) if not r.get("deleted_at")
         and (r.get("completion_state") in {"completed", "aborted", "failed", "in_progress"}
-             or r.get("started_at") or r.get("ended_at"))]
+             or r.get("started_at") or r.get("ended_at") or limited_skip(r))]
     check = candidate_applicability(row, all_observations + context.get("current_session_observations", []))
     decision = context.get("local_applicability")
     body_checks = (decision["checks"] if decision is not None else
@@ -214,7 +241,7 @@ def decisions(history, groups):
         rows.append({"set_uuid": record["set_uuid"], "observation": observation(record),
             "uses": ["latest_session_fact", "restriction_check"] if not record.get("deleted_at") and
                 (record.get("completion_state") in {"completed", "aborted", "failed", "in_progress"}
-                 or record.get("started_at") or record.get("ended_at")) else ["latest_session_fact"],
+                 or record.get("started_at") or record.get("ended_at") or limited_skip(record)) else ["latest_session_fact"],
             "evaluations": [{"target_set_uuid": o["basis"]["target_set_uuid"], "strategy": o["strategy"],
                 "load": o["load"], "reps": o["reps"], "metric": o["metric"]} for o in options]})
     return {"version": VERSION, "input_record_ids": [r["set_uuid"] for r in history["records"]],

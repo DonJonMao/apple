@@ -284,14 +284,15 @@ def _plan_source(events):
     return None
 
 
-def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids, *, legacy=False):
+def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids, *, legacy=False, include_skip_limits=True):
     from healthzip.science.applicability import candidate_applicability
 
     from .daily_decisions import session_review_conflicted_targets, session_review_observations
 
     rows = svc.history_as_of(cutoff_time=at, include_incomplete=True, include_deleted=True, _events=events)
     relevant = [row for row in rows if (row.get("catalog_id") or row.get("exercise_id")) in catalog_ids]
-    observations = {row["set_uuid"]: row for row in session_review_observations(relevant, session_id)}
+    observations = {row["set_uuid"]: row for row in session_review_observations(
+        relevant, session_id, include_skip_limits=include_skip_limits)}
     if legacy:
         observations = {k: v for k, v in observations.items() if v.get("started_at") or v.get("ended_at")}
     checks = candidate_applicability(None, list(observations.values()))["checks"]
@@ -354,7 +355,7 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
     # the new actual row already exists but its event is not yet visible here.
     events = svc.events_as_of(cutoff_time=at, _session_ids=[session["id"]], _share_report_readonly=True)
     authority = {"plan_source": _plan_source(events), "pretraining_reading_version": reading_version,
-                 "action_version": SESSION_ACTION_VERSION,
+                 "action_version": SESSION_ACTION_VERSION, "include_skip_limits": True,
                  "questionnaire_versions": visible_answer_versions(svc.repo, at),
                  "profile": versions.get("advice_profile_version"),
                  "catalog": versions.get("catalog_data_version"),

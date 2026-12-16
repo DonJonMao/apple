@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+from uuid import UUID
 
 from healthzip.normalize import parse_apple_datetime, quantity_value, stable_fingerprint
 
@@ -30,11 +31,41 @@ def _review_key(row):
     # A sync identifier is a lead to investigate within a single source, not
     # authority to overwrite a measurement, even if a version is greater.
     sync = _entries(row).get("HKMetadataKeySyncIdentifier")
-    if not sync or not row["source_name"] or not row["start_utc"]:
+    if not row["source_name"] or not row["start_utc"]:
         return None
-    return stable_fingerprint(
-        [row["source_name"], row["device"], row["start_utc"], row["end_utc"], sync]
-    )
+    scope = [row["source_name"], row["device"], row["start_utc"], row["end_utc"]]
+    if sync:
+        return stable_fingerprint([*scope, sync])
+    # A free-form XML id is not necessarily a durable UUID. Require the
+    # preserved source attribute to corroborate the indexed identifier.
+    try:
+        meta = json.loads(row["metadata_json"] or "{}")
+        raw = meta.get("uuid")
+        if not raw or raw != row["source_record_id"]:
+            return None
+        identifier = UUID(raw)
+    except (AttributeError, ValueError, TypeError):
+        return None
+    return stable_fingerprint([*scope, "uuid", identifier.hex]) if identifier.int else None
+
+
+def uuid_weight_collisions(conn):
+    """Read-only impact list, also used by the migration from revision 12."""
+    groups = defaultdict(list)
+    for row in conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
+            AND canonical_type='body_mass_kg' AND record_status='active'
+            AND source_record_id IS NOT NULL ORDER BY id"""):
+        if not _entries(row).get("HKMetadataKeySyncIdentifier") and (key := _review_key(row)):
+            groups[key].append(row)
+    independent = [
+        set(json.loads(r[0]))
+        for r in conn.execute(
+            "SELECT members_json FROM apple_weight_decision WHERE selection='independent'"
+        )
+    ]
+    for rows in groups.values():
+        if len(rows) > 1 and not any({r["fingerprint"] for r in rows} <= s for s in independent):
+            yield [r["id"] for r in rows]
 
 
 def semantic_metadata(meta):
@@ -134,6 +165,9 @@ def pending_weights(repo):
         output.append(
             {
                 "token": token,
+                "identity": "sync"
+                if _entries(rows[0]).get("HKMetadataKeySyncIdentifier")
+                else "uuid",
                 "source": rows[0]["source_name"],
                 "measured": rows[0]["start_utc"],
                 "device": rows[0]["device"],

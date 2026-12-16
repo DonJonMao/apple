@@ -107,6 +107,55 @@ def describe(point):
     )
 
 
+def progress_followups(points):
+    """Keep the last limitation per physical task apart from the selected pair.
+
+    Matching later evidence updates this descriptive check only. It never
+    authorizes a harder plan, and a different side or load cannot clear it.
+    """
+    from collections import defaultdict
+
+    from healthzip.science.contracts import canonical_hash
+    from healthzip.training.daily_history import daily_comparability
+
+    def task(p):
+        return (p["set_position"], p.get("condition_key"), p.get("exercise_position"),
+                canonical_hash(p.get("reference_protocol")), p["load"], p.get("load_unit"))
+
+    by_task, last_stop, last_completed = defaultdict(list), {}, {}
+    for point in points:
+        at, position = point["at"], point["set_position"]
+        key = task(point)
+        if point["status"]:
+            # Unknown times cannot be ordered against any dated attempt.
+            k = (key, at is None)
+            if k not in last_stop or at and at > last_stop[k][0]["at"]:
+                last_stop[k] = [point]
+            elif at == last_stop[k][0]["at"]:
+                last_stop[k].append(point)
+        if point["completion_state"] == "completed" and at:
+            by_task[key].append(point)
+            last_completed[position] = max(at, last_completed.get(position, at))
+
+    for (key, _), stops in last_stop.items():
+        for stop in stops:
+            at, position = stop["at"], stop["set_position"]
+            newer = at and position in last_completed and last_completed[position] > at
+            match = None
+            if newer and not stop.get("conflicted") and position and (
+                stop.get("load_basis") == "bodyweight_no_external"
+                or (stop["load"] is not None and stop.get("load_unit"))
+            ):
+                candidates = [p for p in by_task[key] if p["at"] > at
+                              and p["session_id"] != stop["session_id"] and p.get("ended_at")]
+                latest = max((p["at"] for p in candidates), default=None)
+                recent = [p for p in candidates if p["at"] == latest]
+                if (len(recent) == 1 and not recent[0]["status"] and recent[0]["value"] is not None
+                        and daily_comparability(stop, recent[0])["comparable"]):
+                    match = recent[0]
+            yield stop, match, bool(newer)
+
+
 def recent_work_readings(sets, zone):
     """A pair must be adjacent actuals, including attempts that interrupt the series."""
     from collections import Counter, defaultdict

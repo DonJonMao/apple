@@ -5,7 +5,11 @@ from collections import defaultdict
 
 def _dense(scope, facts):
     rows = scope["rows"]
-    if scope["pending"] or scope["guide"].get("execution_change"):
+    # A prior question awaiting a retest is distinct from an ineligible
+    # baseline, changed conditions or a revision that needs reconciliation.
+    if any(not item.get("source") for item in scope["pending"]) or scope["guide"].get(
+        "execution_change"
+    ):
         return
     tasks = defaultdict(list)
     for r in rows:
@@ -18,7 +22,11 @@ def _dense(scope, facts):
             or not r["position"]
             or f.get("condition_split")
             or any(p["condition"].get("side") in ("left", "right") for p in f["points"])
-            or r.get("followup")
+            or (
+                r.get("followup")
+                and r["followup"]["status"]
+                not in {"observed_level", "observed_fall", "observed_rise"}
+            )
             or f["in_period"]["excluded_transitions"]
             or not f["in_period"]["recent"]
         ):
@@ -73,6 +81,8 @@ def _dense(scope, facts):
                 change += f"（{row['first']:g} {row['unit']}）"
             notes.append(subject + change)
         parts.append(("" if task == key else task[1]) + "，".join(notes))
+    if any(r["direction"] == "rise" and r["exercise_id"] != primary["exercise_id"] for r in rows):
+        parts[1] = "动作分化，" + parts[1]
     scope["titles"]["month"] = "。".join(parts)
     scope["highlight"] = dict(
         title=title,
@@ -118,16 +128,36 @@ def _order(scope, facts):
             change = f"{subject}从第 {move['old']} 项移到第 {move['new']} 项（{when}）"
         if len(r["breaks"]) > 1:
             change = "多次换序，最近一次" + change
-        latest = r["refs"][-1]
-        new = f"{after['value']:g}→{points[latest]['value']:g} {unit}"
-        if len(r["refs"]) - r["refs"].index(b) > 2:
-            new = f"首次 {after['value']:g}、末次 {points[latest]['value']:g} {unit}"
+        # A turn at the new position may end exactly where the first
+        # post-move set started. Retain the entire post-move evidence.
+        segment = r["refs"][r["refs"].index(b) :]
+        run = f["in_period"]["recent"]
+        if not run or [run[0]["from_ref"], *(t["to_ref"] for t in run)] != segment[-len(run) - 1 :]:
+            continue
+        start, end = run[0]["before"], run[-1]["after"]
+        new = f"{start:g}→{end:g} {unit}"
+        direction = r["direction"]
+        new_refs = set(segment)
+        rising_again = direction == "rise" and any(
+            t["delta"] < 0 and t["from_ref"] in new_refs for t in f["in_period"]["transitions"]
+        )
+        if len(run) > 1 and direction != "level":
+            verb = "降至" if direction == "fall" else "回升至" if rising_again else "增至"
+            new = f"从 {start:g} {unit}连续 {len(run)} 次{verb} {end:g} {unit}"
+        check = {
+            "level": "核对末次持平后是否有变化",
+            "fall": "核对下降是否持续",
+            "rise": "看回升能否保持" if rising_again else "看增加能否保持",
+        }[direction]
         changes = level if r["direction"] == "level" else candidates
         changes.append(
             dict(
                 title=f"{change}。新位置 {new}，原位置 {before['value']:g} {unit}另看",
                 series_id=r["series_id"],
-                refs=list(dict.fromkeys([a, b, latest])),
+                refs=[a, *segment],
+                check=check,
+                extended=len(segment) > 2,
+                subject=subject,
             )
         )
     if not candidates and all(r["direction"] == "level" for r in scope["rows"]):
@@ -140,6 +170,8 @@ def _order(scope, facts):
             title="。".join(move["title"] for move in candidates),
             series_ids=[move["series_id"] for move in candidates],
             refs=[ref for move in candidates for ref in move["refs"]],
+            check="，".join(move["subject"] + "先" + move["check"] for move in candidates),
+            extended=any(move["extended"] for move in candidates),
         )
 
 

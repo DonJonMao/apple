@@ -145,11 +145,12 @@ def render_sequence_review(repo):
 
 def render_exercise_progress(repo, catalog_id=None):
     """Read two selected actual instances from the same local exercise catalog."""
-    from collections import Counter
+    import json
+    from collections import Counter, defaultdict
     from datetime import datetime
-    from itertools import groupby
     from zoneinfo import ZoneInfo
 
+    from healthzip.science.contracts import instant
     from healthzip.training.sequence_review import compare_work_sets
     from healthzip.ui.training_page import STOP_LABELS
     from healthzip.ui.training_workbench import open_recorded_session
@@ -159,19 +160,22 @@ def render_exercise_progress(repo, catalog_id=None):
     timezone = ZoneInfo(st.session_state.get("analysis_timezone", "Asia/Shanghai"))
     # One query to the recorded instances. A repeated movement within a session
     # stays separately selectable. Public catalog defaults cannot assign conditions.
-    from healthzip.analytics.work_set_reading import describe, known_changes, work_point
+    from healthzip.analytics.work_set_reading import (
+        describe,
+        known_changes,
+        progress_followups,
+        work_point,
+    )
     from healthzip.workflows.longitudinal import with_work_positions
 
     records = repo.conn.execute(
         "SELECT e.id,e.session_id,e.catalog_id,e.position,s.name,s.started_at,s.session_date,"
         "s.session_uuid,MAX(julianday(COALESCE(g.ended_at,g.started_at))) AS start_jd,"
-        "MAX(CASE WHEN g.completion_state='completed' THEN julianday(COALESCE(g.ended_at,g.started_at)) END) AS completed_jd,"
-        "MAX(g.completion_state='completed') AS completed,"
         "COALESCE(json_extract(e.definition_snapshot_json,'$.name_zh'),"
         "json_extract(e.definition_snapshot_json,'$.name'),e.catalog_id) AS exercise_name "
         "FROM training_session_exercise e JOIN strength_session s ON s.id=e.session_id "
         "JOIN strength_set g ON g.session_exercise_id=e.id AND g.deleted_at IS NULL "
-        "WHERE s.deleted_at IS NULL AND e.deleted_at IS NULL AND s.user_id=? AND e.user_id=? "
+        "WHERE s.deleted_at IS NULL AND e.deleted_at IS NULL AND s.user_id=? AND e.user_id=? AND g.user_id=s.user_id "
         "AND g.completion_state IN ('completed','aborted') AND g.set_type='work' "
         "GROUP BY e.id ORDER BY start_jd DESC,e.position", (svc.user_id, svc.user_id)).fetchall()
     if not records:
@@ -204,62 +208,114 @@ def render_exercise_progress(repo, catalog_id=None):
         return
     else:
         st.write(names[catalog_id])
-    rows = [row for row in records if row["catalog_id"] == catalog_id]
+    rows = [dict(row) for row in records if row["catalog_id"] == catalog_id]
     labels = {}
     for row in rows:
         at = datetime.fromisoformat(row["started_at"]) if row["started_at"] else None
         local = at.astimezone(timezone).strftime("%Y-%m-%d %H:%M") if at and at.tzinfo else row["session_date"]
         labels[row["id"]] = f"{local or '日期未知'} · {row['name'] or '训练'} · 第 {row['position'] + 1} 个动作"
+
+    # Include all roles when deriving work ordinals. Read only the selected
+    # catalog, in one batch, rather than loading a session per old stop.
+    entries = {r["id"]: r for r in rows}
+    data = repo.conn.execute(
+        "SELECT g.*,g.set_uuid IN (SELECT entity_id FROM training_conflict WHERE user_id=? "
+        "AND entity_type='set' AND resolved_by_event_id IS NULL) AS conflicted "
+        "FROM strength_set g WHERE g.user_id=? AND g.deleted_at IS NULL AND "
+        "g.session_exercise_id IN (SELECT value FROM json_each(?)) ORDER BY g.set_number,g.id",
+        (svc.user_id, svc.user_id, json.dumps(list(entries))))
+    all_sets = with_work_positions([dict(r) for r in data])
+    per_entry, per_slot, originals_by_id = defaultdict(list), defaultdict(list), {}
+    for row in all_sets:
+        if row["completion_state"] not in ("completed", "aborted") or row["set_type"] != "work":
+            continue
+        entry = entries[row["session_exercise_id"]]
+        row["condition"] = json.loads(row["condition_json"] or "{}")
+        point = work_point(row, timezone)
+        point["at"] = instant(point["occurred_at"]) if point["occurred_at"] else None
+        point["exercise_position"] = entry["position"]
+        per_entry[entry["id"]].append(point)
+        per_slot[point["set_position"]].append(point)
+        originals_by_id[point["set_uuid"]] = point
+
     def attempts(entry):
-        instance = svc.get_session_exercise(entry["id"])
-        return [work_point(r, timezone) for r in with_work_positions(instance["sets"])
-                if r.get("completion_state") in ("completed", "aborted")
-                and not r.get("deleted_at") and r.get("set_type") == "work"]
+        return per_entry[entry["id"]]
 
-    def show_attempt(entry, title):
+    def latest_points(points):
+        last = max((p["at"] for p in points if p["at"]), default=None)
+        return [p for p in points if p["at"] == last]
+
+    def original(point):
+        entry = entries[point["session_exercise_id"]]
+        with st.expander(f"查看第 {point['set_position']} 组原组与修订 · {point['actual_label']}"):
+            st.text(f"{describe(point)}\n原组 {point['set_uuid']} · 修订 {point['revision']}\n"
+                    f"发生于 {point['occurred_at'] or '未知'} · 可见于 {point.get('available_at') or '未知'}")
+            st.button("打开这场训练", key="progress_attempt_" + point["set_uuid"],
+                      on_click=open_recorded_session, args=(repo, entry["session_uuid"]))
+
+    # Keep full timestamp precision for decisions. SQL's Julian day only
+    # orders the catalog picker and cannot disambiguate close timestamps.
+    for entry in rows:
         points = attempts(entry)
-        for point in points:
-            text = describe(point)
-            st.write(title + " · " + text)
-            if point["missing"]:
-                st.caption("待确认" + "、".join(point["missing"]) + "。仅保留实记，暂不比较。")
-            with st.expander(f"查看第 {point['set_position']} 组原组与修订 · {point['actual_label']}"):
-                st.text(f"{text}\n原组 {point['set_uuid']} · 修订 {point['revision']}\n"
-                        f"发生于 {point['occurred_at']} · 可见于 {point.get('available_at') or '未知'}")
-                st.button("打开这场训练", key="progress_attempt_" + point["set_uuid"],
-                          on_click=open_recorded_session, args=(repo, entry["session_uuid"]))
-        return points
+        entry["last_at"] = max((p["at"] for p in points if p["at"]), default=None)
+        done = [p for p in points if p["completion_state"] == "completed"]
+        entry["completed"] = bool(done)
+        entry["done_at"] = max((p["at"] for p in done if p["at"]), default=None)
 
-    latest = [r for r in rows if r["start_jd"] == rows[0]["start_jd"]]
-    if len(latest) > 1 or not rows[0]["start_jd"]:
-        st.caption("时刻相同或未知，不能按保存顺序判断先后。")
+    latest_time = max((r["last_at"] for r in rows if r["last_at"]), default=None)
+    latest = [r for r in rows if r["last_at"] == latest_time]
+    slots = {p["set_position"] for r in latest for p in attempts(r)}
     recent = []
-    for entry in latest:
-        recent.extend(show_attempt(entry, "最近尝试" if entry["start_jd"] else "时刻不明的尝试"))
+    for slot in sorted(slots, key=lambda n: n or 0):
+        points = latest_points(per_slot[slot])
+        tied = len(points) > 1 or not points[0]["at"]
+        if tied:
+            st.caption(f"第 {slot} 组时刻相同或未知，不能按保存顺序判断先后。")
+        for point in points:
+            st.write(("最近尝试（先后不明）" if tied else "最近尝试") + " · " + describe(point))
+            original(point)
+            recent.append(point)
     if any(p["status"] for p in recent):
         st.warning("受限或中止组不用于判断提高。先核对原组和当时的限制。")
-    # A later aborted attempt must not move an older completion to the front.
+
+    resolved = []
+    for stop, matched, newer in progress_followups(originals_by_id.values()):
+        slot = stop["set_position"]
+        if matched:
+            resolved.append((stop, matched))
+            continue
+        else:
+            note = ("时点未明，不能判断先后" if not stop["at"] else
+                    "已有新实绩，但不可直接比较" if newer else "尚无该组位的新实绩")
+            st.warning(f"第 {slot} 组仍待核对 · {note}。")
+        if stop not in recent:
+            st.write("受限尝试 · " + describe(stop))
+            original(stop)
+
+    if resolved:
+        with st.expander(f"已有同条件新实绩 · {len(resolved)} 条复核"):
+            for stop, matched in resolved:
+                st.caption(f"第 {stop['set_position']} 组已有同条件新实绩 · {describe(matched)}。只更新该组记录。")
+                st.write("原受限尝试 · " + describe(stop))
+                st.text(f"原组 {stop['set_uuid']} · 修订 {stop['revision']}\n"
+                        f"新实绩 {matched['set_uuid']} · 修订 {matched['revision']}")
+                entry = entries[stop["session_exercise_id"]]
+                st.button("打开受限尝试原场次", key="progress_resolved_" + stop["set_uuid"],
+                          on_click=open_recorded_session, args=(repo, entry["session_uuid"]))
+
     completed = sorted((r for r in rows if r["completed"]),
-                       key=lambda r: r["completed_jd"] or 0, reverse=True)
+                       key=lambda r: (r["done_at"] is not None, r["done_at"]), reverse=True)
     if not completed:
         st.caption("已有尝试，尚无完成组。中止不作零次退步计算。")
         return
-    # A successful first set does not resolve the last attempt at a later slot.
-    needs = {p["set_position"] for p in recent if p["status"]}
-    for at, groups in groupby(completed, key=lambda r: r["completed_jd"]):
-        if not needs:
-            break
-        points = [p for g in groups for p in attempts(g) if p["set_position"] in needs
-                  and p["completion_state"] == "completed" and not p["status"]]
-        counts = Counter(p["set_position"] for p in points)
-        needs.difference_update(counts)
-        for point in points:
-            slot = point["set_position"]
-            label = "最近完成（场次并列）" if counts[slot] > 1 else "最近完成"
-            st.write((label if at else "完成时刻不明") + " · " + describe(point))
+    for slot in sorted({p["set_position"] for p in recent if p["status"]}, key=lambda n: n or 0):
+        done = latest_points([p for p in per_slot[slot] if not p["status"]])
+        for point in done:
+            label = "最近完成（场次并列）" if len(done) > 1 else "最近完成"
+            st.write((label if point["at"] else "完成时刻不明") + " · " + describe(point))
             if any(known_changes(p, point) for p in recent if p["set_position"] == slot):
                 st.caption("条件或负荷不同，不能据此认定原任务已恢复。")
-    st.caption("下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。")
+    st.caption("下方选择两场训练，按各工作组的实际时刻比较，采用当前可见的修订。")
     counts = Counter(labels[r["id"]] for r in completed)
     for row in completed:
         if counts[labels[row["id"]]] > 1:
@@ -267,8 +323,8 @@ def render_exercise_progress(repo, catalog_id=None):
             labels[row["id"]] += f" · {first['actual_label']} · {row['session_uuid'][:8]}"
 
     def ambiguous(entries):
-        return entries[0]["completed_jd"] is None or (
-            len(entries) > 1 and entries[0]["completed_jd"] == entries[1]["completed_jd"])
+        return entries[0]["done_at"] is None or (
+            len(entries) > 1 and entries[0]["done_at"] == entries[1]["done_at"])
 
     current_key, previous_key = "current_" + catalog_id, "previous_" + catalog_id
     jump_key = widget_key("jump_" + catalog_id)
@@ -291,15 +347,15 @@ def render_exercise_progress(repo, catalog_id=None):
         return
     entry = next(r for r in completed if r["id"] == current)
     earlier = [row for row in completed if row["session_id"] != entry["session_id"] and
-               row["completed_jd"] is not None and entry["completed_jd"] is not None and
-               row["completed_jd"] < entry["completed_jd"]]
+               row["done_at"] is not None and entry["done_at"] is not None and
+               row["done_at"] < entry["done_at"]]
     previous = choose("比较场次", [r["id"] for r in earlier], labels, previous_key,
                       ambiguous=ambiguous(earlier), reset=reset or former != current) if earlier else None
     # A tie prevents automatic selection, not navigation back to
     # the latest group. Compare timestamps, never the first row's ID.
-    previous_at = next((row["completed_jd"] for row in earlier if row["id"] == previous), None)
-    if (entry["completed_jd"] != completed[0]["completed_jd"]
-            or (previous is not None and earlier and previous_at != earlier[0]["completed_jd"])):
+    previous_at = next((row["done_at"] for row in earlier if row["id"] == previous), None)
+    if (entry["done_at"] != completed[0]["done_at"]
+            or (previous is not None and earlier and previous_at != earlier[0]["done_at"])):
         shortcut.button("返回最近完成记录", key=widget_key("recent_" + catalog_id),
                         on_click=reset_selection)
     sources = [("本次", svc.get_session_exercise(current))]
@@ -314,7 +370,7 @@ def render_exercise_progress(repo, catalog_id=None):
             point = work_point(row, timezone)
             originals.append(f"{label} · {describe(point)}\n原第 {row['set_number']} 组 · "
                              f"{row['set_uuid']} · 修订 {row['revision']}")
-            if point["status"] and inst["id"] not in {r["id"] for r in latest}:
+            if point["status"] and point["set_uuid"] not in {r["set_uuid"] for r in recent}:
                 st.write(label + " · " + describe(point))
             values.append({"状态": point["status"] or "完成", "场次": label, "工作组": point["set_position"], "负荷": row.get("load_value"),
                            "单位": row.get("load_unit"), "口径": LOAD_LABELS.get(row.get("load_basis"), "未知"),
@@ -322,30 +378,32 @@ def render_exercise_progress(repo, catalog_id=None):
                            "RIR": row.get("rir"), "RIR限定": "至少" if row.get("rir_qualifier") == "at_least" else None,
                            "停止原因": STOP_LABELS.get(row.get("stop_reason")), "组前休息（秒）": row.get("rest_recorded_s")})
     if previous:
-        prior = next(r for r in rows if r["id"] == previous)
-        for between in rows:
-            if between["start_jd"] and prior["completed_jd"] < between["start_jd"] < entry["completed_jd"]:
-                for point in attempts(between):
-                    if point["status"]:
-                        st.caption("两场之间另有尝试 · " + describe(point) + "。以下只比较所选完成组。")
         def by_work_position(instance):
             # Align work positions as in the visible table. Preserve original
             # ordinals and IDs in the audit details and the stored session.
-            return [{**r, "set_number": r.get("set_position", r["set_number"])}
-                    for r in with_work_positions(instance["sets"])]
+            return [{**r, "set_number": p["set_position"], "conflicted": p["conflicted"]}
+                    for r in instance["sets"] if (p := originals_by_id.get(r["set_uuid"]))]
 
-        comparison = compare_work_sets(by_work_position(sources[0][1]), by_work_position(sources[1][1]))
+        comparison = compare_work_sets(by_work_position(sources[0][1]), by_work_position(sources[1][1]),
+                                       chronological=True)
         for fact in comparison["observations"]:
             st.write(fact)
         for pair in comparison["comparisons"]:
+            ends = [originals_by_id[pair[k]] for k in ("previous_set_id", "current_set_id")]
+            if pair.get("unordered"):
+                st.write(f"第 {pair['set_number']} 组时刻并列或未填，先后不明。")
+                for p in ends:
+                    st.caption(describe(p))
+                continue
+            when = " 至 ".join(p["at"].astimezone(timezone).strftime("%m/%d %H:%M") for p in ends)
             if pair["reps_change"] is not None:
                 st.write(f"第 {pair['set_number']} 组同口径负荷，"
-                         f"{pair['previous_reps']} → {pair['current_reps']} 次。")
+                         f"{pair['previous_reps']} → {pair['current_reps']} 次。{when}")
             elif pair["same_reps_load_change"] is not None:
                 st.write(f"第 {pair['set_number']} 组均为 {pair['current_reps']} 次，"
                          f"{pair['previous_load_value']} {pair['previous_load_unit']} → "
-                         f"{pair['load_value']} {pair['load_unit']}。")
-        if not comparison["comparisons"] or any(not pair["comparable"] for pair in comparison["comparisons"]):
+                         f"{pair['load_value']} {pair['load_unit']}。{when}")
+        if not comparison["comparisons"] or any(not pair["comparable"] and not pair.get("unordered") for pair in comparison["comparisons"]):
             st.caption("部分组缺少可比条件，或两次负荷不同。下方保留各次实际记录。")
         if comparison["unmatched_previous"] or comparison["unmatched_current"]:
             st.caption("两场部分工作组的组位不一致，已单独列出。")

@@ -25,8 +25,8 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.7.0"
-SESSION_ACTION_VERSION = "session-review-action-1.7.0"
+VERSION = "current-training-2.8.0"
+SESSION_ACTION_VERSION = "session-review-action-1.8.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -243,7 +243,8 @@ def _daily_groups(advice, history, settings, authorities, *, work_only=False, co
     instance = advice["instance"]
     current = [row for row in advice["context"]["current_session_observations"]
                if row.get("session_id") == instance["session_id"]]
-    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"], current)
+    account_for_attempts(advice["context"]["local_applicability"], history, advice["context"]["timezone"], current,
+                         instances=advice["session"]["exercises"])
     remaining = {s["set_uuid"] for s in instance["sets"] if s.get("completion_state") == "draft"
                  and not s.get("deleted_at") and not s.get("started_at") and not s.get("ended_at")
                  and (not work_only or s.get("set_type") == "work")
@@ -432,17 +433,17 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         outcome_series_id=None, baseline_record_ids=[r["set_uuid"] for r in history["records"]],
         history_purpose="daily_latest_session", history_match_version=history["match_version"])
     current_observations = {r["set_uuid"]: r for r in advice["context"]["current_session_observations"]}
+    from healthzip.training.daily_decisions import session_review_observations
+
     session_started_records = []
-    for observed in svc.history_as_of(cutoff_time=cutoff, include_incomplete=True):
+    visible = svc.history_as_of(cutoff_time=cutoff, include_incomplete=True)
+    for observed in session_review_observations(visible, instance["session_id"]):
         if (observed.get("session_id") == instance["session_id"]
                 and (observed.get("completion_state") in {"completed", "aborted", "failed", "in_progress"}
                      or observed.get("started_at") or observed.get("ended_at"))):
             session_started_records.append({k: observed.get(k) for k in (
                 "set_uuid", "session_exercise_id", "started_at", "ended_at", "completion_state")})
-        if (observed.get("session_id") == instance["session_id"]
-                and observed.get("catalog_id", observed.get("exercise_id")) == instance["catalog_id"]
-                and (observed.get("completion_state") in {"completed", "aborted", "failed", "in_progress"}
-                     or observed.get("started_at") or observed.get("ended_at"))):
+        if (observed.get("catalog_id") or observed.get("exercise_id")) == instance["catalog_id"]:
             current_observations[observed["set_uuid"]] = observed
     advice["context"]["current_session_observations"] = list(current_observations.values())
     advice["context"]["current_session_record_ids"] = list(current_observations)

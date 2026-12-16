@@ -44,6 +44,14 @@ def resolve_review_option(svc, payload, *, current_session_id, context_id, check
     check = action["local_applicability"]
     if check.get("candidate_permitted") is not True or check.get("instance_id") != action["instance_id"]:
         reason = next(iter(check.get("limitations", []) + check.get("pending", [])), "")
+        # The receipt can appear away from its card. Cross-instance reasons
+        # already name the source, while a local restriction needs its label.
+        own = next((row for row in action["history"].get("restriction_records", ())
+                    if row.get("session_exercise_id") == action["instance_id"]), None)
+        if own:
+            side = {"left": "左侧", "right": "右侧"}.get(own.get("side"))
+            if side and own.get("source_position") is not None:
+                reason = f"第 {own['source_position'] + 1} 项{side} · {reason}"
         raise TrainingError((reason + "。" if reason else "") + "请先核对今日状态，暂不能采用这个安排")
     if access.get("status") == "equipment_unavailable":
         raise TrainingError(access["reason"] + "，保留本组计划")

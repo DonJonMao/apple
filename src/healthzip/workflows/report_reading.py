@@ -660,6 +660,19 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if graph and not weekly and len(graph["scopes"]) == 1:
         scope = graph["scopes"][0]
         highlight = scope.get("highlight")
+        order = scope.get("order")
+        series = (order.get("series_ids") or [order["series_id"]]) if order else []
+        if order and focus == "order" and all(a["plan_status"] in {"not_selected", "selected"} for a in actions):
+            subject = order.get("subject", "")
+            check = subject + "先" + order["check"] if subject else order["check"]
+            action = f"沿用新位置时，{check}。计划允许时可按原顺序对照，两个位置分开记录。"
+            if not any(a["plan_status"] == "selected" for a in actions):
+                action = "先确认计划，不直接沿用历史负荷。" + action
+            brief.update(action=action, update="同位置复测才能更新方向，换序本身不能说明原因。")
+            scope["guide"].update(next=action, change=brief["update"])
+            for claim in claims:
+                if claim["role"] == "action":
+                    claim.update(text=action, series_ids=series)
         if (highlight and focus in {"missing", "execution", "divergent"}
                 and all(a["plan_status"] in {"not_selected", "selected"} for a in actions)):
             fact = all_facts[highlight["series_id"]]
@@ -677,10 +690,18 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             for claim in claims:
                 if claim["role"] == "action":
                     claim.update(text=action, series_ids=[highlight["series_id"]])
-        if highlight:
-            brief["finding"] = scope["titles"]["month"] + "。"
+        if highlight or (order and focus == "order" and order["extended"]):
+            from .observation_handoff import handoff
+
+            main = scope["titles"]["month"] + "。"
+            if order and order["others"]:
+                main += order["others"] + "。"
             claims = [c for c in claims if c["role"] != "finding"]
-            claims.append(dict(role="finding", text=brief["finding"], series_ids=targets[0]["series_ids"]))
+            claims.append(dict(role="finding", text=main, series_ids=targets[0]["series_ids"]))
+            # As in brief_reading, group the original task names before the
+            # per-action display label adds the set position a second time.
+            followups = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
+            brief["finding"] = main + handoff(followups, monthly=True, claims=claims)
     if weekly or targets:
         if weekly:
             links = _brief_links(evidence, references)
@@ -735,7 +756,10 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                          "distinct_main_sleep_nights": len(sleep_nights)}}
 
 
-def observation_action_reading(action):
+_NO_PLAN = "未选择适用的当前计划，先核对下一次安排。"
+
+
+def observation_action_reading(action, *, shared_plan_note=False):
     from .observation_followup import followup_reading
 
     if action.get("reading_version") != 3 and "occurred_at" not in action["baseline"]:
@@ -765,8 +789,8 @@ def observation_action_reading(action):
         text += "计划中有多个同名动作，先核对对应项。"
     elif status in {"not_scheduled", "group_not_scheduled"}:
         text += "本场不安排此动作或组位，不额外加练。"
-    else:
-        text += "未选择适用的当前计划，先核对下一次安排。"
+    elif not shared_plan_note:
+        text += _NO_PLAN
     return text
 
 
@@ -879,14 +903,25 @@ def observation_summary_lines(summary):
             lines.append(f"首屏对照共用 {paired} 个不同主睡眠夜，多个动作同晚只计一次。")
     lines.extend((summary.get("overall_review") or {}).get("reading", ()))
     if summary["actions"]:
-        for action in summary["actions"]:
-            if (not weekly and action.get("prior_observation") and action["status"] == "awaiting_observation"
-                    and action.get("plan_status") == "not_selected" and not action.get("baseline_revision_change")
-                    and not action.get("historical_additions")):
-                # The shared pending sentence is already in the opening. The
-                # individual signed anchors remain in the source appendix.
-                continue
-            lines.append("- " + observation_action_reading(action))
+        # Pending anchors already covered in the opening stay in the appendix.
+        actions = [a for a in summary["actions"] if not (
+            not weekly and a.get("prior_observation") and a["status"] == "awaiting_observation"
+            and a.get("plan_status") == "not_selected" and not a.get("baseline_revision_change")
+            and not a.get("historical_additions"))]
+        scopes = (summary.get("graph") or {}).get("scopes", ())
+        primary = scopes[0].get("highlight") if not weekly and len(scopes) == 1 else None
+        if primary:
+            # Reorder the download only. Signed action and evidence indexes
+            # remain in their original order for the other reading surfaces.
+            actions.sort(key=lambda a: a["series_id"] != primary["series_id"])
+        shared = bool(primary and len(actions) > 1 and all(
+            a.get("plan_status") == "not_selected" and not a.get("plan") for a in actions))
+        if shared:
+            lines.extend([_NO_PLAN, ""])
+        for action in actions:
+            if primary and action.get("display_exercise") == f"{action['exercise']}（第 {action['set_position']} 组）":
+                action = dict(action, display_exercise=None)
+            lines.append("- " + observation_action_reading(action, shared_plan_note=shared))
         lines.append("历史高点和自报余力不自动成为计划目标。未安排的动作不额外加练。")
     if summary["targets"]:
         lines += ["", "## 任务表现与训练负担", "",
