@@ -28,7 +28,7 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.10"
+VERSION = "calendar-multi-period-1.11"
 # A chart/request revision cannot rename a physical track. Historical model
 # packets use its stable ID to bind the same original groups and positions.
 SERIES_IDENTITY = "calendar-multi-period-1.4"
@@ -446,7 +446,7 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
             summary = ((trajectory["summary"] if mode == "repetitions" else f"{label}。" + within_period_outcome(chosen, outcome_unit))
                        + _period_text(comparison, display_unit))
             if periods[-1]["session_count"] == 1:
-                summary += "本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。"
+                summary += "按本组的同期统计口径，本期只有 1 场可比训练，这个值只代表该场，不能概括整期水平。"
             if not eligible and mode == "repetitions":
                 summary = f"{label}保留 {len(points)} 条真实记录；器械、条件或同场组位未能唯一配对，不判断长期方向。"
             output.append({"series_id": canonical_hash([SERIES_IDENTITY, group["series_id"], load, unit]),

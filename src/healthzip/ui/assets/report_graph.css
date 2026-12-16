@@ -332,3 +332,24 @@ body [data-testid=stMain] .hz-indexed button.hz-limit {
 @media (prefers-reduced-motion:reduce) {
   body [data-testid=stMain] .hz-indexed button[data-hz-chart] {transition:none}
 }
+
+/* One pair of signed exercise instances, ordered by work position. */
+.hz-rep-table {margin-top:.55rem}
+.hz-rep-table .hz-barrier {margin:.28rem 0}
+.hz-rep-table .hz-rep-line,
+body [data-testid=stMain] .hz-decisions button.hz-week-row.hz-rep-line {
+  display:grid;grid-template-columns:1fr .72fr .72fr 1.6fr;align-items:center;gap:.18rem;
+  padding:.32rem .24rem;text-align:center;line-height:1.35
+}
+body [data-testid=stMain] .hz-decisions .hz-rep-table button.hz-change {
+  color:var(--hz-accent);background:var(--hz-selected);font-weight:675;border-radius:.65rem
+}
+.hz-pair-caption {font-weight:650;line-height:1.4;margin-top:.65rem}
+.hz-proof-others>summary {padding:.72rem 0}
+.hz-slot-change {display:flex;flex-wrap:wrap;gap:.25rem;margin:.45rem 0}
+.hz-slot-change>.hz-note {flex-basis:100%}
+body [data-testid=stMain] .hz-decisions button.hz-slot-compare {
+  flex:1 1 4rem;display:grid;place-items:center;gap:.08rem;padding:.3rem .14rem;
+  text-align:center;background:var(--hz-selected);border-radius:.65rem;font-size:.92rem
+}
+.hz-slot-compare strong {color:var(--hz-accent)}

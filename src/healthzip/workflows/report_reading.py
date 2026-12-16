@@ -198,7 +198,7 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
     unique.sort(key=lambda action: (-action["work_set_count"], action["name"], action["id"]))
     included = [action for action in unique if action["tracks"]]
     if unique:
-        lines.append(f"本期共记录 {len(unique)} 个独立动作，其中 {len(included)} 个本期有可核对的参考轨迹。")
+        lines.append(f"本期共记录 {len(unique)} 个独立动作，其中 {len(included)} 个在本期有参考任务轨迹。此处只计参考任务，逐组实绩另列。")
 
     findings = []
     ids_by_ref = defaultdict(list)
@@ -211,7 +211,7 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
     for action in (included + [item for item in unique if not item["tracks"]])[:3]:
         name, count, selected = action["name"], action["work_set_count"], action["tracks"]
         if not selected:
-            lines.append(f"{name} · 本期 {count} 个实际工作组，可比参考尚不足。")
+            lines.append(f"{name} · 本期 {count} 个实际工作组，未纳入本期参考任务轨迹。")
             continue
         lines.append(f"{name} · 本期 {count} 个实际工作组，以下按相同条件分别列出。")
         ordered = sorted(selected, key=lambda row: (-len(row[1]), row[1][0][0], row[0]["outcome_series_id"]))
@@ -250,7 +250,7 @@ def build_training_report_summary(calendar, windows, longitudinal, strength):
                 _period_comparison(_period_outcome_points(series, current_records, zone)) for series in item["outcome_series"])}
             pattern = TARGET_PERFORMANCE.get(target["cross_exercise_pattern"], "查看各动作的观察值")
             statement = (f"用户选定的{name}目标在显示范围内{pattern}。"
-                         f"本期涉及 {count} 个动作，其中 {len(comparable)} 个有可比较的日期与场次。")
+                         f"本期涉及 {count} 个动作，其中 {len(comparable)} 个在同一参考任务下覆盖至少两日、两场。")
             lines.append(statement)
             identities = dict.fromkeys(sid for item in members[:4] for ref in sorted(in_current(item))
                                        for sid, _ in ids_by_ref[ref][:2])
@@ -369,7 +369,8 @@ def _question_evidence(actions, inventory, records, evidence, primary_refs):
         if not previous:
             continue
         pair = action.get("followup") or {}
-        points = [previous["baseline"], previous.get("preceding_record"), pair.get("preceding_record"), pair.get("prior_higher_record"),
+        points = [previous["baseline"], previous.get("preceding_record"), *previous.get("history", ()),
+                  *(change["current"] for change in action.get("receipt_revisions", ())), pair.get("preceding_record"), pair.get("prior_higher_record"),
                   *pair.get("history", ()), *pair.get("points", ()), *action.get("new_actuals", ()), *action.get("historical_additions", ())]
         refs = {p["id"] for p in points if p and p["id"] in inventory}
         if not refs:
@@ -501,7 +502,9 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         for fact, line in zip(current, findings if current else (), strict=True):
             sid = fact["series_id"]
             points = current_points(fact)
-            name = f"{fact['display_exercise']}第 {fact['set_position']} 个工作组"
+            name = fact["display_exercise"]
+            if f"第 {fact['set_position']} 组" not in name:
+                name += f"第 {fact['set_position']} 个工作组"
             refs = week_refs(fact) if weekly else [p["id"] for p in points]
             if weekly:
                 primary_refs.update(week_primary_refs(fact))
@@ -707,7 +710,30 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if graph and len(graph["scopes"]) == 1:
         from .report_synthesis import bind_summary
 
-        bind_summary(graph["scopes"][0], brief, claims, references if weekly else None)
+        scope = graph["scopes"][0]
+        bind_summary(scope, brief, claims, references if weekly else None)
+        if weekly and not references["body"] and (scope.get("followup_focus") or scope.get("raw_series")):
+            endpoints = [inventory[ref] for ref in scope["action_refs"]]
+            if scope.get("raw_series"):
+                row = all_facts[scope["raw_series"][0]]
+                brief["body"] = (f"{row['exercise']}第 {row['set_position']} 组缺少可比的练前身体配对，"
+                                 "不能据此判断恢复。")
+            if (len(endpoints) == 2 and all(len(p.get("sleep") or []) == 1 for p in endpoints)
+                    and any(p.get("prior_completed_work_sets") is None for p in endpoints)
+                    and any(r["last"]["delta"] is None and r["last"]["refs"] == scope["action_refs"]
+                            for r in scope["rows"])):
+                brief["body"] = "两次练前都有睡眠记录。组前完成量待核对，不能把睡眠与同条件表现变化配对，也不能判断恢复。"
+        if scope.get("synthesis") == "distribution":
+            from .observation_handoff import handoff
+
+            prior = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
+            brief["finding"] += handoff(prior, monthly=True, claims=claims)
+    elif graph and not weekly and any(
+        s.get("synthesis") in {"distribution", "supplement"} for s in graph["scopes"]
+    ):
+        from .report_synthesis import bind_month_scopes
+
+        bind_month_scopes(graph["scopes"], targets, brief, claims, actions, focus)
     if weekly or targets:
         if weekly:
             links = _brief_links(evidence, references)
@@ -734,6 +760,13 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             guide = graph["scopes"][0]["guide"]
             if guide.get("execution_change"):
                 brief.update(action=guide["next"], update=guide["change"])
+        from .report_graph import bind_evidence
+
+        bind_evidence(graph, evidence, links, weekly)
+        if not weekly:
+            from .report_synthesis import bind_month_context
+
+            bind_month_context(graph, brief)
         extra["graph"] = graph
     if weekly:
         pair_dates = {instant(sleep["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date()
@@ -752,7 +785,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-12", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-13", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
@@ -902,33 +935,35 @@ def observation_summary_lines(summary):
         # The five existing report sections remain intact for ordinary records.
         lines = ["#" + line if line.startswith("## ") else line for line in lines]
     if weekly:
-        lines.extend(_record_table(summary))
         if nights := coverage.get("distinct_main_sleep_nights"):
             lines.append(f"本周实绩涉及 {nights} 个不同主睡眠夜。")
         if paired := summary.get("comparison_sleep_nights"):
             lines.append(f"首屏对照共用 {paired} 个不同主睡眠夜，多个动作同晚只计一次。")
     lines.extend((summary.get("overall_review") or {}).get("reading", ()))
+    lines += ["", "<details>", "<summary>各组下一步与逐项限制</summary>", ""]
     if summary["actions"]:
         # Pending anchors already covered in the opening stay in the appendix.
         actions = [a for a in summary["actions"] if not (
             not weekly and a.get("prior_observation") and a["status"] == "awaiting_observation"
             and a.get("plan_status") == "not_selected" and not a.get("baseline_revision_change")
-            and not a.get("historical_additions"))]
+            and not a.get("historical_additions") and not a.get("receipt_revisions")
+            and not a["prior_observation"].get("separate_actual"))]
         scopes = (summary.get("graph") or {}).get("scopes", ())
         primary = scopes[0].get("highlight") if not weekly and len(scopes) == 1 else None
         if primary:
             # Reorder the download only. Signed action and evidence indexes
             # remain in their original order for the other reading surfaces.
             actions.sort(key=lambda a: a["series_id"] != primary["series_id"])
-        shared = bool(primary and len(actions) > 1 and all(
+        shared = bool(len(actions) > 1 and all(
             a.get("plan_status") == "not_selected" and not a.get("plan") for a in actions))
         if shared:
             lines.extend([_NO_PLAN, ""])
         for action in actions:
-            if primary and action.get("display_exercise") == f"{action['exercise']}（第 {action['set_position']} 组）":
+            if action.get("display_exercise") == f"{action['exercise']}（第 {action['set_position']} 组）":
                 action = dict(action, display_exercise=None)
             lines.append("- " + observation_action_reading(action, shared_plan_note=shared))
         lines.append("历史高点和自报余力不自动成为计划目标。未安排的动作不额外加练。")
+    lines += ["", "</details>", ""]
     if summary["targets"]:
         lines += ["", "## 任务表现与训练负担", "",
                   f"本期 {coverage['sessions']} 场、{coverage['recorded_work_sets']} 个已记录工作组。"
@@ -941,12 +976,13 @@ def observation_summary_lines(summary):
     if summary["body"]:
         lines += ["", "### 身体背景" if not summary["targets"] else "## 身体背景",
                   "", *("- " + s for s in summary["body"])]
+    lines += ["", "<details>", "<summary>逐组事实与原值</summary>", ""]
     if weekly:
-        return lines
+        return [*lines, *_record_table(summary), "", "</details>"]
     if nights := coverage.get("distinct_main_sleep_nights"):
         lines.append(f"共 {nights} 个不同主睡眠夜。关联多个动作不增加独立夜晚数。")
     if summary.get("action_groups"):
-        return [*lines, *_record_table(summary)]
+        return [*lines, *_record_table(summary), "", "</details>"]
     lines += ["", "## 关键记录", "", "|日期|动作／工作组位|负荷原值|实际值|自报 RIR|", "|---|---|---|---|---|"]
     for p in summary["records"]:
         when = p["date"] + " " + p["local_time"]
@@ -955,7 +991,7 @@ def observation_summary_lines(summary):
             actual += " " + outcome_unit_label(p["unit"])
         lines.append(f"|{when}|{p['display_exercise']}／{p['set_position']}|{observation_load_label(p)}|"
                      f"{actual}|{rir_label(p)}|")
-    return lines
+    return [*lines, "", "</details>"]
 
 
 def observation_reference_lines(summary):
@@ -988,10 +1024,18 @@ def observation_reference_lines(summary):
         followup = action.get("followup") or {}
         revision = action.get("baseline_revision_change") or {}
         new = action.get("new_actuals") or followup.get("points") or []
-        old_path=[pt for pt in followup.get("history", ()) if pt["id"] not in {p["id"] for p in new}]
+        old_path=[pt for pt in followup.get("history", prior.get("history", ())) if pt["id"] not in {p["id"] for p in new}]
         lines += ["", f"### {action['exercise']}第 {action['set_position']} 个工作组 · 跨期核对", "",
                   f"上次签发 {prior['source_id']} · 资料截止 {prior['cutoff_time']}"]
-        for role, point in [("上次依据", prior["baseline"]), ("已停用", prior.get("retired_baseline")),
+        origin = prior.get("origin") or {}
+        if origin:
+            lines.append(f"最初关注 {origin['source_id']} · 签发 {origin.get('issued_at') or '未载明'} · 截止 {origin['cutoff_time']}")
+        if prior.get("signed_at"):
+            lines.append(f"上次实际签发 {prior['signed_at']} · 统计观察截至 {prior.get('observed_end') or '未载明'}")
+        for role, point in [("原问题前值", origin.get("preceding_record")), ("原问题起点", origin.get("baseline")),
+                            *((label, c[k]) for c in action.get("receipt_revisions", ())
+                              for k, label in (("previous", "后续实绩原版"), ("current", "后续实绩订正"))),
+                            ("上次依据", prior["baseline"]), ("已停用", prior.get("retired_baseline")),
                             ("本次订正", revision.get("current")), ("此前高点", followup.get("prior_higher_record")),
                             ("上次之前", followup.get("preceding_record")), *(("此前已见", p) for p in old_path),
                             *(("新增实绩", p) for p in new)]:
@@ -999,7 +1043,8 @@ def observation_reference_lines(summary):
                 actual = ("未记录" if point.get("value") is None else
                           f"{number(point['value'])} {outcome_unit_label(point.get('unit') or 'repetitions')}")
                 lines.append(f"- {role} · {point.get('occurred_at') or point['date']} · {actual} · "
-                             f"原组 {point['id']} · 修订 {point['revision']}")
+                             f"原组 {point['id']} · 修订 {point['revision']}"
+                             + (f" · 此版可见 {point['available_at']}" if point.get("available_at") else ""))
     if sources:
         lines += ["", "### 身体记录来源与配对", ""]
         for refs, obs in sources.items():
@@ -1335,6 +1380,8 @@ def strength_findings(series):
             prefix = f"{exercise}的 {len(items)} 个可比原组位{outcome}均{direction}。"
         else:
             prefix = exercise + "。"
+        if signs:
+            prefix = "按同期代表值，" + prefix + "数值变化不代表同等执行条件下的表现变化。"
         candidates = _current_comparable_points(first, include_ties=True)
         if candidates and all(p.get("occurred_at") for p in candidates):
             candidates.sort(key=lambda p: instant(p["occurred_at"]))

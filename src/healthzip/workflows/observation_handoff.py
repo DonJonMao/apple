@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from .observation_execution import backfill_note, comparison_note, execution_note
-from .observation_followup import execution_change
+from .observation_followup import execution_change, previous_result
 
 
 def _groups(actions):
@@ -35,12 +35,14 @@ def _outcome(action, *, monthly):
         return "，" + backfill_note(action, monthly=monthly)
     if action.get("interrupted") or pair.get("intervening_actuals"):
         return "中途条件改变，分开看"
+    if not pair and (receipt := previous_result(action)):
+        return "，" + receipt
     if status == "incompatible_conditions":
         return "按新条件另记，原条件待观察"
     if status == "observed_under_changed_conditions":
         if pair.get("history"):
             lead = (
-                comparison_note(action) + "。" if not monthly and len(pair["history"]) > 1 else ""
+                comparison_note(action) + "。" if len(pair["history"]) > 1 or action["prior_observation"].get("was_focus") else ""
             )
             return "，" + lead + execution_note(action)
         return "".join(execution_change(action)) + "，不更新原判断"
@@ -70,7 +72,8 @@ def _outcome(action, *, monthly):
         ):
             return "此前持平，本次没有新记录"
         return "没有新记录，仍待观察"
-    if monthly:
+    if monthly and (not action["prior_observation"].get("was_focus") or
+                    pair.get("from_date", "")[:7] == pair.get("to_date", "")[:7]):
         return "有新实绩"
     if len(pair.get("history", ())) > 1:
         if all(p["value"] == pair["before"] for p in pair["history"]):

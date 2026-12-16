@@ -13,7 +13,7 @@ PERFORMANCE = {"progressing_signal": "可比表现观察改善", "declining_sign
                "no_clear_change": "可比表现未见明确变化", "possible_plateau_supported": "可能平台期（有条件的模型结果）",
                "insufficient_data": "覆盖不足", "possible_plateau_unconfirmed": "平台期未确认"}
 TARGET_PERFORMANCE = {
-    "single_exercise_only": "仅有一个动作的历史", "single_comparable_exercise": "多个动作中仅一个可比",
+    "single_exercise_only": "仅有一个动作的历史", "single_comparable_exercise": "多个动作中仅一个有足够同任务历史",
     "concordant_improvement": "多动作观察改善方向一致",
     "concordant_observed_decline": "多动作观察值均下降，持续性依据不足",
     "declining_signal": "多动作有持续下降信号（有条件的模型结果）",
@@ -577,7 +577,7 @@ def _observation_links(summary):
             point = records[ref]
             location = {field: point[field] for field in (
                 "series_id", "date", "session_id", "revision", "local_time", "set_position")}
-            if summary.get("version") in {"observation-reading-5", "observation-reading-6", "observation-reading-7", "observation-reading-8", "observation-reading-9", "observation-reading-10", "observation-reading-11", "observation-reading-12"}:
+            if summary.get("version") in {"observation-reading-5", "observation-reading-6", "observation-reading-7", "observation-reading-8", "observation-reading-9", "observation-reading-10", "observation-reading-11", "observation-reading-12", "observation-reading-13"}:
                 location.update({field: point.get(field) for field in (
                     "exercise_id", "session_exercise_id", "occurred_at", "available_at", "source_event_id")})
                 location["target_id"] = evidence.get("target_id")

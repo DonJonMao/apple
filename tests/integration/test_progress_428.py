@@ -1,0 +1,88 @@
+"""Recompute comparisons and revisions from independently saved original sets."""
+
+from contextlib import closing
+from copy import deepcopy
+from itertools import product
+from unittest.mock import patch
+
+import pytest
+
+from artifacts.decision_427.input import replay
+from healthzip.db.repository import Repository
+from healthzip.training.service import TrainingService
+from healthzip.workflows.period_report import load_report
+from tests.report_fixture_421 import BENCH, issue, training_clock
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    with closing(Repository(tmp_path / "isolated.db")) as r:
+        yield r
+
+
+def record(repo, full, last):
+    spec = deepcopy(replay.CASES["main"]["baseline"])
+    if full:
+        for entry in spec["history"]:
+            for point in entry["sets"].get(BENCH, [])[1:]:
+                point.update(rest_recorded_s=180, rest_recorded_method="manual")
+    with patch.dict(replay.CASES["main"], baseline=spec):
+        replay.follow(repo, True, full, last)
+    return issue(repo, "2026-12-06T14:00:00+08:00")
+
+
+def fourth(summary):
+    return next(
+        a
+        for a in summary["actions"]
+        if a["exercise_id"] == BENCH and a["set_position"] == 4 and a.get("prior_observation")
+    )
+
+
+@pytest.mark.parametrize("full,last", tuple(product((False, True), (8, 5, 6))))
+def test_signed_difference_has_separate_authority(repo, full, last):
+    doc, summary = record(repo, full, last)
+    action = fourth(summary)
+    pair = action["followup"]
+    assert (pair["before"], pair["after"]) == (6, last)
+    assert action["status"] == (
+        {8: "observed_rise", 5: "observed_fall", 6: "observed_level"}[last]
+        if full
+        else "observed_under_changed_conditions"
+    )
+    focus = summary["graph"]["scopes"][0]["followup_focus"]
+    assert focus["refs"] == [pair["from_ref"]["id"], pair["points"][0]["id"]]
+    text = {8: "记录值增加 2 次", 5: "记录值减少 1 次", 6: "记录值持平"}[last]
+    assert text in summary["brief"]["finding"] and text in doc["markdown"]
+    assert ("不更新原判断" in focus["reason"]) is not full
+    if not full:
+        assert "180 秒" in focus["reason"] and "开始时刻" in focus["reason"]
+        assert "1 场可比，中位数" not in doc["markdown"]
+    prior = action["prior_observation"]
+    assert {s["kind"] for s in prior["sources"]} == {"week", "month"}
+    assert prior["origin"]["baseline"]["value"] == 6
+    assert prior["origin"]["preceding_record"]["value"] > 6
+    assert load_report(repo, doc["report_id"])["markdown"].encode() == doc["markdown"].encode()
+
+
+@pytest.mark.parametrize("edit", [{"reps": 9}, {"load_value": 65}, {"rir": 0}])
+def test_unconfirmed_retest_is_still_a_versioned_receipt(repo, edit):
+    doc, first = record(repo, False, 8)
+    old = fourth(first)["followup"]["points"][0]
+    with training_clock("2026-12-06T15:00:00+08:00"):
+        TrainingService(repo).edit_set(old["id"], edit, base_revision=old["revision"])
+    changed, summary = issue(repo, "2026-12-06T15:10:00+08:00")
+    action = fourth(summary)
+    assert not action.get("followup") and not action.get("new_actuals")
+    change = action["receipt_revisions"][0]
+    assert change["previous"]["id"] == old["id"] == change["current"]["id"]
+    assert change["previous"]["revision"] == old["revision"] < change["current"]["revision"]
+    assert "订正" in summary["brief"]["finding"]
+    if "reps" in edit:
+        assert action["prior_observation"]["separate_actual"]["value"] == 9
+        assert "8 次订正为 9 次" in changed["markdown"]
+    else:
+        assert "separate_actual" not in action["prior_observation"]
+        assert "不能沿用" in changed["markdown"]
+    assert load_report(repo, doc["report_id"])["markdown"] == doc["markdown"]

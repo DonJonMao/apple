@@ -509,6 +509,8 @@ def change_reading(fact, *, short=False):
         else:
             sequence = "、".join(_n(p["after"]) for p in run) if count <= 3 else _n(s["last"])
             parts.append(f"连续 {count} 次{verb}至 {sequence} {unit}")
+            if short and 1 < count <= 3 and all(repeated_days[p["date"]] == 1 for p in points[-count:]):
+                parts[-1] += "（" + "、".join(when(p) for p in points[-count:]) + "）"
         if short and when(points[-1]) != when(start) and repeated_days[points[-1]["date"]] > 1:
             parts[-1] += f"（{when(points[-1])}）"
     if uninterrupted and motion != "fall" and s["last"] < high:

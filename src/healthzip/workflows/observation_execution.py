@@ -7,6 +7,41 @@ from healthzip.science.contracts import instant
 from .report_reading import outcome_unit_label
 
 
+def recorded_delta(before, after):
+    """Arithmetic on identified actuals only. Never authorizes a trend or a retest."""
+    from .observation_followup import _IDENTITY, _adjacent, _same_fields
+
+    for point in (before, after):
+        if (
+            not point or not point.get("id") or not point.get("revision")
+            or not point.get("comparison_eligible") or not point.get("session_exercise_id")
+            or not point.get("exercise_id") or not point.get("set_position")
+            or point.get("unit") != "repetitions" or point.get("value") is None
+            or not point.get("occurred_at") or not point.get("condition")
+        ):
+            return None
+    if (
+        before["id"] == after["id"]
+        or before.get("session_id") == after.get("session_id")
+        or instant(before["occurred_at"]) >= instant(after["occurred_at"])
+        or not _adjacent(before, after)
+        or not _same_fields(before, after, _IDENTITY)
+        or (before.get("exercise_position") is not None and after.get("exercise_position") is not None
+            and before["exercise_position"] != after["exercise_position"])
+    ):
+        return None
+    return after["value"] - before["value"]
+
+
+def record_delta(before, after):
+    delta = recorded_delta(before, after)
+    if delta is None:
+        return ""
+    if not delta:
+        return "记录值持平"
+    return f"记录值{'增加' if delta > 0 else '减少'} {abs(delta):g} 次"
+
+
 def _day(day):
     return f"{int(day[5:7])} 月 {int(day[-2:])} 日"
 
@@ -101,7 +136,7 @@ def _rest(p):
     return f"{name} {p['rest_seconds']:g} 秒"
 
 
-def _rest_note(points, recent, pretraining):
+def rest_note(points, recent, pretraining, *, dated=False):
     old, now = points[-2:]
     a, b = old.get("rest_seconds"), now.get("rest_seconds")
     if a is None and b is None:
@@ -123,6 +158,8 @@ def _rest_note(points, recent, pretraining):
             break
         preceding += 1
     before, after = ("再前一次", "上次") if pretraining else ("上次", "本次")
+    if dated:
+        before, after = (_day(p["date"]) for p in (old, now))
     label = f"此前 {preceding} 场实际休息均为" if preceding > 1 else before + "实际休息"
     return f"{label}{_rest(old)}，{after}{_rest(now)}"
 
@@ -133,10 +170,12 @@ def _effort(p):
     return f"{p['rir']:g}" if p.get("rir") is not None else "未填"
 
 
-def start_note(points, *, pretraining=False):
+def start_note(points, *, pretraining=False, dated=False):
     missing = [p for p in points if p.get("prior_completed_work_sets") is None]
     if len(missing) == len(points):
         subject = "两次都" if len(points) == 2 else "各次都"
+    elif dated:
+        subject = "、".join(_day(p["date"]) for p in missing)
     elif len(points) == 2:
         if pretraining:
             subject = "上次" if missing[-1] is points[-1] else "再前一次"
@@ -147,7 +186,7 @@ def start_note(points, *, pretraining=False):
     return subject + "缺组开始时刻，组前已完成的训练量待核实"
 
 
-def execution_note(action, *, detail=False, pretraining=False):
+def execution_note(action, *, detail=False, pretraining=False, dated=False):
     """Do not choose between reported effort and rest when both changed."""
     pair = action["followup"]
     anchor = pair["from_ref"]
@@ -163,7 +202,7 @@ def execution_note(action, *, detail=False, pretraining=False):
         )
     if "prior_completed_work_sets" in changes:
         parts.append(
-            start_note(points, pretraining=pretraining)
+            start_note(points, pretraining=pretraining, dated=dated)
             if pair.get("missing_start")
             else "此前完成的工作组数有变"
         )
@@ -176,7 +215,7 @@ def execution_note(action, *, detail=False, pretraining=False):
             value = str(protocol.get("rest_protocol") or "")
             if value.endswith("s") and value[:-1].isdigit():
                 parts.append(f"约定休息 {value[:-1]} 秒")
-        parts.append(_rest_note(points, recent, pretraining))
+        parts.append(rest_note(points, recent, pretraining, dated=dated))
         if len(points) > 2 and changes & {"rest_seconds", "rest_recorded_method"}:
             parts.append(f"{_day(anchor['date'])}原组休息{_rest(anchor)}")
         if "rest_recorded_method" in changes and all(
@@ -198,7 +237,7 @@ def execution_note(action, *, detail=False, pretraining=False):
         or points[-2]["value"] != points[-1]["value"]
         or anchor["value"] != points[-1]["value"]
     ):
-        parts.append(_rest_note(points, recent, pretraining))
+        parts.append(rest_note(points, recent, pretraining, dated=dated))
     if changes & {"rir", "rir_interval", "rir_qualifier"}:
         values = [_effort(p) for p in points]
         if len(values) > 2 and len(set(values[1:])) == 1:

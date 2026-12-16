@@ -37,7 +37,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.27.0"
+REPORT_VERSION = "joint-period-report-4.28.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -1322,17 +1322,23 @@ def render_report(repo, report, *, runs=None):
     source_bindings, help_items = _report_source_bindings(report)
     period_window = report.get("report_window") or {}
     period_end = period_window.get("observed_end", current["cutoff_time"])
+
+    def observed_time(value):
+        at = instant(value)
+        label = local_timestamp(value, zone)
+        return label + (f":{at.second:02d}" if at.second or at.microsecond else "")
+
     lines = ["# 身体与力量联合" + ("周报" if report["period"] == "week" else "月报"), "",
-        f"本期 {local_timestamp(current['window_start'], zone)} 至 {local_timestamp(period_end, zone)}（结束时刻不含，{zone}）。",
+        f"本期 {local_timestamp(current['window_start'], zone)} 至 {observed_time(period_end)}（结束时刻不含，{zone}）。",
         f"显示近 {window.get('display_count', 8 if report['period'] == 'week' else 6)} 个日历{'周' if report['period'] == 'week' else '月'}，含本期；"
-        f"实际范围 {local_timestamp(window.get('start', current['window_start']), zone)} 至 {local_timestamp(window.get('end', current['window_end']), zone)}。",
+        f"实际范围 {local_timestamp(window.get('start', current['window_start']), zone)} 至 {observed_time(window.get('end', current['window_end']))}。",
         "本期是否完整及各期可观察天数按所列日期判断；缺记录不填零，变化不自动归因于训练。"]
     if report.get("report_month"):
         coverage = report.get("record_coverage") or {}
         lines[2:2] = [f"报告月份 {report['report_month']}；统计窗口 "
             f"[{local_timestamp(period_window['start'], zone)}, {local_timestamp(period_window['end'], zone)})；"
-            f"{'已覆盖完整自然月时间范围' if period_window['complete'] else '本月观察尚未结束'}。",
-            f"资料可见截止 {local_timestamp(report['cutoff_time'], zone)}；"
+            f"{'已覆盖完整自然月时间范围' if period_window['complete'] else '本月观察尚未结束，以下仅统计截止前已发生且可见的实绩'}。",
+            f"资料可见截止 {observed_time(report['cutoff_time'])}；"
             + (f"本月实际训练记录覆盖 {coverage['first_training_date']} 至 {coverage['last_training_date']}。"
                if coverage.get("last_training_date") else "本月尚无已完成工作组记录。")
             + "时间范围完整不表示每天都有记录。"]

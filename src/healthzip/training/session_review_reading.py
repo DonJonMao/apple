@@ -17,7 +17,7 @@ from .plan_comparison import (
     range_text,
 )
 
-VERSION = "pretraining-reading-9"
+VERSION = "pretraining-reading-10"
 _UNITS = {"repetitions": "次", "s": "秒", "m": "米"}
 _SIDE = {"left": "左侧", "right": "右侧"}
 
@@ -150,9 +150,9 @@ def _sequence(track):
             return text + "，顺序或前序条件待确认，分开核对"
         if len(points) == 1 and points[0]["comparison_eligible"]:
             return text + "，仅有一次实绩"
-        return text + "，可比训练日不足"
+        return text + "，同一组位的同条件训练日不足"
     if track["qualified_start"]:
-        return text + "，仅看最近可比段"
+        return text + "，仅比较最近一段同条件实绩"
     return text
 
 
@@ -294,6 +294,42 @@ def _common_change(rows):
     return title
 
 
+def _activity(rows):
+    """Date each movement by actual work, never by a neighbouring movement's latest visit."""
+    latest = []
+    for row in rows:
+        points = [p for t in row["tracks"] for p in t["points"] if p.get("value") is not None
+                  and not p.get("target_change")]
+        if not points:
+            continue
+        end = max(instant(p["occurred_at"]) for p in points)
+        matches = [p for p in points if instant(p["occurred_at"]) == end]
+        if any(p.get("ambiguous") for p in matches) or len({p["session_id"] for p in matches}) != 1:
+            continue
+        latest.append((end, row["exercise_name"], matches[0]))
+    if len({p["session_id"] for _, _, p in latest}) < 2:
+        return ""
+    by_day = defaultdict(set)
+    for _, _, p in latest:
+        by_day[p["date"]].add(p["session_id"])
+    year = len({day[:4] for day in by_day}) > 1
+    groups = defaultdict(list)
+    for _, name, p in sorted(latest, key=lambda r: r[0], reverse=True):
+        day = p["date"] if year else p["date"][5:]
+        date = day.replace("-", "/")
+        if len(by_day[p["date"]]) > 1:
+            date += " " + p["local_time"]
+        groups[date].append(name)
+    current, *earlier = groups
+    if not earlier:
+        return ""
+    sentences = [current + " 有" + "、".join(groups[current]) + "记录"]
+    for day in earlier:
+        note = "，此后暂无新增" if day.split()[0] != current.split()[0] else ""
+        sentences.append("、".join(groups[day]) + "最近为 " + day + note)
+    return "。".join(sentences) + "。"
+
+
 def _target_reading(target, label):
     rows = target["exercises"]
     total, count = len(rows), target["comparable_exercise_count"]
@@ -330,13 +366,14 @@ def _target_reading(target, label):
                 and all(len({p["date"] for p in t["points"][-3:]}) == 3 for t in tracks)):
             details = [f"{count} 个动作的第 {tracks[0]['position']} 组，各自最近 3 次均为 {_sequence(tracks[0])}"]
     elif not count:
-        title = "先看最近实绩，条件待核对" if target["historical_exercise_count"] else "尚无可比训练"
+        title = "先看最近实绩，条件待核对" if target["historical_exercise_count"] else "尚无相同组位可核对的实绩"
     else:
-        prefix = f"{total} 项中 {count} 项可比，" if count < total else ""
+        prefix = f"按各动作同条件组位，{total} 项中 {count} 项可比，" if count < total else ""
         if {"rise", "fall"} <= recent and _same_scale(comparable):
             prefix += "动作分化，"
         title = prefix + "，".join(titles)
-    return {"headline": f"{label}｜{title}", "brief": "。".join(details), "direction": direction}
+    return {"headline": f"{label}｜{title}", "brief": "。".join(details), "direction": direction,
+            "activity": _activity(rows)}
 
 
 def attach_local_readings(actions, performance):
@@ -374,28 +411,38 @@ def _waiting_values(observation, tracks):
     return value
 
 
-def _unverified_work(observation):
-    """A published receipt or fresh actual may be readable without a comparable pair."""
+def _limited_pair(observation):
+    """A signed receipt may be readable without establishing a new comparable segment."""
     prior = observation.get("prior_observation") or {}
     pair = prior if prior.get("separate_actual") else observation.get("followup") or {}
-    if (not pair.get("missing_start") or len(pair.get("recent", ())) > 1
+    if (not pair.get("from_ref") or len(pair.get("recent", ())) > 1
             or not pair.get("history") or observation.get("historical_additions")
-            or observation.get("interrupted")):
+            or observation.get("interrupted") or pair.get("intervening_actuals")):
         return None
     return pair
 
 
-def _dated_values(points):
+def _unverified_work(observation):
+    pair = _limited_pair(observation)
+    return pair if pair and pair.get("missing_start") else None
+
+
+def _stamps(points):
     year = len({p["date"][:4] for p in points}) > 1
-    unit = _unit(points[0]["unit"])
-    def stamp(p):
+    days = Counter(p["date"] for p in points)
+    for p in points:
         date = p["date"] if year else p["date"][5:]
-        return date.replace("-", "/")
-    return "、".join(f"{stamp(p)} {p['value']:g} {unit}" for p in points)
+        time = " " + p["local_time"] if p.get("local_time") and days[p["date"]] > 1 else ""
+        yield date.replace("-", "/") + time
+
+
+def _dated_values(points):
+    unit = _unit(points[0]["unit"])
+    return "、".join(f"{stamp} {p['value']:g} {unit}" for p, stamp in zip(points, _stamps(points), strict=True))
 
 
 def _followup(observation, tracks, *, distinguish=False, shared_start=False):
-    from healthzip.workflows.observation_followup import execution_change
+    from healthzip.workflows.observation_followup import execution_change, receipt_note
 
     status = observation["status"]
     position = observation["set_position"]
@@ -407,6 +454,8 @@ def _followup(observation, tracks, *, distinguish=False, shared_start=False):
     }.get(observation.get("plan_status"), "")
     if observation.get("baseline_revision_change"):
         group += "（原组已订正）"
+    if correction := receipt_note(observation):
+        group += "（" + correction + "）"
     if status in {"baseline_ineligible", "new_record_ineligible", "baseline_not_in_current_evidence"}:
         return group + "原组或新记录受限，暂不比较" + context
     prior = observation.get("prior_observation") or {}
@@ -705,6 +754,8 @@ def _group_rows(item, selection):
                "comparison": range_text(comparison) if comparison else "",
                "change": selection["changes"].get(pos, ""),
                "course": _sequence(track) if track else "没有可确认归属的原组。",
+               "equipment": track.get("equipment_instance_id") if track else None,
+               "protocol": track.get("training_protocol") if track else None,
                "effort": effort_text(effort, reminder=False) if effort else "",
                "previous": _previous(track) if track else "", "points": records}
 
@@ -982,11 +1033,11 @@ def _pending_receipt(item, selection, track):
     candidates = [o for o in selection["observations"] if o["set_position"] == pos
                   and o["plan_status"] == "selected" and (o.get("prior_observation") or {}).get("was_focus")
                   and o["status"] in {"awaiting_observation", "observed_under_changed_conditions"}
-                  and _unverified_work(o)]
+                  and not o.get("baseline_revision_change") and _limited_pair(o)]
     if len(candidates) != 1:
         return None
     observation, = candidates
-    pair = _unverified_work(observation)
+    pair = _limited_pair(observation)
     points = [pair["from_ref"], *pair["history"]]
     refs = [(p["id"], p["revision"]) for p in points]
     rows = track["points"][-len(refs):]
@@ -995,21 +1046,46 @@ def _pending_receipt(item, selection, track):
         return None
     plan = selection["plans"][pos]
     prior = observation["prior_observation"]
-    from healthzip.workflows.observation_execution import start_note
+    from healthzip.workflows.observation_execution import (
+        execution_note,
+        record_delta,
+        rest_note,
+        start_note,
+    )
+    from healthzip.workflows.observation_followup import receipt_note
 
-    latest = points[-1]
-    rest = latest.get("rest_seconds")
-    note = ""
-    if rest is not None:
-        method = {"manual": "手记", "timer": "计时器", "stopwatch": "秒表"}.get(latest.get("rest_recorded_method"), "")
-        note = f"上次实际休息{method} {rest:g} 秒。"
-    prompt = note + start_note(points, pretraining=True) + "。今天留意组前完成量和实际休息，记不清可留空。"
+    first, latest = points[-2:]
+    delta = record_delta(first, latest)
+    watch = "再核对这组"
+    if delta:
+        watch = ("看增加的次数能否保持" if latest["value"] > first["value"] else
+                 "看同条件下是否仍少" if latest["value"] < first["value"] else "看相同次数能否重复")
+    revision = receipt_note(observation)
+    prompt = (revision + "。" if revision else "") + (f"{delta}。" if delta else "")
+    changes = pair.get("execution_differences") or observation.get("followup_condition_changes")
+    if pair.get("missing_start") and not set(changes or ()) - {
+            "rest_seconds", "rest_recorded_method", "prior_completed_work_sets", "exercise_position"}:
+        prompt += rest_note(points, pair.get("recent", ()), pretraining=True) + "。"
+        prompt += start_note(points, pretraining=True) + "，原判断未更新。"
+    elif changes:
+        action = {"followup": pair, "followup_condition_changes": changes}
+        prompt += execution_note(action, pretraining=True) + "。"
+    else:
+        return None
+    comparison = selection["comparisons"].get(pos)
+    limit = range_limit(comparison) if comparison else None
+    if limit:
+        prompt += limit[0]
+    else:
+        effort = "、自报余力" if set(changes or ()) & {"rir", "rir_interval", "rir_qualifier"} else ""
+        prompt += f"今天按计划记录实际休息{effort}和次数，{watch}。"
     return {"instance_id": item["instance_id"], "exercise_position": item["position"],
             "set_position": pos, "set_uuid": plan["set_uuid"], "revision": plan["revision"],
             "planned_rir": finite(plan["target"].get("rir")), "load": _track_load(track),
             "records": [{key: p[key] for key in ("id", "revision", "date", "value")} for p in points],
-            "sequence": _dated_values([points[0], points[-1]]), "label": selection["label"], "prompt": prompt,
-            "recent_direction": None, "relation": None, "kind": "execution", "missing_start": True,
+            "sequence": _dated_values([first, latest]), "label": selection["label"], "prompt": prompt,
+            "recent_direction": None, "relation": None, "kind": "execution", "missing_start": bool(pair.get("missing_start")),
+            "record_delta": delta,
             "source_question_ids": [prior["source_id"]], "sources": prior.get("sources", []), "previous": ""}
 
 
@@ -1069,21 +1145,73 @@ def _watch_item(item, selection, track):
             prompt = f"先核对今天的计划（{range_label(evidence)}）。" + prompt
         if kind == "fall":
             prompt += "同条件回升会削弱回落判断。"
-    if (not limited and any(o["prior_observation"].get("was_focus") and o["status"] == "awaiting_observation"
+    waiting = (not limited and any(o["prior_observation"].get("was_focus") and o["status"] == "awaiting_observation"
                             for o in linked) and any(
             instant(t["points"][-1]["occurred_at"]) > instant(points[-1]["occurred_at"])
-            for t in selection["tracks"] if t is not track and t["position"] < pos)):
-        prompt = "上次关注的这一组尚无新记录。" + prompt
+            for t in selection["tracks"] if t is not track and t["position"] < pos))
+    if waiting:
+        prompt = f"上次关注的这一组尚无新记录。最近是 {points[-1]['date'][5:].replace('-', '/')}。" + prompt
+    elif linked and any(o["prior_observation"].get("was_focus") for o in linked):
+        # Keep the qualified sequence as-is. These dates describe the very
+        # same records and make the latest movement independently locatable.
+        prompt = "记录日期 " + "、".join(_stamps(track["points"][-len(points):])) + "。" + prompt
     if limited and kind not in {"execution", "new_segment"}:
         prompt += "只看最近一段，原判断未更新。"
     if any(n < pos for n in selection["changes"]):
         prompt = "前面组的计划已变，看实际执行后再判断能否同条件比较。" + prompt
     sequence = ("、" if kind == "execution" else "→").join(f"{p['value']:g}" for p in points) + " 次"
     previous, preceding = _previous_work(selection, track)
-    return {**evidence, "records": points, "kind": kind, "sequence": sequence,
+    return {**evidence, "records": points, "kind": kind, "sequence": sequence, "waiting": waiting,
+            "sources": [src for o in linked for src in o["prior_observation"].get("sources", ())],
             "recent_direction": direction, "preceding_sets": preceding,
             "load": _track_load(track), "label": selection["label"], "prompt": prompt,
             "previous": previous, "exercise_position": item["position"]}
+
+
+def _origin_context(track, selected, task):
+    """Only the same unchanged signed pair may explain why this slot was watched."""
+    candidates = [o for o in selected["observations"] if o["set_position"] == track["position"]
+                  and o["plan_status"] == "selected" and (o.get("prior_observation") or {}).get("origin")
+                  and not any(o.get(k) for k in ("baseline_revision_change", "interrupted", "historical_additions"))]
+    if len(candidates) != 1:
+        return
+    observation, = candidates
+    prior = observation["prior_observation"]
+    origin = prior["origin"]
+    before, anchor = origin.get("preceding_record"), origin["baseline"]
+    if not before or anchor.get("unit") != "repetitions":
+        return
+
+    def key(p):
+        return p["id"], p["revision"], p["value"]
+
+    rows = track["points"]
+    if not any(key(left) == key(before) and key(right) == key(anchor)
+               and all(p["comparison_eligible"] and not p.get("ambiguous") and not p.get("target_change")
+                       for p in (left, right))
+               for left, right in zip(rows, rows[1:])):
+        return
+    task["origin"] = origin
+    if before["value"] <= anchor["value"] or key(rows[-1]) == key(anchor):
+        return
+    start, end = _stamps([before, anchor])
+    original = f"{start} 的 {before['value']:g} 次降至 {end} 的 {anchor['value']:g} 次。"
+    if task["kind"] == "execution":
+        task["context"] = original
+        return
+    # A new publication may have taken the verified result as its next
+    # baseline. Require its actual adjacent pair before describing a reversal.
+    preceding = prior.get("preceding_record")
+    if (preceding and key(preceding) == key(anchor) and key(rows[-1]) == key(prior["baseline"])
+            and key(rows[-2]) == key(anchor) and not observation.get("receipt_revisions")
+            and not prior.get("separate_actual") and not observation.get("baseline_revision_change")):
+        resolution = {"rise": "上次回升削弱了继续下降的判断，一次变化不能确认恢复。",
+                      "fall": "再次减少，支持此前回落的观察。",
+                      "level": "未再减少，尚未看到回升。"}.get(task["recent_direction"], "")
+        if resolution:
+            task["resolution"] = resolution
+            task["prompt"] = resolution + task["prompt"]
+            task["context"] = original
 
 
 def _checks(actions, selections):
@@ -1094,6 +1222,7 @@ def _checks(actions, selections):
             continue
         for track in selected["tracks"]:
             if task := _watch_item(item, selected, track):
+                _origin_context(track, selected, task)
                 task["preceding_change"] = any(
                     prior["position"] < item["position"] and selections[prior["instance_id"]]["changes"]
                     for prior in actions
@@ -1231,7 +1360,20 @@ def today_reading(facts, window_days):
                     reassess = "同条件下余力变化若重复，再核对执行和休息，不自动改计划。"
     else:
         comparison = None
+    from healthzip.workflows.observation_followup import receipt_note
+
+    corrections = [f"{o['exercise']}第 {o['set_position']} 组，{receipt_note(o)}。"
+                   for o in ordered if o.get("receipt_revisions")]
     headline = local["headline"]
+    primary_task = next((task for task in checks if task["instance_id"] == identity
+                         and task["set_position"] == position), None)
+    if primary_task and (primary_task.get("record_delta") or primary_task.get("waiting")):
+        update = primary_task.get("record_delta") or "尚无新记录"
+        headline = f"{selection['label']}第 {position} 组｜{update}"
+        if primary_task.get("record_delta"):
+            headline += "，同条件表现待核对"
+    if primary_task and primary_task.get("resolution"):
+        reason = primary_task["resolution"] + reason
     if comparison and len(comparison["records"]) == 1 and len(actions) == 1:
         headline = selection["label"] + "｜一次实绩只作起点"
         if len(selection["tracks"]) == 1 and len(selection["tracks"][0]["points"]) == 1:
@@ -1242,8 +1384,9 @@ def today_reading(facts, window_days):
             facts["cutoff_time"]).astimezone(ZoneInfo(facts["timezone"])).date().isoformat():
         sleep = None
     return {"version": VERSION, "headline": headline, "brief": brief, "followup": history,
+            "activity": local.get("activity", ""),
             "checks": checks, "sleep": sleep, "body_summary": _body_summary(body, sleep, focus),
-            "history_notice": history if any(o.get("historical_additions") for o in ordered) else "",
+            "history_notice": history if any(o.get("historical_additions") for o in ordered) else "".join(corrections),
             "alert": _summary_alert(focus, selection, selections, action),
             "state": (focus.get("local_applicability") or {}).get("status"),
             "action": action, "reason": reason, "reassess": reassess, "body": body,

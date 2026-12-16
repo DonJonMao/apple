@@ -241,7 +241,7 @@ _IDENTITY = ("exercise_id", "set_position", "condition", "load", "load_unit", "l
 _EXECUTION = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rir_qualifier",
               "rest_seconds", "rest_recorded_method")
 _POINT_FIELDS = ("id", "revision", "date", "occurred_at", "available_at", "value", "session_id",
-                 "session_exercise_id", "set_started_at", "only_work_set", "comparison_eligible", "limitations", "phase", "local_time", *_IDENTITY, *_EXECUTION)
+                 "session_exercise_id", "set_started_at", "source_event_id", "rest_planned", "rest_inferred", "only_work_set", "comparison_eligible", "limitations", "phase", "local_time", *_IDENTITY, *_EXECUTION)
 
 
 def _point_ref(point):
@@ -266,21 +266,21 @@ def _matches_signed(point, current, *, recheck=False):
     return _same_fields(point, current, fields)
 
 
-def _same_receipt(point, current):
+def _same_receipt(point, current, *, recheck=False):
     """A frozen end-only entry can be shown without validating its start position.
 
     The reporting view retains the session layout. A pre-session lookup at the
     actual onset cannot resolve that layout when the onset was never recorded.
     Only an unchanged, identical original may supply a descriptive receipt here.
     """
-    if _matches_signed(point, current):
+    if _matches_signed(point, current, recheck=recheck):
         return True
-    if (point["id"] != current["id"] or point["revision"] != current["revision"]
+    if (point["id"] != current["id"] or (not recheck and point["revision"] != current["revision"])
             or current.get("exercise_position") is not None
             or any(p.get("set_started_at") or p.get("prior_completed_work_sets") is not None
                    for p in (point, current))):
         return False
-    return _matches_signed({**point, "exercise_position": None}, current)
+    return _matches_signed({**point, "exercise_position": None}, current, recheck=recheck)
 
 
 def _record_status(point, ambiguous):
@@ -390,7 +390,8 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
         for source_id, source in publications.get(number, {}).values():
             if source_id not in questions:
                 questions[source_id] = _published_questions(repo, source_id, user_id=user_id)
-            issued.append(({"source_id": source_id, "kind": source["kind"], "cutoff_time": source["cutoff_time"]},
+            issued.append(({"source_id": source_id, "kind": source["kind"], "cutoff_time": source["cutoff_time"],
+                            "issued_at": source.get("report_created_at"), "observed_end": source.get("observed_end")},
                            questions[source_id]))
         current = {a["condition_key"]: a for a in case.get("observation_actions", ())}
         facts = {f["condition_key"]: f for f in case.get("descriptive_facts", ())}
@@ -401,7 +402,7 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
             action = deepcopy(current.get(key) or original)
             for field in ("followup", "baseline_revision_change", "followup_condition_changes",
                           "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart", "interrupted",
-                          "historical_additions"):
+                          "historical_additions", "receipt_revisions"):
                 action.pop(field, None)
             bind_action_plan(action, case.get("plan") or [])
             action["prior_observation"] = {"source_id": identity, "cutoff_time": index["cutoff_time"],
@@ -415,6 +416,10 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
             observation = action["prior_observation"]
             sources = _question_sources(issued, case["target_id"], key, observation["baseline"], original)
             observation.update(sources=sources, was_focus=any(item["was_focus"] for item in sources))
+            observation["signed_at"] = index.get("report_created_at") or index.get("available_at")
+            observation["observed_end"] = index.get("observed_end")
+            if observation["was_focus"] and not observation.get("retired_baseline"):
+                _bind_origin(observation, original, old.get(key))
             _update_action(action, old.get(key), facts.get(key), known, case, index)
             if action["status"] == "observed_under_changed_conditions":
                 # The active question is still about the original execution.
@@ -427,6 +432,74 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 action["restart"] = latest
             current[key] = action
         case["observation_actions"] = list(current.values())
+
+
+def _bind_origin(prior, original, fact):
+    """A compact signed origin. Never chain entire prior readings or reuse a retired task."""
+    parent = (original.get("prior_observation") or {}).get("origin")
+    if parent and original["status"] not in {
+            "incompatible_conditions", "new_record_ineligible", "baseline_ineligible",
+            "baseline_not_in_current_evidence", "descriptive_difference"}:
+        prior["origin"] = parent
+        return
+    points = sorted((fact or {}).get("points", ()), key=lambda p: instant(p["occurred_at"]))
+    anchor = next((p for p in points if _same_fields(p, prior["baseline"], ("id", "revision"))), None)
+    if not anchor or _record_status(anchor, ambiguity(points)) != "eligible":
+        return
+    source = min((item for item in prior["sources"] if item["was_focus"]),
+                 key=lambda item: instant(item.get("issued_at") or item["cutoff_time"]))
+    origin = dict(source, baseline=_point_ref(anchor))
+    if before := _previous_record(anchor, points, ambiguity(points), points):
+        origin["preceding_record"] = before
+    prior["origin"] = origin
+
+
+def _receipt_changes(action, earlier, case, ambiguous, anchor):
+    """A revision after an unresolved question is not a newly performed set."""
+    current = {p["id"]: p for fact in case.get("descriptive_facts", ()) for p in fact["points"]}
+    changes = []
+    for old in earlier:
+        point = current.get(old["id"])
+        if (not point or point["revision"] == old["revision"]
+                or instant(old["occurred_at"]) <= instant(anchor["occurred_at"])):
+            continue
+        same = (_record_status(point, ambiguous) == "eligible"
+                and _record_status(old, {}) == "eligible"
+                and _same_receipt(old, point, recheck=True)
+                and _same_fields(anchor, point, _IDENTITY))
+        changes.append(dict(previous=_point_ref(old), current=_point_ref(point), same_conditions=same))
+    if changes:
+        action["receipt_revisions"] = changes
+
+
+def receipt_note(action):
+    parts = []
+    for change in action.get("receipt_revisions", ()):
+        old, now = change["previous"], change["current"]
+        date = old["date"][5:].replace("-", "/")
+        if (old.get("value") is not None and now.get("value") is not None
+                and old.get("unit") == now.get("unit") == "repetitions" and old["value"] != now["value"]):
+            text = f"{date} 实绩由 {old['value']:g} 次订正为 {now['value']:g} 次"
+        else:
+            text = f"{date} 的实绩条件已订正"
+        parts.append(text + ("，不算新训练" if change["same_conditions"] else "，不能沿用原比较"))
+    return "。".join(parts)
+
+
+def previous_result(action):
+    """Only render validated receipts. This does not advance the question."""
+    from .observation_execution import execution_note, record_delta
+
+    prior = action["prior_observation"]
+    revision = receipt_note(action)
+    if prior.get("separate_actual") and (prior.get("was_focus") or revision):
+        left, right = [prior["from_ref"], *prior["history"]][-2:]
+        if diff := record_delta(left, right):
+            detail = f"{left['date'][5:].replace('-', '/')} {left['value']:g} 次，{right['date'][5:].replace('-', '/')} {right['value']:g} 次，{diff}"
+            proxy = dict(action, followup=prior, followup_condition_changes=prior["execution_differences"])
+            note = execution_note(proxy, dated=True)
+            return (revision + "。" if revision else "上次签发后暂无新实绩。") + detail + "。" + note
+    return revision
 
 
 def _update_action(action, previous, fact, known, case, index):
@@ -522,17 +595,20 @@ def _update_action(action, previous, fact, known, case, index):
     interrupted = bool(missing) or any(not _adjacent(a, b) for a, b in zip(path, later))
     # A correction can replace the measurement only after eligibility checks.
     action["baseline"] = action.get("baseline_revision_change", {}).get("current", baseline)
+    if any(p["id"] in known and p["revision"] != known[p["id"]]["revision"] for p in later) or missing:
+        _receipt_changes(action, earlier, case, ambiguous, anchor)
     if not new:
         action["status"] = "awaiting_observation"
         # The preceding report may already contain a newer set that did
         # not replace its baseline. Show it as a receipt, not a new retest.
-        if (scope["kind"] == "pretraining" and later and not action.get("historical_additions")
+        if (later and not action.get("historical_additions")
                 and not action.get("baseline_revision_change") and eligibility == "eligible"):
             latest = later[-1]
+            rechecked = {c["current"]["id"] for c in action.get("receipt_revisions", ()) if c["same_conditions"]}
             if not interrupted and all(
                     _same_fields(anchor, p, _IDENTITY) and _record_status(p, ambiguous) == "eligible"
                     and p["id"] in known and _record_status(known[p["id"]], {}) == "eligible"
-                    and _same_receipt(known[p["id"]], p) for p in later):
+                    and (_same_receipt(known[p["id"]], p) or p["id"] in rechecked) for p in later):
                 fields = _execution_changes(anchor, later)
                 if fields:
                     prior["separate_actual"] = _point_ref(latest)
@@ -642,6 +718,8 @@ def followup_reading(action):
     old = prior["baseline"]
     unit = {"repetitions": "次", "s": "秒", "m": "米"}.get(old.get("unit"), old.get("unit") or "")
     exercise = action.get("display_exercise") or action["exercise"]
+    if exercise == f"{action['exercise']}（第 {action['set_position']} 组）":
+        exercise = action["exercise"]
     prefix = f"{exercise}第 {action['set_position']} 个工作组，"
     if prior.get("retired_baseline"):
         prefix += "旧记录不参与这次比较，另从新起点核对。"
@@ -676,6 +754,8 @@ def followup_reading(action):
         return text + "下次先核对原组与执行条件。"
     followup = action.get("followup")
     if not followup:
+        if receipt := previous_result(action):
+            return prefix + receipt + "。"
         if action.get("historical_additions"):
             return prefix + "签发前的补录仅作历史。另核对实际先后和条件，不作跟进判断。"
         if action.get("interrupted"):
@@ -684,6 +764,8 @@ def followup_reading(action):
             return prefix + "有中止尝试，没有新完成组，暂不更新原判断。"
         return prefix + ("新条件另记，原条件仍待观察。" if status == "incompatible_conditions" else
                          "还没有新记录，仍待观察。")
+    if receipt := receipt_note(action):
+        prefix += receipt + "。"
     points = followup.get("history") or followup["points"]
     values = [followup["before"], *(p["value"] for p in points)]
     if followup["late_arrivals"]:
@@ -701,6 +783,9 @@ def followup_reading(action):
             if {"exercise_position", "prior_completed_work_sets"}.intersection(action["followup_condition_changes"]):
                 text = (prefix + f"原组 {followup['from_date']} 记录 {values[0]:g} {unit}，"
                         f"末次 {followup['to_date']} 记录 {values[-1]:g} {unit}。")
+            from .observation_execution import record_delta
+            if diff := record_delta(*[followup["from_ref"], *points][-2:]):
+                text += diff + "。"
             return text + execution_note(action, detail=True) + "。" + next_check(action) + "。"
         cause, state = execution_change(action)
         return text + f"{cause}{state}，不直接更新原条件走势。下次记录{cause}，再看表现能否重现，单次变化不能确认原因。"
@@ -763,7 +848,7 @@ def focused_followup(actions, inventory):
     interruption stays with the existing per-task readings, never an arbitrary
     single headline. A partial session does not substitute a different set.
     """
-    from .observation_execution import execution_note, next_check
+    from .observation_execution import execution_note, next_check, record_delta
     from .report_reading import outcome_unit_label
 
     records = inventory if isinstance(inventory, dict) else {p["id"]: p for p in inventory}
@@ -800,7 +885,20 @@ def focused_followup(actions, inventory):
         old = f"{before['date'][5:].replace('-', '/')} 原签发 {prior['baseline']['value']:g} {unit}，订正为 {before['value']:g} {unit}"
     refs = [before["id"]]
     after = None
-    if pair and not pair.get("late_arrivals") and len(pair["history"]) == 1:
+    difference = ""
+    resolution = ""
+    receipt = previous_result(action) if not pair else ""
+    if receipt and (latest := prior.get("separate_actual")) and latest["id"] in records:
+        after = records[latest["id"]]
+        if after.get("phase") != "in_period" or not _same_fields(after, latest, ("revision", "value")):
+            return None
+        refs.append(after["id"])
+        title = f"上次关注的{name}，{receipt.split('。')[0]}。"
+        reason = receipt.partition("。")[2].rstrip("。") + "。" + _matching_prefix(before, after, records.values())
+        difference = record_delta(before, after) if len(prior["history"]) == 1 else ""
+        resolution = "同条件走势仍待核对"
+        suggestion = f"计划允许时，{name}继续记录组前执行情况、实际休息和完成次数。"
+    elif pair and not pair.get("late_arrivals") and len(pair["history"]) == 1:
         after = records.get(pair["history"][0]["id"])
         if not after or after["phase"] != "in_period" or not after["comparison_eligible"]:
             return None
@@ -808,7 +906,11 @@ def focused_followup(actions, inventory):
         day = after["date"][5:].replace("-", "/")
         title = f"上次关注的{name}，{old}，{day} 记录 {after['value']:g} {unit}。"
         reason = _matching_prefix(before, after, records.values())
+        difference = record_delta(before, after)
+        if difference:
+            title = title[:-1] + "，" + difference + "。"
         if action["status"] == "observed_under_changed_conditions":
+            resolution = "执行条件未核实，不能确认同条件走势"
             if not {"exercise_position", "prior_completed_work_sets"}.intersection(action["followup_condition_changes"]):
                 delta = pair["after"] - pair["before"]
                 if delta:
@@ -817,14 +919,19 @@ def focused_followup(actions, inventory):
             check = next_check(action)
             if pair.get("missing_start"):
                 # Reference the reported value, never treat it as a new goal.
-                check = "留意组前已完成哪些工作组，" + (
+                check = "留意组前已完成哪些工作组，记下实际休息和次数，" + (
                     "再看这次记录能否重现" if pair["after"] >= pair["before"] else "再看次数偏低是否重复")
         elif action["status"] in {"observed_rise", "observed_level", "observed_fall"}:
             note = execution_note(action)
             if note:
                 reason += note + "。"
             check = "下次按相同条件再看能否保持" if pair["after"] >= pair["before"] else "下次核对实际休息，看回落是否重复"
-            reason += {"observed_rise": "这次记录增加，单次变化不能确认恢复。",
+            previous = (pair.get("preceding_record") or {}).get("value")
+            if previous is not None and previous > pair["before"]:
+                resolution = {"observed_rise": "这次回升削弱了继续下降的判断，单次变化不能确认恢复。",
+                              "observed_fall": "本次继续减少，支持此前回落的观察。",
+                              "observed_level": "这次未再减少，尚未看到回升。"}[action["status"]]
+            reason += resolution or {"observed_rise": "这次记录增加，单次变化不能确认恢复。",
                        "observed_level": "这次记录未变，继续分场观察。",
                        "observed_fall": "这次记录减少，继续分场观察。"}[action["status"]]
         else:
@@ -843,6 +950,22 @@ def focused_followup(actions, inventory):
         suggestion = f"下次计划有{name}时再看，无需补练。"
     else:
         return None
-    return {"title": title, "reason": reason, "action": suggestion, "refs": refs, "sources": prior["sources"],
+    origin = prior.get("origin") or {}
+    revisit = ""
+    preceding = origin.get("preceding_record")
+    if (preceding and _same_fields(origin["baseline"], before, ("id", "revision", "value"))
+            and not action.get("baseline_revision_change")
+            and preceding["value"] > before["value"]
+            and preceding.get("unit") == before.get("unit") == "repetitions"):
+        # Phrase the old decline as a signed observation. The next check
+        # only uses it if its originals are still the same revisions today.
+        earlier = records.get(preceding["id"])
+        if earlier and _matches_signed(preceding, earlier) and earlier.get("comparison_eligible"):
+            reason = (f"此前从 {preceding['date'][5:].replace('-', '/')} 的 {preceding['value']:g} 次"
+                      f"降到 {before['value']:g} 次。" + reason)
+            if action["status"] in {"observed_under_changed_conditions", "awaiting_observation"}:
+                revisit = "同条件下回升会削弱此前回落的判断，再降则支持它。"
+    return {"title": title, "reason": reason, "action": suggestion,
+            "record_change": difference, "resolution": resolution, "revisit": revisit, "origin": prior.get("origin"), "refs": refs, "sources": prior["sources"],
             "series_id": action["series_id"], "position": action["set_position"], "exercise_id": action["exercise_id"],
             "before": before["value"], "after": after["value"] if after else None, "status": action["status"]}

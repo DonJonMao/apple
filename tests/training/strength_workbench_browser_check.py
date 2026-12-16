@@ -20,9 +20,9 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
+from http.client import HTTPConnection
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -104,8 +104,10 @@ def _running_app(root, folder, script, port):
                 if process.poll() is not None:
                     raise RuntimeError("Synthetic Streamlit exited before becoming ready")
                 try:
-                    with urllib.request.urlopen(base + "/_stcore/health", timeout=0.5) as response:
-                        if response.status == 200:
+                    # Probe only the loopback socket reserved by this test.
+                    with closing(HTTPConnection("127.0.0.1", port, timeout=0.5)) as conn:
+                        conn.request("GET", "/_stcore/health")
+                        if conn.getresponse().status == 200:
                             break
                 except OSError:
                     time.sleep(0.1)

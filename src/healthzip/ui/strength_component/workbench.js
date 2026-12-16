@@ -777,23 +777,40 @@
       ${ticks.length?'':`<span style="left:50%">${lo}–${hi}</span>`}
       ${ticks.map(v=>`<span style="left:${percent(v)}%">${v}</span>`).join('')}</span>`;
   }
-  function originalTable(group) {
-    const refs=group.points||[];
+  function originalTable(group,task) {
+    const history=group.points||[];
+    // A signed observation refers to its own endpoints, not the first row
+    // in the history. Leave the full working-set timeline under “逐组核对”.
+    const refs=task?.records?.length?task.records.map(record=>history.find(p=>
+      p.id===record.id&&p.revision===record.revision&&p.position===group.set_position&&
+      (!record.session_exercise_id||p.session_exercise_id===record.session_exercise_id))):history;
     if(!refs.length)return '';
-    return `<div class="source-rows"><p>${esc(group.plan)}</p>
-      <table><caption>${esc(group.label)} · 历史实绩</caption>
-      <thead><tr><th>日期</th><th>负荷</th><th>实绩</th><th>余力</th></tr></thead>
+    if(refs.some(p=>!p))return '<p>原组或修订不匹配，暂不展示对照。请逐组核对历史记录。</p>';
+    const year=new Set(refs.map(p=>p.date.slice(0,4))).size>1;
+    return `<div class="source-rows">
+      <table><caption>${esc(group.label)} · ${task?'本次判断依据':'历史实绩'}</caption>
+      <thead><tr><th>结束</th><th>负荷</th><th>实绩</th><th>自报</th></tr></thead>
       <tbody>${refs.map(p=>`<tr data-source-id="${esc(p.id)}" data-revision="${esc(p.revision)}">
-        <th scope="row">${esc(p.date.slice(5).replace('-','/'))}<br>${esc(p.local_time)}</th>
+        <th scope="row">${year?esc(p.date.slice(0,4))+'<br>':''}<span>${esc(p.date.slice(5).replace('-','/'))}</span><br><span>${esc(p.local_time)}</span></th>
         <td>${p.recorded_load!=null?esc(loadReading(p.recorded_load,p.recorded_unit)):'未填'}</td>
-        <td>${p.value!=null?esc(p.value+' '+p.unit):'未填'}</td>
-        <td>${p.rir_interval||p.rir_qualifier&&p.rir_qualifier!=='exact'?'范围值':p.rir!=null?esc(p.rir+' 次'):'未填'}</td>
+        <td><b>${p.value!=null?esc(p.value+' '+p.unit):'未填'}</b></td>
+        <td>${effortLabel(p)}</td>
       </tr>`).join('')}</tbody></table>
-      <p>${esc(group.course)}</p>
-      ${refs.map(p=>`<p>${esc(p.date)}${esc(recordedRest(p))}</p>`).join('')}
+      ${refs.map(p=>`<p>${esc(p.date)} 结束 ${esc(p.local_time)}${esc(recordedRest(p))}
+        ${p.prior_completed_work_sets!=null?' · 此前已完成 '+esc(p.prior_completed_work_sets)+' 个工作组':''}</p>`).join('')}
+      ${task?'':`<p>${esc(group.course)}</p>`}
+      <p>${esc(group.plan)}</p>
       <details><summary>原组与修订</summary>
+        ${group.equipment?`<p class="evidence-refs">器械 · ${esc(group.equipment)}</p>`:''}
+        ${group.protocol?`<p class="evidence-refs">执行约定 · ${esc(JSON.stringify(group.protocol))}</p>`:''}
         ${refs.map(p=>`<p class="evidence-refs">${esc(p.occurred_at)} · 场次 ${esc(p.session_id)}
-        · 实例 ${esc(p.session_exercise_id)} · 原组 ${esc(p.id)} · 修订 ${esc(p.revision)}</p>`).join('')}
+        · 实例 ${esc(p.session_exercise_id)} · 原组 ${esc(p.id)} · 修订 ${esc(p.revision)}
+        · 开始 ${esc(p.set_started_at||'未填')} · 可见 ${esc(p.available_at||'待核对')}</p>`).join('')}
+        ${(task?.sources||[]).map(s=>`<p class="evidence-refs">${s.kind==='week'?'周报':'月报'} · ${esc(s.source_id)}
+          · 截至 ${esc(s.cutoff_time)}${s.issued_at?' · 签发 '+esc(s.issued_at):''}</p>`).join('')}
+        ${task?.origin?`<p class="evidence-refs">最初关注 · ${esc(task.origin.source_id)} · 截至 ${esc(task.origin.cutoff_time)}</p>
+          ${[task.origin.preceding_record,task.origin.baseline].filter(Boolean).map(p=>`
+            <p class="evidence-refs">${esc(p.date)} · ${esc(p.value)} 次 · 原组 ${esc(p.id)} · 修订 ${esc(p.revision)}</p>`).join('')}`:''}
       </details>${button('close-source','返回','secondary full')}
     </div>`;
   }
@@ -803,6 +820,8 @@
       <p>${esc(targetText(target.row.planned)||'没有明确的本组目标，按实际情况记录。')}</p>`;
     const panel=group.panel,plan=panel.target,last=panel.previous;
     const mark=rangeMark(panel),source=originalTable(group);
+    const effort=last&&group.points?.find(p=>p.id===last.id&&p.revision===last.revision);
+    const reserve=effort&&(effort.rir!=null||effort.rir_interval)?' · 自报 '+effortLabel(effort):'';
     const content=`${compact?'':`<span class="panel-title"><strong>${I('dumbbell')} ${esc(title)}</strong>
         ${source?`<span>看原组 ${I('next')}</span>`:''}</span>`}
       <span class="panel-values">
@@ -811,7 +830,7 @@
           <span>${esc(panel.load)}${plan.rir!=null?'<span class="reserve-label">计划余力 '+esc(plan.rir)+' 次</span>':''}</span></span>
         <span><span>上次实绩${last?' · '+esc(last.date.slice(5).replace('-','/')):''}</span>
           <b>${last?esc(last.value+' '+last.unit):'暂无'}</b>
-          <span>${last?esc(panel.relation&&panel.load===last.load?loadReading(plan.load_value,plan.load_unit):last.load):'没有可确认的原组'}${last?.rir!=null?' · 自报 RIR '+esc(last.rir):''}</span></span>
+          <span>${last?esc(panel.relation&&panel.load===last.load?loadReading(plan.load_value,plan.load_unit):last.load):'没有可确认的原组'}${reserve}</span></span>
       </span>
       <span class="plan-range">${mark}
         ${panel.caption?`<span class="plan-caption">${mark&&!compact?'圆点为上次实绩，':''}${esc(panel.caption)}</span>`:''}
@@ -834,14 +853,15 @@
     return `<details class="decision-tile operand-sheet" id="watch-${esc(task.set_uuid)}">
       <summary data-testid="review-later" data-set-id="${esc(task.set_uuid)}" data-instance-id="${esc(task.instance_id)}">
         <span class="panel-title"><strong>${I('flag')} ${heading}${esc(task.label)}${compact?'第 '+esc(task.set_position)+' 组':''}</strong>${I('next')}</span>
+        ${task.context?`<span class="watch-current">${esc(task.context)}</span>`:''}
         <span class="later-values">${esc(task.load)}${compact?'':' · 第 '+esc(task.set_position)+' 组'}
           <b>${esc(task.sequence)}</b>
           ${compact&&task.planned_rir!=null?`<span>计划余力 ${esc(task.planned_rir)} 次</span>`:''}</span>
         <span class="later-note">${esc(previous)}${task.preceding_change?'先核对前序完成量。':''}${esc(task.prompt)}</span>
-      </summary>${rows}
+      </summary>${originalTable(group,task)}${rows}
       ${task.sources?.length?`<p class="helper">依据 · ${task.sources.map(s=>
         (s.kind==='week'?'周报':'月报')+'截至 '+date(s.cutoff_time,true)).join('、')}</p>`:''}
-      ${originalTable(group)}</details>`;
+      </details>`;
   }
   function sleepPanel(today,link) {
     const s=today.sleep,brief=today.body_summary;
@@ -930,10 +950,11 @@
     const info=!group?.panel||group.panel.relation||group.change||today.alert?'':compact&&today.later_observation?group.previous:today.action;
     const primary=other[0];
     const watchGroup=primary&&groups.find(g=>g.set_uuid===primary.set_uuid);
-    const heading=manual?'另需关注':primary?.missing_start?'上次关注':'稍后看';
+    const heading=manual?'另需关注':primary?.record_delta||primary?.missing_start?'上次关注':'稍后看';
     const next=compact?(primary?otherCheck(primary,watchGroup,heading):''):
       other.map(task=>otherCheck(task,groups.find(g=>g.set_uuid===task.set_uuid),heading)).join('');
     const more=compact?otherObservations(other.slice(1),groups.filter(g=>g!==watchGroup),group):'';
+    const activity=today.activity?`<p data-testid="review-dates">${esc(today.activity)}</p>`:'';
     const route=order?`<p data-testid="record-order">${esc(order)}</p>`:'';
     const safety=compact&&!blocked?today.body_summary.state:hint;
     const reminder=currentTask?(currentTask.kind==='fall'?'不追此前高点。':'')+currentTask.prompt:'';
@@ -953,7 +974,7 @@
           ${reminder?`<p class="watch-current">${esc(currentTask.sequence+' · '+reminder)}</p>`:''}
           ${reviewLinks(view,inst,today.set_position,true)}
         </section>
-        ${next||more||!compact&&today.body?`<div class="review-side">${next}${more}${compact?'':sleepPanel(today,link)}</div>`:''}
+        ${next||activity||more||!compact&&today.body?`<div class="review-side">${next}${activity}${more}${compact?'':sleepPanel(today,link)}</div>`:''}
       </div>
       ${!manual?route:''}
       ${today.effort_observations?.length?`<div class="decision-tile reserve-task">
@@ -964,7 +985,9 @@
       ${today.reassess?`<p data-testid="review-reassessment">${esc(today.reassess)}</p>`:''}
       <div class="review-evidence-links">${compact?link:''}${reviewLinks(view,inst,today.set_position,'history')}</div>
       <details class="review-reasons" data-testid="review-signed"><summary>查看签发原文与判断依据</summary>
-        ${['headline','action','current_plan','group_changes','brief','body','followup','reason'].map(k=>
+        ${(Object.hasOwn(today,'activity')?
+          ['current_plan','headline','action','activity','group_changes','brief','body','followup','reason']:
+          ['headline','action','current_plan','group_changes','brief','body','followup','reason']).map(k=>
           today[k]?`<p data-reading-key="${k}">${esc(today[k])}</p>`:'').join('')}
       </details>
       ${groupEvidence(groups)}
@@ -1138,7 +1161,7 @@
       <h2>${s.deleted_at?'已删除的训练':s.session_status==='aborted'?'本次训练中止':'本场记录'}</h2>
       <p>${esc(counts)}</p>
       <small>开练 ${date(s.started_at,true)} · 末组实记 ${last?date(last,true):'时间未填'} · 结束 ${date(s.ended_at,true)}</small>
-      ${s.deleted_at?'':`<div class="result-next"><span>${esc(message)}</span>
+      ${s.deleted_at?'':`<div class="result-next"><span>本场提示 · ${esc(message)}</span>
         ${s.started_at?button('week-review','看本周变化','secondary'):''}</div>`}
       <ul>${lines.join('')}</ul>
     </section>`;

@@ -488,6 +488,7 @@ input::placeholder{color:var(--muted);opacity:1}
 .decisions .history-link button{padding:0 .25rem;font-size:.9375rem;background:transparent;color:var(--green)}
 .later-values{gap:.375rem .625rem;flex-wrap:wrap;margin:.25rem 0}
 .later-values b{color:var(--text);font-size:1.0625rem}
+.review-side [data-testid=review-dates]{margin:0 .25rem;font-size:.9375rem;line-height:1.5;overflow-wrap:anywhere}
 .later-note{border-left:.1875rem solid var(--line);padding-left:.5rem}
 .state-panel .panel-title>strong>.hz-icon,.sleep-values strong{color:var(--violet);background:var(--violet-soft)}
 .sleep-values{justify-content:space-between;flex-wrap:wrap;font-size:.8125rem;color:var(--muted);margin-top:.25rem}
@@ -503,6 +504,7 @@ input::placeholder{color:var(--muted);opacity:1}
 .source-rows{padding:0 0 .5rem}
 .source-rows table{width:100%;border-collapse:collapse;table-layout:fixed;margin:.625rem 0;font-size:.875rem}
 .source-rows :is(th,td){padding:.375rem .125rem;border-bottom:1px solid var(--line);text-align:center;overflow-wrap:anywhere}
+@media(max-width:24rem){.source-rows tr>th:first-child{width:32%}}
 .source-rows caption{font-weight:650;padding:.5rem 0;text-align:left}
 .source-rows p,.source-rows .evidence-refs{font-size:.875rem}
 .source-rows .evidence-refs,.session-review .evidence-refs{overflow-wrap:anywhere}

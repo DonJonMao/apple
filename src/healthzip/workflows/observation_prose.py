@@ -106,7 +106,8 @@ def label_tracks(facts):
             qualifiers = []
             if len(equipment) > 1:
                 device = fact["points"][0]["condition"].get("equipment_instance_id")
-                qualifiers.append(f"器械 {known_equipment.index(device) + 1}" if device in known_equipment else "器械待核对")
+                fact["device_label"] = f"器械 {known_equipment.index(device) + 1}" if device in known_equipment else "器械待核对"
+                qualifiers.append(fact["device_label"])
             if len(loads) > 1:
                 qualifiers.append(load_label(fact["load"], fact["load_unit"], fact["load_basis"]))
             if len(positions) > 1:
@@ -371,7 +372,7 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
         elif not any(f["in_period"]["transitions"] for f in relevant):
             focus = "start"
             action = "先核对器械、负荷、组位和执行质量，再记录同条件下的实际完成量。"
-            update = "至少两场能明确比较的实绩才可说明记录变化。"
+            update = "实记可以逐场查。判断同条件变化，需核对同动作同组位两场的执行情况。"
         else:
             action = ("下次先记下练前疲劳感受，核对同条件表现。" if focus == "missing" else
                       "保持器械、负荷和顺序可比，记下实际休息。")

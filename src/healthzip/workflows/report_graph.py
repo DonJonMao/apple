@@ -1,6 +1,6 @@
 """Small signed chart projection. References are scoped to the issuing report."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from os.path import commonprefix
 
@@ -8,6 +8,7 @@ from healthzip.analytics.report_observations import load_label, prior_work_unkno
 from healthzip.analytics.work_set_reading import known_changes, missing_labels
 from healthzip.science.contracts import canonical_hash, instant
 
+from .observation_execution import record_delta
 from .observation_followup import focused_followup
 from .observation_handoff import _outcome
 from .observation_prose import shared_change
@@ -16,7 +17,7 @@ from .report_highlights import annotate_month
 from .report_reading import _parallel_values, outcome_unit_label, rir_label
 from .report_synthesis import summarize
 
-VERSION = "working-set-graph-5"
+VERSION = "working-set-graph-6"
 
 
 def _aligned(f, week):
@@ -148,6 +149,8 @@ def _headline(rows, mode):
             delta = row[mode]["delta"]
             if delta is None:
                 change = "暂无同期对照" if mode == "aligned" else "单独记录"
+                if mode == "aligned" and None not in (row[mode]["before"], row[mode]["after"]):
+                    change = "两期分别统计，不判断变化"
                 if mode == "last" and row[mode].get("tied"):
                     change = "末次同刻，先后不明"
             elif not delta:
@@ -195,7 +198,7 @@ _MEASURES = {
     "STATE-FATIGUE": "自报疲劳",
 }
 _MISSING = {
-    "conditions_not_eligible": "训练条件不可比",
+    "conditions_not_eligible": "训练条件无法对照",
     "left_missing": "上次缺记录",
     "right_missing": "本次缺记录",
     "both_missing": "两端都缺记录",
@@ -244,6 +247,7 @@ def _annotations(body, inventory):
             )
             yield dict(
                 refs=[a, b],
+                relation=relation,
                 metric=metric,
                 note=(
                     f"{pair['from_date'][5:]} 至 {pair['to_date'][5:]} · {label}{relation} "
@@ -404,7 +408,7 @@ def _row(f, points, week, inventory, sleep, paired, moments):
                     last.update(before=prev["value"], descriptive=True,
                                 previous_load=load_label(prev["load"], prev["load_unit"], prev["load_basis"]))
         else:
-            last.update(reason="缺少相邻可比记录" if week["latest_variant"] else "此前条件，另看")
+            last.update(reason="缺少同条件的相邻记录" if week["latest_variant"] else "此前条件，另看")
     # A displayed endpoint is not a licence to compute a difference.
     last["display_before"] = last["before"]
     if week and len(last["refs"]) == 2 and not last.get("tied"):
@@ -415,10 +419,21 @@ def _row(f, points, week, inventory, sleep, paired, moments):
                 and previous["unit"] == current["unit"]):
             last.update(display_before=previous["value"], previous_load=load_label(
                 previous.get("load"), previous.get("load_unit"), previous.get("load_basis")))
+            if week["latest_variant"] and (
+                last["delta"] is not None
+                or (week["barrier"] == "prior_work" and week["prior_work_unknown"])
+            ):
+                # Raw counts can be read even when prior work cannot be checked.
+                # Do not populate either comparison delta or the median sample.
+                if change := record_delta(previous, current):
+                    last["record_change"] = change
+                    last["recorded_delta"] = current["value"] - previous["value"]
     body = week["body"] if week else f["body"]
     pairs = [[p["from_ref"], p["to_ref"]] for p in body["sleep"]["pairs"]]
     # A visible single night remains useful even when the other endpoint is absent.
-    for ref in last["refs"] if week else (p["id"] for p in points):
+    annotations = list(_annotations(body, inventory))
+    scope_refs = last["refs"] if week else [p["id"] for p in points]
+    for ref in dict.fromkeys([*scope_refs, *(ref for item in annotations for ref in item["refs"])]):
         sources = inventory[ref].get("sleep") or ()
         if len(sources) == 1:
             source = sources[0]
@@ -487,7 +502,6 @@ def _row(f, points, week, inventory, sleep, paired, moments):
     run = week["recent"] if week else segment["recent"]
     chain = [inventory[run[0]["from_ref"]], *(inventory[p["to_ref"]] for p in run)] if run else []
     context, less = _context(chain)
-    annotations = list(_annotations(body, inventory))
     for message in annotations:
         message["note"] = f["display_exercise"] + " · " + message["note"]
     return dict(
@@ -529,6 +543,7 @@ def _row(f, points, week, inventory, sleep, paired, moments):
         breaks=stops,
         break_refs=break_refs,
         break_groups=break_groups,
+        recent_refs=[p["id"] for p in chain] if not week else [],
         peaks=[] if stops or segment["ambiguous_refs"] else segment["max_refs"],
         pairs=pairs,
         ambiguous=segment["ambiguous_refs"],
@@ -680,6 +695,7 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
             previous = (question or {}).get("followup") or {}
             refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
             refs.extend(row["break_refs"].values())
+            refs.extend(ref for e in row["evidence"] for ref in e["refs"])
             original = (previous.get("from_ref") or {}).get("id")
             if original in inventory:
                 history = [
@@ -698,6 +714,9 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
             for ref in refs:
                 if ref not in marks:
                     marks[ref] = _mark(inventory[ref])
+            if f.get("device_label"):
+                for ref in row["refs"]:
+                    marks[ref]["device_label"] = f["device_label"]
             rows.append(row)
         if not rows:
             continue
@@ -715,7 +734,7 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
                 continue
             prior = action["prior_observation"]
             if (known_focus and not prior.get("was_focus") and action["status"] == "awaiting_observation"
-                    and not any(action.get(k) for k in ("historical_additions", "baseline_revision_change", "new_actuals", "stopped_refs"))):
+                    and not any(action.get(k) for k in ("historical_additions", "baseline_revision_change", "receipt_revisions", "new_actuals", "stopped_refs"))):
                 continue
             anchor = prior["baseline"]
             if sid in target["series_ids"] and any(
@@ -729,6 +748,8 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
             for pt in [
                 prior.get("preceding_record") or {},
                 anchor,
+                *prior.get("history", ()),
+                *(c["current"] for c in action.get("receipt_revisions", ())),
                 *action.get("new_actuals", ()),
                 *action.get("historical_additions", ()),
             ]:
@@ -739,6 +760,10 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
                     marks.setdefault(pt["id"], _mark(inventory[pt["id"]]))
             label = f"{action['exercise']}第 {action['set_position']} 组"
             note = _outcome(action, monthly=not weekly).lstrip("，")
+            if action.get("receipt_revisions") or (prior.get("was_focus") and prior.get("separate_actual")):
+                pending.append(dict(label=label, refs=list(dict.fromkeys(refs)), note=note, series_id=sid,
+                                    receipt=True, revised=bool(action.get("receipt_revisions"))))
+                continue
             if (
                 action["status"] == "awaiting_observation"
                 and not action.get("historical_additions")
@@ -751,7 +776,7 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
                 groups[note].append(label)
             else:
                 pending.append(dict(label=label, refs=list(dict.fromkeys(refs)), note=note))
-        only_waiting = not pending
+        only_waiting = all(item.get("receipt") for item in pending)
         for (source, cutoff), (refs, groups) in waiting.items():
             pending.append(
                 dict(
@@ -908,10 +933,105 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
             for ref in detail["refs"]:
                 marks.setdefault(ref, _mark(inventory[ref]))
         summarize(scopes[-1], facts, inventory, marks, selected, weekly, detail)
+        # The latest recorded set may still be an unresolved receipt from
+        # another period. Keep it visible even when a different task is active.
+        shown = (scopes[-1].get("followup_focus") or {}).get("series_id")
+        pending[:] = [item for item in pending if not (item.get("receipt") and item["series_id"] == shown)]
+        for item in pending:
+            if item.get("receipt"):
+                item["prominent"] = item["revised"] or any(
+                    marks[a]["value"] != marks[b]["value"] for a, b in zip(item["refs"], item["refs"][1:]))
     for ref, night in paired.items():
         if ref in marks:
             marks[ref]["night"] = night
     return dict(version=VERSION, scopes=scopes, marks=marks, sleep=sleep) if scopes else None
+
+
+def _weekly_table(rows, marks):
+    """Show repetitions side by side only within one unambiguous pair of instances."""
+    if len(rows) < 2 or any(not row["last"].get("record_change") for row in rows):
+        return []
+    tasks = {
+        tuple((marks[ref]["session_id"], marks[ref]["session_exercise_id"],
+               marks[ref]["exercise_id"], marks[ref]["side"], marks[ref]["load"])
+              for ref in row["last"]["refs"])
+        for row in rows
+    }
+    positions = {row["position"] for row in rows}
+    if len(tasks) != 1 or len(positions) != len(rows) or None in positions:
+        return []
+    return [row["series_id"] for row in sorted(rows, key=lambda row: row["position"])]
+
+
+def _month_proof(scope, primary):
+    # For redistribution the evidence is a vector at *both* ends. For a
+    # change of direction the contiguous run, including the turn, is needed.
+    if scope.get("order"):
+        return scope["order"]["refs"]
+    vectors = list(scope.get("highlight", {}).get("refs", ()))
+    for table in scope.get("tables", ()):
+        if "delta" in table and any(primary.intersection(entry["refs"]) for entry in table["rows"]):
+            start, end = table["rows"][0], table["rows"][-1]
+            vectors.extend([*start["refs"], *end["refs"]])
+    for row in scope["rows"]:
+        if primary.intersection(row["refs"]):
+            vectors.extend(row["recent_refs"])
+    return [*vectors, *scope["action_refs"]]
+
+
+def bind_evidence(graph, evidence, links, weekly):
+    """Keep the exact issued pair (including metric and series) ahead of other records."""
+    marks = graph["marks"]
+    for scope in graph["scopes"]:
+        rows = {row["series_id"]: row for row in scope["rows"]}
+        selected = []
+        for idx in links["body"]:
+            entry = evidence[idx]
+            if entry["series_id"] not in rows or entry["target_id"] != scope["target_id"]:
+                continue
+            if not all(ref in marks for ref in entry["refs"]):
+                continue
+            selected.append({key: entry[key] for key in ("series_id", "metric", "refs", "text")})
+        scope["body_pairs"] = selected
+        refs = [ref for pair in selected for ref in pair["refs"]]
+        primary = set(scope["action_refs"])
+        # A missing pair has no index. Keep the appropriate endpoints visible,
+        # without claiming an unrelated observation supplied the missing night.
+        if not refs:
+            refs = [
+                ref for row in rows.values() for item in row["evidence"]
+                if primary.intersection(item["refs"]) for ref in item["refs"]
+            ]
+        proofs = scope["proofs"] = {"body": list(dict.fromkeys(refs or scope["action_refs"]))}
+        if weekly:
+            scope["week_table"] = _weekly_table(scope["rows"], marks)
+            # Only a 1:1 sample can share the latest pair's exact reason.
+            # A wider window has its own membership and comparison criteria.
+            if all(
+                r["aligned"]["sizes"] == [1, 1] and r["aligned"]["delta"] is None
+                and r["aligned"]["refs"] == r["last"]["refs"] and r["last"]["reason"]
+                and len(set(r["sessions"])) == 1
+                for r in rows.values()
+            ) and (scope["week_table"] or len(rows) == 1):
+                group = list(rows.values())
+                subject = group[0]["name"] + f"的 {len(group)} 个工作组" if len(group) > 1 else group[0]["label"]
+                scope["titles"]["aligned"] = subject + "两期各有 1 场记录"
+                reason = "、".join(dict.fromkeys(r["last"]["reason"] for r in group))
+                scope["notes"]["aligned"] = f"{reason}。两期分别统计，不比较中位数。"
+                scope["parallel_medians"] = True
+            cited = set(scope["finding_refs"]["last"])
+            proofs["last"] = [ref for ref in scope["action_refs"] if ref in cited]
+            if scope.get("followup_focus", {}).get("after", 0) is None:
+                proofs["last"] = scope["finding_refs"]["last"]
+            proofs["aligned"] = list(dict.fromkeys(
+                ref for row in rows.values()
+                if primary.intersection(row["last"]["refs"]) for ref in row["aligned"]["refs"]
+            ))
+        else:
+            cited = set(scope["finding_refs"]["month"])
+            proofs["month"] = list(dict.fromkeys(
+                ref for ref in _month_proof(scope, primary) if ref in cited
+            ))
 
 
 def graph_lines(graph, weekly):
@@ -956,11 +1076,13 @@ def graph_lines(graph, weekly):
                     values = _parallel_values([marks[ref] for ref in pair["tied_refs"]], unit)
                     current = f"同刻记录 {values}，先后不明"
                 elif field == "aligned" and weekly and len(set(row["sessions"])) != pair["sizes"][1]:
-                    title = f"上周同期中位数（可比 {pair['sizes'][0]} 场）"
-                    count = f"实记 {len(set(row['sessions']))} 场，可比 {pair['sizes'][1]} 场"
+                    title = f"上周同期中位数（纳入 {pair['sizes'][0]} 场）"
+                    count = f"本周实记 {len(set(row['sessions']))} 场，纳入中位数 {pair['sizes'][1]} 场"
                     current = count if pair["after"] is None else f"{current}（{count}）"
                 prior = show(pair["before"], unit)
                 if field == "last" and pair.get("reason"):
+                    if pair.get("record_change"):
+                        diff = cell(pair["record_change"]) + "，不判同条件变化"
                     diff += " · " + cell(pair["reason"])
                     if pair.get("previous_load"):
                         prior = cell(pair["previous_load"]) + " × " + show(pair["display_before"], unit)
@@ -979,13 +1101,22 @@ def graph_lines(graph, weekly):
             lines.append("#### " + cell(table["name"]) + " · 逐场记录")
             if table["note"]:
                 lines.append(cell(table["note"]) + cell(table.get("changes", "")))
+            days = Counter(entry["date"] for entry in table["rows"])
             for entry in table["rows"]:
                 values = "、".join(
                     f"第 {slot} 组 {cell(load)} × {show(n, cell(marks[ref]['unit']))}（自报 {cell(reserve)}）"
                     for slot, load, n, reserve, ref in zip(entry["positions"], entry["loads"], entry["values"],
                                                           entry["rir"], entry["refs"], strict=True))
                 total = f"合计 {entry['total']:g} 次" if entry["total"] is not None else "不合计"
-                lines.append(f"- {entry['date']} · {values} · {total} " + cell(entry["reason"]))
+                date = entry["date"]
+                if days[date] > 1:
+                    date += " " + marks[entry["refs"][0]]["local_time"]
+                devices = dict.fromkeys(
+                    marks[ref]["device_label"] for ref in entry["refs"] if marks[ref].get("device_label")
+                )
+                if devices:
+                    date += " · " + "、".join(devices)
+                lines.append((f"- {date} · {values} · {total} " + cell(entry["reason"])).rstrip())
             lines.append("")
         for item in scope.get("attempts", []):
             lines.append(

@@ -502,8 +502,9 @@ def week_details(f, records):
     if w["latest_variant"]:
         lines.append(_change([f], records, order=_order(f, records)) + "。" + _original_position(f, records))
     for label, x in (("本周", w["current"]), ("上周同期", w["previous_progress"])):
-        value = f"中位数 {x['median']:g} {unit}" if x["median"] is not None else "没有可比值"
-        lines.append(f"{label} [{x['start']}, {x['end']})，{x['sessions']} 场可比，{value}。")
+        value = f"中位数 {x['median']:g} {unit}" if x["median"] is not None else "没有纳入统计的实绩"
+        scope = "场纳入本段统计" if w["delta"] is None else "场可比"
+        lines.append(f"{label}同组同期统计 [{x['start']}, {x['end']})，{x['sessions']} {scope}，{value}。")
     if w["delta"] is not None:
         direction = "高" if w["delta"] > 0 else "低"
         lines.append(f"本周中位数较上周同期{direction} {abs(w['delta']):g} {unit}。" if w["delta"]

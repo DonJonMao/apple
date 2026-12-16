@@ -52,6 +52,8 @@ def reading_view(payload, *, multi_preview=None):
             version = "report-reading-view-13"
         if summary and summary.get("version") == "observation-reading-12":
             version = "report-reading-view-14"
+        if summary and summary.get("version") == "observation-reading-13":
+            version = "report-reading-view-15"
         return {"version": version,
             "window": multi.get("window", {}),
             "findings": multi.get("findings", []), "multi_period": multi, "charts": [],

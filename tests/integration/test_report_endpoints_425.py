@@ -40,7 +40,9 @@ def test_all_latest_candidates_survive_without_invented_direction(repo, reps):
         assert scope["sessions"] == len(reps) + (2 if cutoff == MONTH_CUTOFF else 0)
         if cutoff == WEEK_CUTOFF:
             assert row["aligned"]["sizes"] == [2, 0]
-            assert f"实记 {len(reps)} 场，可比 0 场" in doc["markdown"]
+            assert "上周同期中位数（纳入 2 场）" in doc["markdown"]
+            assert f"本周实记 {len(reps)} 场，纳入中位数 0 场" in doc["markdown"]
+            assert row["aligned"]["delta"] is row["aligned"]["after"] is None
         md = doc["markdown"]
         assert expected in md and "同刻" in md
         assert "最近实际 2026-11-25 为" not in md

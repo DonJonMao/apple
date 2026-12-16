@@ -33,11 +33,40 @@ def _exclusion(points):
         return "器械或执行条件不同"
     if [p["set_position"] for p in points] != list(range(1, len(points) + 1)):
         return "工作组位有缺失或重复"
-    if any(p.get("planned_work_sets") not in (None, len(points)) for p in points):
-        return "实际组位与计划不齐，含缺组或额外组"
+    plans = {p.get("planned_work_sets") for p in points}
+    if plans - {None, len(points)}:
+        if len(plans) == 1:
+            planned = points[0]["planned_work_sets"]
+            detail = "缺组" if planned > len(points) else "有额外组"
+            return f"计划 {planned} 组，实记 {len(points)} 组（{detail}），合计分开看"
+        return "同场组数计划不一致，合计分开看"
     if any(instant(a["occurred_at"]) >= instant(b["occurred_at"]) for a, b in pairwise(points)):
         return "时刻或组序待核对"
     return ""
+
+
+def _slot_changes(runs, rows):
+    """Describe the positions themselves, even when their sum cancels out."""
+    first, last = runs[0]["values"], runs[-1]["values"]
+    changes = []
+    by_end = {r["refs"][-1]: r for r in rows}
+    if len(first) > 2 and sum(first[:-1]) != sum(last[:-1]):
+        changes.append(f"前 {len(first) - 1} 组合计 {sum(first[:-1]):g}→{sum(last[:-1]):g} 次")
+    for i, (a, b) in enumerate(zip(first, last, strict=True)):
+        values = [r["values"][i] for r in runs]
+        turn = min(values) < min(a, b) or max(values) > max(a, b)
+        if not turn and a == b and len(first) > 2:
+            continue
+        label = "首组" if not i else "末组" if i == len(first) - 1 else f"第 {i + 1} 组"
+        item = label + " " + _numbers(values if turn else (a, b)) + " 次"
+        row = by_end[runs[-1]["refs"][i]]
+        recent = row["recent_refs"]
+        if not turn and a > b and len(recent) > 2 and row["direction"] == "fall":
+            item += f"（连续 {len(recent) - 1} 次回落）"
+        elif not turn and a > b and i == len(first) - 1 and len(values) > 2:
+            item += "（最近两场持平）" if values[-2] == b else f"（最近 {values[-2]:g}→{b:g}）"
+        changes.append(item)
+    return "，".join(changes)
 
 
 def _set_table(rows, inventory, marks, edges):
@@ -99,10 +128,8 @@ def _set_table(rows, inventory, marks, edges):
     if table["steady"]:
         note += f"，{len(first)} 组各自持平。"
     else:
-        prefix = "首组" if len(first) == 2 else f"前 {len(first) - 1} 组合计"
-        note += f"。首场到末场，{prefix} {sum(first[:-1]):g}→{sum(last[:-1]):g} 次，末组 {first[-1]:g}→{last[-1]:g} 次。"
-        if same and diff[-1] < 0 and diff[0] > 0:
-            note += "完成次数更集中在前面。"
+        table["contrast"] = _slot_changes(runs, rows)
+        note += "。" + table["contrast"] + "。"
         table["changes"] = "各组变化 " + "、".join(f"{v:+g}" if v else "0" for v in diff) + " 次。"
     table["note"] += note
     return table
@@ -132,46 +159,94 @@ def _reserve(points):
         + effort_direction(exact)
     )
     if fixed and (up or down):
-        note += "，同样次数感觉" + ("更轻松" if up else "更吃力")
+        note += "，同样次数可能感觉" + ("更轻松" if up else "更吃力")
     if exact[-1] == exact[-2] and count > 2:
         note += f"，最近两次均为 {exact[-1]:g}"
     return note + f"（{sequence}）。"
 
 
-def _distribution(scope, tables, active):
-    # The first/last contrast must not erase a more informative turning point.
+def _coverage(table):
+    runs = table["rows"]
+    gaps = defaultdict(list)
+    for r in runs:
+        if r["reason"]:
+            gaps[r["reason"]].append(_date(r))
+    if gaps:
+        return "。".join(
+            table["name"] + "，" + "、".join(dates) + " " + reason for reason, dates in gaps.items()
+        ) + "。"
+    if len(runs) == 1:
+        return f"{table['name']}仅 1 场（{_date(runs[0])}），暂无月内趋势。"
+    return ""
+
+
+def _local_change(table):
+    """An ineligible total in one exercise cannot disqualify another exercise."""
+    if gap := _coverage(table):
+        return gap
+    runs = table["rows"]
+    name = table["name"]
+    when = f"{_date(runs[0])} 至 {_date(runs[-1])}"
+    if table.get("steady"):
+        return f"{name} {len(runs)} 场各组持平（至 {_date(runs[-1])}）。"
+    if table.get("constant"):
+        return f"{name}（{runs[0]['loads'][0]}，{when}）{table['note']}"
+    if "delta" in table:
+        how = "" if all(r["planned"] for r in runs) else "已记录的"
+        return f"{name}（{when}）{how}{table['contrast']}。"
+    return f"{name}第 {runs[0]['positions'][0]} 组（{when}）{_numbers([r['total'] for r in runs])} 次。"
+
+
+def _distribution(scope, tables, active, facts):
     candidates = [
         t
         for t in tables
-        if t.get("constant")
-        and t["delta"][0] > 0
-        and t["delta"][-1] < 0
-        and all(r["planned"] for r in t["rows"])
+        if t.get("constant") and not t["steady"] and all(r["planned"] for r in t["rows"])
     ]
-    if not candidates or not all("delta" in t for t in tables):
+    if not candidates:
+        return
+    # Keep the specific run, position change or execution restriction in front.
+    # A turn in one slot still needs its high/low point and recent direction.
+    rows = scope["rows"]
+    if (
+        scope.get("highlight") or scope.get("order") or scope.get("notes")
+        or scope["guide"].get("execution_change")
+        or len({t["name"] for t in tables}) != len(tables)
+        or any(facts[r["series_id"]]["in_period"]["pattern"] == "fluctuating" for r in rows)
+    ):
+        scope["notes"]["month"] = scope["notes"].get("month", "") + "".join(
+            _local_change(t) for t in candidates
+        )
+        scope["synthesis"] = "supplement"
+        return
+    falling = [
+        r for r in rows
+        if r["direction"] == "fall" and len(r["refs"]) >= 2
+        and r["refs"][-2:] == r["recent_refs"][-2:]
+        and not r["ambiguous"] and not r["unconfirmed"]
+    ]
+    if not falling:
+        scope["notes"]["month"] = "".join(_local_change(t) for t in candidates)
+        scope["synthesis"] = "supplement"
         return
     primary = next(
         (t for t in candidates if t["exercise_id"] == active["exercise_id"]), candidates[0]
     )
     runs = primary["rows"]
-    first, last = runs[0]["values"], runs[-1]["values"]
-    title = f"{primary['name']}首组从 {first[0]:g} 次提高到 {last[0]:g} 次，{len(first)} 组总次数没有增加"
-    notes = [primary["note"]]
+    scope["titles"]["month"] = (
+        f"{primary['name']}（{runs[0]['loads'][0]}）{len(runs)} 场每场均为 "
+        f"{runs[0]['total']:g} 次，组间分布有变化"
+    )
+    scope["notes"]["month"] = (
+        f"{_date(runs[0])} 至 {_date(runs[-1])}，{primary['contrast']}。"
+        + "".join(_local_change(t) for t in tables if t is not primary)
+    )
     primary["show_changes"] = True
-    for t in tables:
-        if t is primary:
-            continue
-        a, b = t["rows"][0]["values"], t["rows"][-1]["values"]
-        if t["steady"]:
-            notes.append(f"{t['name']} {len(a)} 组保持不变。")
-        else:
-            notes.append(f"{t['name']}首组 {a[0]:g}→{b[0]:g} 次，末组 {a[-1]:g}→{b[-1]:g} 次。")
-    scope["titles"]["month"] = title
-    scope["notes"]["month"] = "".join(notes)
-    scope["action_refs"] = [r["refs"][-1] for r in runs[-2:]]
+    scope["action_refs"] = [ref for r in falling for ref in r["refs"][-2:]]
+    watch = "、".join(f"{r['name']}第 {r['position']} 组" for r in falling)
     scope["guide"].update(
-        next=f"计划允许时，看{primary['name']}首组表现相近时第 {len(first)} 组能否回升，记录实际休息和动作执行。",
-        change="原因仍待核对，不能据此判断局部肌肉增长或流失。",
+        next=f"计划允许时，记录{watch}的实际休息和动作执行，看前面几组完成量相近时能否回升。",
+        change="同条件回升会削弱相应组的回落判断，不能据此判断局部肌肉增长或流失。",
     )
     scope["synthesis"] = "distribution"
 
@@ -246,14 +321,21 @@ def _month(scope, facts, inventory, marks, active, permitted):
     tables = scope["tables"] = [
         _set_table(rows, inventory, marks, edges) for rows in tasks.values()
     ]
-    if scope.get("highlight") and active:
-        target = next(t for t in tables if t["exercise_id"] == active["exercise_id"])
-        if target.get("constant") and not target["steady"]:
-            scope["notes"]["month"] = target["note"]
-            scope["synthesis"] = "highlight"
-    if scope.get("order") or scope.get("highlight") or not permitted or not active:
+    if not permitted or not active:
         return
     rows = scope["rows"]
+    if scope.get("highlight"):
+        peak = active["peaks"]
+        if len(peak) == 1:
+            point, end = inventory[peak[0]], inventory[active["refs"][-1]]
+            scope["notes"]["month"] = (
+                f"{active['name']}第 {active['position']} 组在 {_date(point)} 达到月内高点 "
+                f"{point['value']:g} {active['unit']}，{_date(end)} 为 {end['value']:g} {active['unit']}。"
+            )
+            scope["synthesis"] = "supplement"
+    _distribution(scope, tables, active, facts)
+    if scope.get("order") or scope.get("highlight"):
+        return
     if (
         len(tasks) == 1
         and len(rows) > 1
@@ -261,11 +343,11 @@ def _month(scope, facts, inventory, marks, active, permitted):
         and not any(r["ambiguous"] for r in rows)
     ):
         _load_run(scope, [inventory[ref] for r in rows for ref in r["refs"]], edges, marks)
-    if all(
-        facts[r["series_id"]]["in_period"]["pattern"] in ("rising", "falling", "recorded_equal")
-        for r in rows
-    ):
-        _distribution(scope, tables, active)
+    if not scope.get("synthesis") and not scope["notes"]:
+        gaps = "".join(_coverage(t) for t in tables if any(len(r["refs"]) > 1 for r in t["rows"]))
+        if gaps:
+            scope["notes"]["month"] = gaps
+            scope["synthesis"] = "supplement"
     for note, group in effort.items():
         if (
             len(group) == len(rows)
@@ -291,8 +373,9 @@ def _month(scope, facts, inventory, marks, active, permitted):
             for r in group:
                 r["context"] = note
                 table = next(t for t in tables if t["exercise_id"] == r["exercise_id"])
-                if len(group) < len(rows):
-                    table["note"] += f"第 {r['position']} 组" + note
+                reserves = {exact_reserve(inventory[i]) for i in r["refs"]}
+                if len(reserves) > 1 or None in reserves:
+                    table["note"] += r["label"] + "，" + note
 
 
 def _week_title(rows, mode):
@@ -356,7 +439,10 @@ def _week(scope, inventory, active, permitted):
     rows = scope["rows"]
     for mode in ("last", "aligned"):
         ordered = sorted(
-            rows, key=lambda r: (r[mode]["delta"] == 0, r[mode]["delta"] is None, r != active)
+            rows, key=lambda r: (
+                r[mode]["delta"] == 0 or r[mode].get("recorded_delta") == 0,
+                r[mode]["delta"] is None and not r[mode].get("record_change"), r != active
+            )
         )
         for i, r in enumerate(ordered):
             r.setdefault("order_index", {})[mode] = i
@@ -479,6 +565,45 @@ def _week_scope(scope, inventory, active, permitted):
     scope["synthesis"] = "uniform"
 
 
+def _raw_focus(scope, actions, inventory, weekly):
+    """A single changed count can be the question, even without a qualified trend."""
+    if scope.get("order") or scope.get("highlight") or scope.get("synthesis"):
+        return
+    rows = scope["rows"]
+    if weekly:
+        changed = [r for r in rows if r["last"].get("recorded_delta")]
+        if (len(changed) != 1 or any(r["last"]["delta"] is not None
+                or "recorded_delta" not in r["last"] for r in rows)):
+            return
+        row = changed[0]
+        a, b = (inventory[i] for i in row["last"]["refs"])
+        subject = f"{row['name']}第 {row['position']} 组"
+        scope["titles"]["last"] = (f"{subject}，{_date(a)} {a['value']:g} 次，"
+                                   f"{_date(b)} {b['value']:g} 次，{row['last']['record_change']}")
+        scope["notes"]["last"] = row["last"]["reason"] + "，不能确认同条件变化。"
+        if len(rows) > 1:
+            scope["notes"]["last"] += f"其余 {len(rows)-1} 组记录值持平。"
+        scope["action_refs"] = list(row["last"]["refs"])
+        scope["raw_series"] = [row["series_id"]]
+    else:
+        if any(len(r["refs"]) != 1 for r in rows):
+            return
+        pending = {p.get("series_id"): p for p in scope.get("pending", ()) if p.get("receipt")}
+        relevant = [r for r in rows if r["series_id"] in pending
+                    and len(pending[r["series_id"]]["refs"]) == 2
+                    and inventory[pending[r["series_id"]]["refs"][0]]["value"] != inventory[r["refs"][0]]["value"]
+                    and r["refs"][0] == pending[r["series_id"]]["refs"][-1]
+                    and any(a["series_id"] == r["series_id"] and (a.get("prior_observation") or {}).get("separate_actual")
+                            for a in actions)]
+        if not relevant:
+            return
+        scope["raw_series"] = [r["series_id"] for r in relevant]
+        scope["action_refs"] = [ref for r in relevant for ref in pending[r["series_id"]]["refs"]]
+        subject = "、".join(f"{r['name']}第 {r['position']} 组" for r in relevant)
+    scope["guide"].update(next=f"按计划轮到{subject}时，记下组前完成量、实际休息和次数。",
+                          change="分别与同动作同位置对照，条件相近时再看次数能否保持。")
+
+
 def summarize(scope, facts, inventory, marks, actions, weekly, detail):
     rows = scope["rows"]
     lookup = {r["series_id"]: r for r in rows}
@@ -546,6 +671,9 @@ def summarize(scope, facts, inventory, marks, actions, weekly, detail):
                 )
             if permitted:
                 scope["guide"].update(next=detail["action"])
+            if detail.get("revisit"):
+                scope["guide"]["change"] = detail["revisit"] + (
+                    "未记录的组不按零次计算。" if detail["after"] is None else "")
             scope["synthesis"] = "followup"
     else:
         _month(scope, facts, inventory, marks, active, permitted)
@@ -572,12 +700,87 @@ def summarize(scope, facts, inventory, marks, actions, weekly, detail):
                     f"较此前 {aligned['sizes'][0]} 场 {aligned['delta']:+g} {ref['unit']}。"
                 )
 
+    if permitted and not detail:
+        _raw_focus(scope, actions, inventory, weekly)
+
+
+def bind_month_context(graph, brief):
+    """Keep an unscaled self-report attached to the cited work set, never a fatigue score."""
+    if len(graph["scopes"]) != 1:
+        return
+    scope = graph["scopes"][0]
+    if scope.get("latest_tied_refs"):
+        return
+    refs = set(scope["action_refs"]).intersection(scope["proofs"]["body"])
+    if not refs:
+        return
+    point = max((graph["marks"][ref] for ref in refs), key=lambda p: instant(p["occurred_at"]))
+    if point["date"] != scope["dates"][-1]:
+        return
+    observations = [o for o in point["observations"] if o["metric"] == "STATE-FATIGUE"]
+    if len(observations) != 1 or observations[0]["protocol"]:
+        return
+    value = observations[0]["value"]
+    if not isinstance(value, (float, int)):
+        return
+    note = (
+        f"{_date(point)} 练前自报疲劳为 {value:g}。量表未确认，不能按数值判断疲劳程度，"
+        "下次核对实际感受和热身表现。"
+    )
+    brief["body"] += note
+    if scope["guide"].get("sleep"):
+        scope["guide"]["sleep"] += note
+
+
+def bind_month_scopes(scopes, targets, brief, claims, actions, focus):
+    """Preserve shared evidence and carry independent local findings into the download."""
+    ids = [sid for target in targets for sid in target["series_ids"]]
+    shared = focus == "overall" or len(ids) != len(set(ids))
+    lines = []
+    for scope, target in zip(scopes, targets, strict=True):
+        kind = scope.get("synthesis")
+        if shared and kind not in {"distribution", "supplement"}:
+            continue
+        when = scope["dates"][-1][5:].replace("-", "/")
+        text = f"{scope['label']}（最近 {when}）"
+        if kind == "distribution":
+            text += scope["titles"]["month"] + "。" + scope["notes"]["month"]
+        else:
+            if not shared:
+                text += target["conclusion"]
+            if kind == "supplement":
+                text += scope["notes"]["month"]
+        lines.append(text)
+        claims.append(dict(role="finding", text=text, series_ids=target["series_ids"]))
+    if shared:
+        brief["finding"] += "".join(lines)
+    else:
+        from .observation_handoff import handoff
+
+        prior = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
+        brief["finding"] = "".join(lines) + handoff(prior, monthly=True)
+
 
 def bind_summary(scope, brief, claims, references):
     """Bind the same signed choice to navigation, downloadable text and the next issue."""
     weekly = references is not None
     mode = "last" if weekly else "month"
     kind = scope.get("synthesis")
+    if scope.get("raw_series"):
+        ids = scope["raw_series"]
+        brief.update(action=scope["guide"]["next"], update=scope["guide"]["change"])
+        claims[:] = [c for c in claims if c["role"] != "action"]
+        claims.append(dict(role="action", text=brief["action"], series_ids=ids))
+        if weekly:
+            references["action"] = ids
+            intro = scope["titles"]["last"] + "。" + scope["notes"]["last"]
+            brief["finding"] = intro + brief["finding"]
+            claims.append(dict(role="finding", text=intro, series_ids=[r["series_id"] for r in scope["rows"]]))
+    if kind == "supplement":
+        text = scope["notes"]["month"]
+        brief["finding"] += text
+        claims.append(dict(role="finding", text=text, series_ids=[r["series_id"] for r in scope["rows"]]))
+        kind = None
     if not kind:
         # A common action can refer to several equally important work positions.
         # Use its own signed series, preserving a dedicated order or highlight trace.
@@ -602,8 +805,6 @@ def bind_summary(scope, brief, claims, references):
         ids = [detail["series_id"]]
     guide = scope["guide"]
     finding = scope["titles"][mode].rstrip("。") + "。" + scope["notes"].get(mode, "")
-    if kind == "highlight":
-        finding = brief["finding"] + scope["notes"]["month"]
     if kind == "load":
         finding += brief["finding"]
     if kind == "split":
