@@ -1,0 +1,16 @@
+流程,输入和读者问题,验收条件,21f2a018 修前实测,4.27 修后实测,正常对照与限制,正文或截图,证据或测试,结论
+U01,baseline 最近与同期,1 场 11 对并可展开持平,标题逐组列出持平项,首组多 1 第 4 组少 1 其余 9 组持平,one_higher 最近少 2 同期高 1。one_wed 与 one 分别低 4 和 3,web/new/baseline/week-390/held.png,validate.py semantic 与 web/receipts.json,通过
+U02,baseline 月报转练前,每场合计可查首组落点正确,逐位置列变动无整场分配。稍后指第 3 组,平板五场各 32 次。前三组 24 到 26 末组 8 到 6。先记首组再看第 4 组,缺组或额外组的整场合计分开。仅实记不补全,web/new/baseline/month-390/total4.png,test_distribution_and_action 与 test_total_never_bridges_missing_position,通过
+U03a,快捷 11/8/7/8,查到上次同一组并保留未知,以第 1 组为主。未提示末组从 6 至本次 8,标题并列第 4 组 6 与 8 次。待核前序量,两次前三组实记值相同。保留手记与约定区别,web/new/eight/week-390-menu/download.md,follow/browser/after/eight/quick.json,通过
+U03b,快捷 11/8/7/5,读者可与 8 次区分,与 8 次同一标题与主行动,标题并列 6 与 5 次。核实次数偏低是否重复,两端开始皆有时可读少 1 次。休息仍待核,web/new/five/week-390-menu/download.md,follow/collect.py matrix,通过
+U03c,快捷仅首组 11,不替末组回答,标题仍只提首组,首组实记 11。第 4 组无新记录。未做其他动作不加练,原周月报重开字节一致。12/08 练前仍读回有效实绩,web/new/early/week-390-menu/download.md,follow/downloads.json 与 pre/after/early-390,通过
+U04,先周先月均签未签跨空周和订正,跟进有来源。修订或补录不能冒充新训练,两侧均缺开始被当作条件相同。空周可能丢重点,8 种时刻组合及首组完成分别核验。保留签发来源与修订证据,未签发无上次问题。单场唯一组可独立核实,follow/extra-after.json,test_followup_427.py 与 test_observation_history_422.py,通过
+U05,同次数下余力序列相反,精确 0 可见。限定和缺项不拼接,两方向标题均只说持平,余力 0 至 3 更轻松。3 至 0 更吃力。两者末两场持平,恒定 2 不说平台。RPE 和下界仅 5/6 场精确。升后降留转折,reports/new/plateau_easier-month.md,test_monthly_reserve 与 web/extra.py,通过
+U06a,60 kg 11 次和 65 kg 8 次,两端都显示且无严格差值,旧弹窗同页把上一端写成未填,弹窗读出两端各自重量与次数。不可比,同刻不任选一条。换序分段仍可查,web/new/break/week-390/last.png,test_break_keeps_both_originals_without_creating_a_delta,通过
+U06b,加重升平降及换序,新段有独立行动,三种新段都要求确认器械和负荷,分别核对保持、余力和执行、实际休息和当天状态,换回原重量不跳过中间记录。仅一次作新起点,reports/new/step_rebound-month.md,test_new_run 与 test_latest_run_at_new_position,通过
+U07,九组计划短睡正常缺失疲劳未知,当前状态和按钮首屏可见,短睡在首屏以外约 y1500,225 分钟与同源 3 晚 450 分钟同屏。按钮可到第 1 组,480 无恢复承诺。未评不按正常。限制有优先级,pre/after/short-390/first.png,pre/verify.py 与 test_pretraining_plan_427.py,通过
+U08,次组改为 5–7 次和 RIR 2,首组与稍后关注分开,上次 8 次仍诱导回升,独立首组 8–12 次。次组历史 8 只作参考,上限固定下限及无目标各自检查。低于下限不推定有意进阶,pre/after/different-390/signed.txt,test_training_decision_420.py 与 test_training_decision_421.py,通过
+U09,117 组及并列反向多部位,保留唯一和同等重点,原版已能找唯一长下降。前端无逐场合计,上斜第 2 组 15→12→10→9→8。并列可分别回查,全部 117 组逐行核值。多部位分开看,web/new/incline_prior/month-390/first.png,test_same_importance_means_both_actions_are_traceable 与 web/receipts.json,通过
+U10,自由未归属首次空周仅身体旧版无模型,仅用本地事实仍可读查下载,空周和无归属为已有正常对照,保留正常路径。图表无法解压仍有签发文字和原组。旧版 27 份读取无写入,4.17 到 4.26 各两份实际浏览下载。真实模型未测,evidence/compatibility.json,test_report_graph_interface_427.py 与 old_browser.py,通过
+H1,留出背部下拉与划船,下拉次组 10 到 7 末场共 17,原已能指出回落但没有合计,首层重点分明。三场合计 20、19、17 可展开,划船各组持平。复核首组表述和重复标题,web/new/back/month-390/first.png,holdouts.py 与 follow/reader-audit.md,通过
+H2,留出跨年深蹲,首末相反且总数相同,旧版列组位变化未汇总,三组均合计 24。日期跨年。同期无上次时合并标题,移动 14 日并交换字段顺序和改动作后仍按相应场次计算,evidence/aligned.png,holdouts.py 与 evidence/holdouts.json,通过

@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HealthZIP 4.27 · 从上次训练到本次复盘</title>
+<style>
+:root{color-scheme:light dark;--ink:#122a3d;--muted:#465d6b;--link:#00665c;--paper:#fffc;--line:#c8dce2;--sky:#edf4fb;--mint:#c3eee6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0,var(--mint),transparent 36rem),var(--sky);font:1rem/1.56 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+main{max-width:1120px;margin:auto;padding:28px clamp(12px,3vw,40px)}header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+strong{letter-spacing:.06em;color:var(--link)}h1{font-size:clamp(1.5rem,4vw,2.15rem);line-height:1.25;margin:8px 0}p{color:var(--muted);margin:8px 0 18px}
+h2,h3{line-height:1.4;margin:0}h2{font-size:1.38rem;margin-top:24px}nav,.tools{display:flex;flex-wrap:wrap;gap:6px}nav{margin:14px 0}button,a,summary{cursor:pointer;touch-action:manipulation;font:inherit;color:var(--link)}
+a{font-weight:600;text-underline-offset:4px}button{font-size:.95rem;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:25px;padding:7px 14px}
+button[aria-pressed=true]{color:white;background:#007068;border-color:transparent}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #dc760e;outline-offset:2px}
+article{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 12px 28px #3048790b}
+article+article h3{color:var(--link)}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tools a{padding:8px 4px;display:inline-block}.tools{margin:6px 0;gap:0 8px}.photo{display:block;margin:auto;max-width:390px}img{width:100%;height:auto;border-radius:15px;display:block}
+summary{font-weight:600;padding:14px 0}article p{margin:0;white-space:pre-line;color:var(--ink)}footer{border-top:1px solid var(--line);margin:32px 0 0;padding-top:12px}
+@media(max-width:710px){.pair{grid-template-columns:minmax(0,1fr)}article+article{grid-row:1}main{padding-top:18px}button{padding:6px 10px}}
+@media(prefers-color-scheme:dark){:root{--ink:#f0f6fb;--muted:#c5d7e1;--link:#83e9d1;--paper:#152b3b;--line:#395564;--sky:#0d1723;--mint:#143c3b}}
+</style><main>
+<header><strong>HEALTHZIP　/　4.27</strong><a href="README.md">独立验收记录 ↗</a></header>
+<h1>从上次训练到本次复盘</h1>
+<p>按顺序查看周报、月报、练前和下一份周报。场景说明由审阅者撰写。下方是正式产品的浏览器实测截图与原文，使用合成输入，未调用真实模型。</p>
+<nav aria-label="同一训练者的回顾"><!--buttons--></nav>
+<div id="pages"><!--compare--></div>
+<footer>两版使用独立合成库，组 ID 和修订在同一份签发内核对。点击图片查看原尺寸。<div class="tools">
+<a href="input/cases.json">合成输入</a><a href="evidence/old.json">4.26 服务原文</a><a href="evidence/new.json">4.27 服务原文</a><a href="web/README.md">浏览器</a><a href="follow/README.md">跟进</a><a href="acceptance.csv">验收表</a>
+</div></footer></main>
+<script>
+const buttons=document.querySelectorAll('button[data-show]');
+function show(){
+ const selected=Array.from(buttons).find(btn=>btn.dataset.show===location.hash.slice(1))||buttons[0];
+ for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===selected));
+ for(const el of document.querySelectorAll('#pages>section'))el.hidden=el.id!==selected.dataset.show;
+}
+for(const btn of buttons)btn.onclick=()=>{history.replaceState(null,'','#'+btn.dataset.show);show()};
+addEventListener('hashchange',show);show();
+</script></html>

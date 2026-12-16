@@ -1,0 +1,6 @@
+# Frozen downloads must match the signed SHA-256, including line endings.
+reports/*/*.md -text
+web/*/*/*/download.md -text
+pre/*/*/signed.txt -text
+# The ten signed monthly exports include a literal space after some totals.
+reports/new/*-month.md whitespace=-blank-at-eol

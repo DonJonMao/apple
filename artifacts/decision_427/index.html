@@ -1,0 +1,840 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HealthZIP 4.27 · 从上次训练到本次复盘</title>
+<style>
+:root{color-scheme:light dark;--ink:#122a3d;--muted:#465d6b;--link:#00665c;--paper:#fffc;--line:#c8dce2;--sky:#edf4fb;--mint:#c3eee6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0,var(--mint),transparent 36rem),var(--sky);font:1rem/1.56 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+main{max-width:1120px;margin:auto;padding:28px clamp(12px,3vw,40px)}header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+strong{letter-spacing:.06em;color:var(--link)}h1{font-size:clamp(1.5rem,4vw,2.15rem);line-height:1.25;margin:8px 0}p{color:var(--muted);margin:8px 0 18px}
+h2,h3{line-height:1.4;margin:0}h2{font-size:1.38rem;margin-top:24px}nav,.tools{display:flex;flex-wrap:wrap;gap:6px}nav{margin:14px 0}button,a,summary{cursor:pointer;touch-action:manipulation;font:inherit;color:var(--link)}
+a{font-weight:600;text-underline-offset:4px}button{font-size:.95rem;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:25px;padding:7px 14px}
+button[aria-pressed=true]{color:white;background:#007068;border-color:transparent}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #dc760e;outline-offset:2px}
+article{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 12px 28px #3048790b}
+article+article h3{color:var(--link)}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tools a{padding:8px 4px;display:inline-block}.tools{margin:6px 0;gap:0 8px}.photo{display:block;margin:auto;max-width:390px}img{width:100%;height:auto;border-radius:15px;display:block}
+summary{font-weight:600;padding:14px 0}article p{margin:0;white-space:pre-line;color:var(--ink)}footer{border-top:1px solid var(--line);margin:32px 0 0;padding-top:12px}
+@media(max-width:710px){.pair{grid-template-columns:minmax(0,1fr)}article+article{grid-row:1}main{padding-top:18px}button{padding:6px 10px}}
+@media(prefers-color-scheme:dark){:root{--ink:#f0f6fb;--muted:#c5d7e1;--link:#83e9d1;--paper:#152b3b;--line:#395564;--sky:#0d1723;--mint:#143c3b}}
+</style><main>
+<header><strong>HEALTHZIP　/　4.27</strong><a href="README.md">独立验收记录 ↗</a></header>
+<h1>从上次训练到本次复盘</h1>
+<p>按顺序查看周报、月报、练前和下一份周报。场景说明由审阅者撰写。下方是正式产品的浏览器实测截图与原文，使用合成输入，未调用真实模型。</p>
+<nav aria-label="同一训练者的回顾"><button type="button" data-show="baseline-week" aria-pressed="true">① 周报</button><button type="button" data-show="baseline-month" aria-pressed="false">② 月报</button><button type="button" data-show="baseline-pre" aria-pressed="false">③ 练前</button><button type="button" data-show="eight-next" aria-pressed="false">④ 第 4 组 8 次</button><button type="button" data-show="five-next" aria-pressed="false">第 4 组 5 次</button><button type="button" data-show="early-next" aria-pressed="false">仅完成首组</button><button type="button" data-show="plateau_easier-month" aria-pressed="false">余力上升</button><button type="button" data-show="plateau_harder_stable-month" aria-pressed="false">余力下降</button><button type="button" data-show="break-week" aria-pressed="false">换重原组</button><button type="button" data-show="step-month" aria-pressed="false">加重后提高</button><button type="button" data-show="step_plateau-month" aria-pressed="false">加重后持平</button><button type="button" data-show="step_rebound-month" aria-pressed="false">加重后回落</button><button type="button" data-show="short-pre" aria-pressed="false">短睡</button><button type="button" data-show="different-pre" aria-pressed="false">改计划</button><button type="button" data-show="one_higher-week" aria-pressed="false">切换参照</button><button type="button" data-show="m01-month" aria-pressed="false">见顶转折</button><button type="button" data-show="incline_prior-month" aria-pressed="false">117 组</button><button type="button" data-show="two_prior-month" aria-pressed="false">并列重点</button><button type="button" data-show="back-month" aria-pressed="false">留出甲</button><button type="button" data-show="squat-week" aria-pressed="false">留出乙</button></nav>
+<div id="pages"><section id="baseline-week" ><h2>11/23 – 11/29 · 变了哪两组</h2><p>一场训练，11 个成对组位。点第 4 组核实两次次数和睡眠，再切换同期中位数。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/baseline-week.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="reports/old/baseline-sets.json" target="_blank" rel="noopener">实绩原组 ↗</a></div>
+    <a class="photo" href="web/old/baseline/week-390/first.png" target="_blank" rel="noopener"><img src="web/old/baseline/week-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜本周 1 场，无周内走势。不同组位方向分化。20 日到 26 日，杠铃平板卧推（第 4 组） 7→6 次，比上次少 1 次，暂见一次下降。杠铃平板卧推（第 1 组） 10→11 次，比上次多 1 次，跨周连续 2 次增加。杠铃平板卧推（第 3 组）、上斜哑铃卧推（第 3 组），最近 2 场均为 7 次，低于14 日的 8 次。上斜哑铃卧推（第 4 组），最近 2 场均为 6 次，低于14 日的 7 次。上斜哑铃卧推（第 1 组），最近 2 场均为 10 次，高于14 日的 9 次。杠铃平板卧推（第 2 组）、上斜哑铃卧推（第 2 组）持平（8 次）。绳索夹胸（第 1 组）持平（12 次）。绳索夹胸（第 2 组）持平（12 次）。绳索夹胸（第 3 组）持平（12 次）。
+
+杠铃平板卧推（第 4 组），11-20 和 11-26，练前主睡眠 7 小时 15 分钟→7 小时 30 分钟，这次没有睡得更短，时长缩短解释不了这次回落。
+
+下次有安排时，杠铃平板卧推（第 4 组），先核对实际休息和动作执行，确认回落是否重复。
+
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+
+回到原水平会削弱持续下降的判断。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/baseline-week.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="reports/new/baseline-sets.json" target="_blank" rel="noopener">实绩原组 ↗</a><a href="web/new/baseline/week-390/action.png" target="_blank" rel="noopener">行动证据 ↗</a><a href="web/new/baseline/week-390/held.png" target="_blank" rel="noopener">展开持平 ↗</a><a href="web/new/baseline/week-390/aligned.png" target="_blank" rel="noopener">同期 ↗</a></div>
+    <a class="photo" href="web/new/baseline/week-390/first.png" target="_blank" rel="noopener"><img src="web/new/baseline/week-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>杠铃平板卧推首组多 1 次，第 4 组少 1 次，其余 9 组持平。11/20 至 11/26，杠铃平板卧推第 1 组 10→11、第 4 组 7→6 次，4 组合计均为 32 次。本周只记录 1 场，无周内走势。
+
+杠铃平板卧推（第 4 组），11-20 和 11-26，练前主睡眠 7 小时 15 分钟→7 小时 30 分钟，这次没有睡得更短，时长缩短解释不了这次回落。
+
+按计划顺序记录，轮到杠铃平板卧推第 4 组时，核对实际休息和动作执行。
+
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+
+同条件下哪组回升，就单独更新那一组。</p></details></article></div></section>
+<section id="baseline-month" hidden><h2>11 月 · 首组多做了，整场也增加了吗</h2><p>逐场核对平板四组。五次总数相同，首组、前三组与末组的分配发生了变化。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/baseline-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="reports/old/baseline-sets.json" target="_blank" rel="noopener">实绩原组 ↗</a></div>
+    <a class="photo" href="web/old/baseline/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/baseline/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜1 项组位分化，1 项近期持平，1 项持平。杠铃平板卧推（第 1 组），2 日至26 日，从 8 次增加到 11 次。杠铃平板卧推（第 3 组）、上斜哑铃卧推（第 3 组），2 日、14 日 等并列最高 8 次，月内从 8 次 分步减少，最后 2 场均为 7 次，暂未再降，仍低于此前的 8 次。杠铃平板卧推（第 4 组），2 日至26 日，从 8 次回落到 6 次。上斜哑铃卧推（第 1 组），月内从 9 次 分步增加，最后 2 场均为 10 次。上斜哑铃卧推（第 4 组），2 日、14 日 等并列最高 7 次，月内从 7 次 分步减少，最后 2 场均为 6 次，暂未再降，仍低于此前的 7 次。杠铃平板卧推（第 2 组）、上斜哑铃卧推（第 2 组），5 场均为 8 次。绳索夹胸（第 1 组），5 场均为 12 次。绳索夹胸（第 2 组），5 场均为 12 次。绳索夹胸（第 3 组），5 场均为 12 次。截至 2026-11-29 的周报后，关注的组还没有新实绩。
+
+同一动作不同组位有升有降，不能用单次身体记录解释。
+
+先确认下一次安排，不直接沿用历史负荷。先核对杠铃平板卧推（第 4 组）的动作执行和实际休息。上次做到杠铃平板卧推（第 4 组）前，已完成 3 个工作组。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+同条件回升会削弱继续下降的判断。各组分别更新。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/baseline-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="reports/new/baseline-sets.json" target="_blank" rel="noopener">实绩原组 ↗</a><a href="web/new/baseline/month-390/distribution.png" target="_blank" rel="noopener">逐场分布 ↗</a><a href="web/new/baseline/month-390/total4.png" target="_blank" rel="noopener">合计原组 ↗</a></div>
+    <a class="photo" href="web/new/baseline/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/baseline/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜组位分化。杠铃平板卧推首组从 8 次提高到 11 次，4 组总次数没有增加。5 场每场均为 32 次。首场到末场，前 3 组合计 24→26 次，末组 8→6 次。完成次数更集中在前面。上斜哑铃卧推首组 9→10 次，末组 7→6 次。绳索夹胸 3 组保持不变。
+
+同一动作不同组位有升有降，不能用单次身体记录解释。
+
+计划允许时，看杠铃平板卧推首组表现相近时第 4 组能否回升，记录实际休息和动作执行。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+原因仍待核对，不能据此判断局部肌肉增长或流失。</p></details></article></div></section>
+<section id="baseline-pre" hidden><h2>12/05 · 先做哪组，稍后留意哪组</h2><p>本次首组按 8–12 次记录。上次的余力属于历史实绩。稍后看第 4 组，并记录实际休息。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="pre/before/baseline-390/signed.txt" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="pre/before/baseline-390/result.json" target="_blank" rel="noopener">操作与落点 ↗</a><a href="pre/before/baseline-390/review-later.png" target="_blank" rel="noopener">稍后关注 ↗</a><a href="pre/before/baseline-390/land.png" target="_blank" rel="noopener">首组落点 ↗</a></div>
+    <a class="photo" href="pre/before/baseline-390/first.png" target="_blank" rel="noopener"><img src="pre/before/baseline-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>页面原文</summary><p>先核对本场安排
+
+按计划先记录杠铃平板卧推第 1 组。轮到第 4 个工作组时再核对。
+
+杠铃平板卧推
+看原组
+今天计划 · 第 1 组
+8–12 次
+合计外重 60 kg
+上次实绩 · 11/26
+11 次
+60 kg · 自报 RIR 2
+8
+12
+圆点为上次实绩，上次在今天计划范围内。
+
+最近 · 9→10→11 次
+
+第 3、4 组上次 7、6 次，比今天下限 8 次少 1、2 次。先确认是否有意进阶。
+
+上斜哑铃卧推第 3 组、上斜哑铃卧推第 4 组上次 7、6 次，比今天下限 8 次少 1、2 次。先确认是否有意进阶。
+
+自评无相关不适、不疲劳，热身如常再对照。
+
+核对本场安排
+如实记录杠铃平板卧推第 1 组
+稍后关注 · 杠铃平板卧推
+合计外重 60 kg · 第 3 组
+8→7→7 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 杠铃平板卧推
+合计外重 60 kg · 第 4 组
+7→7→6 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 上斜哑铃卧推
+每只 20 kg · 第 3 组
+8→7→7 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 上斜哑铃卧推
+每只 20 kg · 第 4 组
+7→6→6 次
+留意前序完成量。记录实际休息，看能否回升。
+练前状态
+核对今日状态
+主睡眠
+7 时 30 分
+多 7.5 分
+同源 4 晚中位数
+7 时 23 分
+单晚不能判断恢复 · 看参照
+
+同条件回升会削弱回落判断。哪组回升就只更新哪组。
+
+查看杠铃平板卧推 · 原第 3 个工作组</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="pre/after/baseline-390/signed.txt" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="pre/after/baseline-390/result.json" target="_blank" rel="noopener">操作与落点 ↗</a><a href="pre/after/baseline-390/review-later.png" target="_blank" rel="noopener">稍后关注 ↗</a><a href="pre/after/baseline-390/land.png" target="_blank" rel="noopener">首组落点 ↗</a></div>
+    <a class="photo" href="pre/after/baseline-390/first.png" target="_blank" rel="noopener"><img src="pre/after/baseline-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>页面原文</summary><p>先记杠铃平板卧推 · 第 1 组
+今天计划 · 第 1 组
+8–12 次
+合计外重 60 kg
+上次实绩 · 11/26
+11 次
+60 kg · 自报 RIR 2
+8
+12
+上次在今天计划范围内。
+看原组
+主睡眠 7 小时 30 分
+看依据
+同源 4 晚中位数 7 小时 22.5 分，多 7.5 分。
+单晚不能判断恢复。
+
+自评无相关不适、不疲劳，热身如常再对照。
+
+记录杠铃平板卧推第 1 组
+稍后看杠铃平板卧推第 4 组
+合计外重 60 kg
+7→7→6 次
+上次前 3 组合计 26 次，实际休息未填。先核对今天的计划（8–12 次）。记录实际休息，看能否回升。同条件回升会削弱回落判断。
+其他关注 · 杠铃平板卧推 · 1 组
+其他关注 · 上斜哑铃卧推 · 2 组
+
+按计划先记录杠铃平板卧推第 1 组。轮到第 4 个工作组时再核对。
+
+同条件回升会削弱回落判断。哪组回升就只更新哪组。反复偏低再核对其他组和近期安排。
+
+核对今日状态
+核对本场安排
+查看杠铃平板卧推 · 原第 4 个工作组</p></details></article></div></section>
+<section id="eight-next" hidden><h2>12/05 · 快捷完成 11 / 8 / 7 / 8</h2><p>上次 6 次，本次 8 次。本次只有结束时刻。手记的 180 秒和上次约定的 180 秒性质不同。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="web/old/eight/week-390-menu/download.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="follow/browser/before/eight/quick.json" target="_blank" rel="noopener">快捷录入原组 ↗</a><a href="pre/before/eight-390/first.png" target="_blank" rel="noopener">下次练前 ↗</a></div>
+    <a class="photo" href="web/old/eight/week-390-menu/first.png" target="_blank" rel="noopener"><img src="web/old/eight/week-390-menu/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>· 2026-11-30 至 12-06 · 截至周日14:00 · 已记 1 场 · 最近 12-05
+
+上次关注（月报截至 2026-11-30）杠铃平板卧推第 1 组，此前完成的工作组数需核对，约定 180 秒，最近两次实际休息均未填，不能确定相同，不更新原判断。杠铃平板卧推第 2、3、4 组，此前完成的工作组数需核对，上次实际休息未填，本次手记 180 秒，休息待确认，不更新原判断。上斜哑铃卧推第 1、2、3、4 组、绳索夹胸第 1、2、3 组此前持平，本次没有新记录。胸大肌｜本周 1 场，无周内走势。11-26到 12-05，杠铃平板卧推（第 1 组） 此前完成的工作组数待确认，本次 11 次另看。杠铃平板卧推（第 2 组） 此前完成的工作组数待确认，本次 8 次另看。杠铃平板卧推（第 3 组） 此前完成的工作组数待确认，本次 7 次另看。杠铃平板卧推（第 4 组） 此前完成的工作组数待确认，本次 8 次另看。
+
+杠铃平板卧推（第 1 组）缺少可比的练前身体配对，不能据此判断恢复。
+
+## 下一步
+
+下次有安排时，杠铃平板卧推（第 1 组），核对动作顺序和之前做过的组，只在同一位置对照。
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+下次有安排且条件一致时再对照，旧成绩不作目标。未安排的组不加练。
+
+
+### 本周实绩
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|1|2026-12-05 17:14|杠铃平板卧推（第 1 组）／1|合计外重60 kg|11 次|2|
+|2|2026-12-05 17:18|杠铃平板卧推（第 2 组）／2|合计外重60 kg|8 次|2|
+|3|2026-12-05 17:22|杠铃平板卧推（第 3 组）／3|合计外重60 kg|7 次|2|
+|4|2026-12-05 17:26|杠铃平板卧推（第 4 组）／4|合计外重60 kg|8 次|2|
+
+
+### 本周判断用到的历史
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|5|2026-11-20 18:19|上斜哑铃卧推／1|每只20 kg|10 次|2|
+|6|2026-11-20 18:23|上斜哑铃卧推／2|每只20 kg|8 次|2|
+|7|2026-11-20 18:27|上斜哑铃卧推／3|每只20 kg|7 次|2|
+|8|2026-11-20 18:31|上斜哑铃卧推／4|每只20 kg|6 次|2|
+|9|2026-11-20 18:35|绳索夹胸／1|第 4 档|12 次|2|
+|10|2026-11-20 18:39|绳索夹胸／2|第 4 档|12 次|2|
+</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="web/new/eight/week-390-menu/download.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="follow/browser/after/eight/quick.json" target="_blank" rel="noopener">快捷录入原组 ↗</a><a href="pre/after/eight-390/first.png" target="_blank" rel="noopener">下次练前 ↗</a><a href="web/new/eight/week-390-menu/action.png" target="_blank" rel="noopener">行动证据 ↗</a></div>
+    <a class="photo" href="web/new/eight/week-390-menu/first.png" target="_blank" rel="noopener"><img src="web/new/eight/week-390-menu/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>· 2026-11-30 至 12-06 · 截至周日14:00 · 已记 1 场 · 最近 12-05
+
+上次关注的杠铃平板卧推第 4 组，11/26 6 次，12/05 记录 8 次。两次前 3 组记录值相同，均为 11、8、7 次。本次缺组开始时刻，组前已完成的训练量待核实，约定休息 180 秒，上次实际休息未填，本次手记 180 秒，不更新原判断。
+
+缺少可比的练前身体配对，不能据此判断恢复。
+
+## 下一步
+
+计划允许时，杠铃平板卧推第 4 组，留意组前已完成哪些工作组，再看这次记录能否重现。
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+两次记录分开看，同条件判断待核实。
+
+
+### 本周实绩
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|1|2026-12-05 17:14|杠铃平板卧推（第 1 组）／1|合计外重60 kg|11 次|2|
+|2|2026-12-05 17:18|杠铃平板卧推（第 2 组）／2|合计外重60 kg|8 次|2|
+|3|2026-12-05 17:22|杠铃平板卧推（第 3 组）／3|合计外重60 kg|7 次|2|
+|4|2026-12-05 17:26|杠铃平板卧推（第 4 组）／4|合计外重60 kg|8 次|2|
+
+
+### 本周判断用到的历史
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|5|2026-11-20 18:19|上斜哑铃卧推／1|每只20 kg|10 次|2|
+|6|2026-11-20 18:23|上斜哑铃卧推／2|每只20 kg|8 次|2|
+|7|2026-11-20 18:27|上斜哑铃卧推／3|每只20 kg|7 次|2|
+|8|2026-11-20 18:31|上斜哑铃卧推／4|每只20 kg|6 次|2|
+|9|2026-11-20 18:35|绳索夹胸／1|第 4 档|12 次|2|
+|10|2026-11-20 18:39|绳索夹胸／2|第 4 档|12 次|2|
+|11|2026-11-20 18:43|绳索夹胸／3|第 4 档|12 次|2|
+|12|2026-11-26 18:03|杠铃平板卧推（第 1 组）／1|合计外重60 kg|11 次|2|
+|13|2026-11-26 18:07|杠铃平板卧推（第 2 组）／2|合计外重60 kg|8 次|2|
+|14|2026-11-26 18:11|杠铃平板卧推（第 3 组）／3|合计外重60 kg|7 次|2|
+|15|2026-11-26 18:15|杠铃平板卧推（第 4 组）／4|合计外重60 kg|6 次|2|
+|16|2026</p></details></article></div></section>
+<section id="five-next" hidden><h2>12/05 · 快捷完成 11 / 8 / 7 / 5</h2><p>本次记录偏低。开始时刻缺失，仍需确认这组开始前已完成了哪些工作组。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="web/old/five/week-390-menu/download.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="follow/browser/before/five/quick.json" target="_blank" rel="noopener">快捷录入原组 ↗</a><a href="pre/before/five-390/first.png" target="_blank" rel="noopener">下次练前 ↗</a></div>
+    <a class="photo" href="web/old/five/week-390-menu/first.png" target="_blank" rel="noopener"><img src="web/old/five/week-390-menu/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>· 2026-11-30 至 12-06 · 截至周日14:00 · 已记 1 场 · 最近 12-05
+
+上次关注（月报截至 2026-11-30）杠铃平板卧推第 1 组，此前完成的工作组数需核对，约定 180 秒，最近两次实际休息均未填，不能确定相同，不更新原判断。杠铃平板卧推第 2、3、4 组，此前完成的工作组数需核对，上次实际休息未填，本次手记 180 秒，休息待确认，不更新原判断。上斜哑铃卧推第 1、2、3、4 组、绳索夹胸第 1、2、3 组此前持平，本次没有新记录。胸大肌｜本周 1 场，无周内走势。11-26到 12-05，杠铃平板卧推（第 1 组） 此前完成的工作组数待确认，本次 11 次另看。杠铃平板卧推（第 2 组） 此前完成的工作组数待确认，本次 8 次另看。杠铃平板卧推（第 3 组） 此前完成的工作组数待确认，本次 7 次另看。杠铃平板卧推（第 4 组） 此前完成的工作组数待确认，本次 5 次另看。
+
+杠铃平板卧推（第 1 组）缺少可比的练前身体配对，不能据此判断恢复。
+
+## 下一步
+
+下次有安排时，杠铃平板卧推（第 1 组），核对动作顺序和之前做过的组，只在同一位置对照。
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+下次有安排且条件一致时再对照，旧成绩不作目标。未安排的组不加练。
+
+
+### 本周实绩
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|1|2026-12-05 17:14|杠铃平板卧推（第 1 组）／1|合计外重60 kg|11 次|2|
+|2|2026-12-05 17:18|杠铃平板卧推（第 2 组）／2|合计外重60 kg|8 次|2|
+|3|2026-12-05 17:22|杠铃平板卧推（第 3 组）／3|合计外重60 kg|7 次|2|
+|4|2026-12-05 17:26|杠铃平板卧推（第 4 组）／4|合计外重60 kg|5 次|2|
+
+
+### 本周判断用到的历史
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|5|2026-11-20 18:19|上斜哑铃卧推／1|每只20 kg|10 次|2|
+|6|2026-11-20 18:23|上斜哑铃卧推／2|每只20 kg|8 次|2|
+|7|2026-11-20 18:27|上斜哑铃卧推／3|每只20 kg|7 次|2|
+|8|2026-11-20 18:31|上斜哑铃卧推／4|每只20 kg|6 次|2|
+|9|2026-11-20 18:35|绳索夹胸／1|第 4 档|12 次|2|
+|10|2026-11-20 18:39|绳索夹胸／2|第 4 档|12 次|2|
+</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="web/new/five/week-390-menu/download.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="follow/browser/after/five/quick.json" target="_blank" rel="noopener">快捷录入原组 ↗</a><a href="pre/after/five-390/first.png" target="_blank" rel="noopener">下次练前 ↗</a><a href="web/new/five/week-390-menu/action.png" target="_blank" rel="noopener">行动证据 ↗</a></div>
+    <a class="photo" href="web/new/five/week-390-menu/first.png" target="_blank" rel="noopener"><img src="web/new/five/week-390-menu/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>· 2026-11-30 至 12-06 · 截至周日14:00 · 已记 1 场 · 最近 12-05
+
+上次关注的杠铃平板卧推第 4 组，11/26 6 次，12/05 记录 5 次。两次前 3 组记录值相同，均为 11、8、7 次。本次缺组开始时刻，组前已完成的训练量待核实，约定休息 180 秒，上次实际休息未填，本次手记 180 秒，不更新原判断。
+
+缺少可比的练前身体配对，不能据此判断恢复。
+
+## 下一步
+
+计划允许时，杠铃平板卧推第 4 组，留意组前已完成哪些工作组，再看次数偏低是否重复。
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+两次记录分开看，同条件判断待核实。
+
+
+### 本周实绩
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|1|2026-12-05 17:14|杠铃平板卧推（第 1 组）／1|合计外重60 kg|11 次|2|
+|2|2026-12-05 17:18|杠铃平板卧推（第 2 组）／2|合计外重60 kg|8 次|2|
+|3|2026-12-05 17:22|杠铃平板卧推（第 3 组）／3|合计外重60 kg|7 次|2|
+|4|2026-12-05 17:26|杠铃平板卧推（第 4 组）／4|合计外重60 kg|5 次|2|
+
+
+### 本周判断用到的历史
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|5|2026-11-20 18:19|上斜哑铃卧推／1|每只20 kg|10 次|2|
+|6|2026-11-20 18:23|上斜哑铃卧推／2|每只20 kg|8 次|2|
+|7|2026-11-20 18:27|上斜哑铃卧推／3|每只20 kg|7 次|2|
+|8|2026-11-20 18:31|上斜哑铃卧推／4|每只20 kg|6 次|2|
+|9|2026-11-20 18:35|绳索夹胸／1|第 4 档|12 次|2|
+|10|2026-11-20 18:39|绳索夹胸／2|第 4 档|12 次|2|
+|11|2026-11-20 18:43|绳索夹胸／3|第 4 档|12 次|2|
+|12|2026-11-26 18:03|杠铃平板卧推（第 1 组）／1|合计外重60 kg|11 次|2|
+|13|2026-11-26 18:07|杠铃平板卧推（第 2 组）／2|合计外重60 kg|8 次|2|
+|14|2026-11-26 18:11|杠铃平板卧推（第 3 组）／3|合计外重60 kg|7 次|2|
+|15|2026-11-26 18:15|杠铃平板卧推（第 4 组）／4|合计外重60 kg|6 次|2|
+|16|2026</p></details></article></div></section>
+<section id="early-next" hidden><h2>12/05 · 快捷完成 11 次后结束</h2><p>首组已记录。第 4 组尚无新结果，其余动作也未记录。点开标题可分别核实首组和上次末组。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="web/old/early/week-390-menu/download.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="follow/browser/before/early/quick.json" target="_blank" rel="noopener">快捷录入原组 ↗</a><a href="pre/before/early-390/first.png" target="_blank" rel="noopener">下次练前 ↗</a></div>
+    <a class="photo" href="web/old/early/week-390-menu/first.png" target="_blank" rel="noopener"><img src="web/old/early/week-390-menu/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>· 2026-11-30 至 12-06 · 截至周日14:00 · 已记 1 场 · 最近 12-05
+
+上次关注（月报截至 2026-11-30）杠铃平板卧推第 1 组，此前完成的工作组数需核对，约定 180 秒，最近两次实际休息均未填，不能确定相同，不更新原判断。杠铃平板卧推第 2、3 组、上斜哑铃卧推第 1、2、3、4 组、绳索夹胸第 1、2、3 组此前持平，本次没有新记录。杠铃平板卧推第 4 组没有新记录，是否回升仍待观察。胸大肌｜本周 1 场，无周内走势。11-26到 12-05，杠铃平板卧推（第 1 组，合计外重60 kg） 此前完成的工作组数待确认，本次 11 次另看。
+
+缺少可比的练前身体配对，不能据此判断恢复。
+
+## 下一步
+
+下次有安排时，杠铃平板卧推第 1 组，核对动作顺序和之前做过的组，只在同一位置对照。有安排时，轮到杠铃平板卧推第 4 组再看是否回升。
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+下次有安排且条件一致时再对照，旧成绩不作目标。未安排的组不加练。
+
+
+### 本周实绩
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|1|2026-12-05 17:14|杠铃平板卧推／1|合计外重60 kg|11 次|2|
+
+
+### 本周判断用到的历史
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|2|2026-11-20 18:07|杠铃平板卧推／2|合计外重60 kg|8 次|2|
+|3|2026-11-20 18:11|杠铃平板卧推／3|合计外重60 kg|7 次|2|
+|4|2026-11-20 18:15|杠铃平板卧推／4|合计外重60 kg|7 次|2|
+|5|2026-11-20 18:19|上斜哑铃卧推／1|每只20 kg|10 次|2|
+|6|2026-11-20 18:23|上斜哑铃卧推／2|每只20 kg|8 次|2|
+|7|2026-11-20 18:27|上斜哑铃卧推／3|每只20 kg|7 次|2|
+|8|2026-11-20 18:31|上斜哑铃卧推／4|每只20 kg|6 次|2|
+|9|2026-11-20 18:35|绳索夹胸／1|第 4 档|12 次|2|
+|10|2026-11-20 18:39|绳索夹胸／2|第 4 档|12 次|2|
+|11|2026-11-20 18:43|绳索夹胸／3|第 4 档|12 次|2|
+|12|2026-11-26 18:03|杠铃平板卧推／1|合计外重60 kg|11 次|2|
+|13|2026-11-26 18:07|杠铃平板卧推／2|合计外重60 kg|8 次|2|
+|</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="web/new/early/week-390-menu/download.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="follow/browser/after/early/quick.json" target="_blank" rel="noopener">快捷录入原组 ↗</a><a href="pre/after/early-390/first.png" target="_blank" rel="noopener">下次练前 ↗</a><a href="web/new/early/week-390-menu/action.png" target="_blank" rel="noopener">行动证据 ↗</a></div>
+    <a class="photo" href="web/new/early/week-390-menu/first.png" target="_blank" rel="noopener"><img src="web/new/early/week-390-menu/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>· 2026-11-30 至 12-06 · 截至周日14:00 · 已记 1 场 · 最近 12-05
+
+上次关注的杠铃平板卧推第 4 组，11/26 6 次，本次尚无新记录。12/05 首组已记 11 次，不能替第 4 组作答。上斜哑铃卧推、绳索夹胸本次未记录。
+
+缺少可比的练前身体配对，不能据此判断恢复。
+
+## 下一步
+
+下次计划有杠铃平板卧推第 4 组时再看，无需补练。
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+未记录的组仍待观察，不按零次计算。
+
+
+### 本周实绩
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|1|2026-12-05 17:14|杠铃平板卧推／1|合计外重60 kg|11 次|2|
+
+
+### 本周判断用到的历史
+
+|行|日期与时刻|动作／工作组位|负荷原值|实际值|自报 RIR|
+|---|---|---|---|---|---|
+|2|2026-11-20 18:07|杠铃平板卧推／2|合计外重60 kg|8 次|2|
+|3|2026-11-20 18:11|杠铃平板卧推／3|合计外重60 kg|7 次|2|
+|4|2026-11-20 18:15|杠铃平板卧推／4|合计外重60 kg|7 次|2|
+|5|2026-11-20 18:19|上斜哑铃卧推／1|每只20 kg|10 次|2|
+|6|2026-11-20 18:23|上斜哑铃卧推／2|每只20 kg|8 次|2|
+|7|2026-11-20 18:27|上斜哑铃卧推／3|每只20 kg|7 次|2|
+|8|2026-11-20 18:31|上斜哑铃卧推／4|每只20 kg|6 次|2|
+|9|2026-11-20 18:35|绳索夹胸／1|第 4 档|12 次|2|
+|10|2026-11-20 18:39|绳索夹胸／2|第 4 档|12 次|2|
+|11|2026-11-20 18:43|绳索夹胸／3|第 4 档|12 次|2|
+|12|2026-11-26 18:03|杠铃平板卧推／1|合计外重60 kg|11 次|2|
+|13|2026-11-26 18:07|杠铃平板卧推／2|合计外重60 kg|8 次|2|
+|14|2026-11-26 18:11|杠铃平板卧推／3|合计外重60 kg|7 次|2|
+|15|2026-11-26 18:15|杠铃平板卧推／4|合计外重60 kg|6 次|2|
+|16|2026-11-26 18:19|上斜哑铃卧推／1|每只20 kg|10 次|2|
+|17|2026-11-26 18:23|上斜哑铃卧推／2|每只20 kg|8 次|2|
+|18|2026-11-26 18:27|上斜哑铃卧推／3|每只20 k</p></details></article></div></section>
+<section id="plateau_easier-month" hidden><h2>同样 10 次 · 最近两次余力均为 3</h2><p>完整六场自报序列为 0、1、1、2、3、3。最近两场一样，整段仍有变化。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/plateau_easier-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/plateau_easier/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/plateau_easier/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜1 项持平。杠铃平板卧推第 1 组，6 场均为 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认下一次安排，不直接沿用历史负荷。下次先记下练前疲劳感受，核对同条件表现。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+下次同条件记录若改变，单独更新这一项。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/plateau_easier-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/plateau_easier/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/plateau_easier/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>杠铃平板卧推第 1 组 · 次数持平，自报余力增加，同样次数感觉更轻松，最近两次均为 3（0→1→1→2→3→3）。自报感受受动作幅度和休息影响，不能直接决定调重。胸大肌｜1 项持平。杠铃平板卧推第 1 组，6 场均为 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认下一次安排，不直接沿用历史负荷。下次先记下练前疲劳感受，核对同条件表现。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+下次同条件记录若改变，单独更新这一项。</p></details></article></div></section>
+<section id="plateau_harder_stable-month" hidden><h2>同样 10 次 · 最近两次余力均为 0</h2><p>相反序列为 3、2、2、1、0、0。零是有效自报，不能当成没有填写。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/plateau_harder_stable-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/plateau_harder_stable/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/plateau_harder_stable/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜1 项持平。杠铃平板卧推第 1 组，6 场均为 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认下一次安排，不直接沿用历史负荷。下次先记下练前疲劳感受，核对同条件表现。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+下次同条件记录若改变，单独更新这一项。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/plateau_harder_stable-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/plateau_harder_stable/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/plateau_harder_stable/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>杠铃平板卧推第 1 组 · 次数持平，自报余力减少，同样次数感觉更吃力，最近两次均为 0（3→2→2→1→0→0）。自报感受受动作幅度和休息影响，不能直接决定调重。胸大肌｜1 项持平。杠铃平板卧推第 1 组，6 场均为 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认下一次安排，不直接沿用历史负荷。下次先记下练前疲劳感受，核对同条件表现。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+下次同条件记录若改变，单独更新这一项。</p></details></article></div></section>
+<section id="break-week" hidden><h2>60 kg × 11 次和 65 kg × 8 次</h2><p>直接对照两版弹窗。两端都有记录，换重后不计算同重量差值。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/break-week.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/break/week-390/last.png" target="_blank" rel="noopener"><img src="web/old/break/week-390/last.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜本周 1 场，无周内走势。21 日到 26 日，杠铃平板卧推（第 1 组） 合计外重60 kg→合计外重65 kg，本次 8 次另看。杠铃平板卧推（第 2 组） 合计外重60 kg→合计外重65 kg，本次 7 次另看。
+
+杠铃平板卧推（第 1 组）缺少可比的练前身体配对，不能据此判断恢复。
+
+下次有安排时，杠铃平板卧推（第 1 组），确认器械、负荷口径与组位，记下实际完成量。杠铃平板卧推（第 2 组）另核对器械和负荷。
+
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+
+下次有同条件记录后，再比较同一组位。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/break-week.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/break/week-390/last.png" target="_blank" rel="noopener"><img src="web/new/break/week-390/last.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜本周 1 场，无周内走势。21 日到 26 日，杠铃平板卧推（第 1 组） 合计外重60 kg→合计外重65 kg，本次 8 次另看。杠铃平板卧推（第 2 组） 合计外重60 kg→合计外重65 kg，本次 7 次另看。
+
+杠铃平板卧推（第 1 组）缺少可比的练前身体配对，不能据此判断恢复。
+
+下次有安排时，杠铃平板卧推（第 1 组），确认器械、负荷口径与组位，记下实际完成量。杠铃平板卧推（第 2 组）另核对器械和负荷。
+
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+
+下次有同条件记录后，再比较同一组位。</p></details></article></div></section>
+<section id="step-month" hidden><h2>65 kg · 8、9、10 次</h2><p>同一新重量下次数提高，关注能否保持。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/step-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/step/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/step/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜1 项条件已变。负荷或执行条件改变（重量），分开看，不能跨条件判升降。杠铃平板卧推（合计外重60 kg）第 1 组，1 日至10 日，从 10 次增加到 12 次。杠铃平板卧推（合计外重65 kg）第 1 组，16 日至25 日，从 8 次增加到 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认这次使用的器械与负荷，在相同条件下记录实际完成量。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+只用新条件下的连续记录看变化，旧高点不作为目标。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/step-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/step/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/step/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>杠铃平板卧推 · 合计外重65 kg 下 8→9→10 次。11/16 换重，之前为合计外重60 kg，跨重量不计算升降。胸大肌｜1 项条件已变。负荷或执行条件改变（重量），分开看，不能跨条件判升降。杠铃平板卧推（合计外重60 kg）第 1 组，1 日至10 日，从 10 次增加到 12 次。杠铃平板卧推（合计外重65 kg）第 1 组，16 日至25 日，从 8 次增加到 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+计划允许时，看新重量下的提高能否保持。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+只用新条件下的连续记录看变化，旧高点不作为目标。</p></details></article></div></section>
+<section id="step_plateau-month" hidden><h2>65 kg · 10、10、10 次</h2><p>核对相近次数时的余力和动作执行。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/step_plateau-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/step_plateau/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/step_plateau/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜1 项条件已变。负荷或执行条件改变（重量），分开看，不能跨条件判升降。杠铃平板卧推（合计外重60 kg）第 1 组，1 日至10 日，从 10 次增加到 12 次。杠铃平板卧推（合计外重65 kg）第 1 组，3 场均为 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认这次使用的器械与负荷，在相同条件下记录实际完成量。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+只用新条件下的连续记录看变化，旧高点不作为目标。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/step_plateau-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/step_plateau/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/step_plateau/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>杠铃平板卧推 · 合计外重65 kg 下 10→10→10 次，持平。11/16 换重，之前为合计外重60 kg，跨重量不计算升降。胸大肌｜1 项条件已变。负荷或执行条件改变（重量），分开看，不能跨条件判升降。杠铃平板卧推（合计外重60 kg）第 1 组，1 日至10 日，从 10 次增加到 12 次。杠铃平板卧推（合计外重65 kg）第 1 组，3 场均为 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+计划允许时，次数持平，核对自报余力和动作执行。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+只用新条件下的连续记录看变化，旧高点不作为目标。</p></details></article></div></section>
+<section id="step_rebound-month" hidden><h2>65 kg · 12、11、10 次</h2><p>新段内连续回落，先查休息、动作执行和当天状态。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/step_rebound-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/step_rebound/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/step_rebound/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜1 项条件已变。负荷或执行条件改变（重量），分开看，不能跨条件判升降。杠铃平板卧推（合计外重60 kg）第 1 组，1 日至10 日，从 10 次增加到 12 次。杠铃平板卧推（合计外重65 kg）第 1 组，16 日至25 日，从 12 次回落到 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认这次使用的器械与负荷，在相同条件下记录实际完成量。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+只用新条件下的连续记录看变化，旧高点不作为目标。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/step_rebound-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/step_rebound/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/step_rebound/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>杠铃平板卧推 · 合计外重65 kg 下 12→11→10 次，连续回落。11/16 换重，之前为合计外重60 kg，跨重量不计算升降。胸大肌｜1 项条件已变。负荷或执行条件改变（重量），分开看，不能跨条件判升降。杠铃平板卧推（合计外重60 kg）第 1 组，1 日至10 日，从 10 次增加到 12 次。杠铃平板卧推（合计外重65 kg）第 1 组，16 日至25 日，从 12 次回落到 10 次。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+计划允许时，核对实际休息、动作执行和当天状态。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+只用新条件下的连续记录看变化，旧高点不作为目标。</p></details></article></div></section>
+<section id="short-pre" hidden><h2>九组计划 · 今日睡眠 225 分钟</h2><p>对照此前同源三晚中位数 450 分钟。先核对记录完整性，结合当前感受和热身判断。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="pre/before/short-390/signed.txt" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="pre/before/short-390/result.json" target="_blank" rel="noopener">操作与落点 ↗</a><a href="pre/before/short-390/review-body.png" target="_blank" rel="noopener">今日状态 ↗</a></div>
+    <a class="photo" href="pre/before/short-390/first.png" target="_blank" rel="noopener"><img src="pre/before/short-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>页面原文</summary><p>先记杠铃平板卧推
+
+按计划先记录杠铃平板卧推第 1 组。轮到第 2 个工作组时再核对。
+
+杠铃平板卧推
+看原组
+今天计划 · 第 1 组
+8–12 次
+合计外重 60 kg · 计划余力 2 次
+上次实绩 · 11/25
+12 次
+60 kg · 自报 RIR 2
+8
+12
+圆点为上次实绩，上次达到今天计划上限。
+
+最近 · 10→11→12 次
+
+第 3 组上次 6 次，比今天下限 8 次少 2 次。先确认是否有意进阶。
+
+上斜哑铃卧推第 2 组、上斜哑铃卧推第 3 组上次 7、6 次，比今天下限 8 次少 1、2 次。先确认是否有意进阶。
+
+自评无相关不适、不疲劳，热身如常再对照。
+
+记录杠铃平板卧推第 1 组
+稍后关注 · 杠铃平板卧推
+合计外重 60 kg · 第 2 组
+9→9→8 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 杠铃平板卧推
+合计外重 60 kg · 第 3 组
+8→8→6 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 上斜哑铃卧推
+每只 20 kg · 第 1 组
+10→9→8 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 上斜哑铃卧推
+每只 20 kg · 第 2 组
+9→8→7 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 上斜哑铃卧推
+每只 20 kg · 第 3 组
+8→7→6 次
+留意前序完成量。记录实际休息，看能否回升。
+练前状态
+核对今日状态
+主睡眠
+3 时 45 分
+少 225 分
+同源 3 晚中位数
+7 时 30 分
+单晚不能判断恢复 · 看参照
+
+哪组回升就只更新哪组。反复偏低再核对其他组和近期安排。
+
+查看杠铃平板卧推 · 原第 2 个工作组</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="pre/after/short-390/signed.txt" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="pre/after/short-390/result.json" target="_blank" rel="noopener">操作与落点 ↗</a><a href="pre/after/short-390/review-body.png" target="_blank" rel="noopener">今日状态 ↗</a></div>
+    <a class="photo" href="pre/after/short-390/first.png" target="_blank" rel="noopener"><img src="pre/after/short-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>页面原文</summary><p>先记杠铃平板卧推 · 第 1 组
+今天计划 · 第 1 组
+8–12 次
+合计外重 60 kg
+计划余力 2 次
+上次实绩 · 11/25
+12 次
+60 kg · 自报 RIR 2
+8
+12
+上次达到今天计划上限。
+看原组
+主睡眠 3 小时 45 分
+看依据
+同源 3 晚中位数 7 小时 30 分，少 225 分。
+先核对记录是否完整，结合感受和热身判断。
+
+自评无相关不适、不疲劳，热身如常再对照。
+
+记录杠铃平板卧推第 1 组
+稍后看杠铃平板卧推第 2 组
+合计外重 60 kg
+9→9→8 次
+计划余力 2 次
+上次第 1 组 12 次，实际休息未填。记录实际休息，看能否回升。同条件回升会削弱回落判断。
+其他关注 · 杠铃平板卧推 · 1 组
+其他关注 · 上斜哑铃卧推 · 3 组
+
+按计划先记录杠铃平板卧推第 1 组。轮到第 2 个工作组时再核对。
+
+同条件回升会削弱回落判断。哪组回升就只更新哪组。反复偏低再核对其他组和近期安排。
+
+核对今日状态
+查看杠铃平板卧推 · 原第 2 个工作组</p></details></article></div></section>
+<section id="different-pre" hidden><h2>第 2 组改为 5–7 次</h2><p>上次 8 次仅作参考。首组按独立的 8–12 次计划，不为观察后组而跳组。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="pre/before/different-390/signed.txt" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="pre/before/different-390/result.json" target="_blank" rel="noopener">操作与落点 ↗</a><a href="pre/before/different-390/review-later.png" target="_blank" rel="noopener">稍后关注 ↗</a><a href="pre/before/different-390/land.png" target="_blank" rel="noopener">首组落点 ↗</a></div>
+    <a class="photo" href="pre/before/different-390/first.png" target="_blank" rel="noopener"><img src="pre/before/different-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>页面原文</summary><p>先核对本场安排
+
+按计划先记录杠铃平板卧推第 1 组。轮到第 2 个工作组时再核对。
+
+杠铃平板卧推
+看原组
+今天计划 · 第 1 组
+8–12 次
+合计外重 60 kg · 计划余力 2 次
+上次实绩 · 11/25
+12 次
+60 kg · 自报 RIR 2
+8
+12
+圆点为上次实绩，上次达到今天计划上限。
+
+最近 · 10→11→12 次
+
+第 2 组上次 8 次，比今天上限 7 次多 1 次。先核对安排。
+
+上斜哑铃卧推第 2 组、上斜哑铃卧推第 3 组上次 7、6 次，比今天下限 8 次少 1、2 次。先确认是否有意进阶。
+
+自评无相关不适、不疲劳，热身如常再对照。
+
+核对本场安排
+如实记录杠铃平板卧推第 1 组
+稍后关注 · 杠铃平板卧推
+合计外重 60 kg · 第 2 组
+9→9→8 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 杠铃平板卧推
+合计外重 60 kg · 第 3 组
+8→8→6 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 上斜哑铃卧推
+每只 20 kg · 第 1 组
+10→9→8 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 上斜哑铃卧推
+每只 20 kg · 第 2 组
+9→8→7 次
+留意前序完成量。记录实际休息，看能否回升。
+稍后关注 · 上斜哑铃卧推
+每只 20 kg · 第 3 组
+8→7→6 次
+留意前序完成量。记录实际休息，看能否回升。
+练前状态
+核对今日状态
+主睡眠
+8 时 00 分
+多 30 分
+同源 3 晚中位数
+7 时 30 分
+单晚不能判断恢复 · 看参照
+
+同条件回升会削弱回落判断。哪组回升就只更新哪组。
+
+查看杠铃平板卧推 · 原第 2 个工作组</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="pre/after/different-390/signed.txt" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="pre/after/different-390/result.json" target="_blank" rel="noopener">操作与落点 ↗</a><a href="pre/after/different-390/review-later.png" target="_blank" rel="noopener">稍后关注 ↗</a><a href="pre/after/different-390/land.png" target="_blank" rel="noopener">首组落点 ↗</a></div>
+    <a class="photo" href="pre/after/different-390/first.png" target="_blank" rel="noopener"><img src="pre/after/different-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>页面原文</summary><p>先记杠铃平板卧推 · 第 1 组
+今天计划 · 第 1 组
+8–12 次
+合计外重 60 kg
+计划余力 2 次
+上次实绩 · 11/25
+12 次
+60 kg · 自报 RIR 2
+8
+12
+上次达到今天计划上限。
+看原组
+主睡眠 8 小时
+看依据
+同源 3 晚中位数 7 小时 30 分，多 30 分。
+单晚不能判断恢复。
+
+自评无相关不适、不疲劳，热身如常再对照。
+
+记录杠铃平板卧推第 1 组
+稍后看杠铃平板卧推第 2 组
+合计外重 60 kg
+9→9→8 次
+计划余力 2 次
+按今天 5–7 次的计划记录。上次 8 次仅作参考，不以超过上次为目标。
+其他关注 · 杠铃平板卧推 · 1 组
+其他关注 · 上斜哑铃卧推 · 3 组
+
+按计划先记录杠铃平板卧推第 1 组。轮到第 2 个工作组时再核对。
+
+按本次计划核对执行和实际休息，不用上次次数判断回升。
+
+核对今日状态
+核对本场安排
+查看杠铃平板卧推 · 原第 2 个工作组</p></details></article></div></section>
+<section id="one_higher-week" hidden><h2>最近少 2 次，同期高 1 次</h2><p>最近一场从 11 到 9。上周两场为 5 和 11，中位数 8。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/one_higher-week.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/one_higher/week-390/first.png" target="_blank" rel="noopener"><img src="web/old/one_higher/week-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜本周 1 场，无周内走势。21 日到 26 日，杠铃平板卧推 11→9 次（第 1 组，合计外重60 kg），比上次少 2 次，高点在上周 21 日，暂见一次下降。
+
+缺少可比的练前身体配对，不能据此判断恢复。
+
+下次有安排时，杠铃平板卧推，先记一项练前疲劳感受，再看同条件实绩，确认回落是否重复。
+
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+
+回到原水平会削弱持续下降的判断。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/one_higher-week.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/one_higher/week-390/first.png" target="_blank" rel="noopener"><img src="web/new/one_higher/week-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜本周 1 场，无周内走势。21 日到 26 日，杠铃平板卧推 11→9 次（第 1 组，合计外重60 kg），比上次少 2 次，高点在上周 21 日，暂见一次下降。
+
+缺少可比的练前身体配对，不能据此判断恢复。
+
+下次有安排时，杠铃平板卧推，先记一项练前疲劳感受，再看同条件实绩，确认回落是否重复。
+
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+
+回到原水平会削弱持续下降的判断。</p></details></article></div></section>
+<section id="m01-month" hidden><h2>两项卧推回落，夹胸持平</h2><p>11/16 见顶，11/25 回到月初记录。全月中位数和较短睡眠之后的反例仍可查。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/m01-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/m01/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/m01/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜2 项先升后回落，1 项持平。杠铃平板卧推、上斜哑铃卧推第 1 组，月初 8 次，16 日达到高点 12 次，连续 2 次回落至 10、8 次，回到月初记录。绳索夹胸第 1 组，6 场均为 12 次。截至 2026-11-29 的周报后，关注的组还没有新实绩。
+
+2 次回落前均睡了 7 小时 30 分钟。睡眠缩至 6 小时 45 分钟时，记录反而从 9 增至 10 次。仅凭睡眠解释不足，不能判断整体恢复。
+
+先确认下一次安排，不直接沿用历史负荷。下次看杠铃平板卧推、上斜哑铃卧推能否回升并保持，不必追平高点。保持器械、负荷和顺序可比，记下实际休息。不单凭全月中位数更高就加量。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+原条件下回升会削弱继续下降的判断。持平仅说明未再降，若再降先核对执行条件。只回升一项就分开看。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/m01-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/m01/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/m01/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜2 项先升后回落，1 项持平。杠铃平板卧推、上斜哑铃卧推第 1 组，月初 8 次，16 日达到高点 12 次，连续 2 次回落至 10、8 次，回到月初记录。绳索夹胸第 1 组，6 场均为 12 次。截至 2026-11-29 的周报后，关注的组还没有新实绩。
+
+2 次回落前均睡了 7 小时 30 分钟。睡眠缩至 6 小时 45 分钟时，记录反而从 9 增至 10 次。仅凭睡眠解释不足，不能判断整体恢复。
+
+先确认下一次安排，不直接沿用历史负荷。下次看杠铃平板卧推、上斜哑铃卧推能否回升并保持，不必追平高点。保持器械、负荷和顺序可比，记下实际休息。不单凭全月中位数更高就加量。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+原条件下回升会削弱继续下降的判断。持平仅说明未再降，若再降先核对执行条件。只回升一项就分开看。</p></details></article></div></section>
+<section id="incline_prior-month" hidden><h2>上斜第 2 组 · 15 到 8</h2><p>此前周报不能掩盖最近四次连续回落。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/incline_prior-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/incline_prior/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/incline_prior/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>上斜哑铃卧推第 2 组连续 4 次回落，15→8 次。第 1 组近期增加，第 3 组末两场持平。杠铃平板卧推第 2、3 组末次下降，第 1 组持平。绳索夹胸各组持平。截至 2026-11-22 的周报后，杠铃平板卧推第 1、2、3 组、上斜哑铃卧推第 1、2、3 组、绳索夹胸第 1、2、3 组有新实绩。
+
+同一部位的动作方向不同，不能用身体记录统一解释。
+
+先确认计划，不直接沿用历史负荷。下次按安排记录上斜哑铃卧推第 2 组的实际休息和动作执行。上次到这组前已完成 4 个工作组。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+同条件回升会削弱持续下降的判断。未复测的组仍待核对。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/incline_prior-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/incline_prior/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/incline_prior/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>上斜哑铃卧推第 2 组连续 4 次回落，15→8 次。第 1 组近期增加，第 3 组末两场持平。杠铃平板卧推第 2、3 组末次下降，第 1 组持平。绳索夹胸各组持平。截至 2026-11-22 的周报后，杠铃平板卧推第 1、2、3 组、上斜哑铃卧推第 1、2、3 组、绳索夹胸第 1、2、3 组有新实绩。
+
+同一部位的动作方向不同，不能用身体记录统一解释。
+
+先确认计划，不直接沿用历史负荷。下次按安排记录上斜哑铃卧推第 2 组的实际休息和动作执行。上次到这组前已完成 4 个工作组。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+同条件回升会削弱持续下降的判断。未复测的组仍待核对。</p></details></article></div></section>
+<section id="two_prior-month" hidden><h2>两处同等重要的回落</h2><p>平板首组和上斜第 2 组都需要核实。点击行动可以查到两项。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/two_prior-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/old/two_prior/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/two_prior/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜动作分化，1 项近期回落，1 项组位分化，1 项持平。近期方向不同。杠铃平板卧推（第 1 组），月初 9 次，17 日达到高点 15 次，连续 4 次回落至 8 次。杠铃平板卧推（第 2 组），前 12 场都是 12 次，末次从 12 次回落至 9 次。杠铃平板卧推（第 3 组），前 12 场都是 9 次，末次从 9 次回落至 7 次。上斜哑铃卧推（第 1 组），末次从 10 次增加至 11 次。上斜哑铃卧推（第 2 组），月初 9 次，17 日达到高点 15 次，连续 4 次回落至 8 次。上斜哑铃卧推（第 3 组），月内从 9 次 分步增加，最后 2 场均为 10 次。绳索夹胸（第 1 组），13 场均为 12 次。绳索夹胸（第 2 组），13 场均为 12 次。绳索夹胸（第 3 组），13 场均为 12 次。截至 2026-11-22 的周报后，杠铃平板卧推第 1、2、3 组、上斜哑铃卧推第 1、2、3 组、绳索夹胸第 1、2、3 组有新实绩。
+
+同一部位的动作方向不同，不能用身体记录统一解释。
+
+先确认下一次安排，不直接沿用历史负荷。先核对杠铃平板卧推（第 1 组）、杠铃平板卧推（第 2 组）、杠铃平板卧推（第 3 组）、上斜哑铃卧推（第 2 组）的动作执行和实际休息。上次做到杠铃平板卧推（第 2 组）前，已完成 1 个工作组。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+下次分别核对。回落的动作若回升，会削弱继续下降的判断。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/two_prior-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="web/receipts.json" target="_blank" rel="noopener">原组与点击 ↗</a></div>
+    <a class="photo" href="web/new/two_prior/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/two_prior/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>胸大肌｜动作分化，1 项近期回落，1 项组位分化，1 项持平。近期方向不同。杠铃平板卧推（第 1 组），月初 9 次，17 日达到高点 15 次，连续 4 次回落至 8 次。杠铃平板卧推（第 2 组），前 12 场都是 12 次，末次从 12 次回落至 9 次。杠铃平板卧推（第 3 组），前 12 场都是 9 次，末次从 9 次回落至 7 次。上斜哑铃卧推（第 1 组），末次从 10 次增加至 11 次。上斜哑铃卧推（第 2 组），月初 9 次，17 日达到高点 15 次，连续 4 次回落至 8 次。上斜哑铃卧推（第 3 组），月内从 9 次 分步增加，最后 2 场均为 10 次。绳索夹胸（第 1 组），13 场均为 12 次。绳索夹胸（第 2 组），13 场均为 12 次。绳索夹胸（第 3 组），13 场均为 12 次。截至 2026-11-22 的周报后，杠铃平板卧推第 1、2、3 组、上斜哑铃卧推第 1、2、3 组、绳索夹胸第 1、2、3 组有新实绩。
+
+同一部位的动作方向不同，不能用身体记录统一解释。
+
+先确认下一次安排，不直接沿用历史负荷。先核对杠铃平板卧推（第 1 组）、杠铃平板卧推（第 2 组）、杠铃平板卧推（第 3 组）、上斜哑铃卧推（第 2 组）的动作执行和实际休息。上次做到杠铃平板卧推（第 2 组）前，已完成 1 个工作组。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+下次分别核对。回落的动作若回升，会削弱继续下降的判断。</p></details></article></div></section>
+<section id="back-month" hidden><h2>背部训练 · 下拉与划船</h2><p>高位下拉第 2 组连续走低，末场两组合计 17 次。划船两组持平。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/back-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="reports/old/back-sets.json" target="_blank" rel="noopener">实绩原组 ↗</a></div>
+    <a class="photo" href="web/old/back/month-390/first.png" target="_blank" rel="noopener"><img src="web/old/back/month-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>高位下拉第 2 组连续 2 次回落，10→7 次。第 1 组持平（10 次）。坐姿绳索划船各组持平。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认计划，不直接沿用历史负荷。下次按安排记录高位下拉第 2 组的实际休息和动作执行。上次到这组前已完成 1 个工作组。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+同条件回升会削弱持续下降的判断。未复测的组仍待核对。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/back-month.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="reports/new/back-sets.json" target="_blank" rel="noopener">实绩原组 ↗</a></div>
+    <a class="photo" href="web/new/back/month-390/first.png" target="_blank" rel="noopener"><img src="web/new/back/month-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>高位下拉第 2 组连续 2 次回落，10→7 次。第 1 组持平（10 次）。坐姿绳索划船各组持平。
+
+没有可用的练前身体配对，仍能核对动作实绩。
+
+先确认计划，不直接沿用历史负荷。下次按安排记录高位下拉第 2 组的实际休息和动作执行。上次到这组前已完成 1 个工作组。
+
+状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。
+
+同条件回升会削弱持续下降的判断。未复测的组仍待核对。</p></details></article></div></section>
+<section id="squat-week" hidden><h2>跨年深蹲 · 三组合计 24 次</h2><p>两次训练跨年。首组增加 1 次，末组减少 1 次。无明确肌群归属，按动作看。</p><div class="pair"><article><h3>修前 · 4.26</h3><div class="tools"><a href="reports/old/squat-week.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="reports/old/squat-sets.json" target="_blank" rel="noopener">实绩原组 ↗</a></div>
+    <a class="photo" href="web/old/squat/week-390/first.png" target="_blank" rel="noopener"><img src="web/old/squat/week-390/first.png" alt="修前 · 4.26 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>按动作看｜本周 1 场，无周内走势。不同组位方向分化。2026-12-29到 2027-01-04，杠铃后蹲 合计外重50 kg。第 3 组 8→7 次，暂见一次下降。第 1 组 8→9 次。第 2 组 持平（8 次）。
+
+杠铃后蹲（第 3 组）缺少可比的练前身体配对，不能据此判断恢复。
+
+下次有安排时，杠铃后蹲（第 3 组），先核对实际休息和动作执行，确认回落是否重复。
+
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+
+回到原水平会削弱持续下降的判断。</p></details></article><article><h3>修后 · 4.27</h3><div class="tools"><a href="reports/new/squat-week.md" target="_blank" rel="noopener">阅读原文全文 ↗</a><a href="reports/new/squat-sets.json" target="_blank" rel="noopener">实绩原组 ↗</a></div>
+    <a class="photo" href="web/new/squat/week-390/first.png" target="_blank" rel="noopener"><img src="web/new/squat/week-390/first.png" alt="修后 · 4.27 · 产品实测"></a>
+    <details open><summary>签发摘录</summary><p>杠铃后蹲首组多 1 次，第 3 组少 1 次，其余 1 组持平。2026-12-29 至 2027-01-04，杠铃后蹲第 1 组 8→9、第 3 组 8→7 次，3 组合计均为 24 次。本周只记录 1 场，无周内走势。
+
+杠铃后蹲（第 3 组）缺少可比的练前身体配对，不能据此判断恢复。
+
+按计划顺序记录，轮到杠铃后蹲第 3 组时，核对实际休息和动作执行。
+
+状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。
+
+同条件下哪组回升，就单独更新那一组。</p></details></article></div></section></div>
+<footer>两版使用独立合成库，组 ID 和修订在同一份签发内核对。点击图片查看原尺寸。<div class="tools">
+<a href="input/cases.json">合成输入</a><a href="evidence/old.json">4.26 服务原文</a><a href="evidence/new.json">4.27 服务原文</a><a href="web/README.md">浏览器</a><a href="follow/README.md">跟进</a><a href="acceptance.csv">验收表</a>
+</div></footer></main>
+<script>
+const buttons=document.querySelectorAll('button[data-show]');
+function show(){
+ const selected=Array.from(buttons).find(btn=>btn.dataset.show===location.hash.slice(1))||buttons[0];
+ for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===selected));
+ for(const el of document.querySelectorAll('#pages>section'))el.hidden=el.id!==selected.dataset.show;
+}
+for(const btn of buttons)btn.onclick=()=>{history.replaceState(null,'','#'+btn.dataset.show);show()};
+addEventListener('hashchange',show);show();
+</script></html>
