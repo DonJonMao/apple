@@ -101,7 +101,7 @@ def visible(reading):
     ("bounds", "relation", "terms"),
     [
         ((7, 9), "inside", ("7–9 次", "范围内")),
-        ((10, 12), "below", ("10–12 次", "下限", "多 2 次", "有意进阶")),
+        ((10, 12), "below", ("10–12 次", "下限", "多 2 次", "核对今天的安排")),
         ((4, 6), "above", ("4–6 次", "上限", "超出上限 2 次")),
         ((8, 12), "floor", ("8–12 次", "下限")),
         ((6, 8), "ceiling", ("6–8 次", "上限")),
@@ -115,7 +115,7 @@ def test_current_target_is_bound_to_the_working_set(build, bounds, relation, ter
     today = review["today_reading"]
     line = visible(today)
     assert all(t in line for t in ("60 kg", "第 1 组", "今天", "8 次", *terms)), line
-    assert "未达标" not in line and "自动加" not in line
+    assert "有意进阶" not in line and "未达标" not in line and "自动加" not in line
     comparison = today["plan_comparison"]
     first = session["exercises"][0]
     current = first["sets"][0]

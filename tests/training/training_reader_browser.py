@@ -122,8 +122,16 @@ def verify_review(check, saved):
             assert task["sequence"] in card.inner_text()
             continue
         tile = card.locator(f'[data-testid="review-later"][data-set-id="{task["set_uuid"]}"]')
+        parent = tile.locator('xpath=ancestor::details[@data-testid="review-other"]')
+        if parent.count():
+            assert parent.get_attribute("data-instance-id") == task["instance_id"]
+            assert not parent.evaluate("n=>n.open")
+            parent.locator(":scope > summary").press("Enter")
         assert tile.is_visible() and tile.get_attribute("data-instance-id") == task["instance_id"]
         assert task["sequence"] in tile.inner_text() and task["prompt"] in tile.inner_text()
+        if parent.count():
+            parent.locator(":scope > summary").press("Escape")
+            assert not parent.evaluate("n=>n.open")
     return True
 
 

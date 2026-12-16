@@ -56,7 +56,8 @@ def test_positions_keep_revision_and_review_scope(train, name, variant):
         if load != 60:
             assert f"第 {i} 组" in text and f"{load} kg" in text
     if name == "gap":
-        assert "11–13" in text and "多 1 次" in text and "有意进阶" in text
+        assert "11–13" in text and "多 1 次" in text and "核对今天的安排" in text
+        assert "有意进阶" not in text
     if name in ("base", "gap", "third"):
         assert all(v in text for v in ["第 2 组", "回升", "实际休息"])
         assert [p["value"] for p in groups[1]["points"]] == [10, 9, 8]

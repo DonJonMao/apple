@@ -335,6 +335,7 @@ def _record(p, display):
     return {**{k: p.get(k) for k in (
         "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
         "exercise_id", "exercise", "exercise_position", "prior_completed_work_sets", "set_position",
+        "set_started_at", "rest_inferred", "rest_planned", "rpe", "rpe_scale", "planned_work_sets",
         "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rir_qualifier", "rest_seconds", "rest_recorded_method", "sleep",
         "physiology", "comparison_eligible", "limitations", "late_body", "mode", "phase", "source_event_id",
         "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display}
@@ -656,7 +657,8 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     ordered = sorted(records.values(), key=lambda p: (
         instant(p["occurred_at"]), p["exercise_position"] or 0, p["set_position"] or 0))
     from .report_graph import project
-    graph = project(targets, all_facts, inventory, actions, weekly, focus)
+    graph = project(targets, all_facts, inventory, actions, weekly, focus,
+                    preferred=references["action"] if weekly else ())
     if graph and not weekly and len(graph["scopes"]) == 1:
         scope = graph["scopes"][0]
         highlight = scope.get("highlight")
@@ -702,6 +704,10 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             # per-action display label adds the set position a second time.
             followups = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
             brief["finding"] = main + handoff(followups, monthly=True, claims=claims)
+    if graph and len(graph["scopes"]) == 1:
+        from .report_synthesis import bind_summary
+
+        bind_summary(graph["scopes"][0], brief, claims, references if weekly else None)
     if weekly or targets:
         if weekly:
             links = _brief_links(evidence, references)
@@ -746,7 +752,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-11", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-12", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,

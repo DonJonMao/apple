@@ -311,6 +311,8 @@ def _training_context(events, rows):
             instances.update({i["id"]: i for i in value.get("exercises", [])})
         elif event.get("entity_type") == "session_exercise":
             instances[value["id"]] = value
+    work_entries = Counter(row["session_id"] for row in rows if row.get("set_type") == "work"
+                           and (row.get("completion_state") in {"completed", "aborted"} or row.get("conflicted")))
     by_session, details = defaultdict(list), {}
     for row in rows:
         if row.get("completion_state") == "completed" and not row.get("conflicted"):
@@ -323,7 +325,11 @@ def _training_context(events, rows):
             work_prefix.append(work_prefix[-1] + (row.get("set_type") == "work"))
         for row in items:
             count = bisect_left(ended, instant(row.get("started_at") or row["ended_at"]))
+            instance = instances.get(row.get("session_exercise_id"), {})
+            slots = (instance.get("planned") or {}).get("sets") or ()
             details[row["set_uuid"]] = {
+                "only_work_set": work_entries[row["session_id"]] == 1 and row.get("set_type") == "work",
+                "planned_work_sets": sum(s.get("set_type", "work") == "work" for s in slots) or None,
                 "exercise_position": instances.get(row.get("session_exercise_id"), {}).get("position"),
                 "prior_completed_work_sets": work_prefix[count],
                 "prior_set_refs": [p["set_uuid"] for p in items[:count]],

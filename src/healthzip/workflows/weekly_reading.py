@@ -218,9 +218,9 @@ def _change(group, records, *, show_dates=True, show_task=False, compact=False, 
         safety = {"pain_or_quality_restriction", "repeated_session_instance"}
         if reason and (not f.get("unconfirmed") or safety.intersection(last["limitations"])):
             return f"{name}{task}实记 {value}，{reason}，不判升降"
-        if f.get("unconfirmed"):
-            from .report_attempts import actual_label
+        from .report_attempts import actual_label
 
+        if f.get("unconfirmed"):
             previous = records.get(w["stopped_ref"])
             shown = ""
             if (previous and not last.get("previous_uncertain")
@@ -246,6 +246,12 @@ def _change(group, records, *, show_dates=True, show_task=False, compact=False, 
                         why = old + "→" + load
                 elif w["barrier"] in ("order", "prior_work"):
                     why = _execution_barrier(w, before, last)
+                    if w.get("prior_work_unknown"):
+                        missing = ("两次均" if before.get("prior_completed_work_sets") is None
+                                   and last.get("prior_completed_work_sets") is None else
+                                   "上次" if before.get("prior_completed_work_sets") is None else "本次")
+                        recorded = f"上次 {actual_label(before)}，" if len(group) == 1 else ""
+                        why = f"{recorded}{missing}缺组开始时刻，{why}"
                 elif _restriction(before):
                     why = "上次" + _restriction(before)
             return f"{name}{task} {previous}{why}，本次 {value}另看"
@@ -594,7 +600,9 @@ def _next_step(relevant, focus, plans):
     if focus == "order":
         task = _order_task(lead, plans.get(lead["series_id"], {}))
         if lead["week"]["barrier"] == "prior_work":
-            return task, "补记每组开始时刻，确认此前完成的工作组数后再对照。"
+            if lead["week"].get("prior_work_unknown"):
+                return "留意做到这组之前已完成哪些工作组", "缺组开始时刻时先看两次实记，记不清无需补填。"
+            return task, "此前完成的工作组数不同，执行条件一致时再对照。"
         if lead["week"]["direction"] != "fall":
             return task, "顺序一致时再看同组实绩，不能据此确定原因。"
         return task, "同顺序下再看是否回升，一次变化不能确定原因。"

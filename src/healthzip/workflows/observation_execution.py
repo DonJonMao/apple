@@ -65,6 +65,11 @@ def comparison_note(action):
     order_changed = {"exercise_position", "prior_completed_work_sets"}.intersection(
         action.get("followup_condition_changes", ())
     )
+    if pair.get("missing_start") and len(recent) < 2:
+        return (
+            f"{_stamp(anchor, points, zone)}记录 {anchor['value']:g} {unit}，"
+            f"{_stamp(now, points, zone)}记录 {now['value']:g} {unit}，前序训练量待核"
+        )
     if order_changed and len(recent) < 2:
         return f"{_stamp(now, points, zone)}记录 {now['value']:g} {unit}，不同位置分开看"
     if len(recent) >= 3:
@@ -128,6 +133,20 @@ def _effort(p):
     return f"{p['rir']:g}" if p.get("rir") is not None else "未填"
 
 
+def start_note(points, *, pretraining=False):
+    missing = [p for p in points if p.get("prior_completed_work_sets") is None]
+    if len(missing) == len(points):
+        subject = "两次都" if len(points) == 2 else "各次都"
+    elif len(points) == 2:
+        if pretraining:
+            subject = "上次" if missing[-1] is points[-1] else "再前一次"
+        else:
+            subject = "本次" if missing[-1] is points[-1] else "上次"
+    else:
+        subject = "、".join(_day(p["date"]) for p in missing[-2:])
+    return subject + "缺组开始时刻，组前已完成的训练量待核实"
+
+
 def execution_note(action, *, detail=False, pretraining=False):
     """Do not choose between reported effort and rest when both changed."""
     pair = action["followup"]
@@ -137,13 +156,26 @@ def execution_note(action, *, detail=False, pretraining=False):
     changes = set(action.get("followup_condition_changes", ()))
     parts = []
     if "exercise_position" in changes:
-        parts.append("动作顺序有变")
+        parts.append(
+            "动作顺序待确认"
+            if any(p.get("exercise_position") is None for p in points)
+            else "动作顺序有变"
+        )
     if "prior_completed_work_sets" in changes:
-        parts.append("此前完成的工作组数需核对")
+        parts.append(
+            start_note(points, pretraining=pretraining)
+            if pair.get("missing_start")
+            else "此前完成的工作组数有变"
+        )
     if (
         changes & {"rest_seconds", "rest_recorded_method"}
         or points[-1].get("rest_seconds") is not None
     ):
+        if pair.get("missing_start"):
+            protocol = (points[-1].get("condition") or {}).get("protocol") or {}
+            value = str(protocol.get("rest_protocol") or "")
+            if value.endswith("s") and value[:-1].isdigit():
+                parts.append(f"约定休息 {value[:-1]} 秒")
         parts.append(_rest_note(points, recent, pretraining))
         if len(points) > 2 and changes & {"rest_seconds", "rest_recorded_method"}:
             parts.append(f"{_day(anchor['date'])}原组休息{_rest(anchor)}")
@@ -155,7 +187,11 @@ def execution_note(action, *, detail=False, pretraining=False):
                 if all(p.get("rest_recorded_method") for p in points)
                 else "休息记录方式待确认"
             )
-        if "rest_seconds" in changes and any(p.get("rest_seconds") is None for p in points):
+        if (
+            "rest_seconds" in changes
+            and not pair.get("missing_start")
+            and any(p.get("rest_seconds") is None for p in points)
+        ):
             parts.append("与原组比较，休息待确认" if len(recent) >= 2 else "休息待确认")
     elif (
         changes
@@ -186,6 +222,8 @@ def next_check(action, *, pretraining=False):
     pair = action["followup"]
     changes = set(action["followup_condition_changes"])
     old, now = [pair["from_ref"], *pair["history"]][-2:]
+    if pair.get("missing_start"):
+        return "下次留意做到这组前已完成哪些工作组，记不清无需补填"
     if changes & {"exercise_position", "prior_completed_work_sets"}:
         return "核对动作顺序和之前做过的组，只在同一位置对照"
     effort = "和自报余力" if changes & {"rir", "rir_interval", "rir_qualifier"} else ""

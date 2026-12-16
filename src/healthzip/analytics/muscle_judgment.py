@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.9.0"
+VERSION = "muscle-judgment-facts-1.10.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -82,6 +82,8 @@ def _point(row, track, scope, lower, upper, day_zero, zone, event_bindings):
             "phase": "in_period" if in_period else "before_session" if scope["kind"] == "pretraining" else "reference",
             "exercise_id": track["exercise_id"], "exercise": track["exercise"], "condition": condition,
             "exercise_position": row.get("exercise_position"), "set_position": track.get("position"),
+            "planned_work_sets": row.get("planned_work_sets"), "set_started_at": onset,
+            "only_work_set": row.get("only_work_set") is True,
             "prior_completed_work_sets": row.get("prior_completed_work_sets") if onset else None,
             "mode": mode, "unit": "repetitions" if mode == "repetitions" else track.get("unit"), "value": value,
             "reps": row.get("reps"), "duration_s": row.get("duration_s"), "distance_m": row.get("distance_m"),
@@ -477,10 +479,10 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
                           "exercise_id", "set_position", "condition", "mode", "load", "load_unit", "unit",
                           "rest_seconds", "rest_recorded_method", "rir_qualifier", "rir_interval",
                           "quality", "pain_flag", "limitations", "comparison_eligible", "available_at", "date", "value", "rir",
-                          "exercise_position", "prior_completed_work_sets", "attribution", "sleep", "physiology", "late_body",
+                          "exercise_position", "set_started_at", "only_work_set", "prior_completed_work_sets", "attribution", "sleep", "physiology", "late_body",
                           "same_task_repeatability")
     if scope["kind"] in {"week", "month"}:
-        fingerprint_fields += ("rest_planned", "rest_inferred", "stop_reason", "previous_actual_ref", "previous_actual_time", "previous_uncertain")
+        fingerprint_fields += ("planned_work_sets", "rest_planned", "rest_inferred", "stop_reason", "previous_actual_ref", "previous_actual_time", "previous_uncertain")
     case = {"version": VERSION, "target_id": meta["target_id"], "target_label": meta["label_zh"], "scope": scope,
             "attribution": {"basis": sorted(bases),
                             "declarations": [unique[key] for key in sorted(unique)],

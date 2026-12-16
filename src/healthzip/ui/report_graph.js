@@ -45,13 +45,17 @@
     // endpoint status, coverage or recommendations for a historical issuance.
     const legacy = view.version === "working-set-graph-1";
     root.classList.toggle("hz-current",!legacy);
-    const annotated = view.version === "working-set-graph-4";
+    const indexed = view.version === "working-set-graph-5";
+    root.classList.toggle("hz-indexed", indexed);
+    const annotated = indexed || view.version === "working-set-graph-4";
     const current = annotated || view.version === "working-set-graph-3";
     const reserve = p => p.rir_label ?? show(p.rir,"次");
     const actual = p => p.actual_label || show(p.value,p.unit);
     const weekly = view.period === "week";
     let scope = scopes[0], mode = weekly ? "last" : "month";
     const selectedSessions=new Map();
+    const selectedTables=new Map();
+    const openedRows=new Set();
     const point = ref => marks[ref];
     const timing = p => day(p.date) + " " + p.local_time;
     const trackKey = i => i < 26 ? String.fromCharCode(65+i) : "行"+(i+1);
@@ -98,8 +102,10 @@
         const details=elem("details","",elem("summary","","原组与修订"));
         const source = [
           "原组修订 "+p.revision+" · "+ref, "实例 "+p.session_exercise_id, "训练场次 "+p.session_id,
+          p.equipment_instance_id?"器械实例 "+p.equipment_instance_id:null,
           p.occurred_at+" · 可见于 "+(p.available_at||"未注明"),
           [p.load_basis,p.load_unit].filter(Boolean).join(" · "), p.source_event_id,
+          p.rpe!=null?"RPE "+p.rpe+" · "+(p.rpe_scale||"量表未记"):null,
           p.raw_stop_reason?"停止原因 "+p.raw_stop_reason:null,
         ];
         if(night) source.push("睡眠 "+night.ended_at,night.available_at?"可见于 "+night.available_at:null,
@@ -137,6 +143,11 @@
     }
 
     function renderBody(container,rows,brief,guide) {
+      if(indexed&&scope.action_refs?.length){
+        const selected=new Set(scope.action_refs);
+        const primary=rows.filter(r=>r.refs.some(ref=>selected.has(ref)));
+        if(primary.length)rows=[...primary,...rows.filter(r=>!primary.includes(r))];
+      }
       const pairs=rows.flatMap(r=>r.pairs);
       const annotations=rows.flatMap(r=>r.evidence||[]);
       const refs=new Set([...pairs.flat(),...annotations.flatMap(e=>e.refs)]);
@@ -150,15 +161,17 @@
         return;
       }
       let sleepLine;
-      if(weekly&&pairs.length){
-        const [a,b]=pairs[0].map(point);
+      if(weekly&&pairs.length&&scope.synthesis!=="split"){
+        const selected=indexed&&pairs.find(pair=>pair.every(id=>scope.action_refs?.includes(id)));
+        const [a,b]=(selected||pairs[0]).map(point);
         const moment=x=>day(x.date)+"　"+hours(sleep[x.night]?.minutes);
-        if(pairs.every(pr=>point(pr[0]).night===a.night && point(pr[1]).night===b.night)){
+        if(selected||pairs.every(pr=>point(pr[0]).night===a.night && point(pr[1]).night===b.night)){
           sleepLine=div("hz-sleep-times",strong(moment(a)),span("hz-note","→"),strong(moment(b)));
         }
       }
+      const topic=indexed&&!weekly&&!guide.sleep&&!guide.sleep_coverage?"身体记录与限制":scope.body_label||"身体记录";
       const key=legacy?(weekly?"最近两次主睡眠":"练前主睡眠"):
-        (weekly?"最近对照":"全月")+" · "+(scope.body_label||"身体记录");
+        (weekly?"最近对照":"全月")+" · "+topic;
       const label=legacy?"看配对":"看依据";
       const notes=[...new Set(annotations.map(e=>e.note).filter(Boolean))];
       const title=label+" · "+scope.label;
@@ -174,7 +187,7 @@
         const alert=evidence("hz-attempt",item.note,item.refs,item.note,item.note+" ›");
         (item.active?task:foot).append(alert);
       }
-      if(!legacy&&weekly){
+      if(!legacy&&!indexed&&weekly){
         const opposite=rows.filter(r=>r.last.delta * r.aligned.delta < 0);
         for(const row of opposite){
           const text=(rows.length>1?row.label+" · ":"")+comparison(row);
@@ -183,7 +196,28 @@
         if(mode==="aligned"&&rows.some(r=>r.last.delta!=null))
           task.append(div("hz-note","上方标题比同期中位数，下面按最近记录核对。"));
       }
-      task.append(div("hz-step",guide.next||brief.action),div("hz-safety",guide.safety||brief.safety),div("hz-update",guide.change||brief.update));
+      const action=guide.next||brief.action;
+      const follow=scope.followup_focus;
+      const refs=scope.action_refs||follow?.refs;
+      if(indexed&&refs?.length){
+        const heading=weekly&&mode==="aligned"?"下一步 · 依据最近记录":"下一步";
+        const evidenceLabel=follow?"上次关注与原组":"看原组";
+        const detail=follow?.status==="awaiting_observation"?
+          follow.reason+"本周其余实记可点按报告标题核对。":follow?.reason||"";
+        const step=evidence("hz-step",heading+" · "+action+" · "+evidenceLabel,refs,detail,
+          span("hz-between",span("hz-caption",icon("target"),heading),span("hz-more",evidenceLabel+" ›")),
+          span("hz-step-label",action));
+        task.replaceChild(step,task.firstChild);
+      } else task.append(div("hz-step",action));
+      task.append(div("hz-safety",guide.safety||brief.safety),div("hz-update",guide.change||brief.update));
+      if(indexed&&follow?.sources?.length){
+        const more=elem("details","hz-follow",elem("summary","","上次关注 · 查看签发来源"));
+        for(const source of follow.sources){
+          const kind=({week:"周报",month:"月报"})[source.kind]||"签发原件";
+          more.append(div("hz-note",kind+" · 截至 "+source.cutoff_time.replace("T"," "),div("hz-source",source.source_id)));
+        }
+        task.append(more);
+      }
       return task;
     }
     const body=div("hz-graph-body");
@@ -221,7 +255,10 @@
         b.setAttribute("aria-label",legacy?b.textContent:b.textContent+" · "+scopes[i].titles[mode]);
       });
       const multi=scopes.length>1;
-      const headline=elem("h2","hz-headline",scope.highlight?.title||scope.titles[mode]);
+      const title=scope.highlight?.title||scope.titles[mode];
+      const finding=scope.finding_refs?.[mode];
+      const headline=elem("h2","hz-headline",indexed&&finding?.length?
+        evidence("hz-finding",title+" · 看原组",finding,scope.notes?.[mode]||"",title,span("hz-more"," ›")):title);
       headline.dataset.hzMonthlyFirstFinding="true"; headline.setAttribute("aria-live","polite");
       const meta=weekly?day(view.start)+" 至 "+day(view.end):view.start.slice(0,7)+" · 截至 "+day(view.end);
       const amount=scope.sessions+" 场";
@@ -233,12 +270,13 @@
       const extent=(weekly?"全周 ":"全月 ")+(stopped?"有完成组的训练 ":"")+coverage.sessions+" 场 "+coverage.recorded_work_sets+" 组"+
         (stopped?" · 另有 "+stopped+" 组中止":"")+
         (multi?" · 当前"+scope.label+" "+amount:"");
-      const latest="最近完成 "+lastDate+(weekly&&scope.sessions===1?"，无周内走势":"");
+      const latest="最近完成 "+lastDate+(weekly&&scope.sessions===1&&!scope.notes?.[mode]?"，无周内走势":"");
       const graph=div("hz-sheet hz-plot");
       const aside=div("hz-side");
       const foot=div("hz-chart-links");
       const context=div("hz-header",div("hz-kicker",icon("calendar"),meta+"　·　"+scope.label),headline,
         div("hz-note",legacy?sub:extent+" · "+latest));
+      if(indexed&&scope.notes?.[mode])context.append(div("hz-coverage",scope.notes[mode]));
       if(annotated&&!weekly)highlights(context);
       const task=taskCard(rows,brief,guide,foot);
       const grid=div("hz-grid");
@@ -253,7 +291,7 @@
           }
           aside.append(others);
         }
-        if(scope.partial_body||scope.sessions>6||rows.length>4){
+        if(scope.partial_body||scope.sessions>6||rows.length>4||(indexed&&!weekly&&guide.sleep)){
           grid.classList.add("hz-facts-first");
           grid.append(aside,facts,graph);
         } else grid.append(aside,graph,facts);
@@ -289,12 +327,21 @@
         }
         if(unconfirmed.length!==rows.length){
           if(unconfirmed.length)graph.append(div("hz-caption","各组原始轨迹 · 待确认的记录分开列示"));
-          drawMonth(graph,rows,foot,aside);
+          if(indexed&&scope.tables?.length){
+            drawTables(graph);
+            const full=elem("details","hz-all-tracks",elem("summary","","全场轨迹、换序和身体记录"));
+            const tracks=div("hz-plot");
+            full.append(tracks);
+            graph.append(full);
+            drawMonth(tracks,rows,foot,aside);
+          } else drawMonth(graph,rows,foot,aside);
         }
       }
+      const pending=indexed&&scope.pending?.length?elem("details","hz-median",elem("summary","","其他待跟进的原组")):null;
+      if(pending)foot.append(pending);
       for(const q of scope.pending||[]){
         const text=q.label+" · "+q.note;
-        (legacy?graph:foot).append(q.refs.length?evidence("hz-question",q.label,q.refs,q.note,text+" ›"):div("hz-note",text));
+        (legacy?graph:pending||foot).append(q.refs.length?evidence("hz-question",q.label,q.refs,q.note,text+" ›"):div("hz-note",text));
       }
       if(legacy){
         renderBody(aside,rows,brief,guide);
@@ -307,7 +354,11 @@
         const tableRows=elem("tbody");
         for(const r of rows) for(const ref of r.refs){
           const p=point(ref);
-          tableRows.append(elem("tr","",...[timing(p),identity(p),actual(p),rest(p),reserve(p)].map(v=>elem("td","",v))));
+          const key=indexed?evidence("hz-value-source",timing(p)+" · "+identity(p)+" · "+actual(p),[ref],"",identity(p)+" ›"):identity(p);
+          const record=elem("tr","",...[timing(p),key,actual(p),rest(p),reserve(p)].map(v=>elem("td","",v)));
+          record.dataset.ref=ref;
+          record.dataset.revision=p.revision;
+          tableRows.append(record);
         }
         const table=elem("table","",elem("thead","",elem("tr","",...["日期","动作 / 工作组","完成","实际休息","余力"].map(v=>elem("th","",v)))),tableRows);
         details.append(table);
@@ -317,6 +368,7 @@
 
     function drawWeek(graph,rows) {
       const aligned=mode==="aligned";
+      if(indexed)rows=[...rows].sort((a,b)=>a.order_index[mode]-b.order_index[mode]);
       const controls=div("hz-toggle hz-glass");
       for(const [value,label] of [["last","比上次"],["aligned","比上周同期"]]){
         const change=button("",label,()=>{
@@ -344,12 +396,22 @@
       });
       const shared=new Set(labels.map(x=>x.join("|"))).size===1;
       const legend=([a,b])=>div("hz-legend",span("hz-prev",a),span("hz-latest",b));
-      if(shared)graph.append(legend(labels[0]));
+      if(shared&&(!indexed||aligned||rows.some(r=>r.last.delta!=null)))graph.append(legend(labels[0]));
       if(aligned){
         const dates=rows[0].aligned.windows;
         graph.append(div("hz-note hz-dates","各期中位数 · "+dates.map(([a],i)=>day(a)+" 至 "+day(rows[0].aligned.through[i])).join(" 对 ")));
       }
+      const count=indexed?rows.filter(r=>r.fold[mode]).length:0;
+      const others=count?elem("details","hz-held",elem("summary","","其余 "+count+" 个持平组")):null;
+      const plot=graph;
+      if(others){
+        others.open=openedRows.has(scope);
+        others.addEventListener("toggle",()=>{
+          if(others.isConnected)others.open?openedRows.add(scope):openedRows.delete(scope);
+        });
+      }
       for(const [i,r] of rows.entries()){
+        graph=others&&r.fold[mode]?others:plot;
         const pair=r[mode];
         if(pair.tied){
           if(!shared)graph.append(legend(labels[i]));
@@ -364,7 +426,26 @@
         const refs=omitted.length?[...pair.refs,...omitted]:pair.evidence_refs||(pair.refs.length?pair.refs:r.refs);
         const delta=signed(pair.delta,r.unit);
         const note=pair.reason||(pair.delta==null?"缺少连续、可比的"+(aligned?"同期样本":"上次记录"):"");
-        const label=r.name+" "+group(r)+" "+r.load+"，"+labels[i][0]+" "+show(pair.before,r.unit)+"，"+labels[i][1]+" "+show(pair.after,r.unit)+"，"+delta;
+        const [previous,latest]=labels[i];
+        if(indexed&&pair.delta==null&&!aligned){
+          // Ineligible endpoints are separate observations, never a zero or a delta.
+          const first=pair.previous_load!=null?
+            previous+" · "+pair.previous_load+" · "+show(pair.display_before,r.unit):
+            (refs.length===1?"暂无上次记录":"上次未能唯一对应");
+          const second=latest+" · "+r.load+" · "+show(pair.after,r.unit);
+          const label=[r.name+" "+group(r),first,second,note,"分开看"].join("，");
+          const entry=evidence("hz-week-row hz-parallel",label,refs,"",
+            span("hz-between",strong(r.name+" "+group(r)),span("hz-more","分开看 ›")),
+            span("hz-reading",first),span("hz-reading",second),span("hz-barrier",note));
+          entry.dataset.row=i;
+          graph.append(entry);
+          if(r.context)graph.append(div("hz-condition",r.context));
+          if(r.followup&&!scope.followup_focus)
+            graph.append(evidence("hz-question","上次关注 · "+r.name+" "+group(r),r.followup.refs,r.followup.note,r.followup.note+" ›"));
+          continue;
+        }
+        const alignedValue=n=>indexed&&aligned&&n==null?"无可比中位数":show(n,r.unit);
+        const label=r.name+" "+group(r)+" "+r.load+"，"+previous+" "+alignedValue(pair.before)+"，"+latest+" "+alignedValue(pair.after)+"，"+delta;
         const name=legacy?span("hz-row-label",strong(r.name),span("hz-note",(positions.size===1?"":group(r)+" · ")+r.load)):
           span("hz-row-label",strong(r.label),span("hz-note",r.load));
         const bars=span("hz-bars");
@@ -380,14 +461,101 @@
           (omitted.length?"。另列本周未计入中位数的实记 "+omitted.length+" 组":""):"";
         const item=evidence("hz-week-row",label,refs,detail||note,name,bars,span("hz-delta"+(pair.delta < 0?" fall":""),delta+" ›"));
         item.dataset.row=i;graph.append(item);
-        if(!legacy&&aligned&&!r.last.tied&&r.last.delta * r.aligned.delta >= 0)
+        if(!legacy&&!indexed&&aligned&&!r.last.tied&&r.last.delta * r.aligned.delta >= 0)
           graph.append(div("hz-note hz-compare",comparison(r)));
         if(r.context)graph.append(div("hz-condition",r.context));
         if(note)graph.append(div("hz-note hz-barrier",note));
-        if(r.followup && (r.followup.status!=="observed_level" || r.followup.refs.length===2)){
+        if((!indexed||!aligned)&&r.followup && (r.followup.status!=="observed_level" || r.followup.refs.length===2)){
           graph.append(evidence("hz-question","上次关注 · "+r.name+" "+group(r),r.followup.refs,r.followup.note,r.followup.note+" ›"));
         }
       }
+      if(others)plot.append(others);
+    }
+
+    function drawTables(graph){
+      // Keep the signed session grouping, including excluded sets. Repeated or
+      // different group positions are labelled in-place, never filled with 0.
+      const tables=scope.tables;
+      const initial=selectedTables.get(scope)||tables.find(t=>
+        t.rows.some(row=>row.refs.some(ref=>scope.action_refs?.includes(ref))))||tables[0];
+      const tabs=div("hz-exercises");
+      const content=div("hz-exercise-table");
+      content.setAttribute("aria-live","polite");
+      function choose(table){
+        selectedTables.set(scope,table);
+        [...tabs.children].forEach((btn,i)=>btn.setAttribute("aria-pressed",String(tables[i]===table)));
+        const rows=table.rows;
+        const units=new Set(rows.flatMap(row=>row.refs.map(ref=>point(ref).unit)));
+        const loads=new Set(rows.flatMap(row=>row.loads));
+        const uniform=loads.size===1,oneUnit=units.size===1;
+        const title=[table.name,uniform?[...loads][0]:null,oneUnit?"单位 "+[...units][0]:null].filter(Boolean).join(" · ");
+        content.replaceChildren(strong(title));
+        const message=(table.show_changes?"":table.note)+(table.changes||"");
+        if(message)content.append(div("hz-table-note",message));
+        const common=rows.every(row=>String(row.positions)===String(rows[0].positions));
+        const together=common&&rows[0].positions.length<=4;
+        const hasTotal=rows.some(row=>row.total!=null&&row.refs.length>1);
+        const slots=rows[0].positions.length+Number(hasTotal);
+        const name=position=>position?"第 "+position+" 组":"组位待核对";
+        if(together){
+          content.classList.add("hz-uniform");
+          content.style.setProperty("--columns",slots);
+          const header=div("hz-day-head",span("","日期"));
+          rows[0].positions.forEach((pos,n,all)=>{
+            const edge=all.length>1&&rows.every(row=>row.total!=null&&row.planned)&&(n===0||n===all.length-1);
+            const label=edge?(n===0?"首组":"末组 "+pos):name(pos);
+            header.append(span("",label));
+          });
+          if(hasTotal)header.append(span("","合计"));
+          content.append(header);
+        }else content.classList.remove("hz-uniform");
+        const uniqueDays=new Set(rows.map(row=>row.date)).size===rows.length;
+        for(const row of rows){
+          const when=uniqueDays?day(row.date):timing(point(row.refs[0]));
+          const dayLabel=span("hz-day-label",strong(when),span("hz-note","余力"));
+          const strip=div("hz-day-row",dayLabel);
+          const rowLoads=new Set(row.loads);
+          const same=rowLoads.size===1;
+          const dayLoad=same?[...rowLoads][0]:null;
+          if(!uniform&&same)content.append(div("hz-day-load",dayLoad));
+          row.refs.forEach((ref,i)=>{
+            const p=point(ref);
+            const value=oneUnit&&!p.actual_label?p.value??"—":actual(p);
+            const label=timing(p)+" · "+identity(p)+" · "+actual(p)+" · 自报余力 "+reserve(p);
+            const cell=evidence("hz-day-set",label,[ref],p.status||"",
+              span("hz-day-position",name(row.positions[i])),
+              same?null:span("hz-note",p.load),strong(value),span("hz-reserve",span("hz-day-position","余力 "),reserve(p)));
+            cell.dataset.ref=ref;
+            cell.dataset.revision=p.revision;
+            strip.append(cell);
+          });
+          if(hasTotal&&row.total!=null){
+            const label=when+" · "+table.name+" · "+dayLoad+" · "+(row.planned?"":"已记录的 ")+row.refs.length+" 组合计 "+row.total+" 次";
+            const total=evidence("hz-day-total",label,row.refs,row.reason||"",
+              span("hz-day-position","合计"),strong(row.total),span("hz-more","原组 ›"));
+            total.dataset.total=row.total;
+            strip.append(total);
+          }else if(hasTotal)strip.append(span("hz-note hz-empty-total","不合计"));
+          content.append(strip);
+          if(row.reason){
+            const refs=new Set(row.refs);
+            for(const r of scope.rows){
+              for(const id of row.refs){
+                if(r.break_refs?.[id])refs.add(r.break_refs[id]);
+                for(const ref of r.break_groups?.[id]||[])refs.add(ref);
+              }
+            }
+            content.append(evidence("hz-limit",when+" · "+row.reason,[...refs],row.reason,row.reason+" ›"));
+          }
+        }
+      }
+      graph.append(div("hz-caption",icon("chart"),"按动作看每场实绩"));
+      if(tables.length>1){
+        for(const table of tables)tabs.append(button("hz-exercise",table.name,()=>choose(table),table.name));
+        graph.append(tabs);
+      }
+      graph.append(content);
+      choose(initial);
     }
 
     function drawMonth(graph,all,foot,aside){
@@ -670,7 +838,8 @@
         const historical=a.refs.map(point).filter(p=>p.date < view.start);
         const earlier=historical.length?"历史 "+day(historical[0].date)+" 至 "+day(historical.at(-1).date):"历史";
         const size=annotated&&row.last.tied?"仅描述实记 "+a.sizes[1]:a.sizes[1];
-        const note=earlier+" · "+a.sizes[0]+" 场 "+show(a.before,row.unit)+" → 本月 "+size+" 场 "+show(a.after,row.unit)+"，"+signed(a.delta,row.unit);
+        const reference=n=>indexed&&n==null?"无可比中位数":show(n,row.unit);
+        const note=earlier+" · "+a.sizes[0]+" 场 "+reference(a.before)+" → 本月 "+size+" 场 "+reference(a.after)+"，"+signed(a.delta,row.unit);
         const end=point(row.refs.at(-1));
         const limit=row.not_sustained&&!row.last.tied?"。升幅未维持到末次（"+show(end.value,row.unit)+"）":"";
         middle.append(evidence("hz-median-row",label+" 中位数 · "+note+limit,a.refs,note+limit,strong(label),span("",note+limit+" ›")));
@@ -720,6 +889,16 @@
       root.replaceChildren(div("hz-sheet",strong("当前浏览器未能展开大型图表。"),
         ...lines.map(s=>div("hz-note",s)),
         div("hz-note","可展开下方的签发原文与关键记录，或下载原件。")));
+      if(root.dataset.hzOrigins){
+        const raw=Uint8Array.from(atob(root.dataset.hzOrigins),c=>c.charCodeAt(0));
+        const origins=elem("details","hz-values",elem("summary","","逐项核对签发原组与修订"));
+        for(const [ref,revision,label] of JSON.parse(new TextDecoder().decode(raw))){
+          const entry=div("hz-proof-row",label,div("hz-source","修订 "+revision+" · "+ref));
+          entry.dataset.ref=ref;entry.dataset.revision=revision;
+          origins.append(entry);
+        }
+        root.append(origins);
+      }
       root.dataset.hzFallback="text";
     }
   }

@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 
-from healthzip.analytics.report_observations import ambiguity
+from healthzip.analytics.report_observations import ambiguity, prior_work_unknown
 from healthzip.science.contracts import canonical_hash, instant
 
 INDEX_VERSION = "report-observation-index-2"
@@ -120,7 +120,8 @@ def _legacy_report_indexes(repo, identity, *, user_id="local"):
 
 
 def _report_candidates(repo, *, user_id="local"):
-    cursor = repo.conn.execute("SELECT report_id,created_at,json_extract(payload_json,'$.observation_index') AS observation_index "
+    cursor = repo.conn.execute("SELECT report_id,created_at,json_extract(payload_json,'$.period') AS period, "
+        "json_extract(payload_json,'$.observation_index') AS observation_index "
         "FROM joint_period_report WHERE user_id=? AND json_valid(payload_json) "
         "AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid DESC", (user_id,))
     while batch := cursor.fetchmany(_PAGE_SIZE):
@@ -131,7 +132,58 @@ def _report_candidates(repo, *, user_id="local"):
             for entry in entries:
                 # Evidence can predate publication. Only a retrospective report
                 # may use an observation that had not yet been signed at cutoff.
-                yield row["report_id"], {**entry, "report_created_at": row["created_at"]}
+                yield row["report_id"], {**entry, "report_created_at": row["created_at"], "kind": row["period"]}
+
+
+def _published_questions(repo, identity, *, user_id):
+    """Read just the frozen action identities of the selected week/month.
+
+    A case can include many observations. Only an action that its *issued*
+    brief actually linked was a reader-facing focus. The compact 4.26 object
+    has the same links, so decoding or regenerating its full report is unnecessary.
+    """
+    rows = repo.rows("""
+        WITH signed AS (
+            SELECT json_extract(COALESCE(view.payload_json, report.payload_json),
+                                '$.multi_period.observation_summary') AS summary
+              FROM joint_period_report AS report
+              LEFT JOIN report_content_object AS view ON view.user_id=report.user_id
+               AND view.object_id=json_extract(report.payload_json,'$.reading_ref')
+             WHERE report.user_id=? AND report.report_id=?
+        ), focus AS (
+            SELECT json_extract(summary,'$.evidence[' || link.value || '].series_id') AS series,
+                   json_extract(summary,'$.evidence[' || link.value || '].target_id') AS target
+              FROM signed, json_each(summary,'$.brief_links.action') AS link
+             WHERE link.type='integer' AND link.value>=0
+        )
+        SELECT json_extract(a.value,'$.condition_key') AS condition_key,
+               json_extract(a.value,'$.baseline.id') AS anchor,
+               json_extract(a.value,'$.baseline.revision') AS revision,
+               json_extract(a.value,'$.target_id') AS target_id,
+               EXISTS(SELECT 1 FROM focus
+                       WHERE focus.series=json_extract(a.value,'$.series_id')
+                         AND focus.target=json_extract(a.value,'$.target_id')) AS focused
+          FROM signed, json_each(summary,'$.actions') AS a""", (user_id, identity))
+    return {(r["target_id"], r["condition_key"], r["anchor"], r["revision"]): bool(r["focused"])
+            for r in rows if r["anchor"] and r["revision"]}
+
+
+def _question_sources(issued, target_id, key, baseline, original):
+    signature = target_id, key, baseline["id"], baseline["revision"]
+    sources = []
+    for source, questions in issued:
+        if signature in questions:
+            sources.append({**source, "was_focus": questions[signature]})
+    # An intervening empty week can relay, but cannot replace, the original
+    # signed question. Keep only the same original revision, never a prior
+    # result that established a different baseline or was later corrected.
+    parent = original.get("prior_observation") or {}
+    if (original.get("status") == "awaiting_observation" and parent.get("was_focus")
+            and _same_fields(parent["baseline"], baseline, ("id", "revision"))
+            and not any(s["was_focus"] for s in sources)):
+        sources.extend(s for s in parent["sources"] if s["was_focus"]
+                       and not any(existing["source_id"] == s["source_id"] for existing in sources))
+    return sources
 
 
 def _session_candidates(repo, cases, *, user_id="local"):
@@ -189,7 +241,7 @@ _IDENTITY = ("exercise_id", "set_position", "condition", "load", "load_unit", "l
 _EXECUTION = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rir_qualifier",
               "rest_seconds", "rest_recorded_method")
 _POINT_FIELDS = ("id", "revision", "date", "occurred_at", "available_at", "value", "session_id",
-                 "session_exercise_id", "comparison_eligible", "limitations", "phase", "local_time", *_IDENTITY, *_EXECUTION)
+                 "session_exercise_id", "set_started_at", "only_work_set", "comparison_eligible", "limitations", "phase", "local_time", *_IDENTITY, *_EXECUTION)
 
 
 def _point_ref(point):
@@ -212,6 +264,23 @@ def _matches_signed(point, current, *, recheck=False):
     elif not recheck:
         return False
     return _same_fields(point, current, fields)
+
+
+def _same_receipt(point, current):
+    """A frozen end-only entry can be shown without validating its start position.
+
+    The reporting view retains the session layout. A pre-session lookup at the
+    actual onset cannot resolve that layout when the onset was never recorded.
+    Only an unchanged, identical original may supply a descriptive receipt here.
+    """
+    if _matches_signed(point, current):
+        return True
+    if (point["id"] != current["id"] or point["revision"] != current["revision"]
+            or current.get("exercise_position") is not None
+            or any(p.get("set_started_at") or p.get("prior_completed_work_sets") is not None
+                   for p in (point, current))):
+        return False
+    return _matches_signed({**point, "exercise_position": None}, current)
 
 
 def _record_status(point, ambiguous):
@@ -241,7 +310,7 @@ def _recent(points, ambiguous):
         return []
     run = [end]
     for p in reversed(points[:-1]):
-        if (not _adjacent(p, run[-1]) or _record_status(p, ambiguous) != "eligible"
+        if (not _adjacent(p, run[-1]) or _record_status(p, ambiguous) != "eligible" or prior_work_unknown(p, run[-1])
                 or not _same_fields(end, p, (*_IDENTITY, *_EXECUTION))):
             break
         run.append(p)
@@ -249,7 +318,8 @@ def _recent(points, ambiguous):
 
 
 def _execution_changes(anchor, later):
-    return [field for field in _EXECUTION if any(anchor.get(field) != point.get(field) for point in later)]
+    return [field for field in _EXECUTION if any(anchor.get(field) != point.get(field) for point in later)
+            or (field == "prior_completed_work_sets" and prior_work_unknown(anchor, *later))]
 
 
 def _prior_higher_record(earlier, current, latest):
@@ -280,6 +350,8 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     for case in cases:
         case["scope"]["observation_context"] = _context(selection, context_id)
     prior = {}
+    publications = {}
+    questions = {}
     by_target = {}
     for number, case in enumerate(cases):
         by_target.setdefault(case["target_id"], []).append((number, case))
@@ -294,7 +366,14 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 # Selecting an older report month later must not displace an
                 # observation with a more recent business/evidence horizon.
                 # For the same horizon, later-visible revisions remain useful.
-                if _compatible(index, case) and (number not in prior or _candidate_rank(index) > _candidate_rank(prior[number][2])):
+                if not _compatible(index, case):
+                    continue
+                if kind == "report":
+                    slots = publications.setdefault(number, {})
+                    other = slots.get(index["kind"])
+                    if other is None or _candidate_rank(index) > _candidate_rank(other[1]):
+                        slots[index["kind"]] = identity, index
+                if number not in prior or _candidate_rank(index) > _candidate_rank(prior[number][2]):
                     prior[number] = kind, identity, index
 
     consider("report", _report_candidates(repo, user_id=user_id))
@@ -307,6 +386,12 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
         previous = _read_selected(repo, kind, identity, index, user_id=user_id)
         if previous is None:
             continue
+        issued = []
+        for source_id, source in publications.get(number, {}).values():
+            if source_id not in questions:
+                questions[source_id] = _published_questions(repo, source_id, user_id=user_id)
+            issued.append(({"source_id": source_id, "kind": source["kind"], "cutoff_time": source["cutoff_time"]},
+                           questions[source_id]))
         current = {a["condition_key"]: a for a in case.get("observation_actions", ())}
         facts = {f["condition_key"]: f for f in case.get("descriptive_facts", ())}
         old = {f["condition_key"]: f for f in previous.get("descriptive_facts", ())}
@@ -327,6 +412,9 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 # A new, signed starting point has a separate question. Never
                 # compare against the retired group or describe it as recovery.
                 action["prior_observation"].update(retired_baseline=original["baseline"], baseline=original["restart"])
+            observation = action["prior_observation"]
+            sources = _question_sources(issued, case["target_id"], key, observation["baseline"], original)
+            observation.update(sources=sources, was_focus=any(item["was_focus"] for item in sources))
             _update_action(action, old.get(key), facts.get(key), known, case, index)
             if action["status"] == "observed_under_changed_conditions":
                 # The active question is still about the original execution.
@@ -349,8 +437,16 @@ def _update_action(action, previous, fact, known, case, index):
     points = sorted((fact or {}).get("points", ()), key=lambda p: instant(p["occurred_at"]))
     old = next((p for p in earlier if p["id"] == baseline["id"] and p["revision"] == baseline["revision"]), None)
     anchor = next((p for p in points if p["id"] == baseline["id"]), None)
-    if anchor and anchor["revision"] != baseline["revision"]:
-        action["baseline_revision_change"] = {"previous": baseline, "current": _point_ref(anchor)}
+    # A correction to load or position moves the same original to another
+    # series. Preserve that revision as a receipt, never as a substitute anchor.
+    revised = anchor
+    if not anchor:
+        matching = [p for other in case.get("descriptive_facts", ()) for p in other["points"]
+                    if p["id"] == baseline["id"]]
+        if len(matching) == 1:
+            revised = matching[0]
+    if revised and revised["revision"] != baseline["revision"]:
+        action["baseline_revision_change"] = {"previous": _point_ref(old or baseline), "current": _point_ref(revised)}
     origin = (old or baseline).get("occurred_at")
     prior["timezone"] = case["scope"].get("timezone")
     # Check chronology before selecting a load, equipment or protocol. A
@@ -436,11 +532,12 @@ def _update_action(action, previous, fact, known, case, index):
             if not interrupted and all(
                     _same_fields(anchor, p, _IDENTITY) and _record_status(p, ambiguous) == "eligible"
                     and p["id"] in known and _record_status(known[p["id"]], {}) == "eligible"
-                    and _matches_signed(known[p["id"]], p) for p in later):
+                    and _same_receipt(known[p["id"]], p) for p in later):
                 fields = _execution_changes(anchor, later)
                 if fields:
                     prior["separate_actual"] = _point_ref(latest)
                     prior["execution_differences"] = fields
+                    prior["missing_start"] = prior_work_unknown(*path)
                     prior["from_ref"] = _point_ref(anchor)
                     prior["history"] = [_point_ref(p) for p in later]
                     prior["recent"] = _recent(path, ambiguous)
@@ -485,6 +582,7 @@ def _update_action(action, previous, fact, known, case, index):
               "points": action.pop("new_actuals"), "from_ref": _point_ref(anchor),
               "history": [_point_ref(p) for p in later], "recent": _recent(path, ambiguous),
               "late_arrivals": [p["id"] for p in new if instant(p["occurred_at"]) < instant(index["observed_end"])]}
+    result["missing_start"] = prior_work_unknown(*path)
     action["followup"] = result
     if intervening:
         result["intervening_actuals"] = [_point_ref(p) for p in intervening]
@@ -513,6 +611,7 @@ def _previous_record(anchor, peers, ambiguous, earlier):
     if prior_points:
         before = prior_points[-1]
         if (_record_status(before, ambiguous) == "eligible" and _adjacent(before, anchor)
+                and not prior_work_unknown(anchor, before)
                 and _same_fields(anchor, before, (*_IDENTITY, *_EXECUTION))
                 and any(p["id"] == before["id"] and p.get("comparison_eligible")
                         and _matches_signed(p, before) for p in earlier)):
@@ -548,6 +647,14 @@ def followup_reading(action):
         prefix += "旧记录不参与这次比较，另从新起点核对。"
     current = (action.get("baseline_revision_change") or {}).get("current")
     if current:
+        previous = action["baseline_revision_change"]["previous"]
+        if previous.get("load") is not None and current.get("load") is not None and not _same_fields(
+                previous, current, ("load", "load_unit", "load_basis")):
+            from healthzip.analytics.report_observations import load_label
+
+            first_load, revised_load = (load_label(p["load"], p.get("load_unit"), p.get("load_basis"))
+                                        for p in (previous, current))
+            prefix += f"原组负荷从{first_load}订正为{revised_load}。"
         earlier = f" {old['value']:g} {unit}的" if old.get("value") is not None else ""
         prefix += f"上次{earlier}记录已订正"
         prefix += f"为 {current['value']:g} {unit}。" if current.get("value") != old["value"] and current.get("value") is not None else "。"
@@ -611,3 +718,131 @@ def followup_reading(action):
         return text + ("这次回升削弱了继续下降的判断，一次变化还不能确认恢复。" if delta > 0
                        else "又一次减少，先核对实际休息、动作执行和练前状态。")
     return text + ("这次增加" if delta > 0 else "这次减少") + "，下次在相同条件下看是否重现。"
+
+
+def _matching_prefix(before, after, records):
+    """Match saved positions, without inferring what had finished at group start."""
+    position = before.get("set_position")
+    if not position or position < 2 or before.get("unit") != "repetitions":
+        return ""
+    def prefix(endpoint):
+        return sorted((point for point in records if
+                       point["session_id"] == endpoint["session_id"]
+                       and point["session_exercise_id"] == endpoint["session_exercise_id"]
+                       and point.get("set_position") and point["set_position"] < position),
+                      key=lambda point: point["set_position"])
+
+    left, right = prefix(before), prefix(after)
+    if len(left) != position - 1 or len(left) != len(right):
+        return ""
+    for i, (a, b) in enumerate(zip(left, right), 1):
+        if (a["set_position"] != i or a["value"] is None or not _same_fields(a, b, (*_IDENTITY, "value"))
+                or not all(p["comparison_eligible"] and p["unit"] == "repetitions" for p in (a, b))):
+            return ""
+    values = "、".join(f"{p['value']:g}" for p in left)
+    return f"两次前 {len(left)} 组记录值相同，均为 {values} 次。"
+
+
+def _first_only(before, records, prior):
+    fresh = [p for p in records if p["phase"] == "in_period"
+             and instant(p["occurred_at"]) > instant(prior.get("issued_at") or prior["cutoff_time"])]
+    same = [p for p in fresh if p["exercise_id"] == before["exercise_id"]]
+    if (len(same) != 1 or same[0].get("set_position") != 1 or same[0].get("value") is None
+            or not same[0]["comparison_eligible"] or same[0].get("unit") != before.get("unit")):
+        return None
+    absent = list(dict.fromkeys(p["exercise"] for p in records
+                  if p["session_id"] == before["session_id"] and
+                  p["exercise_id"] not in {x["exercise_id"] for x in fresh}))
+    return same[0], "、".join(absent) + "本次未记录。" if absent else ""
+
+
+def focused_followup(actions, inventory):
+    """One prior question, with its original publications and observed endpoints.
+
+    A tied set of questions, a new condition, a disputed identity or an
+    interruption stays with the existing per-task readings, never an arbitrary
+    single headline. A partial session does not substitute a different set.
+    """
+    from .observation_execution import execution_note, next_check
+    from .report_reading import outcome_unit_label
+
+    records = inventory if isinstance(inventory, dict) else {p["id"]: p for p in inventory}
+    linked = []
+    for action in actions:
+        prior = action.get("prior_observation") or {}
+        if not prior.get("was_focus") or prior.get("retired_baseline"):
+            continue
+        before = records.get(prior["baseline"]["id"])
+        if before and before.get("phase") != "in_period" and before.get("value") is not None:
+            linked.append((action, prior, before))
+    # The selected report is already ranked by observation horizon and
+    # visibility. A different focus in an earlier month or week is useful
+    # history, but not a tie with this report's explicit next action.
+    selected = [item for item in linked if any(s["was_focus"] and s["source_id"] == item[1]["source_id"]
+                                               for s in item[1]["sources"])]
+    linked = selected or linked
+    if len(linked) != 1:
+        return None
+    action, prior, before = linked[0]
+    # Keep simultaneous independent tasks and their own evidence links in
+    # the multi-action reading. A single card cannot stand in for both.
+    if any(p["exercise_id"] != action["exercise_id"] and p["phase"] == "in_period"
+           for p in records.values()):
+        return None
+    pair = action.get("followup")
+    if (not action.get("set_position") or action.get("interrupted") or action.get("historical_additions")
+            or action.get("stopped_refs") or not before["comparison_eligible"]):
+        return None
+    unit = outcome_unit_label(before["unit"])
+    name = f"{action['exercise']}第 {action['set_position']} 组"
+    old = f"{before['date'][5:].replace('-', '/')} {before['value']:g} {unit}"
+    if action.get("baseline_revision_change"):
+        old = f"{before['date'][5:].replace('-', '/')} 原签发 {prior['baseline']['value']:g} {unit}，订正为 {before['value']:g} {unit}"
+    refs = [before["id"]]
+    after = None
+    if pair and not pair.get("late_arrivals") and len(pair["history"]) == 1:
+        after = records.get(pair["history"][0]["id"])
+        if not after or after["phase"] != "in_period" or not after["comparison_eligible"]:
+            return None
+        refs.append(after["id"])
+        day = after["date"][5:].replace("-", "/")
+        title = f"上次关注的{name}，{old}，{day} 记录 {after['value']:g} {unit}。"
+        reason = _matching_prefix(before, after, records.values())
+        if action["status"] == "observed_under_changed_conditions":
+            if not {"exercise_position", "prior_completed_work_sets"}.intersection(action["followup_condition_changes"]):
+                delta = pair["after"] - pair["before"]
+                if delta:
+                    reason += f"实记比上次{'多' if delta > 0 else '少'} {abs(delta):g} {unit}。"
+            reason += execution_note(action) + "。"
+            check = next_check(action)
+            if pair.get("missing_start"):
+                # Reference the reported value, never treat it as a new goal.
+                check = "留意组前已完成哪些工作组，" + (
+                    "再看这次记录能否重现" if pair["after"] >= pair["before"] else "再看次数偏低是否重复")
+        elif action["status"] in {"observed_rise", "observed_level", "observed_fall"}:
+            note = execution_note(action)
+            if note:
+                reason += note + "。"
+            check = "下次按相同条件再看能否保持" if pair["after"] >= pair["before"] else "下次核对实际休息，看回落是否重复"
+            reason += {"observed_rise": "这次记录增加，单次变化不能确认恢复。",
+                       "observed_level": "这次记录未变，继续分场观察。",
+                       "observed_fall": "这次记录减少，继续分场观察。"}[action["status"]]
+        else:
+            return None
+        suggestion = f"计划允许时，{name}，{check}。"
+    elif (not pair and action["status"] == "awaiting_observation" and action["set_position"] > 1
+          and (partial := _first_only(before, records.values(), prior))):
+        first, absent = partial
+        if any(other["exercise_id"] == first["exercise_id"] and other["set_position"] == 1
+               and other["status"] in {"observed_level", "observed_rise", "observed_fall"} for other in actions):
+            # A separately qualified first-set comparison has its own
+            # actionable reading. Keep its links and the pending set there.
+            return None
+        title = f"上次关注的{name}，{old}，本次尚无新记录。"
+        reason = f"{first['date'][5:].replace('-', '/')} 首组已记 {first['value']:g} {unit}，不能替第 {action['set_position']} 组作答。" + absent
+        suggestion = f"下次计划有{name}时再看，无需补练。"
+    else:
+        return None
+    return {"title": title, "reason": reason, "action": suggestion, "refs": refs, "sources": prior["sources"],
+            "series_id": action["series_id"], "position": action["set_position"], "exercise_id": action["exercise_id"],
+            "before": before["value"], "after": after["value"] if after else None, "status": action["status"]}

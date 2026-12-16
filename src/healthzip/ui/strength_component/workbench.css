@@ -519,6 +519,30 @@ input::placeholder{color:var(--muted);opacity:1}
 .exercise-name{font-size:1.0625rem}
 .exercise-card{border-radius:1.375rem}
 .footer{padding-bottom:calc(.625rem + var(--safe))}
+/* Current plan, today's context and the editable route share one panel.
+   The review never turns the later observation into the recording target. */
+.plan-first .plan-panel{padding-block:.625rem}
+.panel-values .reserve-label{display:block}
+.plan-first .history-link{flex-wrap:wrap;justify-content:flex-start;gap:.375rem}
+.plan-first .panel-values{padding-top:0}
+.plan-first .plan-range{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem}
+.plan-first .plan-range .range-mark{flex:1 0 6rem;margin-block:.25rem 0}
+.plan-first .plan-range .plan-caption{flex:1 1 10rem;line-height:1.4;margin:0}
+.plan-first .source-link,.plan-first .body-value>span{display:flex;justify-content:flex-end;align-items:center;color:var(--green);font-weight:600}
+.plan-first .brief-state{margin-top:.375rem;padding-block:.375rem .125rem;border-top:1px solid var(--line)}
+.plan-first .brief-state summary>span{display:block;line-height:1.4}
+.plan-first .brief-state .body-value,.plan-first .body-value>strong,.review-evidence-links{
+  display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;justify-content:space-between}
+.plan-first .body-value>strong{color:var(--violet);justify-content:flex-start}
+.plan-first .brief-state summary>span+span{margin-top:.125rem}
+.plan-first .later-values{font-size:1rem;margin:.125rem 0 .25rem}
+.plan-first .later-note{font-size:1rem;line-height:1.45}
+.plan-first .prior-work{background:var(--subtle);padding:.5rem;border-radius:.75rem;margin-top:.5rem}
+.plan-first .more-checks{background:var(--card);border-radius:1rem;padding:0 .9375rem}
+.plan-first .more-checks>summary{font-weight:650;color:var(--green)}
+.plan-first .more-checks .decision-tile{box-shadow:none;border-top:1px solid var(--line);border-radius:0;padding-inline:0}
+.plan-first .review-links button:is([data-action=locate-action],[data-action=record-next]){flex:1 1 8rem}
+.plan-first .panel-title{flex-wrap:wrap;gap:.25rem}
 @media(min-width:760px){
   .decision-grid:has(.review-side){grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
   .decision-grid:not(:has(.review-side)){max-width:46rem}

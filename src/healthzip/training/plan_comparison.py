@@ -114,6 +114,8 @@ def bind_comparisons(action, selection):
             target = targets[evidence["set_uuid"]]
             evidence["lower"] = finite(target.get("reps_min"))
             evidence["upper"] = finite(target.get("reps_max"))
+            evidence["planned_rir"] = finite(target.get("rir"))
+            evidence["relation"] = (plan_comparison(evidence) or {}).get("relation")
             comparisons[t["position"]] = evidence
     return comparisons
 
@@ -140,17 +142,41 @@ def plan_comparison(evidence):
     return {**evidence, "relation": relation}
 
 
+def range_label(comparison):
+    lo, hi = comparison["lower"], comparison["upper"]
+    if hi is None and lo is None:
+        return ""
+    if lo is None:
+        return f"上限 {hi:g} 次"
+    if hi is None:
+        return f"下限 {lo:g} 次"
+    return f"{lo:g} 次" if hi == lo else f"{lo:g}–{hi:g} 次"
+
+
+def range_limit(evidence):
+    """One prospective boundary for the signed action and every later reminder."""
+    relation = evidence["relation"]
+    previous = evidence["records"][-1]["value"]
+    label = range_label(evidence)
+    plan = f"今天{label}" if evidence["lower"] is None else f"今天 {label}"
+    if not relation:
+        return "今天未设次数目标，按实际情况记录。", "核对执行条件，不设额外任务。"
+    if relation == "above":
+        return (f"按{plan}的计划记录。"
+                f"上次 {previous:g} 次仅作参考，不以超过上次为目标。",
+                "按本次计划核对执行和实际休息，不用上次次数判断回升。")
+    if relation in {"ceiling", "exact"}:
+        return (f"按{plan}的计划记录，看能否保持，不追更高次数。",
+                "在计划内核对执行和实际休息，保持次数本身不代表可以进阶。")
+    return None
+
+
 def range_text(comparison, *, plan=None):
     lo, hi = comparison["lower"], comparison["upper"]
     value = comparison["records"][-1]["value"]
-    if lo is None:
-        bounds = f"上限 {hi:g} 次"
-    elif hi is None:
-        bounds = f"下限 {lo:g} 次"
-    elif hi == lo:
-        bounds = f" {lo:g} 次"
-    else:
-        bounds = f" {lo:g}–{hi:g} 次"
+    bounds = range_label(comparison)
+    if lo is not None and hi is not None:
+        bounds = " " + bounds
     prefix = f"第 {comparison['set_position']} 组今天计划{bounds}，"
     date = ""
     if plan:

@@ -18,9 +18,36 @@ def reader_script():
     return Path(__file__).with_name("report_graph.js").read_text(encoding="utf-8")
 
 
+def _plain_origins(graph):
+    """An independent, small set index for browsers without gzip support."""
+    marks = graph["marks"]
+    selected = [ref for scope in graph["scopes"] for ref in scope.get("action_refs", ())]
+    origins = []
+    for ref in dict.fromkeys([*selected, *marks]):
+        mark = marks[ref]
+        count = mark["value"]
+        actual = mark.get("actual_label") or (
+            f"{count:g} {mark['unit']}" if count is not None else "未填"
+        )
+        label = (
+            f"{mark['date']} {mark['local_time']} · {mark['exercise']} · "
+            f"第 {mark['set_position'] or '待核对'} 组 · {mark['load']} · {actual} · "
+            f"自报余力 {mark.get('rir_label') or '未填'}"
+        )
+        origins.append([ref, mark["revision"], label])
+    data = json.dumps(origins, ensure_ascii=False, separators=(",", ":"))
+    return base64.b64encode(data.encode()).decode()
+
+
 def graph_html(report, summary, *, preview=False):
     graph = summary.get("graph")
-    if not graph or graph["version"] not in {VERSION, "working-set-graph-1", "working-set-graph-2", "working-set-graph-3"}:
+    if not graph or graph["version"] not in {
+        VERSION,
+        "working-set-graph-1",
+        "working-set-graph-2",
+        "working-set-graph-3",
+        "working-set-graph-4",
+    }:
         return ""
     window = summary["window"]
     data = dict(
@@ -47,7 +74,18 @@ def graph_html(report, summary, *, preview=False):
     if compressed:
         brief = summary.get("brief") or {}
         fallback = [brief.get(k) for k in ("finding", "body", "action", "safety", "update")]
-        if graph.get("version") in {"working-set-graph-3", VERSION}:
+        if graph["version"] == "working-set-graph-5":
+            # Keep the next step visible even if the chart contains many
+            # tied or unconfirmed endpoints. Signed prose remains below.
+            fallback = [brief.get(k) for k in ("action", "safety", "update")]
+            for scope in graph["scopes"]:
+                mode = "last" if summary["period"] == "week" else "month"
+                fallback.extend((scope["titles"][mode], scope.get("notes", {}).get(mode)))
+                fallback.extend(item["note"] for item in scope.get("attempts", ()))
+            fallback.append(brief.get("body"))
+            fallback = list(dict.fromkeys(fallback))
+            alternate = f' data-hz-origins="{_plain_origins(graph)}"'
+        elif graph["version"] in {"working-set-graph-3", "working-set-graph-4"}:
             for scope in graph.get("scopes", ()):
                 for row in scope.get("rows", ()):
                     tied = (row.get("last") or {}).get("tied_refs")
@@ -59,15 +97,20 @@ def graph_html(report, summary, *, preview=False):
                             # Do not list an arbitrary member of the previous block.
                             tail = tail[-1:]
                     latest = [graph["marks"][ref] for ref in (tied or tail)]
-                    dates = "、".join(f"{m['date']} {m['value']:g} {m['unit']}" for m in latest
-                                     if m.get("value") is not None)
+                    dates = "、".join(
+                        f"{m['date']} {m['value']:g} {m['unit']}"
+                        for m in latest
+                        if m.get("value") is not None
+                    )
                     if dates:
                         if tied:
                             dates = "同刻，先后不明 · " + dates
-                        fallback.append(f"{row['name']} · 第 {row['position'] or '待核对'} 组 · {row['load']} · {dates}")
+                        fallback.append(
+                            f"{row['name']} · 第 {row['position'] or '待核对'} 组 · {row['load']} · {dates}"
+                        )
                 fallback.extend(item["note"] for item in scope.get("attempts", ()))
         lines = "\n".join(x for x in fallback if isinstance(x, str))
-        alternate = f' data-hz-summary="{base64.b64encode(lines.encode()).decode()}"'
+        alternate += f' data-hz-summary="{base64.b64encode(lines.encode()).decode()}"'
     field = "data-hz-gzip" if compressed else "data-hz-view"
     identity = "data-hz-fact-preview" if preview else "data-hz-report-id"
     if compressed:

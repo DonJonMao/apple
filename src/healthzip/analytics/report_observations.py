@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, finite, instant
 
-VERSION = "report-observations-10"
+VERSION = "report-observations-11"
 
 
 def _n(value):
@@ -20,18 +20,30 @@ def _n(value):
 
 
 def effort_direction(values):
-    if len(values) == 3:
-        first, middle, last = values
-        turn = ""
-        if middle < min(first, last):
-            turn = "先降后回升"
-        if middle > max(first, last):
-            turn = "先升后回落"
-        if turn:
-            return turn + (
-                "，仍低于起点" if last < first else "，仍高于起点" if last > first else "，回到起点"
-            )
-    return "增加" if values[-1] > values[0] else "减少" if values[-1] < values[0] else "有波动"
+    """Preserve reversals, including those separated by a level stretch."""
+    directions = []
+    for a, b in zip(values, values[1:]):
+        if a != b and (not directions or directions[-1] != (a < b)):
+            directions.append(a < b)
+    if not directions:
+        return "未见变化"
+    if len(directions) == 1:
+        return "增加" if directions[0] else "减少"
+    turn = "先升后回落" if directions[0] else "先降后回升"
+    if len(directions) > 2:
+        turn = "多次波动，最近转升" if directions[-1] else "多次波动，最近转降"
+    first, last = values[0], values[-1]
+    return turn + (
+        "，仍低于起点" if last < first else "，仍高于起点" if last > first else "，回到起点"
+    )
+
+
+def exact_reserve(point):
+    value = finite(point.get("rir"))
+    if (value is None or value < 0 or point.get("rir_interval")
+            or point.get("rir_qualifier") not in (None, "exact") or point.get("rpe") is not None):
+        return None
+    return value
 
 
 def direct_rir_series(points):
@@ -41,17 +53,15 @@ def direct_rir_series(points):
     Missing or bounded observations break the comparison, including interior
     gaps. An RPE or the lower end of an interval is not an exact RIR.
     """
-    if len(points) < 2:
+    if len(points) < 2 or prior_work_unknown(*points):
         return ()
     reps = finite(points[0].get("value"))
     if reps is None:
         return ()
     values = []
     for p in points:
-        reserve = finite(p.get("rir"))
-        if (reserve is None or reserve < 0 or p.get("rir_interval")
-                or p.get("rir_qualifier") not in (None, "exact")
-                or finite(p.get("value")) != reps):
+        reserve = exact_reserve(p)
+        if reserve is None or finite(p.get("value")) != reps:
             return ()
         values.append(reserve)
     return tuple(values)
@@ -65,7 +75,22 @@ def ambiguity(points):
             for p in points if times[instant(p["occurred_at"])] > 1 or sessions[p["session_id"]] > 1}
 
 
-def _connected(before, after):
+def prior_work_unknown(*points):
+    """Missing onset is not proof of equal prior work, even on two quick entries."""
+    unknown = [p for p in points if "prior_completed_work_sets" in p and p["prior_completed_work_sets"] is None]
+    # Independently verified single-work-set sessions have no other work
+    # that could precede this set. Preserve their recorded-value comparison,
+    # while keeping both timestamps and both prior counts genuinely missing.
+    if len(unknown) == len(points) and all(p.get("only_work_set") is True for p in points):
+        return False
+    return bool(unknown)
+
+
+def _connected(before, after, *, recorded_values=False):
+    # Equal raw rep counts can still be reported in monthly distributions.
+    # Do not extend that descriptive allowance to strict pairs or co-changes.
+    if prior_work_unknown(before, after) and not recorded_values:
+        return False
     if "previous_actual_ref" not in after:
         return True
     return (after["previous_actual_ref"] == before["id"] and not after.get("previous_uncertain")
@@ -73,7 +98,7 @@ def _connected(before, after):
                 "exercise_position", "prior_completed_work_sets", "condition", "load", "load_unit", "load_basis")))
 
 
-def segment(points):
+def segment(points, *, recorded_values=False):
     points = sorted(points, key=lambda p: instant(p["occurred_at"]))
     ambiguous = ambiguity(points)
     eligible = [p for p in points if p.get("value") is not None
@@ -82,7 +107,7 @@ def segment(points):
     transitions, excluded, runs = [], [], []
     for before, after in zip(points, points[1:]):
         refs = {"from_ref": before["id"], "to_ref": after["id"]}
-        if before["id"] not in usable or after["id"] not in usable or not _connected(before, after):
+        if before["id"] not in usable or after["id"] not in usable or not _connected(before, after, recorded_values=recorded_values):
             excluded.append({**refs, "reason": "ambiguous_or_ineligible_conditions"})
             continue
         delta = after["value"] - before["value"]
@@ -309,13 +334,15 @@ def describe_case(rows, plan, scope):
         reference = [p for p in group if p["phase"] != "in_period"]
         selected = current if scope["kind"] != "pretraining" else group
         first = group[0]
-        trajectory = segment(selected)
+        descriptive = scope["kind"] == "month"
+        trajectory = segment(selected, recorded_values=descriptive)
         facts.append({"series_id": sid, "exercise_id": first["exercise_id"], "exercise": first["exercise"],
             "set_position": first["set_position"], "load": first["load"], "load_unit": first["load_unit"],
             "load_basis": first["load_basis"], "unit": first["unit"], "points": group,
             "condition_key": canonical_hash([first["exercise_id"], first["condition"], first["set_position"],
                                                first["load"], first["load_unit"], first.get("mode"), first["unit"]]),
-            "in_period": trajectory, "reference": segment(reference),
+            "in_period": trajectory, "reference": segment(reference, recorded_values=descriptive),
+            "prior_work_unknown": prior_work_unknown(*selected),
             "body": body_observations(selected, transitions=trajectory["transitions"]),
             "order_changed": len({p["exercise_position"] for p in selected if p["exercise_position"] is not None}) > 1,
             "limitations": sorted({r for p in selected for r in p["limitations"]})})

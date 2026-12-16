@@ -263,3 +263,72 @@ body [data-testid=stMain] .hz-decisions button.hz-order-link[data-hz-chart] {
   .hz-mini-point strong {display:grid;place-content:end center;min-height:2.8em}
   .hz-mini-point .hz-note {font-size:.84rem;letter-spacing:-.03em}
 }
+
+/* The signed finding, action and per-session cells lead back to their own sets. */
+body [data-testid=stMain] .hz-indexed .hz-headline button.hz-finding {
+  font:inherit;letter-spacing:inherit;text-wrap:pretty;border-radius:.55rem
+}
+.hz-indexed .hz-coverage {margin-top:.24rem}
+body [data-testid=stMain] .hz-indexed button.hz-step {
+  display:grid;width:100%;gap:.28rem;font-weight:650;border-radius:.65rem;margin:0 0 .42rem
+}
+.hz-indexed .hz-step-label {text-wrap:pretty}
+.hz-indexed :is(button,summary) {scroll-margin-block:6.5rem 1rem}
+.hz-indexed :is(button,summary):focus-visible {
+  outline:3px solid var(--hz-accent);outline-offset:2px
+}
+body [data-testid=stMain] .hz-indexed button.hz-parallel {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:.16rem
+}
+.hz-indexed .hz-held {margin-top:.32rem}
+.hz-indexed .hz-held>summary,.hz-indexed .hz-all-tracks>summary {padding:.7rem .12rem}
+body [data-testid=stMain] .hz-indexed button.hz-value-source {color:var(--hz-accent)}
+.hz-indexed .hz-exercises {display:flex;gap:.36rem;flex-wrap:wrap;margin:.55rem 0}
+body [data-testid=stMain] .hz-indexed button.hz-exercise {
+  padding:.32rem .63rem;background:var(--hz-control);border-radius:1.35rem;font-weight:620
+}
+body [data-testid=stMain] .hz-indexed button.hz-exercise[aria-pressed=true] {
+  background:var(--hz-selected);color:var(--hz-accent);box-shadow:inset 0 0 0 2px currentColor
+}
+.hz-indexed .hz-exercise-table {container-type:inline-size;margin-top:.5rem}
+.hz-indexed .hz-table-note {margin:.28rem 0}
+.hz-indexed .hz-day-row,.hz-indexed .hz-day-head {
+  gap:.18rem;align-items:stretch;text-align:center;padding:.32rem 0
+}
+.hz-indexed .hz-day-head {display:none;font-size:.88rem;color:var(--hz-muted);font-weight:650}
+.hz-indexed .hz-day-row {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5.6rem,100%),1fr));
+  border-bottom:1px solid var(--hz-grid)
+}
+.hz-indexed .hz-day-label {grid-column:1/-1;text-align:start;align-self:center}
+.hz-indexed .hz-day-label .hz-note {display:none}
+.hz-indexed .hz-day-position {font-size:.9rem;font-weight:560}
+.hz-indexed .hz-reserve {color:var(--hz-purple);font-size:.94rem}
+.hz-indexed .hz-day-load {font-weight:640;margin-top:.6rem}
+.hz-indexed .hz-empty-total {align-self:center}
+body [data-testid=stMain] .hz-indexed button:is(.hz-day-set,.hz-day-total) {
+  display:flex;flex-direction:column;gap:.12rem;align-items:center;justify-content:center;
+  text-align:center;border-radius:.65rem;background:var(--hz-control);padding:.2rem 0
+}
+body [data-testid=stMain] .hz-indexed button.hz-day-total {
+  color:var(--hz-accent);background:var(--hz-selected)
+}
+body [data-testid=stMain] .hz-indexed button:is(.hz-day-set,.hz-day-total):hover {
+  box-shadow:inset 0 0 0 2px var(--hz-accent)
+}
+body [data-testid=stMain] .hz-indexed button.hz-limit {
+  color:var(--hz-warn);padding:.3rem .15rem
+}
+@container (min-width:19rem) {
+  .hz-indexed .hz-uniform :is(.hz-day-head,.hz-day-row) {
+    display:grid;grid-template-columns:3.45rem repeat(var(--columns),minmax(44px,1fr))
+  }
+  .hz-indexed .hz-uniform .hz-day-position {display:none}
+  .hz-indexed .hz-uniform .hz-day-label {
+    grid-column:auto;display:grid;gap:.12rem;text-align:center;line-height:1.4
+  }
+  .hz-indexed .hz-uniform .hz-day-label .hz-note {display:block;color:var(--hz-purple)}
+}
+@media (prefers-reduced-motion:reduce) {
+  body [data-testid=stMain] .hz-indexed button[data-hz-chart] {transition:none}
+}

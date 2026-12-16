@@ -14,7 +14,7 @@ from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError, json_text, timestamp
 from .service import TrainingService
 
-VERSION = "session-pretraining-review-1.12.0"
+VERSION = "session-pretraining-review-1.13.0"
 _EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
 ACTIVE = {"draft", "in_progress", "paused"}
 _KIND = "session_pretraining_review"
@@ -396,7 +396,7 @@ def _usable(review, revision, dependencies, context_id, knowledge_root, at):
         return False
     # Same-day self-reports cannot be carried as an active state into the
     # next local day. Locked reviews remain readable at their signed time.
-    if ((review.get("today_reading") or {}).get("body")
+    if ((review.get("today_reading") or {}).get("body_summary")
             or any((a.get("local_applicability") or {}).get("observations") for a in review.get("actions", ()))):
         zone = ZoneInfo(review["timezone_name"])
         if instant(review["cutoff_time"]).astimezone(zone).date() != instant(at).astimezone(zone).date():

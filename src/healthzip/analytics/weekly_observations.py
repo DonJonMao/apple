@@ -6,7 +6,13 @@ from statistics import median
 from healthzip.science.contracts import instant
 from healthzip.science.semantics import flatten_record
 
-from .report_observations import ambiguity, bind_declines, body_observations, segment
+from .report_observations import (
+    ambiguity,
+    bind_declines,
+    body_observations,
+    prior_work_unknown,
+    segment,
+)
 
 
 def bind_neighbors(rows, inventory, *, end=None):
@@ -60,7 +66,7 @@ def _barrier(before, after):
         return "eligibility"
     if before["exercise_position"] != after["exercise_position"]:
         return "order"
-    if before["prior_completed_work_sets"] != after["prior_completed_work_sets"]:
+    if prior_work_unknown(before, after) or before["prior_completed_work_sets"] != after["prior_completed_work_sets"]:
         return "prior_work"
     return None
 
@@ -118,7 +124,8 @@ def add_week_comparisons(facts, rows, scope):
                     preceding = candidate
             if run["max"] > last["value"]:
                 high_ref = run["max_refs"][-1]
-        changed = barrier in {"order", "prior_work", "conditions"}
+        prior_unknown = barrier == "prior_work" and prior_work_unknown(stopped, chain[0])
+        order_unknown = barrier == "order" and None in (stopped["exercise_position"], chain[0]["exercise_position"])
         # An old change outside either comparison is not today's question.
         relevant = bool(barrier and (not pair or (stopped and instant(chain[0]["occurred_at"]) >= instant(window["start"]))))
         connected = {p["id"] for p in chain}
@@ -148,10 +155,11 @@ def add_week_comparisons(facts, rows, scope):
             "preceding": preceding, "high_ref": high_ref,
             "direction": run["recent_direction"], "recent": run["recent"],
             "barrier": barrier if relevant else None,
+            "prior_work_unknown": bool(prior_unknown and relevant),
             "stopped_ref": stopped["id"] if stopped and relevant else None,
             "current": now, "previous_progress": past,
             "delta": now["median"] - past["median"] if usable_levels else None,
             "body": body,
         }
-        if changed and relevant and barrier in {"order", "prior_work"}:
+        if not (prior_unknown or order_unknown) and relevant and barrier in {"order", "prior_work"}:
             fact["order_changed"] = True

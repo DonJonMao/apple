@@ -409,7 +409,11 @@ def exercise(root, browser, out, case):
                     body = check.testid("review-body")
                     if body.locator("details > summary").count():
                         body.locator("details > summary").click()
-                    checks["sleep"] = (not body.count() if case == "sleep_missing" else
+                    # The current review names an absent reading instead of omitting the card.
+                    absent = (body.count() == 1 and "暂无可确认的主睡眠记录" in body.inner_text()
+                              and "中位数" not in body.inner_text() and "0 小时" not in body.inner_text()
+                              and not saved["today_reading"]["sleep"]) if case == "sleep_missing" else False
+                    checks["sleep"] = (absent if case == "sleep_missing" else
                         (body.count() == 1 and ("3 小时 45 分" if case == "sleep225" else "8 小时") in body.inner_text()
                          and "7 小时 30 分" in body.inner_text()))
                     detail = check.testid("review-detail")
@@ -446,7 +450,14 @@ def exercise(root, browser, out, case):
                     page.wait_for_timeout(300)
                     check.screenshot("machine.png")
                 if case == "partial":
-                    checks["partial-update"] = all(fragment in result["summary"] for fragment in ("8→10", "9→7", "8→6"))
+                    rest = check.testid("review-other")
+                    assert rest.count() == 1 and not rest.evaluate("n=>n.open")
+                    rest.locator(":scope > summary").press("Enter")
+                    checks["partial-update"] = (all(fragment in result["summary"] for fragment in ("8→10", "9→7"))
+                        and "8→6" in rest.inner_text() and "第 3 组" in rest.inner_text()
+                        and rest.get_attribute("data-instance-id") == saved["actions"][0]["instance_id"])
+                    rest.locator(":scope > summary").press("Escape")
+                    assert not rest.evaluate("n=>n.open")
                 if case in STANDARD:
                     check.click("recent-sets")
                     info = check.testid("recent-originals")

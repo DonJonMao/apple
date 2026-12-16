@@ -4,17 +4,19 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from os.path import commonprefix
 
-from healthzip.analytics.report_observations import load_label, sleep_coverage
+from healthzip.analytics.report_observations import load_label, prior_work_unknown, sleep_coverage
 from healthzip.analytics.work_set_reading import known_changes, missing_labels
 from healthzip.science.contracts import canonical_hash, instant
 
+from .observation_followup import focused_followup
 from .observation_handoff import _outcome
 from .observation_prose import shared_change
 from .report_attempts import restriction
 from .report_highlights import annotate_month
 from .report_reading import _parallel_values, outcome_unit_label, rir_label
+from .report_synthesis import summarize
 
-VERSION = "working-set-graph-4"
+VERSION = "working-set-graph-5"
 
 
 def _aligned(f, week):
@@ -73,6 +75,8 @@ def _restriction(before, after):
         if any(p.get("exercise_position") is None for p in (before, after)):
             return "动作顺序待核对"
         return "动作换序"
+    if prior_work_unknown(before, after):
+        return "缺组开始时刻，此前完成的组数待核对"
     if before.get("prior_completed_work_sets") != after.get("prior_completed_work_sets"):
         if any(p.get("prior_completed_work_sets") is None for p in (before, after)):
             return "此前已练的组数待核对"
@@ -312,6 +316,10 @@ def _mark(point):
             "exercise",
             "exercise_id",
             "completion_state",
+            "rpe",
+            "rpe_scale",
+            "set_started_at",
+            "prior_completed_work_sets",
             "raw_stop_reason",
             "stop_reason",
             "actual_label",
@@ -346,7 +354,9 @@ def _mark(point):
             "side", "equipment_instance_id", "settings", "definition_version",
             "repetition_semantics", "measurement_mode", "rom_protocol", "load_basis",
         )}),
-        rir_label=rir_label(point),
+        rest_protocol=((point.get("condition") or {}).get("protocol") or {}).get("rest_protocol")
+        if isinstance((point.get("condition") or {}).get("protocol"), dict) else None,
+        rir_label=rir_label(point) if point.get("rpe") is None else f"RPE {point['rpe']:g}",
         status=point.get("status") or restriction(point),
         observations=[
             _observation(o) for o in point.get("physiology", ()) if o["metric"] in _MEASURES
@@ -395,6 +405,16 @@ def _row(f, points, week, inventory, sleep, paired, moments):
                                 previous_load=load_label(prev["load"], prev["load_unit"], prev["load_basis"]))
         else:
             last.update(reason="缺少相邻可比记录" if week["latest_variant"] else "此前条件，另看")
+    # A displayed endpoint is not a licence to compute a difference.
+    last["display_before"] = last["before"]
+    if week and len(last["refs"]) == 2 and not last.get("tied"):
+        previous = inventory[last["refs"][0]]
+        current = points[-1]
+        if (not current.get("previous_uncertain") and previous["exercise_id"] == current["exercise_id"]
+                and previous.get("set_position") == current.get("set_position")
+                and previous["unit"] == current["unit"]):
+            last.update(display_before=previous["value"], previous_load=load_label(
+                previous.get("load"), previous.get("load_unit"), previous.get("load_basis")))
     body = week["body"] if week else f["body"]
     pairs = [[p["from_ref"], p["to_ref"]] for p in body["sleep"]["pairs"]]
     # A visible single night remains useful even when the other endpoint is absent.
@@ -441,6 +461,10 @@ def _row(f, points, week, inventory, sleep, paired, moments):
             break_refs[point["id"]] = prior["id"]
         if "ambiguous_time" in point.get("limitations", ()) and not restriction(point):
             stops[point["id"]] = "同刻，先后不明"
+    if not week and f.get("prior_work_unknown"):
+        for before, after in zip(points, points[1:]):
+            if prior_work_unknown(before, after):
+                stops.setdefault(after["id"], _restriction(before, after))
     course = _course(segment)
     if not week and segment["pattern"] == "fluctuating" and segment["recent_direction"] == "rise":
         rise = segment["recent"]
@@ -635,7 +659,7 @@ def _guide(rows, facts, actions, scope, weekly, focus):
     return guide
 
 
-def project(targets, facts, inventory, actions, weekly, focus):
+def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
     """One record per visible UUID, one episode per paired sleep. No database lookups."""
     if not targets:
         return None
@@ -684,10 +708,15 @@ def project(targets, facts, inventory, actions, weekly, focus):
         modes = ("last", "aligned") if weekly else ("month",)
         pending = []
         waiting = {}
+        known_focus = any(a["prior_observation"].get("was_focus")
+                          for (tid, _), a in questions.items() if tid == target["target_id"])
         for (tid, sid), action in questions.items():
             if tid != target["target_id"]:
                 continue
             prior = action["prior_observation"]
+            if (known_focus and not prior.get("was_focus") and action["status"] == "awaiting_observation"
+                    and not any(action.get(k) for k in ("historical_additions", "baseline_revision_change", "new_actuals", "stopped_refs"))):
+                continue
             anchor = prior["baseline"]
             if sid in target["series_ids"] and any(
                 r.get("followup")
@@ -869,6 +898,16 @@ def project(targets, facts, inventory, actions, weekly, focus):
                 others = [r for r in rows if r["series_id"] not in moved]
                 titles["month"] = transition["title"]
                 transition["others"] = _headline(others, "month") if others else ""
+        selected = [a for a in actions if a["target_id"] == target["target_id"]
+                    and (target["target_id"] is not None or a["series_id"] in target["series_ids"])]
+        if preferred:
+            ranks = {s: i for i, s in enumerate(preferred)}
+            selected.sort(key=lambda a: ranks.get(a["series_id"], len(preferred)))
+        detail = focused_followup(selected, inventory) if weekly else None
+        if detail:
+            for ref in detail["refs"]:
+                marks.setdefault(ref, _mark(inventory[ref]))
+        summarize(scopes[-1], facts, inventory, marks, selected, weekly, detail)
     for ref, night in paired.items():
         if ref in marks:
             marks[ref]["night"] = night
@@ -920,10 +959,34 @@ def graph_lines(graph, weekly):
                     title = f"上周同期中位数（可比 {pair['sizes'][0]} 场）"
                     count = f"实记 {len(set(row['sessions']))} 场，可比 {pair['sizes'][1]} 场"
                     current = count if pair["after"] is None else f"{current}（{count}）"
+                prior = show(pair["before"], unit)
+                if field == "last" and pair.get("reason"):
+                    diff += " · " + cell(pair["reason"])
+                    if pair.get("previous_load"):
+                        prior = cell(pair["previous_load"]) + " × " + show(pair["display_before"], unit)
+                        current = cell(row["load"]) + " × " + current
+                    elif len(pair["refs"]) == 1:
+                        prior = "暂无上次记录" if not pair.get("evidence_refs") else "上次无法唯一对应"
                 lines.append(
-                    f"|{name}|{cell(row['load'])}|{title}|{show(pair['before'], unit)}|{current}|{diff}|"
+                    f"|{name}|{cell(row['load'])}|{title}|{prior}|{current}|{diff}|"
                 )
         lines.append("")
+        if detail := scope.get("followup_focus"):
+            for source in detail["sources"]:
+                lines.append(f"- 关注来源 · 截至 {source['cutoff_time']} · 原签发 {source['source_id']}")
+            lines.append("")
+        for table in scope.get("tables", ()):
+            lines.append("#### " + cell(table["name"]) + " · 逐场记录")
+            if table["note"]:
+                lines.append(cell(table["note"]) + cell(table.get("changes", "")))
+            for entry in table["rows"]:
+                values = "、".join(
+                    f"第 {slot} 组 {cell(load)} × {show(n, cell(marks[ref]['unit']))}（自报 {cell(reserve)}）"
+                    for slot, load, n, reserve, ref in zip(entry["positions"], entry["loads"], entry["values"],
+                                                          entry["rir"], entry["refs"], strict=True))
+                total = f"合计 {entry['total']:g} 次" if entry["total"] is not None else "不合计"
+                lines.append(f"- {entry['date']} · {values} · {total} " + cell(entry["reason"]))
+            lines.append("")
         for item in scope.get("attempts", []):
             lines.append(
                 "- "
@@ -934,7 +997,7 @@ def graph_lines(graph, weekly):
         for row in scope["rows"]:
             if row.get("context"):
                 lines.append("- " + cell(row["label"]) + " · " + cell(row["context"]))
-            for ref in dict.fromkeys([*row["aligned"]["refs"], *row["refs"]]):
+            for ref in dict.fromkeys([*row["last"]["refs"], *row["aligned"]["refs"], *row["refs"]]):
                 p = marks[ref]
                 sleep = graph["sleep"].get(p.get("night"))
                 paired = f" · 练前主睡眠 {sleep['minutes']:g} 分钟" if sleep else ""
@@ -944,9 +1007,13 @@ def graph_lines(graph, weekly):
                 rest = show(p["rest_seconds"], "秒")
                 lines.append(
                     f"- {p['date']} {p['local_time']} · {cell(p['exercise'])}第 {p['set_position']} 组"
-                    f" · {show(p['value'], cell(p['unit']))} · 自报 RIR {p.get('rir_label', '未填')} · 实际休息 {rest}"
+                    f" · {cell(p['load'])} × {show(p['value'], cell(p['unit']))} · 自报 "
+                    + ("" if p.get("rpe") is not None else "RIR ")
+                    + f"{p.get('rir_label', '未填')} · 实际休息 {rest}"
                     + (f"（{cell(method)}）" if method else "")
                     + paired
+                    + (" · 组开始时刻未记录" if not p.get("set_started_at") else " · 开始 " + cell(p["set_started_at"]))
+                    + (" · 约定休息 " + cell(p["rest_protocol"]) if p.get("rest_protocol") else "")
                     + (
                         f" · 计划休息 {p['rest_planned']:g} 秒"
                         if p.get("rest_planned") is not None

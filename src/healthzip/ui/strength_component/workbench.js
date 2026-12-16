@@ -683,10 +683,17 @@
     const create=empty?button('new-draft',esc('为'+itemTitle(empty)+'新建空白草稿'),'secondary',
       `data-id="${esc(empty.id)}" data-scope="${esc(recordScope())}" ${pending?'disabled':''}`):'';
     const optionLink=!stateFirst?optionShortcut(target):'';
-    if(graph==='history')return `<div class="history-link">${recentLink(history,caption)}</div>`;
+    // Only the signed applicability of this precise row can move a later
+    // plan check beside the evidence. Keep state and current limits first.
+    const planLater=later&&graph&&view.review.today_reading.body_summary&&
+      target?.row===first?.row&&target&&later.set_uuid!==target.row.set_uuid&&
+      view.review.today_reading.groups.some(g=>g.instance_id===target.inst.id&&
+        g.set_uuid===target.row.set_uuid&&g.revision===target.row.revision&&!g.change&&
+        ['inside','ceiling','floor','exact'].includes(g.panel?.relation));
+    if(graph==='history')return `<div class="history-link">${planLater?planLink:''}${recentLink(history,caption)}</div>`;
     if(graph)return `<div class="review-links" data-testid="record-controls">
-      ${stateFirst?stateLink:''}${planLink}${recordLink(target,false,limited)}${other}${create}${optionLink}
-      ${!stateFirst&&!view.review.today_reading.body?stateLink:''}
+      ${stateFirst?stateLink:''}${planLater?'':planLink}${recordLink(target,false,limited&&!planLater)}${other}${create}${optionLink}
+      ${!stateFirst&&!view.review.today_reading.body&&!view.review.today_reading.body_summary?stateLink:''}
     </div>`;
     return `<div class="review-links" data-testid="record-controls">
       ${stateFirst?stateLink:''}${planLink}${recordLink(target,false,limited)}${other}${create}${optionLink}
@@ -790,41 +797,69 @@
       </details>${button('close-source','返回','secondary full')}
     </div>`;
   }
-  function comparisonPanel(target,group) {
+  function comparisonPanel(target,group,compact=false) {
     const title=itemTitle(target.inst),role=setLabel(target.inst,target.row);
     if(!group?.panel)return `<h3>${I('dumbbell')} ${esc(title+' · '+role)}</h3>
       <p>${esc(targetText(target.row.planned)||'没有明确的本组目标，按实际情况记录。')}</p>`;
     const panel=group.panel,plan=panel.target,last=panel.previous;
     const mark=rangeMark(panel),source=originalTable(group);
-    const content=`<span class="panel-title"><strong>${I('dumbbell')} ${esc(title)}</strong>
-        ${source?`<span>看原组 ${I('next')}</span>`:''}</span>
+    const content=`${compact?'':`<span class="panel-title"><strong>${I('dumbbell')} ${esc(title)}</strong>
+        ${source?`<span>看原组 ${I('next')}</span>`:''}</span>`}
       <span class="panel-values">
         <span><span>今天计划 · ${esc(role)}</span>
           <b>${esc(targetQuantity(plan)||'未定目标')}</b>
-          <span>${esc(panel.load)}${plan.rir!=null?' · 计划余力 '+esc(plan.rir)+' 次':''}</span></span>
+          <span>${esc(panel.load)}${plan.rir!=null?'<span class="reserve-label">计划余力 '+esc(plan.rir)+' 次</span>':''}</span></span>
         <span><span>上次实绩${last?' · '+esc(last.date.slice(5).replace('-','/')):''}</span>
           <b>${last?esc(last.value+' '+last.unit):'暂无'}</b>
           <span>${last?esc(panel.relation&&panel.load===last.load?loadReading(plan.load_value,plan.load_unit):last.load):'没有可确认的原组'}${last?.rir!=null?' · 自报 RIR '+esc(last.rir):''}</span></span>
-      </span>${mark}
-      ${panel.caption?`<span class="plan-caption">${mark?'圆点为上次实绩，':''}${esc(panel.caption)}</span>`:''}`;
+      </span>
+      <span class="plan-range">${mark}
+        ${panel.caption?`<span class="plan-caption">${mark&&!compact?'圆点为上次实绩，':''}${esc(panel.caption)}</span>`:''}
+      </span>
+      ${compact&&source?`<span class="source-link">看原组 ${I('next')}</span>`:''}`;
     return source?`<details class="operand-sheet" id="source-${esc(group.set_uuid)}">
-        <summary data-testid="review-pair" data-set-id="${esc(group.set_uuid)}" data-instance-id="${esc(group.instance_id)}"
+        <summary data-testid="review-pair" ${compact?`aria-label="${esc(title+' · '+group.current+' '+panel.caption+' 看原组')}"`:''} data-set-id="${esc(group.set_uuid)}" data-instance-id="${esc(group.instance_id)}"
            data-revision="${esc(group.revision)}" data-previous="${esc(last?.id)}">${content}</summary>${source}
       </details>`:content;
   }
   function otherCheck(task,group,heading) {
     if(!group)return '';
+    const compact=Object.hasOwn(task,'relation');
+    const previous=compact&&task.kind==='fall'?task.previous:'';
+    const prior=task.preceding_sets||[];
+    const rows=prior.length?`<div class="prior-work">
+      <p>${esc(task.previous)}</p>
+      ${prior.map(p=>`<span data-source-id="${esc(p.id)}" data-revision="${esc(p.revision)}">第 ${esc(p.position)} 组 ${esc(p.value)} 次</span>`).join(' · ')}
+    </div>`:'';
     return `<details class="decision-tile operand-sheet" id="watch-${esc(task.set_uuid)}">
       <summary data-testid="review-later" data-set-id="${esc(task.set_uuid)}" data-instance-id="${esc(task.instance_id)}">
-        <span class="panel-title"><strong>${I('flag')} ${heading} · ${esc(task.label)}</strong>${I('next')}</span>
-        <span class="later-values">${esc(task.load)} · 第 ${esc(task.set_position)} 组
-          <b>${esc(task.sequence)}</b></span>
-        <span class="later-note">${task.previous&&task.kind==='fall'?(task.preceding_change?'核对前序完成量。':'留意前序完成量。'):''}${esc(task.prompt)}</span>
-      </summary>${originalTable(group)}</details>`;
+        <span class="panel-title"><strong>${I('flag')} ${heading}${esc(task.label)}${compact?'第 '+esc(task.set_position)+' 组':''}</strong>${I('next')}</span>
+        <span class="later-values">${esc(task.load)}${compact?'':' · 第 '+esc(task.set_position)+' 组'}
+          <b>${esc(task.sequence)}</b>
+          ${compact&&task.planned_rir!=null?`<span>计划余力 ${esc(task.planned_rir)} 次</span>`:''}</span>
+        <span class="later-note">${esc(previous)}${task.preceding_change?'先核对前序完成量。':''}${esc(task.prompt)}</span>
+      </summary>${rows}
+      ${task.sources?.length?`<p class="helper">依据 · ${task.sources.map(s=>
+        (s.kind==='week'?'周报':'月报')+'截至 '+date(s.cutoff_time,true)).join('、')}</p>`:''}
+      ${originalTable(group)}</details>`;
   }
   function sleepPanel(today,link) {
+    const s=today.sleep,brief=today.body_summary;
+    if(brief){
+      const reading=`<span class="body-value"><strong>${I('moon')} ${esc(brief.reading)}</strong>
+        ${today.body?`<span>看依据 ${I('next')}</span>`:''}</span>
+        ${brief.reference?`<span>${esc(brief.reference)}</span>`:''}
+        ${brief.note?`<span>${esc(brief.note)}</span>`:''}`;
+      return `<section class="brief-state" data-testid="review-body">
+        ${today.body?`<details class="operand-sheet">
+          <summary>${reading}</summary>
+          <p>${esc(today.body)}</p>
+          ${s?`<p>参照日期 · ${esc(s.baseline_dates.join('、'))}</p>
+            <p class="evidence-refs">本次 · ${esc(s.current_source_ids.join('、'))}。参照 · ${esc(s.baseline_source_ids.join('、'))}</p>`:''}
+        </details>`:reading}
+      </section>`;
+    }
     if(!today.body)return '';
-    const s=today.sleep;
     if(!s)return `<div class="decision-tile" data-testid="review-body">${esc(today.body)}${link}</div>`;
     const label=v=>{
       const m=Math.round(v);
@@ -841,27 +876,23 @@
         <p class="evidence-refs">本次 · ${esc(s.current_source_ids?.join('、'))}。参照 · ${esc(s.baseline_source_ids?.join('、'))}</p>
       </details></section>`;
   }
-  function rangeCheck(groups,current) {
-    const notes=new Map();
+  function otherObservations(tasks,groups,current) {
+    const subjects=new Map();
+    const watchBySet=new Map(tasks.map(t=>[t.set_uuid,t]));
     for(const g of groups){
-      const p=g.panel;
-      if(g===current||!['below','above'].includes(p?.relation))continue;
-      const key=JSON.stringify([g.instance_id,p.target.reps_min,p.target.reps_max,p.relation]);
-      if(!notes.has(key))notes.set(key,[]);
-      notes.get(key).push(g);
+      if(g===current)continue;
+      const task=watchBySet.get(g.set_uuid);
+      if(!task&&!['above','below'].includes(g.panel?.relation))continue;
+      const id=g.instance_id;
+      if(!subjects.has(id))subjects.set(id,{label:task?.label||(instance(id)?itemTitle(instance(id)):g.label),rows:[]});
+      subjects.get(id).rows.push(task?otherCheck(task,g,'同时核对'):
+        `<details id="range-${esc(g.set_uuid)}" class="decision-tile operand-sheet"><summary>${esc(g.comparison+g.panel.caption)}</summary>
+          ${originalTable(g)}</details>`);
     }
-    return [...notes.values()].map(rows=>{
-      const first=rows[0],p=first.panel;
-      const groupTitle=first.instance_id===current?.instance_id?
-        '第 '+rows.map(g=>g.set_position).join('、')+' 组':rows.map(g=>g.label).join('、');
-      const past=rows.map(g=>g.panel.previous.value).join('、');
-      const label=p.relation==='below'?'下限':'上限';
-      const target=p.relation==='below'?p.target.reps_min:p.target.reps_max;
-      const delta=rows.map(g=>Math.abs(target-g.panel.previous.value)).join('、');
-      const note=p.relation==='below'?'少':'多';
-      const message=p.relation==='below'?'先确认是否有意进阶。':'先核对安排。';
-      return `<p class="range-check">${esc(groupTitle+'上次 '+past+' 次，比今天'+label+' '+target+' 次'+note+' '+delta+' 次。'+message)}</p>`;
-    }).join('');
+    return [...subjects].map(([id,{label,rows}])=>`
+      <details id="more-${esc(id)}" class="more-checks" data-testid="review-other" data-instance-id="${esc(id)}">
+        <summary>其他关注 · ${esc(label)} · ${rows.length} 组</summary>${rows.join('')}
+      </details>`).join('');
   }
   function decisionPanel(view,today,inst,target,first) {
     const groups=today.groups||[];
@@ -887,43 +918,51 @@
     const link=blocked?'':button('pre-state','核对今日状态','quiet');
     const unrelated=state?.observations?.some(o=>o.scope_status==='unrelated');
     const hint=blocked?'':unrelated?'已确认所报不适与本动作无关，仍需核对疲劳与热身反应。':today.state==='conditional'?'自评无相关不适、不疲劳，热身如常再对照。':'先核对疲劳、不适和热身反应。';
-    const order=recordOrder(today);
+    const order=today.body_summary&&today.state==='verify'?'':recordOrder(today);
     const subject=itemTitle(target.inst);
+    const compact=Boolean(today.body_summary);
+    const manual=first&&selected!==first.row;
     const label=other.length===1?(other[0].instance_id===target.inst.id?'第 '+other[0].set_position+' 组':other[0].label):'';
-    const title=blocked?'先核对当天状态':today.plan_check?'先核对本场安排':
-      first&&selected!==first.row?'继续记录'+subject:'先记'+subject+(label?'，稍后看'+label:'');
+    const title=blocked?'先核对当天状态':today.plan_check&&!compact?'先核对本场安排':
+      manual?'继续记录'+subject:'先记'+subject+(compact?' · '+setLabel(target.inst,selected):label?'，稍后看'+label:'');
     const ordinary=group?.panel?.relation&&!currentTask&&!blocked&&group.points.length>1;
     const verify=group&&!blocked&&!group.panel.relation&&group.points.length&&today.state==='verify';
-    const info=!group?.panel||group.panel.relation||group.change||today.alert?'':today.action;
-    const outOfRange=blocked?'':rangeCheck(groups,group);
-    const next=other.map(task=>otherCheck(task,groups.find(g=>g.set_uuid===task.set_uuid),
-      first&&selected!==first.row?'另需关注':'稍后关注')).join('');
+    const info=!group?.panel||group.panel.relation||group.change||today.alert?'':compact&&today.later_observation?group.previous:today.action;
+    const primary=other[0];
+    const watchGroup=primary&&groups.find(g=>g.set_uuid===primary.set_uuid);
+    const heading=manual?'另需关注':primary?.missing_start?'上次关注':'稍后看';
+    const next=compact?(primary?otherCheck(primary,watchGroup,heading):''):
+      other.map(task=>otherCheck(task,groups.find(g=>g.set_uuid===task.set_uuid),heading)).join('');
+    const more=compact?otherObservations(other.slice(1),groups.filter(g=>g!==watchGroup),group):'';
+    const route=order?`<p data-testid="record-order">${esc(order)}</p>`:'';
+    const safety=compact&&!blocked?today.body_summary.state:hint;
     const reminder=currentTask?(currentTask.kind==='fall'?'不追此前高点。':'')+currentTask.prompt:'';
-    return `<div class="today-reading decisions" data-testid="today-reading" data-instance-id="${esc(inst?.id)}">
+    return `<div class="today-reading decisions${compact?' plan-first':''}" data-testid="today-reading" data-instance-id="${esc(inst?.id)}">
       <h3 data-testid="review-headline">${esc(title)}</h3>
-      ${order?`<p data-testid="record-order">${esc(order)}</p>`:''}
+      ${manual?route:''}
       <div class="decision-grid">
         <section class="decision-tile plan-panel">
           ${today.alert?`<p class="decision-alert" data-testid="review-alert">${esc(today.alert)}</p>`:''}
-          ${own&&(target.inst.id!==inst.id||!group?.panel?.previous)?`<p>${esc(today.current_plan||'本项未设工作组目标')}</p>`:comparisonPanel(target,group)}
+          ${own&&(target.inst.id!==inst.id||!group?.panel?.previous)?`<p>${esc(today.current_plan||'本项未设工作组目标')}</p>`:comparisonPanel(target,group,compact&&!blocked)}
           ${own?restrictedHistory(history,inst):''}
-          ${ordinary?`<p class="watch-current">最近 · ${esc(group.course)}</p>`:''}
+          ${ordinary&&!compact?`<p class="watch-current">最近 · ${esc(group.course)}</p>`:''}
           ${verify?`<p>本场条件待核对 · ${esc(group.course)}。</p>`:''}
-          ${outOfRange}
           ${info&&!verify?`<p>${esc(info)}</p>`:''}
-          ${hint?`<p data-testid="review-safety">${esc(hint)}</p>`:''}
+          ${compact?sleepPanel(today,link):''}
+          ${safety?`<p data-testid="review-safety">${esc(safety)}</p>`:''}
           ${reminder?`<p class="watch-current">${esc(currentTask.sequence+' · '+reminder)}</p>`:''}
           ${reviewLinks(view,inst,today.set_position,true)}
         </section>
-        ${next||today.body?`<div class="review-side">${next}${sleepPanel(today,link)}</div>`:''}
+        ${next||more||!compact&&today.body?`<div class="review-side">${next}${more}${compact?'':sleepPanel(today,link)}</div>`:''}
       </div>
+      ${!manual?route:''}
       ${today.effort_observations?.length?`<div class="decision-tile reserve-task">
         <strong>自报余力 · 同次数</strong>
         ${groups.filter(g=>g.effort).map(g=>`<p>${esc(g.effort)}</p>`).join('')}
         <p>一起记余力和实际休息，看变化是否重复。</p></div>`:''}
       ${today.history_notice?`<p>${esc(today.history_notice)}</p>`:''}
       ${today.reassess?`<p data-testid="review-reassessment">${esc(today.reassess)}</p>`:''}
-      ${reviewLinks(view,inst,today.set_position,'history')}
+      <div class="review-evidence-links">${compact?link:''}${reviewLinks(view,inst,today.set_position,'history')}</div>
       <details class="review-reasons" data-testid="review-signed"><summary>查看签发原文与判断依据</summary>
         ${['headline','action','current_plan','group_changes','brief','body','followup','reason'].map(k=>
           today[k]?`<p data-reading-key="${k}">${esc(today[k])}</p>`:'').join('')}
