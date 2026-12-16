@@ -1,0 +1,527 @@
+{
+ "training_form": {
+  "pain": {
+   "case": "pain",
+   "init": 1,
+   "form": [
+    "warmup",
+    "pain",
+    true
+   ],
+   "button": "跳过",
+   "errors": [],
+   "shown": [
+    "**第 1 个热身组 · 已跳过**"
+   ],
+   "saved": {
+    "set_type": "warmup",
+    "completion_state": "skipped",
+    "pain_flag": 1,
+    "stop_reason": "pain",
+    "started_at": null,
+    "ended_at": null
+   },
+   "state": "stale",
+   "count": 0,
+   "confirmation": "error",
+   "plan": [
+    60.0,
+    8,
+    12
+   ],
+   "actual": [
+    null,
+    null
+   ],
+   "events": []
+  },
+  "pain_old": {
+   "case": "pain_old",
+   "init": 1,
+   "form": [
+    "warmup",
+    "pain",
+    true
+   ],
+   "button": "跳过",
+   "errors": [],
+   "shown": [
+    "**第 1 个热身组 · 已跳过**"
+   ],
+   "saved": {
+    "set_type": "warmup",
+    "completion_state": "skipped",
+    "pain_flag": 1,
+    "stop_reason": "pain",
+    "started_at": null,
+    "ended_at": null
+   },
+   "state": "stale",
+   "confirmation": "error",
+   "plan": [
+    60.0,
+    8,
+    12
+   ],
+   "actual": [
+    null,
+    null
+   ],
+   "events": []
+  },
+  "pain_timed": {
+   "case": "pain_timed",
+   "init": 1,
+   "form": [
+    "warmup",
+    "pain",
+    true
+   ],
+   "button": "跳过",
+   "errors": [],
+   "shown": [
+    "**第 1 个热身组 · 已跳过**"
+   ],
+   "saved": {
+    "set_type": "warmup",
+    "completion_state": "skipped",
+    "pain_flag": 1,
+    "stop_reason": "pain",
+    "started_at": null,
+    "ended_at": "2026-12-16T02:46:54.642745+00:00"
+   },
+   "state": "stale",
+   "count": 0,
+   "confirmation": "error",
+   "plan": [
+    60.0,
+    8,
+    12
+   ],
+   "actual": [
+    null,
+    null
+   ],
+   "events": []
+  },
+  "abort_pain": {
+   "case": "abort_pain",
+   "init": 1,
+   "form": [
+    "warmup",
+    "pain",
+    true
+   ],
+   "button": "失败尝试 / 中止",
+   "errors": [],
+   "shown": [
+    "**第 1 个热身组 · 已中止**"
+   ],
+   "saved": {
+    "set_type": "warmup",
+    "completion_state": "aborted",
+    "pain_flag": 1,
+    "stop_reason": "pain",
+    "started_at": null,
+    "ended_at": "2026-12-16T02:46:56.286746+00:00"
+   },
+   "state": "stale",
+   "count": 0,
+   "confirmation": "error",
+   "plan": [
+    60.0,
+    8,
+    12
+   ],
+   "actual": [
+    null,
+    null
+   ],
+   "events": []
+  },
+  "no_reason": {
+   "case": "no_reason",
+   "init": 1,
+   "form": [
+    "warmup",
+    "unknown",
+    null
+   ],
+   "button": "跳过",
+   "errors": [],
+   "shown": [
+    "**第 1 个热身组 · 已跳过**"
+   ],
+   "saved": {
+    "set_type": "warmup",
+    "completion_state": "skipped",
+    "pain_flag": null,
+    "stop_reason": null,
+    "started_at": null,
+    "ended_at": null
+   },
+   "state": "ready",
+   "count": 1,
+   "confirmation": "saved",
+   "plan": [
+    65.0,
+    8,
+    8
+   ],
+   "actual": [
+    null,
+    null
+   ],
+   "events": [
+    "update_set_target",
+    "apply_session_review_option"
+   ]
+  },
+  "flag": {
+   "case": "flag",
+   "init": 1,
+   "form": [
+    "warmup",
+    "unknown",
+    true
+   ],
+   "button": "跳过",
+   "errors": [],
+   "shown": [
+    "**第 1 个热身组 · 已跳过**"
+   ],
+   "saved": {
+    "set_type": "warmup",
+    "completion_state": "skipped",
+    "pain_flag": 1,
+    "stop_reason": null,
+    "started_at": null,
+    "ended_at": null
+   },
+   "state": "stale",
+   "count": 0,
+   "confirmation": "error",
+   "plan": [
+    60.0,
+    8,
+    12
+   ],
+   "actual": [
+    null,
+    null
+   ],
+   "events": []
+  },
+  "stop": {
+   "case": "stop",
+   "init": 1,
+   "form": [
+    "warmup",
+    "pain",
+    null
+   ],
+   "button": "跳过",
+   "errors": [],
+   "shown": [
+    "**第 1 个热身组 · 已跳过**"
+   ],
+   "saved": {
+    "set_type": "warmup",
+    "completion_state": "skipped",
+    "pain_flag": null,
+    "stop_reason": "pain",
+    "started_at": null,
+    "ended_at": null
+   },
+   "state": "stale",
+   "count": 0,
+   "confirmation": "error",
+   "plan": [
+    60.0,
+    8,
+    12
+   ],
+   "actual": [
+    null,
+    null
+   ],
+   "events": []
+  }
+ },
+ "side_ownership": [
+  {
+   "order": [
+    "left",
+    "right"
+   ],
+   "real": "left",
+   "prior": 1,
+   "origin": "left",
+   "alert": "第 1 项左侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+   "actions": [
+    [
+     "13bbad6f-8349-5361-ba31-29ef489f2366",
+     "left"
+    ],
+    [
+     "047ef3b2-676e-5397-852c-f2954586541e",
+     "left"
+    ]
+   ],
+   "count": 0
+  },
+  {
+   "order": [
+    "left",
+    "right"
+   ],
+   "real": "right",
+   "prior": 1,
+   "origin": "right",
+   "alert": "第 2 项右侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/18 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。第 2 项右侧单臂哑铃划船，第 1 组动作顺序有变，按新位置另记。",
+   "actions": [
+    [
+     "5454315e-e922-55b2-a22e-e8ca4f220d8a",
+     "right"
+    ],
+    [
+     "c097e344-97f4-5604-b88f-db1b58f9930c",
+     "right"
+    ]
+   ],
+   "count": 0
+  },
+  {
+   "order": [
+    "right",
+    "left"
+   ],
+   "real": "right",
+   "prior": 1,
+   "origin": "right",
+   "alert": "第 1 项右侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/18 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+   "actions": [
+    [
+     "9f8d3cac-6ef8-5124-9ffe-fbaece6179d6",
+     "right"
+    ],
+    [
+     "294cdb83-1042-5080-be65-892c768f8f23",
+     "right"
+    ]
+   ],
+   "count": 0
+  },
+  {
+   "order": [
+    "right",
+    "left"
+   ],
+   "real": "left",
+   "prior": 1,
+   "origin": "left",
+   "alert": "第 2 项左侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。第 2 项左侧单臂哑铃划船，第 1 组动作顺序有变，按新位置另记。",
+   "actions": [
+    [
+     "04674231-0fef-5af5-8082-afeb20eb7f39",
+     "left"
+    ],
+    [
+     "e2db4d98-84ca-5267-b292-e59f16d606d8",
+     "left"
+    ]
+   ],
+   "count": 0
+  }
+ ],
+ "source_exercises": {
+  "missing_distance": {
+   "workout_count": 1,
+   "duration_seconds": 3600.0,
+   "missing_duration_count": 0,
+   "energy_kcal": 350.0,
+   "missing_energy_count": 0,
+   "suspected_duplicate_count": 0,
+   "workout_review": [],
+   "body": []
+  },
+  "missing_distance_sync_only": {
+   "workout_count": 1,
+   "duration_seconds": 3600.0,
+   "missing_duration_count": 0,
+   "energy_kcal": 350.0,
+   "missing_energy_count": 0,
+   "suspected_duplicate_count": 0,
+   "workout_review": [],
+   "body": []
+  },
+  "missing_distance_sync_only_corrected": {
+   "workout_count": 1,
+   "duration_seconds": 3600.0,
+   "missing_duration_count": 0,
+   "energy_kcal": 350.0,
+   "missing_energy_count": 0,
+   "suspected_duplicate_count": 0,
+   "workout_review": [],
+   "body": []
+  },
+  "meters_correct": {
+   "workout_count": 1,
+   "duration_seconds": 3600.0,
+   "missing_duration_count": 0,
+   "energy_kcal": 350.0,
+   "missing_energy_count": 0,
+   "suspected_duplicate_count": 0,
+   "workout_review": [],
+   "body": []
+  },
+  "meters_4001": {
+   "workout_count": 1,
+   "duration_seconds": 3600.0,
+   "missing_duration_count": 0,
+   "energy_kcal": 350.0,
+   "missing_energy_count": 0,
+   "suspected_duplicate_count": 0,
+   "workout_review": [],
+   "body": []
+  },
+  "meters_4000": {
+   "workout_count": 1,
+   "duration_seconds": 3600.0,
+   "missing_duration_count": 0,
+   "energy_kcal": 350.0,
+   "missing_energy_count": 0,
+   "suspected_duplicate_count": 0,
+   "workout_review": [],
+   "body": []
+  },
+  "no_stats_energy_review": {
+   "workout_count": 1,
+   "duration_seconds": 3600.0,
+   "missing_duration_count": 0,
+   "energy_kcal": null,
+   "missing_energy_count": 1,
+   "suspected_duplicate_count": 0,
+   "workout_review": [
+    1
+   ],
+   "body": []
+  },
+  "energy_review": {
+   "workout_count": 1,
+   "duration_seconds": 3600.0,
+   "missing_duration_count": 0,
+   "energy_kcal": null,
+   "missing_energy_count": 1,
+   "suspected_duplicate_count": 0,
+   "workout_review": [
+    1
+   ],
+   "body": []
+  }
+ },
+ "apple_weights": {
+  "uuid_only": {
+   "pending": 1,
+   "variants": [
+    [
+     "78",
+     "active"
+    ],
+    [
+     "82",
+     "pending_review"
+    ],
+    [
+     "80",
+     "pending_review"
+    ]
+   ]
+  },
+  "uuid_sync": {
+   "pending": 1,
+   "variants": [
+    [
+     "78",
+     "active"
+    ],
+    [
+     "82",
+     "pending_review"
+    ],
+    [
+     "80",
+     "pending_review"
+    ]
+   ]
+  },
+  "same_uuid_reordered": {
+   "pending": 0,
+   "variants": [
+    [
+     "78",
+     "active"
+    ],
+    [
+     "80",
+     "active"
+    ]
+   ]
+  },
+  "different_uuid": {
+   "pending": 0,
+   "variants": [
+    [
+     "78",
+     "active"
+    ],
+    [
+     "82",
+     "active"
+    ],
+    [
+     "80",
+     "active"
+    ]
+   ]
+  },
+  "sync_chosen_reordered": {
+   "pending": 0,
+   "variants": [
+    [
+     "78",
+     "active"
+    ],
+    [
+     "82",
+     "superseded"
+    ],
+    [
+     "80",
+     "active"
+    ]
+   ]
+  }
+ },
+ "progress": {
+  "order_ok": "杠铃平板卧推 最近尝试 · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2 最近尝试 · 2026-11-25 17:09 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2 第 1 组同口径负荷，12 → 6 次。11/25 17:02 至 11/25 17:04 下方选择两场训练，按各工作组的实际时刻比较，采用当前可见的修订。 所选训练（开练时间） · 2026-11-25 17:00 · A · 第 1 个动作 与 2026-11-25 17:00 · B · 第 1 个动作 两场部分工作组的组位不一致，已单独列出。",
+  "order_cross": "杠铃平板卧推 最近尝试 · 2026-11-25 17:06 · 第 1 组 · 合计外重60 kg · 12 次 · RIR 2 最近尝试 · 2026-11-25 17:09 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2 第 1 组同口径负荷，6 → 12 次。11/25 17:04 至 11/25 17:06 下方选择两场训练，按各工作组的实际时刻比较，采用当前可见的修订。 所选训练（开练时间） · 2026-11-25 17:00 · A · 第 1 个动作 与 2026-11-25 17:00 · B · 第 1 个动作 两场部分工作组的组位不一致，已单独列出。",
+  "tie_extra": "杠铃平板卧推 最近尝试（先后不明） · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 12 次 · RIR 2 最近尝试（先后不明） · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2 最近尝试 · 2026-11-25 17:09 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2 第 1 组时刻并列或未填，先后不明。 第 1 组时刻相同或未知，不能按保存顺序判断先后。 下方选择两场训练，按各工作组的实际时刻比较，采用当前可见的修订。 所选训练（开练时间） · 2026-11-25 17:00 · A · 第 1 个动作 与 2026-11-25 17:00 · B · 第 1 个动作 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 12 次 · RIR 2 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2 两场部分工作组的组位不一致，已单独列出。",
+  "tie_extra_order": "杠铃平板卧推 最近尝试（先后不明） · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2 最近尝试（先后不明） · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 12 次 · RIR 2 最近尝试 · 2026-11-25 17:09 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2 第 1 组时刻并列或未填，先后不明。 第 1 组时刻相同或未知，不能按保存顺序判断先后。 下方选择两场训练，按各工作组的实际时刻比较，采用当前可见的修订。 所选训练（开练时间） · 2026-11-25 17:00 · A · 第 1 个动作 与 2026-11-25 17:00 · B · 第 1 个动作 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 12 次 · RIR 2 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2 两场部分工作组的组位不一致，已单独列出。",
+  "pri_stop": "杠铃平板卧推 最近尝试 · 2026-11-28 17:04 · 第 1 组 · 合计外重60 kg · 11 次 · RIR 2 受限尝试 · 2026-11-25 17:07 · 第 2 组 · 合计外重60 kg · 0 次 · 中止，不适 · RIR 2 第 1 组同口径负荷，10 → 11 次。11/26 17:04 至 11/28 17:04 下方选择两场训练，按各工作组的实际时刻比较，采用当前可见的修订。 所选训练（开练时间） · 2026-11-26 17:00 · C · 第 1 个动作 与 2026-11-28 17:00 · D · 第 1 个动作 第 2 组仍待核对 · 尚无该组位的新实绩。",
+  "pri_resumed": "杠铃平板卧推 最近尝试 · 2026-11-28 17:04 · 第 1 组 · 合计外重60 kg · 11 次 · RIR 2 最近尝试 · 2026-11-28 17:07 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2 原受限尝试 · 2026-11-25 17:07 · 第 2 组 · 合计外重60 kg · 0 次 · 中止，不适 · RIR 2 第 1 组同口径负荷，10 → 11 次。11/26 17:04 至 11/28 17:04 第 2 组已有同条件新实绩 · 2026-11-28 17:07 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2。只更新该组记录。 下方选择两场训练，按各工作组的实际时刻比较，采用当前可见的修订。 所选训练（开练时间） · 2026-11-26 17:00 · C · 第 1 个动作 与 2026-11-28 17:00 · D · 第 1 个动作 两场部分工作组的组位不一致，已单独列出。"
+ },
+ "observations": {
+  "again": "多次换序，最近一次上斜哑铃卧推原在绳索夹胸后，11/25 起移到其前。新位置 10→7 次，原位置 9 次另看",
+  "conflict": "上斜哑铃卧推原在绳索夹胸前，11/07 起移到其后。新位置 从 9 次连续 2 次降至 7 次，原位置 12 次另看。绳索夹胸原在上斜哑铃卧推后，11/07 起移到其前。新位置 从 10 次连续 2 次增至 12 次，原位置 8 次另看",
+  "dense": "杠铃平板卧推第 1 组连续 4 次回落，15→8 次",
+  "dense_prior": "杠铃平板卧推第 1 组连续 4 次回落，15→8 次",
+  "double": "上斜哑铃卧推原在绳索夹胸前，11/07 起移到其后。新位置 从 9 次连续 2 次增至 12 次，原位置 12 次另看",
+  "incline": "上斜哑铃卧推第 2 组连续 4 次回落，15→8 次",
+  "incline_prior": "上斜哑铃卧推第 2 组连续 4 次回落，15→8 次",
+  "order": "上斜哑铃卧推原在绳索夹胸前，11/21 起移到其后。新位置 9→8 次，原位置 12 次另看",
+  "peak": "上斜哑铃卧推原在绳索夹胸前，11/07 起移到其后。新位置 从 12 次连续 3 次降至 9 次，原位置 12 次另看",
+  "swap_only": "上斜哑铃卧推、绳索夹胸分段看",
+  "valley": "上斜哑铃卧推原在绳索夹胸前，11/07 起移到其后。新位置 从 6 次连续 2 次回升至 9 次，原位置 12 次另看"
+ }
+}

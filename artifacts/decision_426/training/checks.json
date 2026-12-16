@@ -1,0 +1,156 @@
+{
+  "baseline-workbench": {
+    "result": "21 failed, 6 passed in 10.53s",
+    "failures": [
+      "test_workbench_restrictions_426.py::test_untimed_skip_changes_applicability_without_adding_performance[fields0-True]",
+      "test_workbench_restrictions_426.py::test_untimed_skip_changes_applicability_without_adding_performance[fields1-True]",
+      "test_workbench_restrictions_426.py::test_untimed_skip_changes_applicability_without_adding_performance[fields2-True]",
+      "test_workbench_restrictions_426.py::test_untimed_skip_changes_applicability_without_adding_performance[fields3-True]",
+      "test_workbench_restrictions_426.py::test_untimed_skip_changes_applicability_without_adding_performance[fields4-True]",
+      "test_workbench_restrictions_426.py::test_prior_untimed_disclosure_visible_only_while_applicable[nothing-False]",
+      "test_workbench_restrictions_426.py::test_prior_untimed_disclosure_visible_only_while_applicable[undo_delete-False]",
+      "test_workbench_restrictions_426.py::test_prior_untimed_disclosure_visible_only_while_applicable[earlier-False]",
+      "test_workbench_restrictions_426.py::test_prior_untimed_disclosure_visible_only_while_applicable[another_machine-False]",
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[True-left-order0]",
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[True-left-order1]",
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[True-right-order0]",
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[True-right-order1]",
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[False-left-order0]",
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[False-left-order1]",
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[False-right-order0]",
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[False-right-order1]",
+      "test_workbench_restrictions_426.py::test_skipped_work_recheck_requires_original_slot_and_documented_load[True-complete-True]",
+      "test_workbench_restrictions_426.py::test_skipped_work_recheck_requires_original_slot_and_documented_load[True-light-False]",
+      "test_workbench_restrictions_426.py::test_skipped_work_recheck_requires_original_slot_and_documented_load[False-complete-False]",
+      "test_workbench_restrictions_426.py::test_skipped_work_recheck_requires_original_slot_and_documented_load[True-second-False]"
+    ]
+  },
+  "baseline-progress": {
+    "result": "11 failed, 2 passed in 17.73s",
+    "failures": [
+      "test_progress_slots_426.py::test_each_work_position_uses_its_own_time_in_both_input_orders[True-cross]",
+      "test_progress_slots_426.py::test_each_work_position_uses_its_own_time_in_both_input_orders[True-tied]",
+      "test_progress_slots_426.py::test_each_work_position_uses_its_own_time_in_both_input_orders[True-mixed]",
+      "test_progress_slots_426.py::test_each_work_position_uses_its_own_time_in_both_input_orders[False-cross]",
+      "test_progress_slots_426.py::test_each_work_position_uses_its_own_time_in_both_input_orders[False-tied]",
+      "test_progress_slots_426.py::test_each_work_position_uses_its_own_time_in_both_input_orders[False-mixed]",
+      "test_progress_slots_426.py::test_pending_second_work_set_survives_later_first_sets[stopped]",
+      "test_progress_slots_426.py::test_pending_second_work_set_survives_later_first_sets[resumed]",
+      "test_progress_slots_426.py::test_pending_second_work_set_survives_later_first_sets[lighter]",
+      "test_progress_slots_426.py::test_pending_second_work_set_survives_later_first_sets[machine]",
+      "test_progress_slots_426.py::test_pending_second_work_set_survives_later_first_sets[side]"
+    ]
+  },
+  "instrumented-plan-recovery": {
+    "result": "1 failed, 3 passed, 23 deselected in 2.28s",
+    "failures": [
+      "test_workbench_restrictions_426.py::test_skipped_work_recheck_requires_original_slot_and_documented_load[True-complete-True]"
+    ]
+  },
+  "plan-recovery": {
+    "result": "4 passed, 23 deselected in 2.18s",
+    "failures": []
+  },
+  "collapsed-evidence": {
+    "result": "1 failed, 39 passed in 29.17s",
+    "failures": [
+      "test_progress_slots_426.py::test_pending_second_work_set_survives_later_first_sets[resumed]"
+    ]
+  },
+  "resumed": {
+    "result": "1 passed, 12 deselected in 3.49s",
+    "failures": []
+  },
+  "node": {
+    "result": [
+      "# pass 21",
+      "# fail 1"
+    ],
+    "failures": [
+      "not ok 22 - restricted non-work originals retain their role, recorded zero and revision"
+    ]
+  },
+  "node2": {
+    "result": [
+      "# pass 21",
+      "# fail 1"
+    ],
+    "failures": [
+      "not ok 9 - observation follows incline in either plan order, recording follows the first input item"
+    ]
+  },
+  "node3": {
+    "result": [
+      "# pass 22",
+      "# fail 0"
+    ],
+    "failures": []
+  },
+  "before-receipt-label": {
+    "result": "40 passed in 31.02s",
+    "failures": []
+  },
+  "receipt-label-missing": {
+    "result": "1 failed, 19 deselected in 1.28s",
+    "failures": [
+      "test_workbench_restrictions_426.py::test_cross_instance_block_keeps_the_actual_side_and_history[True-left-order0]"
+    ],
+    "source": {
+      "session_id": 3,
+      "session_exercise_id": "506cad1c-7986-5569-bcfb-8866d322830e",
+      "set_uuid": "28f946f9-66da-5881-ab21-b5c4460aa0fb",
+      "completion_state": "aborted",
+      "revision": 1,
+      "set_type": "warmup",
+      "set_number": 2,
+      "load_value": "8",
+      "load_unit": "kg",
+      "reps": 0,
+      "rir": null,
+      "pain_flag": 1,
+      "stop_reason": "pain",
+      "quality_status": "acceptable",
+      "started_at": null,
+      "ended_at": "2026-12-16T02:44:35.297021+00:00",
+      "available_at": "2026-12-16T02:44:35.298287+00:00",
+      "planned": {},
+      "source_method": "manual",
+      "side": "left"
+    },
+    "reading": {
+      "instance_id": "506cad1c-7986-5569-bcfb-8866d322830e",
+      "alert": "第 1 项左侧单臂哑铃划船，12/16 10:44 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+      "current_plan": "第 1 项左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。"
+    },
+    "attempt": {
+      "request": {
+        "action": "apply_session_review_option",
+        "id": "0760e891-2779-4c1e-96cc-ae64a17952d0",
+        "payload": {
+          "session_id": 3,
+          "instance_id": "506cad1c-7986-5569-bcfb-8866d322830e",
+          "review_id": "772afdc8b4c67d8dc63a3c65cf02b5278a2c6f66862f987e6d492c079d0657a2",
+          "plan_revision": "98e13b94b724b383dc1231ee798f6d3e24ea47541a63d56047f5db3d2dcfc55f",
+          "set_id": "3dd42068-af0a-50f6-acd1-a984b1f7c841",
+          "base_revision": 1,
+          "group_index": 0,
+          "option_index": 0
+        }
+      },
+      "receipt": {
+        "id": "0760e891-2779-4c1e-96cc-ae64a17952d0",
+        "message": "12/16 10:44 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。请先核对今日状态，暂不能采用这个安排；输入已保留",
+        "status": "error"
+      }
+    },
+    "evidence_kind": "independent controlled service call after side attribution, before local receipt label"
+  },
+  "receipt-label": {
+    "failures": [],
+    "result": "8 passed, 19 deselected in 4.97s"
+  },
+  "final": {
+    "failures": [],
+    "result": "40 passed in 31.24s"
+  }
+}

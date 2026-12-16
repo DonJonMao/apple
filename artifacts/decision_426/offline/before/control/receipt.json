@@ -1,0 +1,325 @@
+{
+  "browser": "159.0.8154.6",
+  "steps": [],
+  "errors": [],
+  "sent": [
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "bfdd8091-c0f7-49dd-916a-6b7f9893a493",
+      "start_session"
+    ],
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "81353c4c-b5be-4ce9-b9ef-cca25c580615",
+      "create_exercise"
+    ],
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "ce7cd931-ab6a-4fa1-9eb4-718cb7536ee4",
+      "add_exercise"
+    ],
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "c91b4365-5baf-4a02-a767-585146e64306",
+      "add_set"
+    ],
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "04196436-2a39-4465-9811-320c53d33754",
+      "add_set"
+    ],
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "4b5fa462-3ca3-4cf4-9827-1cb5c28c0fb5",
+      "edit_set"
+    ],
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "9efdafc8-9fd9-400e-8639-96d939857389",
+      "edit_set"
+    ],
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "82e2e961-6fe7-449b-ba6f-4d272e8ed67a",
+      "edit_set"
+    ],
+    [
+      "adaf2c37-a0b2-4c82-8131-bc3e6de1c1a9",
+      "b27957fd-87dc-4e3b-a004-45839db7a03f",
+      "end_session"
+    ]
+  ],
+  "before": {
+    "sets": [
+      {
+        "set_uuid": "ab8f01b1-199d-4ba8-b253-5312f50e0a45",
+        "revision": 2,
+        "reps": 11,
+        "rir": 2.0,
+        "stop_reason": null,
+        "completion_state": "completed"
+      },
+      {
+        "set_uuid": "23d77339-c5c0-41a7-95a1-c3305305b4d5",
+        "revision": 2,
+        "reps": 7,
+        "rir": 2.0,
+        "stop_reason": null,
+        "completion_state": "completed"
+      }
+    ],
+    "session": {
+      "session_uuid": "4a492e55-447b-4964-b0d1-9865b2f6c036",
+      "session_status": "in_progress",
+      "revision": 1,
+      "ended_at": null,
+      "duration_seconds": null,
+      "session_rpe": null,
+      "feedback": null
+    },
+    "events": [
+      [
+        "bfdd8091-c0f7-49dd-916a-6b7f9893a493",
+        "start_session"
+      ],
+      [
+        "81353c4c-b5be-4ce9-b9ef-cca25c580615",
+        "create_exercise"
+      ],
+      [
+        "ce7cd931-ab6a-4fa1-9eb4-718cb7536ee4",
+        "add_exercise"
+      ],
+      [
+        "c91b4365-5baf-4a02-a767-585146e64306",
+        "add_set"
+      ],
+      [
+        "04196436-2a39-4465-9811-320c53d33754",
+        "add_set"
+      ],
+      [
+        "4b5fa462-3ca3-4cf4-9827-1cb5c28c0fb5",
+        "edit_set"
+      ],
+      [
+        "aaee2c7c79e177a7d463f2b4a2543ef4960ff7f315e0ae16c098fb07f7d49fa5",
+        "close_session_pretraining_review"
+      ],
+      [
+        "9efdafc8-9fd9-400e-8639-96d939857389",
+        "edit_set"
+      ]
+    ]
+  },
+  "draft": [
+    {
+      "reps": "8",
+      "disabled": false,
+      "stop": "unknown",
+      "rir": "2"
+    },
+    {
+      "reps": "7",
+      "disabled": false,
+      "stop": "unknown",
+      "rir": "2"
+    }
+  ],
+  "ended": [
+    {
+      "reps": "8",
+      "disabled": true,
+      "stop": "unknown",
+      "rir": "2"
+    },
+    {
+      "reps": "7",
+      "disabled": true,
+      "stop": "unknown",
+      "rir": "2"
+    }
+  ],
+  "pending": [
+    {
+      "event_id": "82e2e961-6fe7-449b-ba6f-4d272e8ed67a",
+      "operation": "edit_set",
+      "session_key": "4a492e55-447b-4964-b0d1-9865b2f6c036",
+      "arguments": {
+        "set_id": "ab8f01b1-199d-4ba8-b253-5312f50e0a45",
+        "changes": {
+          "reps": 8
+        },
+        "base_revision": 2
+      }
+    },
+    {
+      "event_id": "b27957fd-87dc-4e3b-a004-45839db7a03f",
+      "operation": "end_session",
+      "session_key": "4a492e55-447b-4964-b0d1-9865b2f6c036",
+      "arguments": {
+        "session_id": "4a492e55-447b-4964-b0d1-9865b2f6c036",
+        "ended_at": "2026-11-22T16:05:00.000+08:00",
+        "feedback": {
+          "notes": "合成复核"
+        },
+        "session_rpe": 5,
+        "rpe_scale": "cr10",
+        "rpe_collected_at": "2026-11-22T16:05:00.000+08:00",
+        "duration_seconds": 2220,
+        "duration_protocol": "user_elapsed_including_rest",
+        "base_revision": 1
+      }
+    }
+  ],
+  "synced": [
+    {
+      "reps": "8",
+      "disabled": true,
+      "stop": "unknown",
+      "rir": "2"
+    },
+    {
+      "reps": "7",
+      "disabled": true,
+      "stop": "unknown",
+      "rir": "2"
+    }
+  ],
+  "backup": {
+    "sets": [
+      {
+        "uuid": "ab8f01b1-199d-4ba8-b253-5312f50e0a45",
+        "revision": 3,
+        "planned": {},
+        "actual": {
+          "completion_state": "completed",
+          "load_value": "45",
+          "load_unit": "kg",
+          "reps": 8,
+          "duration_s": null,
+          "distance_m": null,
+          "rir": 2,
+          "stop_reason": null,
+          "set_type": "work",
+          "reference_set": null,
+          "quality_status": null,
+          "started_at": null,
+          "ended_at": "2026-11-22T16:05:00+08:00"
+        },
+        "deleted": false
+      },
+      {
+        "uuid": "23d77339-c5c0-41a7-95a1-c3305305b4d5",
+        "revision": 2,
+        "planned": {},
+        "actual": {
+          "completion_state": "completed",
+          "load_value": "45",
+          "load_unit": "kg",
+          "reps": 7,
+          "duration_s": null,
+          "distance_m": null,
+          "rir": 2,
+          "stop_reason": null,
+          "set_type": "work",
+          "reference_set": null,
+          "quality_status": null,
+          "started_at": null,
+          "ended_at": "2026-11-22T16:05:00+08:00"
+        },
+        "deleted": false
+      }
+    ],
+    "pending": 0,
+    "sid": "4a492e55-447b-4964-b0d1-9865b2f6c036"
+  },
+  "reconnect": [
+    {
+      "reps": "8",
+      "disabled": true,
+      "stop": "unknown",
+      "rir": "2"
+    },
+    {
+      "reps": "7",
+      "disabled": true,
+      "stop": "unknown",
+      "rir": "2"
+    }
+  ],
+  "db": {
+    "sets": [
+      {
+        "set_uuid": "ab8f01b1-199d-4ba8-b253-5312f50e0a45",
+        "revision": 3,
+        "reps": 8,
+        "rir": 2.0,
+        "stop_reason": null,
+        "completion_state": "completed"
+      },
+      {
+        "set_uuid": "23d77339-c5c0-41a7-95a1-c3305305b4d5",
+        "revision": 2,
+        "reps": 7,
+        "rir": 2.0,
+        "stop_reason": null,
+        "completion_state": "completed"
+      }
+    ],
+    "session": {
+      "session_uuid": "4a492e55-447b-4964-b0d1-9865b2f6c036",
+      "session_status": "completed",
+      "revision": 2,
+      "ended_at": "2026-11-22T16:05:00+08:00",
+      "duration_seconds": 2220.0,
+      "session_rpe": 5.0,
+      "feedback": {
+        "notes": "合成复核"
+      }
+    },
+    "events": [
+      [
+        "bfdd8091-c0f7-49dd-916a-6b7f9893a493",
+        "start_session"
+      ],
+      [
+        "81353c4c-b5be-4ce9-b9ef-cca25c580615",
+        "create_exercise"
+      ],
+      [
+        "ce7cd931-ab6a-4fa1-9eb4-718cb7536ee4",
+        "add_exercise"
+      ],
+      [
+        "c91b4365-5baf-4a02-a767-585146e64306",
+        "add_set"
+      ],
+      [
+        "04196436-2a39-4465-9811-320c53d33754",
+        "add_set"
+      ],
+      [
+        "4b5fa462-3ca3-4cf4-9827-1cb5c28c0fb5",
+        "edit_set"
+      ],
+      [
+        "aaee2c7c79e177a7d463f2b4a2543ef4960ff7f315e0ae16c098fb07f7d49fa5",
+        "close_session_pretraining_review"
+      ],
+      [
+        "9efdafc8-9fd9-400e-8639-96d939857389",
+        "edit_set"
+      ],
+      [
+        "82e2e961-6fe7-449b-ba6f-4d272e8ed67a",
+        "edit_set"
+      ],
+      [
+        "b27957fd-87dc-4e3b-a004-45839db7a03f",
+        "update_session"
+      ]
+    ]
+  },
+  "mismatch": false
+}

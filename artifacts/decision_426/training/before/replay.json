@@ -1,0 +1,2226 @@
+{
+  "edit_form": [
+    {
+      "case": "pain",
+      "init": 1,
+      "form": [
+        "warmup",
+        "pain",
+        true
+      ],
+      "button": "跳过",
+      "errors": [],
+      "shown": [
+        "**第 1 个热身组 · 已跳过**"
+      ],
+      "saved": {
+        "set_type": "warmup",
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "count": 1,
+      "confirmation": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    },
+    {
+      "case": "pain_old",
+      "init": 1,
+      "form": [
+        "warmup",
+        "pain",
+        true
+      ],
+      "button": "跳过",
+      "errors": [],
+      "shown": [
+        "**第 1 个热身组 · 已跳过**"
+      ],
+      "saved": {
+        "set_type": "warmup",
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "confirmation": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    },
+    {
+      "case": "pain_timed",
+      "init": 1,
+      "form": [
+        "warmup",
+        "pain",
+        true
+      ],
+      "button": "跳过",
+      "errors": [],
+      "shown": [
+        "**第 1 个热身组 · 已跳过**"
+      ],
+      "saved": {
+        "set_type": "warmup",
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": "2026-12-16T02:47:15.557608+00:00"
+      },
+      "state": "stale",
+      "count": 0,
+      "confirmation": "error",
+      "plan": [
+        60.0,
+        8,
+        12
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": []
+    },
+    {
+      "case": "abort_pain",
+      "init": 1,
+      "form": [
+        "warmup",
+        "pain",
+        true
+      ],
+      "button": "失败尝试 / 中止",
+      "errors": [],
+      "shown": [
+        "**第 1 个热身组 · 已中止**"
+      ],
+      "saved": {
+        "set_type": "warmup",
+        "completion_state": "aborted",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": "2026-12-16T02:47:17.261381+00:00"
+      },
+      "state": "stale",
+      "count": 0,
+      "confirmation": "error",
+      "plan": [
+        60.0,
+        8,
+        12
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": []
+    },
+    {
+      "case": "no_reason",
+      "init": 1,
+      "form": [
+        "warmup",
+        "unknown",
+        null
+      ],
+      "button": "跳过",
+      "errors": [],
+      "shown": [
+        "**第 1 个热身组 · 已跳过**"
+      ],
+      "saved": {
+        "set_type": "warmup",
+        "completion_state": "skipped",
+        "pain_flag": null,
+        "stop_reason": null,
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "count": 1,
+      "confirmation": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    },
+    {
+      "case": "flag",
+      "init": 1,
+      "form": [
+        "warmup",
+        "unknown",
+        true
+      ],
+      "button": "跳过",
+      "errors": [],
+      "shown": [
+        "**第 1 个热身组 · 已跳过**"
+      ],
+      "saved": {
+        "set_type": "warmup",
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": null,
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "count": 1,
+      "confirmation": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    },
+    {
+      "case": "stop",
+      "init": 1,
+      "form": [
+        "warmup",
+        "pain",
+        null
+      ],
+      "button": "跳过",
+      "errors": [],
+      "shown": [
+        "**第 1 个热身组 · 已跳过**"
+      ],
+      "saved": {
+        "set_type": "warmup",
+        "completion_state": "skipped",
+        "pain_flag": null,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "count": 1,
+      "confirmation": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    }
+  ],
+  "previous": [
+    {
+      "case": "no_reason",
+      "saved": {
+        "pain_flag": null,
+        "stop_reason": null,
+        "completion_state": "skipped",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "not_generated",
+      "count": 1,
+      "barriers": [],
+      "resolved": [],
+      "allowed": true,
+      "current": true,
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "new": "saved",
+      "plan": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    },
+    {
+      "case": "pain",
+      "saved": {
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "completion_state": "skipped",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "not_generated",
+      "count": 1,
+      "barriers": [],
+      "resolved": [],
+      "allowed": true,
+      "current": true,
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "new": "saved",
+      "plan": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 65.0,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    },
+    {
+      "case": "timed",
+      "saved": {
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "completion_state": "skipped",
+        "started_at": null,
+        "ended_at": "2026-11-27T16:01:30+08:00"
+      },
+      "state": "not_generated",
+      "count": 0,
+      "barriers": [
+        "5c068245-3387-5c6e-a372-2fe8b6aa10bb"
+      ],
+      "resolved": [],
+      "allowed": false,
+      "current": false,
+      "action": "杠铃平板卧推，11/27 16:01 热身组不适，本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（60 kg）。先处理当天状态，不为复测追次数。",
+      "new": "error",
+      "plan": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "events": []
+    },
+    {
+      "case": "abort",
+      "saved": {
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "completion_state": "aborted",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "not_generated",
+      "count": 0,
+      "barriers": [
+        "6c77f98d-b089-54be-850e-e9b9c5d8d980"
+      ],
+      "resolved": [],
+      "allowed": false,
+      "current": false,
+      "action": "杠铃平板卧推，时间待核对 热身组中止、不适，本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（60 kg）。先处理当天状态，不为复测追次数。",
+      "new": "error",
+      "plan": {
+        "load_basis": "external_total_kg",
+        "load_unit": "kg",
+        "load_value": 60.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "events": []
+    }
+  ],
+  "side": [
+    {
+      "case": "normal",
+      "prior_epochs": 1,
+      "reading": {
+        "version": "pretraining-reading-7",
+        "headline": "单臂哑铃划船｜已有实绩，尚不能判断趋势",
+        "brief": "近 30 天，20 kg，第 1 组 左侧12 次，仅有一次实绩。",
+        "followup": "",
+        "checks": [],
+        "sleep": null,
+        "history_notice": "",
+        "alert": "",
+        "state": "verify",
+        "action": "左侧单臂哑铃划船，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+        "reason": "相同条件下的可比记录还不够。",
+        "reassess": "下次同条件下核对同一组位。",
+        "body": "",
+        "current_plan": "左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。",
+        "group_changes": "",
+        "groups": [
+          {
+            "label": "左侧单臂哑铃划船第 1 组",
+            "instance_id": "974c768c-35c0-5476-8619-5e90b90a688a",
+            "set_position": 1,
+            "set_uuid": "e9218de9-cdc9-59c3-9e9a-37ba38e5589c",
+            "revision": 1,
+            "plan": "本场计划 20 kg × 8–12 次，计划余力 2 次，约定休息 150 秒。",
+            "current": "左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。",
+            "panel": {
+              "target": {
+                "reps_min": 8,
+                "reps_max": 12,
+                "duration_s": null,
+                "distance_m": null,
+                "rir": 2.0,
+                "load_value": 20.0,
+                "load_unit": "kg",
+                "load_basis": "single_implement_kg"
+              },
+              "load": "20 kg",
+              "relation": null,
+              "caption": "",
+              "previous": {
+                "id": "22a5ade2-02ad-5de1-a663-a2961b0f1470",
+                "revision": 1,
+                "date": "2026-11-21",
+                "occurred_at": "2026-11-21T16:01:35+08:00",
+                "value": 12.0,
+                "unit": "次",
+                "load": "20 kg",
+                "rir": 2.0,
+                "rir_qualifier": null,
+                "rir_interval": null
+              }
+            },
+            "comparison": "第 1 组今天计划 8–12 次，上次 12 次恰到上限。",
+            "change": "",
+            "course": "左侧12 次，仅有一次实绩",
+            "effort": "",
+            "previous": "",
+            "points": [
+              {
+                "date": "2026-11-21",
+                "occurred_at": "2026-11-21T16:01:35+08:00",
+                "value": 12.0,
+                "reps": 12.0,
+                "duration_s": null,
+                "distance_m": null,
+                "recorded_load": "20",
+                "recorded_unit": "kg",
+                "rir": 2.0,
+                "rir_interval": null,
+                "rir_qualifier": null,
+                "rpe": null,
+                "rpe_scale": null,
+                "exercise_position": 0,
+                "prior_completed_work_sets": 0,
+                "record_refs": [
+                  "22a5ade2-02ad-5de1-a663-a2961b0f1470"
+                ],
+                "session_id": 2,
+                "session_exercise_id": "4c3b5664-b408-5af3-a19a-261a1ce73d41",
+                "set_number": 1,
+                "source_record_id": 2,
+                "source_event_id": "5856d96e-19f2-4eb3-9943-7f35b57b0bdf",
+                "available_at": "2026-11-21T16:01:35+08:00",
+                "revision": 1,
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "set_started_at": "2026-11-21T16:01:00+08:00",
+                "rest_protocol": "150s",
+                "rest_actual_s": null,
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": "2026-11-21T16:01:00+08:00",
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "previous_endpoint_unknown"
+                },
+                "quality_status": "acceptable",
+                "pain_flag": false,
+                "comparison_eligible": true,
+                "comparison_limitations": [],
+                "local_time": "16:01",
+                "target_change": null,
+                "id": "22a5ade2-02ad-5de1-a663-a2961b0f1470",
+                "position": 1,
+                "unit": "次",
+                "side": "left",
+                "set_position": 1,
+                "previous_actual_ref": null,
+                "previous_actual_time": null
+              }
+            ]
+          }
+        ],
+        "plan_check": false,
+        "plan_comparison": null,
+        "later_observation": null,
+        "effort_observations": [],
+        "instance_id": "974c768c-35c0-5476-8619-5e90b90a688a",
+        "set_position": 1,
+        "target_id": null,
+        "source_question_ids": []
+      },
+      "summaries": [],
+      "count": 1,
+      "fresh": "saved",
+      "scope": {
+        "side": "left",
+        "equipment": "蓝架可调哑铃",
+        "position": 1,
+        "changed": false
+      },
+      "side": "left",
+      "plan": {
+        "load_basis": "single_implement_kg",
+        "load_unit": "kg",
+        "load_value": 22.5,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "actual": null
+    },
+    {
+      "case": "switch",
+      "prior_epochs": 1,
+      "old": "error",
+      "reading": {
+        "version": "pretraining-reading-7",
+        "headline": "单臂哑铃划船｜已有实绩，尚不能判断趋势",
+        "brief": "近 30 天，20 kg，第 1 组 右侧12 次，仅有一次实绩。",
+        "followup": "",
+        "checks": [],
+        "sleep": null,
+        "history_notice": "",
+        "alert": "",
+        "state": "verify",
+        "action": "右侧单臂哑铃划船，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+        "reason": "相同条件下的可比记录还不够。",
+        "reassess": "下次同条件下核对同一组位。",
+        "body": "",
+        "current_plan": "右侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 18 日记录 20 kg × 12 次。",
+        "group_changes": "",
+        "groups": [
+          {
+            "label": "右侧单臂哑铃划船第 1 组",
+            "instance_id": "9383f52a-6660-5c98-a245-6e507606e1ea",
+            "set_position": 1,
+            "set_uuid": "3a19c8da-db2d-5235-9d54-61a75bedc84d",
+            "revision": 2,
+            "plan": "本场计划 20 kg × 8–12 次，计划余力 2 次，约定休息 150 秒。",
+            "current": "右侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 18 日记录 20 kg × 12 次。",
+            "panel": {
+              "target": {
+                "reps_min": 8,
+                "reps_max": 12,
+                "duration_s": null,
+                "distance_m": null,
+                "rir": 2.0,
+                "load_value": 20.0,
+                "load_unit": "kg",
+                "load_basis": "single_implement_kg"
+              },
+              "load": "20 kg",
+              "relation": null,
+              "caption": "",
+              "previous": {
+                "id": "bccf83da-9031-5975-a218-00db618b18a5",
+                "revision": 1,
+                "date": "2026-11-18",
+                "occurred_at": "2026-11-18T16:01:35+08:00",
+                "value": 12.0,
+                "unit": "次",
+                "load": "20 kg",
+                "rir": 2.0,
+                "rir_qualifier": null,
+                "rir_interval": null
+              }
+            },
+            "comparison": "第 1 组今天计划 8–12 次，上次 12 次恰到上限。",
+            "change": "",
+            "course": "右侧12 次，仅有一次实绩",
+            "effort": "",
+            "previous": "",
+            "points": [
+              {
+                "date": "2026-11-18",
+                "occurred_at": "2026-11-18T16:01:35+08:00",
+                "value": 12.0,
+                "reps": 12.0,
+                "duration_s": null,
+                "distance_m": null,
+                "recorded_load": "20",
+                "recorded_unit": "kg",
+                "rir": 2.0,
+                "rir_interval": null,
+                "rir_qualifier": null,
+                "rpe": null,
+                "rpe_scale": null,
+                "exercise_position": 0,
+                "prior_completed_work_sets": 0,
+                "record_refs": [
+                  "bccf83da-9031-5975-a218-00db618b18a5"
+                ],
+                "session_id": 1,
+                "session_exercise_id": "1ed732df-caaa-51c0-9936-a79253a510e8",
+                "set_number": 1,
+                "source_record_id": 1,
+                "source_event_id": "d928287d-a6ad-46ed-a5e8-0128a0072ca9",
+                "available_at": "2026-11-18T16:01:35+08:00",
+                "revision": 1,
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "set_started_at": "2026-11-18T16:01:00+08:00",
+                "rest_protocol": "150s",
+                "rest_actual_s": null,
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": "2026-11-18T16:01:00+08:00",
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "previous_endpoint_unknown"
+                },
+                "quality_status": "acceptable",
+                "pain_flag": false,
+                "comparison_eligible": true,
+                "comparison_limitations": [],
+                "local_time": "16:01",
+                "target_change": null,
+                "id": "bccf83da-9031-5975-a218-00db618b18a5",
+                "position": 1,
+                "unit": "次",
+                "side": "right",
+                "set_position": 1,
+                "previous_actual_ref": null,
+                "previous_actual_time": null
+              }
+            ]
+          }
+        ],
+        "plan_check": false,
+        "plan_comparison": null,
+        "later_observation": null,
+        "effort_observations": [],
+        "instance_id": "9383f52a-6660-5c98-a245-6e507606e1ea",
+        "set_position": 1,
+        "target_id": null,
+        "source_question_ids": []
+      },
+      "summaries": [],
+      "count": 1,
+      "fresh": "saved",
+      "scope": {
+        "side": "right",
+        "equipment": "蓝架可调哑铃",
+        "position": 1,
+        "changed": false
+      },
+      "side": "right",
+      "plan": {
+        "load_basis": "single_implement_kg",
+        "load_unit": "kg",
+        "load_value": 22.5,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "actual": null
+    },
+    {
+      "case": "after",
+      "prior_epochs": 1,
+      "adopted_first": "saved",
+      "reading": {
+        "version": "pretraining-reading-7",
+        "headline": "单臂哑铃划船｜已有实绩，尚不能判断趋势",
+        "brief": "近 30 天，20 kg，第 1 组 右侧12 次，仅有一次实绩。",
+        "followup": "",
+        "checks": [],
+        "sleep": null,
+        "history_notice": "",
+        "alert": "右侧单臂哑铃划船，第 1 组改为22.5 kg，换重的组另记。",
+        "state": "verify",
+        "action": "右侧单臂哑铃划船，第 1 组改为22.5 kg，换重的组另记。先核对安排。先核对疲劳、不适和热身反应。如实记录。",
+        "reason": "本场条件和上次不同。",
+        "reassess": "只用当前条件下的实绩继续比较，另记实际调整。",
+        "body": "",
+        "current_plan": "右侧单臂哑铃划船第 1 组，今天计划 22.5 kg × 8 次，计划余力 2 次。11 月 18 日记录 20 kg × 12 次。",
+        "group_changes": "",
+        "groups": [
+          {
+            "label": "右侧单臂哑铃划船第 1 组",
+            "instance_id": "5b2f3ddf-c5c9-55a5-a2e8-0a9e1bde2aaf",
+            "set_position": 1,
+            "set_uuid": "cfa4c40c-ac33-578f-bad5-67d33d3c4cfc",
+            "revision": 3,
+            "plan": "本场计划 22.5 kg × 8 次，计划余力 2 次，约定休息 150 秒。",
+            "current": "右侧单臂哑铃划船第 1 组，今天计划 22.5 kg × 8 次，计划余力 2 次。11 月 18 日记录 20 kg × 12 次。",
+            "panel": {
+              "target": {
+                "reps_min": 8,
+                "reps_max": 8,
+                "duration_s": null,
+                "distance_m": null,
+                "rir": 2.0,
+                "load_value": 22.5,
+                "load_unit": "kg",
+                "load_basis": "single_implement_kg"
+              },
+              "load": "22.5 kg",
+              "relation": null,
+              "caption": "",
+              "previous": {
+                "id": "81fb1c61-a142-55ad-99eb-39b8de3bea34",
+                "revision": 1,
+                "date": "2026-11-18",
+                "occurred_at": "2026-11-18T16:01:35+08:00",
+                "value": 12.0,
+                "unit": "次",
+                "load": "20 kg",
+                "rir": 2.0,
+                "rir_qualifier": null,
+                "rir_interval": null
+              }
+            },
+            "comparison": "",
+            "change": "改为22.5 kg，按新负荷另记。",
+            "course": "右侧12 次，仅有一次实绩",
+            "effort": "",
+            "previous": "",
+            "points": [
+              {
+                "date": "2026-11-18",
+                "occurred_at": "2026-11-18T16:01:35+08:00",
+                "value": 12.0,
+                "reps": 12.0,
+                "duration_s": null,
+                "distance_m": null,
+                "recorded_load": "20",
+                "recorded_unit": "kg",
+                "rir": 2.0,
+                "rir_interval": null,
+                "rir_qualifier": null,
+                "rpe": null,
+                "rpe_scale": null,
+                "exercise_position": 0,
+                "prior_completed_work_sets": 0,
+                "record_refs": [
+                  "81fb1c61-a142-55ad-99eb-39b8de3bea34"
+                ],
+                "session_id": 1,
+                "session_exercise_id": "7eda9b06-1c85-568c-a5aa-6c2f3071e68f",
+                "set_number": 1,
+                "source_record_id": 1,
+                "source_event_id": "3e9b7e8f-82d6-47ef-9402-6b967dc9e347",
+                "available_at": "2026-11-18T16:01:35+08:00",
+                "revision": 1,
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "set_started_at": "2026-11-18T16:01:00+08:00",
+                "rest_protocol": "150s",
+                "rest_actual_s": null,
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": "2026-11-18T16:01:00+08:00",
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "previous_endpoint_unknown"
+                },
+                "quality_status": "acceptable",
+                "pain_flag": false,
+                "comparison_eligible": true,
+                "comparison_limitations": [],
+                "local_time": "16:01",
+                "target_change": null,
+                "id": "81fb1c61-a142-55ad-99eb-39b8de3bea34",
+                "position": 1,
+                "unit": "次",
+                "side": "right",
+                "set_position": 1,
+                "previous_actual_ref": null,
+                "previous_actual_time": null
+              }
+            ]
+          }
+        ],
+        "plan_check": true,
+        "plan_comparison": null,
+        "later_observation": null,
+        "effort_observations": [],
+        "instance_id": "5b2f3ddf-c5c9-55a5-a2e8-0a9e1bde2aaf",
+        "set_position": 1,
+        "target_id": null,
+        "source_question_ids": []
+      },
+      "summaries": [],
+      "count": 0,
+      "fresh": null,
+      "scope": {
+        "side": "left",
+        "equipment": "蓝架可调哑铃",
+        "position": 1,
+        "changed": true
+      },
+      "side": "right",
+      "plan": {
+        "load_basis": "single_implement_kg",
+        "load_unit": "kg",
+        "load_value": 22.5,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "actual": null
+    },
+    {
+      "case": "past-right",
+      "prior_epochs": 1,
+      "reading": {
+        "version": "pretraining-reading-7",
+        "headline": "单臂哑铃划船｜已有实绩，尚不能判断趋势",
+        "brief": "近 30 天，20 kg，第 1 组 左侧12 次，仅有一次实绩。",
+        "followup": "",
+        "checks": [],
+        "sleep": null,
+        "history_notice": "",
+        "alert": "",
+        "state": "verify",
+        "action": "左侧单臂哑铃划船，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+        "reason": "相同条件下的可比记录还不够。",
+        "reassess": "下次同条件下核对同一组位。",
+        "body": "",
+        "current_plan": "左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。",
+        "group_changes": "",
+        "groups": [
+          {
+            "label": "左侧单臂哑铃划船第 1 组",
+            "instance_id": "1380431d-eb4e-5cd3-aca9-2226d862b591",
+            "set_position": 1,
+            "set_uuid": "a41fa514-4f17-536f-b4a9-65453f470655",
+            "revision": 1,
+            "plan": "本场计划 20 kg × 8–12 次，计划余力 2 次，约定休息 150 秒。",
+            "current": "左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。",
+            "panel": {
+              "target": {
+                "reps_min": 8,
+                "reps_max": 12,
+                "duration_s": null,
+                "distance_m": null,
+                "rir": 2.0,
+                "load_value": 20.0,
+                "load_unit": "kg",
+                "load_basis": "single_implement_kg"
+              },
+              "load": "20 kg",
+              "relation": null,
+              "caption": "",
+              "previous": {
+                "id": "3f3e98dd-40c4-5061-96b4-e4b85b3f456f",
+                "revision": 1,
+                "date": "2026-11-21",
+                "occurred_at": "2026-11-21T16:01:35+08:00",
+                "value": 12.0,
+                "unit": "次",
+                "load": "20 kg",
+                "rir": 2.0,
+                "rir_qualifier": null,
+                "rir_interval": null
+              }
+            },
+            "comparison": "第 1 组今天计划 8–12 次，上次 12 次恰到上限。",
+            "change": "",
+            "course": "左侧12 次，仅有一次实绩",
+            "effort": "",
+            "previous": "",
+            "points": [
+              {
+                "date": "2026-11-21",
+                "occurred_at": "2026-11-21T16:01:35+08:00",
+                "value": 12.0,
+                "reps": 12.0,
+                "duration_s": null,
+                "distance_m": null,
+                "recorded_load": "20",
+                "recorded_unit": "kg",
+                "rir": 2.0,
+                "rir_interval": null,
+                "rir_qualifier": null,
+                "rpe": null,
+                "rpe_scale": null,
+                "exercise_position": 0,
+                "prior_completed_work_sets": 0,
+                "record_refs": [
+                  "3f3e98dd-40c4-5061-96b4-e4b85b3f456f"
+                ],
+                "session_id": 2,
+                "session_exercise_id": "a93f3750-bc7a-533d-91b9-f27cc8796889",
+                "set_number": 1,
+                "source_record_id": 2,
+                "source_event_id": "db7c1e15-111f-4725-9bfa-8bea52af8eee",
+                "available_at": "2026-11-21T16:01:35+08:00",
+                "revision": 1,
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "set_started_at": "2026-11-21T16:01:00+08:00",
+                "rest_protocol": "150s",
+                "rest_actual_s": null,
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": "2026-11-21T16:01:00+08:00",
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "previous_endpoint_unknown"
+                },
+                "quality_status": "acceptable",
+                "pain_flag": false,
+                "comparison_eligible": true,
+                "comparison_limitations": [],
+                "local_time": "16:01",
+                "target_change": null,
+                "id": "3f3e98dd-40c4-5061-96b4-e4b85b3f456f",
+                "position": 1,
+                "unit": "次",
+                "side": "left",
+                "set_position": 1,
+                "previous_actual_ref": null,
+                "previous_actual_time": null
+              }
+            ]
+          }
+        ],
+        "plan_check": false,
+        "plan_comparison": null,
+        "later_observation": null,
+        "effort_observations": [],
+        "instance_id": "1380431d-eb4e-5cd3-aca9-2226d862b591",
+        "set_position": 1,
+        "target_id": null,
+        "source_question_ids": []
+      },
+      "summaries": [],
+      "count": 1,
+      "fresh": "saved",
+      "scope": {
+        "side": "left",
+        "equipment": "蓝架可调哑铃",
+        "position": 1,
+        "changed": false
+      },
+      "side": "left",
+      "plan": {
+        "load_basis": "single_implement_kg",
+        "load_unit": "kg",
+        "load_value": 22.5,
+        "reps_max": 8,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "actual": null
+    },
+    {
+      "case": "past-left",
+      "prior_epochs": 0,
+      "reading": {
+        "version": "pretraining-reading-7",
+        "headline": "单臂哑铃划船｜已有实绩，尚不能判断趋势",
+        "brief": "近 30 天，20 kg，第 1 组 左侧12 次，仅有一次实绩。",
+        "followup": "",
+        "checks": [],
+        "sleep": null,
+        "history_notice": "",
+        "alert": "左侧单臂哑铃划船，11/25 16:01 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+        "state": "restricted",
+        "action": "左侧单臂哑铃划船，11/25 16:01 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+        "reason": "当天状态优先于历史表现。",
+        "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+        "body": "",
+        "current_plan": "左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。",
+        "group_changes": "",
+        "groups": [
+          {
+            "label": "左侧单臂哑铃划船第 1 组",
+            "instance_id": "01c580d2-e021-522d-bd67-9a49bd0c20a9",
+            "set_position": 1,
+            "set_uuid": "af4c80f8-048b-586a-acb6-654da2e61cf4",
+            "revision": 1,
+            "plan": "本场计划 20 kg × 8–12 次，计划余力 2 次，约定休息 150 秒。",
+            "current": "左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。",
+            "panel": {
+              "target": {
+                "reps_min": 8,
+                "reps_max": 12,
+                "duration_s": null,
+                "distance_m": null,
+                "rir": 2.0,
+                "load_value": 20.0,
+                "load_unit": "kg",
+                "load_basis": "single_implement_kg"
+              },
+              "load": "20 kg",
+              "relation": null,
+              "caption": "",
+              "previous": {
+                "id": "d2575158-e05e-59db-8bf2-7b555644364a",
+                "revision": 1,
+                "date": "2026-11-21",
+                "occurred_at": "2026-11-21T16:01:35+08:00",
+                "value": 12.0,
+                "unit": "次",
+                "load": "20 kg",
+                "rir": 2.0,
+                "rir_qualifier": null,
+                "rir_interval": null
+              }
+            },
+            "comparison": "第 1 组今天计划 8–12 次，上次 12 次恰到上限。",
+            "change": "",
+            "course": "左侧12 次，仅有一次实绩",
+            "effort": "",
+            "previous": "",
+            "points": [
+              {
+                "date": "2026-11-21",
+                "occurred_at": "2026-11-21T16:01:35+08:00",
+                "value": 12.0,
+                "reps": 12.0,
+                "duration_s": null,
+                "distance_m": null,
+                "recorded_load": "20",
+                "recorded_unit": "kg",
+                "rir": 2.0,
+                "rir_interval": null,
+                "rir_qualifier": null,
+                "rpe": null,
+                "rpe_scale": null,
+                "exercise_position": 0,
+                "prior_completed_work_sets": 0,
+                "record_refs": [
+                  "d2575158-e05e-59db-8bf2-7b555644364a"
+                ],
+                "session_id": 2,
+                "session_exercise_id": "12f93eae-108c-52e3-a684-c7d6e5f78a9d",
+                "set_number": 1,
+                "source_record_id": 2,
+                "source_event_id": "941ee8da-abbe-4d53-b3a8-937b466b0b96",
+                "available_at": "2026-11-21T16:01:35+08:00",
+                "revision": 1,
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "set_started_at": "2026-11-21T16:01:00+08:00",
+                "rest_protocol": "150s",
+                "rest_actual_s": null,
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": "2026-11-21T16:01:00+08:00",
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "previous_endpoint_unknown"
+                },
+                "quality_status": "acceptable",
+                "pain_flag": false,
+                "comparison_eligible": true,
+                "comparison_limitations": [],
+                "local_time": "16:01",
+                "target_change": null,
+                "id": "d2575158-e05e-59db-8bf2-7b555644364a",
+                "position": 1,
+                "unit": "次",
+                "side": "left",
+                "set_position": 1,
+                "previous_actual_ref": null,
+                "previous_actual_time": null
+              }
+            ]
+          }
+        ],
+        "plan_check": false,
+        "plan_comparison": null,
+        "later_observation": null,
+        "effort_observations": [],
+        "instance_id": "01c580d2-e021-522d-bd67-9a49bd0c20a9",
+        "set_position": 1,
+        "target_id": null,
+        "source_question_ids": []
+      },
+      "summaries": [
+        {
+          "session_exercise_id": "c4462bc4-562f-5f72-8db0-357b895a84d1",
+          "pain_flag": 1,
+          "side": "left",
+          "set_type": "warmup",
+          "load_value": "8"
+        }
+      ],
+      "count": 0,
+      "fresh": "error",
+      "scope": null,
+      "side": "left",
+      "plan": {
+        "load_basis": "single_implement_kg",
+        "load_unit": "kg",
+        "load_value": 20.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "actual": null
+    },
+    {
+      "case": "now-right",
+      "prior_epochs": 1,
+      "restricted_instance": "27d60af0-03d0-5c56-a710-9a2550b8910a",
+      "active_instance": "a6a2fab5-bb3d-502e-bac9-2e75970f8ef1",
+      "old": "error",
+      "reading": {
+        "version": "pretraining-reading-7",
+        "headline": "单臂哑铃划船｜已有实绩，尚不能判断趋势",
+        "brief": "近 30 天，20 kg，第 1 组 左侧12 次，仅有一次实绩。",
+        "followup": "",
+        "checks": [],
+        "sleep": null,
+        "history_notice": "",
+        "alert": "第 1 项左侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+        "state": "restricted",
+        "action": "第 1 项左侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+        "reason": "当天状态优先于历史表现。",
+        "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+        "body": "",
+        "current_plan": "第 1 项左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。",
+        "group_changes": "",
+        "groups": [
+          {
+            "label": "第 1 项左侧单臂哑铃划船第 1 组",
+            "instance_id": "a6a2fab5-bb3d-502e-bac9-2e75970f8ef1",
+            "set_position": 1,
+            "set_uuid": "586f3cc8-99fb-5070-9201-29cf0e210e7e",
+            "revision": 1,
+            "plan": "本场计划 20 kg × 8–12 次，计划余力 2 次，约定休息 150 秒。",
+            "current": "第 1 项左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。11 月 21 日记录 20 kg × 12 次。",
+            "panel": {
+              "target": {
+                "reps_min": 8,
+                "reps_max": 12,
+                "duration_s": null,
+                "distance_m": null,
+                "rir": 2.0,
+                "load_value": 20.0,
+                "load_unit": "kg",
+                "load_basis": "single_implement_kg"
+              },
+              "load": "20 kg",
+              "relation": null,
+              "caption": "",
+              "previous": {
+                "id": "094ba418-0049-5ce2-91ef-9972bd8b1e18",
+                "revision": 1,
+                "date": "2026-11-21",
+                "occurred_at": "2026-11-21T16:01:35+08:00",
+                "value": 12.0,
+                "unit": "次",
+                "load": "20 kg",
+                "rir": 2.0,
+                "rir_qualifier": null,
+                "rir_interval": null
+              }
+            },
+            "comparison": "第 1 组今天计划 8–12 次，上次 12 次恰到上限。",
+            "change": "",
+            "course": "左侧12 次，仅有一次实绩",
+            "effort": "",
+            "previous": "",
+            "points": [
+              {
+                "date": "2026-11-21",
+                "occurred_at": "2026-11-21T16:01:35+08:00",
+                "value": 12.0,
+                "reps": 12.0,
+                "duration_s": null,
+                "distance_m": null,
+                "recorded_load": "20",
+                "recorded_unit": "kg",
+                "rir": 2.0,
+                "rir_interval": null,
+                "rir_qualifier": null,
+                "rpe": null,
+                "rpe_scale": null,
+                "exercise_position": 0,
+                "prior_completed_work_sets": 0,
+                "record_refs": [
+                  "094ba418-0049-5ce2-91ef-9972bd8b1e18"
+                ],
+                "session_id": 2,
+                "session_exercise_id": "6fceb702-810a-5ebf-98f9-0ade44ed06da",
+                "set_number": 1,
+                "source_record_id": 2,
+                "source_event_id": "11bfeba6-aa4b-43d9-b1b8-f60b0e382ce7",
+                "available_at": "2026-11-21T16:01:35+08:00",
+                "revision": 1,
+                "rest_recorded_s": null,
+                "rest_recorded_method": null,
+                "set_started_at": "2026-11-21T16:01:00+08:00",
+                "rest_protocol": "150s",
+                "rest_actual_s": null,
+                "rest_derivation": {
+                  "algorithm_version": "adjacent_endpoints_v2",
+                  "current_started_at": "2026-11-21T16:01:00+08:00",
+                  "previous_ended_at": null,
+                  "previous_set_uuid": null,
+                  "reason": "previous_endpoint_unknown"
+                },
+                "quality_status": "acceptable",
+                "pain_flag": false,
+                "comparison_eligible": true,
+                "comparison_limitations": [],
+                "local_time": "16:01",
+                "target_change": null,
+                "id": "094ba418-0049-5ce2-91ef-9972bd8b1e18",
+                "position": 1,
+                "unit": "次",
+                "side": "left",
+                "set_position": 1,
+                "previous_actual_ref": null,
+                "previous_actual_time": null
+              }
+            ]
+          }
+        ],
+        "plan_check": false,
+        "plan_comparison": null,
+        "later_observation": null,
+        "effort_observations": [],
+        "instance_id": "a6a2fab5-bb3d-502e-bac9-2e75970f8ef1",
+        "set_position": 1,
+        "target_id": null,
+        "source_question_ids": []
+      },
+      "summaries": [
+        {
+          "session_exercise_id": "27d60af0-03d0-5c56-a710-9a2550b8910a",
+          "pain_flag": 1,
+          "side": "right",
+          "set_type": "warmup",
+          "load_value": "8"
+        }
+      ],
+      "count": 0,
+      "fresh": "error",
+      "scope": null,
+      "side": "left",
+      "plan": {
+        "load_basis": "single_implement_kg",
+        "load_unit": "kg",
+        "load_value": 20.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "actual": null
+    },
+    {
+      "case": "now-left",
+      "prior_epochs": 1,
+      "restricted_instance": "82c07139-44c6-5336-bc46-fc2388632984",
+      "active_instance": "1bb42adf-f4eb-525a-a036-86a3bb36b78b",
+      "old": "error",
+      "reading": {
+        "version": "pretraining-reading-7",
+        "headline": "单臂哑铃划船｜已有实绩，尚不能判断趋势",
+        "brief": "近 30 天，20 kg，第 1 组 左侧12 次，仅有一次实绩。",
+        "followup": "",
+        "checks": [],
+        "sleep": null,
+        "history_notice": "",
+        "alert": "第 1 项左侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+        "state": "restricted",
+        "action": "第 1 项左侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。",
+        "reason": "当天状态优先于历史表现。",
+        "reassess": "核对不适、疲劳和热身反应后再评估安排，如实记录调整。",
+        "body": "",
+        "current_plan": "第 1 项左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。",
+        "group_changes": "",
+        "groups": [
+          {
+            "label": "第 1 项左侧单臂哑铃划船第 1 组",
+            "instance_id": "1bb42adf-f4eb-525a-a036-86a3bb36b78b",
+            "set_position": 1,
+            "set_uuid": "62508485-9cc6-5c46-a88c-17b8f64787be",
+            "revision": 1,
+            "plan": "本场计划 20 kg × 8–12 次，计划余力 2 次，约定休息 150 秒。",
+            "current": "第 1 项左侧单臂哑铃划船第 1 组，今天计划 20 kg × 8–12 次，计划余力 2 次。",
+            "panel": {
+              "target": {
+                "reps_min": 8,
+                "reps_max": 12,
+                "duration_s": null,
+                "distance_m": null,
+                "rir": 2.0,
+                "load_value": 20.0,
+                "load_unit": "kg",
+                "load_basis": "single_implement_kg"
+              },
+              "load": "20 kg",
+              "relation": null,
+              "caption": "",
+              "previous": null
+            },
+            "comparison": "",
+            "change": "",
+            "course": "没有可确认归属的原组。",
+            "effort": "",
+            "previous": "",
+            "points": []
+          }
+        ],
+        "plan_check": true,
+        "plan_comparison": null,
+        "later_observation": null,
+        "effort_observations": [],
+        "instance_id": "1bb42adf-f4eb-525a-a036-86a3bb36b78b",
+        "set_position": 1,
+        "target_id": null,
+        "source_question_ids": []
+      },
+      "summaries": [
+        {
+          "session_exercise_id": "82c07139-44c6-5336-bc46-fc2388632984",
+          "pain_flag": 1,
+          "side": "left",
+          "set_type": "warmup",
+          "load_value": "8"
+        }
+      ],
+      "count": 0,
+      "fresh": "error",
+      "scope": null,
+      "side": "left",
+      "plan": {
+        "load_basis": "single_implement_kg",
+        "load_unit": "kg",
+        "load_value": 20.0,
+        "reps_max": 12,
+        "reps_min": 8,
+        "rest_seconds": 150.0,
+        "rir": 2.0
+      },
+      "actual": null
+    }
+  ],
+  "side2": [
+    {
+      "order": [
+        "left",
+        "right"
+      ],
+      "real": "left",
+      "prior": 1,
+      "origin": "left",
+      "alert": "第 2 项右侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/18 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。第 2 项右侧单臂哑铃划船，第 1 组动作顺序有变，按新位置另记。",
+      "actions": [
+        [
+          "d222ca8b-d4ef-5af0-902e-a6f80e0afda8",
+          "left"
+        ],
+        [
+          "e87640a7-b87b-5c54-8008-f722d8713fb9",
+          "left"
+        ]
+      ],
+      "count": 0
+    },
+    {
+      "order": [
+        "left",
+        "right"
+      ],
+      "real": "right",
+      "prior": 1,
+      "origin": "right",
+      "alert": "第 2 项右侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/18 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。第 2 项右侧单臂哑铃划船，第 1 组动作顺序有变，按新位置另记。",
+      "actions": [
+        [
+          "54f0f1bf-e9ea-58db-bf77-cfdc350b0c9b",
+          "right"
+        ],
+        [
+          "23b80405-7465-572a-9a84-5f69473b69e7",
+          "right"
+        ]
+      ],
+      "count": 0
+    },
+    {
+      "order": [
+        "right",
+        "left"
+      ],
+      "real": "right",
+      "prior": 1,
+      "origin": "right",
+      "alert": "第 2 项左侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。第 2 项左侧单臂哑铃划船，第 1 组动作顺序有变，按新位置另记。",
+      "actions": [
+        [
+          "40f1b3cc-1b43-538a-8833-35acc531a5ab",
+          "right"
+        ],
+        [
+          "96e2420c-56b2-5949-9362-6b0f5718f403",
+          "right"
+        ]
+      ],
+      "count": 0
+    },
+    {
+      "order": [
+        "right",
+        "left"
+      ],
+      "real": "left",
+      "prior": 1,
+      "origin": "left",
+      "alert": "第 2 项左侧单臂哑铃划船，12/16 10:47 热身组中止、不适（0 次），本动作暂停进阶。最近可比工作组完成于 11/21 16:01，12 次（20 kg）。先处理当天状态，不为复测追次数。第 2 项左侧单臂哑铃划船，第 1 组动作顺序有变，按新位置另记。",
+      "actions": [
+        [
+          "3017e83e-79f4-5f22-97d2-048f14d39d9f",
+          "left"
+        ],
+        [
+          "207e0645-d1cc-52c9-aadf-fd0f48806035",
+          "left"
+        ]
+      ],
+      "count": 0
+    }
+  ],
+  "skip": [
+    {
+      "case": "ctrl",
+      "init": 1,
+      "state": "ready",
+      "old": null,
+      "count": 1,
+      "barriers": [],
+      "resolved": [],
+      "allowed": true,
+      "current": true,
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "new": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ],
+      "actual": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "noreason",
+      "init": 1,
+      "marked": {
+        "completion_state": "skipped",
+        "pain_flag": null,
+        "stop_reason": null,
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "old": null,
+      "count": 1,
+      "barriers": [],
+      "resolved": [],
+      "allowed": true,
+      "current": true,
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "new": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ],
+      "actual": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "pain",
+      "init": 1,
+      "marked": {
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "old": null,
+      "count": 1,
+      "barriers": [],
+      "resolved": [],
+      "allowed": true,
+      "current": true,
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "new": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ],
+      "actual": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "pain-timed",
+      "init": 1,
+      "marked": {
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": "2026-12-16T02:47:25.625075+00:00"
+      },
+      "state": "stale",
+      "old": null,
+      "count": 0,
+      "barriers": [
+        "34aa4153-8f5d-581a-816c-9b86f9e07127"
+      ],
+      "resolved": [],
+      "allowed": false,
+      "current": false,
+      "action": "杠铃平板卧推，12/16 10:47 热身组不适，本动作暂停进阶。最近可比工作组完成于 12/11 10:49，12 次（60 kg）。先处理当天状态，不为复测追次数。",
+      "new": "error",
+      "plan": [
+        60.0,
+        8,
+        12
+      ],
+      "events": [],
+      "actual": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "abort-pain",
+      "init": 1,
+      "marked": {
+        "completion_state": "aborted",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "stale",
+      "old": null,
+      "count": 0,
+      "barriers": [
+        "caf43e73-ce27-5616-9e20-e67016a0ce5e"
+      ],
+      "resolved": [],
+      "allowed": false,
+      "current": false,
+      "action": "杠铃平板卧推，时间待核对 热身组中止、不适，本动作暂停进阶。最近可比工作组完成于 12/11 10:49，12 次（60 kg）。先处理当天状态，不为复测追次数。",
+      "new": "error",
+      "plan": [
+        60.0,
+        8,
+        12
+      ],
+      "events": [],
+      "actual": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "flag",
+      "init": 1,
+      "marked": {
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": null,
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "old": null,
+      "count": 1,
+      "barriers": [],
+      "resolved": [],
+      "allowed": true,
+      "current": true,
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "new": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ],
+      "actual": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "stop",
+      "init": 1,
+      "marked": {
+        "completion_state": "skipped",
+        "pain_flag": null,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "old": null,
+      "count": 1,
+      "barriers": [],
+      "resolved": [],
+      "allowed": true,
+      "current": true,
+      "action": "杠铃平板卧推，先核对疲劳、不适和热身反应。记录实际负荷、完成量和休息，留下可比起点。",
+      "new": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ],
+      "actual": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "pain-tryold",
+      "init": 1,
+      "marked": {
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "ready",
+      "old": "saved",
+      "plan": [
+        65.0,
+        8,
+        8
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": [
+        "update_set_target",
+        "apply_session_review_option"
+      ]
+    },
+    {
+      "case": "pain-timed-tryold",
+      "init": 1,
+      "marked": {
+        "completion_state": "skipped",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": "2026-12-16T02:47:28.170747+00:00"
+      },
+      "state": "stale",
+      "old": "error",
+      "plan": [
+        60.0,
+        8,
+        12
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": []
+    },
+    {
+      "case": "abort-pain-tryold",
+      "init": 1,
+      "marked": {
+        "completion_state": "aborted",
+        "pain_flag": 1,
+        "stop_reason": "pain",
+        "started_at": null,
+        "ended_at": null
+      },
+      "state": "stale",
+      "old": "error",
+      "plan": [
+        60.0,
+        8,
+        12
+      ],
+      "actual": [
+        null,
+        null
+      ],
+      "events": []
+    }
+  ],
+  "progress": {
+    "order_cross": {
+      "ui": [
+        "杠铃平板卧推",
+        "最近尝试 · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2",
+        "最近尝试 · 2026-11-25 17:09 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2",
+        "第 1 组同口径负荷，12 → 6 次。",
+        "下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。",
+        "所选训练（开练时间） · 2026-11-25 17:00 · A · 第 1 个动作 与 2026-11-25 17:00 · B · 第 1 个动作",
+        "两场部分工作组的组位不一致，已单独列出。"
+      ],
+      "sel": [
+        {
+          "value": "e017e2e0-e773-5588-8666-41a534d120a7",
+          "options": [
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-25 17:00 · A · 第 1 个动作"
+          ]
+        },
+        {
+          "value": "e5a3f1e5-a45e-59f2-b57f-7c73eccd397c",
+          "options": [
+            "2026-11-25 17:00 · A · 第 1 个动作"
+          ]
+        }
+      ],
+      "events": [
+        [
+          [
+            [
+              6,
+              12
+            ]
+          ],
+          "A"
+        ],
+        [
+          [
+            [
+              4,
+              6
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "B"
+        ]
+      ]
+    },
+    "order_ok": {
+      "ui": [
+        "杠铃平板卧推",
+        "最近尝试 · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2",
+        "最近尝试 · 2026-11-25 17:09 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2",
+        "第 1 组同口径负荷，12 → 6 次。",
+        "下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。",
+        "所选训练（开练时间） · 2026-11-25 17:00 · A · 第 1 个动作 与 2026-11-25 17:00 · B · 第 1 个动作",
+        "两场部分工作组的组位不一致，已单独列出。"
+      ],
+      "sel": [
+        {
+          "value": "6bf25a95-9866-5f7d-a516-5f7cc3ed888d",
+          "options": [
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-25 17:00 · A · 第 1 个动作"
+          ]
+        },
+        {
+          "value": "2f1c30e2-6ddc-509f-a99c-59bd5abdabcf",
+          "options": [
+            "2026-11-25 17:00 · A · 第 1 个动作"
+          ]
+        }
+      ],
+      "events": [
+        [
+          [
+            [
+              2,
+              12
+            ]
+          ],
+          "A"
+        ],
+        [
+          [
+            [
+              4,
+              6
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "B"
+        ]
+      ]
+    },
+    "pri_resumed": {
+      "ui": [
+        "杠铃平板卧推",
+        "最近尝试 · 2026-11-28 17:04 · 第 1 组 · 合计外重60 kg · 11 次 · RIR 2",
+        "最近尝试 · 2026-11-28 17:07 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2",
+        "第 1 组同口径负荷，10 → 11 次。",
+        "下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。",
+        "所选训练（开练时间） · 2026-11-26 17:00 · C · 第 1 个动作 与 2026-11-28 17:00 · D · 第 1 个动作",
+        "两场部分工作组的组位不一致，已单独列出。"
+      ],
+      "sel": [
+        {
+          "value": "fd68a4d3-1b20-5b83-b6cb-19b0c84238bb",
+          "options": [
+            "2026-11-28 17:00 · D · 第 1 个动作",
+            "2026-11-26 17:00 · C · 第 1 个动作",
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-23 17:00 · A · 第 1 个动作"
+          ]
+        },
+        {
+          "value": "c4bb0d25-5f6b-5777-87c9-aa5e1444febb",
+          "options": [
+            "2026-11-26 17:00 · C · 第 1 个动作",
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-23 17:00 · A · 第 1 个动作"
+          ]
+        }
+      ],
+      "events": [
+        [
+          [
+            [
+              4,
+              8
+            ],
+            [
+              7,
+              6
+            ]
+          ],
+          "A",
+          23
+        ],
+        [
+          [
+            [
+              4,
+              9
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "B",
+          25
+        ],
+        [
+          [
+            [
+              4,
+              10
+            ]
+          ],
+          "C",
+          26
+        ],
+        [
+          [
+            [
+              4,
+              11
+            ],
+            [
+              7,
+              7
+            ]
+          ],
+          "D",
+          28
+        ]
+      ]
+    },
+    "pri_stop": {
+      "ui": [
+        "杠铃平板卧推",
+        "最近尝试 · 2026-11-28 17:04 · 第 1 组 · 合计外重60 kg · 11 次 · RIR 2",
+        "第 1 组同口径负荷，10 → 11 次。",
+        "下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。",
+        "所选训练（开练时间） · 2026-11-26 17:00 · C · 第 1 个动作 与 2026-11-28 17:00 · D · 第 1 个动作"
+      ],
+      "sel": [
+        {
+          "value": "adc0cab2-1dec-50f0-ae56-37bf6986e8f1",
+          "options": [
+            "2026-11-28 17:00 · D · 第 1 个动作",
+            "2026-11-26 17:00 · C · 第 1 个动作",
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-23 17:00 · A · 第 1 个动作"
+          ]
+        },
+        {
+          "value": "a1bf14ef-5d1e-5d72-8a76-9b68af788667",
+          "options": [
+            "2026-11-26 17:00 · C · 第 1 个动作",
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-23 17:00 · A · 第 1 个动作"
+          ]
+        }
+      ],
+      "events": [
+        [
+          [
+            [
+              4,
+              8
+            ],
+            [
+              7,
+              6
+            ]
+          ],
+          "A",
+          23
+        ],
+        [
+          [
+            [
+              4,
+              9
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "B",
+          25
+        ],
+        [
+          [
+            [
+              4,
+              10
+            ]
+          ],
+          "C",
+          26
+        ],
+        [
+          [
+            [
+              4,
+              11
+            ]
+          ],
+          "D",
+          28
+        ]
+      ]
+    },
+    "pri_stop_one": {
+      "ui": [
+        "杠铃平板卧推",
+        "最近尝试 · 2026-11-26 17:04 · 第 1 组 · 合计外重60 kg · 10 次 · RIR 2",
+        "第 1 组同口径负荷，9 → 10 次。",
+        "下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。",
+        "所选训练（开练时间） · 2026-11-25 17:00 · B · 第 1 个动作 与 2026-11-26 17:00 · C · 第 1 个动作",
+        "两场之间另有尝试 · 2026-11-25 17:07 · 第 2 组 · 合计外重60 kg · 0 次 · 中止，不适 · RIR 2。以下只比较所选完成组。"
+      ],
+      "sel": [
+        {
+          "value": "fabaa9b1-2a0c-5ee3-b11e-3948adc92824",
+          "options": [
+            "2026-11-26 17:00 · C · 第 1 个动作",
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-23 17:00 · A · 第 1 个动作"
+          ]
+        },
+        {
+          "value": "77475105-2c79-5dd6-84ba-e26dfe12a1f5",
+          "options": [
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-23 17:00 · A · 第 1 个动作"
+          ]
+        }
+      ],
+      "events": [
+        [
+          [
+            [
+              4,
+              8
+            ],
+            [
+              7,
+              6
+            ]
+          ],
+          "A",
+          23
+        ],
+        [
+          [
+            [
+              4,
+              9
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "B",
+          25
+        ],
+        [
+          [
+            [
+              4,
+              10
+            ]
+          ],
+          "C",
+          26
+        ]
+      ]
+    },
+    "tie_extra": {
+      "ui": [
+        "杠铃平板卧推",
+        "最近尝试 · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2",
+        "最近尝试 · 2026-11-25 17:09 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2",
+        "第 1 组同口径负荷，12 → 6 次。",
+        "下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。",
+        "所选训练（开练时间） · 2026-11-25 17:00 · A · 第 1 个动作 与 2026-11-25 17:00 · B · 第 1 个动作",
+        "两场部分工作组的组位不一致，已单独列出。"
+      ],
+      "sel": [
+        {
+          "value": "b7ac3ae5-5e0f-56d5-8bae-2154a56574dd",
+          "options": [
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-25 17:00 · A · 第 1 个动作"
+          ]
+        },
+        {
+          "value": "b079be3d-f1e6-55d4-a64b-75737cae5419",
+          "options": [
+            "2026-11-25 17:00 · A · 第 1 个动作"
+          ]
+        }
+      ],
+      "events": [
+        [
+          [
+            [
+              4,
+              12
+            ]
+          ],
+          "A"
+        ],
+        [
+          [
+            [
+              4,
+              6
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "B"
+        ]
+      ]
+    },
+    "tie_extra_order": {
+      "ui": [
+        "杠铃平板卧推",
+        "最近尝试 · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2",
+        "最近尝试 · 2026-11-25 17:09 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2",
+        "第 1 组同口径负荷，12 → 6 次。",
+        "下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。",
+        "所选训练（开练时间） · 2026-11-25 17:00 · A · 第 1 个动作 与 2026-11-25 17:00 · B · 第 1 个动作",
+        "两场部分工作组的组位不一致，已单独列出。"
+      ],
+      "sel": [
+        {
+          "value": "f3d4f240-e046-5b1f-b7d6-76e5c575d463",
+          "options": [
+            "2026-11-25 17:00 · B · 第 1 个动作",
+            "2026-11-25 17:00 · A · 第 1 个动作"
+          ]
+        },
+        {
+          "value": "e3d3c97b-9710-5c8a-9694-42c366dd6636",
+          "options": [
+            "2026-11-25 17:00 · A · 第 1 个动作"
+          ]
+        }
+      ],
+      "events": [
+        [
+          [
+            [
+              4,
+              6
+            ],
+            [
+              9,
+              7
+            ]
+          ],
+          "B"
+        ],
+        [
+          [
+            [
+              4,
+              12
+            ]
+          ],
+          "A"
+        ]
+      ]
+    },
+    "tie_steady": {
+      "ui": [
+        "杠铃平板卧推",
+        "最近尝试 · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 12 次 · RIR 2",
+        "最近尝试 · 2026-11-25 17:07 · 第 2 组 · 合计外重60 kg · 8 次 · RIR 2",
+        "最近尝试 · 2026-11-25 17:04 · 第 1 组 · 合计外重60 kg · 6 次 · RIR 2",
+        "最近尝试 · 2026-11-25 17:07 · 第 2 组 · 合计外重60 kg · 7 次 · RIR 2",
+        "时刻相同或未知，不能按保存顺序判断先后。",
+        "下面只比较所选场次的完成组，采用当前可见的修订。上方是最新尝试，不回填到过去。",
+        "完成时刻并列或不明，请选择要查看的场次。"
+      ],
+      "sel": [
+        {
+          "value": null,
+          "options": [
+            "2026-11-25 17:00 · A · 第 1 个动作",
+            "2026-11-25 17:00 · B · 第 1 个动作"
+          ]
+        }
+      ],
+      "events": [
+        [
+          [
+            [
+              4,
+              12
+            ],
+            [
+              7,
+              8
+            ]
+          ],
+          "A"
+        ],
+        [
+          [
+            [
+              4,
+              6
+            ],
+            [
+              7,
+              7
+            ]
+          ],
+          "B"
+        ]
+      ]
+    }
+  }
+}

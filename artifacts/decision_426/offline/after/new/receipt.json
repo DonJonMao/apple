@@ -1,0 +1,737 @@
+{
+  "browser": "159.0.8154.6",
+  "steps": [
+    {
+      "tag": "review",
+      "editing": true,
+      "secure": true,
+      "locks": true,
+      "db": true,
+      "status": "全部待发送事件已收到回执；重复请求不会增加真实训练组。",
+      "width": [
+        390,
+        390
+      ],
+      "gate": "",
+      "saved": {
+        "device": "12278a10-b03b-4839-8846-2f4dfbe08c09",
+        "active": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+        "queue": [],
+        "conflicts": [],
+        "feedback": [
+          {
+            "feedback": "合成复核",
+            "session_rpe": "5",
+            "minutes": "37"
+          }
+        ],
+        "rows": [
+          {
+            "id": "43d6add9-24cc-407f-9163-17c412e82c36",
+            "revision": 2,
+            "draft": null,
+            "status": "completed",
+            "kg": "45",
+            "reps": 11,
+            "rir": 2
+          },
+          {
+            "id": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+            "revision": 1,
+            "draft": {
+              "load_value": "45",
+              "reps": "7",
+              "rir": "2"
+            },
+            "status": "draft",
+            "kg": null,
+            "reps": null,
+            "rir": null
+          }
+        ]
+      },
+      "inputs": [],
+      "view": [],
+      "focus": {
+        "tag": "SECTION",
+        "id": "endReview",
+        "label": null,
+        "outline": "solid",
+        "text": "",
+        "rect": [
+          9,
+          166.328125,
+          372,
+          517.515625
+        ],
+        "font": "16px",
+        "dark": false
+      }
+    },
+    {
+      "tag": "focus",
+      "editing": true,
+      "secure": true,
+      "locks": true,
+      "db": true,
+      "status": "全部待发送事件已收到回执；重复请求不会增加真实训练组。",
+      "width": [
+        390,
+        390
+      ],
+      "gate": "",
+      "saved": {
+        "device": "12278a10-b03b-4839-8846-2f4dfbe08c09",
+        "active": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+        "queue": [],
+        "conflicts": [],
+        "feedback": [
+          {
+            "feedback": "合成复核",
+            "session_rpe": "5",
+            "minutes": "37"
+          }
+        ],
+        "rows": [
+          {
+            "id": "43d6add9-24cc-407f-9163-17c412e82c36",
+            "revision": 2,
+            "draft": null,
+            "status": "completed",
+            "kg": "45",
+            "reps": 11,
+            "rir": 2
+          },
+          {
+            "id": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+            "revision": 1,
+            "draft": {
+              "load_value": "45",
+              "reps": "7",
+              "rir": "2"
+            },
+            "status": "draft",
+            "kg": null,
+            "reps": null,
+            "rir": null
+          }
+        ]
+      },
+      "inputs": [],
+      "view": [],
+      "focus": {
+        "tag": "BUTTON",
+        "id": "",
+        "label": null,
+        "outline": "solid",
+        "text": "确认本组完成",
+        "rect": [
+          40,
+          478.84375,
+          310,
+          46
+        ],
+        "font": "16px",
+        "dark": false
+      }
+    },
+    {
+      "tag": "pending",
+      "editing": true,
+      "secure": true,
+      "locks": true,
+      "db": true,
+      "status": "反馈已保存在本机，连接后请同步。",
+      "width": [
+        390,
+        390
+      ],
+      "gate": "",
+      "saved": {
+        "device": "12278a10-b03b-4839-8846-2f4dfbe08c09",
+        "active": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+        "queue": [
+          {
+            "id": "bf361d65-71b6-4a5c-b886-f200c40d2f9f",
+            "operation": "edit_set",
+            "delivery": null,
+            "change": {
+              "completion_state": "completed",
+              "load_value": 45,
+              "reps": 7,
+              "rir": 2,
+              "ended_at": "2026-11-22T16:05:00.000+08:00"
+            }
+          },
+          {
+            "id": "bcc5e05b-47df-4c56-9d42-03a74ef43bbf",
+            "operation": "end_session",
+            "delivery": null,
+            "change": null
+          }
+        ],
+        "conflicts": [],
+        "feedback": [
+          null
+        ],
+        "rows": [
+          {
+            "id": "43d6add9-24cc-407f-9163-17c412e82c36",
+            "revision": 2,
+            "draft": null,
+            "status": "completed",
+            "kg": "45",
+            "reps": 11,
+            "rir": 2
+          },
+          {
+            "id": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+            "revision": 2,
+            "draft": null,
+            "status": "completed",
+            "kg": 45,
+            "reps": 7,
+            "rir": 2
+          }
+        ]
+      },
+      "inputs": [
+        "11",
+        "7"
+      ],
+      "view": [
+        {
+          "reps": "11",
+          "disabled": true,
+          "stop": "unknown",
+          "rir": "2"
+        },
+        {
+          "reps": "7",
+          "disabled": true,
+          "stop": "unknown",
+          "rir": "2"
+        }
+      ],
+      "focus": {
+        "tag": "P",
+        "id": "sessionDelivery",
+        "label": null,
+        "outline": "solid",
+        "text": "",
+        "rect": [
+          9,
+          410.328125,
+          372,
+          24
+        ],
+        "font": "16px",
+        "dark": false
+      }
+    },
+    {
+      "tag": "reconnect",
+      "editing": true,
+      "secure": true,
+      "locks": true,
+      "db": true,
+      "status": "目录、模板和最近训练已缓存在这台设备。可断网继续记录。",
+      "width": [
+        390,
+        390
+      ],
+      "gate": "",
+      "saved": {
+        "device": "12278a10-b03b-4839-8846-2f4dfbe08c09",
+        "active": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+        "queue": [],
+        "conflicts": [],
+        "feedback": [
+          null
+        ],
+        "rows": [
+          {
+            "id": "43d6add9-24cc-407f-9163-17c412e82c36",
+            "revision": 2,
+            "draft": null,
+            "status": "completed",
+            "kg": "45",
+            "reps": 11,
+            "rir": 2
+          },
+          {
+            "id": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+            "revision": 2,
+            "draft": null,
+            "status": "completed",
+            "kg": "45",
+            "reps": 7,
+            "rir": 2
+          }
+        ]
+      },
+      "inputs": [
+        "11",
+        "7"
+      ],
+      "view": [
+        {
+          "reps": "11",
+          "disabled": true,
+          "stop": "unknown",
+          "rir": "2"
+        },
+        {
+          "reps": "7",
+          "disabled": true,
+          "stop": "unknown",
+          "rir": "2"
+        }
+      ],
+      "focus": {
+        "tag": "SUMMARY",
+        "id": "",
+        "label": null,
+        "outline": "none",
+        "text": "",
+        "rect": [
+          24,
+          -242.46875,
+          342,
+          44
+        ],
+        "font": "16px",
+        "dark": false
+      }
+    }
+  ],
+  "errors": [],
+  "sent": [
+    [
+      "12278a10-b03b-4839-8846-2f4dfbe08c09",
+      "9c3df237-2667-4a13-ac3b-7fae8fd9b4bd",
+      "start_session"
+    ],
+    [
+      "12278a10-b03b-4839-8846-2f4dfbe08c09",
+      "22103886-7ffa-44c7-9d4e-b36a33f2a02f",
+      "create_exercise"
+    ],
+    [
+      "12278a10-b03b-4839-8846-2f4dfbe08c09",
+      "a3f7244b-0f65-485b-b6a0-3fd62c733705",
+      "add_exercise"
+    ],
+    [
+      "12278a10-b03b-4839-8846-2f4dfbe08c09",
+      "0235e769-d0dd-4581-8783-862d6be0b66b",
+      "add_set"
+    ],
+    [
+      "12278a10-b03b-4839-8846-2f4dfbe08c09",
+      "58676570-51c4-46b9-b6b1-ac7c9955bedd",
+      "add_set"
+    ],
+    [
+      "12278a10-b03b-4839-8846-2f4dfbe08c09",
+      "17268898-3ce7-4b70-ba5b-7393bde16a82",
+      "edit_set"
+    ],
+    [
+      "12278a10-b03b-4839-8846-2f4dfbe08c09",
+      "bf361d65-71b6-4a5c-b886-f200c40d2f9f",
+      "edit_set"
+    ],
+    [
+      "12278a10-b03b-4839-8846-2f4dfbe08c09",
+      "bcc5e05b-47df-4c56-9d42-03a74ef43bbf",
+      "end_session"
+    ]
+  ],
+  "before": {
+    "sets": [
+      {
+        "set_uuid": "43d6add9-24cc-407f-9163-17c412e82c36",
+        "revision": 2,
+        "reps": 11,
+        "rir": 2.0,
+        "stop_reason": null,
+        "completion_state": "completed",
+        "load_value": "45",
+        "load_unit": "kg",
+        "ended_at": "2026-11-22T16:05:00+08:00",
+        "planned": {},
+        "quality_status": null
+      },
+      {
+        "set_uuid": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+        "revision": 1,
+        "reps": null,
+        "rir": null,
+        "stop_reason": null,
+        "completion_state": "draft",
+        "load_value": null,
+        "load_unit": "kg",
+        "ended_at": null,
+        "planned": {},
+        "quality_status": null
+      }
+    ],
+    "session": {
+      "session_uuid": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+      "session_status": "in_progress",
+      "revision": 1,
+      "started_at": "2026-11-22T16:05:00+08:00",
+      "ended_at": null,
+      "duration_seconds": null,
+      "duration_protocol": null,
+      "session_rpe": null,
+      "session_rpe_scale": null,
+      "session_rpe_collected_at": null,
+      "feedback": null
+    },
+    "events": [
+      [
+        "9c3df237-2667-4a13-ac3b-7fae8fd9b4bd",
+        "start_session"
+      ],
+      [
+        "22103886-7ffa-44c7-9d4e-b36a33f2a02f",
+        "create_exercise"
+      ],
+      [
+        "a3f7244b-0f65-485b-b6a0-3fd62c733705",
+        "add_exercise"
+      ],
+      [
+        "0235e769-d0dd-4581-8783-862d6be0b66b",
+        "add_set"
+      ],
+      [
+        "58676570-51c4-46b9-b6b1-ac7c9955bedd",
+        "add_set"
+      ],
+      [
+        "17268898-3ce7-4b70-ba5b-7393bde16a82",
+        "edit_set"
+      ],
+      [
+        "4bf8c6b6f1254418f3c6906f70a02f032ccf0c048ad1fd9de625aeffa4d95b0b",
+        "close_session_pretraining_review"
+      ]
+    ],
+    "conflicts": 0
+  },
+  "draft": {
+    "uuid": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+    "revision": 1,
+    "status": "in_progress",
+    "feedback": "",
+    "feedback_draft": {
+      "feedback": "合成复核",
+      "session_rpe": "5",
+      "minutes": "37"
+    },
+    "session_rpe": null,
+    "duration_seconds": null,
+    "ended_at": null,
+    "received_revision": 1,
+    "sets": [
+      {
+        "uuid": "43d6add9-24cc-407f-9163-17c412e82c36",
+        "revision": 2,
+        "planned": {},
+        "actual": {
+          "completion_state": "completed",
+          "load_value": "45",
+          "load_unit": "kg",
+          "reps": 11,
+          "duration_s": null,
+          "distance_m": null,
+          "rir": 2,
+          "stop_reason": null,
+          "set_type": "work",
+          "reference_set": null,
+          "quality_status": null,
+          "started_at": null,
+          "ended_at": "2026-11-22T16:05:00+08:00"
+        },
+        "deleted": false
+      },
+      {
+        "uuid": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+        "revision": 1,
+        "planned": {},
+        "actual": {
+          "completion_state": "draft",
+          "load_value": null,
+          "load_unit": "kg",
+          "reps": null,
+          "duration_s": null,
+          "distance_m": null,
+          "rir": null,
+          "stop_reason": null,
+          "set_type": "work",
+          "reference_set": null,
+          "quality_status": null,
+          "started_at": null,
+          "ended_at": null
+        },
+        "deleted": false,
+        "local_draft": {
+          "load_value": "45",
+          "reps": "7",
+          "rir": "2"
+        }
+      }
+    ],
+    "pending": []
+  },
+  "ended": {
+    "uuid": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+    "revision": 2,
+    "status": "completed",
+    "feedback": "合成复核",
+    "feedback_draft": null,
+    "session_rpe": 5,
+    "duration_seconds": 2220,
+    "ended_at": "2026-11-22T16:05:00.000+08:00",
+    "received_revision": 1,
+    "sets": [
+      {
+        "uuid": "43d6add9-24cc-407f-9163-17c412e82c36",
+        "revision": 2,
+        "planned": {},
+        "actual": {
+          "completion_state": "completed",
+          "load_value": "45",
+          "load_unit": "kg",
+          "reps": 11,
+          "duration_s": null,
+          "distance_m": null,
+          "rir": 2,
+          "stop_reason": null,
+          "set_type": "work",
+          "reference_set": null,
+          "quality_status": null,
+          "started_at": null,
+          "ended_at": "2026-11-22T16:05:00+08:00"
+        },
+        "deleted": false
+      },
+      {
+        "uuid": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+        "revision": 2,
+        "planned": {},
+        "actual": {
+          "completion_state": "completed",
+          "load_value": 45,
+          "load_unit": "kg",
+          "reps": 7,
+          "duration_s": null,
+          "distance_m": null,
+          "rir": 2,
+          "stop_reason": null,
+          "set_type": "work",
+          "reference_set": null,
+          "quality_status": null,
+          "started_at": null,
+          "ended_at": "2026-11-22T16:05:00.000+08:00"
+        },
+        "deleted": false
+      }
+    ],
+    "pending": [
+      {
+        "event_id": "bf361d65-71b6-4a5c-b886-f200c40d2f9f",
+        "operation": "edit_set",
+        "session_key": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+        "arguments": {
+          "set_id": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+          "changes": {
+            "completion_state": "completed",
+            "load_value": 45,
+            "reps": 7,
+            "rir": 2,
+            "ended_at": "2026-11-22T16:05:00.000+08:00"
+          },
+          "base_revision": 1
+        }
+      },
+      {
+        "event_id": "bcc5e05b-47df-4c56-9d42-03a74ef43bbf",
+        "operation": "end_session",
+        "session_key": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+        "arguments": {
+          "session_id": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+          "ended_at": "2026-11-22T16:05:00.000+08:00",
+          "feedback": {
+            "notes": "合成复核"
+          },
+          "session_rpe": 5,
+          "rpe_scale": "cr10",
+          "rpe_collected_at": "2026-11-22T16:05:00.000+08:00",
+          "duration_seconds": 2220,
+          "duration_protocol": "user_elapsed_including_rest",
+          "base_revision": 1
+        }
+      }
+    ]
+  },
+  "db": {
+    "sets": [
+      {
+        "set_uuid": "43d6add9-24cc-407f-9163-17c412e82c36",
+        "revision": 2,
+        "reps": 11,
+        "rir": 2.0,
+        "stop_reason": null,
+        "completion_state": "completed",
+        "load_value": "45",
+        "load_unit": "kg",
+        "ended_at": "2026-11-22T16:05:00+08:00",
+        "planned": {},
+        "quality_status": null
+      },
+      {
+        "set_uuid": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+        "revision": 2,
+        "reps": 7,
+        "rir": 2.0,
+        "stop_reason": null,
+        "completion_state": "completed",
+        "load_value": "45",
+        "load_unit": "kg",
+        "ended_at": "2026-11-22T16:05:00+08:00",
+        "planned": {},
+        "quality_status": null
+      }
+    ],
+    "session": {
+      "session_uuid": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+      "session_status": "completed",
+      "revision": 2,
+      "started_at": "2026-11-22T16:05:00+08:00",
+      "ended_at": "2026-11-22T16:05:00+08:00",
+      "duration_seconds": 2220.0,
+      "duration_protocol": "user_elapsed_including_rest",
+      "session_rpe": 5.0,
+      "session_rpe_scale": "cr10",
+      "session_rpe_collected_at": "2026-11-22T16:05:00+08:00",
+      "feedback": {
+        "notes": "合成复核"
+      }
+    },
+    "events": [
+      [
+        "9c3df237-2667-4a13-ac3b-7fae8fd9b4bd",
+        "start_session"
+      ],
+      [
+        "22103886-7ffa-44c7-9d4e-b36a33f2a02f",
+        "create_exercise"
+      ],
+      [
+        "a3f7244b-0f65-485b-b6a0-3fd62c733705",
+        "add_exercise"
+      ],
+      [
+        "0235e769-d0dd-4581-8783-862d6be0b66b",
+        "add_set"
+      ],
+      [
+        "58676570-51c4-46b9-b6b1-ac7c9955bedd",
+        "add_set"
+      ],
+      [
+        "17268898-3ce7-4b70-ba5b-7393bde16a82",
+        "edit_set"
+      ],
+      [
+        "4bf8c6b6f1254418f3c6906f70a02f032ccf0c048ad1fd9de625aeffa4d95b0b",
+        "close_session_pretraining_review"
+      ],
+      [
+        "bf361d65-71b6-4a5c-b886-f200c40d2f9f",
+        "edit_set"
+      ],
+      [
+        "bcc5e05b-47df-4c56-9d42-03a74ef43bbf",
+        "update_session"
+      ]
+    ],
+    "conflicts": 0
+  },
+  "synced": [
+    {
+      "reps": "11",
+      "disabled": true,
+      "stop": "unknown",
+      "rir": "2"
+    },
+    {
+      "reps": "7",
+      "disabled": true,
+      "stop": "unknown",
+      "rir": "2"
+    }
+  ],
+  "backup": {
+    "uuid": "41d9b725-fcbf-4f4e-88a8-1107550d1a9b",
+    "revision": 2,
+    "status": "completed",
+    "feedback": "合成复核",
+    "feedback_draft": null,
+    "session_rpe": 5,
+    "duration_seconds": 2220,
+    "ended_at": "2026-11-22T16:05:00+08:00",
+    "received_revision": 2,
+    "sets": [
+      {
+        "uuid": "43d6add9-24cc-407f-9163-17c412e82c36",
+        "revision": 2,
+        "planned": {},
+        "actual": {
+          "completion_state": "completed",
+          "load_value": "45",
+          "load_unit": "kg",
+          "reps": 11,
+          "duration_s": null,
+          "distance_m": null,
+          "rir": 2,
+          "stop_reason": null,
+          "set_type": "work",
+          "reference_set": null,
+          "quality_status": null,
+          "started_at": null,
+          "ended_at": "2026-11-22T16:05:00+08:00"
+        },
+        "deleted": false
+      },
+      {
+        "uuid": "22cfdc13-4c1c-48fa-a549-28ad3d633a80",
+        "revision": 2,
+        "planned": {},
+        "actual": {
+          "completion_state": "completed",
+          "load_value": "45",
+          "load_unit": "kg",
+          "reps": 7,
+          "duration_s": null,
+          "distance_m": null,
+          "rir": 2,
+          "stop_reason": null,
+          "set_type": "work",
+          "reference_set": null,
+          "quality_status": null,
+          "started_at": null,
+          "ended_at": "2026-11-22T16:05:00+08:00"
+        },
+        "deleted": false
+      }
+    ],
+    "pending": []
+  },
+  "passed": true,
+  "source_hash": "ce35ddbe26500a5c1592ca29a76aac83af304e1f18d6804c90884414b0f74b8a"
+}

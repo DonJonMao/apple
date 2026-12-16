@@ -1,0 +1,1470 @@
+{
+  "before": {
+    "service": {
+      "same": {
+        "inputs": [
+          {},
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "energy_only_missing": {
+        "inputs": [
+          {
+            "energy": null
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "energy_revision": {
+        "inputs": [
+          {
+            "energy": 320
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": null,
+          "missing_energy_count": 1,
+          "suspected_duplicate_count": 0,
+          "workout_review": [
+            1
+          ],
+          "body": []
+        }
+      },
+      "distance_only_missing": {
+        "inputs": [
+          {
+            "dist": null
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "distance_later_missing": {
+        "inputs": [
+          {},
+          {
+            "dist": null
+          }
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "distance_meters": {
+        "inputs": [
+          {},
+          {
+            "dist": 5000,
+            "unit": "m"
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "distance_missing_no_uuid": {
+        "inputs": [
+          {
+            "uuid": null,
+            "dist": null
+          },
+          {
+            "uuid": null
+          }
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "distance_revision": {
+        "inputs": [
+          {
+            "dist": "4.99"
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "corrected_seconds": {
+        "inputs": [
+          {
+            "duration": "59.9"
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7194.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "duration_missing": {
+        "inputs": [
+          {
+            "duration": null
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 1,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "different_ids": {
+        "inputs": [
+          {},
+          {
+            "uuid": "92345678-90ab-4def-89ab-123456789012",
+            "sync": "run-Y"
+          }
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "stats_only_change": {
+        "inputs": [
+          {
+            "energy": null,
+            "child": 320
+          },
+          {
+            "energy": null,
+            "child": 350
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": null,
+          "missing_energy_count": 1,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": [
+            null
+          ]
+        }
+      },
+      "stats_only_same": {
+        "inputs": [
+          {
+            "energy": null,
+            "child": 320
+          },
+          {
+            "energy": null,
+            "child": 320
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 320.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": [
+            320.0
+          ]
+        }
+      },
+      "stats_same_header": {
+        "inputs": [
+          {
+            "child": 320
+          },
+          {
+            "child": 350
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": [
+            null
+          ]
+        }
+      },
+      "new_uuid": {
+        "inputs": [
+          {
+            "uuid": null
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "new_sync_no_uuid": {
+        "inputs": [
+          {
+            "uuid": null,
+            "sync": null
+          },
+          {
+            "uuid": null
+          }
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      }
+    },
+    "controls": {
+      "missing_distance": {
+        "inputs": [
+          {
+            "dist": null,
+            "version": "1"
+          },
+          {
+            "version": "1"
+          }
+        ],
+        "totals": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "2 次",
+          "120.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "missing_distance_sync_only": {
+        "inputs": [
+          {
+            "dist": null,
+            "uuid": null
+          },
+          {
+            "uuid": null
+          }
+        ],
+        "totals": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "2 次",
+          "120.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "missing_distance_sync_only_corrected": {
+        "inputs": [
+          {
+            "dist": null,
+            "uuid": null
+          },
+          {
+            "uuid": null,
+            "version": "1"
+          }
+        ],
+        "totals": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "2 次",
+          "120.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "meters_correct": {
+        "inputs": [
+          {},
+          {
+            "dist": 5000,
+            "unit": "m"
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "meters_4001": {
+        "inputs": [
+          {
+            "dist": "4.001",
+            "uuid": null,
+            "version": "1"
+          },
+          {
+            "dist": 4001,
+            "unit": "m",
+            "uuid": null,
+            "version": "1"
+          }
+        ],
+        "totals": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "2 次",
+          "120.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "meters_4000": {
+        "inputs": [
+          {
+            "dist": "4",
+            "uuid": null,
+            "version": "1"
+          },
+          {
+            "dist": 4000,
+            "unit": "m",
+            "uuid": null,
+            "version": "1"
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "no_stats_energy_review": {
+        "inputs": [
+          {
+            "energy": null,
+            "child": 320
+          },
+          {
+            "energy": null,
+            "child": 350
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": null,
+          "missing_energy_count": 1,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": [
+            null
+          ]
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "energy_review": {
+        "inputs": [
+          {
+            "energy": 320
+          },
+          {}
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": null,
+          "missing_energy_count": 1,
+          "suspected_duplicate_count": 0,
+          "workout_review": [
+            1
+          ],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [
+          "1 场运动的能量待核对。场次和时长只计一次，能量暂不计入汇总。"
+        ],
+        "button": [
+          "False"
+        ]
+      }
+    },
+    "weights": {
+      "uuid_only": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 82
+          },
+          {
+            "mass": 80
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "82",
+            "active"
+          ],
+          [
+            "80",
+            "active"
+          ]
+        ],
+        "pending": 0,
+        "day": 80.0
+      },
+      "uuid_sync": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 82,
+            "sync": "weight-x",
+            "version": "1"
+          },
+          {
+            "mass": 80,
+            "sync": "weight-x",
+            "version": "2"
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "82",
+            "pending_review"
+          ],
+          [
+            "80",
+            "pending_review"
+          ]
+        ],
+        "pending": 1,
+        "day": 78.0
+      },
+      "same_uuid_reordered": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 80
+          },
+          {
+            "mass": 80,
+            "rev": true
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "80",
+            "active"
+          ]
+        ],
+        "pending": 0,
+        "day": 79.0
+      },
+      "different_uuid": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 82
+          },
+          {
+            "mass": 80,
+            "uuid": "32345678-90ab-4def-89ab-123456789012"
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "82",
+            "active"
+          ],
+          [
+            "80",
+            "active"
+          ]
+        ],
+        "pending": 0,
+        "day": 80.0
+      },
+      "sync_chosen_reordered": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 82,
+            "sync": "weight-x",
+            "version": "1"
+          },
+          {
+            "mass": 80,
+            "sync": "weight-x",
+            "version": "2"
+          },
+          {
+            "selection": 80
+          },
+          {
+            "mass": 82,
+            "sync": "weight-x",
+            "version": "1",
+            "rev": true
+          },
+          {
+            "mass": 80,
+            "sync": "weight-x",
+            "version": "2",
+            "rev": true
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "82",
+            "superseded"
+          ],
+          [
+            "80",
+            "active"
+          ]
+        ],
+        "pending": 0,
+        "day": 79.0
+      }
+    }
+  },
+  "after": {
+    "service": {
+      "same": {
+        "inputs": [
+          {},
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "energy_only_missing": {
+        "inputs": [
+          {
+            "energy": null
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "energy_revision": {
+        "inputs": [
+          {
+            "energy": 320
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": null,
+          "missing_energy_count": 1,
+          "suspected_duplicate_count": 0,
+          "workout_review": [
+            1
+          ],
+          "body": []
+        }
+      },
+      "distance_only_missing": {
+        "inputs": [
+          {
+            "dist": null
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "distance_later_missing": {
+        "inputs": [
+          {},
+          {
+            "dist": null
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "distance_meters": {
+        "inputs": [
+          {},
+          {
+            "dist": 5000,
+            "unit": "m"
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "distance_missing_no_uuid": {
+        "inputs": [
+          {
+            "uuid": null,
+            "dist": null
+          },
+          {
+            "uuid": null
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "distance_revision": {
+        "inputs": [
+          {
+            "dist": "4.99"
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "corrected_seconds": {
+        "inputs": [
+          {
+            "duration": "59.9"
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": null,
+          "missing_duration_count": 1,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "duration_missing": {
+        "inputs": [
+          {
+            "duration": null
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "different_ids": {
+        "inputs": [
+          {},
+          {
+            "uuid": "92345678-90ab-4def-89ab-123456789012",
+            "sync": "run-Y"
+          }
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "stats_only_change": {
+        "inputs": [
+          {
+            "energy": null,
+            "child": 320
+          },
+          {
+            "energy": null,
+            "child": 350
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": null,
+          "missing_energy_count": 1,
+          "suspected_duplicate_count": 0,
+          "workout_review": [
+            1
+          ],
+          "body": []
+        }
+      },
+      "stats_only_same": {
+        "inputs": [
+          {
+            "energy": null,
+            "child": 320
+          },
+          {
+            "energy": null,
+            "child": 320
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 320.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": [
+            320.0
+          ]
+        }
+      },
+      "stats_same_header": {
+        "inputs": [
+          {
+            "child": 320
+          },
+          {
+            "child": 350
+          }
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "new_uuid": {
+        "inputs": [
+          {
+            "uuid": null
+          },
+          {}
+        ],
+        "reopened": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        }
+      },
+      "new_sync_no_uuid": {
+        "inputs": [
+          {
+            "uuid": null,
+            "sync": null
+          },
+          {
+            "uuid": null
+          }
+        ],
+        "reopened": {
+          "workout_count": 2,
+          "duration_seconds": 7200.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 700.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 1,
+          "workout_review": [],
+          "body": []
+        }
+      }
+    },
+    "controls": {
+      "missing_distance": {
+        "inputs": [
+          {
+            "dist": null,
+            "version": "1"
+          },
+          {
+            "version": "1"
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "missing_distance_sync_only": {
+        "inputs": [
+          {
+            "dist": null,
+            "uuid": null
+          },
+          {
+            "uuid": null
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "missing_distance_sync_only_corrected": {
+        "inputs": [
+          {
+            "dist": null,
+            "uuid": null
+          },
+          {
+            "uuid": null,
+            "version": "1"
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "meters_correct": {
+        "inputs": [
+          {},
+          {
+            "dist": 5000,
+            "unit": "m"
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "meters_4001": {
+        "inputs": [
+          {
+            "dist": "4.001",
+            "uuid": null,
+            "version": "1"
+          },
+          {
+            "dist": 4001,
+            "unit": "m",
+            "uuid": null,
+            "version": "1"
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "meters_4000": {
+        "inputs": [
+          {
+            "dist": "4",
+            "uuid": null,
+            "version": "1"
+          },
+          {
+            "dist": 4000,
+            "unit": "m",
+            "uuid": null,
+            "version": "1"
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": 350.0,
+          "missing_energy_count": 0,
+          "suspected_duplicate_count": 0,
+          "workout_review": [],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [],
+        "button": []
+      },
+      "no_stats_energy_review": {
+        "inputs": [
+          {
+            "energy": null,
+            "child": 320
+          },
+          {
+            "energy": null,
+            "child": 350
+          }
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": null,
+          "missing_energy_count": 1,
+          "suspected_duplicate_count": 0,
+          "workout_review": [
+            1
+          ],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [
+          "1 场运动的能量待核对。场次和时长只计一次，能量暂不计入汇总。"
+        ],
+        "button": [
+          "False"
+        ]
+      },
+      "energy_review": {
+        "inputs": [
+          {
+            "energy": 320
+          },
+          {}
+        ],
+        "totals": {
+          "workout_count": 1,
+          "duration_seconds": 3600.0,
+          "missing_duration_count": 0,
+          "energy_kcal": null,
+          "missing_energy_count": 1,
+          "suspected_duplicate_count": 0,
+          "workout_review": [
+            1
+          ],
+          "body": []
+        },
+        "metric": [
+          "1 次",
+          "60.0 分钟",
+          "1 天"
+        ],
+        "warning": [
+          "1 场运动的能量待核对。场次和时长只计一次，能量暂不计入汇总。"
+        ],
+        "button": [
+          "False"
+        ]
+      }
+    },
+    "weights": {
+      "uuid_only": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 82
+          },
+          {
+            "mass": 80
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "82",
+            "pending_review"
+          ],
+          [
+            "80",
+            "pending_review"
+          ]
+        ],
+        "pending": 1,
+        "day": 78.0
+      },
+      "uuid_sync": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 82,
+            "sync": "weight-x",
+            "version": "1"
+          },
+          {
+            "mass": 80,
+            "sync": "weight-x",
+            "version": "2"
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "82",
+            "pending_review"
+          ],
+          [
+            "80",
+            "pending_review"
+          ]
+        ],
+        "pending": 1,
+        "day": 78.0
+      },
+      "same_uuid_reordered": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 80
+          },
+          {
+            "mass": 80,
+            "rev": true
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "80",
+            "active"
+          ]
+        ],
+        "pending": 0,
+        "day": 79.0
+      },
+      "different_uuid": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 82
+          },
+          {
+            "mass": 80,
+            "uuid": "32345678-90ab-4def-89ab-123456789012"
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "82",
+            "active"
+          ],
+          [
+            "80",
+            "active"
+          ]
+        ],
+        "pending": 0,
+        "day": 80.0
+      },
+      "sync_chosen_reordered": {
+        "inputs": [
+          {
+            "mass": 78,
+            "clock": "08:00",
+            "uuid": "42345678-90ab-4def-89ab-123456789012"
+          },
+          {
+            "mass": 82,
+            "sync": "weight-x",
+            "version": "1"
+          },
+          {
+            "mass": 80,
+            "sync": "weight-x",
+            "version": "2"
+          },
+          {
+            "selection": 80
+          },
+          {
+            "mass": 82,
+            "sync": "weight-x",
+            "version": "1",
+            "rev": true
+          },
+          {
+            "mass": 80,
+            "sync": "weight-x",
+            "version": "2",
+            "rev": true
+          }
+        ],
+        "variants": [
+          [
+            "78",
+            "active"
+          ],
+          [
+            "82",
+            "superseded"
+          ],
+          [
+            "80",
+            "active"
+          ]
+        ],
+        "pending": 0,
+        "day": 79.0
+      }
+    }
+  }
+}
