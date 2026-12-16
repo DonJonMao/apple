@@ -86,3 +86,31 @@ def test_unconfirmed_retest_is_still_a_versioned_receipt(repo, edit):
         assert "separate_actual" not in action["prior_observation"]
         assert "不能沿用" in changed["markdown"]
     assert load_report(repo, doc["report_id"])["markdown"] == doc["markdown"]
+
+
+def test_partial_month_carries_the_specific_weekly_question(repo):
+    from unittest.mock import patch
+
+    from healthzip.workflows.period_report import create_report
+    from healthzip.workflows.report_objects import read_multi_period
+    from tests.report_fixture_421 import _clock
+
+    doc, first = record(repo, False, None)
+    pending = fourth(first)["prior_observation"]["baseline"]
+    when = "2026-12-06T14:10:00+08:00"
+    with patch("healthzip.workflows.period_report.datetime", _clock(when)):
+        month = create_report(
+            repo,
+            dict(cutoff_time=when, timezone="Asia/Shanghai", selection_context={}),
+            period="month",
+            report_month="2026-12",
+        )
+    summary = read_multi_period(repo, month, fields=("observation_summary",))["observation_summary"]
+    action = fourth(summary)
+    assert action["status"] == "awaiting_observation" and not action.get("followup")
+    assert "第 4 组仍待新的实际记录" in summary["brief"]["finding"]
+    (item,) = [i for i in summary["graph"]["scopes"][0]["pending"] if i.get("prominent")]
+    assert item["refs"] == [pending["id"]] and "11/26" in item["note"]
+    assert summary["coverage"]["recorded_work_sets"] == 1
+    assert month["markdown"].count("上次实际签发") == 1
+    assert load_report(repo, doc["report_id"])["markdown"] == doc["markdown"]

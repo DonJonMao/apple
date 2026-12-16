@@ -10,6 +10,8 @@ def _groups(actions):
     positions = defaultdict(list)
     for action in actions:
         name = action.get("display_exercise") or action["exercise"]
+        if name == f"{action['exercise']}（第 {action['set_position']} 组）":
+            name = action["exercise"]
         if action["set_position"] not in positions[name]:
             positions[name].append(action["set_position"])
     return "、".join(
@@ -119,7 +121,11 @@ def handoff(actions, *, monthly=False, claims=None):
             else f"上次关注（{label}截至 {cutoff[:10]}）"
         )
         if monthly and list(groups) == ["没有新记录，仍待观察"]:
-            lines.append(prefix + "关注的组还没有新实绩。")
+            focus = [
+                a for group in groups.values() for a in group
+                if a["prior_observation"].get("was_focus")
+            ]
+            lines.append(prefix + (_groups(focus) + "仍待新的实际记录。" if focus else "关注的组还没有新实绩。"))
             continue
         lines.append(prefix)
         for result, group in sorted(

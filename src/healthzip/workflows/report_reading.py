@@ -1017,6 +1017,7 @@ def observation_reference_lines(summary):
             sources.setdefault(refs, obs)
     from .report_graph import graph_lines
     lines.extend(graph_lines(summary.get("graph"), summary.get("period")=="week"))
+    publications = {}
     for action in summary["actions"]:
         prior = action.get("prior_observation")
         if not prior:
@@ -1025,13 +1026,17 @@ def observation_reference_lines(summary):
         revision = action.get("baseline_revision_change") or {}
         new = action.get("new_actuals") or followup.get("points") or []
         old_path=[pt for pt in followup.get("history", prior.get("history", ())) if pt["id"] not in {p["id"] for p in new}]
-        lines += ["", f"### {action['exercise']}第 {action['set_position']} 个工作组 · 跨期核对", "",
-                  f"上次签发 {prior['source_id']} · 资料截止 {prior['cutoff_time']}"]
+        source = prior["source_id"], prior["cutoff_time"], prior.get("signed_at"), prior.get("observed_end")
+        is_new = source not in publications
+        number_id = publications.setdefault(source, len(publications) + 1)
+        lines += ["", f"### {action['exercise']}第 {action['set_position']} 个工作组 · 跨期核对（签发 {number_id}）", ""]
+        if is_new:
+            lines.append(f"上次签发 {prior['source_id']} · 资料截止 {prior['cutoff_time']}")
+            if prior.get("signed_at"):
+                lines.append(f"上次实际签发 {prior['signed_at']} · 统计观察截至 {prior.get('observed_end') or '未载明'}")
         origin = prior.get("origin") or {}
         if origin:
             lines.append(f"最初关注 {origin['source_id']} · 签发 {origin.get('issued_at') or '未载明'} · 截止 {origin['cutoff_time']}")
-        if prior.get("signed_at"):
-            lines.append(f"上次实际签发 {prior['signed_at']} · 统计观察截至 {prior.get('observed_end') or '未载明'}")
         for role, point in [("原问题前值", origin.get("preceding_record")), ("原问题起点", origin.get("baseline")),
                             *((label, c[k]) for c in action.get("receipt_revisions", ())
                               for k, label in (("previous", "后续实绩原版"), ("current", "后续实绩订正"))),

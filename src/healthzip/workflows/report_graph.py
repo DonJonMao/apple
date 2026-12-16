@@ -770,13 +770,20 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
                 and not action.get("baseline_revision_change")
                 and not action.get("new_actuals")
             ):
+                if (not weekly and prior.get("was_focus") and sid not in target["series_ids"]
+                        and not prior.get("separate_actual") and not action.get("stopped_refs")
+                        and anchor["id"] in refs):
+                    stamp = anchor["date"][5:].replace("-", "/")
+                    pending.append(dict(label=label, refs=refs, prominent=True, waiting=True,
+                                        note=f"前次依据为 {stamp} 的原组，仍待新的实际记录。按计划再观察，无需补练。"))
+                    continue
                 key = (prior.get("source_id"), prior.get("cutoff_time"))
                 evidence, groups = waiting.setdefault(key, ([], defaultdict(list)))
                 evidence.extend(refs)
                 groups[note].append(label)
             else:
                 pending.append(dict(label=label, refs=list(dict.fromkeys(refs)), note=note))
-        only_waiting = all(item.get("receipt") for item in pending)
+        only_waiting = all(item.get("receipt") or item.get("waiting") for item in pending)
         for (source, cutoff), (refs, groups) in waiting.items():
             pending.append(
                 dict(
