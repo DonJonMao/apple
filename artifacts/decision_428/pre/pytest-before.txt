@@ -1,0 +1,66 @@
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+_ test_signed_receipt_preserves_raw_delta_dates_and_sources[9-\u8bb0\u5f55\u503c\u589e\u52a0 2 \u6b21-\u80fd\u5426\u4fdd\u6301] _
+tests/integration/test_pretraining_followup_428.py:45: in test_signed_receipt_preserves_raw_delta_dates_and_sources
+    assert "11/27" in today["activity"] and "12/05" in today["activity"]
+                      ^^^^^^^^^^^^^^^^^
+E   KeyError: 'activity'
+_ test_signed_receipt_preserves_raw_delta_dates_and_sources[6-\u8bb0\u5f55\u503c\u51cf\u5c11 1 \u6b21-\u662f\u5426\u4ecd\u5c11] _
+tests/integration/test_pretraining_followup_428.py:45: in test_signed_receipt_preserves_raw_delta_dates_and_sources
+    assert "11/27" in today["activity"] and "12/05" in today["activity"]
+                      ^^^^^^^^^^^^^^^^^
+E   KeyError: 'activity'
+_ test_signed_receipt_preserves_raw_delta_dates_and_sources[7-\u8bb0\u5f55\u503c\u6301\u5e73-\u80fd\u5426\u91cd\u590d] _
+tests/integration/test_pretraining_followup_428.py:45: in test_signed_receipt_preserves_raw_delta_dates_and_sources
+    assert "11/27" in today["activity"] and "12/05" in today["activity"]
+                      ^^^^^^^^^^^^^^^^^
+E   KeyError: 'activity'
+_ test_signed_receipt_preserves_raw_delta_dates_and_sources[None--\u5c1a\u65e0\u65b0\u8bb0\u5f55] _
+tests/integration/test_pretraining_followup_428.py:45: in test_signed_receipt_preserves_raw_delta_dates_and_sources
+    assert "11/27" in today["activity"] and "12/05" in today["activity"]
+                      ^^^^^^^^^^^^^^^^^
+E   KeyError: 'activity'
+_ test_changed_rest_does_not_promote_an_unrelated_middle_set[9-\u589e\u52a0 2 \u6b21] _
+tests/integration/test_pretraining_followup_428.py:81: in test_changed_rest_does_not_promote_an_unrelated_middle_set
+    assert task["set_position"] == 3 and task["kind"] == "execution"
+E   assert (2 == 3)
+_ test_changed_rest_does_not_promote_an_unrelated_middle_set[6-\u51cf\u5c11 1 \u6b21] _
+tests/integration/test_pretraining_followup_428.py:83: in test_changed_rest_does_not_promote_an_unrelated_middle_set
+    assert expected in task["prompt"] and expected in today["action"]
+E   AssertionError: assert ('减少 1 次' in '再前一次实际休息未填，上次手记 165 秒，休息待确认，不更新原判断。继续用同一方式记录实际休息，和上次对照。')
+______ test_qualified_drop_context_survives_a_new_report[9-\u524a\u5f31] _______
+tests/integration/test_pretraining_followup_428.py:106: in test_qualified_drop_context_survives_a_new_report
+    assert task["origin"]["baseline"]["id"] == result["original"]["set_uuid"]
+           ^^^^^^^^^^^^^^
+E   KeyError: 'origin'
+______ test_qualified_drop_context_survives_a_new_report[6-\u652f\u6301] _______
+tests/integration/test_pretraining_followup_428.py:106: in test_qualified_drop_context_survives_a_new_report
+    assert task["origin"]["baseline"]["id"] == result["original"]["set_uuid"]
+           ^^^^^^^^^^^^^^
+E   KeyError: 'origin'
+_ test_qualified_drop_context_survives_a_new_report[7-\u672a\u518d\u51cf\u5c11] _
+tests/integration/test_pretraining_followup_428.py:106: in test_qualified_drop_context_survives_a_new_report
+    assert task["origin"]["baseline"]["id"] == result["original"]["set_uuid"]
+           ^^^^^^^^^^^^^^
+E   KeyError: 'origin'
+_ test_corrected_receipt_does_not_answer_the_question_again[edit0-\u4e0d\u7b97\u65b0\u8bad\u7ec3] _
+tests/integration/test_pretraining_followup_428.py:131: in test_corrected_receipt_does_not_answer_the_question_again
+    assert expected in today["followup"] and "订正" in today["followup"]
+E   AssertionError: assert ('不算新训练' in '杠铃平板卧推 合计外重 60 kg，第 1 组 11/27 12 次、12/05 12 次，上次缺组开始时刻，组前已完成的训练量待核实，原判断未更新，第 2 组 11/27 9 次、12/05 9 次，上次缺组开始时刻，组前已完成的训练量待核实，原判断未更新，第 3 组 7 次，未更新的组待观察。上斜哑铃卧推 每只 20 kg，第 1 组 10→10→10 次，待观察。绳索夹胸 第 4 档，第 1 组 11→11→11 次，待观察。')
+_ test_corrected_receipt_does_not_answer_the_question_again[edit1-\u4e0d\u80fd\u6cbf\u7528] _
+tests/integration/test_pretraining_followup_428.py:131: in test_corrected_receipt_does_not_answer_the_question_again
+    assert expected in today["followup"] and "订正" in today["followup"]
+E   AssertionError: assert ('不能沿用' in '杠铃平板卧推 合计外重 60 kg，第 1 组 11/27 12 次、12/05 12 次，上次缺组开始时刻，组前已完成的训练量待核实，原判断未更新，第 2 组 11/27 9 次、12/05 9 次，上次缺组开始时刻，组前已完成的训练量待核实，原判断未更新，第 3 组 9→8→7 次，未更新的组待观察。上斜哑铃卧推 每只 20 kg，第 1 组 10→10→10 次，待观察。绳索夹胸 第 4 档，第 1 组 11→11→11 次，待观察。')
+=========================== short test summary info ============================
+FAILED tests/integration/test_pretraining_followup_428.py::test_signed_receipt_preserves_raw_delta_dates_and_sources[9-\u8bb0\u5f55\u503c\u589e\u52a0 2 \u6b21-\u80fd\u5426\u4fdd\u6301]
+FAILED tests/integration/test_pretraining_followup_428.py::test_signed_receipt_preserves_raw_delta_dates_and_sources[6-\u8bb0\u5f55\u503c\u51cf\u5c11 1 \u6b21-\u662f\u5426\u4ecd\u5c11]
+FAILED tests/integration/test_pretraining_followup_428.py::test_signed_receipt_preserves_raw_delta_dates_and_sources[7-\u8bb0\u5f55\u503c\u6301\u5e73-\u80fd\u5426\u91cd\u590d]
+FAILED tests/integration/test_pretraining_followup_428.py::test_signed_receipt_preserves_raw_delta_dates_and_sources[None--\u5c1a\u65e0\u65b0\u8bb0\u5f55]
+FAILED tests/integration/test_pretraining_followup_428.py::test_changed_rest_does_not_promote_an_unrelated_middle_set[9-\u589e\u52a0 2 \u6b21]
+FAILED tests/integration/test_pretraining_followup_428.py::test_changed_rest_does_not_promote_an_unrelated_middle_set[6-\u51cf\u5c11 1 \u6b21]
+FAILED tests/integration/test_pretraining_followup_428.py::test_qualified_drop_context_survives_a_new_report[9-\u524a\u5f31]
+FAILED tests/integration/test_pretraining_followup_428.py::test_qualified_drop_context_survives_a_new_report[6-\u652f\u6301]
+FAILED tests/integration/test_pretraining_followup_428.py::test_qualified_drop_context_survives_a_new_report[7-\u672a\u518d\u51cf\u5c11]
+FAILED tests/integration/test_pretraining_followup_428.py::test_corrected_receipt_does_not_answer_the_question_again[edit0-\u4e0d\u7b97\u65b0\u8bad\u7ec3]
+FAILED tests/integration/test_pretraining_followup_428.py::test_corrected_receipt_does_not_answer_the_question_again[edit1-\u4e0d\u80fd\u6cbf\u7528]
+11 failed in 25.18s

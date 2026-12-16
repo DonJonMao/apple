@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HealthZIP 4.28 · 从记录到下一次训练</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#18253c;--dim:#4d5e77;--line:#d5dfe9;--accent:#006655;--bg:#eef5fa;--halo:#d1f0e9}
+@media(prefers-color-scheme:dark){:root{--paper:#1a2637;--ink:#f0f4fb;--dim:#b4c5da;--line:#39506a;--accent:#79e6c9;--bg:#101928;--halo:#163e45}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,var(--halo),transparent 58%),var(--bg);color:var(--ink);font:1rem/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow-wrap:anywhere}
+main{max-width:74rem;padding:clamp(.85rem,3vw,2rem);margin:auto}h1,h2,h3,h4{line-height:1.35;margin:.55rem 0}h1{font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.04em}
+b,a,.new h3,header{color:var(--accent)}header{font-weight:700;letter-spacing:.06em;font-size:.9rem}
+nav,.links,footer{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}nav{margin:1.4rem 0}select,button,article,summary{border:1px solid var(--line);background:var(--paper);color:inherit;border-radius:1rem;font:inherit}
+select,button,summary,a{cursor:pointer;min-height:44px;padding:.65rem .85rem}select{max-width:100%;min-width:0;flex:1 1 16rem;font-weight:bold}button{flex:1 1 4rem;max-width:10rem}button:hover,summary:hover{color:var(--accent)}
+a{display:inline-block;padding:.55rem .35rem;text-underline-offset:.25rem}*:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.pair{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr));margin:.8rem 0 1.4rem}
+article{padding:clamp(.9rem,2vw,1.6rem);box-shadow:0 8px 28px #001f4910;border-radius:1.4rem}
+.new{border-top:4px solid var(--accent)}.old{color:var(--dim)}p{white-space:pre-line;margin:.8rem 0}h4{font-size:1rem;margin-top:1.2rem}
+.context{padding:.45rem 0}.links,footer{font-size:.9rem}img{max-width:100%;display:block;margin:.8rem auto}small,footer{color:var(--dim)}
+@media(max-width:49rem){.pair{grid-template-columns:minmax(0,1fr)}.new{grid-row:1}}
+</style>
+<main><header>HEALTHZIP　/　4.28　·　离线审阅</header>
+<h1>同一组训练，后来怎样了？</h1>
+<small>选择样本，对读实际签发的核心正文或练前首层。下方提供原文，部分样本可展开截图。不同合成库仅按输入对照，原组身份在各自签发内核验。</small>
+<nav><select aria-label="选择情境">OPTIONS</select><button id="prev">上一例</button><button id="next">下一例</button></nav>
+<div aria-live="polite">PANELS</div>
+<footer><a href="acceptance.md">验收记录</a><a href="issues.csv">67 项清单</a><a href="review.md">独立试读</a><a href="replay.md">重放</a><a href="metrics.json">全文统计</a></footer></main>
+<script>
+const sel=document.querySelector("select"),panels=[...document.querySelectorAll("section")];
+function show(step){sel.selectedIndex=(sel.selectedIndex+step+panels.length)%panels.length;
+for(const card of panels)card.hidden=card.id!==sel.value}
+sel.onchange=()=>show(0);
+document.querySelector("#prev").onclick=()=>show(-1);
+document.querySelector("#next").onclick=()=>show(1);
+if(panels.some(el=>el.id===location.hash.slice(1)))sel.value=location.hash.slice(1);
+show(0);
+</script></html>

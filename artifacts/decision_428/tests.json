@@ -1,0 +1,441 @@
+{
+ "version": "monthly-pytest-shards-1",
+ "started_at": "2026-12-16T14:18:08.446461+00:00",
+ "finished_at": "2026-12-16T14:21:34.247308+00:00",
+ "actual_workers": 23,
+ "model_environment_removed": true,
+ "coverage": {
+  "expected_count": 4891,
+  "executed_count": 4891,
+  "finished_count": 4891,
+  "missing_nodeids": [],
+  "unexpected_nodeids": [],
+  "duplicate_execution_nodeids": [],
+  "collection_missing_nodeids": [],
+  "collection_unexpected_nodeids": [],
+  "duplicate_collection_nodeids": [],
+  "unfinished_nodeids": [],
+  "duplicate_finish_nodeids": [],
+  "exact_identity_match": true
+ },
+ "outcome_counts": {
+  "passed": 4891
+ },
+ "xfailed_phase_reports": 0,
+ "xpassed_phase_reports": 0,
+ "code_unchanged": true,
+ "changed_code_files": [],
+ "source_before_sha256": "36df00314775d219b415bc7aa43fc23ab9f1e2cea4dc3f23281ce71f83893e26",
+ "source_after_sha256": "36df00314775d219b415bc7aa43fc23ab9f1e2cea4dc3f23281ce71f83893e26",
+ "verification_ok": true,
+ "all_passed": true,
+ "python": "3.11.7",
+ "previous_count": 4800,
+ "deleted": [],
+ "added_by_file": {
+  "tests/integration/test_monthly_428.py": 45,
+  "tests/integration/test_report_graph_interface_428.py": 10,
+  "tests/integration/test_record_delta_428.py": 14,
+  "tests/integration/test_progress_428.py": 11,
+  "tests/integration/test_pretraining_followup_428.py": 11
+ },
+ "previous_nodes_sha256": "3a80c4b5ab4d88081b33cb106e48639e7bdc1c9dc308b8f704df3e64fc955f26",
+ "current_nodes_sha256": "e083ca945c10ade305d019d63509ad4c662dce66759b327f98b9dbfa596b342e",
+ "added": [
+  "tests/integration/test_monthly_428.py::test_change_pattern_uses_each_session[down-\\u6700\\u8fd1\\u5404\\u5c11\\u505a 1 \\u6b21-\\u63d0\\u9ad8]",
+  "tests/integration/test_monthly_428.py::test_change_pattern_uses_each_session[flat-\\u6301\\u5e73-\\u56de\\u843d]",
+  "tests/integration/test_monthly_428.py::test_change_pattern_uses_each_session[once-\\u672b\\u6b21\\u4ece 9 \\u6b21\\u56de\\u843d\\u81f3 7 \\u6b21-\\u8fde\\u7eed 2 \\u6b21\\u56de\\u843d]",
+  "tests/integration/test_monthly_428.py::test_change_pattern_uses_each_session[partial-\\u4ecd\\u4f4e\\u4e8e\\u6b64\\u524d\\u7684 9 \\u6b21-\\u5df2\\u6062\\u590d]",
+  "tests/integration/test_monthly_428.py::test_change_pattern_uses_each_session[rise-7 \\u6b21\\u56de\\u5347\\u81f3 9 \\u6b21-\\u672a\\u56de\\u9ad8\\u70b9]",
+  "tests/integration/test_monthly_428.py::test_change_pattern_uses_each_session[twice-\\u8fde\\u7eed 2 \\u6b21\\u56de\\u843d-\\u56de\\u5347]",
+  "tests/integration/test_monthly_428.py::test_change_pattern_uses_each_session[up-\\u6700\\u8fd1\\u5404\\u591a\\u505a 1 \\u6b21-\\u56de\\u843d]",
+  "tests/integration/test_monthly_428.py::test_distribution_names_the_actual_changing_positions[cancel-labels2]",
+  "tests/integration/test_monthly_428.py::test_distribution_names_the_actual_changing_positions[fronts-labels1]",
+  "tests/integration/test_monthly_428.py::test_distribution_names_the_actual_changing_positions[middle-labels3]",
+  "tests/integration/test_monthly_428.py::test_distribution_names_the_actual_changing_positions[offset-labels0]",
+  "tests/integration/test_monthly_428.py::test_distribution_names_the_actual_changing_positions[peak-labels4]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[A]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[B]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[C]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[D]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[E]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[F]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[G]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[H]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[I]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[J]",
+  "tests/integration/test_monthly_428.py::test_distribution_survives_changes_to_other_tasks[complex]",
+  "tests/integration/test_monthly_428.py::test_only_exact_rir_can_establish_the_effort_direction[reserve0]",
+  "tests/integration/test_monthly_428.py::test_only_exact_rir_can_establish_the_effort_direction[reserve1]",
+  "tests/integration/test_monthly_428.py::test_only_exact_rir_can_establish_the_effort_direction[reserve2]",
+  "tests/integration/test_monthly_428.py::test_only_exact_rir_can_establish_the_effort_direction[reserve3]",
+  "tests/integration/test_monthly_428.py::test_only_exact_rir_can_establish_the_effort_direction[reserve4]",
+  "tests/integration/test_monthly_428.py::test_same_name_same_load_two_equipment_runs",
+  "tests/integration/test_monthly_428.py::test_shared_sleep_night_is_not_three_independent_samples",
+  "tests/integration/test_monthly_428.py::test_six_equal_task_totals_preserve_qualified_reserve[ease-\\u66f4\\u8f7b\\u677e]",
+  "tests/integration/test_monthly_428.py::test_six_equal_task_totals_preserve_qualified_reserve[hard-\\u66f4\\u5403\\u529b]",
+  "tests/integration/test_monthly_428.py::test_six_equal_task_totals_preserve_qualified_reserve[mixed-3/6]",
+  "tests/integration/test_monthly_428.py::test_sleep_contrasts_use_the_right_nights[contrary-minutes2-\\u53cd\\u4f8b-\\u53cd\\u800c\\u4ece 9 \\u589e\\u81f3 10 \\u6b21]",
+  "tests/integration/test_monthly_428.py::test_sleep_contrasts_use_the_right_nights[equal-minutes1-\\u53cd\\u4f8b-\\u4e0d\\u80fd\\u5224\\u65ad\\u6574\\u4f53\\u6062\\u590d]",
+  "tests/integration/test_monthly_428.py::test_sleep_contrasts_use_the_right_nights[shorter-minutes0-\\u5171\\u540c\\u53d8\\u5316-\\u5171\\u540c\\u51fa\\u73b0]",
+  "tests/integration/test_monthly_428.py::test_sleep_contrasts_use_the_right_nights[unrelated-minutes3-\\u53cd\\u4f8b-\\u4e0d\\u80fd\\u5224\\u65ad\\u6574\\u4f53\\u6062\\u590d]",
+  "tests/integration/test_monthly_428.py::test_sleep_denominator_and_source_boundaries[late-1]",
+  "tests/integration/test_monthly_428.py::test_sleep_denominator_and_source_boundaries[protocol-1]",
+  "tests/integration/test_monthly_428.py::test_sleep_denominator_and_source_boundaries[shared-2]",
+  "tests/integration/test_monthly_428.py::test_sleep_denominator_and_source_boundaries[source-1]",
+  "tests/integration/test_monthly_428.py::test_sleep_denominator_and_source_boundaries[sparse-1]",
+  "tests/integration/test_monthly_428.py::test_sleep_denominator_and_source_boundaries[tired-2]",
+  "tests/integration/test_monthly_428.py::test_two_and_three_sets_keep_distinct_denominators[actual]",
+  "tests/integration/test_monthly_428.py::test_two_and_three_sets_keep_distinct_denominators[planned]",
+  "tests/integration/test_pretraining_followup_428.py::test_changed_rest_does_not_promote_an_unrelated_middle_set[6-\\u51cf\\u5c11 1 \\u6b21]",
+  "tests/integration/test_pretraining_followup_428.py::test_changed_rest_does_not_promote_an_unrelated_middle_set[9-\\u589e\\u52a0 2 \\u6b21]",
+  "tests/integration/test_pretraining_followup_428.py::test_corrected_receipt_does_not_answer_the_question_again[edit0-\\u4e0d\\u7b97\\u65b0\\u8bad\\u7ec3]",
+  "tests/integration/test_pretraining_followup_428.py::test_corrected_receipt_does_not_answer_the_question_again[edit1-\\u4e0d\\u80fd\\u6cbf\\u7528]",
+  "tests/integration/test_pretraining_followup_428.py::test_qualified_drop_context_survives_a_new_report[6-\\u652f\\u6301]",
+  "tests/integration/test_pretraining_followup_428.py::test_qualified_drop_context_survives_a_new_report[7-\\u672a\\u518d\\u51cf\\u5c11]",
+  "tests/integration/test_pretraining_followup_428.py::test_qualified_drop_context_survives_a_new_report[9-\\u524a\\u5f31]",
+  "tests/integration/test_pretraining_followup_428.py::test_signed_receipt_preserves_raw_delta_dates_and_sources[6-\\u8bb0\\u5f55\\u503c\\u51cf\\u5c11 1 \\u6b21-\\u662f\\u5426\\u4ecd\\u5c11]",
+  "tests/integration/test_pretraining_followup_428.py::test_signed_receipt_preserves_raw_delta_dates_and_sources[7-\\u8bb0\\u5f55\\u503c\\u6301\\u5e73-\\u80fd\\u5426\\u91cd\\u590d]",
+  "tests/integration/test_pretraining_followup_428.py::test_signed_receipt_preserves_raw_delta_dates_and_sources[9-\\u8bb0\\u5f55\\u503c\\u589e\\u52a0 2 \\u6b21-\\u80fd\\u5426\\u4fdd\\u6301]",
+  "tests/integration/test_pretraining_followup_428.py::test_signed_receipt_preserves_raw_delta_dates_and_sources[None--\\u5c1a\\u65e0\\u65b0\\u8bb0\\u5f55]",
+  "tests/integration/test_progress_428.py::test_month_single_session_positions_stay_together",
+  "tests/integration/test_progress_428.py::test_partial_month_carries_the_specific_weekly_question",
+  "tests/integration/test_progress_428.py::test_signed_difference_has_separate_authority[False-5]",
+  "tests/integration/test_progress_428.py::test_signed_difference_has_separate_authority[False-6]",
+  "tests/integration/test_progress_428.py::test_signed_difference_has_separate_authority[False-8]",
+  "tests/integration/test_progress_428.py::test_signed_difference_has_separate_authority[True-5]",
+  "tests/integration/test_progress_428.py::test_signed_difference_has_separate_authority[True-6]",
+  "tests/integration/test_progress_428.py::test_signed_difference_has_separate_authority[True-8]",
+  "tests/integration/test_progress_428.py::test_unconfirmed_retest_is_still_a_versioned_receipt[edit0]",
+  "tests/integration/test_progress_428.py::test_unconfirmed_retest_is_still_a_versioned_receipt[edit1]",
+  "tests/integration/test_progress_428.py::test_unconfirmed_retest_is_still_a_versioned_receipt[edit2]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid0]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid10]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid11]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid12]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid13]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid1]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid2]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid3]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid4]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid5]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid6]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid7]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid8]",
+  "tests/integration/test_record_delta_428.py::test_no_arithmetic_across_different_or_uncertain_originals[invalid9]",
+  "tests/integration/test_report_graph_interface_428.py::test_adjacent_raw_counts_do_not_unlock_either_chart_comparison[6-\\u51cf\\u5c11 1 \\u6b21]",
+  "tests/integration/test_report_graph_interface_428.py::test_adjacent_raw_counts_do_not_unlock_either_chart_comparison[7-\\u6301\\u5e73]",
+  "tests/integration/test_report_graph_interface_428.py::test_adjacent_raw_counts_do_not_unlock_either_chart_comparison[9-\\u589e\\u52a0 2 \\u6b21]",
+  "tests/integration/test_report_graph_interface_428.py::test_month_finding_prioritises_both_vectors_and_retains_all_originals",
+  "tests/integration/test_report_graph_interface_428.py::test_month_focus_has_full_decline_and_exact_sleep_counterexample",
+  "tests/integration/test_report_graph_interface_428.py::test_neighbouring_tasks_retain_both_values_without_a_difference[switch0]",
+  "tests/integration/test_report_graph_interface_428.py::test_neighbouring_tasks_retain_both_values_without_a_difference[switch1]",
+  "tests/integration/test_report_graph_interface_428.py::test_original_decline_needs_two_current_matching_revisions[None]",
+  "tests/integration/test_report_graph_interface_428.py::test_original_decline_needs_two_current_matching_revisions[edit1]",
+  "tests/integration/test_report_graph_interface_428.py::test_original_decline_needs_two_current_matching_revisions[edit2]"
+ ],
+ "special": {
+  "test_apple_history_424.py": 9,
+  "test_apple_measurement_review_426.py": 52,
+  "test_apple_reconciliation_425.py": 18,
+  "test_apple_revision_visibility_425.py": 12,
+  "test_exercise_progress_425.py": 3,
+  "test_followup_427.py": 21,
+  "test_history_reassessment_425.py": 8,
+  "test_independent_reports_425.py": 13,
+  "test_monthly_428.py": 45,
+  "test_monthly_decisions_426.py": 24,
+  "test_monthly_followup_handoff.py": 29,
+  "test_nonwork_limits_425.py": 11,
+  "test_pretraining_followup_428.py": 11,
+  "test_pretraining_plan_427.py": 22,
+  "test_pretraining_sleep_420.py": 22,
+  "test_progress_428.py": 11,
+  "test_progress_slots_426.py": 13,
+  "test_questions_sdnn_424.py": 2,
+  "test_record_delta_428.py": 14,
+  "test_report_daily_reading_projection.py": 10,
+  "test_report_endpoints_425.py": 10,
+  "test_report_graph_interface_423.py": 4,
+  "test_report_graph_interface_427.py": 3,
+  "test_report_graph_interface_428.py": 10,
+  "test_report_graphs_422.py": 5,
+  "test_report_highlights_425.py": 5,
+  "test_report_synthesis_427.py": 17,
+  "test_reports_421.py": 12,
+  "test_training_decision_421.py": 37,
+  "test_training_guard_424.py": 28,
+  "test_training_recheck_425.py": 17,
+  "test_weekly_counterexamples.py": 33,
+  "test_work_reading_424.py": 12,
+  "test_workbench_restrictions_426.py": 27
+ },
+ "node": {
+  "runtime": "v20.19.5",
+  "summary": [
+   "# tests 22",
+   "# suites 0",
+   "# pass 22",
+   "# fail 0",
+   "# cancelled 0",
+   "# skipped 0",
+   "# todo 0",
+   "# duration_ms 307.480194"
+  ]
+ },
+ "static": {
+  "ruff": "ruff 0.17.4",
+  "check": "ruff check src tests tools app.py artifacts/decision_428",
+  "node_check": [
+   "ui/report_graph.js",
+   "ui/strength_component/workbench.js"
+  ]
+ },
+ "earlier_invalid_snapshot": {
+  "outcomes": {
+   "passed": 4891
+  },
+  "changed": [
+   "src/healthzip/ui/report_graph.js"
+  ],
+  "verification_ok": false
+ },
+ "acceptance_only": {
+  "real_model_requests": 0,
+  "historical_model_answers": 0,
+  "controlled_attempts": 3,
+  "controlled_answers": 2,
+  "controlled_timeout": 1,
+  "rule_scenarios": {
+   "week": 25,
+   "month": 29,
+   "follow": 9,
+   "pre": 20,
+   "main": 2
+  }
+ },
+ "holdouts": {
+  "renamed": {
+   "report": "079d0ecf90edd32ed55281f9d65a7e4386a888f9029f28b861b9d56a3d4663fd",
+   "version": "joint-period-report-4.28.0",
+   "cutoff": "2027-01-04T16:14:00+08:00",
+   "sha256": "18176114fd073707fc49a1e40a3fb08153d682b1d4e540d2ddd78562677d4906",
+   "brief": {
+    "action": "按计划顺序记录，轮到杠铃平板卧推第 3 组时，核对实际休息和动作执行。",
+    "body": "杠铃平板卧推（第 3 组）缺少可比的练前身体配对，不能据此判断恢复。",
+    "finding": "杠铃平板卧推首组多 1 次，第 3 组少 1 次，其余 1 组持平。2026-12-29 至 2027-01-04，杠铃平板卧推第 1 组 8→9、第 3 组 8→7 次，3 组合计均为 24 次。本周只记录 1 场，无周内走势。",
+    "safety": "状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。",
+    "update": "同条件下哪组回升，就单独更新那一组。"
+   }
+  },
+  "shifted": {
+   "report": "a44eebb80ca9b04351aeacd083935f98a1121b5b083244cf713d521c5e9726d1",
+   "version": "joint-period-report-4.28.0",
+   "cutoff": "2027-01-18T16:14:00+08:00",
+   "sha256": "013520a129770d0292e1abcba36136bdf423ee0d2259b0df1a1adfc71b9e6822",
+   "brief": {
+    "action": "按计划顺序记录，轮到杠铃后蹲第 3 组时，核对实际休息和动作执行。",
+    "body": "杠铃后蹲（第 3 组）缺少可比的练前身体配对，不能据此判断恢复。",
+    "finding": "杠铃后蹲首组多 1 次，第 3 组少 1 次，其余 1 组持平。01/12 至 01/18，杠铃后蹲第 1 组 8→9、第 3 组 8→7 次，3 组合计均为 24 次。本周只记录 1 场，无周内走势。",
+    "safety": "状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。",
+    "update": "同条件下哪组回升，就单独更新那一组。"
+   }
+  },
+  "squat": {
+   "report": "d884485996b90cf89d2903c6169cf07b8fa6a084b5ffc4e9283f8ee5febebb9b",
+   "version": "joint-period-report-4.28.0",
+   "cutoff": "2027-01-04T16:14:00+08:00",
+   "sha256": "3b344b635e4202380a3797013d61889affaa09df8c9706b09064280720e8c9ec",
+   "brief": {
+    "action": "按计划顺序记录，轮到杠铃后蹲第 3 组时，核对实际休息和动作执行。",
+    "body": "杠铃后蹲（第 3 组）缺少可比的练前身体配对，不能据此判断恢复。",
+    "finding": "杠铃后蹲首组多 1 次，第 3 组少 1 次，其余 1 组持平。2026-12-29 至 2027-01-04，杠铃后蹲第 1 组 8→9、第 3 组 8→7 次，3 组合计均为 24 次。本周只记录 1 场，无周内走势。",
+    "safety": "状态如常、无相关不适且热身正常才对照。有不适或明显疲劳先处理，不勉强复测。",
+    "update": "同条件下哪组回升，就单独更新那一组。"
+   }
+  },
+  "back": {
+   "report": "d757f9bdbacea90ddc74e3f7d83c9080f1a124f48178ed761e1a414bed12b081",
+   "version": "joint-period-report-4.28.0",
+   "cutoff": "2026-11-30T23:59:59+08:00",
+   "sha256": "0a009ec4cb5e23072096340779625c40bf8fca4cf411a81e7382ccb50fdedc74",
+   "brief": {
+    "action": "先确认计划，不直接沿用历史负荷。下次按安排记录高位下拉第 2 组的实际休息和动作执行。上次到这组前已完成 1 个工作组。",
+    "body": "没有可用的练前身体配对，仍能核对动作实绩。",
+    "finding": "高位下拉第 2 组连续 2 次回落，10→7 次。第 1 组持平（10 次）。坐姿绳索划船各组持平。高位下拉第 2 组在 11/09 达到月内高点 10 次，11/26 为 7 次。",
+    "safety": "状态如常且热身正常时再对照。有不适就停，明显疲劳或热身异常先调整。",
+    "update": "同条件回升会削弱持续下降的判断。未复测的组仍待核对。"
+   }
+  }
+ },
+ "final_month_confirmed": {
+  "A": {
+   "sha256": "c41f4f102e090bbe3c8bcf0b319c4cb6aca8b475fc1c9be96b2907d8a4492fb0",
+   "brief_match": true
+  },
+  "B": {
+   "sha256": "8a04337265d0e48334401f123e528e5b3b442bd6035528573c0b5e60e0851170",
+   "brief_match": true
+  },
+  "C": {
+   "sha256": "5e613d01ceec6bab3dc6caceac1b665dd193c83b4a092e657f9e917dbddcbf2e",
+   "brief_match": true
+  },
+  "D": {
+   "sha256": "792c414735649b16a1377d6ba34f03a48ef4ac844154ea5f3c8b21784338b578",
+   "brief_match": true
+  },
+  "E": {
+   "sha256": "4668571679e8deb9c50c3939783477f97aea80fab33538f7a3a1db8fdcff65be",
+   "brief_match": true
+  },
+  "F": {
+   "sha256": "c3f4cda5b35d555b0f5ab506179a8aa0e410345921261f4e409449787a068f65",
+   "brief_match": true
+  },
+  "G": {
+   "sha256": "c9428b801a35a5d41e25f50fd18f72ecb56ecc83dec680c06edc57a6b49b7058",
+   "brief_match": true
+  },
+  "H": {
+   "sha256": "ed0361fd4cc9541dc98330b74d1f88d6de68c374508e9ada20c43cd6c0cff32c",
+   "brief_match": true
+  },
+  "I": {
+   "sha256": "e2c810bed40558d06df701833965d08fb9136f78cb1c50cf806b20e439cc24c0",
+   "brief_match": true
+  },
+  "J": {
+   "sha256": "6954ffb7c4d2dda05113435faa47d8f2ac0768d823a69b704befca3d0b389e3b",
+   "brief_match": true
+  },
+  "complex": {
+   "sha256": "f2bcb0e0b4b264f903fe0ea490fa364fbea1f6661cba0207572b97a0f61385e6",
+   "brief_match": true
+  },
+  "up": {
+   "sha256": "1bfb1b39ba7c1964074154ee3a087a255aff125544a8c0853ceff5d9149421e9",
+   "brief_match": true
+  },
+  "down": {
+   "sha256": "b8a792df081f52659cd53f811e0d32196038a18305744e756a355f866318be89",
+   "brief_match": true
+  },
+  "flat": {
+   "sha256": "475025a3fb1770affef585084b8f7a7362fce92b6096489b6d2d3cea571cd9c6",
+   "brief_match": true
+  },
+  "middle": {
+   "sha256": "89342a2d8c945d4a796d6a69141d74fb279f7aee2d8b765f9de5b379178943ae",
+   "brief_match": true
+  },
+  "peak": {
+   "sha256": "9e47760e4cca2f9ba1d9e1ca41bfb1a664547badc7575a8a165dd27c3490235a",
+   "brief_match": true
+  },
+  "fronts": {
+   "sha256": "9ec8964625f79bca0b645eb8244b26c4bfb8d15e5156bc1c5d0c79f7f2619697",
+   "brief_match": true
+  },
+  "offset": {
+   "sha256": "4f69a6fb7c5809f696fe06e5ca82d86ac6eeb379a2f5c68303184151380efeb6",
+   "brief_match": true
+  },
+  "cancel": {
+   "sha256": "54ff1da6a8177a60e44fa2197808ed5e95f1f187bf3562cceb54aa49f20bbb5a",
+   "brief_match": true
+  },
+  "once": {
+   "sha256": "43696e4d93d1a518ee168aa4a2dd80541fbe5573d85f86e4e5027cf8d3d63189",
+   "brief_match": true
+  },
+  "twice": {
+   "sha256": "b43cd31fd7833f54367096c65747db86dacb345bef67dbc9bd338a9ddc347841",
+   "brief_match": true
+  },
+  "rise": {
+   "sha256": "7bb5618ee6386de18c30d0cdf703ccfc9bad555d34b20a4dc1f89b18e43cab8b",
+   "brief_match": true
+  },
+  "partial": {
+   "sha256": "5552f32c90230de595beb511e04cd8a89a5ba7810b557561d5be5608fde76b7d",
+   "brief_match": true
+  },
+  "planned": {
+   "sha256": "3cfa12fdcf7008112345b6acb422dfad34cce1365809f64ce12c9faacc693dfe",
+   "brief_match": true
+  },
+  "actual": {
+   "sha256": "bfc55454f9745f0d832ec375913d62aee5be9f014f30cb19d45bf1505b1cc377",
+   "brief_match": true
+  },
+  "ease": {
+   "sha256": "2cd9f98ce72eb8f4bd8e539ef7a96e73358cda6d21e35039fd2247ceb9778eb3",
+   "brief_match": true
+  },
+  "hard": {
+   "sha256": "72258f0c5e1d68c43946875297880990a90e0a7f6c1420b807b9cbdc2d4e9368",
+   "brief_match": true
+  },
+  "mixed": {
+   "sha256": "4cc08b32157dc05b9ae306774c4d9d4fc81e79acaa6cf76a1c3da5348361c0c5",
+   "brief_match": true
+  },
+  "shorter": {
+   "sha256": "42f40f162e31ed1b028e5e6d9f5366a57bc9c38efa93eadbcf642920921597fe",
+   "brief_match": true
+  },
+  "equal": {
+   "sha256": "be9b6abb5031dc88d18d06ee837519a49cb474065b7358a4854ea6708dd65dfc",
+   "brief_match": true
+  },
+  "contrary": {
+   "sha256": "729f5ba33b98bc2b7bc9c0b92c69c556fd93dba4be30654f9e7114841b7610f4",
+   "brief_match": true
+  },
+  "sparse": {
+   "sha256": "1a4dd2fd56bd0cf63ddd6a0cd851252169d728d6e8f88cb0f4bf4ef3a84eff91",
+   "brief_match": true
+  },
+  "shared": {
+   "sha256": "a2672bdea14b03f0bede54fe7b46d8ee71ccf4d9de6d111b14647bbf6e5e473e",
+   "brief_match": true
+  },
+  "shared_actions": {
+   "sha256": "f2d50ae3e5fa02581be5e8e4a37126dc5080ff1c152bde92c3135ad788d53298",
+   "brief_match": true
+  },
+  "source": {
+   "sha256": "b11acb64db102bc66b89c841fd13a25d683d1493c86bfd9d28b3f716c6ce6621",
+   "brief_match": true
+  },
+  "protocol": {
+   "sha256": "dac42825cd47adb9bcd2547ad7893ae5570bd4e26360c8932752948427469865",
+   "brief_match": true
+  },
+  "late": {
+   "sha256": "955ad28753adbd1277784f8d40b0226b0b8e76b5d45f548fe2ba089f0fbae864",
+   "brief_match": true
+  },
+  "unrelated": {
+   "sha256": "876948befef8aff04c51534a8710e4590e4773fa5ef95472e57ff13f920c7b0f",
+   "brief_match": true
+  },
+  "tired": {
+   "sha256": "5505eb15b315bf4afa6de53fd49c191e4f5e87a472253d7626c1a5c07a151c6a",
+   "brief_match": true
+  },
+  "long": {
+   "sha256": "393c041a3b12584ff5765890497c46b49fa578423c11524503396ef7f08f00b2",
+   "brief_match": true
+  },
+  "hold": {
+   "sha256": "4c49474f0b22b299abfcdd3e80e96f7804896cd192d8b0296e7348d016cf54a4",
+   "brief_match": true
+  },
+  "holdmix": {
+   "sha256": "b36a3b9d1582156bdb9a07e02917d2f2e94ca2d72fef5b6def116e4c95e954f4",
+   "brief_match": true
+  }
+ }
+}
