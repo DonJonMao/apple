@@ -1,0 +1,25 @@
+核对 28 份月报，覆盖与重开检查失败 0 项
+restriction_none 实际 [] 错指 []
+restriction_first 实际 ['11/03'] 错指 ['11/10']
+restriction_middle 实际 ['11/10'] 错指 ['11/17']
+restriction_third 实际 ['11/17'] 错指 ['11/24']
+restriction_fourth 实际 ['11/24'] 错指 []
+old_limit 实际 ['11/03'] 错指 ['11/10']
+older_limit 实际 ['11/05'] 错指 ['11/12']
+last_limit 实际 ['11/26'] 错指 []
+one_fly 胸部标题 460 签发发现 923 跨场记录不足 17
+one_back 胸部标题 21 签发发现 898 跨场记录不足 17
+load_fly 胸部标题 523 签发发现 954 跨场记录不足 16
+load_back 胸部标题 21 签发发现 930 跨场记录不足 16
+split_load 胸部标题 599 签发发现 1903 跨场记录不足 16
+共发现 10 项未通过。这些是情景断言数，并非独立缺陷数。
+FAIL restriction_first — 摘要给另一场标记了不适 ['11/10']
+FAIL restriction_middle — 摘要给另一场标记了不适 ['11/17']
+FAIL restriction_third — 摘要给另一场标记了不适 ['11/24']
+FAIL old_limit — 摘要给另一场标记了不适 ['11/10']
+FAIL older_limit — 摘要给另一场标记了不适 ['11/12']
+FAIL one_fly — 单一卧推任务仍逐组重复限制
+FAIL one_back — 单一卧推任务仍逐组重复限制
+FAIL load_fly — 单一卧推任务仍逐组重复限制
+FAIL load_back — 单一卧推任务仍逐组重复限制
+FAIL split_load — 单一卧推任务仍逐组重复限制

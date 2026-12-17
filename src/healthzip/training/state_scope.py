@@ -13,7 +13,7 @@ from healthzip.state_log import ANCHORS, SCALE_VERSION, binding_matches, read_ac
 
 from .ontology import muscle_target_registry
 
-VERSION = "training-state-scope-4"
+VERSION = "training-state-scope-5"
 _METRICS = {"STATE-PAIN": "pain", "STATE-FATIGUE": "fatigue", "STATE-SORENESS": "soreness"}
 _SIDE_LABEL = {"left": "左", "right": "右", "both": "双侧"}
 _SIDES = {**{side: side for side in _SIDE_LABEL}, "左": "left", "左侧": "left",

@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: each actual date retains one stable identity across selection and month changes
+ok 1 - each actual date retains one stable identity across selection and month changes
+  ---
+  duration_ms: 2.499125
+  ...
+# Subtest: back and close controls for the same action have separate role identities
+ok 2 - back and close controls for the same action have separate role identities
+  ---
+  duration_ms: 0.647109
+  ...
+# Subtest: session, exercise and set controls remain tied to real entity and field identity
+ok 3 - session, exercise and set controls remain tied to real entity and field identity
+  ---
+  duration_ms: 0.415086
+  ...
+# Subtest: group disclosures survive refresh without borrowing another position or action
+ok 4 - group disclosures survive refresh without borrowing another position or action
+  ---
+  duration_ms: 0.458366
+  ...
+# Subtest: ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts
+ok 5 - ordinary history keeps previous conditions and effort boundaries while advice shows signed body facts
+  ---
+  duration_ms: 52.674339
+  ...
+# Subtest: one selection returns to training, expands the acknowledged action and preserves inputs
+ok 6 - one selection returns to training, expands the acknowledged action and preserves inputs
+  ---
+  duration_ms: 8.986625
+  ...
+# Subtest: closing without selecting cancels queued search and preserves all existing fields
+ok 7 - closing without selecting cancels queued search and preserves all existing fields
+  ---
+  duration_ms: 3.837153
+  ...
+# Subtest: failed addition stays in picker, accepts retry and makes repeated action explicit
+ok 8 - failed addition stays in picker, accepts retry and makes repeated action explicit
+  ---
+  duration_ms: 5.611048
+  ...
+# Subtest: observation follows incline in either plan order, recording follows the first input item
+ok 9 - observation follows incline in either plan order, recording follows the first input item
+  ---
+  duration_ms: 17.581843
+  ...
+# Subtest: work-position history does not skip earlier work or warmup rows
+ok 10 - work-position history does not skip earlier work or warmup rows
+  ---
+  duration_ms: 7.93444
+  ...
+# Subtest: the first in-progress, local or saved draft takes priority over an untouched earlier row
+ok 11 - the first in-progress, local or saved draft takes priority over an untouched earlier row
+  ---
+  duration_ms: 18.610768
+  ...
+# Subtest: deleted/replaced actions and terminal sets are never recording targets
+ok 12 - deleted/replaced actions and terminal sets are never recording targets
+  ---
+  duration_ms: 7.090938
+  ...
+# Subtest: manual selection resolves the exact same-name instance but keeps a plan-order way back
+ok 13 - manual selection resolves the exact same-name instance but keeps a plan-order way back
+  ---
+  duration_ms: 6.444989
+  ...
+# Subtest: unplanned empty draft has no implied category or unit, new draft is explicit and separate
+ok 14 - unplanned empty draft has no implied category or unit, new draft is explicit and separate
+  ---
+  duration_ms: 3.857363
+  ...
+# Subtest: machine levels read as settings in the plan and history, actual unit awaits confirmation
+ok 15 - machine levels read as settings in the plan and history, actual unit awaits confirmation
+  ---
+  duration_ms: 4.202508
+  ...
+# Subtest: live explanation distinguishes the planned start from the observation; selected rows are respected
+ok 16 - live explanation distinguishes the planned start from the observation; selected rows are respected
+  ---
+  duration_ms: 8.444847
+  ...
+# Subtest: a changed plan retains a read-only link to the later observation and keeps the first record target
+ok 17 - a changed plan retains a read-only link to the later observation and keeps the first record target
+  ---
+  duration_ms: 6.730633
+  ...
+# Subtest: issued group details preserve original ordinals, recorded zero and missing rest without writing
+ok 18 - issued group details preserve original ordinals, recorded zero and missing rest without writing
+  ---
+  duration_ms: 5.748859
+  ...
+# Subtest: a reached upper bound cannot produce a progression action without a live selector
+ok 19 - a reached upper bound cannot produce a progression action without a live selector
+  ---
+  duration_ms: 4.820827
+  ...
+# Subtest: later observation on the same exercise opens the linked original work set before any other position
+ok 20 - later observation on the same exercise opens the linked original work set before any other position
+  ---
+  duration_ms: 6.50612
+  ...
+# Subtest: the option, final confirmation and saved plan identify the correct side, equipment and work ordinal
+ok 21 - the option, final confirmation and saved plan identify the correct side, equipment and work ordinal
+  ---
+  duration_ms: 6.47811
+  ...
+# Subtest: restricted non-work originals retain their role, recorded zero and revision
+ok 22 - restricted non-work originals retain their role, recorded zero and revision
+  ---
+  duration_ms: 4.216709
+  ...
+# Subtest: optional work start survives a lost receipt without submitting or erasing in-flight values
+ok 23 - optional work start survives a lost receipt without submitting or erasing in-flight values
+  ---
+  duration_ms: 5.536646
+  ...
+# Subtest: returning to an existing exercise discards the uncommitted target
+ok 24 - returning to an existing exercise discards the uncommitted target
+  ---
+  duration_ms: 5.911851
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 319.998168

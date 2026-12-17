@@ -6,7 +6,13 @@ from itertools import pairwise
 from healthzip.analytics.report_observations import effort_direction, exact_reserve
 from healthzip.science.contracts import instant
 
-from .recorded_progress import describe_task, recorded_progress, session_vectors
+from .recorded_progress import (
+    describe_task,
+    important_task,
+    recorded_progress,
+    session_vectors,
+)
+from .report_attempts import restriction_label
 
 
 def _numbers(values):
@@ -21,13 +27,17 @@ def _vectors(points):
     return [p["value"] for p in points]
 
 
-def _exclusion(points):
+def _exclusion(points, states=()):
+    reasons = [restriction_label(e, points[0]["date"]) for e in states]
+    restricted = {e["ref"] for e in states}
     if any(p["value"] is None for p in points):
-        return "实绩未填全"
+        reasons.append("实绩未填全")
     if any(p["unit"] != "repetitions" for p in points):
-        return "按原单位逐组看，不合计次数"
-    if any(not p["comparison_eligible"] for p in points):
-        return "条件待确认或实绩不可比较，按原组查看"
+        reasons.append("按原单位逐组看，不合计次数")
+    if any(not p["comparison_eligible"] and p["id"] not in restricted for p in points):
+        reasons.append("条件待确认或实绩不可比较，按原组查看")
+    if reasons:
+        return "，".join(reasons)
     if len({p["session_exercise_id"] for p in points}) != 1 or not points[0]["session_exercise_id"]:
         return "动作实例无法唯一对应"
     if len({(p["load"], p["load_unit"], p["load_basis"]) for p in points}) != 1:
@@ -72,14 +82,23 @@ def _slot_changes(runs, rows):
     return "，".join(changes)
 
 
-def _set_table(rows, inventory, marks, edges):
+def _set_table(rows, inventory, marks, edges, events):
     runs = []
+    breaks = {ref: detail for r in rows for ref, detail in r["break_details"].items()}
     previous = None
     for pts in session_vectors(rows, inventory):
         refs = [p["id"] for p in pts]
         positions = [p["set_position"] for p in pts]
-        invalid = _exclusion(pts)
+        states = [events[ref] for ref in refs if ref in events]
+        gaps = [breaks[ref] for ref in refs if ref in breaks]
+        invalid = _exclusion(pts, states)
         reason = invalid
+        if not states and any(g["restricted_refs"] for g in gaps):
+            reason = "。".join(dict.fromkeys(
+                g["reason"] for g in gaps if g["restricted_refs"]
+            ))
+            if invalid:
+                reason += "。" + invalid
         if not reason and previous:
             if previous["session_id"] == pts[0]["session_id"]:
                 reason = "同场的不同动作实例，分别核对"
@@ -98,6 +117,9 @@ def _set_table(rows, inventory, marks, edges):
             date=pts[0]["date"],
             refs=refs,
             positions=positions,
+            restriction_refs=[e["ref"] for e in states],
+            restriction_notes=[e["note"] for e in states],
+            break_refs=list(dict.fromkeys(i for g in gaps for i in g["refs"])),
             values=_vectors(pts),
             loads=[marks[ref]["load"] for ref in refs],
             rir=[marks[ref]["rir_label"] for ref in refs],
@@ -164,16 +186,23 @@ def _reserve(points):
     return note + f"（{sequence}）。"
 
 
+def _restriction_lines(table):
+    """Use only the original set's timestamp, never the date of an interrupted pair."""
+    return [note for row in table["rows"] for note in row["restriction_notes"]]
+
+
 def _coverage(table):
     runs = table["rows"]
+    notes = _restriction_lines(table)
     gaps = defaultdict(list)
     for r in runs:
-        if r["reason"]:
+        if r["reason"] and not r["restriction_refs"]:
             gaps[r["reason"]].append(_date(r))
-    if gaps:
-        return "。".join(
+    if gaps or notes:
+        notes.extend(
             table["name"] + "，" + "、".join(dates) + " " + reason for reason, dates in gaps.items()
-        ) + "。"
+        )
+        return "。".join(notes) + "。"
     if len(runs) == 1:
         return f"{table['name']}仅 1 场（{_date(runs[0])}），暂无月内趋势。"
     return ""
@@ -259,6 +288,25 @@ def _task_summary(scope, inventory, actions):
             or any(a.get("prior_observation") or a.get("stopped_refs") for a in actions)):
         return
     if len(progress) > 1:
+        # A completed task keeps its own original references and conditions
+        # even when a neighbouring task has a different load or fewer visits.
+        if any(important_task(item) for item in progress):
+            titles, notes = [], []
+            for item in progress:
+                if item["kind"] == "restricted":
+                    titles.append(f"{item['name']} {item['sessions']} 场，受限组单列")
+                    notes.append(item["restriction_note"] + item["short_note"])
+                    continue
+                title = item["title"]
+                if item["execution_changed"] and item["kind"] not in {"load", "slots"}:
+                    title += "。" + item["short_note"].rstrip("。")
+                elif item["short_note"]:
+                    notes.append(item["name"] + " · " + item["short_note"])
+                titles.append(title)
+            scope["titles"]["month"] = "。".join(titles)
+            scope["notes"]["month"] = "".join(notes)
+            scope["synthesis"] = "progress"
+            return
         # Identical gaps are one limitation with an explicit affected list.
         # The per-exercise readings and all original groups remain in progress.
         if not all(p["missing"] for p in progress):
@@ -347,9 +395,15 @@ def _month(scope, facts, inventory, marks, active, permitted):
         if not row["breaks"] and len(fact["in_period"]["transitions"]) == len(points) - 1:
             if note := _reserve(points):
                 effort[note].append(row)
+    events = {event["ref"]: event for event in scope["restrictions"]}
     tables = scope["tables"] = [
-        _set_table(rows, inventory, marks, edges) for rows in tasks.values()
+        _set_table(rows, inventory, marks, edges, events) for rows in tasks.values()
     ]
+    by_exercise = {table["exercise_id"]: table for table in tables}
+    for item in scope["progress"]:
+        if item["kind"] == "restricted":
+            # Keep both the dated event and later comparison interruptions.
+            item["restriction_note"] = _coverage(by_exercise[item["exercise_id"]])
     if not permitted or not active:
         return
     rows = scope["rows"]

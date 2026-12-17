@@ -17,7 +17,7 @@ from .plan_comparison import (
     range_text,
 )
 
-VERSION = "pretraining-reading-11"
+VERSION = "pretraining-reading-12"
 _UNITS = {"repetitions": "次", "s": "秒", "m": "米"}
 _SIDE = {"left": "左侧", "right": "右侧"}
 
@@ -867,6 +867,10 @@ def _today_action(action, selection, position):
     plan = _changes(selection)
     if limitations or status in {"restricted", "fatigue"} or check.get("candidate_permitted") is False:
         flagged = "、".join(limitations) or {"restricted": "相关不适", "fatigue": "明显疲劳"}.get(status, "局部状态待确认")
+        if status == "history_pending":
+            return (f"{name}，{flagged}。先核对本场感受和热身反应。{plan}",
+                    "历史记录尚待复核，不能据此判断今天仍受限。",
+                    "核对相同条件下的实际完成、停止原因和动作质量，再评估安排。")
         return (f"{name}，{flagged}。先处理当天状态，不为复测追次数。{plan}",
                 "当天状态优先于历史表现。", "核对不适、疲劳和热身反应后再评估安排，如实记录调整。")
     if not selection["allowed"]:

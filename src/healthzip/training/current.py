@@ -25,8 +25,8 @@ from healthzip.training.service import TrainingError, TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
-VERSION = "current-training-2.8.0"
-SESSION_ACTION_VERSION = "session-review-action-1.8.0"
+VERSION = "current-training-2.8.1"
+SESSION_ACTION_VERSION = "session-review-action-1.8.1"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()

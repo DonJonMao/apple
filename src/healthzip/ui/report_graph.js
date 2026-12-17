@@ -45,7 +45,7 @@
     // endpoint status, coverage or recommendations for a historical issuance.
     const legacy = view.version === "working-set-graph-1";
     root.classList.toggle("hz-current",!legacy);
-    const scoped = ["working-set-graph-6", "working-set-graph-7"].includes(view.version);
+    const scoped = ["working-set-graph-6", "working-set-graph-7", "working-set-graph-8"].includes(view.version);
     const indexed = scoped || view.version === "working-set-graph-5";
     root.classList.toggle("hz-indexed", indexed);
     const annotated = indexed || view.version === "working-set-graph-4";
@@ -308,9 +308,11 @@
         div("hz-kicker",icon("calendar"),view.start.slice(0,7)+" · 全身训练 · 截至 "+day(view.end)),
         strong(overview.total));
       const lines=div("hz-changes");
+      const affected=scopes.flatMap(s=>s.restrictions||[]).map(e=>e.ref);
       for(const item of overview.highlights) {
-        lines.append(evidence("hz-highlight-line",item.label+" · "+item.text+" · 看原组",
-          item.refs,item.text,span("hz-kind",item.label),span("",item.text),span("hz-more","›")));
+        const label=item.label+" · "+item.text+" · 看原组";
+        lines.append(button("hz-highlight-line",label,b=>originals(b,label,item.refs,item.text,[],affected),
+          span("hz-kind",item.label),span("",item.text),span("hz-more","›")));
       }
       intro.append(lines);
       if(overview.gaps.length)intro.append(div("hz-note","以上为记录变化，执行条件待确认。"));
@@ -334,6 +336,16 @@
       return intro;
     }
 
+    // The overview is visible above every selected area. Reuse a complete
+    // signed qualification only for the very same set of original rows.
+    function loadDetails(item,note) {
+      if(!overview||!item.latest_load_note||!note)return note;
+      const refs=new Set(item.refs);
+      const shown=view.overview.highlights.some(h=>h.text.includes(item.latest_load_note)&&
+        h.refs.length===refs.size&&h.refs.every(ref=>refs.has(ref)));
+      return shown?note.replace(item.latest_load_note,""):note;
+    }
+
     function exerciseEntries() {
       const items=scope.progress||[];
       if(!items.length)return null;
@@ -349,11 +361,15 @@
           const rows=div("hz-visits");
           for(const visit of item.rows){
             const moment=day(visit.date);
-            rows.append(evidence("hz-visit",moment+" · "+visit.text+" · 查原组",
-              visit.refs,visit.text,strong(moment),span("",visit.text),span("hz-more","›")));
+            const title=moment+" · "+visit.text+" · 查原组";
+            const events=(scope.restrictions||[]).map(event=>event.ref);
+            rows.append(button("hz-visit",title,b=>originals(b,title,visit.refs,visit.text,[],events),
+              strong(moment),span("",visit.text),span("hz-more","›")));
             if(visit.session_note)rows.append(div("hz-note","本场备注 · "+visit.session_note));
           }
-          if(item.note)card.append(div("hz-note",item.note));
+          const repeated=item.latest_load_note&&scope.notes?.[mode]?.includes(item.short_note);
+          const detail=repeated?item.note.replace(item.short_note,""):loadDetails(item,item.note);
+          if(detail)card.append(div("hz-note",detail));
           card.append(rows,div("hz-check",item.next));
         };
         card.addEventListener("toggle",populate);
@@ -362,6 +378,27 @@
       if(scope.prior_task)entry(scope.prior_task,"最近两场 · "+scope.prior_task.title);
       for(const item of items)entry(item,single?"逐场重量、组次、余力和实休":item.title);
       return list;
+    }
+
+    function coverageNote(container, note) {
+      // Only signed events can open a restriction. Retain all other sentences,
+      // including why a *different* session could not be compared.
+      const events=scope.restrictions||[];
+      let remaining=note||"";
+      for(const item of scope.progress||[]){
+        if(!item.latest_load_note)continue;
+        const prefix=scope.progress.length>1?item.name+" · ":"";
+        remaining=remaining.replace(prefix+item.short_note,prefix+loadDetails(item,item.short_note));
+      }
+      for(const event of events){
+        const label=event.note+" · 查受限原组";
+        const link=evidence("hz-limit hz-restriction",label,event.refs,"",event.note+" ›");
+        link.dataset.ref=event.ref;
+        link.dataset.revision=event.revision;
+        container.append(link);
+        remaining=remaining.replace(event.note+"。","");
+      }
+      if(remaining)container.append(div("hz-coverage",remaining));
     }
 
     function render() {
@@ -396,7 +433,7 @@
       if(view.overview && !weekly && view.overview.exercises===1){
         context.querySelector(".hz-note").textContent=view.overview.total+" · "+latest;
       }
-      if(indexed&&scope.notes?.[mode])context.append(div("hz-coverage",scope.notes[mode]));
+      if(indexed)coverageNote(context,scope.notes?.[mode]);
       if(!weekly && view.overview?.notes?.length){
         const refs=new Set(rows.flatMap(r=>r.refs));
         for(const n of view.overview.notes){
@@ -746,7 +783,11 @@
                 for(const ref of r.break_groups?.[id]||[])refs.add(ref);
               }
             }
-            content.append(evidence("hz-limit",when+" · "+row.reason,[...refs],row.reason,row.reason+" ›"));
+            const priority=[...(row.restriction_refs||[]),...(row.break_refs||[])];
+            const label=when+" · "+row.reason;
+            content.append(priority.length?button("hz-limit",label,
+              b=>originals(b,label,[...new Set([...priority,...refs])],"",[],priority),row.reason+" ›"):
+              evidence("hz-limit",label,[...refs],row.reason,row.reason+" ›"));
           }
         }
       }

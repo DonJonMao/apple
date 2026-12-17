@@ -78,6 +78,7 @@ def account_for_attempts(decision, history, timezone_name, current_attempts=(), 
                        "other_instance": source != decision["instance_id"],
                        "work_position": positions.get(row["set_uuid"])})
     recent.sort(key=lambda r: r["other_instance"])
+    current_refs = {row["set_uuid"] for row in recent}
     attempts = [*recent, *history.get("restriction_records", history["records"])]
     if recent:
         history["restriction_records"] = attempts
@@ -89,6 +90,7 @@ def account_for_attempts(decision, history, timezone_name, current_attempts=(), 
         if not reasons:
             continue
         ref = row["set_uuid"]
+        historical = ref not in current_refs
         position = row.get("work_position", positions.get(ref))
         stamp = row.get("ended_at") or row.get("started_at")
         date = instant(stamp).astimezone(ZoneInfo(timezone_name)).strftime("%m/%d %H:%M") if stamp else "时间待核对"
@@ -109,6 +111,8 @@ def account_for_attempts(decision, history, timezone_name, current_attempts=(), 
         if row.get("completion_state") == "skipped":
             reasons.insert(0, "已跳过")
         detail = f"{date} {label}{'、'.join(reasons)}{amount}"
+        if historical:
+            detail = "历史记录 " + detail
         if row.get("other_instance"):
             # The safety check crosses instances. Its originating side and
             # the selected action's previous performance must never mix.
@@ -126,11 +130,27 @@ def account_for_attempts(decision, history, timezone_name, current_attempts=(), 
                 detail += f"，{done['reps']} 次"
             if (load := finite(done.get("load_value"))) is not None and done.get("load_unit"):
                 detail += f"（{load:g} {done['load_unit']}）"
+            if (historical and stamp and instant(done["ended_at"]) > instant(stamp)
+                    and done["session_id"] != row["session_id"]):
+                # A newer completion can be visible without qualifying as a
+                # reassessment. Never infer symptoms or clearance from a gap.
+                codes = candidate_applicability(done)["reason_codes"]
+                gaps = [label for key, label in (
+                    ("stop_reason_unknown", "停止原因"),
+                    ("pain_status_unknown", "不适情况"),
+                    ("quality_unknown", "动作质量"),
+                ) if key in codes]
+                if gaps:
+                    detail += "。后一次记录的" + "、".join(gaps) + "未确认"
         decision["limitations"].append(detail)
         decision["candidate_permitted"] = False
-        decision["status"] = "restricted"
+        if not historical:
+            decision["status"] = "restricted"
+        elif decision["status"] in {"conditional", "verify"}:
+            decision["status"] = "history_pending"
         decision["record_refs"] = sorted({*decision["record_refs"], ref})
         decision["checks"].append({"group": "recent_attempt", "record_id": ref, "applicable": False,
+                                    "source_scope": "history" if historical else "current_session",
                                     "reason_codes": ["recent_attempt_requires_review"],
                                     "observations": {**observation(row), "work_position": position}})
 

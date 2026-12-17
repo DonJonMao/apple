@@ -959,7 +959,7 @@
     const compact=Boolean(today.body_summary);
     const manual=first&&selected!==first.row;
     const label=other.length===1?(other[0].instance_id===target.inst.id?'第 '+other[0].set_position+' 组':other[0].label):'';
-    const title=blocked?'先核对当天状态':today.plan_check&&!compact?'先核对本场安排':
+    const title=blocked?(state?.status==='history_pending'?'核对历史记录与本场状态':'先核对当天状态'):today.plan_check&&!compact?'先核对本场安排':
       manual?'继续记录'+subject:'先记'+subject+(compact?' · '+setLabel(target.inst,selected):label?'，稍后看'+label:'');
     const ordinary=group?.panel?.relation&&!currentTask&&!blocked&&group.points.length>1;
     const verify=group&&!blocked&&!group.panel.relation&&group.points.length&&today.state==='verify';

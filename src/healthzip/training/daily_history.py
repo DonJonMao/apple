@@ -191,6 +191,11 @@ def _work_attempts(rows, current, cutoff, planned):
                                  "later_set_uuid": later["set_uuid"], "later_revision": later["revision"]})
         else:
             pending.append(row)
+    # Preserve the same physical identity receipt in the signed session
+    # check and the live single-exercise check, even for a blocked attempt.
+    for row in pending:
+        if "daily_comparability" not in row:
+            row["daily_comparability"] = daily_comparability(row, current)
     pending.sort(key=lambda row: _time(row.get("ended_at")) or cutoff, reverse=True)
     # Previous performance must still come exclusively from today's conditions.
     completed, _ = evidence_by_scope.get(current_scope, ({}, {}))

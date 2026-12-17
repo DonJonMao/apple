@@ -326,7 +326,11 @@ def _monthly_links(evidence, claims, facts, shared, focus):
                 selected = next((p for p in items if p.get("metric", "main_sleep_minutes") == entry["metric"]), None)
                 if not selected or entry["metric"] not in {"main_sleep_minutes", "resting_heart_rate_bpm"}:
                     continue
-                if entry["refs"][-1] not in trail and not any(
+                # Keep the declining run and its counterexamples in focus.
+                # A purely descriptive trajectory also needs its own originals.
+                descriptive = (entry.get("sleep_outcome_direction") and
+                               (not selected["counterexamples"] or not trail))
+                if not descriptive and entry["refs"][-1] not in trail and not any(
                         p["to_ref"] == entry["refs"][-1]
                         for p in (*selected["support"], *selected["counterexamples"])):
                     continue
@@ -425,7 +429,11 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     """Freeze a readable projection of the same full facts sent for explanation."""
     from healthzip.analytics.cross_target_report import cross_target_review
     from healthzip.analytics.display_format import format_measurement
-    from healthzip.analytics.report_observations import body_reading, fact_reading
+    from healthzip.analytics.report_observations import (
+        body_reading,
+        fact_reading,
+        sleep_pair_reading,
+    )
 
     from .observation_prose import (
         _body_priority,
@@ -492,7 +500,8 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             conclusion, issue = target_week(current, inventory, claims=claims) if weekly else target_reading(current, claims=claims)
             points = [p for f in current for p in current_points(f)]
             limitation = "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。"
-            if any(p.get("rest_seconds") is None for p in points):
+            if any(p.get("rest_seconds") is None and (weekly or p.get("set_position") != 1)
+                   for p in points):
                 limitation += "缺少实际休息记录，无法确认休息是否相同。"
             if any(p.get("rir") is not None for p in points):
                 limitation += "RIR 是自报还能做几次，不能排除实际努力波动。"
@@ -522,7 +531,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                     paired = previous
             if sid not in all_facts:
                 for line in body_reading({**fact, "body": paired}):
-                    body_scopes[line].append(name)
+                    body_scopes[line].append((sid, name))
                 all_facts[sid] = fact
             for item in (paired["sleep"], *paired["physiology"]):
                 metric = item.get("metric", "main_sleep_minutes")
@@ -531,10 +540,14 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                 unit = {"main_sleep_minutes": "分钟", "resting_heart_rate_bpm": "bpm", "hrv_sdnn_ms": "ms"}.get(metric, "")
                 for pair in item["pairs"]:
                     relation = "反例" if pair in item["counterexamples"] else "共同变化" if pair in item["support"] else "对照"
-                    evidence.append({**finding, "role": "body", "metric": metric,
-                        "text": (f"{name} · {label}{relation} · {pair['from_date']} 至 {pair['to_date']}，"
-                                 f"{number(pair['body_before'])}→{number(pair['body_after'])} {unit}").rstrip(),
-                        "body_revisions": pair["body_revisions"], "refs": [pair["from_ref"], pair["to_ref"]], "body_refs": pair["body_refs"]})
+                    values = f"{number(pair['body_before'])}→{number(pair['body_after'])} {unit}".rstrip()
+                    entry = {**finding, "role": "body", "metric": metric, "body_revisions": pair["body_revisions"],
+                             "refs": [pair["from_ref"], pair["to_ref"]], "body_refs": pair["body_refs"]}
+                    if direction := pair.get("sleep_outcome_direction"):
+                        entry["sleep_outcome_direction"] = direction
+                        values = sleep_pair_reading(pair)
+                    entry["text"] = f"{name} · {label}{relation} · {pair['from_date']} 至 {pair['to_date']}，{values}"
+                    evidence.append(entry)
             for ref in refs:
                 p = inventory[ref]
                 sleep_nights.update(instant(s["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date().isoformat()
@@ -551,7 +564,16 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         targets.sort(key=lambda t: priority(all_facts[t["series_ids"][0]]))
         body.extend(overview)
     title_groups(targets, all_facts, period=period)
-    body.extend("、".join(dict.fromkeys(scopes)) + "：" + line for line, scopes in body_scopes.items())
+    for line, entries in body_scopes.items():
+        names = [name for _, name in entries]
+        # A shared absence of paired records needs one subject per exercise.
+        # Keep the full task labels whenever only some slots lack evidence.
+        if not weekly and {sid for sid, _ in entries} == all_facts.keys() and all(
+            not f["body"]["sleep"]["pairs"] and not f["body"]["physiology"]
+            for f in all_facts.values()
+        ):
+            names = [all_facts[sid]["exercise"] for sid, _ in entries]
+        body.append("、".join(dict.fromkeys(names)) + "：" + line)
     for series in body_series:
         if series.get("metric") not in {"body_mass_kg", "body_fat_fraction", "lean_body_mass_kg"}:
             continue
@@ -740,9 +762,9 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
 
         bind_month_scopes(graph["scopes"], targets, brief, claims, actions, focus)
     if graph and not weekly:
-        from .work_inventory import summarize_unassigned
+        from .work_inventory import summarize_tasks
 
-        summarize_unassigned(graph["scopes"], brief, claims, actions, focus, ordered)
+        summarize_tasks(graph["scopes"], brief, claims, actions, focus, ordered)
     if weekly or targets:
         if weekly:
             links = _brief_links(evidence, references)
@@ -800,7 +822,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-14" if graph else "observation-reading-13", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-15" if graph else "observation-reading-13", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
@@ -988,19 +1010,24 @@ def observation_summary_lines(summary):
     lines += ["", *progress_lines(summary)]
     scopes = (summary.get("graph") or {}).get("scopes", ())
     compact = {scope["target_id"] for scope in scopes
-               if not weekly and scope.get("synthesis") == "progress" and scope.get("progress")
-               and (all(item["missing"] for item in scope["progress"])
-                    or all(len(row["refs"]) == 1 for row in scope["rows"]))}
+               if not weekly and scope.get("progress") and (
+                   scope.get("composed") or scope.get("synthesis") == "progress" and (
+                       all(item["missing"] for item in scope["progress"])
+                       or all(item["kind"] in {"load", "slots"} for item in scope["progress"])
+                       or all(len(row["refs"]) == 1 for row in scope["rows"])))}
+    limits = defaultdict(list)
     for target in groups:
         if target["target_id"] in compact:
             # Original per-set values and evidence follow in the appendix.
-            # Each load/slot has just one visit or the same unconfirmed protocol.
-            lines += ["", target["limitation"]]
+            # Composed tasks above already name the affected positions and limitations.
+            limits[target["limitation"]].append(target["label"])
             continue
         lines += ["", "### " + (target["label"] if weekly else target.get("headline", target["label"])), ""]
         if target["conclusion"] not in brief["finding"]:
             lines.append(target["conclusion"])
         lines += [*("- " + line for line in target["findings"]), target["limitation"]]
+    for text, affected in limits.items():
+        lines += ["", ("、".join(affected) + " · " if len(groups) > 1 else "") + text]
     if summary["body"]:
         lines += ["", "### 身体背景" if not summary["targets"] else "## 身体背景",
                   "", *("- " + s for s in summary["body"])]
@@ -1024,6 +1051,8 @@ def observation_summary_lines(summary):
 
 def observation_reference_lines(summary):
     """Keep revisions and paired evidence independently locatable offline."""
+    from .report_attempts import restriction
+
     if not summary.get("brief"):
         return []
     lines = ["### 关键记录来源（按表中顺序）", ""] if summary["records"] else []
@@ -1038,7 +1067,9 @@ def observation_reference_lines(summary):
     for i, p in enumerate(summary["records"], 1):
         index[p["id"]] = i
         rest = "休息未记录" if p["rest_seconds"] is None else f"休息 {number(p['rest_seconds'])} 秒"
+        status = restriction(p)
         lines.append(f"- {i} · {p['occurred_at']} · 原组 {p['id']} · 修订 {p['revision']} · {rest}"
+                     + (f" · {status}" if status else "")
                      + (" · 比较受限" if not p["comparison_eligible"] else ""))
         for obs in [*(p["sleep"] or []), *(p["physiology"] or [])]:
             refs = tuple(obs.get("record_refs") or [obs.get("record_ref")])

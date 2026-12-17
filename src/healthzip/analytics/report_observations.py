@@ -12,7 +12,9 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, finite, instant
 
-VERSION = "report-observations-11"
+VERSION = "report-observations-11"  # Stable observation-action identity for historical follow-ups.
+SLEEP_DIRECTION_VERSION = "sleep-outcome-directions-1"
+_SLEEP_COUNTEREXAMPLES = {"shorter_rise", "shorter_level", "same_fall", "longer_fall"}
 
 
 def _n(value):
@@ -192,8 +194,57 @@ def _paired_changes(points, observations):
     return pairs, missing
 
 
+def _sleep_direction(pair):
+    """The cross-product of two observed signs, only after strict pairing."""
+    duration = pair["body_after"] - pair["body_before"]
+    outcome = pair["outcome_after"] - pair["outcome_before"]
+    sleep = "shorter" if duration < 0 else "longer" if duration > 0 else "same"
+    performance = "fall" if outcome < 0 else "rise" if outcome > 0 else "level"
+    return f"{sleep}_{performance}"
+
+
+def sleep_direction_label(direction, unit):
+    outcome = {"repetitions": "次数", "s": "完成时长", "m": "完成距离"}.get(unit, "记录值")
+    if direction in {"longer_rise", "same_level"}:
+        return f"睡眠与{outcome}都" + ("增加" if direction == "longer_rise" else "持平")
+    duration, performance = direction.split("_")
+    left = {"shorter": "缩短", "same": "持平", "longer": "延长"}[duration]
+    right = {"fall": "下降", "level": "持平", "rise": "增加"}[performance]
+    join = "且" if direction == "shorter_fall" else "但"
+    return f"睡眠{left}{join}{outcome}{right}"
+
+
+def sleep_pair_reading(pair):
+    """Include both original values on each signed evidence line."""
+    unit = pair["outcome_unit"]
+    label = sleep_direction_label(pair["sleep_outcome_direction"], unit)
+    suffix = {"repetitions": "次", "s": "秒", "m": "米"}.get(unit, unit or "")
+    return (f"{label}（{_n(pair['body_before'])}→{_n(pair['body_after'])} 分钟，"
+            f"{_n(pair['outcome_before'])}→{_n(pair['outcome_after'])} {suffix}）")
+
+
+def sleep_direction_reading(item, unit):
+    """Explain the lower/lower hypothesis separately from other recorded signs."""
+    counts = item["direction_counts"]
+    parts = []
+    if n := counts.get("shorter_fall"):
+        outcome = sleep_direction_label("shorter_fall", unit).replace("且", "与")
+        parts.append(f"{outcome}有 {n} 次共同出现")
+    if k := len(item["counterexamples"]):
+        labels = [sleep_direction_label(key, unit) for key in counts if key in _SLEEP_COUNTEREXAMPLES]
+        parts.append(f"{k} 次反例（{'，'.join(labels)}）")
+    for key, n in counts.items():
+        if key != "shorter_fall" and key not in _SLEEP_COUNTEREXAMPLES:
+            parts.append(f"{n} 次{sleep_direction_label(key, unit)}")
+    return f"{len(item['pairs'])} 次相邻睡眠对照中，" + "，".join(parts) + "。"
+
+
 def bind_declines(item, transitions):
     """The denominator belongs to performance, never to availability of body records."""
+    if item.get("direction_version") == SLEEP_DIRECTION_VERSION:
+        # Week readers can project one pair out of a longer run. Recount from
+        # these endpoints, never from the parent series or number of sets.
+        item["direction_counts"] = dict(Counter(p["sleep_outcome_direction"] for p in item["pairs"]))
     declines = [(p["from_ref"], p["to_ref"]) for p in transitions if p["delta"] < 0]
     paired = {(p["from_ref"], p["to_ref"]) for p in item["pairs"]}
     missing_tail = 0
@@ -236,15 +287,16 @@ def body_observations(points, *, transitions=None):
         return [{**s, "value": s["minutes"]} for s in p.get("sleep") or ()]
 
     sleep_pairs, missing = _paired_changes(points, sleep)
-    # Shorter sleep is an exposure description, not a threshold or causal test.
-    support = [p for p in sleep_pairs if p["body_after"] < p["body_before"]
-               and p["outcome_after"] < p["outcome_before"]]
-    contrary = [p for p in sleep_pairs if (p["outcome_after"] < p["outcome_before"]
-                and p["body_after"] >= p["body_before"]) or
-                (p["body_after"] < p["body_before"] and p["outcome_after"] >= p["outcome_before"])]
+    # Preserve the existing shorter-sleep / lower-performance question.
+    # Equal or longer sleep without a decline is neither support nor a rebuttal.
+    for pair in sleep_pairs:
+        pair["sleep_outcome_direction"] = _sleep_direction(pair)
+    support = [p for p in sleep_pairs if p["sleep_outcome_direction"] == "shorter_fall"]
+    contrary = [p for p in sleep_pairs if p["sleep_outcome_direction"] in _SLEEP_COUNTEREXAMPLES]
     result = {"sleep": {"status": "missing_or_unpaired" if not sleep_pairs else
                          "mixed_observations" if support and contrary else
                          "cochange_observed" if support else "not_supported_by_pairs" if contrary else "observed_pairs",
+                         "direction_version": SLEEP_DIRECTION_VERSION,
                          "pairs": sleep_pairs, "support": support, "counterexamples": contrary,
                          "missing": missing}, "physiology": []}
     identities = {(o["metric"], tuple(o.get("source_protocol") or ()))
@@ -558,6 +610,8 @@ def body_reading(fact):
     sleep = fact["body"]["sleep"]
     if note := sleep_coverage(sleep):
         lines.append(note)
+    if sleep["pairs"] and sleep.get("direction_counts"):
+        lines.append(sleep_direction_reading(sleep, fact["unit"]))
     for pair in sleep["counterexamples"]:
         if pair["outcome_after"] < pair["outcome_before"]:
             lines.append(f"{pair['to_date']} {outcome}回落前主睡眠 {_n(pair['body_after'])} 分钟，未比前一场缩短。")

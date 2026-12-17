@@ -23,6 +23,40 @@ def restriction(point):
     return "、".join(reasons)
 
 
+def restriction_label(point, visit_date):
+    """A set can finish after midnight even when its session began the day before."""
+    slot = point.get("set_position")
+    group = f"第 {slot} 组" if slot else "组位待确认"
+    when = point["date"][5:].replace("-", "/") + " " if point["date"] != visit_date else ""
+    return when + group + point["status"]
+
+
+def restriction_events(points):
+    """Project signed set states independently of any incoming or outgoing edge."""
+    affected = [(p, status) for p in points if (status := restriction(p))]
+    if not affected:
+        return []
+    visits = defaultdict(set)
+    for p in points:
+        visits[p["exercise_id"], p["date"]].add((p["session_id"], p["session_exercise_id"]))
+    events = []
+    for p, status in affected:
+        when = p["date"][5:].replace("-", "/")
+        if len(visits[p["exercise_id"], p["date"]]) > 1:
+            when += " " + p["local_time"]
+        position = f"第 {p['set_position']} 组" if p.get("set_position") else "组位待确认"
+        event = {k: p.get(k) for k in (
+            "revision", "date", "local_time", "occurred_at", "set_position", "session_id",
+            "session_exercise_id", "exercise_id", "exercise", "source_event_id", "phase",
+        )}
+        event.update(
+            ref=p["id"], refs=[p["id"]], status=status, when=when, position=position,
+            note=f"{p['exercise']}，{when} {position}{status}",
+        )
+        events.append(event)
+    return sorted(events, key=lambda e: instant(e["occurred_at"]))
+
+
 def stopped_sets(raw, window):
     first, end = map(instant, (window["start"], window["observed_end"]))
     zone = ZoneInfo(window["timezone"])
@@ -139,6 +173,12 @@ def annotate_stopped_sets(summary, attempts, mark):
         summary["stopped_sets"] = attempts
     for scope in (graph or {}).get("scopes", ()):
         marks = graph["marks"]
+        events = {event["ref"]: event for event in scope["restrictions"]}
+        # A short title or a different lead task can omit a historical event.
+        # Keep it in the signed finding without turning it into a current alert.
+        for ref, event in events.items():
+            if event["note"] not in brief["finding"]:
+                notes.setdefault(ref, event["note"] + "。")
         groups = defaultdict(set)
         for row in scope["rows"]:
             for ref in [*row["refs"], *row["last"]["refs"]]:
@@ -190,20 +230,27 @@ def annotate_stopped_sets(summary, attempts, mark):
                         and instant(marks[i]["occurred_at"]) > instant(p["occurred_at"])
                         for i in ordered
                     )
-                if not aborted and not pending:
+                if not aborted and (not pending or ref not in events):
                     continue
                 shown.add(ref)
                 previous = marks.get(valid)
                 same = bool(previous and previous["date"] == p["date"])
-                note = _when(p, same) + " " + _describe(p)
+                detail = _when(p, same) + " " + _describe(p)
+                finding = detail
+                if event := events.get(ref):
+                    prefix = event["note"]
+                    if prefix in brief["finding"]:
+                        prefix = f"{event['exercise']}，{event['when']} {event['position']}"
+                    finding = f"{prefix}，实记 {p['load']}，{actual_label(p)}。"
+                comparison = ""
                 if previous:
-                    note += f"最近有效完成 {_when(previous, same)}，{previous['load']}，{actual_label(previous)}。"
+                    comparison = f"最近有效完成 {_when(previous, same)}，{previous['load']}，{actual_label(previous)}。"
                     if previous["load"] != p["load"]:
-                        note += "两次负荷不同，分开看。"
+                        comparison += "两次负荷不同，分开看。"
                 if pending:
                     active[ref] = p
-                notes[ref] = note
-                alerts.append(dict(active=pending, refs=[i for i in (ref, valid) if i], note=note))
+                notes[ref] = finding + comparison
+                alerts.append(dict(active=pending, refs=[i for i in (ref, valid) if i], note=detail + comparison))
         if alerts:
             from .report_graph import _layout_tracks
 

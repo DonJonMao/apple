@@ -4,7 +4,12 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from os.path import commonprefix
 
-from healthzip.analytics.report_observations import load_label, prior_work_unknown, sleep_coverage
+from healthzip.analytics.report_observations import (
+    load_label,
+    prior_work_unknown,
+    sleep_coverage,
+    sleep_pair_reading,
+)
 from healthzip.analytics.work_set_reading import known_changes, missing_labels
 from healthzip.science.contracts import canonical_hash, instant
 
@@ -12,12 +17,12 @@ from .observation_execution import record_delta
 from .observation_followup import focused_followup
 from .observation_handoff import _outcome
 from .observation_prose import shared_change
-from .report_attempts import restriction
+from .report_attempts import restriction, restriction_events
 from .report_highlights import annotate_month
 from .report_reading import _parallel_values, outcome_unit_label, rir_label
 from .report_synthesis import summarize
 
-VERSION = "working-set-graph-7"
+VERSION = "working-set-graph-8"
 
 
 def _aligned(f, week):
@@ -53,8 +58,17 @@ def _aligned(f, week):
 
 
 def _restriction(before, after):
-    if cause := restriction(after) or restriction(before):
-        return cause
+    if restriction(before) or restriction(after):
+        slot = before.get("set_position")
+        group = f"第 {slot} 组" if slot else "该组"
+        when = before["date"][5:].replace("-", "/")
+        if before["date"] == after["date"]:
+            when += " " + before["local_time"]
+        if restriction(before):
+            if restriction(after):
+                return f"上次（{when}）和本次{group}均受限，不作比较"
+            return f"上次（{when}）{group}受限，这次不与上次比较"
+        return f"本次{group}受限，不与上次比较"
     if instant(before["occurred_at"]) == instant(after["occurred_at"]):
         return "同刻，先后不明"
     if "outcome_series_condition_or_protocol_unknown" in after.get("limitations", ()):
@@ -249,14 +263,13 @@ def _annotations(body, inventory):
                 if pair in item["support"]
                 else "对照"
             )
+            values = (sleep_pair_reading(pair) if pair.get("sleep_outcome_direction")
+                      else f"{pair['body_before']:g}→{pair['body_after']:g} {unit}")
             yield dict(
                 refs=[a, b],
                 relation=relation,
                 metric=metric,
-                note=(
-                    f"{pair['from_date'][5:]} 至 {pair['to_date'][5:]} · {label}{relation} "
-                    f"{pair['body_before']:g}→{pair['body_after']:g} {unit}"
-                ),
+                note=f"{pair['from_date'][5:]} 至 {pair['to_date'][5:]} · {label}{relation} {values}",
             )
         for missing in item["missing"]:
             a, b = missing["from_ref"], missing["to_ref"]
@@ -353,6 +366,8 @@ def _mark(point):
             "body_mass_kg", "plan_revision", "planned_reps_min", "planned_reps_max",
             "planned_load", "planned_load_unit", "planned_load_basis",
             "comparison_eligible",
+            "pain_flag",
+            "quality",
         )
     }
     row.update(
@@ -477,7 +492,12 @@ def _row(f, points, week, inventory, sleep, paired, moments):
                     last.update(reason=stops[ref], evidence_refs=break_groups[ref])
             continue
         prior = inventory.get(point.get("previous_actual_ref"))
-        if prior and prior["phase"] == "in_period" and prior["series_id"] != point["series_id"]:
+        # A prior-period set can interrupt a comparison without becoming
+        # an event in this period. Retain the actual predecessor in both cases.
+        if prior and (
+            prior["phase"] == "in_period" and prior["series_id"] != point["series_id"]
+            or restriction(prior) or restriction(point)
+        ):
             stops[point["id"]] = _restriction(prior, point)
             break_refs[point["id"]] = prior["id"]
         if "ambiguous_time" in point.get("limitations", ()) and not restriction(point):
@@ -486,6 +506,14 @@ def _row(f, points, week, inventory, sleep, paired, moments):
         for before, after in zip(points, points[1:]):
             if prior_work_unknown(before, after):
                 stops.setdefault(after["id"], _restriction(before, after))
+                if after["id"] not in break_groups:
+                    break_refs.setdefault(after["id"], before["id"])
+    break_details = {}
+    for ref, reason in stops.items():
+        refs = break_groups.get(ref) or ([break_refs[ref], ref] if ref in break_refs else [ref])
+        break_details[ref] = dict(
+            refs=refs, restricted_refs=[i for i in refs if restriction(inventory[i])], reason=reason
+        )
     course = _course(segment)
     if not week and segment["pattern"] == "fluctuating" and segment["recent_direction"] == "rise":
         rise = segment["recent"]
@@ -548,6 +576,7 @@ def _row(f, points, week, inventory, sleep, paired, moments):
         ),
         breaks=stops,
         break_refs=break_refs,
+        break_details=break_details,
         break_groups=break_groups,
         recent_refs=[p["id"] for p in chain] if not week else [],
         peaks=[] if stops or segment["ambiguous_refs"] else segment["max_refs"],
@@ -914,6 +943,7 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
         scopes.append(
             dict(
                 partial_body=partial_body,
+                restrictions=restriction_events([inventory[i] for r in rows for i in r["refs"]]),
                 latest_tied_refs=latest_tied_refs,
                 body_label="、".join(labels),
                 label=target["label"],
@@ -1044,8 +1074,11 @@ def bind_evidence(graph, evidence, links, weekly):
             ))
         else:
             cited = set(scope["finding_refs"]["month"])
+            # A restricted set need not belong to the latest eligible run.
+            # Open its actual source before the rest of the signed evidence.
+            events = [item["ref"] for item in scope.get("restrictions", ())]
             proofs["month"] = list(dict.fromkeys(
-                ref for ref in _month_proof(scope, primary) if ref in cited
+                ref for ref in [*events, *_month_proof(scope, primary)] if ref in cited
             ))
 
 
@@ -1170,7 +1203,8 @@ def graph_lines(graph, weekly):
                         if p.get("rest_inferred") is not None
                         else ""
                     )
-                    + (f" · {reason}" if reason else "")
+                    + (f" · {cell(p['status'])}" if p.get("status") else "")
+                    + (f" · {reason}" if reason and reason != p.get("status") else "")
                     + (f" · 待确认{missing}" if missing else "")
                     + f" · 原组 {ref} · 修订 {p['revision']}"
                 )

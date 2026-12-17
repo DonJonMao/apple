@@ -81,17 +81,17 @@ def _prior_limit(items):
     return subject + "缺组开始时刻，组前完成量待核。"
 
 
-def summarize_unassigned(scopes, brief, claims, actions, focus, records):
-    """Use one cited observation per exercise for a mixed, unassigned month.
+def summarize_tasks(scopes, brief, claims, actions, focus, records):
+    """Cite independent tasks once, preserving qualified order and follow-up readings."""
+    from .recorded_progress import important_task
 
-    Keep the existing priority rules for active plans, prior questions,
-    conflicting times, training restrictions and shared target judgments.
-    """
-    if focus != "divergent" or not any(s["target_id"] is None for s in scopes):
+    mixed = focus == "divergent" and any(s["target_id"] is None for s in scopes)
+    tasks = [(s, item) for s in scopes for item in s.get("progress", ())]
+    composed = len(tasks) > 1 and any(important_task(item) for _, item in tasks)
+    if not (mixed or composed):
         return
     if any(s.get("highlight") or s.get("order") or s.get("latest_tied_refs") for s in scopes):
         return
-    tasks = [(s, item) for s in scopes for item in s.get("progress", ())]
     if (
         not tasks
         or len({i["exercise_id"] for _, i in tasks}) != len(tasks)
@@ -99,7 +99,9 @@ def summarize_unassigned(scopes, brief, claims, actions, focus, records):
         or any(
             a.get("prior_observation") or a.get("plan") or a.get("stopped_refs") for a in actions
         )
-        or any(
+        or focus == "overall"
+        or not composed
+        and any(
             i["kind"] not in {"rise", "fall", "steady", "split", "recorded"} or i["missing"]
             for _, i in tasks
         )
@@ -112,10 +114,13 @@ def summarize_unassigned(scopes, brief, claims, actions, focus, records):
         span = dates[0]["date"][5:].replace("-", "/")
         if dates[-1]["date"] != dates[0]["date"]:
             span += " 至 " + dates[-1]["date"][5:].replace("-", "/")
-        text = f"{span} {item['title']}。"
-        if item["kind"] == "split":
-            text += item["task_note"]
+        heading = item.get("restriction_note") or f"{span} {item['title']}。"
+        text = heading + item["short_note"]
+        if item["missing"]:
+            text += "、".join(item["missing"]) + "待确认，仅列实绩。"
         excerpts.append(dict(role="finding", text=text, series_ids=ids))
+        if composed:
+            scope["composed"] = True
     unknown = [item for _, item in tasks if item["prior_unknown"]]
     if unknown:
         ids = [
@@ -128,11 +133,15 @@ def summarize_unassigned(scopes, brief, claims, actions, focus, records):
             dict(role="finding", text=_prior_limit([item for _, item in tasks]), series_ids=ids)
         )
         if all(a.get("plan_status") == "not_selected" for a in actions):
-            brief["action"] = "按计划再练时，点“开始本组”记录实际开始，核对回落组的实休与次数。"
+            subject = "回落组" if any(i["kind"] == "fall" for i in unknown) else "相同组位"
+            brief["action"] = f"按计划再练时，点“开始本组”记录实际开始，核对{subject}的实休与实绩。"
             claims.append(dict(role="action", text=brief["action"], series_ids=ids))
             brief["update"] = "这次只列实绩。开始时刻和执行条件可核对后，再比较后续记录。"
     brief["finding"] = "".join(c["text"] for c in excerpts)
+    claims[:] = [c for c in claims if c["role"] != "finding"]
     claims.extend(excerpts)
+    if not mixed:
+        return
     if not any(
         p.get(k)
         for p in records
@@ -153,6 +162,7 @@ def summarize_unassigned(scopes, brief, claims, actions, focus, records):
 def _highlights(scopes):
     # One example per distinct kind of change. Keep every task in the directory.
     selected = {}
+    conditioned = set()
     labels = {
         "restricted": "执行受限",
         "fall": "留意",
@@ -167,11 +177,16 @@ def _highlights(scopes):
     for scope in scopes:
         for item in scope.get("progress", ()):
             kind = item["kind"]
-            if kind in selected:
+            if kind in selected and (kind in conditioned or not item["execution_changed"]):
                 continue
             title = item["title"]
-            if kind in {"split", "restricted"}:
-                title += "。" + item.get("task_note", item["note"])
+            if item["execution_changed"]:
+                conditioned.add(kind)
+            if kind == "load":
+                title += "。" + item["latest_load_note"]
+                title += "".join(d["text"] for d in item["execution"] if d["state"] != "constant")
+            elif kind in {"split", "restricted", "slots"} or item["execution_changed"]:
+                title += "。" + item["short_note"]
             selected[kind] = {
                 "label": labels.get(kind, "实记"),
                 "text": title,
@@ -326,7 +341,8 @@ def inventory_lines(summary):
 
 
 def progress_lines(summary):
-    for scope in (summary.get("graph") or {}).get("scopes", ()):
+    scopes = (summary.get("graph") or {}).get("scopes", ())
+    for scope in scopes:
         items = scope.get("progress", ())
         if not items:
             continue
@@ -339,7 +355,18 @@ def progress_lines(summary):
                 yield "#### 本期实绩"
             yield ""
             yield f"**{item['title']}** · {item['sessions']} 场 · {item['sets']} 组"
-            yield item["note"]
+            # Only omit an exact repetition for the task actually quoted.
+            # Unrelated actions may independently have the same qualification.
+            quoted = item is not previous and (
+                (scope.get("composed") and item["task_note"] == item["short_note"])
+                or (
+                    len(scopes) == len(items) == 1
+                    and scope.get("synthesis") == "progress"
+                    and scope["notes"].get("month") == item["note"]
+                )
+            )
+            if not quoted:
+                yield item["note"]
             yield item["next"]
             yield ""
             for row in item["rows"]:

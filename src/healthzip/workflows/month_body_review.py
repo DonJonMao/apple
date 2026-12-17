@@ -3,7 +3,11 @@
 from collections import defaultdict
 
 from healthzip.analytics.cross_target_report import _known_protocol
-from healthzip.analytics.report_observations import exact_reserve, sleep_coverage
+from healthzip.analytics.report_observations import (
+    exact_reserve,
+    sleep_coverage,
+    sleep_direction_reading,
+)
 from healthzip.science.contracts import instant
 
 RHR = "resting_heart_rate_bpm"
@@ -170,6 +174,26 @@ def _without_pair(fact, variants, original):
     return intro + ("同条件记录不足。" if sessions <= 1 else "请核对组位、顺序和两端记录。")
 
 
+def _descriptive_span(item, unit):
+    """No endpoints across gaps or reversals, even if each observed pair rose."""
+    pairs = item["pairs"]
+    if len(item["direction_counts"]) != 1:
+        return ""
+    first, last = pairs[0], pairs[-1]
+    contiguous = all(a["to_ref"] == b["from_ref"] for a, b in zip(pairs, pairs[1:]))
+    if not contiguous:
+        first = last
+    suffix = {"repetitions": "次", "s": "秒", "m": "米"}.get(unit, unit or "")
+    if first["sleep_outcome_direction"] == "same_level":
+        when = "配对记录均为" if contiguous else "最近一对为"
+        return f"{when} {last['body_after']:g} 分钟、{last['outcome_after']:g} {suffix}。"
+    when = "最近一对" if not contiguous else ""
+    if contiguous and first["sleep_outcome_direction"] == "shorter_fall":
+        when = f"{len(pairs)} 次回落期间，"
+    return (f"{when}睡眠 {first['body_before']:g}→{last['body_after']:g} 分钟，"
+            f"实绩 {first['outcome_before']:g}→{last['outcome_after']:g} {suffix}。")
+
+
 def body_highlight(moving, candidates, focus, original):
     """Read the main task without adding evidence from unrelated dates or variants."""
     if not moving or focus == "order":
@@ -208,12 +232,12 @@ def body_highlight(moving, candidates, focus, original):
     matches = [other for other in moving if _same_trajectory(first, other)] if k and not n else []
     names = "、".join(dict.fromkeys(f["exercise"] for f in [first, *matches]))
     title = f"{names}{slot}，{first['in_period']['sessions']} 场、{len(nights)} 晚。"
-    count = f"{len(pairs)} 次相邻睡眠对照中，{n} 次共同变化、{k} 次反例。"
+    count = sleep_direction_reading(item, first["unit"])
     latest = pairs[-1]
     if item["coverage"]["paired_falls"] < item["coverage"]["falls"]:
         detail = sleep_coverage(item)
     elif item["missing"] and latest["to_ref"] != first["in_period"]["latest_ref"]:
-        detail = "最近一次不能配对。"
+        detail = f"另有 {len(item['missing'])} 次未能配对，包括最近一次。"
     elif latest in item["counterexamples"] and latest["body_after"] < latest["body_before"]:
         if latest["outcome_after"] == latest["outcome_before"]:
             detail = f"最近睡眠缩短（{_range(latest)} 分钟），次数仍持平在 {latest['outcome_after']:g} 次。"
@@ -228,13 +252,12 @@ def body_highlight(moving, candidates, focus, original):
         if contrast:
             detail = f"睡眠回升（{_range(contrast)} 分钟）后，次数仍下降（{_outcome(contrast)} 次）。"
         else:
-            detail = "睡眠缩短和次数回落并非每次都共同出现。"
-    elif n:
-        detail = f"{n} 次回落与睡眠缩短共同出现。"
-    else:
-        # Preserve the exact dated comparison from the existing single-signal
-        # reader, including its counterexample and any partial coverage.
+            detail = ""
+    elif k:
+        # Retain the dated counterexamples from the original single-signal reader.
         detail = original
+    else:
+        detail = _descriptive_span(item, first["unit"])
     links = [f["series_id"] for f in [first, *matches]]
     if contrast := _opposite(first, candidates, "sleep"):
         opposite, _, _ = contrast
@@ -254,6 +277,9 @@ def body_highlight(moving, candidates, focus, original):
         links.append(opposite["series_id"])
     elif n:
         detail += _pulse(first)
+    if (item["missing"] and latest["to_ref"] == first["in_period"]["latest_ref"]
+            and item["coverage"]["paired_falls"] == item["coverage"]["falls"]):
+        detail += f"另有 {len(item['missing'])} 次相邻记录未能配对。"
     conditions, affected = _conditions(first, candidates)
     limitation = "不能确定原因。" if "不能" not in detail else ""
     return title + count + detail + conditions + limitation, links + affected
@@ -346,8 +372,9 @@ def bind_body_review(graph, ordered, brief, body, evidence, facts, sources):
             "series_id": sources.get(sid, sid), "exercise_id": fact["exercise_id"],
             "position": fact["set_position"], "sessions": fact["in_period"]["sessions"],
             "paired": len(sleep["pairs"]), "support": len(sleep["support"]),
+            "direction_counts": sleep["direction_counts"],
             "counterexamples": len(sleep["counterexamples"]), "coverage": sleep["coverage"],
             "missing": sleep["missing"], "evidence": links[sid],
         })
-    return {"version": "month-body-review-1", "series": tracks, "retrospective": later,
+    return {"version": "month-body-review-2", "series": tracks, "retrospective": later,
             "retrospective_nights": len({e["date"] for e in later}), "other_sleep": raw}
