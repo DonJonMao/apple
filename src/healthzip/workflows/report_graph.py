@@ -18,11 +18,11 @@ from .observation_followup import focused_followup
 from .observation_handoff import _outcome
 from .observation_prose import shared_change
 from .report_attempts import restriction, restriction_events
-from .report_highlights import annotate_month
+from .report_highlights import annotate_month, qualify_highlight
 from .report_reading import _parallel_values, outcome_unit_label, rir_label
 from .report_synthesis import summarize
 
-VERSION = "working-set-graph-8"
+VERSION = "working-set-graph-9"
 
 
 def _aligned(f, week):
@@ -976,6 +976,8 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
             for ref in (*detail["refs"], *detail["origin_refs"]):
                 marks.setdefault(ref, _mark(inventory[ref]))
         summarize(scopes[-1], facts, inventory, marks, selected, weekly, detail)
+        if not weekly:
+            qualify_highlight(scopes[-1], inventory)
         # The latest recorded set may still be an unresolved receipt from
         # another period. Keep it visible even when a different task is active.
         shown = (scopes[-1].get("followup_focus") or {}).get("series_id")
@@ -1009,7 +1011,7 @@ def _weekly_table(rows, marks):
 def _month_proof(scope, primary):
     # For redistribution the evidence is a vector at *both* ends. For a
     # change of direction the contiguous run, including the turn, is needed.
-    if scope.get("synthesis") == "progress":
+    if scope.get("synthesis") in {"progress", "distribution"} and not scope.get("highlight"):
         return [ref for item in scope["progress"] for ref in item["refs"]]
     if scope.get("order"):
         return scope["order"]["refs"]

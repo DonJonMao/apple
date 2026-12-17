@@ -8,6 +8,7 @@ from healthzip.science.contracts import instant
 
 from .recorded_progress import (
     describe_task,
+    execution_note,
     important_task,
     recorded_progress,
     session_vectors,
@@ -76,8 +77,10 @@ def _slot_changes(runs, rows):
         recent = row["recent_refs"]
         if not turn and a > b and len(recent) > 2 and row["direction"] == "fall":
             item += f"（连续 {len(recent) - 1} 次回落）"
+        elif a != b and values[-2] == b:
+            item += "（最近两场持平）"
         elif not turn and a > b and i == len(first) - 1 and len(values) > 2:
-            item += "（最近两场持平）" if values[-2] == b else f"（最近 {values[-2]:g}→{b:g}）"
+            item += f"（最近 {values[-2]:g}→{b:g}）"
         changes.append(item)
     return "，".join(changes)
 
@@ -223,7 +226,7 @@ def _local_change(table):
         return f"{name}（{runs[0]['loads'][0]}，{when}）{table['note']}"
     if "delta" in table:
         how = "" if all(r["planned"] for r in runs) else "已记录的"
-        return f"{name}（{when}）{how}{table['contrast']}。"
+        return f"{name}（{when}）{how}{table['contrast']}。" + table.get("execution_note", "")
     return f"{name}第 {runs[0]['positions'][0]} 组（{when}）{_numbers([r['total'] for r in runs])} 次。"
 
 
@@ -269,6 +272,7 @@ def _distribution(scope, tables, active, facts):
     )
     scope["notes"]["month"] = (
         f"{_date(runs[0])} 至 {_date(runs[-1])}，{primary['contrast']}。"
+        + primary.get("execution_note", "")
         + "".join(_local_change(t) for t in tables if t is not primary)
     )
     primary["show_changes"] = True
@@ -345,8 +349,15 @@ def _task_summary(scope, inventory, actions):
         and len({tuple(inventory[i]["value"] for i in r["refs"]) for r in rows}) == 1
         and all(len(r["recent_refs"]) == item["sessions"] for r in rows)
     )
+    # A non-uniform change has a full-task reading too. Its synopsis must
+    # retain the exact positions, their recent plateaus and the same span.
+    qualified_change = (
+        item["execution_changed"] and multi and not scope.get("synthesis")
+        and kind in {"rise", "fall", "split", "recorded"}
+        and not item["missing"] and "delta" in scope["tables"][0]
+    )
     if not (
-        kind in {"load", "slots"} or uniform_change
+        kind in {"load", "slots"} or uniform_change or qualified_change
         or kind == "split" and any(t.get("constant") and not t.get("steady") for t in scope["tables"])
             and not any(r.get("planned") for t in scope["tables"] for r in t["rows"])
         or multi and kind == "separate" and (varied_load or varied_equipment)
@@ -366,6 +377,8 @@ def _task_summary(scope, inventory, actions):
         scope["titles"]["month"] += f"，最近各{verb} {abs(b - a):g} {rows[0]['unit']}"
         if not item["prior_unknown"]:
             return
+    if qualified_change:
+        return
     if kind == "load":
         # Keep the original last-run references, not a cross-weight delta.
         latest = item["rows"][-1]["refs"]
@@ -401,9 +414,15 @@ def _month(scope, facts, inventory, marks, active, permitted):
     ]
     by_exercise = {table["exercise_id"]: table for table in tables}
     for item in scope["progress"]:
+        table = by_exercise[item["exercise_id"]]
         if item["kind"] == "restricted":
             # Keep both the dated event and later comparison interruptions.
-            item["restriction_note"] = _coverage(by_exercise[item["exercise_id"]])
+            item["restriction_note"] = _coverage(table)
+        elif "delta" in table and item["execution_changed"]:
+            # This table spans the same complete, qualified visits as the task.
+            # Reuse the execution evidence only, not the separate slot narrative.
+            table["execution_note"] = execution_note(item)
+            table["note"] += table["execution_note"]
     if not permitted or not active:
         return
     rows = scope["rows"]
@@ -450,7 +469,7 @@ def _month(scope, facts, inventory, marks, active, permitted):
                 r["context"] = note
                 table = next(t for t in tables if t["exercise_id"] == r["exercise_id"])
                 reserves = {exact_reserve(inventory[i]) for i in r["refs"]}
-                if len(reserves) > 1 or None in reserves:
+                if not table.get("execution_note") and (len(reserves) > 1 or None in reserves):
                     table["note"] += r["label"] + "，" + note
 
 

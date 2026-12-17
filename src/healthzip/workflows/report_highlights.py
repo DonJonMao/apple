@@ -2,6 +2,8 @@
 
 from collections import defaultdict
 
+from .recorded_progress import execution_for_refs, execution_note
+
 
 def _dense(scope, facts):
     rows = scope["rows"]
@@ -18,7 +20,6 @@ def _dense(scope, facts):
             r["breaks"]
             or r["ambiguous"]
             or r["unconfirmed"]
-            or r["context"]
             or not r["position"]
             or f.get("condition_split")
             or any(p["condition"].get("side") in ("left", "right") for p in f["points"])
@@ -46,6 +47,10 @@ def _dense(scope, facts):
     if len(repeated) != 1:
         return
     primary = repeated[0]
+    # A qualified reading on a different task must keep its own conditions.
+    # The primary task still needs the contextual reader for its other slots.
+    if any(r["context"] for r in rows if r["exercise_id"] == primary["exercise_id"]):
+        return
     steps = facts[primary["series_id"]]["in_period"]["recent"]
     refs = [steps[0]["from_ref"], *(step["to_ref"] for step in steps)]
     if refs != primary["refs"][-len(refs) :]:
@@ -55,6 +60,7 @@ def _dense(scope, facts):
         f"{steps[0]['before']:g}→{steps[-1]['after']:g} {primary['unit']}"
     )
     parts = [title]
+    companions = []
     key = (primary["exercise_id"], primary["name"])
     for task in [key, *(t for t in tasks if t != key)]:
         group = [r for r in tasks[task] if r is not primary]
@@ -81,17 +87,42 @@ def _dense(scope, facts):
                 change += f"（{row['first']:g} {row['unit']}）"
             notes.append(subject + change)
         parts.append(("" if task == key else task[1]) + "，".join(notes))
+        companions.append([r["series_id"] for r in group])
     if any(r["direction"] == "rise" and r["exercise_id"] != primary["exercise_id"] for r in rows):
         parts[1] = "动作分化，" + parts[1]
     scope["titles"]["month"] = "。".join(parts)
     scope["highlight"] = dict(
         title=title,
         others="。".join(parts[1:]),
+        companions=[dict(text=text, series_ids=ids)
+                    for text, ids in zip(parts[1:], companions, strict=True)],
         refs=refs,
         load=primary["load"],
         total=len(primary["refs"]),
         series_id=primary["series_id"],
     )
+
+
+def qualify_highlight(scope, inventory):
+    """The connected decline can start after the first recorded visit."""
+    peak = scope.get("highlight")
+    if not peak:
+        return
+    item = next(i for i in scope["progress"] if peak["refs"][0] in i["refs"])
+    peak["execution"] = execution_for_refs(item, peak["refs"], inventory)
+    if note := execution_note(peak):
+        peak["title"] += "。" + note.rstrip("。")
+    by_series = {row["series_id"]: row for row in scope["rows"]}
+    by_task = {p["exercise_id"]: p for p in scope["progress"]}
+    for other in peak["companions"]:
+        rows = [by_series[sid] for sid in other["series_ids"]]
+        task = by_task[rows[0]["exercise_id"]]
+        if task is item:
+            continue
+        if task["execution_changed"] or any(row["context"] for row in rows):
+            other["text"] = (task["title"] + "。" + task["short_note"]).rstrip("。")
+    peak["others"] = "。".join(c["text"] for c in peak["companions"])
+    scope["titles"]["month"] = "。".join(filter(None, [peak["title"], peak["others"]]))
 
 
 def _order(scope, facts):

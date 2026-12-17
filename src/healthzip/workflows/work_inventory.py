@@ -81,66 +81,139 @@ def _prior_limit(items):
     return subject + "缺组开始时刻，组前完成量待核。"
 
 
+def local_findings(scope, *, include_note=True):
+    """Keep each special statement attached to just the series it describes."""
+    rows = scope["rows"]
+    if peak := scope.get("highlight"):
+        yield dict(
+            role="finding",
+            text=peak["title"] + "。",
+            series_ids=[peak["series_id"]],
+            run_refs=peak["refs"],
+        )
+        for other in peak["companions"]:
+            yield dict(role="finding", text=other["text"] + "。", series_ids=other["series_ids"])
+    elif move := scope.get("order"):
+        moved = move.get("series_ids") or [move["series_id"]]
+        yield dict(
+            role="finding", text=move["title"] + "。", series_ids=moved, run_refs=move["refs"]
+        )
+        if move["others"]:
+            others = [r["series_id"] for r in rows if r["series_id"] not in moved]
+            yield dict(role="finding", text=move["others"] + "。", series_ids=others)
+    elif scope.get("latest_tied_refs"):
+        yield dict(
+            role="finding",
+            text=scope["titles"]["month"] + "。",
+            series_ids=[r["series_id"] for r in rows],
+        )
+    else:
+        return
+    if include_note and (note := scope["notes"].get("month")):
+        ids = [peak["series_id"]] if peak else [r["series_id"] for r in rows]
+        yield dict(role="finding", text=note, series_ids=ids)
+
+
+def _task_finding(scope, item):
+    ids = [r["series_id"] for r in scope["rows"] if r["exercise_id"] == item["exercise_id"]]
+    dates = item["rows"]
+    span = dates[0]["date"][5:].replace("-", "/")
+    if dates[-1]["date"] != dates[0]["date"]:
+        span += " 至 " + dates[-1]["date"][5:].replace("-", "/")
+    heading = item.get("restriction_note") or f"{span} {item['title']}。"
+    text = heading + item["short_note"]
+    if item["missing"]:
+        text += "、".join(item["missing"]) + "待确认，仅列实绩。"
+    return dict(role="finding", text=text, series_ids=ids)
+
+
 def summarize_tasks(scopes, brief, claims, actions, focus, records):
-    """Cite independent tasks once, preserving qualified order and follow-up readings."""
+    """Select local readings first, then fill in independent completed tasks."""
+    from .observation_handoff import handoff
     from .recorded_progress import important_task
 
     mixed = focus == "divergent" and any(s["target_id"] is None for s in scopes)
     tasks = [(s, item) for s in scopes for item in s.get("progress", ())]
     composed = len(tasks) > 1 and any(important_task(item) for _, item in tasks)
-    if not (mixed or composed):
+    if not (mixed or composed) or focus == "overall" or any(not s.get("progress") for s in scopes):
         return
-    if any(s.get("highlight") or s.get("order") or s.get("latest_tied_refs") for s in scopes):
-        return
-    if (
-        not tasks
-        or len({i["exercise_id"] for _, i in tasks}) != len(tasks)
-        or any(not s.get("progress") for s in scopes)
+    # _scoped_tracks distinguishes partial memberships even for one physical
+    # series. A target label disambiguates those subsets in the whole-body view.
+    memberships = defaultdict(set)
+    for _, item in tasks:
+        memberships[item["exercise_id"]].add(frozenset(item["refs"]))
+    split = {key for key, subsets in memberships.items() if len(subsets) > 1}
+    protected = any(
+        a.get("prior_observation") or a.get("plan") or a.get("stopped_refs") for a in actions
+    )
+    if not composed and (
+        protected
         or any(
-            a.get("prior_observation") or a.get("plan") or a.get("stopped_refs") for a in actions
-        )
-        or focus == "overall"
-        or not composed
-        and any(
             i["kind"] not in {"rise", "fall", "steady", "split", "recorded"} or i["missing"]
             for _, i in tasks
         )
     ):
         return
+    local = [list(local_findings(s)) for s in scopes]
+    if len(scopes) == 1 and (protected or local[0]):
+        return
+    # A special reading covers its own tasks, not a different subset of
+    # the same exercise credited to another target. A recent run still
+    # cites only its actual endpoints, not the whole monthly series.
+    covered = set()
+    seen = set()
     excerpts = []
+    ordinary = []
+    for scope, lines in zip(scopes, local, strict=True):
+        if not lines:
+            continue
+        rows = {r["series_id"]: r for r in scope["rows"]}
+        covered.update(frozenset(i["refs"]) for i in scope["progress"])
+        for line in lines:
+            sources = [rows[sid] for sid in line["series_ids"]]
+            refs = line.get("run_refs") or [ref for row in sources for ref in row["refs"]]
+            key = (line["text"], frozenset(refs))
+            if key not in seen:
+                seen.add(key)
+                if any(row["exercise_id"] in split for row in sources):
+                    line["text"] = scope["label"] + "｜" + line["text"]
+                excerpts.append(line)
     for scope, item in tasks:
-        ids = [r["series_id"] for r in scope["rows"] if r["exercise_id"] == item["exercise_id"]]
-        dates = item["rows"]
-        span = dates[0]["date"][5:].replace("-", "/")
-        if dates[-1]["date"] != dates[0]["date"]:
-            span += " 至 " + dates[-1]["date"][5:].replace("-", "/")
-        heading = item.get("restriction_note") or f"{span} {item['title']}。"
-        text = heading + item["short_note"]
-        if item["missing"]:
-            text += "、".join(item["missing"]) + "待确认，仅列实绩。"
-        excerpts.append(dict(role="finding", text=text, series_ids=ids))
-        if composed:
-            scope["composed"] = True
-    unknown = [item for _, item in tasks if item["prior_unknown"]]
+        refs = frozenset(item["refs"])
+        if refs in covered:
+            continue
+        covered.add(refs)
+        line = _task_finding(scope, item)
+        if item["exercise_id"] in split:
+            line["text"] = scope["label"] + "｜" + line["text"]
+        excerpts.append(line)
+        ordinary.append((item, line))
+    if composed:
+        for scope, lines in zip(scopes, local, strict=True):
+            if not lines:
+                scope["composed"] = True
+    unknown = [(i, c) for i, c in ordinary if i["prior_unknown"]]
     if unknown:
-        ids = [
-            sid
-            for (_, item), claim in zip(tasks, excerpts, strict=True)
-            if item["prior_unknown"]
-            for sid in claim["series_ids"]
-        ]
+        ids = [sid for _, claim in unknown for sid in claim["series_ids"]]
         excerpts.append(
-            dict(role="finding", text=_prior_limit([item for _, item in tasks]), series_ids=ids)
+            dict(role="finding", text=_prior_limit([i for i, _ in ordinary]), series_ids=ids)
         )
-        if all(a.get("plan_status") == "not_selected" for a in actions):
-            subject = "回落组" if any(i["kind"] == "fall" for i in unknown) else "相同组位"
+        if (
+            not protected
+            and not any(local)
+            and all(a.get("plan_status") == "not_selected" for a in actions)
+        ):
+            subject = "回落组" if any(i["kind"] == "fall" for i, _ in unknown) else "相同组位"
             brief["action"] = f"按计划再练时，点“开始本组”记录实际开始，核对{subject}的实休与实绩。"
             claims.append(dict(role="action", text=brief["action"], series_ids=ids))
             brief["update"] = "这次只列实绩。开始时刻和执行条件可核对后，再比较后续记录。"
-    brief["finding"] = "".join(c["text"] for c in excerpts)
     claims[:] = [c for c in claims if c["role"] != "finding"]
     claims.extend(excerpts)
-    if not mixed:
+    prior = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
+    brief["finding"] = "".join(c["text"] for c in excerpts) + handoff(
+        prior, monthly=True, claims=claims
+    )
+    if not mixed or protected or any(local):
         return
     if not any(
         p.get(k)
@@ -152,7 +225,7 @@ def summarize_tasks(scopes, brief, claims, actions, focus, records):
         return
     # Shorten the next check only if it points at the same original task.
     action_ids = {sid for c in claims if c["role"] == "action" for sid in c["series_ids"]}
-    for (_, item), excerpt in zip(tasks, excerpts, strict=True):
+    for item, excerpt in ordinary:
         if item["kind"] == "fall" and action_ids and action_ids <= set(excerpt["series_ids"]):
             brief["action"] = item["next"]
             claims.append(dict(role="action", text=item["next"], series_ids=excerpt["series_ids"]))
@@ -162,6 +235,10 @@ def summarize_tasks(scopes, brief, claims, actions, focus, records):
 def _highlights(scopes):
     # One example per distinct kind of change. Keep every task in the directory.
     selected = {}
+    runs = {
+        tuple(s["highlight"]["refs"]): s["highlight"]["title"] for s in scopes if s.get("highlight")
+    }
+    featured = {ref for refs in runs for ref in refs}
     conditioned = set()
     labels = {
         "restricted": "执行受限",
@@ -177,6 +254,8 @@ def _highlights(scopes):
     for scope in scopes:
         for item in scope.get("progress", ()):
             kind = item["kind"]
+            if featured.intersection(item["refs"]) and kind != "restricted":
+                continue
             if kind in selected and (kind in conditioned or not item["execution_changed"]):
                 continue
             title = item["title"]
@@ -206,7 +285,8 @@ def _highlights(scopes):
         for p in s.get("pending", ())
         if p.get("prominent")
     ]
-    return [*alerts.values(), *pending, *(selected[k] for k in labels if k in selected)]
+    declines = [dict(label="留意", text=title, refs=list(refs)) for refs, title in runs.items()]
+    return [*alerts.values(), *pending, *declines, *(selected[k] for k in labels if k in selected)]
 
 
 def bind_inventory(summary, multi, calendar):

@@ -45,7 +45,8 @@
     // endpoint status, coverage or recommendations for a historical issuance.
     const legacy = view.version === "working-set-graph-1";
     root.classList.toggle("hz-current",!legacy);
-    const scoped = ["working-set-graph-6", "working-set-graph-7", "working-set-graph-8"].includes(view.version);
+    const concise = view.version === "working-set-graph-9";
+    const scoped = ["working-set-graph-6", "working-set-graph-7", "working-set-graph-8", "working-set-graph-9"].includes(view.version);
     const indexed = scoped || view.version === "working-set-graph-5";
     root.classList.toggle("hz-indexed", indexed);
     const annotated = indexed || view.version === "working-set-graph-4";
@@ -311,7 +312,8 @@
       const affected=scopes.flatMap(s=>s.restrictions||[]).map(e=>e.ref);
       for(const item of overview.highlights) {
         const label=item.label+" · "+item.text+" · 看原组";
-        lines.append(button("hz-highlight-line",label,b=>originals(b,label,item.refs,item.text,[],affected),
+        lines.append(button("hz-highlight-line",label,b=>originals(b,label,item.refs,
+          concise?"":item.text,[],affected),
           span("hz-kind",item.label),span("",item.text),span("hz-more","›")));
       }
       intro.append(lines);
@@ -363,11 +365,12 @@
             const moment=day(visit.date);
             const title=moment+" · "+visit.text+" · 查原组";
             const events=(scope.restrictions||[]).map(event=>event.ref);
-            rows.append(button("hz-visit",title,b=>originals(b,title,visit.refs,visit.text,[],events),
+            rows.append(button("hz-visit",title,b=>originals(b,title,visit.refs,concise?"":visit.text,[],events),
               strong(moment),span("",visit.text),span("hz-more","›")));
             if(visit.session_note)rows.append(div("hz-note","本场备注 · "+visit.session_note));
           }
-          const repeated=item.latest_load_note&&scope.notes?.[mode]?.includes(item.short_note);
+          const repeated=(item.latest_load_note||(concise&&single&&item.short_note))&&
+            scope.notes?.[mode]?.includes(item.short_note);
           const detail=repeated?item.note.replace(item.short_note,""):loadDetails(item,item.note);
           if(detail)card.append(div("hz-note",detail));
           card.append(rows,div("hz-check",item.next));

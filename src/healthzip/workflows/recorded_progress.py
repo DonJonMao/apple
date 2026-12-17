@@ -154,14 +154,14 @@ def _visit(points, marks):
     )
 
 
-def _execution(visits):
+def _execution(visits, *, task_width=None):
     """Compare direct reports by their original work position and method.
 
     Group positions only if they have identical histories. A gap in one slot
     cannot imply a change there, or erase a complete neighbouring trace.
     """
     size = len(visits)
-    width = len(visits[0])
+    width = task_width or len(visits[0])
     for field in ("rir", "rest_seconds"):
         grouped = defaultdict(list)
         for column in zip(*visits, strict=True):
@@ -216,6 +216,49 @@ def _execution(visits):
                 visits=size,
                 refs=[p["id"] for visit in visits for p in visit if p["set_position"] in slots],
             )
+
+
+def execution_note(item):
+    """Just the qualifications, without duplicating the conclusion about repetitions."""
+    return "".join(d["text"] for d in item["execution"] if d["state"] != "constant")
+
+
+def execution_for_refs(item, refs, inventory):
+    """Project a shorter cited run without inheriting changes outside its dates or slots."""
+    selected = set(refs)
+    if not selected or not selected <= set(item["refs"]) or not selected <= inventory.keys():
+        return []
+    if item["kind"] in {"separate", "restricted"}:
+        return []
+    if selected == set(item["refs"]):
+        return item["execution"]
+
+    # A short run (e.g. a recent decline) must include the same positions in
+    # every intervening visit. Respect the original sequence, not caller order.
+    visits = []
+    previous = None
+    for index, row in enumerate(item["rows"]):
+        visit = [inventory[ref] for ref in row["refs"] if ref in selected]
+        if not visit:
+            continue
+        if previous is not None and previous + 1 != index:
+            return []
+        visits.append(visit)
+        previous = index
+    if len(visits) < 2:
+        return []
+    slots = [p["set_position"] for p in visits[0]]
+    if any([p["set_position"] for p in visit] != slots for visit in visits):
+        return []
+    if any(not p["comparison_eligible"] for visit in visits for p in visit):
+        return []
+    for column in zip(*visits, strict=True):
+        if (
+            prior_work_unknown(*column)
+            or len({(p["load"], p.get("prior_completed_work_sets")) for p in column}) != 1
+        ):
+            return []
+    return list(_execution(visits, task_width=len(item["rows"][0]["refs"])))
 
 
 def _split_reason(visits, points):
@@ -391,7 +434,10 @@ def _values(visits, mark):
         if len(set(values)) == 1:
             continue
         slot = "首组" if i == 0 else "末组" if i == count - 1 else f"第 {i + 1} 组"
-        parts.append(f"{slot} {_sequence(values)} {unit}")
+        change = f"{slot} {_sequence(values)} {unit}"
+        if values[-1] == values[-2]:
+            change += "（最近两场持平）"
+        parts.append(change)
     totals = [sum(v) for v in vectors]
     if unit == "次" and len(set(totals)) == 1:
         title = f"{label}，每场实记 {_number(totals[0])} 次"
@@ -399,7 +445,16 @@ def _values(visits, mark):
             before = _sequence([sum(v[:-1]) for v in vectors])
             parts.insert(0, f"前 {count - 1} 组记录合计 {before} 次")
         return "split", title, "，".join(parts) + "。"
-    return kind, label + "，" + "，".join(parts), ""
+    detail = ""
+    if unit == "次" and len(parts) > 1:
+        # Several different changes must not imply that every slot improved.
+        unchanged = [
+            f"第 {i} 组均为 {_number(values[0])} 次"
+            for i, values in enumerate(columns, 1)
+            if len(set(values)) == 1
+        ]
+        detail = "，".join([*unchanged, f"各场实记合计 {_sequence(totals, full=True)} 次"]) + "。"
+    return kind, label + "，" + "，".join(parts), detail
 
 
 def _describe(visits, marks, item):
@@ -454,6 +509,8 @@ def _describe(visits, marks, item):
         title, note, item["latest_load_note"] = _weight_runs(visits, marks)
     else:
         kind, title, note = _values(visits, first)
+        if note:
+            item["distribution_note"] = note
     if first["load_basis"] in {"bodyweight_no_external", "added_load_kg"} and all(
         p.get("body_mass_kg") is not None for p in points
     ):
@@ -539,9 +596,10 @@ def describe_task(exercise_id, name, visits, marks):
         limits.append("、".join(missing) + "尚未确认，暂不比较同条件表现。")
     # The same qualified phrase is reused by the graph, the signed brief
     # and the whole-body directory. Keep the references per execution detail.
-    context = "".join(d["text"] for d in item["execution"] if d["state"] != "constant")
+    context = execution_note(item)
     full_note = (
         item.get("prior_varied")
+        or item.get("distribution_note")
         or kind in {"load", "slots", "split", "restricted", "separate"}
         or any(p.get("body_mass_kg") is not None or p.get("unit") != "repetitions" for p in points)
     )

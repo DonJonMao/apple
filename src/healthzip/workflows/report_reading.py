@@ -306,12 +306,49 @@ def _brief_links(evidence, references):
     return links
 
 
+def _claim_evidence(claim, evidence, links):
+    """A recent run may start later than the full monthly series in the directory."""
+    role = claim["role"]
+    matches = [i for i in links[role] if not evidence[i].get("claim_only")
+               and evidence[i]["series_id"] in claim["series_ids"]
+               and (not claim.get("metric") or evidence[i].get("metric") == claim["metric"])]
+    if not claim.get("run_refs"):
+        return matches
+    # A move may span more than one series. Retain all original rows for
+    # the directory while linking the concise claim to its exact endpoints.
+    refs = set(claim["run_refs"])
+    selected = []
+    for i in matches:
+        source = evidence[i]
+        cited = [r for r in source["refs"] if r in refs]
+        if not cited:
+            continue
+        if cited == source["refs"]:
+            selected.append(i)
+        else:
+            selected.append(len(evidence))
+            links[role].append(len(evidence))
+            evidence.append({**source, "text": claim["text"], "refs": cited, "claim_only": True})
+        refs.difference_update(cited)
+    if refs:
+        raise ValueError("摘要引用缺少对应的原组")
+    return selected
+
+
 def _monthly_links(evidence, claims, facts, shared, focus):
     """Keep the month graph complete while linking the decision only to the tasks it describes."""
     roles = {claim["role"]: set(claim["series_ids"]) for claim in claims if claim["role"] != "finding"}
     links = {"finding": [], "body": [], "action": []}
+    seen_findings = set()
     for i, entry in enumerate(evidence):
         sid, role = entry["series_id"], entry["role"]
+        if role == "finding":
+            # Two targets may credit the very same physical sets. Keep both
+            # directory entries but link this membership once in the brief.
+            membership = sid, frozenset(entry["refs"])
+            if membership in seen_findings:
+                continue
+            seen_findings.add(membership)
         if role != "finding" and sid not in roles.get(role, ()):
             continue
         if role == "body":
@@ -723,12 +760,12 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                     claim.update(text=action, series_ids=[highlight["series_id"]])
         if highlight or (order and focus == "order" and order["extended"]):
             from .observation_handoff import handoff
+            from .work_inventory import local_findings
 
-            main = scope["titles"]["month"] + "。"
-            if order and order["others"]:
-                main += order["others"] + "。"
+            local = list(local_findings(scope, include_note=False))
+            main = "".join(c["text"] for c in local)
             claims = [c for c in claims if c["role"] != "finding"]
-            claims.append(dict(role="finding", text=main, series_ids=targets[0]["series_ids"]))
+            claims.extend(local)
             # As in brief_reading, group the original task names before the
             # per-action display label adds the set position a second time.
             followups = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
@@ -773,8 +810,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         bound_claims = []
         for claim in claims:
             role = claim["role"]
-            matches = [i for i in links[role] if evidence[i]["series_id"] in claim["series_ids"]
-                       and (not claim.get("metric") or evidence[i].get("metric") == claim["metric"])]
+            matches = _claim_evidence(claim, evidence, links)
             if weekly or (matches and claim["text"] in brief[role]):
                 bound_claims.append({**claim, "evidence": matches})
         extra.update(brief_links=links, brief_claims=bound_claims)
@@ -822,7 +858,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-15" if graph else "observation-reading-13", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-16" if graph else "observation-reading-13", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
