@@ -40,12 +40,15 @@ def outcome_domain_registry() -> dict:
     return deepcopy(_load("outcome_domain_registry.json"))
 
 
-def muscle_target_ids(*, include_retired: bool = False) -> frozenset[str]:
+def muscle_target_ids(*, include_retired: bool = False, for_mapping: bool = False) -> frozenset[str]:
     registry = _load("muscle_target_registry.json")
     entities = registry["entities"]
     if include_retired:
         entities = [*entities, *registry.get("retired_entities", [])]
-    return frozenset(item["target_id"] for item in entities)
+    # A user can select a training area without authorizing an anatomical
+    # participation mapping, a quantitative exposure or a catalog inference.
+    return frozenset(item["target_id"] for item in entities
+                     if not for_mapping or item.get("use") != "explicit_training_goal_only")
 
 
 def outcome_domain_ids() -> frozenset[str]:

@@ -6,6 +6,8 @@ from itertools import pairwise
 from healthzip.analytics.report_observations import effort_direction, exact_reserve
 from healthzip.science.contracts import instant
 
+from .recorded_progress import describe_task, recorded_progress, session_vectors
+
 
 def _numbers(values):
     return "→".join(f"{n:g}" for n in values)
@@ -20,11 +22,12 @@ def _vectors(points):
 
 
 def _exclusion(points):
-    if any(
-        not p["comparison_eligible"] or p["value"] is None or p["unit"] != "repetitions"
-        for p in points
-    ):
-        return "含非次数、缺项或执行受限的组"
+    if any(p["value"] is None for p in points):
+        return "实绩未填全"
+    if any(p["unit"] != "repetitions" for p in points):
+        return "按原单位逐组看，不合计次数"
+    if any(not p["comparison_eligible"] for p in points):
+        return "条件待确认或实绩不可比较，按原组查看"
     if len({p["session_exercise_id"] for p in points}) != 1 or not points[0]["session_exercise_id"]:
         return "动作实例无法唯一对应"
     if len({(p["load"], p["load_unit"], p["load_basis"]) for p in points}) != 1:
@@ -70,23 +73,17 @@ def _slot_changes(runs, rows):
 
 
 def _set_table(rows, inventory, marks, edges):
-    sessions = defaultdict(dict)
-    for row in rows:
-        for ref in row["refs"]:
-            p = inventory[ref]
-            sessions[p["session_id"]][ref] = p
     runs = []
     previous = None
-    for group in sorted(
-        sessions.values(), key=lambda g: min(instant(p["occurred_at"]) for p in g.values())
-    ):
-        pts = sorted(group.values(), key=lambda p: p["set_position"] or 0)
+    for pts in session_vectors(rows, inventory):
         refs = [p["id"] for p in pts]
         positions = [p["set_position"] for p in pts]
         invalid = _exclusion(pts)
         reason = invalid
         if not reason and previous:
-            if positions != previous["positions"]:
+            if previous["session_id"] == pts[0]["session_id"]:
+                reason = "同场的不同动作实例，分别核对"
+            elif positions != previous["positions"]:
                 reason = "组位集合不同，整场合计分开看"
             elif previous["total"] is None or not all(
                 (a, b) in edges for a, b in zip(previous["refs"], refs, strict=True)
@@ -96,6 +93,8 @@ def _set_table(rows, inventory, marks, edges):
                     "前后条件待核对",
                 )
         previous = dict(
+            session_id=pts[0]["session_id"],
+            session_exercise_id=pts[0]["session_exercise_id"],
             date=pts[0]["date"],
             refs=refs,
             positions=positions,
@@ -188,7 +187,9 @@ def _local_change(table):
     name = table["name"]
     when = f"{_date(runs[0])} 至 {_date(runs[-1])}"
     if table.get("steady"):
-        return f"{name} {len(runs)} 场各组持平（至 {_date(runs[-1])}）。"
+        vector = runs[0]["values"]
+        actual = f"，{len(vector)}×{vector[0]:g}" if len(set(vector)) == 1 else ""
+        return f"{name} {len(runs)} 场各组持平{actual}（至 {_date(runs[-1])}）。"
     if table.get("constant"):
         return f"{name}（{runs[0]['loads'][0]}，{when}）{table['note']}"
     if "delta" in table:
@@ -251,54 +252,82 @@ def _distribution(scope, tables, active, facts):
     scope["synthesis"] = "distribution"
 
 
-def _load_run(scope, points, edges, marks):
-    ordered = sorted(points, key=lambda p: instant(p["occurred_at"]))
-    if any(
-        not p["comparison_eligible"] or p["value"] is None or p["unit"] != "repetitions"
-        for p in ordered
+def _task_summary(scope, inventory, actions):
+    """Bind a compact reading only when it preserves every active question."""
+    progress = scope["progress"]
+    if (not progress or scope.get("order") or scope.get("highlight") or scope.get("latest_tied_refs")
+            or any(a.get("prior_observation") or a.get("stopped_refs") for a in actions)):
+        return
+    if len(progress) > 1:
+        # Identical gaps are one limitation with an explicit affected list.
+        # The per-exercise readings and all original groups remain in progress.
+        if not all(p["missing"] for p in progress):
+            return
+        missing = defaultdict(list)
+        for p in progress:
+            missing[tuple(p["missing"])].append(p["name"])
+        scope["titles"]["month"] = f"{scope['sessions']} 场、{len(progress)} 个动作、" + str(
+            len({ref for p in progress for ref in p["refs"]})
+        ) + " 组"
+        scope["notes"]["month"] = "".join(
+            "、".join(names) + "的" + "、".join(gaps) + "待确认。" for gaps, names in missing.items()
+        ) + "暂不比较同条件表现。"
+        scope["synthesis"] = "progress"
+        return
+    item, = progress
+    points = [inventory[ref] for ref in item["refs"]]
+    kind = item["kind"]
+    multi = len(item["rows"][0]["refs"]) > 1
+    if kind == "restricted":
+        return
+    if item["sessions"] == 1:
+        if not multi or kind != "recorded" or scope.get("pending"):
+            return
+        scope["titles"]["month"] = item["title"]
+        scope["notes"]["month"] = item["note"]
+        scope["synthesis"] = "progress"
+        return
+    varied_load = len({p["load"] for p in points}) > 1
+    devices = {p["condition"].get("equipment_instance_id") for p in points}
+    varied_equipment = len(devices - {None, "", "unknown"}) > 1
+    rows = scope["rows"]
+    uniform_change = (
+        multi and kind in {"rise", "fall"} and not item["missing"]
+        and not scope["guide"].get("execution_change")
+        and len({tuple(inventory[i]["value"] for i in r["refs"]) for r in rows}) == 1
+        and all(len(r["recent_refs"]) == item["sessions"] for r in rows)
+    )
+    if not (
+        kind in {"load", "slots"} or uniform_change
+        or kind == "split" and any(t.get("constant") and not t.get("steady") for t in scope["tables"])
+            and not any(r.get("planned") for t in scope["tables"] for r in t["rows"])
+        or multi and kind == "separate" and (varied_load or varied_equipment)
+        or multi and kind == "steady" and not item["prior_unknown"]
+        or multi and all(r["unconfirmed"] for r in scope["rows"])
+        or kind == "split" and not any("delta" in t for t in scope["tables"])
+        or any(p.get("body_mass_kg") is not None or p["unit"] != "repetitions" for p in points)
+        or multi and scope["guide"].get("execution_change")
     ):
         return
-    if any(instant(a["occurred_at"]) == instant(b["occurred_at"]) for a, b in pairwise(ordered)):
-        return
-    i = len(ordered) - 1
-    while i and (ordered[i - 1]["id"], ordered[i]["id"]) in edges:
-        i -= 1
-    if not i:
-        return
-    left, right = ordered[i - 1], ordered[i]
-    if (
-        left["load"] == right["load"]
-        or left["load_unit"] != right["load_unit"]
-        or left["load_basis"] != right["load_basis"]
-    ):
-        return
-    run = ordered[i:]
-    values = _vectors(run)
-    title = f"{right['exercise']} · {marks[right['id']]['load']} 下 {_numbers(values)} 次"
-    if len(values) == 1:
-        check = "作为新起点，按计划记录下次同条件实绩"
-        title += "，新起点"
-    elif len(set(values)) == 1:
-        check = "次数持平，核对自报余力和动作执行"
-        title += "，持平"
-    elif values[-1] < values[-2]:
-        fell = len(values) > 2 and values[-2] < values[-3]
-        title += "，连续回落" if fell else "，最近回落"
-        check = "核对实际休息、动作执行和当天状态"
-    else:
-        check = (
-            "看新重量下的提高能否保持" if values[-1] > values[-2] else "看最近持平时的余力和执行"
+    scope["titles"]["month"] = item["title"]
+    scope["notes"]["month"] = item["note"]
+    scope["synthesis"] = "progress"
+    if uniform_change:
+        a, b = (inventory[i]["value"] for i in rows[0]["refs"][-2:])
+        verb = "多做" if b > a else "少做"
+        scope["titles"]["month"] += f"，最近各{verb} {abs(b - a):g} {rows[0]['unit']}"
+        if not item["prior_unknown"]:
+            return
+    if kind == "load":
+        # Keep the original last-run references, not a cross-weight delta.
+        latest = item["rows"][-1]["refs"]
+        earlier = item["rows"][-2]["refs"]
+        scope["action_refs"] = latest if inventory[latest[0]]["load"] != inventory[earlier[0]]["load"] else earlier + latest
+    if not scope["guide"].get("execution_change") or len({r["context"] for r in scope["rows"]}) == 1:
+        scope["guide"].update(
+            next=item["next"],
+            change="同一条件下再次完成才能核实，换重、换器械或缺项时分开看。",
         )
-    scope["titles"]["month"] = title
-    scope["notes"]["month"] = (
-        f"{_date(right)} 换重，之前为{marks[left['id']]['load']}，跨重量不计算升降。"
-    )
-    scope["guide"].update(
-        next="计划允许时，" + check + "。",
-        change="只用新条件下的连续记录看变化，旧高点不作为目标。",
-    )
-    scope["action_refs"] = [p["id"] for p in run[-2:]]
-    scope["synthesis"] = "load"
 
 
 def _month(scope, facts, inventory, marks, active, permitted):
@@ -336,13 +365,6 @@ def _month(scope, facts, inventory, marks, active, permitted):
     _distribution(scope, tables, active, facts)
     if scope.get("order") or scope.get("highlight"):
         return
-    if (
-        len(tasks) == 1
-        and len(rows) > 1
-        and len({r["position"] for r in rows}) == 1
-        and not any(r["ambiguous"] for r in rows)
-    ):
-        _load_run(scope, [inventory[ref] for r in rows for ref in r["refs"]], edges, marks)
     if not scope.get("synthesis") and not scope["notes"]:
         gaps = "".join(_coverage(t) for t in tables if any(len(r["refs"]) > 1 for r in t["rows"]))
         if gaps:
@@ -433,6 +455,38 @@ def _week_title(rows, mode):
     if count := deltas.count(0):
         parts.append(f"其余 {count} 组持平")
     return "，".join(parts)
+
+
+def _last_task(scope, inventory, marks):
+    """A cross-week pair is a separate reading, never part of this week's count."""
+    rows = scope["rows"]
+    if len(scope["progress"]) != 1 or any(
+        r["last"].get("tied") or len(r["last"]["refs"]) != 2
+        or r["last"].get("display_before") is None
+        or r["unconfirmed"] or not r["position"] for r in rows
+    ):
+        return
+    pairs = [r["last"]["refs"] for r in sorted(rows, key=lambda r: r["position"])]
+    exercise = rows[0]["exercise_id"]
+    visits = [[inventory[i] for i in ids] for ids in zip(*pairs, strict=True)]
+    if any(len({p["session_exercise_id"] for p in v}) != 1 for v in visits):
+        return
+    refs = {p["id"] for v in visits for p in v}
+    sessions = {v[0]["session_id"] for v in visits}
+    if any(p["id"] not in refs for p in inventory.values()
+           if p["exercise_id"] == exercise and p["session_id"] in sessions):
+        return
+    task = describe_task(exercise, rows[0]["name"], visits, marks)
+    if task["kind"] not in {"load", "slots"} or not any(
+        a["load"] != b["load"] for a, b in zip(*visits, strict=True)
+    ):
+        return
+    scope["prior_task"] = task
+    dates = " 至 ".join(_date(v[0]) for v in visits)
+    scope["titles"]["last"] = "最近两场 · " + task["title"]
+    scope["notes"]["last"] = f"{dates}，按原组位核对。" + task["note"]
+    scope["action_refs"] = task["refs"]
+    scope["synthesis"] = "progress"
 
 
 def _week(scope, inventory, active, permitted):
@@ -606,6 +660,7 @@ def _raw_focus(scope, actions, inventory, weekly):
 
 def summarize(scope, facts, inventory, marks, actions, weekly, detail):
     rows = scope["rows"]
+    scope["progress"] = recorded_progress(rows, inventory, marks)
     lookup = {r["series_id"]: r for r in rows}
     active = next((lookup[a["series_id"]] for a in actions if a["series_id"] in lookup), rows[0])
     if scope.get("highlight"):
@@ -650,6 +705,8 @@ def summarize(scope, facts, inventory, marks, actions, weekly, detail):
         _week(scope, inventory, active, permitted)
         if not detail and not any(a.get("prior_observation") for a in actions):
             _week_scope(scope, inventory, active, permitted)
+            if permitted:
+                _last_task(scope, inventory, marks)
         if detail:
             scope["followup_focus"] = detail
             scope["titles"]["last"] = detail["title"]
@@ -677,6 +734,8 @@ def summarize(scope, facts, inventory, marks, actions, weekly, detail):
             scope["synthesis"] = "followup"
     else:
         _month(scope, facts, inventory, marks, active, permitted)
+        if permitted:
+            _task_summary(scope, inventory, actions)
         if (
             not scope["notes"]
             and len(falling) > 1
@@ -861,8 +920,6 @@ def bind_summary(scope, brief, claims, references):
         ids = [detail["series_id"]]
     guide = scope["guide"]
     finding = scope["titles"][mode].rstrip("。") + "。" + scope["notes"].get(mode, "")
-    if kind == "load":
-        finding += brief["finding"]
     if kind == "split":
         guide["sleep"] = brief["body"]
     if kind == "effort":

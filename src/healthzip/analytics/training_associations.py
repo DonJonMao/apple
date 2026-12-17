@@ -20,7 +20,7 @@ from healthzip.science.state import physiology_stream_key, record_conditions, st
 from .body_metrics import _metadata, analyze_body_metric, change_layers
 from .sleep_strength import build_sleep_strength
 
-VERSION = "training-body-associations-1.2.0"
+VERSION = "training-body-associations-1.3.0"
 PHYSIOLOGY = {
     "resting_heart_rate_bpm": ("resting_heart_rate_before_strength", "count/min", None),
     "hrv_sdnn_ms": ("sdnn_before_strength", "ms", "SDNN"),
@@ -272,6 +272,8 @@ def _sleep_pairs(metric, outcomes, window):
                 continue
             pairs.append({"outcome": outcome, "temporal_precedence": True,
                 "available_before_outcome": row.get("known_before_training"),
+                "review_only": row.get("known_before_training") is not True
+                    or row.get("sleep_confirmation_known_before_training") is False,
                 "exposure": {"value": row["sleep_minutes"], "unit": "min", "observed_at": row["sleep_end"],
                     "available_at": row.get("sleep_available_at"), "episode_id": row["sleep_episode_id"],
                     "source_record_ids": row["sleep_source_record_ids"], "source_revisions": row["sleep_source_revisions"],
@@ -285,7 +287,7 @@ def _sleep_pairs(metric, outcomes, window):
     for series in _bound_pairs(pairs):
         rows = series["pairs"]
         typical = [pair["outcome"]["value"] for pair in rows
-                   if pair["exposure"]["reference_position"] == "typical"]
+                   if not pair["review_only"] and pair["exposure"]["reference_position"] == "typical"]
         reference = median(typical) if typical else None
         previous_typical = {}
         latest_typical = None
@@ -293,8 +295,11 @@ def _sleep_pairs(metric, outcomes, window):
             exposure = pair["exposure"]
             eligible = (reference is not None and exposure["classification"] == "main"
                         and exposure["complete"] is True and exposure["reference_position"] == "shorter")
-            pair["comparison_support"] = eligible and pair["outcome"]["value"] < reference
-            if eligible:
+            # Preserve retrospective counterexamples as such. A later import
+            # can neither support the explanation nor supply its baseline.
+            lower = eligible and pair["outcome"]["value"] < reference
+            pair["comparison_support"] = lower and not pair["review_only"]
+            if eligible and (not lower or not pair["review_only"]):
                 pair["comparison_reference"] = {"median_repetitions": reference, "typical_session_count": len(typical)}
                 if not pair["comparison_support"]:
                     pair["comparison_counterexample"] = "shorter_sleep_without_lower_performance"
@@ -303,8 +308,8 @@ def _sleep_pairs(metric, outcomes, window):
                 ):
                     pair["comparison_previous"] = {key: latest_typical[key] for key in (
                         "outcome", "exposure", "available_before_outcome")}
-            if (exposure["classification"] == "main" and exposure["complete"] is True
-                    and exposure["reference_position"] == "typical"):
+            if (not pair["review_only"] and exposure["classification"] == "main"
+                    and exposure["complete"] is True and exposure["reference_position"] == "typical"):
                 previous = previous_typical.get(exposure["value"])
                 if previous and pair["outcome"]["value"] < previous["outcome"]["value"]:
                     pair["comparison_counterexample"] = "lower_performance_with_same_sleep_duration"

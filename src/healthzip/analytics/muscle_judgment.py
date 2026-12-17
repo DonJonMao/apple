@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
-VERSION = "muscle-judgment-facts-1.10.0"
+VERSION = "muscle-judgment-facts-1.11.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
 MAX_POINTS = 96
@@ -84,6 +84,8 @@ def _point(row, track, scope, lower, upper, day_zero, zone, event_bindings):
             "exercise_position": row.get("exercise_position"), "set_position": track.get("position"),
             "planned_work_sets": row.get("planned_work_sets"), "set_started_at": onset,
             "only_work_set": row.get("only_work_set") is True,
+            **{k: row.get(k) for k in ("body_mass_kg", "plan_revision", "planned_reps_min", "planned_reps_max",
+            "planned_load", "planned_load_unit", "planned_load_basis")},
             "prior_completed_work_sets": row.get("prior_completed_work_sets") if onset else None,
             "mode": mode, "unit": "repetitions" if mode == "repetitions" else track.get("unit"), "value": value,
             "reps": row.get("reps"), "duration_s": row.get("duration_s"), "distance_m": row.get("distance_m"),
@@ -99,21 +101,51 @@ def _point(row, track, scope, lower, upper, day_zero, zone, event_bindings):
 
 
 def _sleep_index(result):
-    observations = defaultdict(dict)
-    for group in ((result or {}).get("value") or {}).get("groups", ()):
+    """Keep later arrivals and incomplete fragments outside pre-training evidence."""
+    from .cross_target_report import _known_protocol
+
+    observations, review = defaultdict(dict), defaultdict(dict)
+    value = (result or {}).get("value") or {}
+    for group in value.get("groups", ()):
         for row in group["rows"]:
-            if (row.get("known_before_training") is not True or row.get("sleep_episode_complete") is not True
-                    or row.get("sleep_classification") != "main"
-                    or row.get("sleep_confirmation_known_before_training") is False):
+            if row.get("sleep_classification") != "main":
                 continue
-            revision = row.get("revision")
+            complete = row.get("sleep_episode_complete") is True
+            known = row.get("known_before_training")
+            confirmed = row.get("sleep_confirmation_known_before_training")
             episode = row["sleep_episode_id"]
-            claim = {"minutes": row["sleep_minutes"], "protocol": row.get("sleep_protocol"), "episode_id": episode,
+            claim = {"minutes": row["sleep_minutes"], "date": row.get("sleep_date"),
+                     "protocol": row.get("sleep_protocol"), "episode_id": episode,
                      "record_refs": row["sleep_source_record_ids"], "revisions": row.get("sleep_source_revisions", ()),
                      "available_at": row.get("sleep_available_at"), "ended_at": row.get("sleep_end")}
+            if complete and known is True and confirmed is not False:
+                destination = observations
+            else:
+                destination = review
+                # Only a unique, identified, complete night is usable for the
+                # late-import comparison. Fragments stay raw, with no pairing.
+                declaration = row.get("sleep_declaration") or {}
+                usable = (complete and (known is False or (known is True and confirmed is False))
+                          and _known_protocol(claim["protocol"], require_device=True)
+                          and claim["record_refs"] and claim["revisions"])
+                claim.update(complete=row.get("sleep_episode_complete"), known_before_training=known,
+                             confirmed_before_training=confirmed, confirmed_at=declaration.get("saved_at"),
+                             confirmation_id=declaration.get("id"), started_at=row.get("sleep_start"),
+                             training_started_at=row["training_started_at"],
+                             review_eligible=bool(usable))
             for record in row["record_refs"]:
-                observations[(str(record), revision)][episode] = claim
-    return {key: [by_episode[episode] for episode in sorted(by_episode)[:3]] for key, by_episode in observations.items()}
+                destination[(str(record), row.get("revision"))][episode] = claim
+    by_original = {key: [group[e] for e in sorted(group)] for key, group in observations.items()}
+    # Never select a winner among simultaneous device streams or ambiguous
+    # same-protocol candidates. Keep all source facts in STR-12.
+    ambiguous = {str(ref) for item in value.get("exclusions", ())
+                 if item.get("reason") == "multiple_or_no_main_sleep_events_no_unique_exposure"
+                 and item.get("episode_refs") for ref in item["record_refs"]}
+    unpaired = {}
+    for key, group in review.items():
+        if key not in observations and key[0] not in ambiguous and len(group) == 1:
+            unpaired[key] = next(iter(group.values()))
+    return by_original, unpaired
 
 
 def _physiology(context, body_revisions):
@@ -145,7 +177,7 @@ def _apply_context(rows, sleep, context=(), body_revisions=None, body_series=())
     from bisect import bisect_left
     from statistics import median
 
-    by_original = _sleep_index(sleep)
+    by_original, review = _sleep_index(sleep)
     sessions = (context or {}).get("sessions", {})
     body_revisions = body_revisions or {}
     # Calendar facts already separate sources/protocols and daily observations.
@@ -173,7 +205,10 @@ def _apply_context(rows, sleep, context=(), body_revisions=None, body_series=())
     physiology_cache, reference_cache, start_cache = {}, {}, {}
     for row in rows:
         if row["comparison_eligible"]:
-            row["sleep"] = by_original.get((row["id"], row["revision"]))
+            key = row["id"], row["revision"]
+            row["sleep"] = by_original.get(key)
+            if row.get("phase") == "in_period" and key in review:
+                row["retrospective_sleep"] = review[key]
         sid = str(row["session_id"])
         if visible := sessions.get(sid):
             if sid not in physiology_cache:
@@ -185,14 +220,21 @@ def _apply_context(rows, sleep, context=(), body_revisions=None, body_series=())
             # without becoming inputs to a pre-training comparison.
             row["late_body"] = [
                 {"metric": o.get("metric", default), "available_at": o["available_at"],
-                 "record_ref": o.get("id") or o.get("record_ref") or o.get("source_record_id")}
+                 "observed_at": end, "value": o.get("value"), "unit": o.get("unit"),
+                 "record_ref": ref, "record_refs": o.get("source_record_ids") or ([ref] if ref else []),
+                 "revision": body_revisions.get(ref), "source_protocol": o.get("source_identity") or o.get("protocol")}
                 for default, items in (("physiology", visible.get("physiology", ())),
                                        ("STATE-FATIGUE", visible.get("fatigue", ())),
                                        ("main_sleep_minutes", (event for group in visible.get("sleep", ())
                                                                for event in group.get("events", ()))))
                 for o in items if started and o.get("available_at") and instant(o["available_at"]) > started
                 and (end := o.get("end") or o.get("event_end") or o.get("observed_at"))
-                and instant(end) <= started]
+                and instant(end) <= started
+                for ref in (o.get("id") or o.get("record_ref") or o.get("source_record_id"),)]
+            if (row.get("phase") == "in_period" and not row.get("sleep") and not row.get("retrospective_sleep")
+                    and any(e.get("classification") == "unclassified" for group in visible.get("sleep", ())
+                            for e in group.get("events", ()))):
+                row["unclassified_sleep"] = True
             row["physiology"] = []
             for observed in physiology_cache[sid]:
                 stream = (observed["metric"], tuple(observed.get("source_protocol") or ()))
@@ -482,7 +524,10 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
                           "exercise_position", "set_started_at", "only_work_set", "prior_completed_work_sets", "attribution", "sleep", "physiology", "late_body",
                           "same_task_repeatability")
     if scope["kind"] in {"week", "month"}:
-        fingerprint_fields += ("planned_work_sets", "rest_planned", "rest_inferred", "stop_reason", "previous_actual_ref", "previous_actual_time", "previous_uncertain")
+        fingerprint_fields += ("body_mass_kg", "plan_revision", "planned_reps_min", "planned_reps_max",
+            "planned_load", "planned_load_unit", "planned_load_basis", "interrupted_by_missing_slot",
+            "retrospective_sleep", "unclassified_sleep", "planned_work_sets", "rest_planned", "rest_inferred",
+            "stop_reason", "previous_actual_ref", "previous_actual_time", "previous_uncertain")
     case = {"version": VERSION, "target_id": meta["target_id"], "target_label": meta["label_zh"], "scope": scope,
             "attribution": {"basis": sorted(bases),
                             "declarations": [unique[key] for key in sorted(unique)],
@@ -646,14 +691,14 @@ def prepare_report_inputs(multi, *, include_ordinary=True):
             output.append(_case(meta[target], target_scope, observations, plan or _observed_actions(observations),
                                 declarations, priority_missing=priority and not has_current, corrections=changes[target]))
     ordinary = {}
-    if include_ordinary and (scope["kind"] == "week" or not output):
+    if include_ordinary:
         from .report_observations import describe_case
 
         # Declarations partition the display only. Adjacency was established
         # before partitioning, so an omitted intervening group is a barrier.
         covered = {p["id"] for case in output for p in case["all_points"]}
         unassigned = [p for p in rows.values() if p["id"] not in covered]
-        if unassigned:
+        if unassigned and (scope["kind"] == "week" or any(p["phase"] == "in_period" for p in unassigned)):
             zone = ZoneInfo(scope["timezone"])
             for point in unassigned:
                 point["local_time"] = instant(point["occurred_at"]).astimezone(zone).strftime("%H:%M")

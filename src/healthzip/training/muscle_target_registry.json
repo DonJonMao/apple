@@ -1,7 +1,7 @@
 {
-  "registry_version": "muscle-target-registry-1.1.0",
+  "registry_version": "muscle-target-registry-1.2.0",
   "effective_from": "2026-12-03T00:00:00+00:00",
-  "scope": "phase1_chest_back_foundation",
+  "scope": "explicit_training_targets",
   "entities": [
     {
       "target_id": "muscle.pectoralis_major",
@@ -90,6 +90,86 @@
       "label_zh": "肱二头肌",
       "parent_id": null,
       "portion_is_independent_organ": false
+    },
+    {
+      "target_id": "group.quadriceps",
+      "kind": "muscle_group",
+      "label_en": "Quadriceps femoris",
+      "label_zh": "股四头肌群",
+      "parent_id": null,
+      "portion_is_independent_organ": false,
+      "introduced_version": "muscle-target-registry-1.2.0",
+      "effective_from": "2026-12-17T00:00:00+08:00",
+      "source_refs": [
+        "T01"
+      ],
+      "use": "explicit_training_goal_only"
+    },
+    {
+      "target_id": "group.hamstrings",
+      "kind": "muscle_group",
+      "label_en": "Hamstrings",
+      "label_zh": "腘绳肌群",
+      "parent_id": null,
+      "portion_is_independent_organ": false,
+      "introduced_version": "muscle-target-registry-1.2.0",
+      "effective_from": "2026-12-17T00:00:00+08:00",
+      "source_refs": [
+        "T01"
+      ],
+      "use": "explicit_training_goal_only"
+    },
+    {
+      "target_id": "muscle.gluteus_maximus",
+      "kind": "muscle",
+      "label_en": "Gluteus maximus",
+      "label_zh": "臀大肌",
+      "parent_id": null,
+      "portion_is_independent_organ": false,
+      "introduced_version": "muscle-target-registry-1.2.0",
+      "effective_from": "2026-12-17T00:00:00+08:00",
+      "source_refs": [
+        "T01"
+      ],
+      "use": "explicit_training_goal_only"
+    },
+    {
+      "target_id": "group.triceps_surae",
+      "kind": "muscle_group",
+      "label_en": "Triceps surae",
+      "label_zh": "小腿三头肌群",
+      "parent_id": null,
+      "portion_is_independent_organ": false,
+      "introduced_version": "muscle-target-registry-1.2.0",
+      "effective_from": "2026-12-17T00:00:00+08:00",
+      "source_refs": [
+        "T01"
+      ],
+      "use": "explicit_training_goal_only"
+    },
+    {
+      "target_id": "region.trunk",
+      "kind": "training_region",
+      "label_en": "Trunk stability",
+      "label_zh": "躯干稳定（训练区域）",
+      "parent_id": null,
+      "portion_is_independent_organ": false,
+      "introduced_version": "muscle-target-registry-1.2.0",
+      "effective_from": "2026-12-17T00:00:00+08:00",
+      "source_refs": [],
+      "use": "explicit_training_goal_only"
+    },
+    {
+      "target_id": "region.lower_limb",
+      "kind": "training_region",
+      "label_en": "Lower limb",
+      "label_zh": "下肢（训练区域）",
+      "parent_id": null,
+      "portion_is_independent_organ": false,
+      "introduced_version": "muscle-target-registry-1.2.0",
+      "effective_from": "2026-12-17T00:00:00+08:00",
+      "source_refs": [],
+      "use": "explicit_training_goal_only"
     }
   ],
   "source_refs": [

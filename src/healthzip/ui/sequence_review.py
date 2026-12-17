@@ -167,6 +167,7 @@ def render_exercise_progress(repo, catalog_id=None):
         work_point,
     )
     from healthzip.workflows.longitudinal import with_work_positions
+    from healthzip.workflows.recorded_progress import selected_work_progress
 
     records = repo.conn.execute(
         "SELECT e.id,e.session_id,e.catalog_id,e.position,s.name,s.started_at,s.session_date,"
@@ -378,6 +379,12 @@ def render_exercise_progress(repo, catalog_id=None):
                            "RIR": row.get("rir"), "RIR限定": "至少" if row.get("rir_qualifier") == "at_least" else None,
                            "停止原因": STOP_LABELS.get(row.get("stop_reason")), "组前休息（秒）": row.get("rest_recorded_s")})
     if previous:
+        pair = selected_work_progress(names[catalog_id], [attempts(entries[inst["id"]]) for _, inst in sources])
+        if pair and pair["kind"] != "separate":
+            pair_label = "最近两场" if current == completed[0]["id"] and previous == earlier[0]["id"] else "所选两场"
+            st.write(f"{pair_label} · {pair['title']}")
+            st.caption(pair["note"])
+
         def by_work_position(instance):
             # Align work positions as in the visible table. Preserve original
             # ordinals and IDs in the audit details and the stored session.

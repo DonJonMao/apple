@@ -28,7 +28,7 @@ from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
 
-VERSION = "calendar-multi-period-1.11"
+VERSION = "calendar-multi-period-1.12"
 # A chart/request revision cannot rename a physical track. Historical model
 # packets use its stable ID to bind the same original groups and positions.
 SERIES_IDENTITY = "calendar-multi-period-1.4"
@@ -324,13 +324,28 @@ def _training_context(events, rows):
         for row in items:
             work_prefix.append(work_prefix[-1] + (row.get("set_type") == "work"))
         for row in items:
+            # End order is visible in the ledger even when start order is unknown.
             count = bisect_left(ended, instant(row.get("started_at") or row["ended_at"]))
             instance = instances.get(row.get("session_exercise_id"), {})
             slots = (instance.get("planned") or {}).get("sets") or ()
+            work = [s for s in slots if s.get("set_type", "work") == "work"]
+            position = row.get("set_position", row.get("set_number"))
+            plan = row.get("planned") or {}
+            # A recorded work slot keeps its original ordinal, including holes.
+            # Never substitute an exercise-wide prescription or the next draft.
+            if (not plan and instance.get("revision") and row.get("set_type") == "work"
+                    and type(position) is int and 0 < position <= len(work)):
+                plan = work[position - 1]
             details[row["set_uuid"]] = {
+                "body_mass_kg": finite(row.get("body_mass_kg")),
+                "plan_revision": instance.get("revision") if work or plan else None,
+                "planned_reps_min": plan.get("reps_min"), "planned_reps_max": plan.get("reps_max"),
+                "planned_load": finite(plan.get("load_value")), "planned_load_unit": plan.get("load_unit"),
+                "planned_load_basis": plan.get("load_basis"),
                 "only_work_set": work_entries[row["session_id"]] == 1 and row.get("set_type") == "work",
                 "planned_work_sets": sum(s.get("set_type", "work") == "work" for s in slots) or None,
                 "exercise_position": instances.get(row.get("session_exercise_id"), {}).get("position"),
+                "prior_work_boundary": "set_start" if row.get("started_at") else "recorded_end",
                 "prior_completed_work_sets": work_prefix[count],
                 "prior_set_refs": [p["set_uuid"] for p in items[:count]],
                 "training_started_at": row.get("session_started_at"),
@@ -341,6 +356,7 @@ def _training_context(events, rows):
 def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=False):
     """Reuse canonical physical identity and all original set positions."""
     from healthzip.analytics.training_performance import ENDPOINTS, _series
+    from healthzip.analytics.weekly_observations import missing_slot_barriers
 
     from .longitudinal import with_work_positions
     from .report_reading import (
@@ -354,16 +370,19 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
     positioned = with_work_positions(rows)
     ordinary = ordinary_review([r for r in positioned if not r.get("conflicted")],
         {"start": windows[0]["start"], "end": windows[-1]["observed_end"]}, separate_protocols=separate_protocols)
-    context = _training_context(events, rows)
+    context = _training_context(events, positioned)
     raw_by_ref = {row["set_uuid"]: row for row in rows}
     output, transitions = [], []
     # Determine neighbours before splitting by load, protocol or equipment.
     # An intervening actual attempt also stops a comparison on return.
     moments = defaultdict(lambda: defaultdict(set))
+    visits = []
     for group in ordinary["series"]:
         key = group["exercise_id"], group["position"], group["set_type"]
         for point in group["points"]:
             moments[key][instant(point["date"])].add(point["session_id"])
+            if group["set_type"] == "work":
+                visits.append((key[0], point.get("session_exercise_id"), point["date"], key[1], point["record_id"]))
     for raw in positioned:
         if raw.get("completion_state") != "aborted" and not raw.get("conflicted"):
             continue
@@ -371,6 +390,10 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
         when = row.get("ended_at") or row.get("started_at")
         if when and not row.get("deleted_at"):
             moments[row.get("exercise_id"), row.get("set_position"), row.get("set_type")][instant(when)].add(row.get("session_id"))
+            if row.get("set_type") == "work":
+                visits.append((row.get("exercise_id"), row.get("session_exercise_id"), when,
+                               row.get("set_position"), row.get("set_uuid")))
+    interrupted = missing_slot_barriers(visits)
     order = {key: {at: i for i, at in enumerate(sorted(times))} for key, times in moments.items()}
     for group in ordinary["series"]:
         by_load = defaultdict(list)
@@ -405,7 +428,7 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
                 for ref in point.get("prior_set_refs", []) if ref in raw_by_ref and raw_by_ref[ref].get("set_type") == "work"})
             by_load[(p["load"], p["unit"], mode)].append(point)
         for left, right in zip(group["points"], group["points"][1:]):
-            if (left["load"] != right["load"] and all(times[instant(p["date"])] == 1 for p in (left, right))
+            if (right["record_id"] not in interrupted and left["load"] != right["load"] and all(times[instant(p["date"])] == 1 for p in (left, right))
                     and rank[instant(right["date"])] == rank[instant(left["date"])] + 1):
                 mode = left["physical_condition"].get("measurement_mode") or "repetitions"
                 field, endpoint_unit = ENDPOINTS.get(mode, (None, None))
@@ -417,7 +440,8 @@ def strength_facts(rows, events, windows, cutoff_time, *, separate_protocols=Fal
                     "summary": f"{group['exercise']}：{left['recorded_load']} {left['recorded_unit']} × {old if old is not None else '未记录'} → {right['recorded_load']} {right['recorded_unit']} × {new if new is not None else '未记录'} {display_unit}；RIR {rir_label(left)} → {rir_label(right)}。负荷已变，继续核对新负荷的重复完成情况，{explanation}。"})
         for (load, unit, mode), points in by_load.items():
             for left, right in zip(points, points[1:]):
-                if rank[instant(right["occurred_at"])] != rank[instant(left["occurred_at"])] + 1:
+                if (right["record_id"] in interrupted
+                        or rank[instant(right["occurred_at"])] != rank[instant(left["occurred_at"])] + 1):
                     right["interrupted"] = True
             outcome_unit = "次" if mode == "repetitions" else ENDPOINTS.get(mode, (None, None))[1]
             display_unit = outcome_unit_label(outcome_unit)
@@ -603,8 +627,8 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
             paired.append({"series_id": series["series_id"], "record_refs": point["record_refs"],
                 "date": point["date"], "session_id": point["session_id"], "session_context_ref": str(ctx["session_id"]),
                 "exercise_position": point.get("exercise_position"),
-                "prior_completed_work_sets": point.get("prior_completed_work_sets"),
-                "prior_set_refs": point.get("prior_set_refs", [])})
+                "prior_completed_work_sets": point.get("prior_completed_work_sets") if point.get("set_started_at") else None,
+                "prior_set_refs": point.get("prior_set_refs", []) if point.get("set_started_at") else []})
         if series.get("measurement_mode", "repetitions") != "repetitions":
             continue
         contrasts = []
@@ -621,16 +645,16 @@ def common_context(strength, episodes, subjective, timezone_name, *, body=(), se
                 **({"intervening_unpaired": True} if j > i + 1 else {}),
                 "session_id": b["session_id"], "previous_session_id": a["session_id"], "previous_date": a["date"], "date": b["date"],
                 "reps_change": b["value"] - a["value"],
-                "prior_work_sets_before": a.get("prior_completed_work_sets"),
-                "prior_work_sets_now": b.get("prior_completed_work_sets"),
+                "prior_work_sets_before": a.get("prior_completed_work_sets") if a.get("set_started_at") else None,
+                "prior_work_sets_now": b.get("prior_completed_work_sets") if b.get("set_started_at") else None,
                 "exercise_order_before": a.get("exercise_position"), "exercise_order_now": b.get("exercise_position"),
                 "rir_before": a["rir"], "rir_now": b["rir"],
                 "rir_before_label": rir_label(a), "rir_now_label": rir_label(b),
                 "rir_before_present": rir_present(a), "rir_now_present": rir_present(b),
                 "rir_change_bounds": dict(zip(("lower", "upper"), _rir_difference(a, b))),
                 "rir_comparison": "exact" if a["rir"] is not None and b["rir"] is not None else "bounded_cannot_compare_exactly" if rir_present(a) and rir_present(b) else "missing",
-                "prior_work_exercises_before": a.get("prior_work_exercises", []),
-                "prior_work_exercises_now": b.get("prior_work_exercises", [])})
+                "prior_work_exercises_before": a.get("prior_work_exercises", []) if a.get("set_started_at") else [],
+                "prior_work_exercises_now": b.get("prior_work_exercises", []) if b.get("set_started_at") else []})
         weak = [p for p in contrasts if p["reps_change"] < 0]
         extra = [p for p in weak if p["prior_work_sets_before"] is not None
                  and p["prior_work_sets_now"] is not None and p["prior_work_sets_now"] > p["prior_work_sets_before"]]

@@ -37,7 +37,7 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
 
 
-REPORT_VERSION = "joint-period-report-4.28.0"
+REPORT_VERSION = "joint-period-report-4.29.0"
 DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
@@ -478,20 +478,22 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                 knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
                 selection=selected_context, case_is_current=attribution_current)
         # The action-only projection is local. Never send it as a muscle case.
-        if period == "week" or cases or ordinary or not period_window["training"]["completed_work_sets"]:
-            from .report_reading import build_observation_summary
+        from .report_reading import build_observation_summary
 
-            multi_period["observation_summary"] = build_observation_summary(
-                cases, period_window, body_series=multi_period.get("body", ()), period=period,
-                ordinary=ordinary, attempts=attempts, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
-            summary = multi_period["observation_summary"]
-            annotate_stopped_sets(summary, attempts, _mark)
-            if summary["targets"]:
-                multi_period["findings"] = [t["conclusion"] for t in summary["targets"]]
-            if not attempts and period == "week" and not summary["coverage"]["recorded_work_sets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
-                summary["brief"]["action"] = multi_period["focus"]
-            if (summary["actions"] and summary["targets"]) or not summary["coverage"]["recorded_work_sets"]:
-                multi_period["focus"] = summary["brief"]["action"]
+        multi_period["observation_summary"] = build_observation_summary(
+            cases, period_window, body_series=multi_period.get("body", ()), period=period,
+            ordinary=ordinary, attempts=attempts, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
+        summary = multi_period["observation_summary"]
+        from .work_inventory import bind_inventory
+
+        annotate_stopped_sets(summary, attempts, _mark)
+        bind_inventory(summary, multi_period, calendar_facts)
+        if summary["targets"]:
+            multi_period["findings"] = [t["conclusion"] for t in summary["targets"]]
+        if not attempts and period == "week" and not summary["coverage"]["recorded_work_sets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
+            summary["brief"]["action"] = multi_period["focus"]
+        if (summary["actions"] and summary["targets"]) or not summary["coverage"]["recorded_work_sets"]:
+            multi_period["focus"] = summary["brief"]["action"]
         payload["multi_period"] = multi_period
     from healthzip.knowledge.claim_status import frozen_claim_references
     payload["current_claim_refs"] = frozen_claim_references(questions=questions, runs=())

@@ -353,3 +353,41 @@ body [data-testid=stMain] .hz-decisions button.hz-slot-compare {
   text-align:center;background:var(--hz-selected);border-radius:.65rem;font-size:.92rem
 }
 .hz-slot-compare strong {color:var(--hz-accent)}
+
+/* A signed month overview and drill-downs by exercise instance. */
+.hz-overview {margin-bottom:.9rem}
+.hz-overview>strong {display:block;font-size:1.36rem;margin:.25rem 0 .48rem;line-height:1.25}
+.hz-changes,.hz-directory {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:.35rem .95rem}
+.hz-directory {margin:.65rem 0;align-items:start}
+.hz-directory>.hz-caption {grid-column:1/-1;margin:.1rem .3rem}
+.hz-entry {background:var(--hz-card);border:1px solid var(--hz-rim);border-radius:1rem;padding:0 .9rem}
+.hz-entry>summary {color:var(--hz-text);line-height:1.48}
+.hz-entry>summary::marker {color:var(--hz-accent)}
+.hz-entry>summary .hz-note {display:block;font-weight:500}
+.hz-check {margin:.55rem auto .78rem;color:var(--hz-muted)}
+.hz-visits {margin-top:.55rem}
+body [data-testid=stMain] .hz-decisions button:is(.hz-highlight-line,.hz-visit){
+  display:grid;align-items:center;grid-template-columns:minmax(2.6rem,auto) 1fr auto;
+  gap:.55rem;width:100%;border-top:1px solid var(--hz-grid);padding:.43rem .1rem
+}
+.hz-kind,.hz-visit>strong {font-size:.92rem;font-weight:675;color:var(--hz-accent)}
+body [data-testid=stMain] .hz-decisions button:is(.hz-overview-body,.hz-next-check){
+  display:block;width:100%;padding:.56rem .05rem;border-top:1px solid var(--hz-grid)
+}
+.hz-overview-body .hz-caption {margin-bottom:.28rem}
+.hz-next-check>strong {color:var(--hz-accent)}
+.hz-decisions :is(summary,button):focus-visible {outline:3px solid var(--hz-accent);outline-offset:2px}
+@media (max-width:22rem) {
+  body [data-testid=stMain] .hz-decisions button:is(.hz-highlight-line,.hz-visit){grid-template-columns:1fr auto;gap:.15rem}
+  .hz-highlight-line .hz-kind,.hz-visit>strong {grid-column:1/-1}
+}
+body [data-testid=stMain] .hz-indexed .hz-headline button.hz-finding {text-wrap:balance}
+.hz-overview>.hz-note {margin:.4rem 0}
+.hz-directory .hz-entry>summary {padding:.6rem 0}
+@media (max-width:30rem) {
+  body [data-testid=stMain] .hz-indexed .hz-headline {font-size:1.28rem;line-height:1.38}
+  .hz-entry>summary .hz-note {display:inline-block;margin-inline-start:.4rem}
+}
+@media (max-width:939px) {
+  .hz-current .hz-grid.hz-single {grid-template-areas:"facts" "task" "plot"}
+}

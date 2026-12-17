@@ -23,10 +23,14 @@ def _body_references(refs):
                     and all(isinstance(ref, str) and ref.strip() for ref in group) for group in refs))
 
 
-def _known_protocol(identity):
+def _known_protocol(identity, *, require_device=False):
     if not isinstance(identity, (list, tuple)) or len(identity) != 4:
         return False
-    source, _, protocol, _ = identity
+    source, device, protocol, _ = identity
+    # Cross-task claims and late-arrival review require an identified device.
+    # Keep the established same-task, same-stream protocol rule separate.
+    if require_device and (not isinstance(device, str) or device.strip().casefold() in {"", "unknown", "unspecified"}):
+        return False
     # Source stream identities preserve missing protocol IDs. Matching two
     # unknown values is not evidence that the measurement protocol was equal.
     if not isinstance(source, str) or not source.strip() or source.startswith("unknown_source:"):
@@ -73,11 +77,12 @@ def cross_target_review(cases):
                         # next-step priority anchored to an old falling pair.
                         if role == "support" and pair["to_ref"] != latest:
                             continue
-                        if (not _known_protocol(pair.get("source_protocol"))
+                        if (not _known_protocol(pair.get("source_protocol"), require_device=True)
                                 or not _body_references(pair.get("body_refs"))):
                             continue
                         identity = {key: pair[key] for key in (
                             "from_date", "to_date", "source_protocol", "body_refs", "body_before", "body_after")}
+                        identity["body_revisions"] = pair.get("body_revisions")
                         identity["metric"] = metric
                         group = groups.setdefault(canonical_hash(identity), {**identity, "supports": {}, "counterexamples": {}})
                         task = {"target_id": case["target_id"], "target_label": case["target_label"],

@@ -208,7 +208,7 @@ def verify_exposure_mapping(review, mapping, *, condition, exercise_id, definiti
     if mapping.get("rights_status") != "approved_for_product":
         return verdict("unresolved", "mapping_rights_not_cleared")
     target = mapping.get("target_id")
-    if target is not None and (not isinstance(target, str) or target not in muscle_target_ids()):
+    if target is not None and (not isinstance(target, str) or target not in muscle_target_ids(for_mapping=True)):
         return verdict("unresolved", "mapping_target_unregistered")
     if condition and any(condition.get(key) not in (None, value) for key, value in (
         ("exercise_id", exercise_id), ("definition_version", definition_version),
@@ -453,7 +453,7 @@ def _restore_pre_review_snapshot(mapping, exercise_id, definition_version, bound
         or not (mapping["applicability_status"] is True or mapping["applicability_status"] == "unresolved")
         or not isinstance(role, str) or role not in PARTICIPATION_ROLES
         or (role == "unknown" and target is not None)
-        or (role != "unknown" and (not isinstance(target, str) or target not in muscle_target_ids(include_retired=True)))
+        or (role != "unknown" and (not isinstance(target, str) or target not in muscle_target_ids(for_mapping=True, include_retired=True)))
     ):
         raise TrainingError("早期 Phase 1 肌肉关系快照缺少原版本或适用记录")
     recorded = freeze_mapping({

@@ -645,6 +645,19 @@ def _condition_details(svc, exercise, key, old, basis, confirmed):
     }
 
 
+def _target_choices(key, targets):
+    from healthzip.training.ontology import muscle_target_registry
+
+    labels = {row["target_id"]: row["label_zh"] for row in muscle_target_registry()["entities"]}
+    existing = targets.get("muscle_target_ids", [])
+    options = list(dict.fromkeys([*labels, *existing]))
+    chosen = st.multiselect("动作训练目标（可选）", options, default=existing,
+                            format_func=lambda value: labels.get(value, value), key=key)
+    if chosen or "muscle_target_ids" in targets:
+        return {**targets, "muscle_target_ids": chosen}
+    return targets
+
+
 def _targets(key, mode="repetitions"):
     count = st.number_input("计划组数", min_value=1, value=1, key=key + "_count")
     low = (
@@ -992,7 +1005,10 @@ def _templates(svc):
     if item:
         try:
             condition = _condition_form(svc, item, "template_condition")
-            targets = _targets("template_targets", item["recording_mode"])
+            targets = _target_choices(
+                f"template_goals_{selected}_{item['exercise_id']}",
+                _targets("template_targets", item["recording_mode"]),
+            )
         except ValueError:
             st.info("请输入有效的数字目标。")
             return
@@ -1014,6 +1030,9 @@ def _templates(svc):
                 f"{i + 1}. {svc.get_exercise(entry['exercise_id'], entry.get('definition_version'))['name']} · {len(entry.get('targets', {}).get('sets', []))} 组"
             )
             with st.expander(f"修改第 {i + 1} 个动作的目标与顺序"):
+                goals = _target_choices(
+                    f"template_goals_edit_{selected}_{current['version']}_{i}", entry.get("targets", {})
+                )
                 revised = st.data_editor(
                     entry.get("targets", {}).get("sets", []),
                     num_rows="dynamic",
@@ -1021,7 +1040,7 @@ def _templates(svc):
                 )
                 if st.button("保存目标修改", key=f"template_targets_save_{selected}_{i}"):
                     items = list(current["items"])
-                    items[i] = {**entry, "targets": {**entry.get("targets", {}), "sets": revised}}
+                    items[i] = {**entry, "targets": {**goals, "sets": revised}}
                     if _act(
                         svc.update_template, selected, name, items, base_revision=current["version"]
                     ):

@@ -56,6 +56,8 @@ def _paired_rest(old, new):
 
 def compare_work_sets(previous_rows, current_rows, *, chronological=False):
     """Two actual sequences. Match original ordinal, variant and load, without choosing a best set."""
+    from healthzip.analytics.report_observations import exact_reserve
+
     periods = [[row for row in rows if row.get("completion_state") == "completed"
                 and row.get("set_type") == "work" and not row.get("deleted_at")]
                for rows in (previous_rows, current_rows)]
@@ -99,8 +101,7 @@ def compare_work_sets(previous_rows, current_rows, *, chronological=False):
         rest_old, rest_new, rest_method = _paired_rest(old, new)
         comparable_reps = comparable and all(row.get("reps") is not None for row in (old, new))
         same_reps = old.get("reps") is not None and old["reps"] == new.get("reps")
-        exact_rir = all(row.get("rir") is not None and row.get("rir_qualifier") != "at_least"
-                        for row in (old, new))
+        old_rir, new_rir = exact_reserve(old), exact_reserve(new)
         pairs.append({"set_number": number, "previous_set_id": old["set_uuid"],
             "current_set_id": new["set_uuid"], "comparable": comparable, "condition_check": condition,
             "previous_load_value": old.get("load_value"), "previous_load_unit": old.get("load_unit"),
@@ -111,7 +112,7 @@ def compare_work_sets(previous_rows, current_rows, *, chronological=False):
             "reps_change": new["reps"] - old["reps"] if comparable_reps else None,
             "same_reps_load_change": delta["recorded_change"] if same_reps and not restricted else None,
             "change_unit": delta["recorded_unit"],
-            "rir_change": new["rir"] - old["rir"] if comparable and exact_rir else None,
+            "rir_change": new_rir - old_rir if comparable and None not in (old_rir, new_rir) else None,
             "previous_rest_s": rest_old, "current_rest_s": rest_new, "rest_basis": rest_method,
             "target_limited": all(row.get("stop_reason") in {"plan_target", "planned_stop"}
                                   for row in (old, new))})

@@ -401,10 +401,11 @@ def load_label(value, unit, basis):
         return "徒手／无外加负荷"
     if value is None:
         return "负荷未记录"
-    if unit == "level":
+    if unit in {"level", "stack_level"}:
         return ("助力" if basis == "assistance_setting" else "") + f"第 {_n(value)} 档"
     prefix = {"per_hand": "每只", "per_implement": "每只", "per_dumbbell_kg": "每只",
               "per_hand_kg": "每只", "total_external": "合计外重", "external_total_kg": "合计外重",
+              "added_load_kg": "附重", "dumbbells_total_kg": "哑铃合计", "single_implement_kg": "单件",
               "plates_per_side_kg": "每侧片重", "assistance_setting": "助力"}.get(basis, "")
     return f"{prefix}{_n(value)} {unit or '单位未记录'}"
 
@@ -432,6 +433,9 @@ def change_reading(fact, *, short=False):
     if not s["recent"]:
         text = f"{when(points[-1])} 记录 {last}"
         if s["last_eligible_ref"] != s["latest_ref"]:
+            if fact["unit"] == "s" and set(points[-1].get("limitations", ())) == {
+                    "outcome_series_condition_or_protocol_unknown"}:
+                return text + "，仅记录时长，比较协议待确认"
             return text + "，末次受执行条件、质量或实例限制，不用于判升降"
         return text + ("，前后记录不能唯一比较" if s["excluded_transitions"] else "，跨场记录不足")
     if fact.get("order_changed") and s["pattern"] != "recorded_equal":

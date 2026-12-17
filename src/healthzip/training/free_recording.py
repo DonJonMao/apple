@@ -111,7 +111,9 @@ def attach_options(svc, session, cutoff):
     if (session.get("template_id") or session.get("deleted_at")
             or session.get("session_status") not in {"in_progress", "paused", "draft"}):
         return
-    free = [item for item in session["exercises"] if not item.get("planned")
+    # Picking a target alone declares attribution, never a prescribed task.
+    free = [item for item in session["exercises"]
+            if not set(item.get("planned") or {}).difference({"muscle_target_ids"})
             and not any(r.get("planned") for r in item["sets"])]
     if not free:
         return

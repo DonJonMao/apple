@@ -34,7 +34,7 @@ def _plain_origins(graph):
             f"第 {mark['set_position'] or '待核对'} 组 · {mark['load']} · {actual} · "
             f"自报余力 {mark.get('rir_label') or '未填'}"
         )
-        if graph["version"] == VERSION:
+        if graph["version"] in {VERSION, "working-set-graph-6"}:
             rest = mark.get("rest_seconds")
             label += f" · 实际休息 {rest:g} 秒" if rest is not None else " · 实际休息未填"
             label += " · 组开始 " + (mark.get("set_started_at") or "未记")
@@ -55,6 +55,7 @@ def graph_html(report, summary, *, preview=False):
         "working-set-graph-3",
         "working-set-graph-4",
         "working-set-graph-5",
+        "working-set-graph-6",
     }:
         return ""
     window = summary["window"]
@@ -69,7 +70,7 @@ def graph_html(report, summary, *, preview=False):
         coverage=summary["coverage"],
         brief=summary["brief"],
     )
-    if graph["version"] == VERSION:
+    if graph["version"] in {VERSION, "working-set-graph-6"}:
         data["timezone"] = window.get("timezone")
     raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     compressed = len(raw) > 256 * 1024
@@ -84,7 +85,7 @@ def graph_html(report, summary, *, preview=False):
     if compressed:
         brief = summary.get("brief") or {}
         fallback = [brief.get(k) for k in ("finding", "body", "action", "safety", "update")]
-        if graph["version"] in {VERSION, "working-set-graph-5"}:
+        if graph["version"] in {VERSION, "working-set-graph-6", "working-set-graph-5"}:
             # Keep the next step visible even if the chart contains many
             # tied or unconfirmed endpoints. Signed prose remains below.
             fallback = [brief.get(k) for k in ("action", "safety", "update")]

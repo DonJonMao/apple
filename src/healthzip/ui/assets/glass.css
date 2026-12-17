@@ -321,3 +321,9 @@ body [data-testid=stLinkButton] a[aria-disabled=true] {
   color:var(--hz-muted)!important;background:var(--hz-control)!important;
   border-style:dashed!important;opacity:1!important;text-decoration:none
 }
+
+/* Keep the menu together when zoom leaves less than one line for both actions. */
+@container navigation (max-width:14rem) {
+  body .st-key-app_header [data-testid=stHorizontalBlock] {flex-wrap:wrap;justify-content:center}
+  body .st-key-app_header [data-testid=stColumn]:nth-child(2) {flex:1 1 6rem}
+}

@@ -71,6 +71,7 @@ function harness() {
   return { click, input, state, commands, acknowledge, openPicker, snapshot, render,
     html: () => app.innerHTML,
     flushTimers: () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(fn => fn()); },
+    target: value => appEvents.input({ target: { dataset: { local: 'catalogTarget' }, value } }),
     search: value => appEvents.input({ target: { dataset: { search: 'catalog' }, value } }),
   };
 }
@@ -482,4 +483,54 @@ test('restricted non-work originals retain their role, recorded zero and revisio
   assert.match(h.html(),/data-history-set-id="warm" data-revision="3">[^<]*热身组<br>\s*20 kg × 0 次/);
   assert.match(h.html(),/data-history-set-id="work" data-revision="4">[^<]*第 1 个工作组/);
   assert.equal(h.commands().length,0);
+});
+
+test('optional work start survives a lost receipt without submitting or erasing in-flight values', () => {
+  const h = harness(), row = h.snapshot.session.exercises[0].sets[0];
+  fillDraft(h);
+  assert.match(h.html(), /data-action="start-set"/);
+  h.click('start-set',row.set_uuid);
+  const first = h.commands().at(-1);
+  assert.equal(first.action, 'start_set');
+  assert.equal(first.payload.instance_id, 'original-instance');
+  assert.equal(first.payload.base_revision, 1);
+  assert.equal(first.payload.set_id, row.set_uuid);
+  assert.ok(Number.isFinite(Date.parse(first.payload.started_at)));
+  assert.equal(first.payload.changes, undefined);
+  h.click('start-set',row.set_uuid);
+  assert.equal(h.commands().at(-1).id, first.id);
+  h.click('retry');
+  assert.equal(h.commands().at(-1).id, first.id);
+  assert.equal(h.commands().at(-1).payload.started_at, first.payload.started_at);
+  h.input('reps','9');
+  Object.assign(row, {revision:2,completion_state:'in_progress',started_at:first.payload.started_at});
+  // The acknowledgement snapshot is taken after the click. A frozen
+  // snapshot would rewind the component's display clock at the receipt.
+  h.snapshot.now = new Date(Date.parse(first.payload.started_at) + 1000).toISOString();
+  h.acknowledge('start_set',row);
+  assert.match(h.html(), /data-action="cancel-set-start"/);
+  h.click('complete-set',row.set_uuid);
+  const save = h.commands().at(-1);
+  assert.equal(save.action,'save_set');
+  assert.equal(save.payload.base_revision,2);
+  assert.equal(save.payload.changes.rir,'0');
+  assert.equal(save.payload.changes.reps,'9');
+  assert.equal(save.payload.changes.started_at, undefined);
+  assert.ok(Date.parse(save.payload.ended_at) >= Date.parse(first.payload.started_at));
+});
+
+test('returning to an existing exercise discards the uncommitted target', () => {
+  const h = harness();
+  h.snapshot.target_choices = {'group.hamstrings':'腘绳肌群'};
+  h.openPicker();
+  h.target('group.hamstrings');
+  h.click('catalog-existing','original-instance');
+  h.openPicker();
+  h.click('catalog-select','new-action');
+  assert.equal(h.commands().at(-1).payload.exercises[0].target_id, undefined);
+  h.acknowledge('add_exercises');
+  h.openPicker();
+  h.target('group.hamstrings');
+  h.click('catalog-select','original-action');
+  assert.equal(h.commands().at(-1).payload.exercises[0].target_id, 'group.hamstrings');
 });

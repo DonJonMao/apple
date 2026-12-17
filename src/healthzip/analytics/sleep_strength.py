@@ -24,7 +24,7 @@ from healthzip.science.state import (
 
 from .body_metrics import _rows
 
-VERSION = "pretraining-sleep-original-work-set-1.3"
+VERSION = "pretraining-sleep-original-work-set-1.4"
 RELATIONSHIP = "sleep_before_same_load_original_work_position_actual_repetitions"
 
 # Eligibility limits for an implementation shortcut, never analysis limits.
@@ -182,7 +182,12 @@ def _reference(episode, episodes, timezone_name, baseline_days):
         and (e["episode_complete"] is True if episode["classification"] == "main"
              else e["episode_complete"] == episode["episode_complete"])
         and start <= instant(e["event_end"]) < end
-        and e["episode_id"] != episode["episode_id"]]
+        and e["episode_id"] != episode["episode_id"]
+        # The reference clock is the beginning of the evaluated wake day,
+        # even when several nights arrived together just before publication.
+        and e.get("available_at") and not e.get("historical_visibility_unknown")
+        and instant(e["available_at"]) <= end
+        and (not e.get("user_confirmation") or instant(e["user_confirmation"]["saved_at"]) <= end)]
     # One independent local wake date per source is the reference unit. An
     # ambiguous pair of main episodes is retained in the audit, not averaged.
     by_day = defaultdict(list)
@@ -244,6 +249,12 @@ def _summary(group):
     prefix = f"{group['title']}：{group['candidate_session_count']} 个候选场次中，{n} 场配到训练前睡眠，来自 {exposure_count} 个{exposure_label}。"
     if not rows:
         return prefix + "逐场缺项与剔除原因保留；尚无可配对原值。"
+    review_count = sum(bool(p.get("review_only")) for p in rows)
+    if review_count:
+        prefix += f"其中 {review_count} 场的记录或确认在练前不可用，仅供回看，不进入练前分组及共同变化统计。"
+        rows = [p for p in rows if not p["review_only"]]
+        if not rows:
+            return prefix
     reps = [p["reps"] for p in rows]
     rirs = [p["rir"] for p in rows]
     load_text = f"{group['load']:g} {group['load_unit']}" if group["load"] is not None else "已记录自重口径"
@@ -455,14 +466,17 @@ def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_e
                     "sleep_source_record_ids": episode["source_record_ids"], "sleep_source_revisions": episode.get("source_revisions", []),
                     "sleep_available_at": episode.get("available_at"), "known_before_training": known,
                     "sleep_declaration": confirmation,
+                    "review_only": known is not True or bool(confirmation and instant(confirmation["saved_at"]) > started),
                     "sleep_confirmation_known_before_training": (instant(confirmation["saved_at"]) <= started if confirmation else None),
                     "sleep_24h_observed_minutes": sleep_24h_minutes,
                     "sleep_24h_source_record_ids": list(sleep_24h_ids),
                     "sleep_classification": episode["classification"], "sleep_episode_complete": episode["episode_complete"],
                     "sleep_protocol": episode["protocol"], "sleep_observation_text": _sleep_observation_text(episode, at),
                     "reference": reference, "classification": reference["position"],
-                    "exercise_position": point.get("exercise_position"), "prior_completed_work_sets": point.get("prior_completed_work_sets"),
-                    "prior_set_refs": point.get("prior_set_refs", []), "rest_seconds": point.get("rest_seconds"),
+                    "exercise_position": point.get("exercise_position"),
+                    "prior_completed_work_sets": point.get("prior_completed_work_sets") if point.get("set_started_at") else None,
+                    "prior_set_refs": point.get("prior_set_refs", []) if point.get("set_started_at") else [],
+                    "rest_seconds": point.get("rest_seconds"),
                     "unrecorded_confounders": "unknown_not_assumed_absent",
                     **prior_training.get(str(point["session_id"]), {})}
                 streams[(protocol, episode["classification"], episode["episode_complete"])].append(row)
@@ -483,7 +497,7 @@ def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_e
                 row["previous_sleep_paired_session_elapsed_hours"] = previous_pair[str(row["session_id"])]
             buckets = {}
             for label in ("shorter", "typical", "longer", "reference_unavailable", "incomplete_main", "completeness_unknown"):
-                items = [p for p in rows if p["classification"] == label]
+                items = [p for p in rows if not p["review_only"] and p["classification"] == label]
                 reps = [p["reps"] for p in items]
                 buckets[label] = {"session_count": len({p["session_id"] for p in items}),
                     "distinct_sleep_nights": (len({p["sleep_episode_id"] for p in items if p["sleep_episode_complete"] is True})
@@ -493,16 +507,19 @@ def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_e
                     "dates": [p["date"] for p in items], "record_refs": [r for p in items for r in p["record_refs"]]}
             short, typical = buckets["shorter"], buckets["typical"]
             difference = short["median_reps"] - typical["median_reps"] if short["reps"] and typical["reps"] else None
-            counter = [p for p in rows if p["sleep_classification"] == "main" and p["sleep_episode_complete"] is True
-                and p["classification"] == "shorter" and typical["median_reps"] is not None and p["reps"] >= typical["median_reps"]]
-            support = [p for p in rows if p["sleep_classification"] == "main" and p["sleep_episode_complete"] is True
-                and p["classification"] == "shorter" and typical["median_reps"] is not None and p["reps"] < typical["median_reps"]]
+            counter = [p for p in rows if not p["review_only"] and p["sleep_classification"] == "main"
+                and p["sleep_episode_complete"] is True and p["classification"] == "shorter" and typical["median_reps"] is not None and p["reps"] >= typical["median_reps"]]
+            support = [p for p in rows if not p["review_only"] and p["sleep_classification"] == "main"
+                and p["sleep_episode_complete"] is True and p["classification"] == "shorter" and typical["median_reps"] is not None and p["reps"] < typical["median_reps"]]
             adjacent = [{"previous_session_id": a["session_id"], "session_id": b["session_id"],
                 "previous_record_refs": a["record_refs"], "record_refs": b["record_refs"],
                 "from_date": a["date"], "to_date": b["date"], "reps_difference": b["reps"] - a["reps"],
                 "sleep_minutes_difference": b["sleep_minutes"] - a["sleep_minutes"],
                 "independence": "overlapping_adjacent_descriptions_not_independent_experiments"}
-                for a, b in zip(rows, rows[1:])]
+                for a, b in zip(rows, rows[1:])
+                if not a["review_only"] and not b["review_only"]
+                and a["date"] != b["date"] and a["sleep_episode_id"] != b["sleep_episode_id"]
+                and str(b["previous_comparable_session_id"]) == str(a["session_id"])]
             limits = ["固定前24实际小时召回；优先唯一已声明主睡眠，否则仅唯一未分类观测事件；小睡不替代主睡眠。",
                 "个人参考是前28本地日同设备/协议/睡眠口径的有效日期；缺日不补零，四分位范围不是测量误差或个人目标。",
                 "实际 RIR、动作位置、前序工作组和已知休息保留；未知疾病、饮酒和压力不填成无。",

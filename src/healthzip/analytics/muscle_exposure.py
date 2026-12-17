@@ -360,7 +360,7 @@ def build_muscle_exposure(repo, *, cutoff_time, window_start, window_end, user_i
               "mapping_schema_version": MAPPING_SCHEMA_VERSION, "window_start": window_start,
               "window_end": window_end, "cutoff_time": cutoff_time, "usage_scope": usage_scope,
               "limitations": list(LIMITATIONS)}
-    entities = registry["entities"]
+    entities = [r for r in registry["entities"] if r.get("use") != "explicit_training_goal_only"]
     profiles = []
     for entity in entities:
         target_id = entity["target_id"]

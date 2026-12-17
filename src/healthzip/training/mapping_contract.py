@@ -122,7 +122,7 @@ def validate_candidate_mapping(
     target = result["target_id"]
     if target is None and result["participation_role"] != "unknown":
         raise TrainingError("非 unknown 映射必须提供 target_id")
-    if target is not None and (not _text(target) or target not in muscle_target_ids(include_retired=historical)):
+    if target is not None and (not _text(target) or target not in muscle_target_ids(for_mapping=True, include_retired=historical)):
         raise TrainingError("映射 target_id 不在稳定 Muscle Target 注册表")
     conditions = result.get("applicability_conditions")
     if not isinstance(conditions, dict) or conditions.keys() - CONDITION_ALIASES.keys():

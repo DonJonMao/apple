@@ -15,6 +15,35 @@ from .report_observations import (
 )
 
 
+def missing_slot_barriers(entries):
+    """Return original refs whose prior instance of this movement omitted the slot.
+
+    Work ordinals already exclude warmups. Look across loads before selecting a
+    series, otherwise a lighter two-set visit vanishes from the third-set history.
+    Tied visits are a block, never ordered by database id.
+    """
+    visits = defaultdict(lambda: defaultdict(list))
+    for exercise, instance, when, slot, ref in entries:
+        if exercise and instance and when and slot:
+            visits[exercise][instance].append((instant(when), slot, ref))
+    interrupted = set()
+    for instances in visits.values():
+        ordered = sorted(instances.values(), key=_min_time)
+        seen, previous = set(), set()
+        for _, group in groupby(ordered, key=_min_time):
+            actual = [entry for visit in group for entry in visit]
+            for _, slot, ref in actual:
+                if slot in seen and slot not in previous:
+                    interrupted.add(ref)
+            previous = {slot for _, slot, _ in actual}
+            seen.update(previous)
+    return interrupted
+
+
+def _min_time(visit):
+    return min(at for at, _, _ in visit)
+
+
 def bind_neighbors(rows, inventory, *, end=None):
     """Find *actual* predecessors before selecting a load, device or attribution.
 
@@ -22,19 +51,27 @@ def bind_neighbors(rows, inventory, *, end=None):
     attempt absent from the comparable series. Never step over a removed target.
     """
     tracks = defaultdict(list)
+    entries = []
     for row in rows.values():
         tracks[row["exercise_id"], row["set_position"]].append(row)
+        entries.append((row["exercise_id"], row.get("session_exercise_id"), row["occurred_at"],
+                        row["set_position"], row["id"]))
     for raw in inventory:
         if str(raw.get("set_uuid")) in rows or raw.get("set_type") != "work":
+            continue
+        if (raw.get("deleted_at") or raw.get("session_deleted_at")
+                or (raw.get("completion_state") not in {"completed", "aborted"} and not raw.get("conflicted"))):
             continue
         when = raw.get("ended_at") or raw.get("started_at")
         if not when or (end and instant(when) >= instant(end)) or raw.get("completion_state") in {"skipped", "deleted"}:
             continue
         row = flatten_record(raw)
         task = (row.get("exercise_id"), row.get("set_position"))
+        entries.append((task[0], row.get("session_exercise_id"), when, task[1], str(raw["set_uuid"])))
         if task in tracks:
             tracks[task].append({"id": str(raw["set_uuid"]), "session_id": raw["session_id"],
                                  "occurred_at": when, "absent": True})
+    interrupted = missing_slot_barriers(entries)
     for track in tracks.values():
         track.sort(key=lambda p: instant(p["occurred_at"]))
         ambiguous = ambiguity(track)
@@ -50,6 +87,9 @@ def bind_neighbors(rows, inventory, *, end=None):
                     point["limitations"] = sorted(set(point["limitations"]) | {ambiguous[point["id"]]})
                 point["previous_actual_ref"] = previous[0]["id"] if len(previous) == 1 else None
                 point["previous_actual_time"] = previous[0]["occurred_at"] if previous else None
+                if previous and point["id"] in interrupted:
+                    point["interrupted_by_missing_slot"] = True
+                    point["previous_uncertain"] = True
                 if len(previous) > 1 or (previous and previous[0]["id"] in ambiguous):
                     point["previous_uncertain"] = True
             previous = group

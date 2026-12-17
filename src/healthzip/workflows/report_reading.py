@@ -75,8 +75,11 @@ def _current_report_explanations(longitudinal, current_sessions, bounds):
         lines.append("RIR 缺失或只有范围的记录仍保留；实际努力程度能否比较有待核对。")
     fact = next((item for item in longitudinal.get("body_training_associations", ())
                  if item["relationship_id"] == "sleep_before_strength"), {})
-    paired = {str(pair["outcome"]["session_id"]) for series in fact.get("series", ())
-              for pair in series.get("pairs", ()) if elapsed(pair)}
+    current = [pair for series in fact.get("series", ()) for pair in series.get("pairs", ()) if elapsed(pair)]
+    paired = {str(p["outcome"]["session_id"]) for p in current if not p.get("review_only")}
+    review = {str(p["outcome"]["session_id"]) for p in current if p.get("review_only")}
+    if review:
+        lines.append(f"另有 {len(review)} 场的睡眠记录或主睡眠身份在练前未能核实，仅供回看。")
     if paired:
         lines.insert(0, f"本期有 {len(paired)} 场同条件训练可核对前置睡眠。配对描述保留组前休息、动作顺序和努力程度的限制。")
     return lines
@@ -324,8 +327,8 @@ def _monthly_links(evidence, claims, facts, shared, focus):
                 if not selected or entry["metric"] not in {"main_sleep_minutes", "resting_heart_rate_bpm"}:
                     continue
                 if entry["refs"][-1] not in trail and not any(
-                        p["outcome_after"] > p["outcome_before"] and p["to_ref"] == entry["refs"][-1]
-                        for p in selected["counterexamples"]):
+                        p["to_ref"] == entry["refs"][-1]
+                        for p in (*selected["support"], *selected["counterexamples"])):
                     continue
         links[role].append(i)
     return links
@@ -335,9 +338,11 @@ def _record(p, display):
     return {**{k: p.get(k) for k in (
         "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
         "exercise_id", "exercise", "exercise_position", "prior_completed_work_sets", "set_position",
+        "body_mass_kg", "plan_revision", "planned_reps_min", "planned_reps_max",
+        "planned_load", "planned_load_unit", "planned_load_basis",
         "set_started_at", "rest_inferred", "rest_planned", "rpe", "rpe_scale", "planned_work_sets",
         "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rir_qualifier", "rest_seconds", "rest_recorded_method", "sleep",
-        "physiology", "comparison_eligible", "limitations", "late_body", "mode", "phase", "source_event_id",
+        "physiology", "comparison_eligible", "limitations", "late_body", "retrospective_sleep", "mode", "phase", "source_event_id",
         "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display}
 
 
@@ -449,8 +454,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     groups = list(cases)
     if ordinary:
         groups.append({**ordinary, "target_id": None, "target_label": "按动作看"})
-    if weekly:
-        groups, sources = _scoped_tracks(groups)
+    groups, sources = _scoped_tracks(groups)
     inventory = {p["id"]: p for case in groups for f in case["descriptive_facts"] for p in f["points"]}
     historical = [f["exercise"] for case in groups for f in case["descriptive_facts"] if f["reference"]["records"]]
     claims, primary_refs = [], set()
@@ -535,7 +539,7 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                 p = inventory[ref]
                 sleep_nights.update(instant(s["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date().isoformat()
                                     for s in p.get("sleep") or () if p["phase"] == "in_period" and s.get("ended_at"))
-                physical = sources[sid] if weekly else sid
+                physical = sources[sid]
                 records[p["id"]] = _record(p, fact["display_exercise"] if p["series_id"] == physical else p["exercise"])
         for action in case.get("observation_actions", ()):
             actions.setdefault(action["id"], {**action, "reading_version": 3, "target_id": tid})
@@ -735,6 +739,10 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         from .report_synthesis import bind_month_scopes
 
         bind_month_scopes(graph["scopes"], targets, brief, claims, actions, focus)
+    if graph and not weekly:
+        from .work_inventory import summarize_unassigned
+
+        summarize_unassigned(graph["scopes"], brief, claims, actions, focus, ordered)
     if weekly or targets:
         if weekly:
             links = _brief_links(evidence, references)
@@ -778,15 +786,21 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             p["record_group"] = ("current" if p["phase"] == "in_period" else
                                  "comparison" if p["id"] in primary_refs else "context")
         ordered.sort(key=lambda p: ("current", "comparison", "context").index(p["record_group"]))
+    if not weekly and groups:
+        from .month_body_review import bind_body_review
+
+        extra["body_review"] = bind_body_review(graph, ordered, brief, body, evidence, all_facts, sources)
+    if weekly or targets:
         for item in [*evidence, *actions]:
             item["series_id"] = sources.get(item["series_id"], item["series_id"])
         for item in [*targets, *bound_claims]:
             item["series_ids"] = [sources.get(sid, sid) for sid in item["series_ids"]]
+    if weekly:
         extra.update(period_label=week_label(window, sessions, last_date), comparison_sleep_nights=len(pair_dates))
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-13", "period": period, "window": window, "targets": targets,
+    return {"version": "observation-reading-14" if graph else "observation-reading-13", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
@@ -930,7 +944,9 @@ def observation_summary_lines(summary):
         return ["### " + opening[3:], "", brief["finding"], brief["body"], "",
                 "### 下一步", "", brief["action"], brief["safety"], brief["update"],
                 *("- " + item for item in summary["body"] if item != brief["body"]), *_record_table(summary)]
-    lines = [opening, "", brief["finding"], "", brief["body"], "",
+    from .work_inventory import inventory_lines, progress_lines
+
+    lines = [opening, "", *inventory_lines(summary), "", brief["finding"], "", brief["body"], "",
              "## 下一步", "", brief["action"], brief["safety"], brief["update"], ""]
     if not summary["targets"]:
         # The five existing report sections remain intact for ordinary records.
@@ -969,7 +985,18 @@ def observation_summary_lines(summary):
         lines += ["", "## 任务表现与训练负担", "",
                   f"本期 {coverage['sessions']} 场、{coverage['recorded_work_sets']} 个已记录工作组。"
                   "工作组数不等于局部有效组数，也不能单独说明耐受情况。"]
+    lines += ["", *progress_lines(summary)]
+    scopes = (summary.get("graph") or {}).get("scopes", ())
+    compact = {scope["target_id"] for scope in scopes
+               if not weekly and scope.get("synthesis") == "progress" and scope.get("progress")
+               and (all(item["missing"] for item in scope["progress"])
+                    or all(len(row["refs"]) == 1 for row in scope["rows"]))}
     for target in groups:
+        if target["target_id"] in compact:
+            # Original per-set values and evidence follow in the appendix.
+            # Each load/slot has just one visit or the same unconfirmed protocol.
+            lines += ["", target["limitation"]]
+            continue
         lines += ["", "### " + (target["label"] if weekly else target.get("headline", target["label"])), ""]
         if target["conclusion"] not in brief["finding"]:
             lines.append(target["conclusion"])
@@ -1016,6 +1043,16 @@ def observation_reference_lines(summary):
         for obs in [*(p["sleep"] or []), *(p["physiology"] or [])]:
             refs = tuple(obs.get("record_refs") or [obs.get("record_ref")])
             sources.setdefault(refs, obs)
+    review = summary.get("body_review", {})
+    late = defaultdict(list)
+    for ref, mark in (summary.get("graph") or {}).get("marks", {}).items():
+        for note in mark.get("late_observations", ()):
+            late[note].append(str(index[ref]))
+    for note, rows in late.items():
+        lines.append(f"- 第 {'、'.join(rows)} 行 · {note}")
+    for item in [*review.get("retrospective", ()), *review.get("other_sleep", ())]:
+        positions = "、".join(str(index[ref]) for ref in item["refs"])
+        lines.append(f"- 第 {positions} 行 · {item['reading']} · " + " · ".join(item["sources"]))
     from .report_graph import graph_lines
     lines.extend(graph_lines(summary.get("graph"), summary.get("period")=="week"))
     publications = {}

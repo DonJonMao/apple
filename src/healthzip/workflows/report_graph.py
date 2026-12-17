@@ -17,7 +17,7 @@ from .report_highlights import annotate_month
 from .report_reading import _parallel_values, outcome_unit_label, rir_label
 from .report_synthesis import summarize
 
-VERSION = "working-set-graph-6"
+VERSION = "working-set-graph-7"
 
 
 def _aligned(f, week):
@@ -57,6 +57,10 @@ def _restriction(before, after):
         return cause
     if instant(before["occurred_at"]) == instant(after["occurred_at"]):
         return "同刻，先后不明"
+    if "outcome_series_condition_or_protocol_unknown" in after.get("limitations", ()):
+        return "执行协议待核，按实记时长或距离分开看"
+    if after.get("interrupted_by_missing_slot"):
+        return "中间场次未记录这一组位，分段看"
     if any("repeated_session_instance" in p.get("limitations", ()) for p in (before, after)):
         return "同场有重复动作，先核对动作实例"
     if missing_labels(before) or missing_labels(after):
@@ -237,10 +241,10 @@ def _annotations(body, inventory):
             a, b = pair["from_ref"], pair["to_ref"]
             unit = {"主睡眠": "分钟", "静息心率": "bpm"}.get(label, "ms")
             relation = (
-                "对照（表现持平）"
-                if pair["outcome_after"] == pair["outcome_before"]
-                else "反例"
+                "反例"
                 if pair in item["counterexamples"]
+                else "对照（表现持平）"
+                if pair["outcome_after"] == pair["outcome_before"]
                 else "共同变化"
                 if pair in item["support"]
                 else "对照"
@@ -346,6 +350,8 @@ def _mark(point):
             "load_unit",
             "load_basis",
             "source_event_id",
+            "body_mass_kg", "plan_revision", "planned_reps_min", "planned_reps_max",
+            "planned_load", "planned_load_unit", "planned_load_basis",
             "comparison_eligible",
         )
     }
@@ -973,6 +979,8 @@ def _weekly_table(rows, marks):
 def _month_proof(scope, primary):
     # For redistribution the evidence is a vector at *both* ends. For a
     # change of direction the contiguous run, including the turn, is needed.
+    if scope.get("synthesis") == "progress":
+        return [ref for item in scope["progress"] for ref in item["refs"]]
     if scope.get("order"):
         return scope["order"]["refs"]
     vectors = list(scope.get("highlight", {}).get("refs", ()))

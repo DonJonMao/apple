@@ -17,7 +17,7 @@ from .plan_comparison import (
     range_text,
 )
 
-VERSION = "pretraining-reading-10"
+VERSION = "pretraining-reading-11"
 _UNITS = {"repetitions": "次", "s": "秒", "m": "米"}
 _SIDE = {"left": "左侧", "right": "右侧"}
 
@@ -804,7 +804,10 @@ def _observe(selection, position):
         if relevant and "review_training_protocol_incompatible" in relevant["comparison_limitations"]:
             return ("核对节奏、努力和实际休息，留下可比起点。", "原始记录仍在，执行条件尚未确认一致。", "条件一致后再比较同一工作组。")
         if relevant and "review_interrupted_sequence" in relevant["comparison_limitations"]:
-            return ("核对顺序与此前做完的组，按新条件另记起点。", "近期有不可比记录。", "同条件下再有实绩才看变化。")
+            if not relevant["points"][-1].get("set_started_at"):
+                return ("选“开始本组”再记录次数和实际休息。", "上次缺组开始时刻，组前完成量待核实。",
+                        "有同条件实绩后再核对变化。")
+            return ("核对顺序与此前做完的组，再记录本次实绩。", "近期有不可比记录。", "同条件下再有实绩才看变化。")
         return ("记录实际负荷、完成量和休息，留下可比起点。", "相同条件下的可比记录还不够。", "下次同条件下核对同一组位。")
     group = _groups([position])
     direction = _recent(relevant)
@@ -877,6 +880,10 @@ def _today_action(action, selection, position):
         return (f"{plan}先核对安排。{first}如实记录。",
                 "本场条件和上次不同。", "只用当前条件下的实绩继续比较，另记实际调整。")
     if receipt := selection["receipts"].get(position):
+        if receipt["kind"] == "recorded":
+            return (f"{name}第 {position} 组，上次记录 {receipt['sequence']}。{receipt['prompt']}",
+                    "只核对原组记录与本次计划下限，不据此判断表现变化。",
+                    "按计划记录各组，开始时刻和实际休息齐全后再核对同条件变化。")
         return (f"上次关注{name}第 {position} 组，{receipt['sequence']}。{receipt['prompt']}",
                 "次数分别来自两场实绩，不把计划休息当作实际休息。",
                 "前序训练和执行条件能核对后，再比较这个组位。")
@@ -1019,10 +1026,75 @@ def _select_all(actions, observations):
             t["position"]: receipt for t in selected["tracks"]
             if (receipt := _pending_receipt(item, selected, t))
         }
+        if not (selected["receipts"] or selected["changes"] or selected["ambiguous"] or _state_limited(item)):
+            for t in selected["tracks"]:
+                if note := _recorded_plan_note(item, selected, t):
+                    selected["receipts"][t["position"]] = note
         selected["groups"] = list(_group_rows(item, selected))
         selected["falling"] = [t for t in selected["tracks"] if _recent(t) == "fall"
                                and t["position"] in selected["comparisons"]]
     return selections
+
+
+def _recorded_sets(selection, track):
+    """Work ordinals in one instance, independent of execution chronology."""
+    last = track["points"][-1]
+    refs = []
+    for i in range(1, track["position"]):
+        other = selection["recent"].get(i)
+        if not other or not _ordinary(other) or other["load_basis"] != track["load_basis"]:
+            return []
+        point = other["points"][-1]
+        if (not last.get("session_exercise_id") or point.get("ambiguous") or point.get("target_change")
+                or point.get("value") is None or point["position"] != i
+                or any(point.get(k) != last.get(k) for k in (
+                    "session_id", "session_exercise_id", "recorded_load", "recorded_unit", "side"))):
+            return []
+        refs.append({k: point[k] for k in ("id", "revision", "value", "position", "session_exercise_id")})
+    return refs
+
+
+def _recorded_plan_note(item, selection, track):
+    """Retain a signed focus without admitting it to comparisons or follow-up."""
+    pos, point = track["position"], track["points"][-1]
+    if (not _ordinary(track) or point.get("set_started_at") or _recent(track)
+            or not point["comparison_eligible"] or point.get("ambiguous") or point.get("target_change")
+            or point.get("position") != pos or point.get("value") is None):
+        return None
+    prior = [o["prior_observation"] for o in selection["observations"]
+             if o["set_position"] == pos and o["status"] == "baseline_ineligible"
+             and o["plan_status"] == "selected" and (o.get("prior_observation") or {}).get("was_focus")
+             and not any(o.get(k) for k in ("baseline_revision_change", "interrupted", "historical_additions"))]
+    if len(prior) != 1 or any(prior[0]["baseline"].get(k) != point.get(k) for k in ("id", "revision", "value")):
+        return None
+    plan = selection["plans"][pos]
+    target, condition = plan["target"], item["condition"]
+    lower, upper = finite(target.get("reps_min")), finite(target.get("reps_max"))
+    if (target.get("set_type", "work") != "work" or lower is None or lower <= point["value"]
+            or (upper is not None and upper < lower) or track["load_basis"] in (None, "", "unknown")
+            or track["load_basis"] != target.get("load_basis") or track["load_basis"] != condition.get("load_basis")
+            or not track["equipment_instance_id"] or track["equipment_instance_id"] != condition.get("equipment_instance_id")
+            or track["training_protocol"] != condition.get("reference_protocol") or point.get("side") != condition.get("side")
+            or not target.get("load_unit") or target["load_unit"] != point.get("recorded_unit")
+            or finite(target.get("load_value")) is None or finite(target["load_value"]) != finite(point.get("recorded_load"))):
+        return None
+    refs = _recorded_sets(selection, track)
+    prompt = f"本次计划 {_plan_text(target)}，上次距本次下限差 {lower - point['value']:g} 次。"
+    if refs:
+        prompt += f"上次{_groups(range(1, pos))}记录合计 {sum(r['value'] for r in refs):g} 次。"
+    rest = point.get("rest_recorded_s")
+    if rest is not None:
+        method = "手记" if point.get("rest_recorded_method") == "manual" else "记录"
+        prompt += f"本组上次实际休息{method} {rest:g} 秒。"
+    prompt += "缺组开始时刻，组前完成量待核实。轮到本组时点“开始本组”，不为追次数改计划。"
+    return {"instance_id": item["instance_id"], "exercise_position": item["position"],
+            "set_position": pos, "set_uuid": plan["set_uuid"], "revision": plan["revision"],
+            "load": _track_load(track), "label": selection["label"], "kind": "recorded",
+            "records": [{k: point[k] for k in ("id", "revision", "date", "session_exercise_id", "value")}],
+            "sequence": _dated_values([point]), "prompt": prompt, "previous": "",
+            "recent_direction": None, "relation": None, "missing_start": True,
+            "recorded_sets": refs, "preceding_sets": [],
+            "source_question_ids": [prior[0]["source_id"]], "sources": prior[0].get("sources", [])}
 
 
 def _pending_receipt(item, selection, track):
@@ -1142,7 +1214,8 @@ def _watch_item(item, selection, track):
         if limit:
             kind, prompt = "plan", limit[0]
         elif evidence["relation"] == "below":
-            prompt = f"先核对今天的计划（{range_label(evidence)}）。" + prompt
+            gap = evidence["lower"] - values[-1]
+            prompt = f"先核对今天的计划（{range_label(evidence)}），上次距本次下限差 {gap:g} 次。" + prompt
         if kind == "fall":
             prompt += "同条件回升会削弱回落判断。"
     waiting = (not limited and any(o["prior_observation"].get("was_focus") and o["status"] == "awaiting_observation"

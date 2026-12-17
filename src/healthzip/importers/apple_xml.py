@@ -458,8 +458,8 @@ def import_apple_zip(
                         if energy_change:
                             energy = counts.setdefault("workout_energy", {"backfilled": 0, "pending": 0})
                             energy[energy_change] = energy.get(energy_change, 0) + 1
-                        for field, num in added.items():
-                            counts["new_children"][field] += num
+                        for child_kind, num in added.items():
+                            counts["new_children"][child_kind] += num
                     elif existing and "ActivitySummary" in backfill_tags:
                         repo.conn.execute("""UPDATE activity_summary SET metadata_json=?
                                           WHERE summary_date=? AND metadata_json='{}' AND import_batch_id IN

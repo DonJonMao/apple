@@ -578,6 +578,7 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
         "active_sessions": [_summary(svc, row, zone) for row in svc.list_sessions(active_only=True)],
         "session": session, "templates": [{"id": item["id"], "name": item["name"]} for item in svc.list_templates()],
         "regions": state["regions"], "equipment_types": state["equipment_types"],
+        "target_choices": {t["target_id"]: t["label_zh"] for t in muscle_target_registry()["entities"]},
         "catalog": state.get("catalog"), "history": state.get("history"),
         "advice": advice, "advice_job": state.get("advice_job_public"),
         "session_review": session_review,
@@ -639,8 +640,10 @@ def _add_exercises(svc, payload, event_id):
             # As in TrainingService.start_session, all rows of this single
             # atomic operation share its visibility timestamp. Nested public
             # mutations would have later timestamps than the parent snapshot.
+            target = item.get("target_id") if isinstance(item, dict) else None
+            plan = {"muscle_target_ids": [target]} if target is not None else {}
             svc._insert_exercise(current["id"], instance_id, exercise_id, condition,
-                {}, position + index, exercise["definition_version"], bound_at=now,
+                plan, position + index, exercise["definition_version"], bound_at=now,
                 anatomy_from_plan=True, reuse_approved_anatomy=True)
             svc._insert_set(instance_id, _event(eid, f"blank:{index}"), {}, {}, now)
             existing.add(exercise_id)
@@ -658,11 +661,51 @@ def _copy_values(source):
     return {key: source.get(key) for key in COPY_FIELDS if source.get(key) is not None}
 
 
-def _save_set(svc, payload, event_id):
+def _click_time(value, session, received):
+    """Use the clock captured by the click, including a delayed offline delivery."""
+    if not value:
+        raise TrainingError("缺少本组操作时刻，请核对后通过组详情补录")
+    when = timestamp(value)
+    actual = datetime.fromisoformat(when)
+    if actual > datetime.fromisoformat(received) or (
+        session.get("started_at") and actual < datetime.fromisoformat(session["started_at"])
+    ):
+        raise TrainingError("操作时间超出本场范围，请核对时钟或通过组详情补录")
+    return when
+
+
+def _set_start(svc, payload, event_id, received, *, cancel):
+    row = svc.get_set(payload["set_id"])
+    revision = _revision(payload)
+    session = _require_active(svc, row["session_id"])
+    instance = svc.get_session_exercise(payload["instance_id"])
+    if (row.get("deleted_at") or row.get("ended_at")
+            or row["session_exercise_id"] != instance["id"]
+            or instance.get("deleted_at") or instance.get("replaced_by_instance_id")):
+        raise TrainingError("动作或组状态已变，请核对当前记录")
+    if cancel:
+        if row["completion_state"] != "in_progress" or not row.get("started_at"):
+            raise TrainingError("仅可撤销正在进行的本组开始记录")
+        changes = {"started_at": None, "completion_state": "draft"}
+    else:
+        when = _click_time(payload.get("started_at"), session, received)
+        role = payload.get("set_type", row["set_type"])
+        if row["completion_state"] == "in_progress" and row.get("started_at") == when and (
+            row["revision"] == revision + 1 and row["set_type"] == role
+        ):
+            return {**row, "already_started": True}
+        if row["completion_state"] != "draft" or row.get("started_at"):
+            raise TrainingError("本组已有记录，请从详情核对时间")
+        changes = {"started_at": when, "completion_state": "in_progress", "set_type": role}
+    return svc.edit_set(row["set_uuid"], changes, base_revision=revision, event_id=event_id)
+
+
+def _save_set(svc, payload, event_id, received):
     current = svc.get_set(payload["set_id"])
     if current.get("deleted_at"):
         raise TrainingError("此组已删除，请先撤销删除")
-    if svc._session(current["session_id"]).get("deleted_at"):
+    session = svc._session(current["session_id"])
+    if session.get("deleted_at"):
         raise TrainingError("所属训练已删除，请先撤销删除再更正记录")
     changes = deepcopy(payload.get("changes") or {})
     if set(changes) - MAIN_FIELDS:
@@ -690,7 +733,9 @@ def _save_set(svc, payload, event_id):
         _require_active(svc, current["session_id"])
     if payload.get("complete"):
         changes["completion_state"] = "completed"
-    elif current.get("completion_state") != "completed":
+        if "ended_at" in payload and not payload.get("correction"):
+            changes["ended_at"] = _click_time(payload["ended_at"], session, received)
+    elif current.get("completion_state") not in {"completed", "in_progress"}:
         changes["completion_state"] = "draft"
     # Service merges only supplied fields into the current actual record,
     # preserving hidden quality/pain/relations/times and planned targets.
@@ -707,7 +752,7 @@ def _apply_session_review_option(svc, payload, state, event_id, *, checking):
     return command(payload, current_session_id=current, context_id=state.get("context_id"), event_id=event_id)
 
 
-def _dispatch(svc, action, p, state, event_id):
+def _dispatch(svc, action, p, state, event_id, received):
     if action in {"apply_session_review_option", "check_session_review_option"}:
         return _apply_session_review_option(svc, p, state, event_id, checking=action == "check_session_review_option")
     if action == "start_session":
@@ -760,8 +805,10 @@ def _dispatch(svc, action, p, state, event_id):
         _require_active(svc, p["session_id"])
         return svc.reorder_exercises(p["session_id"], p["instance_ids"],
             base_revision=_revision(p), event_id=event_id)
+    if action in {"start_set", "cancel_set_start"}:
+        return _set_start(svc, p, event_id, received, cancel=action == "cancel_set_start")
     if action == "save_set":
-        return _save_set(svc, p, event_id)
+        return _save_set(svc, p, event_id, received)
     if action == "abort_session":
         current = _require_active(svc, p["session_id"])
         return svc.update_session(current["session_uuid"],
@@ -893,7 +940,7 @@ def handle_command(repo, command, state):
             # One wrapper ledger entry makes retrying the whole batch or timer
             # safe even after the browser/Streamlit session was recreated.
             def apply(old, eid, now):
-                result = _dispatch(svc, action, p, state, _event(eid, "operation"))
+                result = _dispatch(svc, action, p, state, _event(eid, "operation"), now)
                 return {"status": result.get("status", "saved"), "data": result}
 
             saved = svc._mutate("workbench_command", "ui_command", identity,
