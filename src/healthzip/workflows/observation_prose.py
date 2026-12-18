@@ -146,15 +146,20 @@ def target_reading(facts, *, claims=None):
     if not order and all(_direction(f) == "level" for f in facts):
         order = [f for f in facts if f["order_note"] and not f.get("condition_split") and not f.get("unconfirmed")]
     parts = []
+    def context(text):
+        parts.append(text)
+        if claims is not None:
+            claims.append(dict(role="finding", text=text + "。", series_ids=[]))
+
     common = shared_change(facts)
     if common:
         parts.append(common)
         if claims is not None:
             claims.append(dict(role="finding", text=common + "。", series_ids=[f["series_id"] for f in facts]))
     if order:
-        parts.append("先看动作顺序")
+        context("先看动作顺序")
     elif divergent:
-        parts.append("近期方向不同")
+        context("近期方向不同")
     for (_, position), group in unconfirmed.items():
         from .report_attempts import actual_label
 
@@ -179,7 +184,7 @@ def target_reading(facts, *, claims=None):
         kind = "器械改变" if len(devices - {None, "", "unknown"}) > 1 else "负荷或执行条件改变"
         if kind == "器械改变":
             known = [label for label in known if label != "器械"]
-        parts.append(kind + ("（" + "、".join(known) + "）" if known else "") + "，分开看，不能跨条件判升降")
+        context(kind + ("（" + "、".join(known) + "）" if known else "") + "，分开看，不能跨条件判升降")
     for group in groups.values():
         first = group[0]
         subject = first["order_note"] if first in order else _names(group)
@@ -298,6 +303,17 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
     """Choose the question to test from scope, execution and matching pairs."""
     safety = "仅在计划有安排、状态如常且热身正常时观察。有不适就停，明显疲劳或热身异常按原规则调整。"
     followups = [a for a in actions if a.get("prior_observation")]
+    def section(target, selected):
+        if claims is None:
+            return target["label"] + "相关动作 · " + target_reading(selected)[0]
+        prefix = (target["headline"] + "。" if target is targets[0]
+                  else target["label"] + "相关动作 · ")
+        claims.append(dict(role="finding", text=prefix, series_ids=[]))
+        if len(target["series_ids"]) == len(selected):
+            claims.extend(target["_parts"])
+            return prefix + target["conclusion"]
+        return prefix + target_reading(selected, claims=claims)[0]
+
     if not targets and not followups:
         empty = not training.get("completed_work_sets")
         return "start", {
@@ -320,19 +336,22 @@ def brief_reading(targets, actions, overall, facts, training, *, claims=None):
             update = "原条件下回升会削弱继续下降的判断。各项分开复核。"
     elif overall["pairs"]:
         joint, body = _joint_reading(overall)
-        finding = "".join(t["label"] + "相关动作 · " + t["conclusion"] for t in targets) + joint
+        finding = "".join(section(t, [facts[s] for s in t["series_ids"]]) for t in targets) + joint
+        if claims is not None:
+            claims.append(dict(role="finding", text=joint, kind="shared",
+                               series_ids=[s for t in targets for s in t["series_ids"]]))
         focus = "overall"
         action = "先核对当天感受、热身和近期整体安排，再分别看同条件表现。"
         update = "若只有一项回升，就分开复核，减少对共同原因的依赖。"
     else:
         main = targets[0]
         relevant = [facts[sid] for sid in main["series_ids"]]
-        finding = main["label"] + "相关动作 · " + main["conclusion"]
+        finding = section(main, relevant)
         seen = set(main["series_ids"])
         for other in targets[1:]:
             extra = [facts[sid] for sid in other["series_ids"] if sid not in seen]
             if extra:
-                finding += other["label"] + "相关动作 · " + target_reading(extra)[0]
+                finding += section(other, extra)
                 seen.update(other["series_ids"])
         falling = [f for f in relevant if _direction(f) == "fall"]
         moving = falling or [f for f in relevant if _direction(f) == "rise"] or relevant

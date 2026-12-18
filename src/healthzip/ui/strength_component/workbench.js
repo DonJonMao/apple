@@ -115,6 +115,7 @@
           if(local){for(const field of Object.keys(sent)){if(Object.hasOwn(local.values,field)&&norm(local.values[field])===norm(sent[field]))delete local.values[field];}
             if(Number.isInteger(r.data?.revision)){
               local.base_revision=r.data.revision;
+              delete local.conflictId;
               if(ui.endRequested && ui.discardReviewed && Object.hasOwn(ui.discardReviewed,row.set_uuid))
                 ui.discardReviewed[row.set_uuid]=r.data.revision;
             }local.dirty=Object.keys(local.values).length>0;
@@ -185,10 +186,33 @@
       ui.lastError=null;ui.failedCommand=null;
       if(p.options.reviewForm){ui.formReview??={};ui.formReview[p.options.reviewForm]={revision:current()?.revision,name:current()?.name,notes:sessionNotes(current()),session_rpe:current()?.session_rpe,scale:current()?.session_rpe_scale,duration:current()?.duration_seconds};}
       if(p.options.reviewConflict){ui.conflictReview??={};const row=rowById(p.options.reviewConflict);if(row)ui.conflictReview[p.options.reviewConflict]={revision:row.revision,server:{...row}};}
-      if(p.command.action==='save_set'&&ui.conflictReview)delete ui.conflictReview[p.command.payload.set_id];
+      if(['save_set','keep_current_set'].includes(p.command.action)){
+        const id=p.command.payload.set_id;
+        delete ui.conflictReview?.[id];
+        delete ui.setConflicts?.[id];
+        if(p.command.action==='keep_current_set'){
+          const row=rowById(id),local=row&&ui.drafts[identity(row)];
+          if(local){
+            // The choice can discard only the exact inputs visible when clicked.
+            for(const [key,value] of Object.entries(p.options.reviewed||{})){
+              if(local.values[key]===value)delete local.values[key];
+            }
+            local.base_revision=r.data.revision;
+            local.dirty=Object.keys(local.values).length>0;
+            if(!local.dirty){delete ui.drafts[identity(row)];delete ui.editing[id];}
+          }
+          notice={kind:'ok',text:'已保留另一处保存的记录。'};
+        }
+      }
     }else{
       const message=r.message||r.error||'保存失败，输入已保留。';
       ui.lastError={action:p.command.action,set_id:p.command.payload.set_id,message,conflicted:r.status==='conflicted'||r.status==='conflict'};
+      if(ui.lastError.conflicted&&['save_set','keep_current_set','start_set','cancel_set_start'].includes(p.command.action)){
+        const id=p.command.payload.set_id;
+        ui.setConflicts??={};
+        ui.setConflicts[id]={...ui.lastError,conflictId:r.data?.conflict_id};
+        delete ui.conflictReview?.[id];
+      }
       notice={kind:'error',text:message};ui.failedCommand=p.command.action==='apply_session_review_option'?null:p.command;ui.endRequested=false;delete ui.discardReviewed;
       const form=p.command.action==='end_session'?'finish':p.command.action==='update_session'?(Object.hasOwn(p.command.payload.changes||{},'notes')?'notes':'rename'):null;if(form){ui.formErrors??={};ui.formErrors[form]={message,conflicted:ui.lastError.conflicted};}
     }
@@ -292,7 +316,9 @@
     if(history.status==='history_not_comparable'&&(history.reason_codes||[]).some(v=>v.startsWith('daily_missing_')))
       return '历史实记，条件待核对';
     if(['history_not_comparable','conditions_differ','different_conditions'].includes(history.status))return '有历史，条件不同';
-    if(history.latest_session&&(history.records||[]).length)return '上次实际完成';
+    if(history.latest_session&&(history.records||[]).length)
+      return history.last_work_actuals?.some(row=>!history.records.some(r=>r.set_uuid===row.set_uuid))?
+        '最近可比场次的实记':'上次实际完成';
     return '暂无可核对的历史参考';
   }
   function goalReading(goals,labels) {
@@ -1134,7 +1160,7 @@
       ['跳过',all.filter(r=>r.completion_state==='skipped').length],
       ['未完成',all.filter(r=>['draft','in_progress'].includes(r.completion_state)).length],
     ].filter(([,n],i)=>n||!i).map(([label,n])=>label+' '+n+' 组').join(' · ');
-    const lines=[],alerts=[],decreases=[],watch=[];
+    const lines=[],alerts=[],decreases=[],watch=[],completedWork=[];
     for(const inst of list){
       const basis=inst.load_label||'重量口径待核对';
       for(const row of sets(inst)){
@@ -1151,11 +1177,13 @@
           row.stop_reason==='technical_limit'||['technique_limited','invalid','restricted'].includes(row.quality_status)?'动作受限':''].filter(Boolean);
         let value='';
         if(done||stopped){
-          value=(change&&before?`<span>上次 ${esc(before.reps)} 次 → 本次 </span>`:'')+observation(row);
+          const check={title,inst,row};
+          if(done&&row.set_type==='work')completedWork.push(check);
+          value=(done&&before?`<span>最近可比 ${date(before.ended_at)} · ${observation(before)}<br>本次 </span>`:'')+observation(row);
           if(row.rest_recorded_s!=null)value+=' · 组前实休 '+esc(row.rest_recorded_s)+' 秒';
-          if(limited)alerts.push(title);
-          else if(delta<0)decreases.push(title);
-          else if(context?.watch)watch.push(title);
+          if(limited)alerts.push(check);
+          else if(delta<0)decreases.push(check);
+          else if(context?.watch)watch.push(check);
         }else if(status==='skipped')value='已跳过 · 未做';
         else value=pendingInput(row)?'草稿未完成 · '+observation(row):'仍待记录 · 未填实绩';
         const state=notice.join('、')||change||(done?'已完成':'');
@@ -1169,10 +1197,15 @@
         </li>`);
       }
     }
-    const next=alerts[0]||decreases[0]||watch[0];
-    const missing=list.some(inst=>inst.condition?.missing_comparability_fields?.length);
-    const message=next?'下次优先核对'+next+(alerts.length?'的限制和当天感受。':'，一起记实际休息和余力。'):
-      missing?'下次先核对器械和重量口径，也可直接记实际值。':'下次按相同条件记录实绩和余力。';
+    const next=alerts[0]||decreases[0]||watch[0]||completedWork[0];
+    const missing=next?.inst.condition?.missing_comparability_fields||[];
+    const labels=missing.map(key=>key==='mechanically_relevant_settings'?'动作设置':freeFields[key]||'动作条件');
+    const message=!next?'未记录完成的工作组，可先核对本次实记。':alerts.length?
+      '下次先核对'+next.title+'的限制和当天感受。':labels.length?
+      '下次练'+next.title+'时，核对'+labels.join('、')+'，再记录实际值。':
+      roleNumber(next.inst,next.row)===1?
+      '下次练'+next.title+'时，记下实际完成量和自报余力，再与这组对照。':
+      '下次练'+next.title+'时，记一下组前休息多久，再对照这组的实绩和余力。';
     return `<section id="session-result" class="session-result form-panel" data-testid="session-result">
       <h2>${s.deleted_at?'已删除的训练':s.session_status==='aborted'?'本次训练中止':'本场记录'}</h2>
       <p>${esc(counts)}</p>
@@ -1343,7 +1376,19 @@
     const context=work?view.set_context?.[row.set_uuid]:null;
     const aligned=context&&context.position===roleNumber(inst,row);
     const prev=aligned&&context.previous;
-    const prior=prev?`上次 · ${date(prev.ended_at)} · ${observation(prev)}`:'';
+    const actual=aligned&&context.last_actual;
+    const merged=actual&&prev&&actual.set_uuid===prev.set_uuid&&actual.revision===prev.revision;
+    const reference=(title,source)=>{
+      if(!source)return '';
+      const scope=[source.equipment||'器械待确认',freeSides[source.side],loadBasisLabels[source.load_basis]];
+      return `<div class="record-last" data-source-set="${esc(source.set_uuid)}" data-revision="${esc(source.revision)}">
+        <span>${title} · ${date(source.ended_at||source.started_at)}</span>
+        <span>${observation(source)}</span>
+        <small>${esc(scope.filter(Boolean).join(' · '))}${source.rest_recorded_s!=null?' · 组前实休 '+esc(source.rest_recorded_s)+' 秒':''}</small></div>`;
+    };
+    const prior=reference(merged?'上次实记（最近可比）':'上次实记',actual)
+      +(aligned&&context.difference?`<div>${esc(context.difference)}</div>`:'')
+      +(merged?'':reference('最近可比',prev));
     const target=targetText(row.planned||{});
     const limits=action?.local_applicability;
     const alert=[...(limits?.limitations||[]),...(limits?.pending||[])].join('。');
@@ -1352,7 +1397,7 @@
       view.status==='stale'?'条件已更新，请先刷新回顾。':!action?
         (view.status==='locked_without_review'?'本场没有可用的开练时回顾。':'正在核对上次记录，可先填写。'):
         action.history?.status==='no_history'?'还没有上次记录。':'上次原组条件待核对。';
-    return `${prior?`<div class="record-last" data-source-set="${esc(prev.set_uuid)}" data-revision="${esc(prev.revision)}">${prior}</div>`:''}
+    return `${prior}
        ${target?`<div>本组计划：${esc(target)}</div>`:''}
        ${reason?`<div>${esc(reason)}</div>`:''}
        ${alert?`<div class="warning-line">${esc(alert)}</div>`:
@@ -1374,6 +1419,7 @@
   function startControl(row,inst,rowName,detail){
     if(detail||!recordable(inst,row)||!activeSession(current()))return '';
     const running=row.completion_state==='in_progress'&&row.started_at;
+    if(ui.setConflicts?.[row.set_uuid]||ui.drafts[identity(row)]?.conflictId)return '';
     if(!running&&(row.completion_state!=='draft'||row.started_at))return '';
     const title=running?'撤销开始':'开始本组';
     return `<div class="set-start">
@@ -1382,7 +1428,22 @@
       <small>${running?esc(date(row.started_at,true))+' 开始':'可选，也可直接完成'}</small>
     </div>`;
   }
-  function setRow(row,inst,detail){const d=draft(row),completed=row.completion_state==='completed',editing=ui.editing[row.set_uuid],readOnly=(completed||detail)&&!editing,field=measureField(inst),hasError=ui.lastError?.set_id===row.set_uuid;
+  function conflictChoices(row,local) {
+    const id=row.set_uuid,reviewed=ui.conflictReview?.[id];
+    const error=ui.setConflicts?.[id]||(ui.lastError?.set_id===id?ui.lastError:null);
+    const attrs=`data-id="${esc(id)}" ${pending?'disabled':''}`;
+    if(!reviewed)return error?`<div class="row-error" role="alert">${esc(error.message)}
+      ${error.conflicted?button('review-conflict','核对最新记录','secondary full tight',attrs):''}</div>`:'';
+    const summary=r=>observation(r)+' · '+(stateNames[r.completion_state]||'状态待核对')+
+      (r.rest_recorded_s!=null?' · 组前实休 '+esc(r.rest_recorded_s)+' 秒':'');
+    return `<div class="conflict-panel"><strong>保存前，请核对两个版本</strong>
+      <p>最新已保存：${summary(reviewed.server)}</p>
+      <p>本地待保存：${summary({...reviewed.server,...local.values})}</p>
+      <p class="helper">选本地输入后，还需点击保存。未改字段保留最新内容。</p>
+      ${button('keep-current','保留已保存版本，放弃本地输入','secondary full tight',attrs)}
+      ${button('rebase-draft','保留本地输入，继续核对','secondary full tight',attrs)}</div>`;
+  }
+  function setRow(row,inst,detail){const d=draft(row),completed=row.completion_state==='completed',editing=ui.editing[row.set_uuid],readOnly=(completed||detail)&&!editing,field=measureField(inst);
     const context=detail?'':recordContext(inst,row);
     const ordinal=roleNumber(inst,row),type=roleOf(row);
     const rowName=type==='work'?'第'+ordinal+'组':(setTypes[type]||'组')+ordinal;
@@ -1397,7 +1458,7 @@
       <div class="set-subline"><div class="row"><select data-set="${esc(row.set_uuid)}" data-field="load_unit" aria-label="重量单位${esc(rowName)}" ${readOnly?'disabled':''}><option value="">选单位</option>${['kg','lb','level','stack_level'].map(u=>`<option value="${u}" ${unit===u?'selected':''}>${({level:'刻度',stack_level:'配重刻度'})[u]||u}</option>`).join('')}</select><span class="set-state ${d.dirty?'dirty':''}" data-draft-state="${esc(row.set_uuid)}">${d.dirty?'仅存于本机，待同步':completed?'✓ 已完成':row.completion_state==='draft'?'已存草稿':stateNames[row.completion_state]||'未知'}</span></div>${button('set-menu',I('more')+' 更多','set-menu-button',`data-id="${esc(row.set_uuid)}" aria-label="${esc(rowName)}更多"`)}</div>
       ${startControl(row,inst,rowName,detail)}
       <button type="button" class="complete-button ${completed?'saved':''} ${editing?'correction':''}" data-action="${readOnly?'completed-noop':'complete-set'}" data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}" data-state-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成本组'}" aria-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成'}${esc(rowName)}" ${pending?.command.payload.set_id===row.set_uuid?'disabled':''}>${editing?'更正':I(completed||!detail?'check':'clock')}</button>
-      ${(row.pain_flag===true||row.pain_flag===1)||row.quality_status==='technique_limited'?`<div class="warning-line">${(row.pain_flag===true||row.pain_flag===1)?'有不适记录 ':''}${row.quality_status==='technique_limited'?'动作技术受限':''}</div>`:''}${relationLine(row)}${!context&&(pqty||planned.load_value!=null)?`<div class="plan-line">本组计划：${planned.load_value!=null?esc(loadReading(planned.load_value,planned.load_unit))+' · ':''}${esc(pqty)}${planned.rir!=null?' · 目标 RIR '+esc(planned.rir):''}</div>`:''}${ui.menus[row.set_uuid]?`<div class="row-menu"><div class="set-context">${setContextOption(row,'set_type','组类型',setTypes,readOnly)}${setContextOption(row,'stop_reason','停止原因（可选）',stopReasons,readOnly)}</div>${(completed||detail)&&!editing?button('edit-completed','更正本组','secondary',`data-id="${esc(row.set_uuid)}"`):!completed?button('save-draft','保存草稿','secondary',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):button('cancel-correction','取消更正','quiet',`data-id="${esc(row.set_uuid)}"`)}${button('set-details','组的详细记录 · 休息与时间','quiet',`data-id="${esc(row.set_uuid)}"`)}${!detail?button('copy-row','复制为新草稿','quiet',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):''}${button('delete-set',I('trash')+' 删除','danger',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}${hasError?`<div class="row-error" role="alert">${esc(ui.lastError.message)}。输入已保留。${ui.lastError.conflicted?button('review-conflict','核对最新记录','secondary full tight',`data-id="${esc(row.set_uuid)}"`):''}</div>`:''}${ui.conflictReview?.[row.set_uuid]?`<div class="conflict-panel"><strong>保存前，请核对两个版本</strong><p>最新已保存：${observation(ui.conflictReview[row.set_uuid].server)}</p><p>本地待保存：${observation({...row,...d.values})}</p><p class="helper">高级记录保留后端最新内容。确认后仅更新本地的保存版本；仍需点击完成或更正。</p>${button('rebase-draft','保留本地输入，使用当前版本','secondary full tight',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}</div>`;
+      ${(row.pain_flag===true||row.pain_flag===1)||row.quality_status==='technique_limited'?`<div class="warning-line">${(row.pain_flag===true||row.pain_flag===1)?'有不适记录 ':''}${row.quality_status==='technique_limited'?'动作技术受限':''}</div>`:''}${relationLine(row)}${!context&&(pqty||planned.load_value!=null)?`<div class="plan-line">本组计划：${planned.load_value!=null?esc(loadReading(planned.load_value,planned.load_unit))+' · ':''}${esc(pqty)}${planned.rir!=null?' · 目标 RIR '+esc(planned.rir):''}</div>`:''}${ui.menus[row.set_uuid]?`<div class="row-menu"><div class="set-context">${setContextOption(row,'set_type','组类型',setTypes,readOnly)}${setContextOption(row,'stop_reason','停止原因（可选）',stopReasons,readOnly)}</div>${(completed||detail)&&!editing?button('edit-completed','更正本组','secondary',`data-id="${esc(row.set_uuid)}"`):!completed?button('save-draft','保存草稿','secondary',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):button('cancel-correction','取消更正','quiet',`data-id="${esc(row.set_uuid)}"`)}${button('set-details','组的详细记录 · 休息与时间','quiet',`data-id="${esc(row.set_uuid)}"`)}${!detail?button('copy-row','复制为新草稿','quiet',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):''}${button('delete-set',I('trash')+' 删除','danger',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}${conflictChoices(row,d)}</div>`;
   }
   function catalogResults(){
     const raw=snap.catalog||{};
@@ -1459,7 +1520,7 @@
           `<p class="helper">量表版本 ${esc(p.scale_version)} · 记录 ${esc(p.record_id)}</p>`).join('')}
         <p class="helper">${esc((card.source_record_ids||[]).join('、'))}</p></details></div>`).join('')}</section>`;
   }
-  function history(){if(pending?.command.action==='history')return {top:`${back('history-back')}<h1>动作历史</h1>`,body:'<div class="loading">正在读取该动作的最近两次及更早训练记录…</div>'};const inst=instance(ui.historyInstance),raw=snap.history||{},result=raw.result||raw.history||raw,rows=result.records||[],latest=result.latest_session;return {top:`${back('history-back')}<div class="title"><h1>动作历史</h1><div class="caption">${esc(inst?displayName(inst):'最近一次真实训练')}</div></div>`,body:`<div class="readonly-note">上次实际仅作事实参考，不自动填入本次，也不代表今天的能力。</div>${latest?`<div class="history-card"><div class="row between"><h3>${date(latest.occurred_at||latest.started_at)}</h3><span class="badge">${stateNames[latest.session_status||latest.status]||'状态未知'}</span></div><p class="helper">该次训练的全部已记录组；记录完整性以实际采集为准。</p>${rows.map((record,i)=>{const r=record.observation||record;return `<div class="history-row"><span>${i+1}</span><div><div class="quantity">${observation(r)}</div><small>${esc(({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',machine_setting:'器械刻度',bodyweight_no_external:'自重',assistance_setting:'助力大小'})[r.load_basis||r.condition?.load_basis]||'口径待确认')} · ${stateNames[r.completion_state]||'状态未知'}${r.set_type==='warmup'?' · 热身组':''}${r.deleted_at?' · 已删除':''}${(r.pain_flag===true||r.pain_flag===1)?' · 有不适':''}${r.quality_status==='technique_limited'?' · 技术受限':''}</small></div>${!r.deleted_at&&activeSession(current())?button('copy-history',I('copy'),'icon',`data-id="${esc(r.set_uuid)}" aria-label="填入历史第${i+1}组为草稿"`):''}</div>`;}).join('')}</div>`:`<div class="empty"><h3>${result.status==='no_history'?'首次记录':'暂无可排序的同动作历史'}</h3><p>${result.status==='no_history'?'暂无该动作的个人训练记录，可以自由记录第一组。':'可能有时间、可见性或条件未知的记录；请查看详细说明。'}</p></div>`}${rows.some(r=>r.daily_comparability?.comparable===false)?'<p class="helper spaced">部分条件与本次不完全可比。保留原值，不把不同口径换算成统一重量。</p>':''}${earlierHistory(result)}${(result.unranked_records||[]).length?`<div class="form-panel spaced"><h3>时间未知的实际记录</h3>${result.unranked_records.map(r=>`<p class="helper">${observation(r)}</p>`).join('')}</div>`:''}<p class="helper spaced">复制仅生成新草稿，不复制实际 RIR、疼痛、质量、时间或完成身份。</p>${button('history-details','历史与比较详情','secondary full spaced')}`};}
+  function history(){if(pending?.command.action==='history')return {top:`${back('history-back')}<h1>动作历史</h1>`,body:'<div class="loading">正在读取该动作的最近两次及更早训练记录…</div>'};const inst=instance(ui.historyInstance),raw=snap.history?.instance_id===ui.historyInstance?snap.history:{},result=raw.result||raw.history||raw,rows=result.records||[],latest=result.latest_session;return {top:`${back('history-back')}<div class="title"><h1>动作历史</h1><div class="caption">${esc(inst?displayName(inst):'最近一次真实训练')}</div></div>`,body:`<div class="readonly-note">上次实际仅作事实参考，不自动填入本次，也不代表今天的能力。</div>${latest?`<div class="history-card"><div class="row between"><h3>${date(latest.occurred_at||latest.started_at)}</h3><span class="badge">${stateNames[latest.session_status||latest.status]||'状态未知'}</span></div><p class="helper">该次训练的全部已记录组；记录完整性以实际采集为准。</p>${rows.map((record,i)=>{const r=record.observation||record;return `<div class="history-row"><span>${i+1}</span><div><div class="quantity">${observation(r)}</div><small>${esc(({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',machine_setting:'器械刻度',bodyweight_no_external:'自重',assistance_setting:'助力大小'})[r.load_basis||r.condition?.load_basis]||'口径待确认')} · ${stateNames[r.completion_state]||'状态未知'}${r.set_type==='warmup'?' · 热身组':''}${r.deleted_at?' · 已删除':''}${(r.pain_flag===true||r.pain_flag===1)?' · 有不适':''}${r.quality_status==='technique_limited'?' · 技术受限':''}</small></div>${!r.deleted_at&&activeSession(current())?button('copy-history',I('copy'),'icon',`data-id="${esc(r.set_uuid)}" aria-label="填入历史第${i+1}组为草稿"`):''}</div>`;}).join('')}</div>`:`<div class="empty"><h3>${result.status==='no_history'?'首次记录':'暂无可排序的同动作历史'}</h3><p>${result.status==='no_history'?'暂无该动作的个人训练记录，可以自由记录第一组。':'可能有时间、可见性或条件未知的记录；请查看详细说明。'}</p></div>`}${rows.some(r=>r.daily_comparability?.comparable===false)?'<p class="helper spaced">部分条件与本次不完全可比。保留原值，不把不同口径换算成统一重量。</p>':''}${earlierHistory(result)}${(result.unranked_records||[]).length?`<div class="form-panel spaced"><h3>时间未知的实际记录</h3>${result.unranked_records.map(r=>`<p class="helper">${observation(r)}</p>`).join('')}</div>`:''}<p class="helper spaced">复制仅生成新草稿，不复制实际 RIR、疼痛、质量、时间或完成身份。</p>${button('history-details','历史与比较详情','secondary full spaced')}`};}
   function effortLabel(r){
     if(r.rir_interval||r.rir_qualifier==='at_least'){const low=r.rir_interval?.lower??r.rir,high=r.rir_interval?.upper??null;return `RIR ${low==null?'≤'+esc(high):high==null?'≥'+esc(low):low===high?esc(low):esc(low)+'–'+esc(high)}`;}
     if(r.rir!=null)return `RIR ${esc(r.rir)}`;
@@ -1484,7 +1545,7 @@
   function reviewHistory() {
     const inst=instance(ui.historyInstance),history=reviewAction(ui.historyInstance)?.history||{},latest=history.latest_session;
     const rows=history.records||[];
-    return {top:`${back('history-back')}<div class="title"><h1>上次实际完成</h1><div class="caption">${esc(inst?displayName(inst):'')}</div></div>`,
+    return {top:`${back('history-back')}<div class="title"><h1>${esc(historyLabel(history))}</h1><div class="caption">${esc(inst?displayName(inst):'')}</div></div>`,
       body:latest?`<div class="history-card" data-testid="review-history-reference" data-history-session-id="${esc(latest.id??latest.session_id)}">
         <h3>${date(latest.occurred_at||latest.started_at)}</h3>
         <p class="helper">${historyLabel(history)} · 训练前回顾所引用的原组</p>
@@ -1757,12 +1818,18 @@
   function saveSet(id,complete){
     const row=rowById(id),inst=instances().find(x=>sets(x).some(r=>r.set_uuid===id));
     if(!row||!inst)return;
+    if(ui.setConflicts?.[id]){
+      ui.endRequested=false;
+      document.getElementById('set-row-'+id)?.querySelector('.row-error,.conflict-panel')?.scrollIntoView({block:'center'});
+      return;
+    }
     const d=draft(row),changes={...d.values};
     ['load_value','reps','duration_s','distance_m','rir','load_unit','rest_recorded_s'].forEach(f=>{
       if(Object.hasOwn(changes,f)&&changes[f]==='')changes[f]=null;
     });
     const correction=Boolean(ui.editing[id]);
     begin('save_set',{set_id:id,base_revision:d.base_revision,changes,complete,correction,
+      ...(d.conflictId?{conflict_id:d.conflictId,instance_id:inst.id}:{}),
       ...(complete&&!correction?{ended_at:clickedAt()}:{})});
   }
   app.addEventListener('input',event=>{
@@ -1802,6 +1869,44 @@
     }
     setTimeout(()=>{if(document.activeElement===el)el.scrollIntoView({block:'nearest'});},150);
   });
+  function focusBack(){
+    app.querySelector('.topbar')?.scrollIntoView({block:'start'});
+    app.querySelector('[data-action="history-back"]')?.focus({preventScroll:true});
+  }
+  function scrollingParent(){
+    // The document sits in a same-origin iframe that grows to fit its contents.
+    // Foreign embedders may hide frameElement. Use native focus then.
+    for(let el=window.frameElement?.parentElement;el;el=el.parentElement){
+      const overflow=el.ownerDocument.defaultView.getComputedStyle(el).overflowY;
+      if(['auto','scroll'].includes(overflow)&&el.scrollHeight>el.clientHeight)return el;
+    }
+  }
+  function rememberOrigin(el){
+    const {action,id}=el.dataset;
+    const selector=`[data-action="${action}"][data-id="${CSS.escape(id)}"]`;
+    ui.historyOrigin={selector,index:[...app.querySelectorAll(selector)].indexOf(el),session:sid(),
+      top:scrollingParent()?.scrollTop};
+  }
+  function returnToRecord(){
+    const origin=ui.historyOrigin;
+    delete ui.historyOrigin;
+    const view=current()?(activeSession(current())?'workbench':'detail'):returnView;
+    navigate(view);
+    if(!origin||origin.session!==sid())return;
+    const restore=(attempt=0)=>{
+      if(ui.view!==view||origin.session!==sid())return;
+      if(globalThis.innerHeight<lastHeight-2&&attempt<120){
+        requestAnimationFrame(()=>restore(attempt+1));return;
+      }
+      const target=app.querySelectorAll(origin.selector)[origin.index];
+      const scroller=scrollingParent();
+      if(scroller&&Number.isFinite(origin.top)){
+        scroller.scrollTop=origin.top;
+        target?.focus({preventScroll:true});
+      }else target?.focus();
+    };
+    requestAnimationFrame(()=>restore());
+  }
   function closeSource(panel) {
     if(!panel)return;
     panel.open=false;
@@ -1813,6 +1918,9 @@
     if(event.key==='Escape'){
       const panel=event.target.closest?.('details[open]');
       if(panel){ event.preventDefault();closeSource(panel); }
+      else if(['history','recent-sets','review-history','advice'].includes(ui.view)){
+        event.preventDefault();returnToRecord();
+      }
     }
   });
   app.addEventListener('click',event=>{const el=event.target.closest('[data-action]');if(!el||el.disabled)return;const a=el.dataset.action,id=el.dataset.id,s=current();
@@ -1832,7 +1940,25 @@
     if(a==='review-form-conflict'){begin('session',{session_id:sid()},{reviewForm:id});return;}
     if(a==='rebase-form'){const reviewed=ui.formReview?.[id];if(reviewed){ui.formRevisions??={};ui.formRevisions[id]=reviewed.revision;delete ui.formReview[id];if(ui.formErrors)delete ui.formErrors[id];notice={kind:'ok',text:'已保留本地输入。请核对后再次保存或确认结束。'};render();}return;}
     if(a==='review-conflict'){begin('session',{session_id:sid()},{reviewConflict:id});return;}
-    if(a==='rebase-draft'){const row=rowById(id),reviewed=ui.conflictReview?.[id];if(row&&reviewed){const d=draft(row);d.base_revision=reviewed.revision;d.dirty=true;if(row.completion_state==='completed')ui.editing[id]=true;delete ui.conflictReview[id];ui.lastError=null;notice={kind:'ok',text:'已保留本地输入。请核对数值后，点击完成或更正保存。'};render();}return;}
+    if(a==='keep-current'||a==='rebase-draft'){
+      const row=rowById(id),reviewed=ui.conflictReview?.[id];
+      if(!row||!reviewed||pending)return;
+      const d=draft(row),conflictId=ui.setConflicts?.[id]?.conflictId;
+      if(a==='keep-current'){
+        begin('keep_current_set',{set_id:id,instance_id:row.session_exercise_id,
+          base_revision:reviewed.revision,conflict_id:conflictId},{reviewed:{...d.values}});
+        return;
+      }
+      d.base_revision=reviewed.revision;
+      d.conflictId=conflictId;
+      d.dirty=true;
+      if(row.completion_state==='completed')ui.editing[id]=true;
+      delete ui.conflictReview[id];
+      delete ui.setConflicts?.[id];
+      ui.lastError=null;
+      notice={kind:'ok',text:'已保留本地输入。请核对数值后，点击完成或更正保存。'};
+      render();return;
+    }
     if(a==='copy-session'){ui.copySource={id:s.id,name:s.name};if((snap.active_sessions||[]).length)navigate('copy-session-choice');else begin('copy_session',{source_session_id:s.id});return;}
     if(a==='copy-session-separate'){begin('copy_session',{source_session_id:ui.copySource.id,allow_active:true});return;}
     if(a==='continue-copy-active'){delete ui.copySource;begin('session',{session_id:id},{openSession:true});return;}
@@ -1871,7 +1997,16 @@
     if(a==='cancel-delete-session'){if(pending?.command.action==='delete_session')return;const next=ui.deleteSession?.return_view||'home';delete ui.deleteSession;navigate(next);return;}
     if(a==='confirm-delete-session'){const target=ui.deleteSession;if(target)begin('delete_session',{session_id:target.session_id,base_revision:target.base_revision});return;}
     if(a==='undo'){if(ui.undo)begin('undo',{event_id:ui.undo.event_id,base_revision:ui.undo.revision||1});return;}
-    if(a==='history'||a==='history-from-more'){ui.historyInstance=id||ui.moreInstance;returnView=activeSession(s)?'workbench':'detail';ui.view='history';render();begin('history',{instance_id:ui.historyInstance});return;}
+    if(['history','recent-sets','review-history','advice','view-review-options'].includes(a))rememberOrigin(el);
+    if(a==='history'||a==='history-from-more'){
+      if(pending)return;
+      ui.historyInstance=id||ui.moreInstance;
+      returnView=activeSession(s)?'workbench':'detail';
+      ui.view='history';
+      begin('history',{instance_id:ui.historyInstance});
+      focusBack();
+      return;
+    }
     if(a==='locate-action'){
       const inst=instance(id);
       if(inst&&!inst.replaced_by_instance_id){
@@ -1899,7 +2034,7 @@
     if(a==='recent-sets'){
       ui.historyInstance=id;
       navigate('recent-sets');
-      app.querySelector('.topbar')?.scrollIntoView({block:'start'});
+      focusBack();
       return;
     }
     if(['review-history','advice','advice-from-more','view-review-options'].includes(a)){
@@ -1908,10 +2043,10 @@
       ui.optionSet=a==='view-review-options'?el.dataset.setId:null;
       returnView=activeSession(s)?'workbench':'detail';
       navigate(a==='review-history'?'review-history':'advice');
-      app.querySelector('.topbar')?.scrollIntoView({block:'start'});
+      focusBack();
       return;
     }
-    if(a==='history-back'||a==='keep-plan'){navigate(s?(activeSession(s)?'workbench':'detail'):returnView);return;}
+    if(a==='history-back'||a==='keep-plan'){returnToRecord();return;}
     if(a==='copy-history'){const inst=instance(ui.historyInstance);begin('copy_history',{instance_id:inst.id,base_revision:inst.revision,source_set_id:id});return;}
     if(a==='refresh-advice'){if(s&&reviewState().plan_revision)begin('session_review',{session_id:s.id,plan_revision:reviewState().plan_revision});return;}
     if(a==='check-option-plan'||a==='apply-review-option'){

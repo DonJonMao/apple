@@ -171,13 +171,15 @@ def annotate_stopped_sets(summary, attempts, mark):
     notes, active, shown = {}, {}, set()
     if attempts:
         summary["stopped_sets"] = attempts
+    stated = {u for c in summary.get("brief_claims", ())
+              for u in (c["run_refs"] if c.get("kind") == "event" else c.get("event_refs", ()))}
     for scope in (graph or {}).get("scopes", ()):
         marks = graph["marks"]
         events = {event["ref"]: event for event in scope["restrictions"]}
         # A short title or a different lead task can omit a historical event.
         # Keep it in the signed finding without turning it into a current alert.
         for ref, event in events.items():
-            if event["note"] not in brief["finding"]:
+            if ref not in stated:
                 notes.setdefault(ref, event["note"] + "。")
         groups = defaultdict(set)
         for row in scope["rows"]:
@@ -239,7 +241,7 @@ def annotate_stopped_sets(summary, attempts, mark):
                 finding = detail
                 if event := events.get(ref):
                     prefix = event["note"]
-                    if prefix in brief["finding"]:
+                    if ref in stated:
                         prefix = f"{event['exercise']}，{event['when']} {event['position']}"
                     finding = f"{prefix}，实记 {p['load']}，{actual_label(p)}。"
                 comparison = ""
@@ -287,6 +289,9 @@ def annotate_stopped_sets(summary, attempts, mark):
                     change="有新的可比完成记录后再评估受限组，其他动作分别看。",
                 )
     if notes:
+        if not summary.get("brief_claims"):
+            summary["before_attempts"] = brief["finding"]
+        summary["attempt_notes"] = [{"ref": ref, "text": " " + text} for ref, text in notes.items()]
         brief["finding"] += " " + " ".join(notes.values())
     if attempts:
         brief["finding"] += "中止不计入完成组或趋势。"

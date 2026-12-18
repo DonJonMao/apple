@@ -5,6 +5,7 @@ from collections import defaultdict
 from healthzip.analytics.cross_target_report import _known_protocol
 from healthzip.analytics.report_observations import (
     exact_reserve,
+    load_label,
     sleep_coverage,
     sleep_direction_reading,
 )
@@ -76,15 +77,49 @@ def _outcome(pair):
     return f"{pair['outcome_before']:g}→{pair['outcome_after']:g}"
 
 
+def day_label(value):
+    return value[5:10].replace("-", "/")
+
+
+def _dates(first, last=None):
+    last = last or first
+    return f"{day_label(first['from_date'])}→{day_label(last['to_date'])}"
+
+
+def task_label(fact):
+    """Always name the actual load, including for a single task with no variants."""
+    load = load_label(fact["load"], fact["load_unit"], fact["load_basis"])
+    side = (fact["points"][0].get("condition") or {}).get("side")
+    position = f"第 {fact['set_position']} 组" if fact["set_position"] else ""
+    return " ".join(v for v in (fact["exercise"], fact.get("device_label"),
+                    {"left": "左侧", "right": "右侧"}.get(side), load, position) if v)
+
+
+def sleep_gaps(points):
+    """Do not infer an absent night when the actual barrier is eligibility or timing."""
+    missing, later = [], []
+    for p in points:
+        if p.get("sleep") or not p.get("comparison_eligible"):
+            continue
+        night = p.get("retrospective_sleep")
+        if night and night["review_eligible"]:
+            later.append(day_label(p["date"]))
+        elif not night and not p.get("unclassified_sleep"):
+            missing.append(day_label(p["date"]))
+    return (("、".join(dict.fromkeys(later)) + " 练后补入或确认，仅供回看。" if later else "")
+            + ("、".join(dict.fromkeys(missing)) + " 缺少可用的练前主睡眠。" if missing else ""))
+
+
 def _conditions(fact, related):
     """Combine identical changes only if the dates and affected slots are known."""
-    sessions = [p["session_id"] for p in _points(fact)]
+    instances = [p.get("session_exercise_id") for p in _points(fact)]
     grouped = defaultdict(list)
     for other in related:
         if other["exercise_id"] != fact["exercise_id"] or not other["set_position"]:
             continue
         points = _points(other)
-        if [p["session_id"] for p in points] != sessions or not other["body"]["sleep"]["pairs"]:
+        if ([p.get("session_exercise_id") for p in points] != instances
+                or len(other["body"]["sleep"]["pairs"]) != len(points) - 1):
             continue
         for label, unit, values in (
             ("实际休息", "秒", [p.get("rest_seconds") for p in points]),
@@ -98,7 +133,7 @@ def _conditions(fact, related):
         recorded = "→".join(f"{n:g}" for n in values)
         messages.append(f"第 {positions} 组{label}也有变化（{recorded} {unit}）。")
         links.extend(o["series_id"] for o in items)
-    return "".join(messages), links
+    return "".join(messages) + ("这些条件同时变化，不能单独判断睡眠的影响。" if messages else ""), links
 
 
 def _pulse(fact):
@@ -162,7 +197,7 @@ def _without_pair(fact, variants, original):
         return intro + "换重后缺少相邻同重、同组位的重复记录。"
     reasons = {m["reason"] for m in fact["body"]["sleep"]["missing"]}
     if reasons & {"both_missing", "left_missing", "right_missing"}:
-        return intro + "相邻场次未能同时取得练前主睡眠。"
+        return intro + (sleep_gaps(points) or "相邻场次未能同时取得练前主睡眠。")
     if "source_protocol_changed" in reasons:
         return intro + "睡眠来源或协议不同。"
     if "protocol_unknown" in reasons:
@@ -171,6 +206,8 @@ def _without_pair(fact, variants, original):
         return intro + "同一时段有多条睡眠记录，不能唯一配对。"
     if "same_day" in reasons or "same_observation" in reasons:
         return intro + "同一天或同一晚的记录不能重复配对。"
+    if "conditions_not_eligible" in reasons:
+        return intro + "相邻训练的条件或组前完成量不一致或未确认，不能跨过中间场次配对。"
     return intro + ("同条件记录不足。" if sessions <= 1 else "请核对组位、顺序和两端记录。")
 
 
@@ -186,11 +223,11 @@ def _descriptive_span(item, unit):
     suffix = {"repetitions": "次", "s": "秒", "m": "米"}.get(unit, unit or "")
     if first["sleep_outcome_direction"] == "same_level":
         when = "配对记录均为" if contiguous else "最近一对为"
-        return f"{when} {last['body_after']:g} 分钟、{last['outcome_after']:g} {suffix}。"
+        return f"{_dates(first, last)} {when} {last['body_after']:g} 分钟、{last['outcome_after']:g} {suffix}。"
     when = "最近一对" if not contiguous else ""
     if contiguous and first["sleep_outcome_direction"] == "shorter_fall":
         when = f"{len(pairs)} 次回落期间，"
-    return (f"{when}睡眠 {first['body_before']:g}→{last['body_after']:g} 分钟，"
+    return (f"{when}{_dates(first, last)} 睡眠 {first['body_before']:g}→{last['body_after']:g} 分钟，"
             f"实绩 {first['outcome_before']:g}→{last['outcome_after']:g} {suffix}。")
 
 
@@ -208,14 +245,21 @@ def body_highlight(moving, candidates, focus, original):
         if pulse := _opposite(first, candidates, RHR):
             other, a, b = pulse
             unit = {"repetitions": "次", "m": "米", "s": "秒"}.get(first["unit"], "")
-            return (f"最近同一对练前静息心率记录（{_range(a)} bpm），"
-                    f"{first['exercise']}第 {first['set_position']} 组 {_outcome(a)} {unit}，"
-                    f"{other['exercise']}第 {other['set_position']} 组却 {_outcome(b)} {unit}，"
+            return (f"{_dates(a)} 同一对练前静息心率记录（{_range(a)} bpm），"
+                    f"{task_label(first)} {_outcome(a)} {unit}，"
+                    f"{task_label(other)}却 {_outcome(b)} {unit}，"
                     "不能把回落推广到全身。"), [first["series_id"], other["series_id"]]
         if focus == "heart_rate":
             return original, []
         if not any(p.get("sleep") or p.get("unclassified_sleep") or p.get("retrospective_sleep")
                    for p in points) and not any(p.get("late_body") or p.get("physiology") for p in points):
+            if any("outcome_series_condition_or_protocol_unknown" in p.get("limitations", ()) for p in points):
+                return (f"{task_label(first)} 的执行协议尚未确认，保留实绩，无法作同条件的睡眠对照。",
+                        [first["series_id"]])
+            if all(p.get("comparison_eligible") for p in points):
+                dates = list(dict.fromkeys(day_label(p["date"]) for p in points))
+                when = "、".join(dates) if len(dates) <= 4 else f"本月 {len(dates)} 个训练日"
+                return f"{first['exercise']} {when} 都缺少可用的练前主睡眠。" + original, [first["series_id"]]
             return original, []
         if any(s["counterexamples"] for s in first["body"]["physiology"]):
             return "缺少睡眠对照。" + original, []
@@ -226,38 +270,53 @@ def body_highlight(moving, candidates, focus, original):
         return _without_pair(first, variants, original), [f["series_id"] for f in variants]
     n, k = len(item["support"]), len(item["counterexamples"])
     nights = _nights(points)
-    slot = f"第 {first['set_position']} 组" if first["set_position"] else ""
+    unit = {"repetitions": "次", "m": "米", "s": "秒"}.get(first["unit"], first["unit"] or "")
+    outcome = {"repetitions": "次数", "m": "完成距离", "s": "完成时长"}.get(first["unit"], "实绩")
     # A shared trajectory is one run of sleep observations. Link both
     # original tasks when the joint counterexample reader describes both.
     matches = [other for other in moving if _same_trajectory(first, other)] if k and not n else []
-    names = "、".join(dict.fromkeys(f["exercise"] for f in [first, *matches]))
-    title = f"{names}{slot}，{first['in_period']['sessions']} 场、{len(nights)} 晚。"
+    names = "、".join(dict.fromkeys(task_label(f) for f in [first, *matches]))
+    title = f"{names}，{first['in_period']['sessions']} 场、{len(nights)} 晚。"
     count = sleep_direction_reading(item, first["unit"])
     latest = pairs[-1]
-    if item["coverage"]["paired_falls"] < item["coverage"]["falls"]:
-        detail = sleep_coverage(item)
+    if len(pairs) == 1:
+        from .observation_prose import _duration
+
+        times = "→".join(_duration(latest[key]).strip() for key in ("body_before", "body_after"))
+        title = f"{_dates(latest)}，" + title
+        detail = f"睡眠 {times}（{_range(latest)} 分钟），{_outcome(latest)} {unit}。只对上这两次。"
+        if item["missing"]:
+            detail += sleep_coverage(item, monthly_brief=True)
+    elif item["coverage"]["paired_falls"] < item["coverage"]["falls"]:
+        detail = sleep_coverage(item, monthly_brief=True)
     elif item["missing"] and latest["to_ref"] != first["in_period"]["latest_ref"]:
         detail = f"另有 {len(item['missing'])} 次未能配对，包括最近一次。"
     elif latest in item["counterexamples"] and latest["body_after"] < latest["body_before"]:
         if latest["outcome_after"] == latest["outcome_before"]:
-            detail = f"最近睡眠缩短（{_range(latest)} 分钟），次数仍持平在 {latest['outcome_after']:g} 次。"
+            detail = (f"最近 {_dates(latest)} 睡眠缩短（{_range(latest)} 分钟），"
+                      f"{outcome}仍持平在 {latest['outcome_after']:g} {unit}。")
         elif all(p in item["counterexamples"] and p["outcome_after"] > p["outcome_before"]
                  for p in pairs) and not item["missing"]:
-            detail = (f"睡眠逐次缩短，次数却增加（{pairs[0]['outcome_before']:g}→"
-                      f"{latest['outcome_after']:g} 次）。")
+            detail = (f"{_dates(pairs[0], latest)} 睡眠逐次缩短（{pairs[0]['body_before']:g}→"
+                      f"{latest['body_after']:g} 分钟），{outcome}却增加（{pairs[0]['outcome_before']:g}→"
+                      f"{latest['outcome_after']:g} {unit}）。")
         else:
-            detail = f"最近睡眠缩短（{_range(latest)} 分钟），次数反而回升（{_outcome(latest)} 次）。"
+            detail = (f"最近 {_dates(latest)} 睡眠缩短（{_range(latest)} 分钟），"
+                      f"{outcome}反而回升（{_outcome(latest)} {unit}）。")
     elif n and k:
         contrast = next((p for p in reversed(item["counterexamples"]) if p["body_after"] > p["body_before"]), None)
         if contrast:
-            detail = f"睡眠回升（{_range(contrast)} 分钟）后，次数仍下降（{_outcome(contrast)} 次）。"
+            detail = (f"{_dates(contrast)} 睡眠回升（{_range(contrast)} 分钟），"
+                      f"{outcome}仍下降（{_outcome(contrast)} {unit}）。")
         else:
             detail = ""
     elif k:
         # Retain the dated counterexamples from the original single-signal reader.
-        detail = original
+        detail = f"最近一对 {_dates(latest)}，睡眠 {_range(latest)} 分钟，{outcome} {_outcome(latest)} {unit}。" + original
     else:
         detail = _descriptive_span(item, first["unit"])
+    if not detail:
+        detail = f"最近一对 {_dates(latest)}，睡眠 {_range(latest)} 分钟，{outcome} {_outcome(latest)} {unit}。"
     links = [f["series_id"] for f in [first, *matches]]
     if contrast := _opposite(first, candidates, "sleep"):
         opposite, _, _ = contrast
@@ -268,20 +327,22 @@ def body_highlight(moving, candidates, focus, original):
                         for p, q in zip(a, b, strict=True))):
             left = f"{a[0]['outcome_before']:g}→{a[-1]['outcome_after']:g}"
             right = f"{b[0]['outcome_before']:g}→{b[-1]['outcome_after']:g}"
-            when = f"同一组睡眠记录逐次缩短（{a[0]['body_before']:g}→{a[-1]['body_after']:g} 分钟）"
+            when = f"{_dates(a[0], a[-1])} 同一组睡眠记录逐次缩短（{a[0]['body_before']:g}→{a[-1]['body_after']:g} 分钟）"
         else:
             left, right = _outcome(a[-1]), _outcome(b[-1])
-            when = f"最近同一对睡眠记录（{_range(a[-1])} 分钟）"
-        detail = (f"{when}，{first['exercise']}第 {first['set_position']} 组 {left} 次，"
-                  f"{opposite['exercise']}第 {opposite['set_position']} 组却 {right} 次，不能推广到全身。")
+            when = f"{_dates(a[-1])} 最近同一对睡眠记录（{_range(a[-1])} 分钟）"
+        detail = (f"{when}，{task_label(first)} {left} {unit}，"
+                  f"{task_label(opposite)}却 {right} {unit}，不能推广到全身。")
         links.append(opposite["series_id"])
     elif n:
         detail += _pulse(first)
     if (item["missing"] and latest["to_ref"] == first["in_period"]["latest_ref"]
             and item["coverage"]["paired_falls"] == item["coverage"]["falls"]):
         detail += f"另有 {len(item['missing'])} 次相邻记录未能配对。"
+    if item["missing"]:
+        detail += sleep_gaps(points)
     conditions, affected = _conditions(first, candidates)
-    limitation = "不能确定原因。" if "不能" not in detail else ""
+    limitation = "" if ("不能" in detail or conditions) else "不能确定原因，也不能判断整体恢复。"
     return title + count + detail + conditions + limitation, links + affected
 
 

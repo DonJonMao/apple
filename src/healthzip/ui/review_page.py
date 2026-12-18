@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -78,8 +79,8 @@ def render_legacy_review(repo, *, timezone_name="Asia/Shanghai", section="问题
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(report["markdown"], encoding="utf-8")
             st.session_state[report_key] = report
-        except (ValueError, RuntimeError, OSError) as exc:
-            st.error(f"复盘未完成：{exc}。可以重试，训练记录仍保留。")
+        except (ValueError, RuntimeError, OSError, sqlite3.Error):
+            st.error("复盘或导出未完成。请重试，或从历史查看已保存的版本。")
     report = st.session_state.get(report_key)
     if not report:
         from healthzip.ui.joint_health import render_joint_health
@@ -443,6 +444,40 @@ def _calendar_job(repo, timezone_name, period, *, display_count=None, report_dat
     return slot, job, poll_report(job["key"], database=database, judgment_authority=authority, request_scope=scope)
 
 
+def _month_failure(repo, month, *, damaged=False):
+    from urllib.parse import urlencode
+
+    from healthzip.workflows.period_report import load_report
+    from healthzip.workflows.report_objects import audit_bundle
+
+    # A report job cannot attest to a browser draft. Only acknowledge records
+    # that are already in the local store for this selected month.
+    recorded = repo.one("""SELECT 1 FROM strength_set WHERE user_id='local'
+        AND deleted_at IS NULL AND completion_state='completed'
+        AND set_type='work' AND substr(set_date,1,7)=? LIMIT 1""", (month,))
+    state = "训练记录已保留，" if recorded else ""
+    problem = "月报未通过完整性核对，已停止展示。" if damaged else "本次月报未生成。"
+    st.warning(state + problem + "请核对报告设置后重试。")
+    rows = repo.conn.execute("""SELECT report_id FROM joint_period_report
+        WHERE user_id='local' AND json_valid(payload_json)
+            AND json_extract(payload_json,'$.period')='month'
+            AND json_extract(payload_json,'$.report_month')=?
+        ORDER BY created_at DESC,rowid DESC""", (month,))
+    for (identity,) in rows:
+        try:
+            prior = load_report(repo, identity)
+            # A preview is independently readable even if a child object
+            # has gone missing. A recovery link must verify the full issue.
+            audit_bundle(repo, identity)
+        except (KeyError, TypeError, ValueError):
+            continue
+        cutoff = prior.get("cutoff_time")
+        if cutoff and prior.get("report_month") == month:
+            st.link_button(f"查看上次有效月报 · {month} · 资料截至 {cutoff[:10]}",
+                           "?" + urlencode({"workspace": "review", "report": identity}))
+            break
+
+
 def _render_calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None,
                          report_month=None, plan_session_id=None, week_start=None, current=None, toolbar=None):
     from healthzip.ui.health_explanation import muscle_judgment_request
@@ -456,6 +491,10 @@ def _render_calendar_job(repo, timezone_name, period, *, display_count=None, rep
     context_id = st.session_state.get("analysis_contexts", {}).get(database)
     label = ("生成这一天的复盘" if period == "day" else
              f"生成 {report_month} 月报" if report_month else "生成当前周期复盘")
+    failed_month = (period == "month" and status and status["status"] == "failed"
+                    and not status.get("fact_preview"))
+    if failed_month:
+        label = f"重试生成 {report_month} 月报"
     button = "generate_day_report" if period == "day" else "generate_period_report"
     if (toolbar or st).button(label, type="primary", disabled=bool(pending), key=button):
         from healthzip.analytics import workspaces
@@ -499,7 +538,9 @@ def _render_calendar_job(repo, timezone_name, period, *, display_count=None, rep
         else:
             st.query_params.pop("job_day", None)
         st.rerun()
-    if pending:
+    if failed_month:
+        _month_failure(repo, report_month, damaged=status.get("reason_code") == "invalid_receipt")
+    elif pending:
         st.fragment(run_every=0.5)(_render_report_progress)(slot, database, context_id)
     elif status and not job:
         st.warning("任务链接与报告范围不符或已过期。请从历史查看原报告。")

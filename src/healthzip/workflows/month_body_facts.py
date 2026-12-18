@@ -1,0 +1,313 @@
+"""Bind the existing qualified pairs to their original groups and body sources."""
+
+from collections import defaultdict
+from datetime import timedelta
+
+from healthzip.analytics.report_observations import (
+    body_observations,
+    segment,
+    sleep_direction_label,
+)
+from healthzip.normalize import quantity_value
+from healthzip.science.contracts import canonical_hash, instant
+
+from .month_body_review import day_label, sleep_gaps, task_label
+
+SLEEP = "main_sleep_minutes"
+
+
+def _require(condition, code):
+    if not condition:
+        raise ValueError("body_observation_" + code)
+
+
+def _sample(records, evidence):
+    """Count shared nights and shared session edges once across positions and targets."""
+    current = {r["id"]: r for r in records if r["phase"] == "in_period"}
+    nights = {night["date"] for r in current.values() for night in r.get("sleep") or () if night.get("date")}
+    slots = {tuple(e["refs"]) for e in evidence if e["role"] == "body" and e["metric"] == SLEEP}
+    comparisons = {tuple(current[ref]["session_id"] for ref in edge) for edge in slots}
+    return {"sessions": len({r["session_id"] for r in current.values()}), "nights": len(nights),
+            "comparisons": len(comparisons), "position_pairs": len(slots)}
+
+
+def _payload(stream, pair):
+    relation = ("counterexample" if pair in stream["counterexamples"] else
+                "support" if pair in stream["support"] else "descriptive")
+    return {"refs": [pair["from_ref"], pair["to_ref"]], "dates": [pair["from_date"], pair["to_date"]],
+            "revisions": [pair["from_revision"], pair["to_revision"]],
+            "body_refs": pair["body_refs"], "body_revisions": pair["body_revisions"],
+            "source_protocol": pair["source_protocol"], "available_at": pair["available_at"],
+            "body_values": [pair["body_before"], pair["body_after"]],
+            "outcome_values": [pair["outcome_before"], pair["outcome_after"]],
+            "outcome_unit": pair["outcome_unit"], "relation": relation,
+            "sleep_outcome_direction": pair.get("sleep_outcome_direction")}
+
+
+def _owners(evidence, records):
+    """A physical series may be assigned to different targets on different days."""
+    membership = defaultdict(set)
+    for e in evidence:
+        if (e["role"] == "finding" and not e.get("claim_only") and e["refs"]
+                and all(ref in records for ref in e["refs"])):
+            membership[e["series_id"], tuple(e["refs"])].add(e["target_id"])
+    return membership
+
+
+def bind_pairs(summary, facts, sources):
+    """Use physical original IDs to join pairs, independent of translation and display order."""
+    if "body_review" not in summary:
+        _require(not facts, "missing_review")
+        return
+    review, evidence = summary["body_review"], summary["evidence"]
+    for record in summary["records"]:
+        for key in ("equipment_instance_id", "side"):
+            record[key] = (record.get("condition") or {}).get(key)
+    aliases = defaultdict(list)
+    for i, entry in enumerate(evidence):
+        if entry["role"] == "body":
+            aliases[entry["series_id"], entry["metric"], tuple(entry["refs"])].append(i)
+    membership = _owners(evidence, {p["id"] for p in summary["records"] if p["phase"] == "in_period"})
+    assigned = set()
+    for (sid, fact), track in zip(facts.items(), review["series"], strict=True):
+        physical = sources.get(sid, sid)
+        _require(track["series_id"] == physical, "series")
+        points = sorted((p for p in fact["points"] if p["phase"] == "in_period"),
+                        key=lambda p: instant(p["occurred_at"]))
+        track["refs"] = [p["id"] for p in points]
+        track["label"] = task_label(fact)
+        track["pairs"] = []
+        owners = membership.get((physical, tuple(track["refs"])), set())
+        for stream in (fact["body"]["sleep"], *fact["body"]["physiology"]):
+            metric = stream.get("metric", SLEEP)
+            for pair in stream["pairs"]:
+                data = _payload(stream, pair)
+                matches = [i for i in aliases[physical, metric, tuple(data["refs"])]
+                           if evidence[i]["target_id"] in owners and evidence[i]["body_refs"] == pair["body_refs"]]
+                _require(matches, "endpoints")
+                for i in matches:
+                    entry = evidence[i]
+                    _require(all(entry[k] == v for k, v in data.items() if k in entry), "pair")
+                    entry.update(data)
+                    assigned.add(i)
+                track["pairs"].append(matches[0])
+    _require(assigned == {i for ids in aliases.values() for i in ids}, "unexpected_pair")
+    review["sample"] = _sample(summary["records"], evidence)
+    review["version"] = "month-body-review-3"
+    review["readings"] = _readings(review, summary)
+    summary["body"].extend(item["text"] for item in review["readings"])
+
+
+def _reading(label, entry):
+    dates = "→".join(map(day_label, entry["dates"]))
+    duration = "→".join(f"{v:g}" for v in entry["body_values"])
+    outcome = "→".join(f"{v:g}" for v in entry["outcome_values"])
+    unit = entry["outcome_unit"]
+    sign = sleep_direction_label(entry["sleep_outcome_direction"], unit)
+    suffix = {"repetitions": "次", "m": "米", "s": "秒"}.get(unit, unit or "")
+    return f"{dates}，{label}。睡眠 {duration} 分钟，{outcome} {suffix}。{sign}。"
+
+
+def _readings(review, summary):
+    sample = review["sample"]
+    if not sample["sessions"]:
+        return []
+    text = (f"本月有逐组记录的训练共 {sample['sessions']} 场，可用于这些组位的练前主睡眠 {sample['nights']} 晚。"
+            f"去重后有 {sample['comparisons']} 次场间对照，按动作和组位共 {sample['position_pairs']} 对。")
+    if sample["position_pairs"] > 1:
+        text += "相邻对照或不同组位可能共用同一晚，不能当成独立验证。"
+    indices = list(dict.fromkeys(i for t in review["series"] for i in t["pairs"]
+                                 if summary["evidence"][i]["metric"] == SLEEP))
+    lines = [{"text": text, "sample_evidence": indices}]
+    brief = set(summary.get("brief_links", {}).get("body", ()))
+    selected = next((t for t in review["series"] if brief.intersection(t["evidence"])), None)
+    if not selected:
+        return lines
+    # When loads or equipment split a position, both eligible segments remain visible.
+    siblings = [t for t in review["series"] if t["exercise_id"] == selected["exercise_id"]
+                and t["position"] == selected["position"]]
+    if len({t["series_id"] for t in siblings}) <= 1:
+        return lines
+    evidence = summary["evidence"]
+    falls = [i for i in selected["evidence"] if i in brief
+             and evidence[i]["outcome_values"][0] > evidence[i]["outcome_values"][1]]
+    text = "不同负荷或条件分开核对。"
+    if falls:
+        text += "摘要先看出现回落的训练段，不把另一段算进同一对照。"
+    lines.append({"text": text, "selection_evidence": falls})
+    seen = set()
+    records = {r["id"]: r for r in summary["records"]}
+    for track in siblings:
+        if track["missing"] and (gap := sleep_gaps([records[ref] for ref in track["refs"]])):
+            lines.append({"text": track["label"] + "，" + gap, "gap_refs": track["refs"]})
+        for i in track["pairs"]:
+            entry = evidence[i]
+            key = tuple(entry["refs"])
+            if entry["metric"] == SLEEP and key not in seen:
+                lines.append({"text": _reading(track["label"], entry), "evidence": [i]})
+                seen.add(key)
+    return lines
+
+
+def validate_body(summary, multi=None):
+    """Check the frozen review at both issue and cache-read boundaries."""
+    review = summary.get("body_review")
+    if review is None:
+        _require(not any(e["role"] == "body" for e in summary.get("evidence", ())), "missing_review")
+        return
+    records = {p["id"]: p for p in summary["records"] if p["phase"] == "in_period"}
+    evidence = summary["evidence"]
+    _require(review["version"] == "month-body-review-3", "version")
+    _require(review["sample"] == _sample(summary["records"], evidence), "sample")
+    if multi is not None:
+        _validate_sources(records, multi)
+    _validate_timing(records, summary)
+    _validate_pairs(records, review["series"], evidence)
+    _validate_links(summary, evidence)
+    _require(review["readings"] == _readings(review, summary)
+             and all(r["text"] in summary["body"] for r in review["readings"]), "readings")
+
+
+def _validate_sources(records, multi):
+    """Compare the reading to STR-12, session context and original source revisions."""
+    from healthzip.analytics.muscle_judgment import _physiology, _sleep_index
+
+    sleep, retrospective = _sleep_index(multi.get("sleep_strength"))
+    training = {p.get("set_uuid"): p for p in multi.get("raw_training_records", ())}
+    raw = {p["id"]: p for p in multi.get("raw_body_records", ())}
+    revisions = multi.get("body_source_revisions", {})
+    sessions = (multi.get("context") or {}).get("sessions", {})
+    hashes = {}
+    for uid, record in records.items():
+        key = uid, record["revision"]
+        _require(record["session_started_at"] == training[uid].get("session_started_at"), "session_start")
+        if record.get("comparison_eligible") or record.get("sleep") or record.get("retrospective_sleep"):
+            _require(record.get("sleep") == sleep.get(key)
+                     and record.get("retrospective_sleep") == retrospective.get(key), "sleep_assignment")
+        for night in record.get("sleep") or ():
+            for r in night["revisions"]:
+                ref = r["record_ref"]
+                _require(ref in raw, "sleep_original")
+                if ref not in hashes:
+                    hashes[ref] = canonical_hash(raw[ref])
+                _require(r["revision_sha256"] == hashes[ref], "sleep_revision")
+        session = sessions.get(str(record["session_id"]), {})
+        expected = _physiology(session, revisions)
+        actual = [{k: v for k, v in p.items() if k != "personal_reference"} for p in record["physiology"]]
+        _require(actual == expected, "physiology")
+        for observation in actual:
+            if observation["metric"] not in {"hrv_sdnn_ms", "resting_heart_rate_bpm"}:
+                continue
+            source = raw.get(observation["record_ref"], {})
+            # The import adapter reprocesses raw units, including historical bpm aliases.
+            measurement = quantity_value(source)
+            _require(observation["metric"] == source.get("canonical_type")
+                     and observation["available_at"] == source.get("available_at")
+                     and observation["value"] == measurement["value"]
+                     and observation["unit"] == measurement["unit"], "physiology_original")
+
+
+def _validate_timing(records, summary):
+    graph = summary.get("graph") or {}
+    cutoff = instant(summary["window"]["cutoff_time"])
+    for uid, r in records.items():
+        observations = r.get("physiology") or ()
+        sleep = r.get("sleep") or ()
+        late = r.get("retrospective_sleep")
+        if not (sleep or late or observations or r.get("late_body")):
+            continue
+        _require(r.get("session_started_at"), "session_start")
+        started = instant(r["session_started_at"])
+        _require(started <= instant(r["occurred_at"]) <= cutoff, "session_time")
+        for night in sleep:
+            _require(started - timedelta(hours=24) < instant(night["ended_at"]) <= started
+                     and instant(night["available_at"]) <= started, "sleep_time")
+            refs = night["record_refs"]
+            _require(refs and len(refs) == len(set(refs))
+                     and sorted(refs) == sorted(v["record_ref"] for v in night["revisions"]), "sleep_sources")
+            if len(sleep) == 1:
+                shown = graph["sleep"].get(night["episode_id"], {})
+                _require(graph["marks"][uid].get("night") == night["episode_id"]
+                         and shown.get("refs") == refs
+                         and all(shown.get(k) == night[k] for k in
+                                 ("available_at", "ended_at", "minutes", "revisions", "protocol")), "graph_sleep")
+        for observed in observations:
+            _require(instant(observed["observed_at"]) <= started
+                     and instant(observed["available_at"]) <= started, "physiology_time")
+        for item in r.get("late_body") or ():
+            _require(instant(item["observed_at"]) <= started < instant(item["available_at"]) <= cutoff, "late_time")
+        if late:
+            _require(not sleep and instant(late["ended_at"]) <= started
+                     and (not late["available_at"] or instant(late["available_at"]) <= cutoff)
+                     and (not late["confirmed_at"] or instant(late["confirmed_at"]) <= cutoff), "retrospective")
+
+
+def _validate_pairs(records, tracks, evidence):
+    """Replay existing strict pairing on each frozen original sequence, never across a gap."""
+    expected = {}
+    seen = set()
+    membership = _owners(evidence, records)
+    for track in tracks:
+        sid, refs = track["series_id"], track["refs"]
+        owners = membership.get((sid, tuple(refs)))
+        _require(owners and len(refs) == len(set(refs)), "membership")
+        seen.add((sid, tuple(refs)))
+        points = [records[ref] for ref in refs]
+        _require(points == sorted(points, key=lambda p: (instant(p["occurred_at"]), p["id"]))
+                 and all(p["series_id"] == sid and p["exercise_id"] == track["exercise_id"]
+                         and p["set_position"] == track["position"] for p in points), "sequence")
+        changes = segment(points, recorded_values=True)
+        signals = body_observations(points, transitions=changes["transitions"])
+        sleep = signals["sleep"]
+        _require(track["sessions"] == changes["sessions"] and track["paired"] == len(sleep["pairs"])
+                 and track["support"] == len(sleep["support"])
+                 and track["counterexamples"] == len(sleep["counterexamples"])
+                 and all(track[key] == sleep[key] for key in ("direction_counts", "coverage", "missing")), "counts")
+        ordered = []
+        for stream in (sleep, *signals["physiology"]):
+            metric = stream.get("metric", SLEEP)
+            for pair in stream["pairs"]:
+                payload = _payload(stream, pair)
+                key = sid, metric, *payload["refs"], tuple(map(tuple, payload["body_refs"]))
+                for target in owners:
+                    _require(expected.setdefault((target, key), payload) == payload, "source_conflict")
+                ordered.append(key)
+        for indices in (track["pairs"], track["evidence"]):
+            _require(len(indices) == len(set(indices)) and all(type(i) is int and 0 <= i < len(evidence)
+                     and evidence[i]["role"] == "body" and evidence[i]["target_id"] in owners
+                     for i in indices), "pair_link")
+        _require([_key(evidence[i]) for i in track["pairs"]] == ordered
+                 and {_key(evidence[i]) for i in track["evidence"]} == {k for k in ordered if k[1] == SLEEP},
+                 "pair_order")
+    _require(seen == membership.keys(), "missing_track")
+    actual = set()
+    for entry in evidence:
+        if entry["role"] != "body":
+            continue
+        key = entry["target_id"], _key(entry)
+        _require(key not in actual, "duplicate_pair")
+        _require(key in expected and all(entry[k] == v for k, v in expected[key].items()), "observation_values")
+        actual.add(key)
+    _require(actual == expected.keys(), "incomplete")
+
+
+def _key(entry):
+    return entry["series_id"], entry["metric"], *entry["refs"], tuple(map(tuple, entry["body_refs"]))
+
+
+def _validate_links(summary, evidence):
+    links = summary.get("brief_links", {}).get("body", ())
+    _require(len(set(links)) == len(links) and all(type(i) is int and 0 <= i < len(evidence)
+             and evidence[i]["role"] == "body" for i in links), "link")
+    for claim in summary.get("brief_claims", ()):
+        if claim["role"] == "body":
+            _require(claim["evidence"] == links and all(evidence[i]["series_id"] in claim["series_ids"]
+                     for i in links), "claim_series")
+    for scope in (summary.get("graph") or {}).get("scopes", ()):
+        selected = [evidence[i] for i in links if evidence[i]["target_id"] == scope["target_id"]]
+        fields = ("refs", "metric", "text")
+        _require([[pair[k] for k in fields] for pair in scope["body_pairs"]]
+                 == [[e[k] for k in fields] for e in selected], "graph_links")
+        if selected:
+            _require(scope["proofs"]["body"] == list(dict.fromkeys(ref for e in selected for ref in e["refs"])),
+                     "graph_endpoints")

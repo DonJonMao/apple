@@ -378,13 +378,15 @@ def _monthly_links(evidence, claims, facts, shared, focus):
 def _record(p, display):
     return {**{k: p.get(k) for k in (
         "id", "revision", "date", "occurred_at", "local_time", "session_id", "session_exercise_id",
+        "session_started_at", "side", "equipment_instance_id", "only_work_set",
         "exercise_id", "exercise", "exercise_position", "prior_completed_work_sets", "set_position",
         "body_mass_kg", "plan_revision", "planned_reps_min", "planned_reps_max",
         "planned_load", "planned_load_unit", "planned_load_basis",
         "set_started_at", "rest_inferred", "rest_planned", "rpe", "rpe_scale", "planned_work_sets",
         "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rir_qualifier", "rest_seconds", "rest_recorded_method", "sleep",
         "physiology", "comparison_eligible", "limitations", "late_body", "retrospective_sleep", "mode", "phase", "source_event_id",
-        "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display}
+        "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display,
+        **{k: p[k] for k in ("previous_actual_ref", "previous_uncertain") if k in p}}
 
 
 def _history_evidence(groups, records, evidence):
@@ -534,7 +536,8 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         label_tracks(current)
         tid = case["target_id"]
         if current:
-            conclusion, issue = target_week(current, inventory, claims=claims) if weekly else target_reading(current, claims=claims)
+            segments = []
+            conclusion, issue = target_week(current, inventory, claims=claims) if weekly else target_reading(current, claims=segments)
             points = [p for f in current for p in current_points(f)]
             limitation = "以上是动作实绩。缺少可靠的局部测量，不能据此判断肌肉增长、流失或局部恢复。"
             if any(p.get("rest_seconds") is None and (weekly or p.get("set_position") != 1)
@@ -549,6 +552,8 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             targets.append({"target_id": tid, "label": case["target_label"], "conclusion": conclusion,
                             "priority": issue, "series_ids": [f["series_id"] for f in current],
                             "findings": findings, "limitation": limitation})
+            if not weekly:
+                targets[-1]["_parts"] = segments
         for fact, line in zip(current, findings if current else (), strict=True):
             sid = fact["series_id"]
             points = current_points(fact)
@@ -672,9 +677,6 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                 references["finding"] = [item["series_id"] for item in evidence]
     else:
         focus, brief = brief_reading(targets, actions, overall, all_facts, training, claims=claims)
-        if targets:
-            header = targets[0]["headline"]
-            brief["finding"] = header + "。" + brief["finding"].removeprefix(targets[0]["label"] + "相关动作 · ")
     if weekly:
         _question_evidence(actions, inventory, records, evidence, primary_refs)
     action_ids = [a["series_id"] for a in actions if a["series_id"] in all_facts]
@@ -725,6 +727,13 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     from .report_graph import project
     graph = project(targets, all_facts, inventory, actions, weekly, focus,
                     preferred=references["action"] if weekly else ())
+    if graph and not weekly:
+        # Pending observations can refer to an older, no longer active series.
+        # Keep its signed reference apart from this month's work denominator.
+        extra["reference_records"] = [
+            _record(inventory[i], inventory[i]["exercise"]) for i in graph["marks"]
+            if i not in records and inventory[i]["phase"] != "in_period"
+        ]
     if graph and not weekly and len(graph["scopes"]) == 1:
         scope = graph["scopes"][0]
         highlight = scope.get("highlight")
@@ -792,27 +801,33 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
 
             prior = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
             brief["finding"] += handoff(prior, monthly=True, claims=claims)
-    elif graph and not weekly and any(
-        s.get("synthesis") in {"distribution", "supplement"} for s in graph["scopes"]
-    ):
-        from .report_synthesis import bind_month_scopes
-
-        bind_month_scopes(graph["scopes"], targets, brief, claims, actions, focus)
     if graph and not weekly:
         from .work_inventory import summarize_tasks
 
         summarize_tasks(graph["scopes"], brief, claims, actions, focus, ordered)
+    if not weekly:
+        included = {id(c) for c in claims if c["role"]=="finding"}
+        for target in targets:
+            parts = target.pop("_parts")
+            target["conclusion_in_brief"] = bool(parts) and all(id(c) in included for c in parts)
     if weekly or targets:
         if weekly:
             links = _brief_links(evidence, references)
         else:
             links = _monthly_links(evidence, claims, all_facts, shared, focus)
         bound_claims = []
+        if not weekly:
+            # The final action supersedes earlier prompts. Keep the author's
+            # ordering of findings, including unlinked connective phrases.
+            parts = [c for c in claims if c["role"] == "finding"]
+            for role in ("body", "action"):
+                last = next((c for c in reversed(claims) if c["role"] == role), None)
+                if last:
+                    parts.append({**last, "text": brief[role]})
+            claims = parts
         for claim in claims:
-            role = claim["role"]
             matches = _claim_evidence(claim, evidence, links)
-            if weekly or (matches and claim["text"] in brief[role]):
-                bound_claims.append({**claim, "evidence": matches})
+            bound_claims.append({**claim, "evidence": matches})
         extra.update(brief_links=links, brief_claims=bound_claims)
     if graph:
         if len(graph["scopes"]) > 1:
@@ -858,7 +873,9 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
     if weekly or ordinary:
         extra["action_groups"] = [t for t in targets if t["target_id"] is None]
         targets = [t for t in targets if t["target_id"] is not None]
-    return {"version": "observation-reading-16" if graph else "observation-reading-13", "period": period, "window": window, "targets": targets,
+    from .report_versions import OBSERVATION_VERSION
+
+    result = {"version": OBSERVATION_VERSION if graph or not weekly else "observation-reading-13", "period": period, "window": window, "targets": targets,
             **extra, "brief": brief, "review_focus": focus, "evidence": evidence,
             "body": body, "actions": actions, "records": ordered,
             "overall_review": overall,
@@ -866,6 +883,11 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             "coverage": {"sessions": sessions,
                          "recorded_work_sets": training.get("completed_work_sets", len(records)),
                          "distinct_main_sleep_nights": len(sleep_nights)}}
+    if not weekly:
+        from .month_body_facts import bind_pairs
+
+        bind_pairs(result, all_facts, sources)
+    return result
 
 
 _NO_PLAN = "未选择适用的当前计划，先核对下一次安排。"
@@ -1059,7 +1081,7 @@ def observation_summary_lines(summary):
             limits[target["limitation"]].append(target["label"])
             continue
         lines += ["", "### " + (target["label"] if weekly else target.get("headline", target["label"])), ""]
-        if target["conclusion"] not in brief["finding"]:
+        if not (target["conclusion"] in brief["finding"] if weekly else target.get("conclusion_in_brief")):
             lines.append(target["conclusion"])
         lines += [*("- " + line for line in target["findings"]), target["limitation"]]
     for text, affected in limits.items():

@@ -1,6 +1,7 @@
 """Independent report tasks reuse the bounded job queue and frozen report store."""
 from __future__ import annotations
 
+import json
 from collections import OrderedDict
 from pathlib import Path
 from threading import RLock
@@ -106,7 +107,7 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
                     request_id=key + ":facts", **ownership)
                 fact_preview["job_fact_elapsed_seconds"] = perf_counter() - started
                 with _LOCK:
-                    _FACT_PREVIEWS[key] = fact_preview
+                    _FACT_PREVIEWS[key] = json.dumps(fact_preview, ensure_ascii=False).encode()
                     _FACT_PREVIEWS.move_to_end(key)
                     while len(_FACT_PREVIEWS) > 64:
                         _FACT_PREVIEWS.popitem(last=False)
@@ -119,7 +120,9 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
                 result["fact_available_seconds"] = fact_preview.get("job_fact_elapsed_seconds")
             result["job_elapsed_seconds"] = perf_counter()-started
             progress("已保存，可以查看和下载")
-            return result
+            # The queue is shared. Hand every viewer a fresh copy of the same
+            # result and never expose a mutable dict stored in a Future.
+            return json.dumps(result, ensure_ascii=False).encode()
         finally:
             repo.close()
     with _LOCK:
@@ -143,6 +146,8 @@ def poll_report(key, *, database=None, judgment_authority=None, request_scope=No
     from contextlib import closing
 
     from healthzip.workflows.period_report import load_report, report_identity_for_request
+    from healthzip.workflows.report_integrity import read_manifest
+    from healthzip.workflows.report_objects import _read_object_json
 
     expired = {"status": "expired"}
     if not database or not Path(database).is_file():
@@ -154,25 +159,43 @@ def poll_report(key, *, database=None, judgment_authority=None, request_scope=No
             return expired
         preview = _FACT_PREVIEWS.get(key) if registered else None
     status = job_result(key) if registered else expired
-    if status["status"] in {"pending", "failed"} and preview is not None:
-        return {**status, "fact_preview": preview}
-    if status["status"] in {"pending", "ready"}:
+    pending_preview = status["status"] in {"pending", "failed"} and preview is not None
+    encoded = preview if pending_preview else status.get("result")
+    generated = json.loads(encoded) if encoded is not None else None
+    if generated is not None and not generated.get("content_signature"):
+        # Unsigned ephemeral previews have no persisted identity.
+        return {**status, ("fact_preview" if pending_preview else "result"): generated}
+    if status["status"] == "pending" and not pending_preview:
         return status
 
-    # Both phases use durable, independently signed request IDs. Verify the
-    # receipt before decoding its content, including after process restart.
+    # Do not trust mutable Future results, even on a cache hit. Both phases
+    # have durable independently signed request IDs bound to this workspace.
+    damaged = {"status": "failed", "reason_code": "invalid_receipt"}
     with closing(Repository(database)) as repo:
-        for request in (key, key + ":facts"):
+        requests = (key + ":facts",) if pending_preview else (key, key + ":facts")
+        for request in requests:
             identity = report_identity_for_request(request)
-            row = repo.one("""SELECT json_extract(payload_json,'$.request_owner'),
-                         json_extract(payload_json,'$.request_scope'), json_extract(payload_json,'$.freeze_request_id')
-                         FROM joint_period_report WHERE user_id='local' AND report_id=?""", (identity,))
-            if row is None:
-                continue
-            if row[0] != owner or (request_scope and row[1] != request_scope) or row[2] != request:
+            try:
+                if generated is None:
+                    report = load_report(repo, identity)
+                else:
+                    # Recheck only the signed receipt and raw projection
+                    # address. No reconstruction of an unchanged report.
+                    header, text = read_manifest(repo, identity)
+                    if (generated.get("report_id") != identity or generated.get("markdown") != text
+                            or generated.get("receipt_digest") != header.get("receipt_digest")
+                            or generated["content_signature"] != header.get("content_signature")):
+                        return damaged
+                    _read_object_json(repo, {"$frozen_object": header["reading_ref"]}, "local")
+                    report = generated
+            except ValueError as exc:
+                if str(exc) == "joint_report_not_found":
+                    continue
+                return damaged
+            if (report.get("request_owner") != owner or report.get("freeze_request_id") != request
+                    or request_scope and report.get("request_scope") != request_scope):
                 return expired
-            report = load_report(repo, identity)
             if request == key:
                 return {"status": "ready", "result": report}
             return {**status, "fact_preview": report}
-    return status
+    return damaged if generated is not None else status

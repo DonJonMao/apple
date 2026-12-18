@@ -391,3 +391,15 @@ body [data-testid=stMain] .hz-indexed .hz-headline button.hz-finding {text-wrap:
 @media (max-width:939px) {
   .hz-current .hz-grid.hz-single {grid-template-areas:"facts" "task" "plot"}
 }
+.hz-all {margin-top:.6rem;border-top:1px solid var(--hz-grid)}
+.hz-all>summary {color:var(--hz-accent);font-weight:650;padding:.65rem 0;cursor:pointer}
+body [data-testid=stMain] .hz-decisions button:is(.hz-directory-task,.hz-detail-line) {
+  display:block;text-align:start;min-height:44px;width:100%;padding:.65rem 0;
+  border-top:1px solid var(--hz-grid);line-height:1.45;overflow-wrap:anywhere;
+}
+.hz-directory-task strong {display:block;margin:.2rem 0}
+.hz-fact-list {margin:.5rem 0}
+.hz-detail-line .hz-more,.hz-finding .hz-more {color:var(--hz-accent);font-size:.94rem}
+/* Keep every original available in the dialog without laying out offscreen
+   rows synchronously when opening long monthly histories. */
+.hz-document .hz-proof .hz-proof-row {content-visibility:auto;contain-intrinsic-block-size:auto 12rem}

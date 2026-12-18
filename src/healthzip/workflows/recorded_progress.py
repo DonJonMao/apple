@@ -44,7 +44,15 @@ def _sequence(numbers, *, full=False):
         moves = {b > a for a, b in pairwise(numbers) if a != b}
         if len(moves) == 1:
             numbers = numbers[0], numbers[-1]
-    return "→".join(map(_number, numbers))
+    # Keep all turns. Collapse an identical run only when the explicit run
+    # length is more concise than spelling the exact same observation out.
+    pieces = []
+    for value, run in groupby(numbers):
+        count = sum(1 for _ in run)
+        literal = "→".join([_number(value)] * count)
+        repeated = f"{_number(value)}（连续 {count} 场）"
+        pieces.append(min((literal, repeated), key=len))
+    return "→".join(pieces)
 
 
 def _slot(slots):
@@ -127,9 +135,7 @@ def _visit(points, marks):
             for p, m in zip(points, samples, strict=True)
         )
     labels = list(dict.fromkeys(m["device_label"] for m in samples if m.get("device_label")))
-    flags = "、".join(
-        restriction_label(m, points[0]["date"]) for m in samples if m.get("status")
-    )
+    flags = "、".join(restriction_label(m, points[0]["date"]) for m in samples if m.get("status"))
     rirs = reserves[0] if len(set(reserves)) == 1 else "/".join(reserves)
     mass = [p.get("body_mass_kg") for p in points]
     kg = ""
@@ -307,17 +313,37 @@ def _split_reason(visits, points):
 
 def _visit_summary(visits, marks):
     # Never link points across a missing slot, device or side change.
-    lines = []
-    for v in visits:
+    def description(v):
         sample = marks[v[0]["id"]]
         label = sample.get("device_label") or ""
-        date = sample["date"][5:].replace("-", "/")
         if all(marks[p["id"]]["load"] == sample["load"] and p["unit"] == v[0]["unit"] for p in v):
-            lines.append(
-                f"{date} {label + ' · ' if label else ''}{sample['load']}，{_outcomes(v)} {sample['unit']}"
+            return (
+                f"{label + ' · ' if label else ''}{sample['load']}，{_outcomes(v)} {sample['unit']}"
             )
+        return f"{label}{len(v)} 组，逐组看"
+
+    lines = []
+    for _, block in groupby(
+        visits,
+        key=lambda v: [
+            (
+                p["condition"],
+                p.get("exercise_position"),
+                p["load"],
+                p["unit"],
+                p["value"],
+                p["set_position"],
+            )
+            for p in v
+        ],
+    ):
+        items = list(block)
+        dates = [v[0]["date"][5:].replace("-", "/") for v in items]
+        if len(dates) > 1:
+            span = dates[0] if dates[0] == dates[-1] else dates[0] + " 至 " + dates[-1]
+            lines.append(f"{span} 共 {len(items)} 条记录均为 " + description(items[0]))
         else:
-            lines.append(f"{date} {label}{len(v)} 组，逐组看")
+            lines.append(f"{dates[0]} " + description(items[0]))
     return "。".join(lines) + "。"
 
 
@@ -471,7 +497,8 @@ def _describe(visits, marks, item):
             f"{period}，{event['when']} {event['position']} {_number(mark['value'])} "
             f"{mark['unit']}，{event['status']}",
             "保留实绩，受限组不作新基准。",
-            "先核对相关限制，按当前安排记录动作执行。" if latest
+            "先核对相关限制，按当前安排记录动作执行。"
+            if latest
             else "后续场次单独看，按当前安排记录动作执行。",
         )
     if reason := _split_reason(visits, points):
@@ -509,6 +536,15 @@ def _describe(visits, marks, item):
         title, note, item["latest_load_note"] = _weight_runs(visits, marks)
     else:
         kind, title, note = _values(visits, first)
+        if kind == "rise":
+            item["rebound"] = any(
+                values[-1] > values[-2] and any(a > b for a, b in pairwise(values))
+                for values in zip(*item["vectors"], strict=True)
+            )
+        if kind == "split" and first["unit"] == "次":
+            totals = {sum(v) for v in item["vectors"]}
+            if len(totals) == 1:
+                item["equal_total"] = totals.pop()
         if note:
             item["distribution_note"] = note
     if first["load_basis"] in {"bodyweight_no_external", "added_load_kg"} and all(
@@ -544,8 +580,8 @@ def _describe(visits, marks, item):
 
 def important_task(item):
     """Facts lost if a scope falls back to separate weight and slot labels."""
-    return item["kind"] in {"load", "slots", "restricted"} or (
-        item["kind"] in {"rise", "fall", "recorded", "split"}
+    return item["kind"] in {"load", "slots", "restricted", "split"} or (
+        item["kind"] in {"rise", "fall", "recorded", "steady"}
         and (
             item["execution_changed"]
             or any(d["field"] == "rir" and d["state"] == "unknown" for d in item["execution"])
@@ -581,6 +617,7 @@ def describe_task(exercise_id, name, visits, marks):
         prior_unknown=prior_work_unknown(*points),
         execution=[],
         rows=[_visit(v, marks) for v in visits],
+        vectors=[[p["value"] for p in v] for v in visits],
     )
     kind, title, note, check = _describe(visits, marks, item)
     limits = []
@@ -603,6 +640,9 @@ def describe_task(exercise_id, name, visits, marks):
         or kind in {"load", "slots", "split", "restricted", "separate"}
         or any(p.get("body_mass_kg") is not None or p.get("unit") != "repetitions" for p in points)
     )
+    if kind == "steady" and len(visits[0]) > 1:
+        # A fixed result may have a different effort history from its neighbours.
+        context = "".join(d["text"] for d in item["execution"])
     item.update(
         short_note=note if full_note else context,
         execution_changed=any(

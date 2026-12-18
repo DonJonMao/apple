@@ -238,6 +238,15 @@ def _distribution(scope, tables, active, facts):
     ]
     if not candidates:
         return
+    # Keep the actual rows with each supplementary observation. The recent
+    # decline and another exercise's monthly total may share a section only.
+    parts = scope["distribution_parts"] = []
+    for table in candidates:
+        if peak := scope.get("highlight"):
+            if peak["refs"][-1] not in table["rows"][-1]["refs"]:
+                continue
+        refs = [ref for visit in table["rows"] for ref in visit["refs"]]
+        parts.append(dict(text=_local_change(table), refs=refs, exercise_id=table["exercise_id"]))
     # Keep the specific run, position change or execution restriction in front.
     # A turn in one slot still needs its high/low point and recent direction.
     rows = scope["rows"]
@@ -247,9 +256,11 @@ def _distribution(scope, tables, active, facts):
         or len({t["name"] for t in tables}) != len(tables)
         or any(facts[r["series_id"]]["in_period"]["pattern"] == "fluctuating" for r in rows)
     ):
-        scope["notes"]["month"] = scope["notes"].get("month", "") + "".join(
-            _local_change(t) for t in candidates
-        )
+        # The complete companion task is already in the highlight reader.
+        if parts:
+            scope["notes"]["month"] = scope["notes"].get("month", "") + "".join(
+                part["text"] for part in parts
+            )
         scope["synthesis"] = "supplement"
         return
     falling = [
@@ -259,7 +270,7 @@ def _distribution(scope, tables, active, facts):
         and not r["ambiguous"] and not r["unconfirmed"]
     ]
     if not falling:
-        scope["notes"]["month"] = "".join(_local_change(t) for t in candidates)
+        scope["notes"]["month"] = "".join(part["text"] for part in parts)
         scope["synthesis"] = "supplement"
         return
     primary = next(
@@ -292,6 +303,10 @@ def _task_summary(scope, inventory, actions):
             or any(a.get("prior_observation") or a.get("stopped_refs") for a in actions)):
         return
     if len(progress) > 1:
+        if scope.get("synthesis") == "distribution" and not any(
+            item["execution_changed"] or item["kind"] in {"load","slots"} for item in progress
+        ):
+            return
         # A completed task keeps its own original references and conditions
         # even when a neighbouring task has a different load or fewer visits.
         if any(important_task(item) for item in progress):
@@ -434,14 +449,18 @@ def _month(scope, facts, inventory, marks, active, permitted):
                 f"{active['name']}第 {active['position']} 组在 {_date(point)} 达到月内高点 "
                 f"{point['value']:g} {active['unit']}，{_date(end)} 为 {end['value']:g} {active['unit']}。"
             )
+            scope["peak_note"] = scope["notes"]["month"]
             scope["synthesis"] = "supplement"
     _distribution(scope, tables, active, facts)
     if scope.get("order") or scope.get("highlight"):
         return
     if not scope.get("synthesis") and not scope["notes"]:
-        gaps = "".join(_coverage(t) for t in tables if any(len(r["refs"]) > 1 for r in t["rows"]))
+        gaps = [dict(text=text, exercise_id=t["exercise_id"],
+                     refs=[i for r in t["rows"] for i in r["refs"]]) for t in tables
+                if any(len(r["refs"]) > 1 for r in t["rows"]) and (text := _coverage(t))]
         if gaps:
-            scope["notes"]["month"] = gaps
+            scope["coverage_parts"] = gaps
+            scope["notes"]["month"] = "".join(g["text"] for g in gaps)
             scope["synthesis"] = "supplement"
     for note, group in effort.items():
         if (
@@ -864,35 +883,6 @@ def bind_month_context(graph, brief):
         scope["guide"]["sleep"] += note
 
 
-def bind_month_scopes(scopes, targets, brief, claims, actions, focus):
-    """Preserve shared evidence and carry independent local findings into the download."""
-    ids = [sid for target in targets for sid in target["series_ids"]]
-    shared = focus == "overall" or len(ids) != len(set(ids))
-    lines = []
-    for scope, target in zip(scopes, targets, strict=True):
-        kind = scope.get("synthesis")
-        if shared and kind not in {"distribution", "supplement"}:
-            continue
-        when = scope["dates"][-1][5:].replace("-", "/")
-        text = f"{scope['label']}（最近 {when}）"
-        if kind == "distribution":
-            text += scope["titles"]["month"] + "。" + scope["notes"]["month"]
-        else:
-            if not shared:
-                text += target["conclusion"]
-            if kind == "supplement":
-                text += scope["notes"]["month"]
-        lines.append(text)
-        claims.append(dict(role="finding", text=text, series_ids=target["series_ids"]))
-    if shared:
-        brief["finding"] += "".join(lines)
-    else:
-        from .observation_handoff import handoff
-
-        prior = [dict(a, display_exercise=None) for a in actions if a.get("prior_observation")]
-        brief["finding"] = "".join(lines) + handoff(prior, monthly=True)
-
-
 def compact_retest(scope, brief, claims, actions, marks, weekly):
     """Collapse repeated single-visit rows only with a complete position-to-reference map."""
     from .observation_handoff import handoff
@@ -965,9 +955,11 @@ def bind_summary(scope, brief, claims, references):
             brief["finding"] = intro + brief["finding"]
             claims.append(dict(role="finding", text=intro, series_ids=[r["series_id"] for r in scope["rows"]]))
     if kind == "supplement":
-        text = scope["notes"]["month"]
-        brief["finding"] += text
-        claims.append(dict(role="finding", text=text, series_ids=[r["series_id"] for r in scope["rows"]]))
+        from .work_inventory import supplements
+
+        for part in supplements(scope):
+            brief["finding"] += part["text"]
+            claims.append(part)
         kind = None
     if not kind:
         # A common action can refer to several equally important work positions.
@@ -1014,7 +1006,10 @@ def bind_summary(scope, brief, claims, references):
         series = ids if role == "action" or detail else [r["series_id"] for r in scope["rows"]]
         brief[role] = text
         claims[:] = [c for c in claims if c["role"] != role]
-        claims.append(dict(role=role, text=text, series_ids=series))
+        claim = dict(role=role, text=text, series_ids=series)
+        if not weekly and role == "finding" and len(scope.get("progress", ())) == 1 and kind in {"distribution","progress"}:
+            claim.update(kind="task",run_refs=scope["progress"][0]["refs"])
+        claims.append(claim)
         if weekly:
             references[role] = series
     if guide.get("change"):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 
 import streamlit as st
 
@@ -206,8 +207,8 @@ def render_analysis(repo, value):
                     retrospective=result.get("retrospective", False))
                 frozen_report = create_report(repo, report_snapshot, period=period)
                 st.session_state[report_key] = frozen_report["report_id"]
-            except (ValueError, OSError, RuntimeError) as exc:
-                st.error(f"本次报告尚未冻结，请重新生成：{exc}")
+            except (ValueError, OSError, RuntimeError, sqlite3.Error):
+                st.error("本次报告未生成。请重试，或从历史查看已保存的版本。")
         if st.session_state.get(report_key):
             # This explicit advanced view displays and exports the full frozen
             # metric snapshot. The default report reader uses the small view.

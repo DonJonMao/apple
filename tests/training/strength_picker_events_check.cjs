@@ -534,3 +534,25 @@ test('returning to an existing exercise discards the uncommitted target', () => 
   h.click('catalog-select','original-action');
   assert.equal(h.commands().at(-1).payload.exercises[0].target_id, 'group.hamstrings');
 });
+
+test('the next check belongs to the selected work item even when an auxiliary lacks equipment', () => {
+  const h = harness(), s = h.snapshot.session;
+  const first = s.exercises[0], extra = exercise('auxiliary', 'auxiliary-action', 'aux-set');
+  Object.assign(first.sets[0], {set_type: 'work', set_number: 1, completion_state: 'completed', reps: 9});
+  s.session_status = 'completed';
+  h.click('open-session', s.id);
+  h.acknowledge('session');
+  const task = () => h.html().match(/本场提示 · ([^<]+)/)[1];
+  const original = task();
+  assert.match(original, /original-action第 1 组/);
+  extra.condition.missing_comparability_fields = ['equipment_instance_id'];
+  s.exercises.push(extra);
+  h.render();
+  assert.equal(task(), original);
+  first.condition.missing_comparability_fields = ['equipment_instance_id'];
+  h.render();
+  assert.match(task(), /original-action第 1 组.*器械/);
+  first.sets[0].pain_flag = true;
+  h.render();
+  assert.match(task(), /original-action第 1 组.*限制/);
+});

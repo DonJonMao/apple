@@ -700,6 +700,33 @@ def _set_start(svc, payload, event_id, received, *, cancel):
     return svc.edit_set(row["set_uuid"], changes, base_revision=revision, event_id=event_id)
 
 
+def _review_required(current, identity):
+    return {"status": "conflicted", "current_revision": current["revision"], "conflict_id": identity}
+
+
+def _resolve_set_conflict(svc, payload, current, event_id, changes=None):
+    """Bind the user's choice to one edit and the version they actually reviewed."""
+    revision = _revision(payload)
+    identity = payload.get("conflict_id")
+    if payload.get("instance_id") != current.get("session_exercise_id"):
+        raise TrainingError("请回到原动作核对这组记录")
+    if revision != current["revision"]:
+        return _review_required(current, identity)
+    if not identity and changes is None:
+        # A second completion with different values is rejected before any
+        # service edit. There is no persistent conflict entry in that case.
+        return current
+    found = svc.conn.execute(
+        "SELECT 1 FROM training_conflict c JOIN training_event e ON e.event_id=c.event_id "
+        "WHERE c.id=? AND c.user_id=? AND c.entity_type='set' AND c.entity_id=? AND e.action='edit_set'",
+        (identity, svc.user_id, current["set_uuid"]),
+    ).fetchone()
+    if not found:
+        raise TrainingError("冲突与本组不符，请核对原组")
+    return svc.resolve_conflict(identity, choice="keep_current" if changes is None else "merge_explicit",
+                                changes=changes, expected_revision=revision, event_id=event_id)
+
+
 def _save_set(svc, payload, event_id, received):
     current = svc.get_set(payload["set_id"])
     if current.get("deleted_at"):
@@ -716,6 +743,10 @@ def _save_set(svc, payload, event_id, received):
         changes["rest_recorded_method"] = "manual" if changes["rest_recorded_s"] is not None else None
     if current.get("completion_state") == "completed":
         if not payload.get("correction"):
+            # Another tab finished the draft after conflict review. Equal
+            # values are not permission to discard an outstanding decision.
+            if payload.get("conflict_id"):
+                return _review_required(current, payload["conflict_id"])
             # A second completion is read-only, including after a lost receipt.
             if payload.get("complete"):
                 equivalent = all(
@@ -739,6 +770,8 @@ def _save_set(svc, payload, event_id, received):
         changes["completion_state"] = "draft"
     # Service merges only supplied fields into the current actual record,
     # preserving hidden quality/pain/relations/times and planned targets.
+    if payload.get("conflict_id"):
+        return _resolve_set_conflict(svc, payload, current, event_id, changes)
     return svc.edit_set(current["set_uuid"], changes, base_revision=_revision(payload), event_id=event_id)
 
 
@@ -807,6 +840,8 @@ def _dispatch(svc, action, p, state, event_id, received):
             base_revision=_revision(p), event_id=event_id)
     if action in {"start_set", "cancel_set_start"}:
         return _set_start(svc, p, event_id, received, cancel=action == "cancel_set_start")
+    if action == "keep_current_set":
+        return _resolve_set_conflict(svc, p, svc.get_set(p["set_id"]), event_id)
     if action == "save_set":
         return _save_set(svc, p, event_id, received)
     if action == "abort_session":

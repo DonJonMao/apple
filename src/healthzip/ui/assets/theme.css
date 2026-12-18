@@ -118,3 +118,13 @@ button:focus-visible,input:focus-visible,summary:focus-visible {outline:2px soli
     [data-testid="stMain"] .hz-month h2 {font-size:1.5rem;}
     .hz-month section {padding:1.1rem 1.3rem;}
 }
+[data-testid="stMain"] .hz-month .hz-observation-claim[data-hz-fact] {
+    text-decoration: underline dotted var(--hz-accent) 1px;
+    text-underline-offset:.23em;
+}
+.hz-month [data-hz-brief] .hz-observation-claim[data-hz-fact]::after {
+    display:inline-block;color:var(--hz-accent);font-size:.96rem;
+    font-weight:550;margin-inline:.25em .4em;content:"›";
+}
+.hz-month [data-hz-brief="body"] .hz-observation-claim[data-hz-fact]::after {content:"看配对 ›"}
+.hz-month [data-hz-brief="action"] .hz-observation-claim[data-hz-fact]::after {content:"看依据 ›"}

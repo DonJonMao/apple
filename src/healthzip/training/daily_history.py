@@ -15,7 +15,7 @@ from healthzip.science.strength import _completed
 from .semantics import condition_snapshot, timestamp
 
 MATCH_VERSION = "daily-exercise-history-1.1.0"
-SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.6.0"
+SESSION_REVIEW_MATCH_VERSION = "session-review-exercise-history-1.7.0"
 
 
 def daily_identity(record):
@@ -395,7 +395,10 @@ def session_review_history_facts(service, *, cutoff_time):
     cutoff = instant(cutoff_time)
     legacy = {row.get("catalog_id") or row.get("exercise_id") for row in service.legacy_records(include_deleted=True)
               if (available := _time(row.get("available_at"))) is None or available <= cutoff}
+    equipment = {e["id"]: e["label"] for e in service.list_equipment()
+                 if e.get("created_at") and instant(e["created_at"]) <= cutoff}
     return {"training_events": events, "history": history, "history_by_exercise": by_exercise,
+            "equipment_names": equipment,
             "history_sessions": sessions, "historical_instances": instances, "legacy_exercise_ids": legacy}
 
 
@@ -416,7 +419,49 @@ def _review_comparability(historical, planned):
     return {**physical, "comparable": ok, "reason_codes": reasons}
 
 
-def select_session_review_history(instance, prepared):
+def _last_actuals(rows, current, cutoff, peers):
+    """Descriptive work only. Never feed a mismatched attempt to a numerical rule."""
+    from .option_scope import work_positions
+
+    slots = work_positions(rows)
+    latest, unknown = {}, set()
+    for row in rows:
+        pos = slots.get(row["set_uuid"])
+        if not pos or not _observed(row) or row.get("completion_state") == "skipped":
+            continue
+        observed = flatten_record(row)
+        if (current.get("side") in ("left", "right") and observed.get("side") in ("left", "right")
+                and current["side"] != observed["side"]):
+            continue
+        # With several instances of the same exercise a change of equipment
+        # can identify another item entirely. Do not borrow its last value.
+        if peers and row.get("condition_key") != current.get("condition_key"):
+            continue
+        when = _time(row.get("ended_at") or row.get("started_at"))
+        available = _time(row.get("available_at"))
+        if not when or not available:
+            unknown.add(pos)
+            continue
+        if when > cutoff or available > cutoff:
+            continue
+        if pos not in latest or when > latest[pos][0]:
+            latest[pos] = (when, [row])
+        elif when == latest[pos][0]:
+            latest[pos][1].append(row)
+    result = []
+    for pos, (_, candidates) in sorted(latest.items()):
+        if len(candidates) != 1 or candidates[0].get("conflicted"):
+            unknown.add(pos)
+        if pos in unknown:
+            continue
+        row = candidates[0]
+        check = _review_comparability(row, current)
+        result.append({**row, "work_position": pos, "condition_changes": [
+            item["field"] for item in check["differences"]]})
+    return {"last_work_actuals": result, "uncertain_work_positions": sorted(unknown)}
+
+
+def select_session_review_history(instance, prepared, *, peers=()):
     """Prefer the latest comparable completed instance, then descriptive history."""
     from .daily_decisions import attempt_limits
 
@@ -500,7 +545,16 @@ def select_session_review_history(instance, prepared):
         status = ("history_visibility_unknown" if exclusions or exercise_id in prepared["legacy_exercise_ids"]
                   else "no_history")
     attempts = _work_attempts(restrictions, current, cutoff, instance.get("sets", []))
-    return {**source_info, "match_version": SESSION_REVIEW_MATCH_VERSION, "status": status, "latest_session": latest,
+    peers = [p for p in peers if p["id"] != instance["id"] and p.get("catalog_id") == exercise_id
+             and not p.get("deleted_at") and not p.get("replaced_by_instance_id")]
+    actuals = _last_actuals(restrictions, current, cutoff, peers)
+    referenced = [*actuals["last_work_actuals"], *attempts["latest_work_completions"]]
+    names = prepared.get("equipment_names", {})
+    actuals["equipment_names"] = {key: names[key] for r in referenced
+        if (key := (r.get("condition") or {}).get("equipment_instance_id")) in names}
+    actuals["ambiguous_instance"] = any(
+        p["condition"].get("condition_key") == current.get("condition_key") for p in peers)
+    return {**source_info, **actuals, "match_version": SESSION_REVIEW_MATCH_VERSION, "status": status, "latest_session": latest,
             "records": records, "comparable_set_uuids": [row["set_uuid"] for row in matched],
             "reason_codes": sorted({r for row in records for r in row["daily_comparability"]["reason_codes"]}),
             "unranked_records": unranked, **attempts,

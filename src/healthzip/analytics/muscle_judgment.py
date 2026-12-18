@@ -79,6 +79,7 @@ def _point(row, track, scope, lower, upper, day_zero, zone, event_bindings):
             "source_record_id": row.get("source_record_id"), "source_event_id": binding.get("source_event_id"),
             "session_id": session, "session_exercise_id": row.get("session_exercise_id"), "series_id": track["series_id"],
             "date": date.isoformat(), "relative_day": (date - day_zero).days, "occurred_at": occurred, "available_at": available,
+            "session_started_at": row.get("training_started_at"),
             "phase": "in_period" if in_period else "before_session" if scope["kind"] == "pretraining" else "reference",
             "exercise_id": track["exercise_id"], "exercise": track["exercise"], "condition": condition,
             "exercise_position": row.get("exercise_position"), "set_position": track.get("position"),

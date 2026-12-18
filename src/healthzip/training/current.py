@@ -26,7 +26,7 @@ from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.dependencies import input_version
 
 VERSION = "current-training-2.8.1"
-SESSION_ACTION_VERSION = "session-review-action-1.8.1"
+SESSION_ACTION_VERSION = "session-review-action-1.9.0"
 STRATEGIES = ("double_progression", "heavier_lower_reps", "repetition_progression")
 _KNOWLEDGE_SIGNATURES = OrderedDict()
 _KNOWLEDGE_SIGNATURE_LOCK = RLock()
@@ -274,7 +274,7 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
 
     cutoff_time = prepared["cutoff_time"]
     effective = TrainingService.targets_from_instance(instance, session=session)
-    history = select_session_review_history(instance, prepared)
+    history = select_session_review_history(instance, prepared, peers=session["exercises"])
     settings = _equipment_as_of(repo, instance, instant(cutoff_time), prepared["user_id"])
     task = analysis_task({**instance["condition"], "set_number": None})
     domain = (goals or {}).get("outcome_selection") if goals is not None else effective["targets"].get("outcome_selection")

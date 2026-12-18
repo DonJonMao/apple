@@ -126,8 +126,12 @@ def handoff(actions, *, monthly=False, claims=None):
                 if a["prior_observation"].get("was_focus")
             ]
             lines.append(prefix + (_groups(focus) + "仍待新的实际记录。" if focus else "关注的组还没有新实绩。"))
+            if claims is not None:
+                claims.append(dict(role="finding", kind="pending", text=lines[-1], series_ids=[]))
             continue
         lines.append(prefix)
+        if monthly and claims is not None:
+            claims.append(dict(role="finding", text=prefix, series_ids=[]))
         for result, group in sorted(
             groups.items(), key=lambda item: item[0].startswith("没有新记录")
         ):
@@ -138,6 +142,7 @@ def handoff(actions, *, monthly=False, claims=None):
                     {
                         "role": "finding",
                         "text": sentence,
+                        "kind": "handoff",
                         "series_ids": [a["series_id"] for a in group],
                     }
                 )

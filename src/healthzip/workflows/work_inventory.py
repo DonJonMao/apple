@@ -81,37 +81,110 @@ def _prior_limit(items):
     return subject + "缺组开始时刻，组前完成量待核。"
 
 
+def supplements(scope):
+    """Only independent observations not already included by the local reader."""
+    if note := scope.get("peak_note"):
+        yield dict(
+            role="finding", kind="peak", text=note, series_ids=[scope["highlight"]["series_id"]]
+        )
+    for part in scope.get("coverage_parts", ()):
+        subject = part["exercise_id"]
+        affected = [r for r in scope["rows"] if r["exercise_id"] == subject]
+        events = [e for e in scope["restrictions"] if e["exercise_id"] == subject]
+        if events:
+            table = next(t for t in scope["tables"] if t["exercise_id"] == subject)
+            for event in events:
+                series = [r["series_id"] for r in affected if event["ref"] in r["refs"]]
+                yield dict(
+                    role="finding",
+                    kind="event",
+                    text=event["note"] + "。",
+                    series_ids=series,
+                    run_refs=[event["ref"]],
+                )
+            for entry in table["rows"]:
+                if not entry["reason"] or entry["restriction_refs"]:
+                    continue
+                members = entry["break_refs"] or entry["refs"]
+                included = [r for r in affected if set(r["refs"]).intersection(members)]
+                valid = {u for r in included for u in r["refs"]}
+                yield dict(
+                    role="finding",
+                    kind="coverage",
+                    text=table["name"]
+                    + "，"
+                    + entry["date"][5:].replace("-", "/")
+                    + " "
+                    + entry["reason"]
+                    + "。",
+                    series_ids=[r["series_id"] for r in included],
+                    run_refs=[u for u in members if u in valid],
+                )
+            continue
+        ids = [r["series_id"] for r in scope["rows"] if r["exercise_id"] == part["exercise_id"]]
+        yield dict(
+            role="finding",
+            kind="coverage",
+            text=part["text"],
+            series_ids=ids,
+            run_refs=part["refs"],
+        )
+    for part in scope.get("distribution_parts", ()):
+        ids = [r["series_id"] for r in scope["rows"] if r["exercise_id"] == part["exercise_id"]]
+        yield dict(
+            role="finding",
+            kind="distribution",
+            text=part["text"],
+            series_ids=ids,
+            run_refs=part["refs"],
+        )
+
+
 def local_findings(scope, *, include_note=True):
-    """Keep each special statement attached to just the series it describes."""
+    """Only the observations actually described here take precedence."""
     rows = scope["rows"]
     if peak := scope.get("highlight"):
         yield dict(
             role="finding",
+            kind="decline",
             text=peak["title"] + "。",
             series_ids=[peak["series_id"]],
             run_refs=peak["refs"],
         )
         for other in peak["companions"]:
-            yield dict(role="finding", text=other["text"] + "。", series_ids=other["series_ids"])
+            yield dict(
+                role="finding",
+                kind="companion",
+                text=other["text"] + "。",
+                series_ids=other["series_ids"],
+                run_refs=other["refs"],
+            )
+        if include_note:
+            yield from supplements(scope)
     elif move := scope.get("order"):
         moved = move.get("series_ids") or [move["series_id"]]
         yield dict(
-            role="finding", text=move["title"] + "。", series_ids=moved, run_refs=move["refs"]
+            role="finding",
+            kind="order",
+            text=move["title"] + "。",
+            series_ids=moved,
+            run_refs=move["refs"],
         )
-        if move["others"]:
-            others = [r["series_id"] for r in rows if r["series_id"] not in moved]
-            yield dict(role="finding", text=move["others"] + "。", series_ids=others)
+        for other in move["companions"]:
+            yield dict(
+                role="finding",
+                kind="companion",
+                text=other["text"] + "。",
+                series_ids=other["series_ids"],
+                run_refs=other["refs"],
+            )
     elif scope.get("latest_tied_refs"):
         yield dict(
             role="finding",
+            kind="tied",
             text=scope["titles"]["month"] + "。",
             series_ids=[r["series_id"] for r in rows],
         )
-    else:
-        return
-    if include_note and (note := scope["notes"].get("month")):
-        ids = [peak["series_id"]] if peak else [r["series_id"] for r in rows]
-        yield dict(role="finding", text=note, series_ids=ids)
 
 
 def _task_finding(scope, item):
@@ -124,7 +197,16 @@ def _task_finding(scope, item):
     text = heading + item["short_note"]
     if item["missing"]:
         text += "、".join(item["missing"]) + "待确认，仅列实绩。"
-    return dict(role="finding", text=text, series_ids=ids)
+    return dict(
+        role="finding",
+        kind="task",
+        text=text,
+        series_ids=ids,
+        run_refs=item["refs"],
+        event_refs=[e["ref"] for e in scope["restrictions"] if e["ref"] in item["refs"]]
+        if item.get("restriction_note")
+        else [],
+    )
 
 
 def summarize_tasks(scopes, brief, claims, actions, focus, records):
@@ -155,12 +237,12 @@ def summarize_tasks(scopes, brief, claims, actions, focus, records):
     ):
         return
     local = [list(local_findings(s)) for s in scopes]
-    if len(scopes) == 1 and (protected or local[0]):
+    if len(scopes) == 1 and (protected and not composed or scopes[0].get("raw_series")):
         return
     # A special reading covers its own tasks, not a different subset of
     # the same exercise credited to another target. A recent run still
     # cites only its actual endpoints, not the whole monthly series.
-    covered = set()
+    represented = set()
     seen = set()
     excerpts = []
     ordinary = []
@@ -168,23 +250,23 @@ def summarize_tasks(scopes, brief, claims, actions, focus, records):
         if not lines:
             continue
         rows = {r["series_id"]: r for r in scope["rows"]}
-        covered.update(frozenset(i["refs"]) for i in scope["progress"])
         for line in lines:
             sources = [rows[sid] for sid in line["series_ids"]]
             refs = line.get("run_refs") or [ref for row in sources for ref in row["refs"]]
-            key = (line["text"], frozenset(refs))
+            if line["kind"] != "peak":
+                represented.update(line["series_ids"])
+            key = (line["kind"], tuple(refs))
             if key not in seen:
                 seen.add(key)
                 if any(row["exercise_id"] in split for row in sources):
                     line["text"] = scope["label"] + "｜" + line["text"]
                 excerpts.append(line)
     for scope, item in tasks:
-        refs = frozenset(item["refs"])
-        if refs in covered:
-            continue
-        covered.add(refs)
         line = _task_finding(scope, item)
-        if item["exercise_id"] in split:
+        if set(line["series_ids"]) <= represented:
+            continue
+        represented.update(line["series_ids"])
+        if item["exercise_id"] in split or (len(scopes) > 1 and not mixed):
             line["text"] = scope["label"] + "｜" + line["text"]
         excerpts.append(line)
         ordinary.append((item, line))
@@ -267,7 +349,13 @@ def _highlights(scopes):
             elif kind in {"split", "restricted", "slots"} or item["execution_changed"]:
                 title += "。" + item["short_note"]
             selected[kind] = {
-                "label": labels.get(kind, "实记"),
+                "label": (
+                    "末次回升"
+                    if item.get("rebound")
+                    else "末次增加"
+                    if kind == "rise"
+                    else labels.get(kind, "实记")
+                ),
                 "text": title,
                 "refs": item["refs"],
             }
@@ -290,6 +378,14 @@ def _highlights(scopes):
 
 
 def bind_inventory(summary, multi, calendar):
+    _bind_inventory(summary, multi, calendar)
+    if summary.get("period") == "month":
+        from .monthly_facts import freeze_document
+
+        freeze_document(summary, multi, calendar)
+
+
+def _bind_inventory(summary, multi, calendar):
     """Compare the as-of calendar index, raw event replay, evidence and graph."""
     window = summary["window"]
     start, end = instant(window["start"]), instant(window["observed_end"])

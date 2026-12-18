@@ -43,14 +43,11 @@
     const {marks, sleep, scopes, coverage} = view;
     // The first chart contract carried paired nights only. Never infer new
     // endpoint status, coverage or recommendations for a historical issuance.
-    const legacy = view.version === "working-set-graph-1";
+    const {legacy, current, annotated, indexed, scoped, concise} = view.capabilities;
+    const documentView = view.capabilities.document && view.period === "month" && !!view.facts;
+    root.classList.toggle("hz-document",documentView);
     root.classList.toggle("hz-current",!legacy);
-    const concise = view.version === "working-set-graph-9";
-    const scoped = ["working-set-graph-6", "working-set-graph-7", "working-set-graph-8", "working-set-graph-9"].includes(view.version);
-    const indexed = scoped || view.version === "working-set-graph-5";
     root.classList.toggle("hz-indexed", indexed);
-    const annotated = indexed || view.version === "working-set-graph-4";
-    const current = annotated || view.version === "working-set-graph-3";
     const reserve = p => p.rir_label ?? show(p.rir,"次");
     const actual = p => p.actual_label || show(p.value,p.unit);
     const weekly = view.period === "week";
@@ -275,16 +272,43 @@
       return task;
     }
     const body=div("hz-graph-body");
+    function factButton(cls,key,title,children,background=[]) {
+      const fact=view.facts[key];
+      const control=button(cls,title,b=>originals(b,title,[...fact.refs,...background],"",[],fact.refs),...children);
+      control.dataset.hzFact=key;
+      control.dataset.kind=fact.kind;
+      return control;
+    }
+    function detailButtons(item){
+      const list=div("hz-fact-list");
+      const link=(key,label)=>list.append(factButton("hz-detail-line",key,item.name+" · "+label,
+        [span("",label),span("hz-more"," ›")]));
+      link(item.fact_id,"本卡全部记录 · "+item.sets+" 组");
+      for(const key of item.slot_facts){
+        const f=view.facts[key];
+        const {position,sequence}=f.values;
+        const unit=point(f.refs[0]).unit;
+        link(key,group({position})+" · 实记 "+sequence.map(n=>n??"未填").join(" / ")+" "+unit);
+      }
+      for(const d of item.execution)link(d.fact_id,d.text);
+      return list;
+    }
     function highlights(context) {
+      if(documentView){
+        for(const sibling of (scope.order||scope.highlight)?.companions||[]){
+          context.append(factButton("hz-detail-line hz-companions",sibling.fact_id,sibling.text,
+            [span("",sibling.text),span("hz-more"," ›")]));
+        }
+      }
       if(scope.order){
         const info=scope.order;
-        if(info.others)context.append(div("hz-companions",info.others));
+        if(!documentView&&info.others)context.append(div("hz-companions",info.others));
         context.append(evidence("hz-order-link","核对换序前后的实绩",info.refs,info.title,
           span("","查看换序前后的 "+info.refs.length+" 组实绩 ›")));
       }
       if(!scope.highlight)return;
       const {refs,title,load,others}=scope.highlight;
-      if(others)context.append(div("hz-companions",others));
+      if(!documentView&&others)context.append(div("hz-companions",others));
       const points=refs.slice(-5).map(point);
       const peak=Math.max(...points.map(p=>p.value));
       const recent=div("hz-mini-run");
@@ -304,14 +328,27 @@
     }
     function overviewCard() {
       const overview=view.overview;
-      if(!overview || weekly || overview.exercises < 2)return null;
+      if(!overview || weekly || (!documentView && overview.exercises < 2))return null;
       const intro=div("hz-overview hz-sheet",
         div("hz-kicker",icon("calendar"),view.start.slice(0,7)+" · 全身训练 · 截至 "+day(view.end)),
         strong(overview.total));
+      if(documentView){
+        if(!view.complete)intro.append(div("hz-note","部分月份 · "+view.start+" 至 "+view.end));
+        if(overview.extent)intro.append(div("hz-note",overview.extent));
+      }
       const lines=div("hz-changes");
       const affected=scopes.flatMap(s=>s.restrictions||[]).map(e=>e.ref);
       for(const item of overview.highlights) {
         const label=item.label+" · "+item.text+" · 看原组";
+        if(documentView&&item.unavailable){
+          lines.append(div("hz-note",item.label+" · "+item.text+" · "+item.unavailable));
+          continue;
+        }
+        if(documentView){
+          lines.append(factButton("hz-highlight-line",item.fact_id,label,
+            [span("hz-kind",item.label),span("",item.text),span("hz-more","›")]));
+          continue;
+        }
         lines.append(button("hz-highlight-line",label,b=>originals(b,label,item.refs,
           concise?"":item.text,[],affected),
           span("hz-kind",item.label),span("",item.text),span("hz-more","›")));
@@ -335,6 +372,23 @@
         actionRefs,view.brief.update,strong("下一步　"),span("",action),span("hz-more"," ›")));
       else if(action)intro.append(div("hz-check",strong("下一步　"),action));
       if(view.brief.safety)intro.append(div("hz-note",view.brief.safety));
+      if(documentView&&view.directory.length){
+        const entries=new Map();
+        for(const s of scopes)for(const item of s.progress||[]){
+          if(!entries.has(item.fact_id))entries.set(item.fact_id,{item,targets:[]});
+          entries.get(item.fact_id).targets.push(s.label);
+        }
+        const directory=elem("details","hz-all",elem("summary","","查看全部 "+overview.exercises+" 个动作"),
+          div("hz-note","一组可能属于多个部位，部位行不可直接相加。部分归属按各自范围列出。"));
+        for(const key of view.directory){
+          const {item,targets}=entries.get(key);
+          const label=targets.join("、")+" · "+item.sessions+" 场 · "+item.sets+" 组 · 最近 "+day(item.rows.at(-1).date);
+          directory.append(factButton("hz-directory-task",key,label+" · "+item.title+" · 本卡全部记录",
+            [div("hz-note",label),strong(item.title+" ›"),div("",item.short_note),div("hz-note",item.qualification)]));
+        }
+        if(view.cutoff)directory.append(div("hz-note","签发依据截至 "+view.cutoff+" · "+view.timezone));
+        intro.append(directory);
+      }
       return intro;
     }
 
@@ -365,9 +419,15 @@
             const moment=day(visit.date);
             const title=moment+" · "+visit.text+" · 查原组";
             const events=(scope.restrictions||[]).map(event=>event.ref);
-            rows.append(button("hz-visit",title,b=>originals(b,title,visit.refs,concise?"":visit.text,[],events),
+            if(documentView&&visit.fact_id)rows.append(factButton("hz-visit",visit.fact_id,title,
+              [strong(moment),span("",visit.text),span("hz-more","›")]));
+            else rows.append(button("hz-visit",title,b=>originals(b,title,visit.refs,concise?"":visit.text,[],events),
               strong(moment),span("",visit.text),span("hz-more","›")));
             if(visit.session_note)rows.append(div("hz-note","本场备注 · "+visit.session_note));
+          }
+          if(documentView&&item.fact_id){
+            card.append(div("hz-note",item.qualification),detailButtons(item),rows,div("hz-check",item.next));
+            return;
           }
           const repeated=(item.latest_load_note||(concise&&single&&item.short_note))&&
             scope.notes?.[mode]?.includes(item.short_note);
@@ -413,7 +473,11 @@
       const multi=scopes.length>1;
       const title=scope.highlight?.title||scope.titles[mode];
       const finding=scope.finding_refs?.[mode];
-      const headline=elem("h2","hz-headline",indexed&&finding?.length?
+      const headingLabel=scope.highlight||scope.order?"看直接依据":"本卡全部记录";
+      const headline=elem("h2","hz-headline",documentView&&scope.heading_id?
+        factButton("hz-finding",scope.heading_id,title+" · "+headingLabel,
+          [title,span("hz-more"," · "+headingLabel+" ›")],finding):
+        indexed&&finding?.length?
         button("hz-finding",title+" · 看原组",btn=>originals(btn,title+" · 看原组",finding,
           scope.notes?.[mode]||"",[],scope.proofs?.[mode]),title,span("hz-more"," ›")):title);
       headline.dataset.hzMonthlyFirstFinding="true"; headline.setAttribute("aria-live","polite");
@@ -739,10 +803,12 @@
           const compare=div("hz-slot-change",span("hz-note","首场至末场 · 次"));
           table.delta.forEach((delta,i)=>{
             const label=name(rows[0].positions[i]);
-            const refs=[rows[0].refs[i],rows.at(-1).refs[i]];
+            const key=documentView&&table.delta_facts[i];
+            const refs=key?view.facts[key].refs:[rows[0].refs[i],rows.at(-1).refs[i]];
             const diff=signed(delta,"次");
             const text=table.name+" · "+label+" · 首场至末场 "+diff;
-            compare.append(evidence("hz-slot-compare",text,refs,table.note,
+            if(key)compare.append(factButton("hz-slot-compare",key,text,[span("",label),strong(diff+" ›")]));
+            else compare.append(evidence("hz-slot-compare",text,refs,table.note,
               span("",label),strong(diff+" ›")));
           });
           content.append(compare);

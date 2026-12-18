@@ -1,5 +1,4 @@
 """Frozen calendar reports composed from the existing metric/workflow services."""
-import hashlib
 import json
 import sqlite3
 from contextlib import closing, nullcontext
@@ -26,6 +25,22 @@ from .dependencies import input_version
 from .evidence import report_evidence
 from .presentation import display, metric_lines
 from .report_inputs import period_facts, shared_report_inputs
+from .report_integrity import (
+    PreparedContent,
+    check_cache,
+    content_digest,
+    read_manifest,
+    validation_receipt,
+    verification_token,
+    verify_objects,
+)
+from .report_versions import (
+    DAY_REPORT_VERSION,
+    GRAPH_VERSION,
+    OBSERVATION_VERSION,
+    PUBLICATION_VERSION,
+    REPORT_VERSION,
+)
 from .reports import markdown, period_questions
 from .storage import load_run, report_context
 
@@ -35,10 +50,6 @@ BODY = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SL
         "STATE-FATIGUE", "STATE-SORENESS", "STATE-PAIN", "BODY-MASS-DAILY", "BODY-MASS-TREND",
         "LOAD-SRPE", "LOAD-DURATION", "LOAD-SRPE-AU", "ENERGY-BASAL", "ENERGY-ACTIVE", "ENERGY-DEVICE-TOTAL",
         "ENERGY-RECORD-COVERAGE", "ENERGY-IDENTIFIABILITY")
-
-
-REPORT_VERSION = "joint-period-report-4.29.2"
-DAY_REPORT_VERSION = "joint-period-report-4.12.0"
 
 
 def _fast_json_compatible(value):
@@ -209,6 +220,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid""")
         return canonical_hash([rid for rid, when in rows if when and instant(when) < cutoff])
 
+    key["publication"] = PUBLICATION_VERSION
     if period != "day":
         key["prior_issues"] = prior_issues()
     # Compare the complete input authority before any optional transport.
@@ -220,6 +232,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             or any(entry.get("status") == "completed" for entry in previous_fact.get("muscle_judgments", ()))):
         raise ValueError("preceding_fact_report_snapshot_mismatch")
     published_id = None
+    cache_binding = canonical_hash([key, request_authority])
 
     def inputs_current(*, for_judgment=False):
         options = {**input_options, "include_target_attribution": period != "day" and not for_judgment}
@@ -228,10 +241,42 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 and _knowledge_identity(knowledge_root) == knowledge_before and anatomy_review.revision() == mapping_revision
                 and bool(load_preferences(repo.path).get("cycle_enabled")) == cycle_enabled)
 
-    def publish(text, *, payload=None, verified=None):
+    def publish(*, text=None, payload=None, verified=None):
         from .muscle_judgment import completed_judgments
 
-        with_judgment = completed_judgments(payload.get("muscle_judgments")) if payload is not None else verified[3]
+        if payload is not None:
+            from .report_objects import save_content
+
+            if payload.get("version") != version or payload.get("period") != period:
+                raise ValueError("frozen_report_version_mismatch")
+            if period == "month":
+                from .monthly_facts import validate_document
+
+                multi = payload["multi_period"]
+                summary = multi["observation_summary"]
+                if (multi["version"] != MULTI_PERIOD_VERSION or summary["version"] != OBSERVATION_VERSION
+                        or (summary.get("graph") and summary["graph"]["version"] != GRAPH_VERSION)):
+                    raise ValueError("frozen_report_document_version_mismatch")
+                validate_document(summary)
+                if render_report(repo, payload) != text:
+                    raise ValueError("frozen_report_text_mismatch")
+            # Prepare encodings and their addresses before taking the write
+            # lock. The analysis writer must produce exactly this immutable ID.
+            run_id = canonical_hash(payload["current"])
+            payload.update(analysis_run_id=run_id, source_run_id=run_id)
+            batch = PreparedContent(repo)
+            manifest = save_content(batch, payload, commit=False)
+            ids = tuple(batch.objects)
+            with_judgment = completed_judgments(payload.get("muscle_judgments"))
+            manifest["validation"] = validation_receipt(snapshot, cache_binding, run_id, ids, with_judgment)
+            raw = json.dumps(manifest, ensure_ascii=False)
+            verified = raw, text, content_digest(raw, text), with_judgment, ids
+        else:
+            # The original validation authenticated this exact immutable set.
+            # Any intervening database write invalidates this read check.
+            check_token = (repo.one("PRAGMA data_version")[0], repo.conn.total_changes)
+            check_cache(repo, verified, snapshot, cache_binding, version)
+        payload_json, text, signature, with_judgment, ids = verified
         notify("保存冻结版本")
         repo.conn.execute("BEGIN IMMEDIATE")
         try:
@@ -244,16 +289,12 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             if with_judgment and not judgment_request.allowed():
                 raise _JudgmentConsentChanged
             if payload is not None:
-                from .report_objects import save_content
-
-                run_id = persist(repo, payload["current"], commit=False)
-                payload.update(analysis_run_id=run_id, source_run_id=run_id)
-                payload_json = json.dumps(save_content(repo, payload, commit=False), ensure_ascii=False)
-                digest = hashlib.sha256(payload_json.encode())
-                digest.update(b"\x00")
-                digest.update(text.encode())
-                verified = payload_json, text, digest.hexdigest(), with_judgment
-            payload_json, _, signature, _ = verified
+                if persist(repo, payload["current"], commit=False) != run_id:
+                    raise ValueError("frozen_report_analysis_digest_mismatch")
+                batch.write()
+                verify_objects(repo, ids, run_id)
+            elif check_token != (repo.one("PRAGMA data_version")[0], repo.conn.total_changes):
+                check_cache(repo, verified, snapshot, cache_binding, version)
             metadata = {"created_at": datetime.now(timezone.utc).isoformat(), "content_signature": signature,
                         "freeze_request_id": request_id if identity else uuid4().hex,
                         "report_id_signature_algorithm": "json-markdown-sha256-plus-freeze-request-2"}
@@ -264,7 +305,10 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             metadata.update(ownership)
             metadata["input_snapshot"] = snapshot
             metadata["report_id"] = report_id
-            saved_json = payload_json[:-1] + ", " + json.dumps(metadata, ensure_ascii=False)[1:]
+            saved = {**json.loads(payload_json), **metadata}
+            saved["receipt_digest"] = canonical_hash(saved)
+            saved_json = json.dumps(saved, ensure_ascii=False)
+            previous_changes = repo.conn.total_changes
             repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)", (report_id, "local",
                 metadata["created_at"], saved_json, text))
             if with_judgment:
@@ -272,7 +316,13 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                     raise _JudgmentConsentChanged
                 if _knowledge_identity(knowledge_root) != knowledge_before:
                     raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
+            if repo.conn.total_changes != previous_changes + 1:
+                raise ValueError("frozen_report_publication_write_conflict")
+            # Capture this inside the transaction so a concurrent write just
+            # after COMMIT can never be mistaken for a previously verified one.
+            token = verification_token(repo, ids, saved["validation"]["analysis_id"])
             repo.conn.commit()
+            repo._verified_calendar_content = token
             return report_id, verified
         except BaseException:
             repo.conn.rollback()
@@ -294,7 +344,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                     judgment_request=judgment_request,
                     preceding_evidence=previous_fact.get("fact_evidence") if preceding_fact_report_id else None,
                     judgment_inputs_current=lambda: inputs_current(for_judgment=True), _freeze_owner=freeze_owner)
-            published_id, result = publish(text, payload=payload)
+            published_id, result = publish(text=text, payload=payload)
         if temporarily_unavailable:
             raise _UncachedReport(result)
         return result
@@ -318,7 +368,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             verified = unavailable.content
         if published_id is None:
             notify("复用已核对的报告内容")
-            published_id, _ = publish(verified[1], verified=verified)
+            published_id, _ = publish(verified=verified)
 
     try:
         try:
@@ -481,7 +531,7 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         from .report_reading import build_observation_summary
 
         multi_period["observation_summary"] = build_observation_summary(
-            cases, period_window, body_series=multi_period.get("body", ()), period=period,
+            cases, {**period_window, "cutoff_time": current["cutoff_time"]}, body_series=multi_period.get("body", ()), period=period,
             ordinary=ordinary, attempts=attempts, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
         summary = multi_period["observation_summary"]
         from .work_inventory import bind_inventory
@@ -542,15 +592,12 @@ def _day_facts(repo, current, window, selection, knowledge_root):
 
 
 def load_report(repo, report_id, *, include_details=False, reading_cache=None):
-    row = repo.conn.execute("SELECT payload_json,markdown FROM joint_period_report WHERE report_id=? AND user_id='local'", (report_id,)).fetchone()
-    if row is None:
-        raise ValueError("joint_report_not_found")
-    saved = json.loads(row[0])
+    saved, markdown_text = read_manifest(repo, report_id)
     if saved.get("storage_format") in {"frozen-report-references-1", "frozen-report-references-2"}:
         from .report_objects import read_content, read_reading, report_metadata
         content = read_content(repo, saved) if include_details else read_reading(repo, saved, reading_cache=reading_cache)
-        return {**content, **report_metadata(saved), "markdown": row[1]}
-    return {**saved, "markdown": row[1]}
+        return {**content, **report_metadata(saved), "markdown": markdown_text}
+    return {**saved, "markdown": markdown_text}
 
 
 def render_legacy_report(repo, report):
@@ -1350,8 +1397,17 @@ def render_report(repo, report, *, runs=None):
     if observation_summary:
         from .report_reading import observation_reference_lines, observation_summary_lines
 
+        scope_details = []
+        if report.get("report_month"):
+            bounds = "完整自然月" if period_window["complete"] else "本月观察尚未结束"
+            coverage = report.get("record_coverage") or {}
+            span = (f"有训练记录 {coverage['first_training_date']} 至 {coverage['last_training_date']}"
+                    if coverage.get("last_training_date") else "本月尚无已完成工作组记录")
+            scope_details = [*lines[2:], ""]
+            lines = [*lines[:2], f"报告月份 {report['report_month']} · {bounds} · {span}。"]
         lines += ["", *observation_summary_lines(observation_summary), "",
-                  "<details>", "<summary>完整证据、逐组记录与计算口径</summary>", "", *observation_reference_lines(observation_summary)]
+                  "<details>", "<summary>完整证据、逐组记录与计算口径</summary>", "",
+                  *scope_details, *observation_reference_lines(observation_summary)]
     lines.extend(export_lines(report.get("muscle_judgments", ())))
     lines += ["", "## " + REPORT_SECTIONS[0], ""]
     findings = multi.get("findings") or ["本期可比记录不足；以下保留已有的实际日期、数值与覆盖。"]

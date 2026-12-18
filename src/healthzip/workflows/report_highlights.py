@@ -59,6 +59,8 @@ def _dense(scope, facts):
         f"{primary['name']}第 {primary['position']} 组连续 {len(steps)} 次回落，"
         f"{steps[0]['before']:g}→{steps[-1]['after']:g} {primary['unit']}"
     )
+    sequence = [steps[0]["before"], *(step["after"] for step in steps)]
+    title += "（最近 " + "→".join(f"{value:g}" for value in sequence) + "）"
     parts = [title]
     companions = []
     key = (primary["exercise_id"], primary["name"])
@@ -82,9 +84,10 @@ def _dense(scope, facts):
         for change, slots in by_change.items():
             all_sets = len(slots) == len(tasks[task]) and len(slots) > 1
             subject = "各组" if all_sets else "第 " + "、".join(map(str, sorted(slots))) + " 组"
-            if change == "持平" and len(slots) == 1 and task == key:
-                row = next(r for r in group if r["position"] == slots[0])
-                change += f"（{row['first']:g} {row['unit']}）"
+            if change == "持平" and task == key:
+                values = [r["first"] for r in group if r["position"] in slots]
+                if len(set(values)) == 1:
+                    change += f"（{values[0]:g} {group[0]['unit']}）"
             notes.append(subject + change)
         parts.append(("" if task == key else task[1]) + "，".join(notes))
         companions.append([r["series_id"] for r in group])
@@ -94,8 +97,9 @@ def _dense(scope, facts):
     scope["highlight"] = dict(
         title=title,
         others="。".join(parts[1:]),
-        companions=[dict(text=text, series_ids=ids)
-                    for text, ids in zip(parts[1:], companions, strict=True)],
+        companions=[
+            dict(text=text, series_ids=ids) for text, ids in zip(parts[1:], companions, strict=True)
+        ],
         refs=refs,
         load=primary["load"],
         total=len(primary["refs"]),
@@ -117,9 +121,15 @@ def qualify_highlight(scope, inventory):
     for other in peak["companions"]:
         rows = [by_series[sid] for sid in other["series_ids"]]
         task = by_task[rows[0]["exercise_id"]]
+        other["refs"] = [u for r in rows for u in r["refs"]]
         if task is item:
             continue
-        if task["execution_changed"] or any(row["context"] for row in rows):
+        other["refs"] = task["refs"]
+        if (
+            task["kind"] == "split"
+            or task["execution_changed"]
+            or any(row["context"] for row in rows)
+        ):
             other["text"] = (task["title"] + "。" + task["short_note"]).rstrip("。")
     peak["others"] = "。".join(c["text"] for c in peak["companions"])
     scope["titles"]["month"] = "。".join(filter(None, [peak["title"], peak["others"]]))

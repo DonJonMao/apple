@@ -13,6 +13,15 @@ from copy import deepcopy
 from datetime import datetime, timezone
 
 from . import report_multi_storage
+from .report_integrity import (
+    PreparedContent,
+    check_analysis,
+    check_object,
+    object_kind,
+    read_manifest,
+)
+from .report_versions import READING_VERSION as OBSERVATION_VIEW_VERSION
+from .report_versions import reading_version
 
 LEGACY_FORMAT = "frozen-report-references-1"
 FORMAT = "frozen-report-references-2"
@@ -47,19 +56,13 @@ def reading_view(payload, *, multi_preview=None):
     if payload.get("multi_period"):
         multi = multi_preview if multi_preview is not None else compact_multi_period(payload["multi_period"])
         summary = multi.get("observation_summary")
-        version = "report-reading-view-12" if summary else READING_VERSION
-        if summary and summary.get("version") == "observation-reading-11":
-            version = "report-reading-view-13"
-        if summary and summary.get("version") == "observation-reading-12":
-            version = "report-reading-view-14"
-        if summary and summary.get("version") == "observation-reading-13":
-            version = "report-reading-view-15"
-        if summary and summary.get("version") == "observation-reading-14":
-            version = "report-reading-view-16"
-        if summary and summary.get("version") == "observation-reading-15":
-            version = "report-reading-view-17"
-        if summary and summary.get("version") == "observation-reading-16":
-            version = "report-reading-view-18"
+        version = reading_version(summary)
+        if version == OBSERVATION_VIEW_VERSION and summary.get("month_document"):
+            # The signed graph, document and memberships live in the parent
+            # preview. Refer to them by JSON Pointer instead of encoding the
+            # same large tree in two fields of a single SQLite row.
+            multi = {key: item for key, item in multi.items() if key != "observation_summary"}
+            multi["observation_summary_ref"] = "/multi_period/observation_summary"
         return {"version": version,
             "window": multi.get("window", {}),
             "findings": multi.get("findings", []), "multi_period": multi, "charts": [],
@@ -290,6 +293,8 @@ def _save_series_directory(repo, multi, judgments=()):
 
 
 def _save_training(repo, ordinary, *, include_preview=True, allow_nan=True):
+    if isinstance(repo, PreparedContent):
+        return _save_training_batch(repo, ordinary, include_preview=include_preview, allow_nan=allow_nan)
     # Isolate the batch without committing or discarding the caller's earlier
     # writes. An outer BEGIN keeps RELEASE from committing a standalone save.
     started = not repo.conn.in_transaction
@@ -374,6 +379,8 @@ def _object_scope(repo, kind):
 
 
 def _save_encoded_object(repo, kind, encoded, scope):
+    if isinstance(repo, PreparedContent):
+        return repo.stage(kind, encoded)
     digest = hashlib.sha256((scope + "\0").encode())
     digest.update(encoded if isinstance(encoded, bytes) else encoded.encode())
     identity = digest.hexdigest()
@@ -390,10 +397,14 @@ def save_object(repo, kind, payload, *, allow_nan=True):
 
 
 def _read_object_json(repo, reference, user_id):
-    row = repo.one("SELECT payload_json FROM report_content_object WHERE object_id=? AND user_id=?",
-                   (reference["$frozen_object"], user_id))
+    identity = reference["$frozen_object"]
+    kind = object_kind(identity)
+    row = repo.one("SELECT payload_json FROM report_content_object WHERE object_id=? AND user_id=? "
+                   "AND (? IS NULL OR kind=?)", (identity, user_id, kind, kind))
     if row is None:
         raise ValueError("frozen_report_content_missing")
+    if kind is not None:
+        check_object(identity, kind, row[0].encode())
     return row[0]
 
 
@@ -546,11 +557,8 @@ def save_content(repo, payload, *, commit=True):
 def read_content(repo, manifest):
     from .period_report import _decode_content
     fast_compatible = manifest.get("content_decoder") == "orjson-compatible-1"
-    row = repo.one("SELECT payload_json FROM report_content_object WHERE object_id=? AND user_id='local'",
-                   (manifest["content_ref"],))
-    if row is None:
-        raise ValueError("frozen_report_content_missing")
-    content = _decode_content(row[0], fast_compatible)
+    raw = _read_object_json(repo, {"$frozen_object": manifest["content_ref"]}, "local")
+    content = _decode_content(raw, fast_compatible)
     resolved = {}
     def resolve(reference):
         identity = reference["$frozen_object"]
@@ -581,11 +589,13 @@ def read_content(repo, manifest):
     current = repo.one("SELECT result_json FROM analysis_run WHERE run_id=?", (reference["id"],))
     if current is None:
         raise ValueError("frozen_report_analysis_missing")
+    if manifest.get("validation"):
+        check_analysis(reference["id"], current[0].encode())
     return {**content, "current": _decode_content(current[0], fast_compatible)}
 
 
 def read_reading(repo, manifest, *, reading_cache=None):
-    if reading_cache is not None and manifest.get("reading_ref"):
+    if reading_cache is not None and manifest.get("reading_ref") and not manifest.get("validation"):
         # The history UI owns one read-only projection per Streamlit session.
         # Always re-read the local object and require exact content equality.
         # Metadata, user selection and Markdown never come from this cache.
@@ -683,10 +693,8 @@ def read_question(repo, preview):
 
 def audit_bundle(repo, report_id):
     """Self-contained manifest and unique objects, resolved only from frozen bytes."""
-    row = repo.one("SELECT payload_json,markdown FROM joint_period_report WHERE report_id=? AND user_id='local'", (report_id,))
-    if row is None:
-        raise ValueError("joint_report_not_found")
-    manifest = {**json.loads(row[0]), "markdown": row[1]}
+    header, markdown = read_manifest(repo, report_id)
+    manifest = {**header, "markdown": markdown}
     objects, runs, analyses = {}, {}, {}
 
     def fetch(reference):
@@ -722,6 +730,8 @@ def audit_bundle(repo, report_id):
         frozen = repo.one("SELECT result_json FROM analysis_run WHERE run_id=?", (current,))
         if frozen is None:
             raise ValueError("frozen_report_analysis_missing")
+        if manifest.get("validation"):
+            check_analysis(current, frozen[0].encode())
         analyses[current] = json.loads(frozen[0])
     else:
         content = manifest

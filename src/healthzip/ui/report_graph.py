@@ -10,7 +10,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from healthzip.workflows.report_graph import VERSION
+from healthzip.workflows.report_versions import graph_capabilities, graph_generation
 
 
 @lru_cache(maxsize=1)
@@ -20,6 +20,7 @@ def reader_script():
 
 def _plain_origins(graph):
     """An independent, small set index for browsers without gzip support."""
+    caps = graph_capabilities(graph_generation(graph["version"]))
     marks = graph["marks"]
     selected = [ref for scope in graph["scopes"] for ref in scope.get("action_refs", ())]
     origins = []
@@ -34,14 +35,14 @@ def _plain_origins(graph):
             f"第 {mark['set_position'] or '待核对'} 组 · {mark['load']} · {actual} · "
             f"自报余力 {mark.get('rir_label') or '未填'}"
         )
-        if graph["version"] in {VERSION, "working-set-graph-8", "working-set-graph-7", "working-set-graph-6"}:
+        if caps["scoped"]:
             rest = mark.get("rest_seconds")
             label += f" · 实际休息 {rest:g} 秒" if rest is not None else " · 实际休息未填"
             label += " · 组开始 " + (mark.get("set_started_at") or "未记")
             night = graph["sleep"].get(mark.get("night"))
             if night:
                 label += f" · 练前主睡眠 {night['minutes']:g} 分钟"
-        if graph["version"] in {VERSION, "working-set-graph-8"} and mark.get("status"):
+        if caps["status"] and mark.get("status"):
             label += " · " + mark["status"]
         origins.append([ref, mark["revision"], label])
     data = json.dumps(origins, ensure_ascii=False, separators=(",", ":"))
@@ -50,17 +51,12 @@ def _plain_origins(graph):
 
 def graph_html(report, summary, *, preview=False):
     graph = summary.get("graph")
-    if not graph or graph["version"] not in {
-        VERSION,
-        "working-set-graph-1",
-        "working-set-graph-2",
-        "working-set-graph-3",
-        "working-set-graph-4",
-        "working-set-graph-5",
-        "working-set-graph-6",
-        "working-set-graph-7",
-        "working-set-graph-8",
-    }:
+    if not graph:
+        return ""
+    try:
+        caps = graph_capabilities(graph_generation(graph.get("version")))
+    except ValueError:
+        # No guessed fallback for an unsupported signed graph.
         return ""
     window = summary["window"]
     data = dict(
@@ -74,8 +70,20 @@ def graph_html(report, summary, *, preview=False):
         coverage=summary["coverage"],
         brief=summary["brief"],
     )
-    if graph["version"] in {VERSION, "working-set-graph-8", "working-set-graph-7", "working-set-graph-6"}:
+    data["capabilities"] = caps
+    if caps["scoped"]:
         data["timezone"] = window.get("timezone")
+    if caps["document"] and (doc := summary.get("month_document")):
+        data["complete"] = window["complete"]
+        data["cutoff"] = window.get("cutoff_time")
+        data["directory"] = doc["directory"]
+        data["facts"] = {
+            key: {"refs": item["refs"], "kind": item["kind"],
+                  **({"values":item["values"]} if item["kind"] in {"slot","decline"} else {})}
+            for key,item in doc["facts"].items()
+            if item["kind"] in {"slot","task","rir","rest_seconds","decline","delta","companion",
+                                "visit","order","card","notice","event"}
+        }
     raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     compressed = len(raw) > 256 * 1024
     payload = (
@@ -89,7 +97,7 @@ def graph_html(report, summary, *, preview=False):
     if compressed:
         brief = summary.get("brief") or {}
         fallback = [brief.get(k) for k in ("finding", "body", "action", "safety", "update")]
-        if graph["version"] in {VERSION, "working-set-graph-8", "working-set-graph-7", "working-set-graph-6", "working-set-graph-5"}:
+        if caps["indexed"]:
             # Keep the next step visible even if the chart contains many
             # tied or unconfirmed endpoints. Signed prose remains below.
             fallback = [brief.get(k) for k in ("action", "safety", "update")]
@@ -100,7 +108,7 @@ def graph_html(report, summary, *, preview=False):
             fallback.append(brief.get("body"))
             fallback = list(dict.fromkeys(fallback))
             alternate = f' data-hz-origins="{_plain_origins(graph)}"'
-        elif graph["version"] in {"working-set-graph-3", "working-set-graph-4"}:
+        elif caps["current"]:
             for scope in graph.get("scopes", ()):
                 for row in scope.get("rows", ()):
                     tied = (row.get("last") or {}).get("tied_refs")
@@ -145,4 +153,6 @@ def render_graph(report, summary, *, preview=False):
     html = graph_html(report, summary, preview=preview)
     if html:
         st.html(html, unsafe_allow_javascript=True)
+    elif summary.get("graph"):
+        st.warning("此版本的图表无法打开。请核对签发原文。")
     return bool(html)

@@ -257,7 +257,7 @@ def bind_declines(item, transitions):
                         "recent_missing": missing_tail}
 
 
-def sleep_coverage(item):
+def sleep_coverage(item, *, monthly_brief=False):
     """Describe a partial or absent comparison without extrapolating to the latest falls."""
     coverage = item.get("coverage") or {}
     n, k = coverage.get("falls"), coverage.get("paired_falls")
@@ -267,14 +267,21 @@ def sleep_coverage(item):
     text = ("早些时候的 " if earlier else "") + f"{n} 次回落中" + (f"只有 {k} 次有睡眠对照。" if k else "没有可比的睡眠对照。")
     if k and (unknown := coverage["recent_missing"]):
         text += f"最近 {unknown} 次{'回落' if earlier else ''}缺少可比记录。"
-    if k:
+    # A single comparison is already dated and measured in the month brief.
+    show_pairs = not monthly_brief or len(item["pairs"]) > 1
+    if k and show_pairs:
         p = next(p for p in reversed(item["pairs"]) if p["outcome_after"] < p["outcome_before"])
         def day(key):
             _, month, date = map(int, p[key].split("-"))
             return f"{month}/{date}"
-        text += f"{day('from_date')}→{day('to_date')} 睡眠 {_n(p['body_before'])}→{_n(p['body_after'])} 分钟。"
+        text += f"{day('from_date')}→{day('to_date')} 睡眠 {_n(p['body_before'])}→{_n(p['body_after'])} 分钟"
+        if monthly_brief:
+            unit = p["outcome_unit"]
+            suffix = {"repetitions": "次", "s": "秒", "m": "米"}.get(unit, unit or "")
+            text += f"，实绩 {_n(p['outcome_before'])}→{_n(p['outcome_after'])} {suffix}"
+        text += "。"
     counter = next((p for p in reversed(item["counterexamples"]) if p["outcome_after"] > p["outcome_before"]), None)
-    if counter:
+    if counter and show_pairs:
         text += (f"{int(counter['to_date'][-2:])} 日睡眠缩至 {_n(counter['body_after'])} 分钟，"
                  f"表现反而从 {_n(counter['outcome_before'])} 增至 {_n(counter['outcome_after'])}。")
     return text + ("这些记录不能解释可比段内的回升。" if earlier else "不能用部分或缺失的记录概括这些回落。")

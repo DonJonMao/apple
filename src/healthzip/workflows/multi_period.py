@@ -27,8 +27,8 @@ from healthzip.science.state import local_date_domain, observed_sleep_episodes
 from healthzip.training.service import TrainingService
 
 from .longitudinal import ordinary_review
+from .report_versions import MULTI_VERSION as VERSION
 
-VERSION = "calendar-multi-period-1.14"
 # A chart/request revision cannot rename a physical track. Historical model
 # packets use its stable ID to bind the same original groups and positions.
 SERIES_IDENTITY = "calendar-multi-period-1.4"

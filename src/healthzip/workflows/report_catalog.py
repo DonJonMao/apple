@@ -8,6 +8,9 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, instant
 
+from .report_integrity import read_manifest
+from .report_versions import DIRECTORY_VERSION, MULTI_VERSION, observation_generation
+
 KINDS = {"strength": "力量", "body": "身体", "activity": "运动"}
 PERFORMANCE = {"progressing_signal": "可比表现观察改善", "declining_signal": "可比表现观察下降",
                "no_clear_change": "可比表现未见明确变化", "possible_plateau_supported": "可能平台期（有条件的模型结果）",
@@ -115,10 +118,7 @@ def report_history_page(repo, *, query="", date_from=None, date_to=None, timezon
 def _report_header(repo, report_id, user_id):
     from .report_objects import FORMAT, LEGACY_FORMAT, read_object
 
-    row = repo.one("SELECT payload_json FROM joint_period_report WHERE report_id=? AND user_id=?", (report_id, user_id))
-    if row is None:
-        raise ValueError("joint_report_not_found")
-    manifest = json.loads(row[0])
+    manifest, _ = read_manifest(repo, report_id, user_id)
     if manifest.get("storage_format") not in {FORMAT, LEGACY_FORMAT}:
         return manifest
     if manifest.get("reading_ref"):
@@ -353,7 +353,8 @@ def build_trajectory_directory(multi, save=None, *, daily_activities=(), judgmen
             else:
                 entry.update(inline_series=preview, inline_detail=detail)
             entries.append(entry)
-    directory = {"version": 2, "entries": entries, "scope": "complete_frozen_report" if save else "saved_historical_content",
+    version = DIRECTORY_VERSION if multi.get("version") == MULTI_VERSION else 2
+    directory = {"version": version, "entries": entries, "scope": "complete_frozen_report" if save else "saved_historical_content",
                  "limitation": None if save else LEGACY_LIMITATION}
     if save and (originals := _judgment_originals(cited, raw_training, save)):
         directory["judgment_originals"] = originals
@@ -466,8 +467,10 @@ def _directory(repo, report_id, user_id):
     is_day = header.get("period") == "day"
     ref = header.get("trajectory_directory_ref") or header.get("multi_period_directory_ref")
     directory = read_object(repo, ref, user_id=user_id) if ref else {}
-    if directory.get("version") == (DAY_DIRECTORY_VERSION if is_day else 2):
+    if directory.get("version") in ({DAY_DIRECTORY_VERSION} if is_day else {2, DIRECTORY_VERSION}):
         return directory
+    if not is_day and directory and directory.get("version") not in (None, 1):
+        raise ValueError("unsupported_report_directory_version")
     if is_day:
         day = header.get("report_date")
         saved = ((header.get("calendar_facts") or {}).get("days") or {}).get(day)
@@ -570,14 +573,20 @@ def _observation_links(summary):
     keyed only by series or day would lose those distinct original records.
     """
     records = {point["id"]: point for point in summary.get("records", ())}
-    for evidence in summary.get("evidence", ()):
+    version = observation_generation(summary["version"]) if summary.get("version") else 0
+    doc = summary.get("month_document")
+    if doc:
+        for bucket in ("reference_records", "stopped_sets"):
+            for point in summary.get(bucket, ()):
+                records[point["id"]] = dict(point, series_id=point.get("series_id") or point["session_exercise_id"])
+    for index, evidence in enumerate(summary.get("evidence", ())):
         observations = []
         labels = {}
         for position, ref in enumerate(dict.fromkeys(evidence["refs"])):
             point = records[ref]
             location = {field: point[field] for field in (
                 "series_id", "date", "session_id", "revision", "local_time", "set_position")}
-            if summary.get("version") in {"observation-reading-5", "observation-reading-6", "observation-reading-7", "observation-reading-8", "observation-reading-9", "observation-reading-10", "observation-reading-11", "observation-reading-12", "observation-reading-13", "observation-reading-14", "observation-reading-15", "observation-reading-16"}:
+            if version >= 5:
                 location.update({field: point.get(field) for field in (
                     "exercise_id", "session_exercise_id", "occurred_at", "available_at", "source_event_id")})
                 location["target_id"] = evidence.get("target_id")
@@ -591,6 +600,7 @@ def _observation_links(summary):
             if summary.get("period") == "week" and evidence["role"] == "body":
                 observations.reverse()
             yield {"statement": evidence["text"], "observation_role": evidence["role"],
+                   **({"fact_id": doc["evidence"][index]} if doc else {}),
                    "series_ids": list(labels), "series_labels": labels, "observations": observations}
 
 

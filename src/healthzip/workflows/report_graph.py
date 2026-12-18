@@ -21,8 +21,7 @@ from .report_attempts import restriction, restriction_events
 from .report_highlights import annotate_month, qualify_highlight
 from .report_reading import _parallel_values, outcome_unit_label, rir_label
 from .report_synthesis import summarize
-
-VERSION = "working-set-graph-9"
+from .report_versions import GRAPH_VERSION as VERSION
 
 
 def _aligned(f, week):
@@ -579,6 +578,13 @@ def _row(f, points, week, inventory, sleep, paired, moments):
         break_details=break_details,
         break_groups=break_groups,
         recent_refs=[p["id"] for p in chain] if not week else [],
+        # Monthly segments may describe raw counts even when start times
+        # are missing. Such an edge cannot support a same-condition claim.
+        recorded_edges=[[t["from_ref"], t["to_ref"]] for t in segment["transitions"]] if not week else [],
+        qualified_edges=[[t["from_ref"], t["to_ref"]] for t in segment["transitions"]
+                         if t["to_ref"] not in stops
+                         and not prior_work_unknown(inventory[t["from_ref"]], inventory[t["to_ref"]])]
+                        if not week else [],
         peaks=[] if stops or segment["ambiguous_refs"] else segment["max_refs"],
         pairs=pairs,
         ambiguous=segment["ambiguous_refs"],
@@ -962,10 +968,7 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
                 titles["month"] = common
             annotate_month(scopes[-1], facts, focus)
             if transition := scopes[-1].get("order"):
-                moved = transition.get("series_ids") or [transition["series_id"]]
-                others = [r for r in rows if r["series_id"] not in moved]
                 titles["month"] = transition["title"]
-                transition["others"] = _headline(others, "month") if others else ""
         selected = [a for a in actions if a["target_id"] == target["target_id"]
                     and (target["target_id"] is not None or a["series_id"] in target["series_ids"])]
         if preferred:
@@ -978,6 +981,19 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
         summarize(scopes[-1], facts, inventory, marks, selected, weekly, detail)
         if not weekly:
             qualify_highlight(scopes[-1], inventory)
+            if transition := scopes[-1].get("order"):
+                moved = transition.get("series_ids") or [transition["series_id"]]
+                related = []
+                for item in scopes[-1]["progress"]:
+                    group = [r for r in rows if r["exercise_id"] == item["exercise_id"]]
+                    other = [r for r in group if r["series_id"] not in moved]
+                    if other:
+                        text = ((item["title"] + "。" + item["short_note"]).rstrip("。")
+                                if len(other) == len(group) else _headline(other, "month"))
+                        refs = item["refs"] if len(other)==len(group) else [u for r in other for u in r["refs"]]
+                        related.append(dict(text=text, refs=refs, series_ids=[r["series_id"] for r in other]))
+                transition["companions"] = related
+                transition["others"] = "。".join(c["text"] for c in related)
         # The latest recorded set may still be an unresolved receipt from
         # another period. Keep it visible even when a different task is active.
         shown = (scopes[-1].get("followup_focus") or {}).get("series_id")
