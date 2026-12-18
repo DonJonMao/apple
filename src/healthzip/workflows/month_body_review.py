@@ -1,11 +1,13 @@
 """Read one original work position at a time from the existing signed pair lists."""
 
 from collections import defaultdict
+from itertools import pairwise
 
 from healthzip.analytics.cross_target_report import _known_protocol
 from healthzip.analytics.report_observations import (
     exact_reserve,
     load_label,
+    post_gap_pairs,
     sleep_coverage,
     sleep_direction_reading,
 )
@@ -110,30 +112,104 @@ def sleep_gaps(points):
             + ("、".join(dict.fromkeys(missing)) + " 缺少可用的练前主睡眠。" if missing else ""))
 
 
-def _conditions(fact, related):
-    """Combine identical changes only if the dates and affected slots are known."""
-    instances = [p.get("session_exercise_id") for p in _points(fact)]
-    grouped = defaultdict(list)
-    for other in related:
-        if other["exercise_id"] != fact["exercise_id"] or not other["set_position"]:
+def _pair_refs(pair):
+    return pair["from_ref"], pair["to_ref"]
+
+
+def _instance_pair(pair, points):
+    return tuple(points[ref]["session_exercise_id"] for ref in _pair_refs(pair))
+
+
+def _selected_pairs(fact, *, coverage=False):
+    """Keep the existing emphasis on a falling run and its counterexamples."""
+    item = fact["body"]["sleep"]
+    trail = {p["to_ref"] for p in fact["in_period"]["tail"]}
+    if not trail or not item["counterexamples"]:
+        return item["pairs"]
+    visible = trail | {p["to_ref"] for p in (*item["support"], *item["counterexamples"])}
+    if coverage:
+        visible.update(p["to_ref"] for p in post_gap_pairs(item))
+    return [p for p in item["pairs"] if p["to_ref"] in visible]
+
+
+def _conditions(fact, related, selected):
+    """Keep each uninterrupted run of measured conditions on the selected sleep edges."""
+    primary = {p["id"]: p for p in _points(fact)}
+    pairs = {_instance_pair(edge, primary): edge for edge in selected}
+    grouped, links = {}, []
+    for other in sorted(related, key=lambda f: f["set_position"] or 0):
+        if not other["set_position"] or any(fact[k] != other[k] for k in (
+                "exercise_id", "load", "load_unit", "load_basis", "unit")):
             continue
-        points = _points(other)
-        if ([p.get("session_exercise_id") for p in points] != instances
-                or len(other["body"]["sleep"]["pairs"]) != len(points) - 1):
+        points = {p["id"]: p for p in _points(other)}
+        for field in ("rir", "rest_seconds"):
+            runs = []
+            for edge in other["body"]["sleep"]["pairs"]:
+                key = _instance_pair(edge, points)
+                parent = pairs.get(key)
+                if (None in key or not parent or parent["body_refs"] != edge["body_refs"]
+                        or parent["body_revisions"] != edge["body_revisions"]):
+                    continue
+                a, b = (points[u] for u in _pair_refs(edge))
+                if field == "rest_seconds":
+                    method = a.get("rest_recorded_method")
+                    if not method or method != b.get("rest_recorded_method"):
+                        continue
+                    start, stop = a.get(field), b.get(field)
+                else:
+                    method = "self_reported"
+                    start, stop = exact_reserve(a), exact_reserve(b)
+                if start is None or stop is None:
+                    continue
+                if not runs or runs[-1][0][-1]["id"] != a["id"]:
+                    runs.append(([a], [start], method))
+                runs[-1][0].append(b)
+                runs[-1][1].append(stop)
+            for run, values, method in runs:
+                if len(set(values)) < 2:
+                    continue
+                scope = tuple(p["session_exercise_id"] for p in run)
+                group = grouped.setdefault((field, tuple(values), method, scope), {
+                    "field": field, "values": values, "method": method,
+                    "dates": [r["date"] for r in run], "positions": [], "members": [],
+                })
+                refs = [p["id"] for p in run]
+                if refs not in group["members"]:
+                    group["positions"].append(other["set_position"])
+                    group["members"].append(refs)
+                    links.append(other["series_id"])
+    return list(grouped.values()), links
+
+
+def condition_reading(groups, *, sole_pair):
+    sections = []
+    for group in groups:
+        label, unit = ("实际休息", "秒") if group["field"] == "rest_seconds" else ("自报余力", "次")
+        positions = "、".join(str(n) for n in sorted(group["positions"]))
+        values = "→".join(f"{n:g}" for n in group["values"])
+        when = "这两场" if sole_pair else f"{day_label(group['dates'][0])} 至 {day_label(group['dates'][-1])}"
+        if not sections or sections[-1][0] != when:
+            sections.append((when, []))
+        sections[-1][1].append(f"第 {positions} 组{label}也有变化（{values} {unit}）。")
+    return ("".join(when + "，" + "".join(parts) for when, parts in sections)
+            + ("这些条件同时变化，不能单独判断睡眠的影响。" if sections else ""))
+
+
+def _return_to_load(points, variants):
+    """Only name a barrier established by the recorded immediate predecessor."""
+    originals = {p["id"]: p for f in variants for p in _points(f)}
+    changes = []
+    for previous, back in pairwise(points):
+        other = originals.get(back.get("previous_actual_ref"))
+        if (not other or back.get("previous_uncertain")
+                or not instant(previous["occurred_at"]) < instant(other["occurred_at"]) < instant(back["occurred_at"])
+                or other.get("load") is None or back.get("load") is None or other["load"] == back["load"]
+                or any(other[k] != back[k] for k in ("load_unit", "load_basis", "condition", "unit"))):
             continue
-        for label, unit, values in (
-            ("实际休息", "秒", [p.get("rest_seconds") for p in points]),
-            ("自报余力", "次", [exact_reserve(p) for p in points]),
-        ):
-            if None not in values and len(set(values)) > 1:
-                grouped[label, unit, tuple(values)].append(other)
-    messages, links = [], []
-    for (label, unit, values), items in grouped.items():
-        positions = "、".join(str(n) for n in sorted({o["set_position"] for o in items}))
-        recorded = "→".join(f"{n:g}" for n in values)
-        messages.append(f"第 {positions} 组{label}也有变化（{recorded} {unit}）。")
-        links.extend(o["series_id"] for o in items)
-    return "".join(messages) + ("这些条件同时变化，不能单独判断睡眠的影响。" if messages else ""), links
+        before = load_label(other["load"], other["load_unit"], other["load_basis"])
+        after = load_label(back["load"], back["load_unit"], back["load_basis"])
+        changes.append(f"{day_label(back['date'])} 回到{after}，不能跨过 {day_label(other['date'])} 的{before} 直接比较。")
+    return "".join(changes)
 
 
 def _pulse(fact):
@@ -231,7 +307,7 @@ def _descriptive_span(item, unit):
             f"实绩 {first['outcome_before']:g}→{last['outcome_after']:g} {suffix}。")
 
 
-def body_highlight(moving, candidates, focus, original):
+def body_highlight(moving, candidates, focus, original, *, selection):
     """Read the main task without adding evidence from unrelated dates or variants."""
     if not moving or focus == "order":
         return original, []
@@ -283,8 +359,9 @@ def body_highlight(moving, candidates, focus, original):
         from .observation_prose import _duration
 
         times = "→".join(_duration(latest[key]).strip() for key in ("body_before", "body_after"))
-        title = f"{_dates(latest)}，" + title
-        detail = f"睡眠 {times}（{_range(latest)} 分钟），{_outcome(latest)} {unit}。只对上这两次。"
+        title = f"{names}，本月 {first['in_period']['sessions']} 场、{len(nights)} 晚。"
+        detail = (f"{_dates(latest)}，睡眠 {times}（{_range(latest)} 分钟），{_outcome(latest)} {unit}。"
+                  "只对上这两次。" + _return_to_load(points, variants))
         if item["missing"]:
             detail += sleep_coverage(item, monthly_brief=True)
     elif item["coverage"]["paired_falls"] < item["coverage"]["falls"]:
@@ -318,7 +395,13 @@ def body_highlight(moving, candidates, focus, original):
     if not detail:
         detail = f"最近一对 {_dates(latest)}，睡眠 {_range(latest)} 分钟，{outcome} {_outcome(latest)} {unit}。"
     links = [f["series_id"] for f in [first, *matches]]
-    if contrast := _opposite(first, candidates, "sleep"):
+    # The opening includes the existing primary evidence. Other positions
+    # only contribute the actual edges whose execution conditions are cited.
+    contrast = _opposite(first, candidates, "sleep")
+    primary = _selected_pairs(first, coverage=not contrast)
+    selected = [_pair_refs(p) for p in reversed(primary)]
+    selected.extend(_pair_refs(p) for f in matches for p in reversed(_selected_pairs(f)))
+    if contrast:
         opposite, _, _ = contrast
         other = opposite["body"]["sleep"]
         a, b = item["support"], other["counterexamples"]
@@ -327,9 +410,11 @@ def body_highlight(moving, candidates, focus, original):
                         for p, q in zip(a, b, strict=True))):
             left = f"{a[0]['outcome_before']:g}→{a[-1]['outcome_after']:g}"
             right = f"{b[0]['outcome_before']:g}→{b[-1]['outcome_after']:g}"
+            selected.extend(_pair_refs(p) for p in reversed(b))
             when = f"{_dates(a[0], a[-1])} 同一组睡眠记录逐次缩短（{a[0]['body_before']:g}→{a[-1]['body_after']:g} 分钟）"
         else:
             left, right = _outcome(a[-1]), _outcome(b[-1])
+            selected.append(_pair_refs(b[-1]))
             when = f"{_dates(a[-1])} 最近同一对睡眠记录（{_range(a[-1])} 分钟）"
         detail = (f"{when}，{task_label(first)} {left} {unit}，"
                   f"{task_label(opposite)}却 {right} {unit}，不能推广到全身。")
@@ -341,8 +426,12 @@ def body_highlight(moving, candidates, focus, original):
         detail += f"另有 {len(item['missing'])} 次相邻记录未能配对。"
     if item["missing"]:
         detail += sleep_gaps(points)
-    conditions, affected = _conditions(first, candidates)
-    limitation = "" if ("不能" in detail or conditions) else "不能确定原因，也不能判断整体恢复。"
+    groups, affected = _conditions(first, candidates, primary)
+    for group in groups:
+        selected.extend(edge for refs in group["members"] for edge in reversed(list(pairwise(refs))))
+    selection.update(sleep_pairs=[list(pair) for pair in dict.fromkeys(selected)], conditions=groups)
+    conditions = condition_reading(groups, sole_pair=len(primary) == 1)
+    limitation = "" if conditions else "不能确定原因，也不能判断整体恢复。"
     return title + count + detail + conditions + limitation, links + affected
 
 

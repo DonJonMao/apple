@@ -164,7 +164,7 @@
         destination.append(entry);
       }
       if(extra)content.append(extra);
-      const heading=scoped&&trigger.classList.contains("hz-step")?
+      const heading=scoped&&!trigger.dataset.hzFact&&trigger.classList.contains("hz-step")?
         scope.followup_focus?.title||"下一步 · 原组":title;
       if(!legacy&&heading!==context)content.prepend(strong(heading));
       panel.replaceChildren(div("hz-proof-head hz-glass",strong(legacy?title:"原组与依据"),close),content);
@@ -222,6 +222,17 @@
       container.append(card);
     }
 
+    function checkList(parts,cls) {
+      const list=div("hz-check-list");
+      for(const part of parts){
+        if(part.fact_id){
+          list.append(factButton(cls,part.fact_id,"下一步 · "+part.text+" · 看原组",
+            [span("hz-step-label",part.text),span("hz-more","看原组 ›")]));
+        }else list.append(div("hz-note",part.text));
+      }
+      return list;
+    }
+
     function taskCard(rows,brief,guide,foot) {
       const task=div("hz-sheet hz-task",div("hz-caption",icon("target"),"下一步"));
       for(const item of scope.attempts||[]){
@@ -240,7 +251,9 @@
       const action=guide.next||brief.action;
       const follow=scope.followup_focus;
       const refs=scope.action_refs||follow?.refs;
-      if(indexed&&refs?.length){
+      if(documentView&&scope.check_layout){
+        task.append(checkList(scope.check_layout,"hz-step"));
+      }else if(indexed&&refs?.length){
         const heading=weekly&&mode==="aligned"?"下一步 · 依据最近记录":"下一步";
         const evidenceLabel=follow?"上次关注与原组":"看原组";
         const detail=follow?.status==="awaiting_observation"?
@@ -368,7 +381,9 @@
       else if(bodyText)intro.append(div("hz-note","身体记录 · "+bodyText));
       const action=view.brief.action;
       const actionRefs=overview.action_refs;
-      if(action&&actionRefs?.length)intro.append(evidence("hz-next-check","下一次 · "+action,
+      if(documentView&&view.checks){
+        intro.append(div("hz-caption",icon("target"),"下一步"),checkList(view.checks,"hz-next-check"));
+      }else if(action&&actionRefs?.length)intro.append(evidence("hz-next-check","下一次 · "+action,
         actionRefs,view.brief.update,strong("下一步　"),span("",action),span("hz-more"," ›")));
       else if(action)intro.append(div("hz-check",strong("下一步　"),action));
       if(view.brief.safety)intro.append(div("hz-note",view.brief.safety));
@@ -426,7 +441,13 @@
             if(visit.session_note)rows.append(div("hz-note","本场备注 · "+visit.session_note));
           }
           if(documentView&&item.fact_id){
-            card.append(div("hz-note",item.qualification),detailButtons(item),rows,div("hz-check",item.next));
+            card.append(div("hz-note",item.qualification),detailButtons(item),rows);
+            if(item.checks?.length)card.append(checkList(item.checks,"hz-action-check"));
+            // Measured changes describe prior visits. Keep the task's forward-looking cue
+            // beside them unless an active safety instruction has taken precedence.
+            if(!item.checks?.length||(scope.guide?.execution_change&&!scope.attempts?.some(a=>a.active))){
+              card.append(div("hz-check",item.next));
+            }
             return;
           }
           const repeated=(item.latest_load_note||(concise&&single&&item.short_note))&&

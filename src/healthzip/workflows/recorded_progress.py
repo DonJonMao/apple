@@ -570,6 +570,7 @@ def _describe(visits, marks, item):
             if v[-1]["value"] < v[-2]["value"]
         ]
         if positions:
+            item["check_positions"] = positions
             next_step = f"按计划再练{name}时，关注{_slot(positions)}的{quantity}和实际休息。"
     if item["missing"]:
         next_step = "有安排时先确认" + "、".join(item["missing"][:2]) + "，再按组位核对实绩。"

@@ -294,39 +294,10 @@ def _annotations(body, inventory):
 
 
 def _context(points):
-    if len(points) < 2:
-        return "", False
-    a, b = points[-2:]
-    notes = []
-    left, right = a.get("rest_seconds"), b.get("rest_seconds")
-    if (
-        left is not None
-        and right is not None
-        and (left != right or a.get("rest_recorded_method") != b.get("rest_recorded_method"))
-    ):
-        methods = {"manual": "手记", "timer": "计时器", "stopwatch": "秒表"}
-        old, new = (methods.get(p.get("rest_recorded_method"), "实记") for p in (a, b))
-        notes.append(f"{old}休息 {left:g}→{new if new != old else ''}{right:g} 秒")
-    if a["value"] == b["value"]:
-        start = len(points) - 2
-        while start and points[start - 1]["value"] == b["value"]:
-            start -= 1
-        points = points[start:]
-    effort = [
-        p.get("rir")
-        if not p.get("rir_interval") and p.get("rir_qualifier") in (None, "exact")
-        else None
-        for p in points
-    ]
-    if None in effort or (len(effort) > 2 and len(set(effort[:-1])) == 1):
-        effort = effort[-2:]
-    less = False
-    if None not in effort and effort[-2] != effort[-1]:
-        notes.append("自报余力 " + "→".join(f"{v:g}" for v in effort) + " 次")
-        less = effort[-1] < effort[-2] and b["value"] > a["value"] and b["unit"] == "repetitions"
-        if less:
-            notes.append("次数增加，同时自报余力减少。下次核对相近努力程度下能否保持")
-    return "，".join(notes), less
+    from .monthly_actions import execution_value, execution_windows
+
+    parts = [execution_value(field, series, inline_reminder=True) for field, series in execution_windows(points)]
+    return "，".join(p[0] for p in parts), any(p[2] for p in parts)
 
 
 def _mark(point):
@@ -901,17 +872,25 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
                     f"按计划顺序记录，轮到{_label(split)}第 {split[0]['position']} 组时，核对实际休息和动作执行。"
                 )
                 guide["change"] = "同条件下哪组回升，就单独更新那一组。"
+                guide["check_series"] = [r["series_id"] for r in split]
             important = [
                 r for r in rows if r["context"] and (r["rest_changed"] or r["less_reserve"])
             ]
-            if important and focus in {"execution", "missing"} and len(important) <= 3:
-                guide["execution_change"] = True
-                guide["next"] = (
-                    "。".join(r["label"] + " · " + r["context"] for r in important) + "。"
-                )
-                if not all(r["less_reserve"] for r in important):
-                    guide["next"] += "下次按相近的执行条件分别核对。"
-                guide["change"] = "自报余力只作参考。条件不同，先保留实际次数。"
+            if important and focus in {"execution", "missing"}:
+                if weekly and len(important) <= 3:
+                    guide["execution_change"] = True
+                    guide["next"] = "。".join(r["label"] + " · " + r["context"] for r in important) + "。"
+                    if not all(r["less_reserve"] for r in important):
+                        guide["next"] += "下次按相近的执行条件分别核对。"
+                elif not weekly:
+                    from .monthly_actions import execution_checks
+
+                    checks = execution_checks(important, target["target_id"], inventory)
+                    if checks:
+                        guide.update(execution_change=True, checks=checks,
+                                     next="".join(p["text"] for p in checks))
+                if guide.get("execution_change"):
+                    guide["change"] = "自报余力只作参考。条件不同，先保留实际次数。"
         titles = {m: _headline(rows, m) for m in modes}
         missing = [r for r in rows if r["unconfirmed"]]
         if missing and len(missing) < len(rows):

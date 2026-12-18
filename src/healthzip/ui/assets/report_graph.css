@@ -403,3 +403,8 @@ body [data-testid=stMain] .hz-decisions button:is(.hz-directory-task,.hz-detail-
 /* Keep every original available in the dialog without laying out offscreen
    rows synchronously when opening long monthly histories. */
 .hz-document .hz-proof .hz-proof-row {content-visibility:auto;contain-intrinsic-block-size:auto 12rem}
+
+.hz-document .hz-check-list { display:grid; gap:.35rem; min-width:0; grid-template-columns:minmax(0,1fr); }
+.hz-document .hz-check-list button { display:flex; flex-wrap:wrap; gap:.25rem .5rem; align-items:center; text-align:left; white-space:normal; min-height:44px; min-width:0; width:100%; padding:.55rem .65rem; }
+.hz-document .hz-check-list .hz-step-label { flex:1 1 13rem; min-width:0; overflow-wrap:anywhere; }
+.hz-document .hz-check-list .hz-more { margin-inline-start:auto; }

@@ -130,3 +130,45 @@ def test_monthly_denominator_is_separate_from_one_pair_after_returning_to_load(s
     )
     (chosen,) = summary["brief_links"]["body"]
     assert summary["evidence"][chosen]["refs"] == [rows[i]["set_uuid"] for i in (0, 3)]
+
+
+def test_conditions_do_not_acquire_unrelated_positions_across_a_second_pair(sign):
+    text, summary, rows, _ = sign((10, 9, 8, 7, 6), (420, 390, None, 430, 415), varying=True)
+    assert "3→1 次" in text and "180→360 秒" in text and "11/03 至 11/07" in text
+    assert "3→1→2" not in text and "180→360→180" not in text
+    assert summary["body_review"]["sample"] == dict(
+        sessions=5, nights=4, comparisons=2, position_pairs=6
+    )
+    # There are two strict comparisons for each position. Only the primary
+    # contributes both. The other positions changed only on the first pair.
+    selected = [summary["evidence"][i]["refs"] for i in summary["brief_links"]["body"]]
+    assert selected == [[rows[i]["set_uuid"], rows[i + 3]["set_uuid"]] for i in (9, 0, 1, 2)]
+
+
+def test_body_condition_ranges_are_validated_before_publication(sign):
+    from copy import deepcopy
+
+    from healthzip.workflows.month_body_facts import validate_body
+
+    _, summary, rows, _ = sign((10, 9, 10, 11), (420, 390, None, 450), varying=True)
+    validate_body(summary)
+    for mutation, code in [
+        (dict(positions=[1, 3]), "source"),
+        (dict(values=[180, 300]), "values"),
+        (dict(method="planned"), "method"),
+        (dict(members=[[rows[i]["set_uuid"] for i in pair] for pair in ((4, 7), (5, 8))]), "pairs"),
+    ]:
+        draft = deepcopy(summary)
+        (claim,) = [c for c in draft["brief_claims"] if c["role"] == "body"]
+        (condition,) = [g for g in claim["conditions"] if g["field"] == "rest_seconds"]
+        condition.update(mutation)
+        with pytest.raises(ValueError, match="body_observation_condition_" + code):
+            validate_body(draft)
+
+
+@pytest.mark.parametrize(("after_gap", "change"), [(7, "持平"), (8, "回升")])
+def test_dated_post_gap_pair_remains_selectable_before_a_final_counterexample(sign, after_gap, change):
+    text, summary, rows, _ = sign((10, 9, 8, 7, after_gap, 6), (420, 390, None, 390, 400, 410))
+    assert "反例" in text and "11/15→11/19" in text and change in text
+    linked = [summary["evidence"][i]["refs"] for i in summary["brief_links"]["body"]]
+    assert linked == [[rows[i]["set_uuid"], rows[i + 3]["set_uuid"]] for i in (12, 9, 0)]

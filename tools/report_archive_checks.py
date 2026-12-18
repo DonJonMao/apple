@@ -38,8 +38,10 @@ def replay_database(folder):
     return folder / ".local/healthzip.sqlite3"
 
 
-def archive(root):
+def archive(root, expected_version=OLD):
     """Read real old receipts. No calls to the report builder or migrations."""
+    view, graph = {OLD: ("report-reading-view-18", "working-set-graph-9"),
+                   "joint-period-report-4.30.0": ("report-reading-view-19", "working-set-graph-10")}[expected_version]
     rows = []
     counts = Counter()
     for name, expected in BATCHES.items():
@@ -56,17 +58,17 @@ def archive(root):
                 repo.conn.execute("PRAGMA query_only=ON")
                 rid, saved, text = repo.one("SELECT report_id,payload_json,markdown FROM joint_period_report")
                 manifest = json.loads(saved)
-                assert manifest["version"] == OLD and text.encode() == raw
+                assert manifest["version"] == expected_version and text.encode() == raw
                 preview = load_report(repo, rid)
                 detail = load_report(repo, rid, include_details=True)
                 for report in (preview, detail):
-                    assert report["version"] == OLD and report["report_id"] == rid
+                    assert report["version"] == expected_version and report["report_id"] == rid
                     assert report["content_signature"] == manifest["content_signature"]
                     assert report["markdown"].encode() == raw
                 assert detail["multi_period"]["observation_summary"] == summary
                 assert preview["multi_period"]["observation_summary"]["evidence"] == summary["evidence"]
-                assert preview["reading_view"]["version"] == "report-reading-view-18"
-                assert summary["graph"]["version"] == "working-set-graph-9"
+                assert preview["reading_view"]["version"] == view
+                assert summary["graph"]["version"] == graph
                 links = report_finding_links(repo, preview)
                 assert links == preview["finding_links"]
                 directory = trajectory_page(repo, rid)
@@ -80,7 +82,7 @@ def archive(root):
             assert digest(db.read_bytes()) == before, key
         print("checked", name, counts[name], flush=True)
     assert counts == BATCHES
-    return dict(generated_with=OLD, opened_with=REPORT_VERSION, batches=counts, count=len(rows),
+    return dict(generated_with=expected_version, opened_with=REPORT_VERSION, batches=counts, count=len(rows),
                 read_only=True, reissued=0, rows=rows)
 
 
@@ -169,6 +171,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--from-version", choices=[OLD, "joint-period-report-4.30.0"], default=OLD)
     parser.add_argument("--benchmark", type=Path, help="Generated 966-work-set synthetic database")
     args = parser.parse_args()
     if not __debug__ or args.output.exists():
@@ -182,7 +185,7 @@ def main():
                       cold="fresh SQLite backup and cleared analytics cache, same process",
                       trials={s: measure(db, s, size, at) for s, db, size, at in cases})
     else:
-        result = archive(args.replay)
+        result = archive(args.replay, args.from_version)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
 

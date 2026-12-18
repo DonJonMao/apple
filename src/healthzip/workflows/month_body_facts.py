@@ -2,16 +2,18 @@
 
 from collections import defaultdict
 from datetime import timedelta
+from itertools import pairwise
 
 from healthzip.analytics.report_observations import (
     body_observations,
+    exact_reserve,
     segment,
     sleep_direction_label,
 )
 from healthzip.normalize import quantity_value
 from healthzip.science.contracts import canonical_hash, instant
 
-from .month_body_review import day_label, sleep_gaps, task_label
+from .month_body_review import condition_reading, day_label, sleep_gaps, task_label
 
 SLEEP = "main_sleep_minutes"
 
@@ -163,7 +165,7 @@ def validate_body(summary, multi=None):
         _validate_sources(records, multi)
     _validate_timing(records, summary)
     _validate_pairs(records, review["series"], evidence)
-    _validate_links(summary, evidence)
+    _validate_links(summary, evidence, records)
     _require(review["readings"] == _readings(review, summary)
              and all(r["text"] in summary["body"] for r in review["readings"]), "readings")
 
@@ -295,7 +297,39 @@ def _key(entry):
     return entry["series_id"], entry["metric"], *entry["refs"], tuple(map(tuple, entry["body_refs"]))
 
 
-def _validate_links(summary, evidence):
+def _validate_condition_links(claim, pairs, records):
+    """Only actual, connected sleep edges from the selected instances can support execution details."""
+    ordered = list(dict.fromkeys(tuple(entry["refs"]) for entry in pairs))
+    _require(ordered and claim["sleep_pairs"] == [list(edge) for edge in ordered], "sleep_selection")
+    edges = set(ordered)
+    first = records[ordered[0][0]]
+    visits = {tuple(records[ref]["session_exercise_id"] for ref in edge) for edge in edges
+              if records[edge[0]]["series_id"] == first["series_id"]}
+    for group in claim["conditions"]:
+        field = group["field"]
+        _require(field in ("rir", "rest_seconds") and group["members"]
+                 and len(group["members"]) == len(group["positions"])
+                 and len(set(group["positions"])) == len(group["positions"])
+                 and len(set(group["values"])) > 1 and None not in group["values"], "condition_range")
+        for pos, refs in zip(group["positions"], group["members"], strict=True):
+            _require(len(refs) > 1 and all(edge in edges for edge in pairwise(refs)), "condition_pairs")
+            rows = [records[ref] for ref in refs]
+            _require(all(row["set_position"] == pos and all(row[key] == first[key] for key in
+                         ("exercise_id", "load", "load_unit", "load_basis", "unit")) for row in rows)
+                     and all(edge in visits for edge in pairwise(row["session_exercise_id"] for row in rows))
+                     and group["dates"] == [row["date"] for row in rows], "condition_source")
+            if field == "rir":
+                values = [exact_reserve(row) for row in rows]
+                _require(group["method"] == "self_reported", "condition_method")
+            else:
+                values = [row["rest_seconds"] for row in rows]
+                _require(group["method"] and all(row["rest_recorded_method"] == group["method"] for row in rows),
+                         "condition_method")
+            _require(values == group["values"], "condition_values")
+    _require(condition_reading(claim["conditions"], sole_pair=len(visits) == 1) in claim["text"], "condition_reading")
+
+
+def _validate_links(summary, evidence, records):
     links = summary.get("brief_links", {}).get("body", ())
     _require(len(set(links)) == len(links) and all(type(i) is int and 0 <= i < len(evidence)
              and evidence[i]["role"] == "body" for i in links), "link")
@@ -303,6 +337,10 @@ def _validate_links(summary, evidence):
         if claim["role"] == "body":
             _require(claim["evidence"] == links and all(evidence[i]["series_id"] in claim["series_ids"]
                      for i in links), "claim_series")
+            if "sleep_pairs" in claim:
+                _require(claim["text"] == summary["brief"]["body"], "claim_body")
+                _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP],
+                                          records)
     for scope in (summary.get("graph") or {}).get("scopes", ()):
         selected = [evidence[i] for i in links if evidence[i]["target_id"] == scope["target_id"]]
         fields = ("refs", "metric", "text")

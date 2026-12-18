@@ -52,7 +52,7 @@ def test_projection_contract_and_unlocked_validation(workspace, monkeypatch):
     monkeypatch.setattr(report_objects, "save_content", check)
     doc = issue(repo)
     assert observed == [False]
-    assert doc["version"] == "joint-period-report-4.30.0"
+    assert doc["version"] == "joint-period-report-4.30.1"
     assert doc["reading_view"]["version"] == "report-reading-view-19"
     assert doc["multi_period"]["version"] == "calendar-multi-period-1.15"
     summary = doc["multi_period"]["observation_summary"]
@@ -325,3 +325,24 @@ def test_month_graph_is_frozen_once_per_preview_and_linked_without_requery(works
     assert summary["month_document"] and summary["graph"]["marks"]
     assert json.loads(raw)["multi_period"]["observation_summary"] == summary
     assert issue(repo, "hot-preview")["multi_period"]["observation_summary"] == summary
+
+
+def test_changing_generation_isolates_both_the_month_job_and_cached_publication(workspace, monkeypatch):
+    from healthzip.ui.report_jobs import request_scope
+    from healthzip.workflows.report_versions import check_calendar_version
+
+    def job():
+        return request_scope(ZONE, "month", None, report_month="2026-11")
+
+    current = job()
+    with monkeypatch.context() as m:
+        historical = "joint-period-report-4.30.0"
+        check_calendar_version(historical)
+        m.setattr(period_report, "REPORT_VERSION", historical)
+        assert job() != current
+        previous = issue(workspace, "before-upgrade")
+    latest = issue(workspace, "after-upgrade")
+    assert previous["input_snapshot"] != latest["input_snapshot"]
+    assert latest["version"] == "joint-period-report-4.30.1"
+    assert issue(workspace, "after-upgrade") == latest
+    assert load_report(workspace, previous["report_id"])["markdown"] == previous["markdown"]

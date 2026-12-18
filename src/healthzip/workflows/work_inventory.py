@@ -285,9 +285,26 @@ def summarize_tasks(scopes, brief, claims, actions, focus, records):
             and not any(local)
             and all(a.get("plan_status") == "not_selected" for a in actions)
         ):
-            subject = "回落组" if any(i["kind"] == "fall" for i, _ in unknown) else "相同组位"
+            # In quick recordings there may be no qualified comparisons.
+            # Retain the actual last two visits of the explicitly lower slots,
+            # without promoting the observed counts to a trend.
+            points = {p["id"]: p for p in records}
+            selected = []
+            for item, _ in unknown:
+                if len(item["rows"]) < 2 or item["kind"] not in {"fall", "split"}:
+                    continue
+                left, right = item["rows"][-2:]
+                previous = {points[u]["set_position"]: u for u in left["refs"]}
+                for uid in right["refs"]:
+                    old = previous.get(points[uid]["set_position"])
+                    if (old and points[uid]["value"] < points[old]["value"]
+                            and all(points[uid][k] == points[old][k]
+                                    for k in ("load", "load_unit", "load_basis", "unit"))):
+                        selected.extend([uid, old])
+            subject = "实记回落组" if selected else "相同组位"
             brief["action"] = f"按计划再练时，点“开始本组”记录实际开始，核对{subject}的实休与实绩。"
-            claims.append(dict(role="action", text=brief["action"], series_ids=ids))
+            claims.append(dict(role="action", text=brief["action"], series_ids=ids if selected else [],
+                               check_refs=selected))
             brief["update"] = "这次只列实绩。开始时刻和执行条件可核对后，再比较后续记录。"
     claims[:] = [c for c in claims if c["role"] != "finding"]
     claims.extend(excerpts)
@@ -378,6 +395,10 @@ def _highlights(scopes):
 
 
 def bind_inventory(summary, multi, calendar):
+    if summary.get("period") == "month":
+        from .monthly_actions import bind_checks
+
+        bind_checks(summary)
     _bind_inventory(summary, multi, calendar)
     if summary.get("period") == "month":
         from .monthly_facts import freeze_document
@@ -478,16 +499,15 @@ def _bind_inventory(summary, multi, calendar):
             for fields, names in gaps.items()
         ],
     }
-    alerts = [
-        ref for s in scopes for a in s.get("attempts", ()) if a["active"] for ref in a["refs"]
-    ]
-    action_refs = [
-        ref
-        for i in summary.get("brief_links", {}).get("action", ())
-        for ref in summary["evidence"][i]["refs"]
-        if ref in graph["marks"]
-    ]
-    overview["action_refs"] = list(dict.fromkeys(alerts or action_refs))
+    from .monthly_actions import references
+
+    if summary["period"] == "month":
+        overview["action_refs"] = references(summary["next_checks"])
+    else:
+        alerts = [u for s in scopes for a in s.get("attempts", ()) if a["active"] for u in a["refs"]]
+        selected = [u for i in summary.get("brief_links", {}).get("action", ())
+                    for u in summary["evidence"][i]["refs"] if u in graph["marks"]]
+        overview["action_refs"] = list(dict.fromkeys(alerts or selected))
     summary["overview"] = overview
     if graph:
         graph["overview"] = overview

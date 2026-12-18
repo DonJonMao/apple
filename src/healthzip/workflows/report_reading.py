@@ -339,6 +339,8 @@ def _monthly_links(evidence, claims, facts, shared, focus):
     """Keep the month graph complete while linking the decision only to the tasks it describes."""
     roles = {claim["role"]: set(claim["series_ids"]) for claim in claims if claim["role"] != "finding"}
     links = {"finding": [], "body": [], "action": []}
+    body = next((c for c in reversed(claims) if c["role"] == "body"), {})
+    selected_pairs = {tuple(refs): n for n, refs in enumerate(body.get("sleep_pairs", ()))}
     seen_findings = set()
     for i, entry in enumerate(evidence):
         sid, role = entry["series_id"], entry["role"]
@@ -352,7 +354,10 @@ def _monthly_links(evidence, claims, facts, shared, focus):
         if role != "finding" and sid not in roles.get(role, ()):
             continue
         if role == "body":
-            if focus == "overall":
+            if selected_pairs and entry["metric"] == "main_sleep_minutes":
+                if tuple(entry["refs"]) not in selected_pairs:
+                    continue
+            elif focus == "overall":
                 if entry["metric"] != shared["metric"] or entry["body_refs"] != shared["body_refs"]:
                     continue
             else:
@@ -372,6 +377,13 @@ def _monthly_links(evidence, claims, facts, shared, focus):
                         for p in (*selected["support"], *selected["counterexamples"])):
                     continue
         links[role].append(i)
+    if selected_pairs:
+        # Use the original subject first, then contributing positions. Preserve
+        # the existing priority of interleaved heart rate evidence.
+        sleep = [i for i in links["body"] if evidence[i]["metric"] == "main_sleep_minutes"]
+        ordered = iter(sorted(sleep, key=lambda i: selected_pairs[tuple(evidence[i]["refs"])]))
+        links["body"] = [next(ordered) if evidence[i]["metric"] == "main_sleep_minutes" else i
+                         for i in links["body"]]
     return links
 
 
@@ -805,6 +817,21 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         from .work_inventory import summarize_tasks
 
         summarize_tasks(graph["scopes"], brief, claims, actions, focus, ordered)
+    if not weekly and graph:
+        from .monthly_actions import choose
+
+        scopes = graph["scopes"]
+        extra["next_checks"] = choose(brief, claims, scopes, inventory)
+        if len(scopes) > 1:
+            for scope, target in zip(scopes, targets, strict=True):
+                selected = [a for a in actions if a["target_id"] == target["target_id"] and
+                            (a["target_id"] is not None or a["series_id"] in target["series_ids"])]
+                local_claims = []
+                _, local = brief_reading([target], selected, {"pairs": []}, all_facts,
+                                         training, claims=local_claims)
+                choose(local, local_claims, [scope], inventory, local=True)
+                scope["brief"] = {k: local[k] for k in ("action", "safety", "body", "update")}
+        claims = [c for c in claims if c["role"] != "action"]
     if not weekly:
         included = {id(c) for c in claims if c["role"]=="finding"}
         for target in targets:
@@ -817,10 +844,9 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             links = _monthly_links(evidence, claims, all_facts, shared, focus)
         bound_claims = []
         if not weekly:
-            # The final action supersedes earlier prompts. Keep the author's
-            # ordering of findings, including unlinked connective phrases.
+            # Monthly actions are exported after the last pending safety check.
             parts = [c for c in claims if c["role"] == "finding"]
-            for role in ("body", "action"):
+            for role in ("body",):
                 last = next((c for c in reversed(claims) if c["role"] == role), None)
                 if last:
                     parts.append({**last, "text": brief[role]})
@@ -830,15 +856,14 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             bound_claims.append({**claim, "evidence": matches})
         extra.update(brief_links=links, brief_claims=bound_claims)
     if graph:
-        if len(graph["scopes"]) > 1:
+        if weekly and len(graph["scopes"]) > 1:
             for scope, target in zip(graph["scopes"], targets, strict=True):
                 selected = [a for a in actions if a["target_id"] == target["target_id"] and
                             (a["target_id"] is not None or a["series_id"] in target["series_ids"])]
                 args = ([target], selected, {"pairs": []}, all_facts, training)
-                _, local = (week_brief(*args, [], "", plan_date=plan_date)
-                            if weekly else brief_reading(*args))
+                _, local = week_brief(*args, [], "", plan_date=plan_date)
                 scope["brief"] = {k: local[k] for k in ("action", "safety", "body", "update")}
-        elif graph["scopes"][0].get("guide"):
+        elif weekly and graph["scopes"][0].get("guide"):
             guide = graph["scopes"][0]["guide"]
             if guide.get("execution_change"):
                 brief.update(action=guide["next"], update=guide["change"])
@@ -849,6 +874,11 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             from .report_synthesis import bind_month_context
 
             bind_month_context(graph, brief)
+            # The fatigue qualifier comes from a mark already selected by both
+            # the main question and the body evidence. Keep it on the claim.
+            for claim in extra.get("brief_claims", ()):
+                if claim["role"] == "body":
+                    claim["text"] = brief["body"]
         extra["graph"] = graph
     if weekly:
         pair_dates = {instant(sleep["ended_at"]).astimezone(ZoneInfo(window["timezone"])).date()

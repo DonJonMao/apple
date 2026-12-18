@@ -247,6 +247,13 @@ def bind_declines(item, transitions):
         item["direction_counts"] = dict(Counter(p["sleep_outcome_direction"] for p in item["pairs"]))
     declines = [(p["from_ref"], p["to_ref"]) for p in transitions if p["delta"] < 0]
     paired = {(p["from_ref"], p["to_ref"]) for p in item["pairs"]}
+    if item.get("direction_version") == SLEEP_DIRECTION_VERSION:
+        # Keep dated edges, not just a tail count in the filtered list of falls.
+        # Weekly projections must drop gaps that are outside their own window.
+        item["unpaired_falls"] = [
+            {k: edge[k] for k in ("from_ref", "to_ref", "from_date", "to_date")}
+            for edge in transitions if edge["delta"] < 0 and (edge["from_ref"], edge["to_ref"]) not in paired
+        ]
     missing_tail = 0
     for edge in reversed(declines):
         if edge in paired:
@@ -257,6 +264,14 @@ def bind_declines(item, transitions):
                         "recent_missing": missing_tail}
 
 
+def post_gap_pairs(item):
+    """The monthly text and the evidence picker use the same dated comparisons."""
+    gaps = item.get("unpaired_falls")
+    if not gaps:
+        return []
+    return [pair for pair in item["pairs"] if pair["from_date"] >= gaps[-1]["to_date"]]
+
+
 def sleep_coverage(item, *, monthly_brief=False):
     """Describe a partial or absent comparison without extrapolating to the latest falls."""
     coverage = item.get("coverage") or {}
@@ -264,9 +279,33 @@ def sleep_coverage(item, *, monthly_brief=False):
     if not n or k == n:
         return ""
     earlier = (item.get("last_transition") or 0) > 0
-    text = ("早些时候的 " if earlier else "") + f"{n} 次回落中" + (f"只有 {k} 次有睡眠对照。" if k else "没有可比的睡眠对照。")
-    if k and (unknown := coverage["recent_missing"]):
-        text += f"最近 {unknown} 次{'回落' if earlier else ''}缺少可比记录。"
+    text = f"{n} 次回落中" + (f"只有 {k} 次有睡眠对照。" if k else "没有可比的睡眠对照。")
+    gaps = item.get("unpaired_falls", ())
+
+    def dates(edge):
+        return "→".join(edge[key][5:10].replace("-", "/") for key in ("from_date", "to_date"))
+
+    if gaps:
+        labels = "、".join(dates(edge) for edge in gaps)
+        count = coverage["recent_missing"]
+        if k and count == len(gaps) and (item.get("last_transition") or 0) < 0:
+            text += f"这些回落中最近 {count} 次缺少睡眠对照（{labels}）。"
+        else:
+            text += f"{labels} 的回落缺少睡眠对照。"
+        # Report the observed outcomes *after* the gap, including flat or
+        # rebounding performances. Only strict pairs can be counted here.
+        if monthly_brief and len(item["pairs"]) > 1:
+            last_fall = next((p for p in reversed(item["pairs"])
+                              if p["outcome_after"] < p["outcome_before"]), None)
+            later = defaultdict(list)
+            for pair in post_gap_pairs(item):
+                if pair is last_fall:
+                    continue
+                delta = pair["outcome_after"] - pair["outcome_before"]
+                change = "回落" if delta < 0 else "回升" if delta > 0 else "持平"
+                later[change].append(dates(pair))
+            for change, periods in later.items():
+                text += f"之后 {'、'.join(periods)} 共 {len(periods)} 次实绩{change}，均有睡眠对照。"
     # A single comparison is already dated and measured in the month brief.
     show_pairs = not monthly_brief or len(item["pairs"]) > 1
     if k and show_pairs:

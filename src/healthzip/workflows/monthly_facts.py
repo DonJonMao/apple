@@ -457,41 +457,6 @@ class _Document:
                 else self.add("card", dict.fromkeys(scope["finding_refs"]["month"]))
             )
 
-    def bind_active_checks(self):
-        """The next check can supersede a regular action when a set was interrupted."""
-        selected = {}
-        for scope in self.graph.get("scopes", ()):
-            for notice in scope.get("attempts", ()):
-                if notice["active"]:
-                    selected.setdefault(tuple(notice["refs"]), scope["target_id"])
-        if not selected and not self.graph:
-            selected = {(p["id"],): None for p in self.summary.get("stopped_sets", ())}
-        if not selected:
-            return
-        links = self.summary.setdefault("brief_links", {"finding": [], "body": [], "action": []})
-        links["action"] = []
-        evidence = self.summary["evidence"]
-        text = self.summary["brief"]["action"]
-        series = []
-        for refs, target in selected.items():
-            subject = self.points[refs[0]]
-            series_id = subject.get("series_id") or subject["session_exercise_id"]
-            series.append(series_id)
-            links["action"].append(len(evidence))
-            evidence.append(
-                dict(
-                    role="action",
-                    series_id=series_id,
-                    target_id=target,
-                    text=text,
-                    refs=list(refs),
-                    claim_only=True,
-                )
-            )
-        for claim in self.summary.get("brief_claims", ()):
-            if claim["role"] == "action":
-                claim.update(series_ids=series, evidence=links["action"], text=text)
-
     def evidence(self):
         for entry in self.summary.get("evidence", ()):
             role = entry["role"]
@@ -516,6 +481,19 @@ class _Document:
     def fragment(self, role, text, key=None):
         if text:
             self.layout[role].append(dict(text=text, fact_id=key))
+
+    def check(self, part):
+        from .monthly_actions import references
+
+        if not part["tracks"]:
+            return None
+        return self.add(
+            "check",
+            references([part]),
+            role="action",
+            values=part.get("values"),
+            sources={"kind": part["kind"], "tracks": part["tracks"]},
+        )
 
     def compose(self):
         summary = self.summary
@@ -597,21 +575,32 @@ class _Document:
                 self.fragment("finding", note["text"], key)
         if summary.get("stopped_sets"):
             self.fragment("finding", "中止不计入完成组或趋势。")
-        for role in ("body", "action"):
+        for role in ("body",):
             indices = links.get(role, [])
             ids = list(dict.fromkeys(u for i in indices for u in summary["evidence"][i]["refs"]))
             sources = list(dict.fromkeys(self.source_links[i] for i in indices))
-            key = (
-                self.add(
-                    "pair_summary" if role == "body" else "check", ids, role=role, sources=sources
-                )
-                if ids
-                else None
-            )
+            key = self.add("pair_summary", ids, role=role, sources=sources) if ids else None
             self.fragment(role, brief[role], key)
             for claim in claims:
                 if claim["role"] == role:
                     claim.update(fact_id=key, text=brief[role], evidence=indices)
+        checks = iter(c for c in claims if c["role"] == "action")
+        for part in summary["next_checks"]:
+            key = self.check(part)
+            self.fragment("action", part["text"], key)
+            if key:
+                next(checks)["fact_id"] = key
+        for scope in self.graph.get("scopes", ()):
+            scope["check_layout"] = [
+                dict(text=p["text"], fact_id=self.check(p)) for p in scope.pop("checks")
+            ]
+            for item in scope.get("progress", ()):
+                item["checks"] = [
+                    p
+                    for p in scope["check_layout"]
+                    if p["fact_id"]
+                    and self.facts[p["fact_id"]]["subjects"] == [item["exercise_id"]]
+                ]
         for role, parts in self.layout.items():
             require("".join(p["text"] for p in parts) == brief[role], "layout_" + role)
 
@@ -637,6 +626,9 @@ class _Document:
                         "load_unit",
                         "rir",
                         "rest_seconds",
+                        "rest_recorded_method",
+                        "rir_interval",
+                        "rir_qualifier",
                         "comparison_eligible",
                     )
                 ),
@@ -668,7 +660,9 @@ class _Document:
                     None,
                 )
             entry["fact_id"] = key or self.add("notice", ids)
-        self.bind_active_checks()
+        from .monthly_actions import validate_checks
+
+        validate_checks(self.summary, self.points)
         self.evidence()
         self.compose()
         # Connective text belongs solely to layout. Compatibility claims are

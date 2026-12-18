@@ -290,6 +290,7 @@ def _distribution(scope, tables, active, facts):
     scope["action_refs"] = [ref for r in falling for ref in r["refs"][-2:]]
     watch = "、".join(f"{r['name']}第 {r['position']} 组" for r in falling)
     scope["guide"].update(
+        check_series=[r["series_id"] for r in falling],
         next=f"计划允许时，记录{watch}的实际休息和动作执行，看前面几组完成量相近时能否回升。",
         change="同条件回升会削弱相应组的回落判断，不能据此判断局部肌肉增长或流失。",
     )
@@ -399,8 +400,13 @@ def _task_summary(scope, inventory, actions):
         latest = item["rows"][-1]["refs"]
         earlier = item["rows"][-2]["refs"]
         scope["action_refs"] = latest if inventory[latest[0]]["load"] != inventory[earlier[0]]["load"] else earlier + latest
-    if not scope["guide"].get("execution_change") or len({r["context"] for r in scope["rows"]}) == 1:
+    if not scope["guide"].get("execution_change"):
+        from .monthly_actions import task_check_refs
+
+        selected = [] if item["missing"] and kind != "separate" else task_check_refs(item, inventory)
+        scope["action_refs"] = selected
         scope["guide"].update(
+            check_refs=selected,
             next=item["next"],
             change="同一条件下再次完成才能核实，换重、换器械或缺项时分开看。",
         )
@@ -1007,6 +1013,11 @@ def bind_summary(scope, brief, claims, references):
         brief[role] = text
         claims[:] = [c for c in claims if c["role"] != role]
         claim = dict(role=role, text=text, series_ids=series)
+        if not weekly and role == "action":
+            if "check_refs" in guide:
+                claim["check_refs"] = guide["check_refs"]
+            elif guide.get("check_series"):
+                claim["series_ids"] = guide["check_series"]
         if not weekly and role == "finding" and len(scope.get("progress", ())) == 1 and kind in {"distribution","progress"}:
             claim.update(kind="task",run_refs=scope["progress"][0]["refs"])
         claims.append(claim)

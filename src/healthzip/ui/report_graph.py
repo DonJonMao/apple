@@ -77,12 +77,14 @@ def graph_html(report, summary, *, preview=False):
         data["complete"] = window["complete"]
         data["cutoff"] = window.get("cutoff_time")
         data["directory"] = doc["directory"]
+        if "next_checks" in summary:
+            data["checks"] = doc["layout"]["action"]
         data["facts"] = {
             key: {"refs": item["refs"], "kind": item["kind"],
                   **({"values":item["values"]} if item["kind"] in {"slot","decline"} else {})}
             for key,item in doc["facts"].items()
             if item["kind"] in {"slot","task","rir","rest_seconds","decline","delta","companion",
-                                "visit","order","card","notice","event"}
+                                "visit","order","card","notice","event","check"}
         }
     raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     compressed = len(raw) > 256 * 1024
