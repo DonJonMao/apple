@@ -1,6 +1,7 @@
 """Read the signed observation summary; details never query current actuals."""
 from __future__ import annotations
 
+from collections import Counter
 from html import escape
 from urllib.parse import urlencode
 
@@ -528,7 +529,8 @@ def _selected_fact(records, report, summary, selection):
                 observations.append(dict(record_ref=ref, session_id=records[ref]["session_id"], metric=evidence["metric"],
                     revision=evidence["revisions"][pos], body_refs=evidence["body_refs"][pos],
                     body_revisions=evidence["body_revisions"][pos]))
-            selected.append(dict(statement=evidence["text"], observation_role=role, observations=observations))
+            selected.append(dict(statement=evidence["text"], observation_role=role, observations=observations,
+                                 source_protocol=evidence.get("source_protocol")))
         return selected, part
     locations = []
     for ref in fact["refs"]:
@@ -537,6 +539,14 @@ def _selected_fact(records, report, summary, selection):
                               target_id=None if ref in doc["ordinary"] else True))
     label = summary["evidence"][ids[key]]["text"] if key in ids else ""
     return [dict(statement=label, observations=locations, observation_role=role)], part
+
+
+def _distinct_options(options, label):
+    """Streamlit resolves formatted options by text. Equal captions need distinct addresses."""
+    captions = {key: label(key) for key in options}
+    counts = Counter(captions.values())
+    return {key: caption if counts[caption] == 1 else f"第 {i} 项 · {caption}"
+            for i, (key, caption) in enumerate(captions.items(), 1)}
 
 
 def render_evidence(repo, report, key, selection):
@@ -589,18 +599,26 @@ def render_evidence(repo, report, key, selection):
     elif by_category:
         st.write(summary["brief"][role])
 
+    protocols = {source: i for i, source in enumerate(
+        dict.fromkeys(tuple(s.get("source_protocol") or ()) for s in selected), 1)}
+
     def label(index):
         if role == "body":
             statement = selected[index]["statement"]
+            source = selected[index].get("source_protocol")
+            prefix = detail = ""
+            if source and len(protocols) > 1:
+                prefix = f"来源 {protocols[tuple(source)]} · "
+                detail = "".join(f"{field} · " for field in source[:2] if field)
             if not (summary.get("month_document") or {}).get("body_groups"):
-                return statement
+                return prefix + detail + statement
             first, last = selected[index]["observations"]
             a, b = points[first["record_ref"]], points[last["record_ref"]]
             metric = {"main_sleep_minutes": "睡眠", "resting_heart_rate_bpm": "心率",
                       "hrv_sdnn_ms": "SDNN"}.get(first["metric"], "身体")
             dates = f"{a['date'][5:]}→{b['date'][5:]}"
             slot = f"第 {a['set_position']} 组" if a["set_position"] else "组位待核"
-            return f"{dates} · {slot} · {metric} · {observation_load_label(a)} · {statement}"
+            return f"{prefix}{dates} · {slot} · {metric} · {detail}{observation_load_label(a)} · {statement}"
         locations = selected[index]["observations"]
         point = points[locations[0]["record_ref"]]
         name = point["display_exercise"] + f" · 第 {point['set_position']} 组"
@@ -612,8 +630,9 @@ def render_evidence(repo, report, key, selection):
         return f"{name} · {start}" if start == end else f"{name} · {start} 至 {end}"
 
     if len(selected) > 1:
+        labels = _distinct_options(range(len(selected)), label)
         chosen = st.selectbox("选择要核对的结论", range(len(selected)),
-                              format_func=label, key=f"{key}:finding:{selection}")
+                              format_func=labels.__getitem__, key=f"{key}:finding:{selection}")
     else:
         chosen = 0
     link = selected[chosen]
@@ -635,7 +654,8 @@ def render_evidence(repo, report, key, selection):
             label = " · ".join(filter(None, [*hints, label, f"修订 {point['revision']}", ref[:8]]))
         return label
 
-    reference = st.selectbox("核对原组的日期与时刻", list(locations), format_func=point_option,
+    options = _distinct_options(locations, point_option)
+    reference = st.selectbox("核对原组的日期与时刻", list(locations), format_func=options.__getitem__,
                              key=f"{key}:record:{selection}:{chosen}")
     point = points[reference]
     location = locations[reference]
