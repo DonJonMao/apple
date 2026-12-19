@@ -85,24 +85,44 @@ def graph_pair(page, control, sets, pairs, touch):
     assert primary == shown, (primary, shown)
     assert dialog.locator(".hz-pair-caption").count() == len(pairs)
     assert set(rows.evaluate_all("els=>els.map(e=>e.dataset.ref)")) == {r["set_uuid"] for r in sets}
+    background = [r["set_uuid"] for r in sets if r["set_uuid"] not in primary]
+    fold = dialog.locator(".hz-proof-others")
+    assert fold.count() == int(bool(background))
+    if background:
+        assert not fold.evaluate("d=>d.open")
+        click(fold.locator(":scope > summary"), touch)
+        assert fold.evaluate("d=>d.open")
+        actual = fold.locator(".hz-proof-row").evaluate_all("els=>els.map(e=>e.dataset.ref)")
+        assert sorted(actual) == sorted(background)
     for row in sets:
-        if row["set_uuid"] not in primary:
-            continue
         card = dialog.locator(f'[data-ref="{row["set_uuid"]}"]')
         # Proof rows use content-visibility:auto. Read each as it comes into view.
         card.scroll_into_view_if_needed()
         expect(card).to_contain_text(row["ended_at"][:10], use_inner_text=True)
-        expect(card).to_contain_text(f"{row['minutes']} 分钟", use_inner_text=True)
-        card.locator("summary").first.click()
+        role = "primary" if row["set_uuid"] in primary else "background"
+        assert card.get_attribute("data-evidence-role") == role
+        expect(card).to_contain_text(f"{row['reps']} 次", use_inner_text=True)
+        if row.get("source"):
+            expect(card).to_contain_text(f"{row['minutes']} 分钟", use_inner_text=True)
+        else:
+            assert not card.locator(".hz-night").count()
+        click(card.locator("summary").first, touch)
         text = card.inner_text()
-        assert all(
-            t in text for t in (row["set_uuid"], row["source"], f"原组修订 {row['revision']}")
-        )
-        card.locator("summary").first.click()
+        assert all(t in text for t in (row["set_uuid"], f"原组修订 {row['revision']}"))
+        if row.get("source"):
+            assert row["source"] in text
+        if row.get("digest"):
+            assert row["digest"] in text
+        click(card.locator("summary").first, touch)
     page.keyboard.press("Escape")
     dialog.wait_for(state="hidden")
     page.wait_for_function("b => document.activeElement === b", arg=control.element_handle())
-    return {"open": primary, "background": len(sets) - len(primary), "focus_returned": True}
+    return {
+        "open": primary,
+        "background": len(background),
+        "opened_background": background,
+        "focus_returned": True,
+    }
 
 
 def choose(page, label, index, size):
@@ -210,6 +230,30 @@ def verified_route(page, control, identity, pairs, touch, legacy, *, all_loads=F
     web.settled(page)
     assert "finding" not in parse_qs(urlsplit(page.url).query)
     return {"href": href, "options": selections}
+
+
+def check_sleep_groups(page, identity, sets, touch):
+    """Four visits, three positions, two falls then one counterexample per position."""
+    steps = [(sets[i], sets[i + 3]) for i in range(9)]
+    assert all(a["set_number"] == b["set_number"] and a["minutes"] > b["minutes"] for a, b in steps)
+    assert [a["reps"] > b["reps"] for a, b in steps] == [True] * 6 + [False] * 3
+    panel = page.get_by_test_id("stExpander").filter(has_text="身体证据与反例")
+    groups = {
+        "全部睡眠对照": steps,
+        "有睡眠对照的回落": steps[:6],
+        "摘要最近一对睡眠": [steps[6]],
+        "摘要睡眠反例": [steps[6]],
+    }
+    checked = {}
+    for title, pairs in groups.items():
+        if not panel.locator("details").first.evaluate("d=>d.open"):
+            click(panel.locator("summary").first, touch)
+        control = panel.get_by_role("link", name=f"{title} · {len(pairs)} 对", exact=True)
+        check_width(page)
+        checked[title] = verified_route(
+            page, control, identity, pairs, touch, False, all_loads=len(pairs) > 1
+        )
+    return checked
 
 
 def check_load_details(page, identity, sets, touch):
@@ -325,6 +369,8 @@ def run(browser, data, folder, name, widths, legacy, work, details):
                 control.evaluate("e=>e.scrollIntoView({block:'center'})")
                 page.screenshot(path=str(prefix) + ".png")
                 summary["route"] = verified_route(page, control, identity, expected, touch, legacy)
+                if details and name == "last_rebound":
+                    summary["groups"] = check_sleep_groups(page, identity, sets, touch)
                 if details and group == 48:
                     summary["details"] = check_load_details(page, identity, sets, touch)
                 assert (
@@ -341,6 +387,7 @@ def run(browser, data, folder, name, widths, legacy, work, details):
                 endpoints = len(expected) + sum(
                     len(r["options"]) for r in summary.get("details", ())
                 )
+                endpoints += sum(len(r["options"]) for r in summary.get("groups", {}).values())
                 print("PASS", name, width, "endpoints", endpoints * 2, flush=True)
             except Exception:
                 page.screenshot(path=str(prefix) + "-failed.png")

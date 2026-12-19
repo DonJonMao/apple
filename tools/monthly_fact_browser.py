@@ -154,6 +154,9 @@ def check(browser, base, source, key, width, out):
                 )
             )
         if key in (A, B):
+            assert all(t in overview.inner_text() for t in (
+                "首组多 3 次", "后 2 组合计少 3 次", "总次数不变", "3→0 次", "180→360 秒"
+            ))
             pull = [u for u, r in raw.items() if r["exercise_id"] == PULL and r["set_number"] == 3][
                 -3:
             ]
