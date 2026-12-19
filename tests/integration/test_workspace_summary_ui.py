@@ -132,6 +132,15 @@ def test_shared_navigation_retains_an_active_saved_draft_when_switching_body_wor
         "set_id": row["set_uuid"], "base_revision": row["revision"],
         "changes": {"load_value": "32.5", "load_unit": "kg", "reps": "8", "rir": None},
     })["status"] == "saved"
+    # Starting the session can still be issuing its pretraining review.
+    # Wait for that exact job before attributing any writes to navigation.
+    from healthzip.ui.training_workbench import _scope
+
+    with closing(Repository(summary_workspace, read_only=True)) as repo:
+        workbench = app.session_state["strength_workbench:" + _scope(repo)]
+    if pending := workbench.get("session_review_job"):
+        assert pending["session_id"] == session["id"]
+        pending["future"].result(timeout=30)
     before = event_count(summary_workspace)
     for workspace in ("睡眠", "心率", "力量"):
         go(app, workspace)
