@@ -187,12 +187,15 @@ def quantity_value(row: dict) -> dict:
         value, unit, status = None, None, "unit_unverified"
     else:
         value, unit, status = normalize_value(raw_type, source_value, source_unit)
+    reason = "numeric_value_or_unit_unverified"
+    if canonical == "body_mass_kg" and value is not None and value <= 0:
+        value, status, reason = None, "invalid_value", "nonpositive_body_mass"
     return {"value": value, "unit": unit, "status": status,
             "raw_value": row.get("raw_value", source_value), "raw_unit": row.get("raw_unit", source_unit),
             "conversion_id": f"{canonical}:{source_unit}->{unit}" if value is not None else None,
             "conversion_version": UNIT_CONVERSION_VERSION,
             "reprocessed_from_raw": bool(has_raw and (row.get("normalized_value") != value or row.get("normalized_unit") != unit)),
-            "reason_codes": [] if value is not None else ["numeric_value_or_unit_unverified"]}
+            "reason_codes": [] if value is not None else [reason]}
 
 
 def stable_fingerprint(parts: Any) -> str:

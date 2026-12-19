@@ -15,13 +15,18 @@ from healthzip.db.temporal_schema import samples_as_of
 from healthzip.science import evaluate
 from healthzip.science.contracts import finite, instant
 from healthzip.science.observations import evaluate as evaluate_observation
-from healthzip.science.state import local_date_domain, physiology_stream_key, stream_key
+from healthzip.science.state import (
+    local_date_domain,
+    mass_source_label,
+    physiology_stream_key,
+    stream_key,
+)
 from healthzip.training.service import TrainingService
 
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
 from .workouts import _nonnegative, _recorded_energy, _totals
 
-SUMMARY_VERSION = "workspace-calendar-summary-3.2.0"
+SUMMARY_VERSION = "workspace-calendar-summary-3.3.0"
 _DOMAINS = {
     "总览": ("heart", "sleep", "workout", "body", "strength"),
     "心率": ("heart",), "体重": ("weight",), "有氧": ("cardio",),
@@ -108,16 +113,16 @@ def _number(value):
     return f"{value:.1f}".rstrip("0").rstrip(".")
 
 
-def _daily_summary(records, output, identity, label, unit, *, positive=False):
+def _daily_summary(records, output, identity, label, unit):
     metric = evaluate(identity, records, **output["_evaluation"])
     output["metrics"][identity] = metric
     for items in (metric["value"] or {}).values():
-        points = [point for point in items if finite(point.get("value")) is not None
-                  and (not positive or point["value"] > 0)]
+        points = [point for point in items if finite(point.get("value")) is not None]
         if not points:
             continue
-        fact = _numeric_fact(label, points, unit, tuple(points[0]["protocol"]), metric,
-                             source_label=_source(tuple(points[0]["protocol"]), output))
+        key = tuple(points[0]["protocol"])
+        source = mass_source_label(key) if identity == "BODY-MASS-DAILY" else _source(key, output)
+        fact = _numeric_fact(label, points, unit, key, metric, source_label=source)
         output["facts"].append(fact)
         stats = fact["statistics"]
         text = (f"{fact['source']}：{fact['observed_days']} 个有效日期的{label}日值，"
@@ -315,7 +320,7 @@ def _compute(repo, service, domains, cutoff, zone, selected_period=None):
             if "sleep" in domains:
                 _sleep_summary([row for row in records if row.get("canonical_type") == "sleep_stage"], item)
             if {"body", "weight"}.intersection(domains):
-                _daily_summary(records, item, "BODY-MASS-DAILY", "体重", "kg", positive=True)
+                _daily_summary(records, item, "BODY-MASS-DAILY", "体重", "kg")
             if {"body", "cardio"}.intersection(domains):
                 _observation_summary(records, item, "OBS-VO2-REPORTED", zone)
                 item["limitations"].append("仅使用本期可见体重与 VO₂max 记录；窗口外历史体重不计作本期。来源分组不证明测量可比性。")

@@ -12,7 +12,7 @@ from healthzip.science.body_catalog import METRIC_CATALOG
 from healthzip.science.calendar_trend import fit_daily
 from healthzip.science.contracts import Window, canonical_hash, instant
 from healthzip.science.semantics import flatten_record, load_components
-from healthzip.science.state import comparison_windows, observed_sleep_episodes
+from healthzip.science.state import comparison_windows, mass_source_label, observed_sleep_episodes
 from healthzip.training.daily_history import daily_identity
 from healthzip.training.service import TrainingService
 
@@ -32,7 +32,7 @@ from .question_context import (
 
 VERSION = "body-questions-1.6"
 GUIDANCE_VERSION = "question-guidance-1.2"
-PRODUCT_CONTEXT_VERSION = "question-period-context-4"
+PRODUCT_CONTEXT_VERSION = "question-period-context-5"
 ASSOCIATION_HISTORY_WEEKS = 8  # Predeclared product scope; not a medical threshold.
 
 QUESTIONS = {
@@ -112,35 +112,46 @@ def relative_load_observations(sets, weights, timezone_name):
         for p in points:
             for obs in p["observations"]:
                 indexed[p["date"]].append((key, obs))
-    for s in sets:
+    for s in sorted(sets, key=lambda r: (instant(r["ended_at"]), str(r.get("set_uuid")))):
         at = instant(s["ended_at"])
         total = load_components(s).get("total_load_kg")
         if total is None or s.get("set_type") != "work" or s.get("reps") is None:
             continue
-        candidates = defaultdict(list)
-        for source, obs in indexed[at.astimezone(zone).date().isoformat()]:
-            if obs["value"] > 0 and instant(obs["end"]) <= at:
-                candidates[source].append(obs)
-        for source, items in candidates.items():
-            m = max(items, key=lambda x: instant(x["end"]))
-            pairs.append(
-                {
-                    "type": "relative_load",
-                    "exercise": s.get("exercise_name") or s.get("exercise_id"),
-                    "date": s["ended_at"],
-                    "session_id": s["session_id"],
-                    "set_id": s.get("set_uuid"),
-                    "reps": s["reps"],
-                    "position": s.get("set_number"),
-                    "load_kg": total,
-                    "mass_kg": m["value"],
-                    "mass_measured_at": m["end"],
-                    "scale_source": source[0],
-                    "mass_source_record_id": m["source_record_id"],
-                    "load_per_kg": total / m["value"],
-                    "identity": "recorded_external_load_per_measured_body_mass",
-                }
-            )
+        day = at.astimezone(zone).date().isoformat()
+        eligible = [(key, obs) for key, obs in indexed[day]
+                    if obs["value"] > 0 and instant(obs["end"]) <= at]
+        if not eligible:
+            continue
+        latest = max(instant(obs["end"]) for _, obs in eligible)
+        candidates = [
+            {**{k: obs.get(k) for k in ("value", "end", "available_at", "source_record_id", "source_revision_id")},
+             "scale_source": mass_source_label(key)}
+            for key, obs in eligible if instant(obs["end"]) == latest
+        ]
+        candidates.sort(key=lambda m: (m["value"], m["scale_source"], str(m["source_record_id"])))
+        pair = {
+            "exercise": s.get("exercise_name") or s.get("exercise_id"), "date": s["ended_at"],
+            "session_id": s["session_id"], "session_exercise_id": s.get("session_exercise_id"),
+            "set_id": s.get("set_uuid"), "revision": s.get("revision"), "reps": s["reps"],
+            "position": s.get("set_position", s.get("set_number")), "original_number": s.get("set_number"),
+            "load_kg": total,
+        }
+        if len(candidates) != 1:
+            pairs.append({**pair, "type": "relative_load_ambiguous", "candidates": candidates,
+                          "reason": "最近实测有并列记录，负荷/体重待核"})
+            continue
+        m = candidates[0]
+        visibility = "unknown"
+        if s.get("session_started_at") and m["available_at"]:
+            before = max(latest, instant(m["available_at"])) <= instant(s["session_started_at"])
+            visibility = "pretraining" if before else "retrospective"
+        pairs.append({
+            **pair, "type": "relative_load", "mass_kg": m["value"], "mass_measured_at": m["end"],
+            "mass_visibility": visibility, "mass_available_at": m["available_at"],
+            "scale_source": m["scale_source"], "mass_source_record_id": m["source_record_id"],
+            "mass_source_revision_id": m["source_revision_id"], "load_per_kg": total / m["value"],
+            "identity": "recorded_external_load_per_measured_body_mass",
+        })
     return pairs
 
 
@@ -452,7 +463,7 @@ def _metric_rows(series, fields, *, window=None, comparison_series=None, bounds=
                     "type": "metric",
                     "metric": field,
                     "title": METRIC_CATALOG[field]["title"],
-                    "source": key[0],
+                    "source": mass_source_label(key) if field == "body_mass_kg" else key[0],
                     "device": key[1],
                     "protocol": key[2],
                     "source_version": key[3],
@@ -481,7 +492,7 @@ def _metric_rows(series, fields, *, window=None, comparison_series=None, bounds=
                 stamp = latest[0]["local_time"][:16].replace("T", " ")
                 item["latest_measurements"] = latest
                 item["actual_description"] = (
-                    f"{key[0]} 最近实测" + ("（并列）" if len(latest) > 1 else "") +
+                    f"{item['source']} 最近实测" + ("（并列）" if len(latest) > 1 else "") +
                     "、".join(f"{o['value']:g} kg" for o in latest) +
                     f" · {stamp}，{stat} {b['value']:g} kg · 当日 {b['n']} 次"
                 )
@@ -526,6 +537,8 @@ def _describe_metric(row):
         value = row["value"]
         statistic = "本期末次来源估计 " if row.get("statistic_kind") == "source_estimate_points" else "本期完整记录日中位数 "
         identity = " / ".join(str(row.get(k) or "未记录") for k in ("source", "device"))
+        if row["metric"] == "body_mass_kg":
+            identity = row["source"]
         text = f"{row['title']}（{identity}）{statistic}" + (display_number(value) if value is not None else "尚无")
         if row["difference"] is not None:
             text += "，较前期 " + display_number(row["difference"], signed=True)
@@ -981,12 +994,18 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
             sets, series.get("body_mass_kg", {}), window.timezone
         )
         rows += relatives
-        if relatives:
-            r = relatives[-1]
+        resolved = [row for row in relatives if row["type"] == "relative_load"]
+        pending = [row for row in relatives if row["type"] == "relative_load_ambiguous"]
+        if resolved:
+            r = resolved[-1]
+            timing = {"pretraining": "练前已知", "retrospective": "仅供回看", "unknown": "练前可见性未知"}[r["mass_visibility"]]
             facts.insert(
                 1,
-                f"实际外部重量 {r['load_kg']:g} kg × {r['reps']} 次，同时段此前称重 {r['mass_kg']:g} kg，记录负荷/体重 {r['load_per_kg']:.3f}",
+                f"{local_day(r['date'])} {r['exercise']} 实际外部重量 {r['load_kg']:g} kg × {r['reps']} 次，"
+                f"同日 {r['scale_source']} 称重 {r['mass_kg']:g} kg（{timing}），记录负荷/体重 {r['load_per_kg']:.3f}",
             )
+        if pending:
+            facts.insert(1, f"{len(pending)} 个工作组{pending[-1]['reason']}，可在相关记录中核对各次称重")
         for s in strength:
             if s["difference"] == 0:
                 facts.append(
@@ -1090,7 +1109,8 @@ def question_views(
             else []
         )
         health = (
-            _rows(repo, "health_sample", scientific_fields, lower, end, cutoff.isoformat(), sources)
+            _rows(repo, "health_sample", scientific_fields, lower, end, cutoff.isoformat(), sources,
+                  include_revision_ids="body_mass_kg" in scientific_fields)
             if scientific_fields
             else []
         )
@@ -1119,7 +1139,8 @@ def question_views(
             "lean_body_mass_kg",
         }):
             health += _rows(
-                repo, "body_measurement", [field], lower, end, cutoff.isoformat(), sources
+                repo, "body_measurement", [field], lower, end, cutoff.isoformat(), sources,
+                include_revision_ids=field == "body_mass_kg",
             )
         for field in fields:
             health += alternate_rows(

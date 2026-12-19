@@ -106,6 +106,13 @@ def render_question(question, *, repo):
             from healthzip.analytics.question_context import subjective_display_value
             display = [{labels[k]: subjective_display_value(k, v) for k, v in row.items() if k in labels} for row in rows]
             for source_row, shown in zip(rows, display):
+                if source_row.get("mass_visibility"):
+                    shown["称重可见性"] = {"pretraining": "练前已知", "retrospective": "仅供回看"}.get(
+                        source_row["mass_visibility"], "练前可见性未知")
+                    shown["称重写入时间"] = source_row.get("mass_available_at")
+                if source_row.get("type") == "relative_load_ambiguous":
+                    shown["并列称重"] = "、".join(
+                        f"{c['scale_source']} {c['end']} {c['value']:g} kg" for c in source_row["candidates"])
                 if source_row.get("comparison"):
                     shown["统计口径"] = ("窗口内末次来源估计；非独立每日测量" if source_row.get("statistic_kind") == "source_estimate_points"
                                        else "完整记录日代表值的期间中位数")

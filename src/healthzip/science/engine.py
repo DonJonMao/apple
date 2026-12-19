@@ -306,6 +306,9 @@ def evaluate(metric_id: str, records: Optional[list[dict]] = None, *, cutoff_tim
         excluded = [entry for entry in excluded if not (entry["id"] in retained_ids and entry["reason"] == "timestamp_required")]
     numeric_audit = [{"id": r.get("_source_id"), **quantity_value(r)} for r in selected
                      if r.get("canonical_type", r.get("metric_type")) in NUMERIC_TYPES]
+    if metric_id.startswith("BODY-MASS-"):
+        eligible_mass = {item["id"] for item in numeric_audit if item["value"] is not None}
+        selected = [row for row in selected if row.get("_source_id") in eligible_mass]
     if metric_id in {"STR-19", "STR-20", "STR-22", "STR-24"}:
         derived_key = ("strength_snapshot", id(selected), window.start, window.end, str(context.get("data_version")))
         derived = _selection_cache.get(derived_key) if _selection_cache is not None else None
@@ -347,7 +350,7 @@ def evaluate(metric_id: str, records: Optional[list[dict]] = None, *, cutoff_tim
     else:
         raise ValueError("registered_metric_has_no_executor")
     value["exclusions"] = excluded + context_exclusions + value.get("series_exclusions", []) + [
-        {"id": item["id"], "reason": "numeric_value_or_unit_unverified"} for item in numeric_audit if item["value"] is None]
+        {"id": item["id"], "reason": reason} for item in numeric_audit for reason in item["reason_codes"]]
     if metric_id == "STATE-SDNN":
         value["exclusions"].extend({"id": row.get("_source_id"),
             "reason": "SDNN_identifier_conflicts_with_recorded_metric_identity",
@@ -355,8 +358,12 @@ def evaluate(metric_id: str, records: Optional[list[dict]] = None, *, cutoff_tim
             for row in selected if str(record_conditions(row)["metric_identity"]["value"] or "SDNN").upper() != "SDNN")
     if numeric_audit:
         value["numeric_provenance"] = numeric_audit
-        if any(item["value"] is None for item in numeric_audit):
-            value["reason_codes"] = list(dict.fromkeys(value["reason_codes"] + ["numeric_value_or_unit_unverified"]))
+        reasons = [reason for item in numeric_audit for reason in item["reason_codes"]]
+        if reasons:
+            value["reason_codes"] = list(dict.fromkeys(value["reason_codes"] + reasons))
+        if metric_id.startswith("BODY-MASS-"):
+            value["total_n"] = len(numeric_audit)
+            value["mass_validity_version"] = "positive-mass-1"
     if metric_id in {"STATE-RHR", "STATE-SDNN", "REPORT-STATE-SUMMARY"}:
         options = {"previous": context.get("comparison_window"),
                    "baseline_days": context.get("baseline_days", 28),

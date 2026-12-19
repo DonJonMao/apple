@@ -27,7 +27,7 @@ from healthzip.science.state import (
 from .alternate_observations import alternate_dependencies, alternate_rows
 from .cache import cached
 
-VERSION = "typed-body-facts-1.6"
+VERSION = "typed-body-facts-1.7"
 NIGHT_SAMPLE_METRICS = frozenset({
     "oxygen_saturation_fraction", "respiratory_rate_bpm", "sleeping_wrist_temperature_c",
 })
@@ -255,39 +255,14 @@ def _points(key, rows, window, excluded, episodes):
         points = {}
         eligible = []
         for row in rows:
-            value = quantity_value(row)["value"]
-            if value is not None and value < 0:
+            numeric = quantity_value(row)
+            if "nonpositive_body_mass" in numeric["reason_codes"]:
+                excluded.append({"id": row["id"], "reason": "nonpositive_body_mass"})
+            elif numeric["value"] is not None and numeric["value"] < 0:
                 excluded.append({"id": row["id"], "reason": "nonnegative_quantity_required"})
             else:
                 eligible.append(row)
         rows = eligible
-        if key == "body_mass_kg":
-            adapted = []
-            for row in rows:
-                meta = _metadata(row)
-                conditions = {
-                    k: meta[k]
-                    for k in (
-                        "instrument",
-                        "scale_id",
-                        "method",
-                        "measurement_context",
-                        "posture",
-                        "day_type",
-                    )
-                    if k in meta
-                }
-                if conditions:
-                    row = {
-                        **row,
-                        "protocol_id": json.dumps(
-                            [physiology_stream_key(row)[2], conditions],
-                            sort_keys=True,
-                            ensure_ascii=False,
-                        ),
-                    }
-                adapted.append(row)
-            rows = adapted
         for series in daily_values(rows, key, window.timezone).values():
             for p in series:
                 p.update(

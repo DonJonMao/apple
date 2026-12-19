@@ -75,7 +75,31 @@ def stream_key(row: dict) -> tuple:
             protocol = declared if isinstance(declared, str) and declared.strip() and declared != "unknown" else None
         except (ValueError, TypeError):
             protocol = None
+    if row.get("canonical_type") == "body_mass_kg":
+        try:
+            metadata = json.loads(row.get("metadata_json") or "{}")
+        except (ValueError, TypeError):
+            metadata = {}
+        if isinstance(metadata, dict):
+            for entry in metadata.get("MetadataEntry") or []:
+                if isinstance(entry, dict) and entry.get("key"):
+                    metadata.setdefault(entry["key"], entry.get("value"))
+            conditions = {key: metadata[key] for key in (
+                "instrument", "scale_id", "method", "measurement_context", "posture", "day_type"
+            ) if key in metadata}
+            if conditions:
+                protocol = json.dumps([protocol, conditions], sort_keys=True, ensure_ascii=False)
     return (source, row.get("device_id") or row.get("device"), protocol, row.get("source_version"))
+
+
+def mass_source_label(key):
+    """Use the same non-identifying stream alias even when a different subset is visible."""
+    name = key[0]
+    if not name or str(name).startswith("unknown_source:"):
+        name = "来源未注明"
+    if any(key[1:]) or str(key[0]).startswith("unknown_source:"):
+        return f"{name}（来源 {canonical_hash(key)[:8]}）"
+    return name
 
 
 def union(intervals: list[tuple]) -> list[tuple]:
@@ -304,6 +328,11 @@ def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
     for key, days in streams.items():
         points = []
         for day, items in sorted(days.items()):
+            if canonical == "body_mass_kg":
+                items.sort(key=lambda item: (
+                    instant(item[1].get("_event_end") or item[1].get("event_end") or item[1]["end_utc"]),
+                    item[0], str(item[1].get("id")),
+                ))
             primary = [(v, r) for v, r in items if r.get("is_primary") is True]
             # SDNN always describes a typical recorded sample that day. A primary
             # flag cannot give one opportunistic sample extra statistical weight.
@@ -326,7 +355,8 @@ def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
                     "start_offset_minutes": parse_apple_datetime(original_start)[2] if original_start else row.get("utc_offset_minutes"),
                     "end_offset_minutes": parse_apple_datetime(original_end)[2] if original_end else None,
                     "analysis_timezone": zone_name,
-                    "available_at": row.get("available_at"), "conditions": row["_conditions"]})
+                    "available_at": row.get("available_at"), "conditions": row["_conditions"],
+                    **({"source_revision_id": row.get("source_revision_id")} if canonical == "body_mass_kg" else {})})
             points.append({"date": day, "value": value, "n": len(items),
                 "source_ids": [r.get("_source_id", r.get("id")) for _, r in items], "protocol": list(key),
                 "statistic_kind": "median" if hrv or len(primary) != 1 else "explicit_primary_record",

@@ -15,6 +15,8 @@ GOALS = {None: "尚未选择", "strength": "力量表现", "hypertrophy": "肌�
 
 
 def latest_measurements(repo):
+    from healthzip.science.state import mass_source_label, stream_key
+
     cutoff = datetime.now(timezone.utc).isoformat()
     found = {}
     for table in ("health_sample", "body_measurement"):
@@ -23,9 +25,16 @@ def latest_measurements(repo):
             when = row.get("end_utc") or row.get("measured_at")
             kind = row["canonical_type"]
             if when and numeric["value"] is not None and numeric["value"] > 0:
+                source = (mass_source_label(stream_key({**row, "_source_id": f"{table}:{row['id']}"}))
+                          if kind == "body_mass_kg" else row.get("source_name") or row.get("source") or "来源未注明")
+                candidate = {"value": numeric["value"], "unit": numeric["unit"], "measured_at": when,
+                             "source": source, "source_record_id": f"{table}:{row['id']}"}
                 if kind not in found or instant(when) > instant(found[kind]["measured_at"]):
-                    found[kind] = {"value": numeric["value"], "unit": numeric["unit"], "measured_at": when,
-                                   "source": row.get("source_name") or row.get("source") or "来源未注明"}
+                    found[kind] = candidate
+                elif instant(when) == instant(found[kind]["measured_at"]):
+                    tied = [*found[kind].get("candidates", [found[kind]]), candidate]
+                    found[kind] = {"measured_at": when, "value": None, "candidates": sorted(
+                        tied, key=lambda x: (x["value"], x["source"], x["source_record_id"]))}
     return found
 
 
@@ -38,7 +47,11 @@ def render_basic_profile(repo, timezone_name):
     for column, kind, label in zip(columns, ("height_cm", "body_mass_kg"), ("身高", "体重")):
         with column:
             value = found.get(kind)
-            if value:
+            if value and value.get("candidates"):
+                st.write(f"{label} · 最近实测并列")
+                for entry in value["candidates"]:
+                    st.caption(f"{entry['value']:g} {entry['unit']} · {entry['measured_at']} · {entry['source']}")
+            elif value:
                 st.metric(label, f"{value['value']:g} {value['unit']}")
                 st.caption(f"测量于 {value['measured_at']} · {value['source']}")
             else:

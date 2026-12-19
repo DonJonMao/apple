@@ -96,14 +96,24 @@ def sleep_summary(view):
             for source, rows in groups.items()]
 
 
+def _weight_source(key):
+    from healthzip.science.state import mass_source_label
+
+    if isinstance(key, str):
+        try:
+            key = ast.literal_eval(key)
+        except (ValueError, SyntaxError):
+            return source_name(key)
+    return mass_source_label(key) if isinstance(key, (list, tuple)) and key else source_name(key)
+
+
 def weight_rows(view):
     records = []
     for point in view.get("weight", {}).get("daily", []):
         value, day = _number(point.get("kg")), _day(point.get("date"))
-        if value is not None and day:
+        if value is not None and value > 0 and day:
             records.append((day, value, point.get("source")))
-    labels = _source_labels(row[2] for row in records)
-    return [{"日期": day, "体重（kg）": value, "来源": labels[source]}
+    return [{"日期": day, "体重（kg）": value, "来源": _weight_source(source)}
             for day, value, source in sorted(records, key=lambda row: (row[0], str(row[2])))]
 
 
@@ -672,7 +682,7 @@ def _history(view, key):
 def weight_summaries(view):
     """Preserve every tied endpoint. Daily primary/median selection stays in science."""
     points = view.get("weight", {}).get("daily", [])
-    labels = _source_labels(p.get("source") for p in points)
+    labels = {p.get("source"): _weight_source(p.get("source")) for p in points}
     by_source = defaultdict(list)
     for point in points:
         if _number(point.get("kg")) is not None and _day(point.get("date")):
@@ -688,12 +698,12 @@ def weight_summaries(view):
         raw.sort(key=lambda item: item["when"])
         latest = [r for r in raw if r["when"] == raw[-1]["when"]]
         first = [r for r in raw if r["when"] == raw[0]["when"]]
-        yield {"source": labels[source], "latest": latest, "raw": raw, "days": days,
+        yield {"source": source_name(source), "source_label": labels[source], "latest": latest, "raw": raw, "days": days,
                "change": raw[-1]["kg"] - raw[0]["kg"] if len(raw) > 1 and len(first) == len(latest) == 1 else None}
 
 
 def _weight_summary(item):
-    source, days, latest = item["source"], item["days"], item["latest"]
+    source, days, latest = item["source_label"], item["days"], item["latest"]
     day = days[-1]
     if latest:
         label = "最近实测" + ("（同刻并列）" if len(latest) > 1 else "")
@@ -722,6 +732,10 @@ def render_weight(view, *, repo=None, show_title=True):
         st.subheader("体重")
     _window(view)
     rows = weight_rows(view)
+    daily = view.get("workspace_scope", {}).get("metrics", {}).get("BODY-MASS-DAILY", {})
+    bad = sum(row["reason"] == "nonpositive_body_mass" for row in daily.get("exclusions", []))
+    if bad:
+        st.caption(f"有 {bad} 条体重为零或负值，原记录已保留，未计入统计。")
     if rows:
         measurements = list(weight_summaries(view))
         for index, item in enumerate(measurements):
@@ -732,10 +746,10 @@ def render_weight(view, *, repo=None, show_title=True):
         if any(item["raw"] for item in measurements):
             with st.expander("逐次称重与原单位"):
                 for item in measurements:
-                    st.write(item["source"])
+                    st.write(item["source_label"])
                     points = item["raw"]
                     page = st.number_input("称重明细页", 1, (len(points)+49)//50, 1,
-                                           key="mass_page:" + item["source"]) if len(points) > 50 else 1
+                                           key="mass_page:" + item["source_label"]) if len(points) > 50 else 1
                     for record in points[::-1][(page-1)*50:page*50]:
                         raw = record["original"]
                         unit = raw.get("raw_unit")

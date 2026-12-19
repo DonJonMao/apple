@@ -230,24 +230,22 @@ def _theil_sen(points: list[tuple[int, float]]) -> Optional[float]:
 
 
 def weight_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
-    rows = [
-        dict(r)
-        for r in repo.rows(
-            "SELECT local_date,normalized_value,source_name FROM health_sample WHERE canonical_type='body_mass_kg' AND normalized_value IS NOT NULL AND record_status='active' ORDER BY local_date"
-        )
-    ]
-    rows.extend(
-        {"local_date": r["local_date"], "normalized_value": r["value"], "source_name": r["source"]}
-        for r in repo.rows(
-            "SELECT local_date,value,source FROM body_measurement WHERE canonical_type='body_mass_kg' AND value IS NOT NULL ORDER BY local_date"
-        )
-    )
+    from healthzip.normalize import quantity_value
+
     end = date.today()
     start = end - timedelta(days=max(1, int(window_days)) - 1)
-    rows = [r for r in rows if r["local_date"] and start.isoformat() <= r["local_date"] <= end.isoformat()]
     by_day: dict[str, list[float]] = {}
-    for r in rows:
-        by_day.setdefault(r["local_date"], []).append(float(r["normalized_value"]))
+    exclusions = []
+    for table in ("health_sample", "body_measurement"):
+        query = f"SELECT * FROM {table} WHERE canonical_type='body_mass_kg' AND local_date BETWEEN ? AND ?"
+        if table == "health_sample":
+            query += " AND record_status='active'"
+        for row in repo.rows(query, (start.isoformat(), end.isoformat())):
+            numeric = quantity_value(dict(row))
+            if numeric["value"] is not None:
+                by_day.setdefault(row["local_date"], []).append(numeric["value"])
+            else:
+                exclusions.extend({"id": f"{table}:{row['id']}", "reason": code} for code in numeric["reason_codes"])
     daily = [(d, median(v)) for d, v in sorted(by_day.items())]
     points = [(date.fromisoformat(d).toordinal(), y) for d, y in daily]
     slope = _theil_sen(points)
@@ -289,6 +287,7 @@ def weight_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
         "card": card,
         "daily": [{"date": d, "kg": y} for d, y in daily],
         "slope_kg_per_day": slope,
+        "exclusions": exclusions,
     }
 
 

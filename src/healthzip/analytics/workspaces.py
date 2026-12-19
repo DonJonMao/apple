@@ -21,6 +21,7 @@ from healthzip.science.contracts import Window, instant
 from healthzip.science.observations import evaluate as evaluate_observation
 from healthzip.science.state import (
     comparison_windows,
+    mass_source_label,
     physiology_stream_key,
     record_conditions,
     stream_key,
@@ -29,7 +30,7 @@ from healthzip.science.state import (
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
 from .v13 import metric_card
 
-SCOPE_VERSION = "body-workspace-scope-v3.2.0"
+SCOPE_VERSION = "body-workspace-scope-v3.3.0"
 _SPECS = {
     "心率": (("resting_heart_rate_bpm", "hrv_sdnn_ms", "heart_rate_bpm"), ("STATE-RHR", "STATE-SDNN")),
     "心率 / HRV": (("resting_heart_rate_bpm", "hrv_sdnn_ms", "heart_rate_bpm"), ("STATE-RHR", "STATE-SDNN")),
@@ -67,7 +68,7 @@ def _latest_weight_observations(repo, cutoff, before, timezone_name, source_filt
                 candidates.append({"date": event.astimezone(ZoneInfo(timezone_name)).date().isoformat(),
                     "event_end": event.isoformat(), "available_at": row.get("available_at"),
                     "value": numeric["value"], "unit": "kg",
-                    "source": row.get("source_name") or row.get("source_bundle_id") or row.get("source"),
+                    "source": mass_source_label(stream_key({**row, "_source_id": f"{table}:{row['id']}"})),
                     "source_record_ids": [f"{table}:{row['id']}"], "numeric_provenance": numeric,
                     "temporal_provenance": row.get("temporal_provenance"),
                     "scope": "historical_reference_outside_selected_window"})
