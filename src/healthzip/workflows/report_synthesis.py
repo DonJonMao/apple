@@ -11,6 +11,7 @@ from .recorded_progress import (
     execution_note,
     important_task,
     recorded_progress,
+    redistribution,
     session_vectors,
 )
 from .report_attempts import restriction_label
@@ -63,6 +64,8 @@ def _slot_changes(runs, rows):
     """Describe the positions themselves, even when their sum cancels out."""
     first, last = runs[0]["values"], runs[-1]["values"]
     changes = []
+    if len({r["total"] for r in runs}) == 1 and (contrast := redistribution(first, last)):
+        changes.append(contrast)
     by_end = {r["refs"][-1]: r for r in rows}
     if len(first) > 2 and sum(first[:-1]) != sum(last[:-1]):
         changes.append(f"前 {len(first) - 1} 组合计 {sum(first[:-1]):g}→{sum(last[:-1]):g} 次")

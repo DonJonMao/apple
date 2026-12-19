@@ -59,6 +59,28 @@ def _slot(slots):
     return "第 " + "、".join(map(str, slots)) + " 组"
 
 
+def redistribution(first, last):
+    """Summarize both sides of equal totals over the same qualified work slots."""
+    shifts = [b - a for a, b in zip(first, last, strict=True)]
+    if not any(shifts) or sum(shifts) != 0:
+        return ""
+
+    def label(positions):
+        if len(positions) == 1:
+            return {1: "首组", len(first): "末组"}.get(positions[0], _slot(positions))
+        size = len(positions)
+        if positions == list(range(1, size + 1)):
+            return f"前 {size} 组合计"
+        if positions == list(range(len(first) - size + 1, len(first) + 1)):
+            return f"后 {size} 组合计"
+        return _slot(positions) + "合计"
+
+    gains = [i for i, delta in enumerate(shifts, 1) if delta > 0]
+    losses = [i for i, delta in enumerate(shifts, 1) if delta < 0]
+    moved = _number(sum(delta for delta in shifts if delta > 0))
+    return f"首末场相比，{label(gains)}多 {moved} 次，{label(losses)}少 {moved} 次，总次数不变"
+
+
 def _outcomes(points):
     values = [p["value"] for p in points]
     if len(set(values)) == 1 and None not in values and len(values) > 1:
@@ -470,6 +492,8 @@ def _values(visits, mark):
         if count > 2:
             before = _sequence([sum(v[:-1]) for v in vectors])
             parts.insert(0, f"前 {count - 1} 组记录合计 {before} 次")
+        if contrast := redistribution(vectors[0], vectors[-1]):
+            parts.insert(0, contrast)
         return "split", title, "，".join(parts) + "。"
     detail = ""
     if unit == "次" and len(parts) > 1:

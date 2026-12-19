@@ -339,3 +339,29 @@ def test_table_note_names_each_shared_condition_once(reports, reps):
     assert "3→2→1→0" not in table["note"]
     if reps == UNEVEN:
         assert "末组 5→6 次（最近两场持平）" in table["note"]
+
+
+@pytest.mark.parametrize(
+    ("history", "added", "lost"),
+    [
+        (FLAT, "首组多 3 次", "后 2 组合计少 3 次"),
+        (tuple(reversed(FLAT)), "后 2 组合计多 3 次", "首组少 3 次"),
+        (
+            ((7, 6, 8, 8), (8, 6, 8, 7), (8, 5, 9, 7), (9, 5, 9, 6)),
+            "第 1、3 组合计多 3 次",
+            "第 2、4 组合计少 3 次",
+        ),
+    ],
+)
+def test_equal_totals_keep_both_sides_of_redistribution(reports, history, added, lost):
+    result = reports("redistribution", reps=history)
+    for text in _readings(result):
+        assert "总次数不变" in text and added in text and lost in text
+        assert "3→0" in text and "180→360" in text
+    _check_evidence(result)
+
+
+@pytest.mark.parametrize("history", [EVEN, UNEVEN, ((8, 8, 8, 8),) * 4])
+def test_uniform_or_changing_totals_do_not_manufacture_redistribution(reports, history):
+    result = reports("other", reps=history)
+    assert "总次数不变" not in result[0]["brief"]["finding"]
