@@ -56,16 +56,28 @@ def definitions(*, include_observations: bool = False) -> dict[str, dict[str, An
     return registered
 
 
-def instant(value: Any) -> datetime:
-    if isinstance(value, datetime):
-        parsed = value
-    elif isinstance(value, str):
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    else:
-        raise ValueError("timestamp_required")
+def _parse_offset(text: str) -> datetime:
+    parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
     if parsed.tzinfo is None:
         raise ValueError("timezone_required")
     return parsed.astimezone(timezone.utc)
+
+
+# No local zone, report state or eligibility is involved. Limit both the
+# number and size of immutable ISO timestamp keys retained across calls.
+_cached_offset = lru_cache(maxsize=8192)(_parse_offset)
+
+
+def instant(value: Any) -> datetime:
+    if type(value) is str and len(value) <= 64:
+        return _cached_offset(value)
+    if isinstance(value, str):
+        return _parse_offset(value)
+    if not isinstance(value, datetime):
+        raise ValueError("timestamp_required")
+    if value.tzinfo is None:
+        raise ValueError("timezone_required")
+    return value.astimezone(timezone.utc)
 
 
 def finite(value: Any) -> Optional[float]:
