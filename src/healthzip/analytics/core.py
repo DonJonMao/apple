@@ -241,7 +241,15 @@ def weight_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
         if table == "health_sample":
             query += " AND record_status='active'"
         for row in repo.rows(query, (start.isoformat(), end.isoformat())):
-            numeric = quantity_value(dict(row))
+            sample = dict(row)
+            # Original v1.3 local rows carried the unit in the canonical
+            # raw_type itself. Do not infer a unit for unverified raw imports.
+            if (sample.get("raw_type") == sample["canonical_type"]
+                    and sample.get("normalized_value") is not None
+                    and all(sample.get(key) is None for key in
+                            ("raw_value", "raw_unit", "unit_status", "normalized_unit"))):
+                sample["normalized_unit"] = "kg"
+            numeric = quantity_value(sample)
             if numeric["value"] is not None:
                 by_day.setdefault(row["local_date"], []).append(numeric["value"])
             else:

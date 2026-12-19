@@ -89,3 +89,25 @@ def test_same_device_keeps_its_label_across_selected_periods(tmp_path):
         ratio, = (r for r in q["rows"] if r["type"] == "relative_load")
         assert ratio["mass_kg"] == 77 and ratio["scale_source"] == labels[77]
         assert ratio["mass_visibility"] == "pretraining"
+
+
+def test_legacy_normalized_body_mass_does_not_authorize_unverified_units(tmp_path):
+    from datetime import datetime, timezone
+
+    from healthzip.analytics.core import weight_analysis
+    from tests.unit.test_v13_legacy_regressions import sample
+
+    with closing(Repository(tmp_path / "legacy.db")) as repo:
+        for value in (83, 0, -17, 94, 97):
+            sample(repo, "body_mass_kg", value, datetime.now(timezone.utc))
+        repo.conn.execute("UPDATE health_sample SET unit_status='unit_unverified' WHERE id=4")
+        repo.conn.execute("UPDATE health_sample SET raw_unit='unknown',raw_value='97' WHERE id=5")
+        result = weight_analysis(repo)
+        assert [r["kg"] for r in result["daily"]] == [83]
+        assert {r["id"]: r["reason"] for r in result["exclusions"]} == {
+            "health_sample:2": "nonpositive_body_mass",
+            "health_sample:3": "nonpositive_body_mass",
+            "health_sample:4": "numeric_value_or_unit_unverified",
+            "health_sample:5": "numeric_value_or_unit_unverified",
+        }
+        assert repo.one("SELECT normalized_unit FROM health_sample WHERE id=1")[0] is None
