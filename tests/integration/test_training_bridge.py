@@ -186,7 +186,9 @@ def test_end_summary_drafts_preserved_optional_feedback_and_retry(workbench):
     assert ended["feedback"]["notes"] == "合成整场记录"
     assert handle_command(repo, command, {})["replayed"]
     again = send(workbench, "end_session", **command["payload"])
-    assert again["status"] == "saved"
+    # A new command ID based on an already-closed revision is not a replay.
+    assert again["status"] == "conflicted" and not again["replayed"]
+    assert again["data"]["current"]["revision"] == ended["revision"]
     assert svc.get_session(session["id"])["ended_at"] == ended["ended_at"]
 
 

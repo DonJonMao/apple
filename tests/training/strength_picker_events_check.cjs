@@ -556,3 +556,38 @@ test('the next check belongs to the selected work item even when an auxiliary la
   h.render();
   assert.match(task(), /original-action第 1 组.*限制/);
 });
+
+test('session deletion binds the child snapshot displayed before a remote change', () => {
+  const h=harness();
+  h.snapshot.session.child_digest='reviewed';
+  h.render();
+  h.click('delete-session');
+  h.snapshot.session.child_digest='remote-edit';
+  h.render();
+  h.click('confirm-delete-session');
+  assert.equal(h.commands().at(-1).payload.expected_children,'reviewed');
+  h.acknowledge('delete_session',{},'error');
+  assert.equal(h.state().deleteSession,undefined);
+  h.click('delete-session');
+  h.click('confirm-delete-session');
+  assert.equal(h.commands().at(-1).payload.expected_children,'remote-edit');
+});
+
+test('historical correction preserves the entered execution clock and local drafts until saved', () => {
+  const h=harness();
+  h.snapshot.session.session_status='completed';
+  h.snapshot.session.ended_at='2026-11-20T08:23:00+08:00';
+  h.render();
+  h.click('edit-completed','original-set');
+  h.input('reps','9');
+  const actual='2026-11-20T08:16:00+08:00';
+  h.input('ended_at',actual);
+  h.click('complete-set','original-set');
+  const cmd=h.commands().at(-1);
+  assert.equal(cmd.action,'save_set');
+  assert.equal(cmd.payload.ended_at,actual);
+  assert.equal(cmd.payload.changes.reps,'9');
+  assert.equal(cmd.payload.correction,true);
+  h.acknowledge('save_set',{},'error');
+  assert.equal(h.state().drafts['session-1:original-set'].values.ended_at,actual);
+});

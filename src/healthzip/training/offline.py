@@ -129,6 +129,8 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -
             continue
         receipt = {"event_id": identity}
         try:
+            if operation == "delete_session" and not arguments.get("expected_children"):
+                raise TrainingError("删除请求缺少本场组版本，请刷新后重新确认")
             if operation == "add_set" and arguments.get("allow_completed_session"):
                 raise TrainingError("离线页不能向已结束训练追加组，请复制到新训练")
             result = getattr(svc, operation)(**{**arguments, "event_id": identity})

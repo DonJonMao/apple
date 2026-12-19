@@ -1271,6 +1271,7 @@ class TrainingService:
             payload["reviewed_anatomy_snapshot"] = reviewed_anatomy_snapshot
 
         def apply(current, eid, now):
+            session = self._session(session_id)
             if session.get("deleted_at") or session.get("session_status") not in {
                 "draft",
                 "in_progress",
@@ -1395,6 +1396,7 @@ class TrainingService:
             )
         )
         item["rest_timer"] = self.timer_status(item["id"])
+        item["child_digest"] = self.child_digest(item["id"])
         return item
 
     def _session_inventory_filter(self, include_deleted, active_only):
@@ -1600,6 +1602,44 @@ class TrainingService:
             result["weight_kg"] = None
         return result
 
+    def _set_parent(self, row, *, executing=False):
+        session = self._session(row["session_id"])
+        if session.get("deleted_at"):
+            raise TrainingError("所属训练已删除，原组未改，请恢复后核对")
+        action = self.conn.execute(
+            "SELECT * FROM training_session_exercise WHERE id=? AND session_id=? AND user_id=?",
+            (row["session_exercise_id"], session["id"], self.user_id),
+        ).fetchone()
+        if (not action or action["deleted_at"] or action["catalog_id"] != row["catalog_id"]
+                or action["definition_version"] != row["definition_version"]
+                or (executing and action["replaced_by_instance_id"])):
+            raise TrainingError("所属动作已替换、删除或版本不符，请核对原组")
+        return session
+
+    @staticmethod
+    def _execution_time(session, fields, now, *, prior=None):
+        """A delayed historical write has two clocks. Only an open session can use now."""
+        state = fields["completion_state"]
+        if state not in {"in_progress", "completed", "aborted"}:
+            return
+        closed = session.get("session_status") in {"completed", "aborted"}
+        if not closed:
+            if (state in {"completed", "aborted"} and "ended_at" not in fields
+                    and (prior or {}).get("completion_state") not in {"completed", "aborted"}):
+                fields["ended_at"] = now
+            return
+        if prior and all(prior.get(key) == fields.get(key)
+                         for key in ("completion_state", "started_at", "ended_at")):
+            return  # unrelated correction to an existing observation
+        if (state == "in_progress" or not fields.get("ended_at")
+                or not session.get("started_at") or not session.get("ended_at")):
+            raise TrainingError("训练已结束，请补填本组在场内的实际结束时间，原组未改")
+        left = datetime.fromisoformat(session["started_at"])
+        right = datetime.fromisoformat(session["ended_at"])
+        if any(value and not left <= datetime.fromisoformat(value) <= right
+               for value in (fields.get("started_at"), fields["ended_at"])):
+            raise TrainingError("本组执行时刻超出训练起止范围，请核对场内实际时间，原组未改")
+
     def _insert_set(
         self, session_exercise_id: str, identity: str, actual: dict, planned: dict, now: str
     ) -> dict:
@@ -1611,12 +1651,7 @@ class TrainingService:
             if fields["completion_state"] != "draft" or fields.get("started_at") or fields.get("ended_at"):
                 raise TrainingError("参考组必须在开始之前预先指定")
             fields["reference_declared_at"] = now
-        if (
-            fields["completion_state"] in {"completed", "aborted"}
-            and not fields.get("ended_at")
-            and "ended_at" not in actual
-        ):
-            fields["ended_at"] = now
+        self._execution_time(session, fields, now)
         number = fields.pop("set_number", None)
         if number is None:
             number = self.conn.execute(
@@ -1681,8 +1716,6 @@ class TrainingService:
     ) -> dict:
         event_id = event_id or str(uuid4())
         identity = set_id or _uuid(event_id, "set")
-        exercise = self.get_session_exercise(session_exercise_id)
-        session = self._session(exercise["session_id"])
         payload = {
             "session_exercise_id": session_exercise_id,
             "actual": actual or {},
@@ -1691,6 +1724,10 @@ class TrainingService:
         }
 
         def apply(old, eid, now):
+            exercise = self.get_session_exercise(session_exercise_id)
+            session = self._session(exercise["session_id"])
+            if exercise.get("deleted_at"):
+                raise TrainingError("动作已删除，请核对原训练")
             allowed_states = {"draft", "in_progress", "paused"}
             if allow_completed_session:
                 allowed_states |= {"completed", "aborted"}
@@ -1784,6 +1821,11 @@ class TrainingService:
             actual = {k: old.get(k) for k in allowed if old.get(k) is not None}
             actual.update(changes)
             checked = self._actual(actual, condition, old.get("planned"))
+            session = self._set_parent(old, executing=(
+                checked["completion_state"] in {"completed", "in_progress", "aborted"}
+                and old["completion_state"] not in {"completed", "aborted"}
+            ))
+            self._execution_time(session, checked, now, prior=old)
             if changes.get("reference_set") and (not old.get("reference_set") or set(changes) == {"reference_set"}):
                 from .reference import manual_selection
                 if checked["completion_state"] != "draft" or checked.get("started_at") or checked.get("ended_at"):
@@ -1794,13 +1836,6 @@ class TrainingService:
             elif "reference_set" in changes and not changes["reference_set"]:
                 checked["reference_selection_json"] = json_text({**(old.get("reference_selection") or {}),
                     "state": "withdrawn_by_user", "invalidated_at": now, "reason": "user_explicit_withdrawal"})
-            if (
-                checked["completion_state"] in {"completed", "aborted"}
-                and not checked.get("ended_at")
-                and "ended_at" not in changes
-                and old.get("completion_state") not in {"completed", "aborted"}
-            ):
-                checked["ended_at"] = now
             checked.update(
                 revision=old["revision"] + 1,
                 available_at=now,
@@ -1868,6 +1903,8 @@ class TrainingService:
         identity = original["set_uuid"] or str(original["id"])
 
         def apply(old, eid, now):
+            if old.get("session_exercise_id"):
+                self._set_parent(old)
             self.conn.execute(
                 "UPDATE strength_set SET deleted_at=?,revision=revision+1,available_at=? WHERE id=?",
                 (now, now, old["id"]),
@@ -1898,6 +1935,10 @@ class TrainingService:
         table = "strength_set" if kind == "set" else "strength_session"
 
         def apply(current, eid, now):
+            if kind == "set" and current.get("session_exercise_id"):
+                parent = self._set_parent(current)
+                if before is not None:
+                    self._execution_time(parent, before, now, prior=current)
             if before is None:
                 changes = {"deleted_at": now}
             else:
@@ -2110,11 +2151,15 @@ class TrainingService:
         )
         return hashlib.sha256(json_text([tuple(row) for row in rows]).encode()).hexdigest()
 
-    def delete_session(self, session_id, *, base_revision: int, event_id=None) -> dict:
+    def delete_session(self, session_id, *, base_revision: int, expected_children=None, event_id=None) -> dict:
         current = self._session(session_id)
         identity = current["session_uuid"] or str(current["id"])
 
         def apply(old, eid, now):
+            if old.get("deleted_at"):
+                raise TrainingError("此训练已经删除，请核对历史")
+            if expected_children is not None and expected_children != self.child_digest(old["id"]):
+                raise TrainingError("此训练的组或动作已变化，未删除任何记录。请核对最新组数后重新确认")
             self.conn.execute(
                 "UPDATE strength_session SET deleted_at=?,revision=revision+1,available_at=? WHERE id=?",
                 (now, now, old["id"]),
@@ -2125,7 +2170,7 @@ class TrainingService:
             "delete_session",
             "session",
             identity,
-            {},
+            {"expected_children": expected_children} if expected_children is not None else {},
             apply,
             event_id=event_id,
             base_revision=base_revision,
@@ -2304,6 +2349,8 @@ class TrainingService:
         identity = event_id or str(uuid4())
         args = dict(arguments)
         args["event_id"] = identity
+        if operation == "delete_session" and not args.get("expected_children"):
+            raise TrainingError("删除前请核对本场组数和动作")
         with self._transaction():
             old = self.conn.execute(
                 "SELECT * FROM training_outbox WHERE event_id=?", (identity,)
@@ -2352,7 +2399,10 @@ class TrainingService:
                     )
                 continue
             try:
-                result = getattr(self, row["operation"])(**json.loads(row["arguments_json"]))
+                arguments = json.loads(row["arguments_json"])
+                if row["operation"] == "delete_session" and not arguments.get("expected_children"):
+                    raise TrainingError("旧删除请求缺少本场快照，请重新核对")
+                result = getattr(self, row["operation"])(**arguments)
                 state = "conflicted" if result.get("status") == "conflicted" else "applied"
                 with self._transaction():
                     self.conn.execute(
@@ -3192,6 +3242,8 @@ class TrainingService:
         identity = original["set_uuid"] or str(original["id"])
 
         def apply(old, eid, now):
+            if old.get("session_exercise_id"):
+                self._set_parent(old)
             if old.get("completion_state") not in {"draft", "in_progress"}:
                 raise TrainingError("已完成或中止组的当时目标不可事后重写")
             self.conn.execute(

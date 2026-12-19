@@ -224,7 +224,8 @@ def test_invalid_session_rolls_back_partial_rows_and_counts(tmp_path):
     session, _ = fixture(svc)
     svc.add_set(
         session["exercises"][0]["id"],
-        {"completion_state": "completed", "reps": 8},
+        {"completion_state": "completed", "reps": 8,
+         "ended_at": svc.get_session(session["id"])["ended_at"]},
         allow_completed_session=True,
     )
     path = export_training(source, tmp_path / "invalid.json")

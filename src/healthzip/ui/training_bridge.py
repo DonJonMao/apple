@@ -206,6 +206,7 @@ def _summary(svc, row, zone):
     return {**{key: row.get(key) for key in (
         "id", "session_uuid", "name", "started_at", "ended_at", "session_status", "revision", "deleted_at",
     )}, "date": actual_date, "completed_sets": 0 if row.get("deleted_at") else count,
+        "child_digest": svc.child_digest(row["id"]),
         "exercise_count": len(exercises), "exercise_names": names,
         "regions": list(dict.fromkeys(regions))}
 
@@ -769,8 +770,10 @@ def _save_set(svc, payload, event_id, received):
         _require_active(svc, current["session_id"])
     if payload.get("complete"):
         changes["completion_state"] = "completed"
-        if "ended_at" in payload and not payload.get("correction"):
+        if "ended_at" in payload:
             changes["ended_at"] = _click_time(payload["ended_at"], session, received)
+        elif payload.get("correction") and not current.get("ended_at") and not changes.get("ended_at"):
+            raise TrainingError("请填写本组实际结束时间，本次尚未记为完成")
     elif current.get("completion_state") not in {"completed", "in_progress"}:
         changes["completion_state"] = "draft"
     # Service merges only supplied fields into the current actual record,
@@ -874,10 +877,10 @@ def _dispatch(svc, action, p, state, event_id, received):
         return svc.update_session(p["session_id"], changes, base_revision=_revision(p), event_id=event_id)
     if action == "end_session":
         current = svc._session(p["session_id"])
-        if current.get("session_status") == "completed" and not current.get("deleted_at"):
-            if "discard_drafts" in p:
-                raise TrainingError("这场训练已在另一处结束，请重新查看实际记录")
-            return {**svc.get_session(p["session_id"]), "status": "saved", "already_completed": True}
+        if current.get("session_status") in {"completed", "aborted"} and not current.get("deleted_at"):
+            return {"status": "conflicted", "current_revision": current["revision"],
+                    "current": current, "proposed": p,
+                    "message": "训练已在另一处结束。本次反馈尚未保存，请核对已存内容后补记。"}
         _require_active(svc, p["session_id"])
         minutes = numeric(p.get("duration_minutes"), "训练时长分钟")
         score = numeric(p.get("session_rpe", current.get("session_rpe")), "整场主观用力")
@@ -920,7 +923,10 @@ def _dispatch(svc, action, p, state, event_id, received):
     if action == "delete_set":
         return svc.delete_set(p["set_id"], base_revision=_revision(p), event_id=event_id)
     if action == "delete_session":
-        return svc.delete_session(p["session_id"], base_revision=_revision(p), event_id=event_id)
+        if not p.get("expected_children"):
+            raise TrainingError("缺少本场组版本，请重新打开训练核对后再删除")
+        return svc.delete_session(p["session_id"], base_revision=_revision(p),
+                                  expected_children=p["expected_children"], event_id=event_id)
     if action == "undo":
         return svc.undo_event(p["event_id"], base_revision=_revision(p), event_id=event_id)
     if action == "favorite":
@@ -1000,7 +1006,7 @@ def handle_command(repo, command, state):
                 "data": data, "replayed": saved.get("replayed", False),
                 "event_id": data.get("event_id")}
             if saved["status"] == "conflicted":
-                receipt["message"] = "记录已在另一处修改；你的输入已保留，请核对最新记录后重新保存"
+                receipt["message"] = data.get("message") or "记录已在另一处修改，你的输入已保留，请核对最新记录后重新保存"
             state["receipt"] = receipt
             return receipt
         receipt = {"id": identity, "action": action, "status": "saved", "data": data}

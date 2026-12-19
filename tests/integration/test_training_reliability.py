@@ -8,6 +8,7 @@ from uuid import uuid4
 import pytest
 
 from healthzip.db.repository import Repository
+from healthzip.training.offline import apply_event_batch
 from healthzip.training.service import TrainingService
 from healthzip.ui.training_bridge import build_snapshot, handle_command
 from tests import pretraining_fixture_419 as pre
@@ -100,3 +101,101 @@ def test_competing_edit_refreshes_history_and_workbench_without_signing_again(se
         else:
             assert fact["reps"] == 7 and fact["stop_reason"] == "pain"
             assert "reps_difference" not in ctx
+
+
+@pytest.mark.parametrize("entry", ["offline", "workbench"])
+@pytest.mark.parametrize("parent", ["completed", "deleted"])
+def test_delayed_correction_needs_actual_endpoint_and_live_parent(service, entry, parent):
+    with training_clock("2026-11-30T23:53:00+08:00") as clock:
+        session = service.start_session()
+        item = service.add_exercise(session["id"], BENCH, {})
+        draft = service.add_set(item["id"])
+        uid = draft["set_uuid"]
+        clock[0] = datetime.fromisoformat("2026-12-01T00:02:00+08:00")
+        if parent == "completed":
+            service.end_session(session["id"])
+        else:
+            service.delete_session(session["id"], base_revision=session["revision"])
+        clock[0] = datetime.fromisoformat("2026-12-05T12:00:00+08:00")
+        actual = "2026-11-30T23:59:00+08:00"
+        for stamp in [None, clock[0].isoformat(), actual]:
+            args = {"set_id": uid, "base_revision": 1}
+            time_arg = {"ended_at": stamp} if stamp else {}
+            ok = stamp == actual and parent == "completed"
+            if entry == "offline":
+                event = {"operation": "edit_set", "event_id": str(uuid4()), "arguments": {
+                    **args, "changes": {"completion_state": "completed", "reps": 9, **time_arg}}}
+                for _ in range(2):
+                    result = apply_event_batch(service.repo, [event])["results"][0]
+                    assert (result["status"] == "applied") == ok, result
+            else:
+                result = send(service, "save_set", **args, **time_arg,
+                              complete=True, correction=True, changes={"reps": 9})
+                assert (result["status"] == "saved") == ok, result
+            current = service.get_set(uid)
+            assert current["completion_state"] == ("completed" if ok else "draft")
+            assert current["ended_at"] == (actual if ok else None)
+        assert not service.history_as_of(cutoff_time="2026-12-02T00:00:00+08:00")
+        for start, end, visible in [
+            ("2026-11-01", "2026-12-01", parent == "completed"), ("2026-12-01", "2027-01-01", False)
+        ]:
+            rows = service.history_as_of(cutoff_time=clock[0].isoformat(),
+                                         window_start=start + "T00:00:00+08:00",
+                                         window_end=end + "T00:00:00+08:00")
+            assert [s["reps"] for s in rows] == ([9] if visible else [])
+
+
+def test_end_receipt_binds_request_and_feedback(service):
+    session = service.start_session()
+    cmd = {"id": "first", "action": "end_session", "payload": {
+        "session_id": session["id"], "base_revision": session["revision"],
+        "notes": "first", "duration_minutes": 30, "session_rpe": 6}}
+    assert handle_command(service.repo, cmd, {})["status"] == "saved"
+    assert handle_command(service.repo, cmd, {})["replayed"]
+    competing = {**cmd["payload"], "notes": "second", "duration_minutes": 45, "session_rpe": 9}
+    assert handle_command(service.repo, {**cmd, "payload": competing}, {})["status"] == "error"
+    result = send(service, "end_session", **competing)
+    assert result["status"] == "conflicted" and result["data"]["proposed"] == competing
+    assert result["data"]["current"]["session_rpe"] == 6
+    assert tuple(service.repo.one("SELECT notes,session_rpe,duration_seconds FROM strength_session")) == ("first", 6, 1800)
+
+
+@pytest.mark.parametrize("entry", ["workbench", "offline"])
+@pytest.mark.parametrize("mutation", ["complete", "edit", "add", "restore", "other"])
+def test_delete_confirmation_covers_only_this_sessions_children(service, entry, mutation):
+    session = service.start_session()
+    item = service.add_exercise(session["id"], BENCH, {})
+    row = service.add_set(item["id"], {"reps": 8})
+    if mutation == "restore":
+        row = service.delete_set(row["id"], base_revision=1)
+    seen = service.get_session(session["id"])
+
+    def remove(snapshot):
+        args = dict(session_id=session["id"], base_revision=snapshot["revision"],
+                    expected_children=snapshot["child_digest"])
+        if entry == "workbench":
+            return send(service, "delete_session", **args)
+        event = {"operation": "delete_session", "event_id": str(uuid4()), "arguments": args}
+        step = apply_event_batch(service.repo, [event])["results"][0]
+        return {"status": "saved" if step["status"] == "applied" else step["status"], "data": step.get("result")}
+
+    if mutation == "restore":
+        service.undo_event(row["event_id"], base_revision=row["revision"])
+    elif mutation == "add":
+        service.add_set(item["id"])
+    elif mutation == "other":
+        service.start_session()
+    else:
+        changes = {"completion_state": "completed"} if mutation == "complete" else {"reps": 7}
+        service.edit_set(row["id"], changes, base_revision=row["revision"])
+    current = service.get_session(session["id"])
+    assert current["revision"] == seen["revision"]
+    response = remove(seen)
+    if mutation != "other":
+        assert response["status"] != "saved" and not service.get_session(session["id"])["deleted_at"]
+        response = remove(current)
+    assert response["status"] == "saved"
+    deletion = response["data"]
+    assert service.get_session(session["id"])["deleted_at"]
+    service.undo_event(deletion["event_id"], base_revision=deletion["revision"])
+    assert service.get_session(session["id"])["sets"] == current["sets"]

@@ -957,7 +957,8 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             updates = {key: value for key, value in updates.items() if key in dirty}
             updates["completion_state"] = state
             updates["started_at"] = started or (_now() if state == "in_progress" else None)
-            updates["ended_at"] = ended or (_now() if state in {"completed", "aborted"} else None)
+            if ended or state not in {"completed", "aborted"}:
+                updates["ended_at"] = ended or None
             result = _act(
                 svc.edit_set,
                 identity,
@@ -1437,8 +1438,10 @@ def _history(svc):
                 base_revision=detail["revision"],
             ):
                 st.rerun()
-        if not detail.get("deleted_at") and st.button("删除此训练（可撤销）"):
-            if _act(svc.delete_session, selected, base_revision=detail["revision"]):
+        key = f"delete_{selected}_{detail['revision']}_{detail['child_digest']}"
+        if not detail.get("deleted_at") and st.button("删除此训练（可撤销）", key=key):
+            if _act(svc.delete_session, selected, base_revision=detail["revision"],
+                    expected_children=detail["child_digest"]):
                 st.rerun()
     events = [
         dict(x)

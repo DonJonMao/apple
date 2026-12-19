@@ -111,7 +111,7 @@
       }
       if(p.command.action==='save_set'){
         const row=rowById(p.command.payload.set_id);if(row){
-          const key=identity(row),local=ui.drafts[key],sent=p.command.payload.changes||{},norm=v=>v==null||v===''?null:String(v);
+          const key=identity(row),local=ui.drafts[key],sent={...p.command.payload.changes,...(p.command.payload.correction&&p.command.payload.ended_at?{ended_at:p.command.payload.ended_at}:{})},norm=v=>v==null||v===''?null:String(v);
           if(local){for(const field of Object.keys(sent)){if(Object.hasOwn(local.values,field)&&norm(local.values[field])===norm(sent[field]))delete local.values[field];}
             if(Number.isInteger(r.data?.revision)){
               local.base_revision=r.data.revision;
@@ -214,6 +214,7 @@
         delete ui.conflictReview?.[id];
       }
       notice={kind:'error',text:message};ui.failedCommand=p.command.action==='apply_session_review_option'?null:p.command;ui.endRequested=false;delete ui.discardReviewed;
+      if(p.command.action==='delete_session'){ui.view=ui.deleteSession?.return_view||'home';delete ui.deleteSession;ui.failedCommand=null;}
       const form=p.command.action==='end_session'?'finish':p.command.action==='update_session'?(Object.hasOwn(p.command.payload.changes||{},'notes')?'notes':'rename'):null;if(form){ui.formErrors??={};ui.formErrors[form]={message,conflicted:ui.lastError.conflicted};}
     }
     pending=null;persist();
@@ -1457,6 +1458,10 @@
           placeholder="手记" aria-label="手记组前实际休息秒数${esc(rowName)}"></label></div>`}
       <div class="set-subline"><div class="row"><select data-set="${esc(row.set_uuid)}" data-field="load_unit" aria-label="重量单位${esc(rowName)}" ${readOnly?'disabled':''}><option value="">选单位</option>${['kg','lb','level','stack_level'].map(u=>`<option value="${u}" ${unit===u?'selected':''}>${({level:'刻度',stack_level:'配重刻度'})[u]||u}</option>`).join('')}</select><span class="set-state ${d.dirty?'dirty':''}" data-draft-state="${esc(row.set_uuid)}">${d.dirty?'仅存于本机，待同步':completed?'✓ 已完成':row.completion_state==='draft'?'已存草稿':stateNames[row.completion_state]||'未知'}</span></div>${button('set-menu',I('more')+' 更多','set-menu-button',`data-id="${esc(row.set_uuid)}" aria-label="${esc(rowName)}更多"`)}</div>
       ${row.conflicted?'<p class="warning-line">此组有修订冲突。显示已保存的实绩，请在训练管理中核对。</p>':''}
+      ${editing&&detail&&!completed?`<div class="form-panel"><label>本组实际结束时间（含时区）
+        <input type="text" autocomplete="off" data-set="${esc(row.set_uuid)}" data-field="ended_at" value="${esc(val(row,'ended_at'))}"
+          aria-label="本组实际结束时间" placeholder="年-月-日T时:分+08:00"></label>
+        <p class="helper">请按真实执行时间填写。训练起止为 ${esc(current().started_at)} 至 ${esc(current().ended_at||'未结束')}。</p></div>`:''}
       ${startControl(row,inst,rowName,detail)}
       <button type="button" class="complete-button ${completed?'saved':''} ${editing?'correction':''}" data-action="${readOnly?'completed-noop':'complete-set'}" data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}" data-state-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成本组'}" aria-label="${readOnly?(completed?'已完成':'未完成草稿'):editing?'保存更正':'完成'}${esc(rowName)}" ${pending?.command.payload.set_id===row.set_uuid?'disabled':''}>${editing?'更正':I(completed||!detail?'check':'clock')}</button>
       ${(row.pain_flag===true||row.pain_flag===1)||row.quality_status==='technique_limited'?`<div class="warning-line">${(row.pain_flag===true||row.pain_flag===1)?'有不适记录 ':''}${row.quality_status==='technique_limited'?'动作技术受限':''}</div>`:''}${relationLine(row)}${!context&&(pqty||planned.load_value!=null)?`<div class="plan-line">本组计划：${planned.load_value!=null?esc(loadReading(planned.load_value,planned.load_unit))+' · ':''}${esc(pqty)}${planned.rir!=null?' · 目标 RIR '+esc(planned.rir):''}</div>`:''}${ui.menus[row.set_uuid]?`<div class="row-menu"><div class="set-context">${setContextOption(row,'set_type','组类型',setTypes,readOnly)}${setContextOption(row,'stop_reason','停止原因（可选）',stopReasons,readOnly)}</div>${(completed||detail)&&!editing?button('edit-completed','更正本组','secondary',`data-id="${esc(row.set_uuid)}"`):!completed?button('save-draft','保存草稿','secondary',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):button('cancel-correction','取消更正','quiet',`data-id="${esc(row.set_uuid)}"`)}${button('set-details','组的详细记录 · 休息与时间','quiet',`data-id="${esc(row.set_uuid)}"`)}${!detail?button('copy-row','复制为新草稿','quiet',`data-id="${esc(row.set_uuid)}" data-instance="${esc(inst.id)}"`):''}${button('delete-set',I('trash')+' 删除','danger',`data-id="${esc(row.set_uuid)}"`)}</div>`:''}${conflictChoices(row,d)}</div>`;
@@ -1829,7 +1834,10 @@
       if(Object.hasOwn(changes,f)&&changes[f]==='')changes[f]=null;
     });
     const correction=Boolean(ui.editing[id]);
+    const actualEnd=changes.ended_at;
+    delete changes.ended_at;
     begin('save_set',{set_id:id,base_revision:d.base_revision,changes,complete,correction,
+      ...(complete&&correction&&actualEnd?{ended_at:actualEnd}:{}),
       ...(d.conflictId?{conflict_id:d.conflictId,instance_id:inst.id}:{}),
       ...(complete&&!correction?{ended_at:clickedAt()}:{})});
   }
@@ -1993,10 +2001,10 @@
     if(a==='set-details'){legacy('set_details',id);return;}
     if(a==='delete-set'){ui.deleteSet=id;navigate('confirm-delete-set');return;}
     if(a==='confirm-delete-set'){const row=rowById(ui.deleteSet);begin('delete_set',{set_id:row.set_uuid,base_revision:row.revision},{nextView:activeSession(s)?'workbench':'detail'});return;}
-    if(a==='home-delete-session'){const sessions=Array.isArray(snap.calendar)?snap.calendar:(snap.calendar?.sessions||[]),target=sessions.find(item=>String(item.id)===String(id));if(target){ui.deleteSession={session_id:target.id,base_revision:target.revision,name:target.name,completed_sets:target.completed_sets,exercise_count:target.exercise_count,return_view:'home'};navigate('confirm-delete-session');}return;}
-    if(a==='delete-session'){if(s){ui.deleteSession={session_id:s.id,base_revision:s.revision,name:s.name,completed_sets:s.completed_sets,exercise_count:instances().length,return_view:activeSession(s)?'workbench':'detail'};navigate('confirm-delete-session');}return;}
+    if(a==='home-delete-session'){const sessions=Array.isArray(snap.calendar)?snap.calendar:(snap.calendar?.sessions||[]),target=sessions.find(item=>String(item.id)===String(id));if(target){ui.deleteSession={session_id:target.id,base_revision:target.revision,expected_children:target.child_digest,name:target.name,completed_sets:target.completed_sets,exercise_count:target.exercise_count,return_view:'home'};navigate('confirm-delete-session');}return;}
+    if(a==='delete-session'){if(s){ui.deleteSession={session_id:s.id,base_revision:s.revision,expected_children:s.child_digest,name:s.name,completed_sets:s.completed_sets,exercise_count:instances().length,return_view:activeSession(s)?'workbench':'detail'};navigate('confirm-delete-session');}return;}
     if(a==='cancel-delete-session'){if(pending?.command.action==='delete_session')return;const next=ui.deleteSession?.return_view||'home';delete ui.deleteSession;navigate(next);return;}
-    if(a==='confirm-delete-session'){const target=ui.deleteSession;if(target)begin('delete_session',{session_id:target.session_id,base_revision:target.base_revision});return;}
+    if(a==='confirm-delete-session'){const target=ui.deleteSession;if(target)begin('delete_session',{session_id:target.session_id,base_revision:target.base_revision,expected_children:target.expected_children});return;}
     if(a==='undo'){if(ui.undo)begin('undo',{event_id:ui.undo.event_id,base_revision:ui.undo.revision||1});return;}
     if(['history','recent-sets','review-history','advice','view-review-options'].includes(a))rememberOrigin(el);
     if(a==='history'||a==='history-from-more'){
