@@ -29,10 +29,11 @@ from .question_context import (
     subjective_rows,
     visible_goal_actions,
 )
+from .workouts import completed_in_window
 
 VERSION = "body-questions-1.6"
 GUIDANCE_VERSION = "question-guidance-1.2"
-PRODUCT_CONTEXT_VERSION = "question-period-context-5"
+PRODUCT_CONTEXT_VERSION = "question-period-context-6"
 ASSOCIATION_HISTORY_WEEKS = 8  # Predeclared product scope; not a medical threshold.
 
 QUESTIONS = {
@@ -676,7 +677,7 @@ def _topic_status(qid, series, sessions, sets, contexts, workouts, goal, actions
 def _render_question(qid, series, sessions, sets, subjective, episodes, workouts, window,
                      *, event_sessions=None, event_sets=None, attempts=None, goal_context=None, action_reviews=None,
                      ordinary_training=None, comparison_series=None, comparison_bounds=None, strength_rows=None,
-                     cycle_enabled=False, legacy_actions=False):
+                     cycle_enabled=False, legacy_actions=False, workout_hr_support=None):
     def local_day(at):
         return instant(at).astimezone(ZoneInfo(window.timezone)).date().isoformat()
 
@@ -850,7 +851,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
         )
     if qid == "W3":
         facts.extend(_describe_metric(r) for r in rows[:3])
-        comparisons = workout_performance(workouts, series.get("workout_heart_rate_bpm", {}))
+        comparisons = workout_performance(workouts, workout_hr_support or series.get("workout_heart_rate_bpm", {}))
         rows += comparisons
         for comparison in comparisons[-2:]:
             text = f"同类型 {comparison['distance_m']:g} 米记录，{local_day(comparison['first_date'])} 到 {local_day(comparison['date'])} 用时从 {comparison['first_value']:g} 到 {comparison['value']:g} 分钟"
@@ -872,7 +873,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
                     "duration_seconds": w.get("duration_seconds"),
                     "distance": w.get("distance_value"),
                     "unit": w.get("distance_unit"),
-                    "id": w["id"],
+                    "id": w["id"], "source_revision_id": w.get("source_revision_id"),
                 }
             )
         next_step.append("在相近路线、运动类型及负荷下复查实际时长、步行心率或恢复记录。")
@@ -1080,6 +1081,8 @@ def question_views(
     goal, actions, action_signature = (visible_goal_actions(repo, start, end, cutoff)
                                       if legacy_actions and "W4" in ids else (None, [], None))
     dependency_fields = set(fields) | action_metric_dependencies(actions)
+    if "W3" in ids:
+        dependency_fields.add("heart_rate_bpm")
     # Frozen actions can consume a field outside W4's usual body-mass/RHR view.
     # Include supporting sleep observations and all alternate representations.
     if actions:
@@ -1104,7 +1107,9 @@ def question_views(
             f for f in fields if f not in {"heart_rate_bpm", "workout_heart_rate_bpm"}
         ]
         workouts = (
-            _rows(repo, "workout", None, start, end, cutoff.isoformat(), sources)
+            [row for row in _rows(repo, "workout", None, start, end, cutoff.isoformat(), sources,
+                                  include_revision_ids=True)
+             if completed_in_window(row, start, end, cutoff)]
             if "W3" in ids
             else []
         )
@@ -1122,7 +1127,7 @@ def question_views(
                        if instant(row["event_end"]) < lower]
         workout_hrs = {}
         for w in workouts:
-            a, b = max(start, instant(w["event_start"])), min(end, instant(w["event_end"]))
+            a, b = instant(w["event_start"]), instant(w["event_end"])
             if a >= b:
                 continue
             for hr in _rows(
@@ -1131,6 +1136,13 @@ def question_views(
                 if a <= instant(hr["event_end"]) < b:
                     obs = workout_hrs.setdefault(hr["id"], {**hr, "workout_ids": []})
                     obs["workout_ids"].append(w["id"])
+        # Late samples support their actual bout only. Calendar metric rows
+        # below still obey the selected period and cannot absorb tomorrow.
+        workout_hr_support = None
+        if workout_hrs and any(instant(w["event_end"]) > end for w in workouts):
+            support_end = max(instant(w["event_end"]) for w in workouts)
+            bout_window = Window(start.isoformat(), support_end.isoformat(), cutoff.isoformat(), timezone_name)
+            workout_hr_support = _points("workout_heart_rate_bpm", workout_hrs.values(), bout_window, [], [])
         health += list(workout_hrs.values())
         for field in sorted(set(fields) & {
             "body_mass_kg",
@@ -1215,7 +1227,7 @@ def question_views(
                 goal_context=goal_context,
                 action_reviews=action_reviews, ordinary_training=ordinary_training,
                 comparison_series=comparison_series, comparison_bounds=bounds, strength_rows=strength_rows,
-                cycle_enabled=cycle_enabled, legacy_actions=legacy_actions)
+                cycle_enabled=cycle_enabled, legacy_actions=legacy_actions, workout_hr_support=workout_hr_support)
             for q in ids
         ]
         for v in views:

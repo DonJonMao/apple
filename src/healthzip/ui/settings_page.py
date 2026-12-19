@@ -108,37 +108,53 @@ def import_summary(result, *, sync=False):
     getattr(st, style)(("增量同步 · " if sync else "Apple Health · ") + message)
 
 
-def _open_pending_energy(day):
+def _open_pending_energy(day, target):
     from healthzip.ui.calendar_cards import clear_card
     from healthzip.ui.navigation import select_destination
 
     clear_card()
     select_destination("运动")
-    st.session_state.update(body_period="自定义", body_use_custom_dates=True,
+    st.session_state.update(pending_workout=target, body_period="自定义", body_use_custom_dates=True,
                             body_custom_dates=(day, day), body_replay=False)
 
 
 def _pending_energy_link(repo, timezone_name):
-    dates = repo.rows("""SELECT start_utc, energy FROM (
-                 SELECT start_utc, (coalesce(json_extract(apple_energy_json,'$.reason')='pending',0)
+    from datetime import timezone
+
+    from healthzip.analytics.workouts import completed_in_window
+    from healthzip.science.contracts import instant
+
+    zone = ZoneInfo(timezone_name)
+    now = datetime.now(timezone.utc)
+    floor = datetime.min.replace(tzinfo=timezone.utc)
+    pending = []
+    for item in repo.rows("""SELECT * FROM (
+                 SELECT w.id,start_utc,end_utc,source_name,
+                     (SELECT available_at FROM source_revision WHERE table_name='workout'
+                      AND record_id=w.id ORDER BY revision_id DESC LIMIT 1) AS available_at,
+                     (coalesce(json_extract(apple_energy_json,'$.reason')='pending',0)
                       OR (energy_value IS NULL AND coalesce(json_extract(apple_fields_json,'$.active.reason')='pending',0))) AS energy,
                      json_extract(apple_fields_json,'$.distance.reason') AS distance,
                      json_extract(apple_fields_json,'$.duration.reason') AS duration
-                 FROM workout WHERE source_kind='apple_zip' AND record_status='active'
-                 AND julianday(start_utc) IS NOT NULL AND julianday(end_utc)<=julianday('now'))
-                 WHERE energy OR distance='pending' OR duration='pending' ORDER BY start_utc DESC""")
-    if not dates:
+                 FROM workout w WHERE source_kind='apple_zip' AND record_status='active')
+                 WHERE energy OR distance='pending' OR duration='pending'"""):
+        row = dict(item)
+        if completed_in_window(row, floor, now, now):
+            pending.append({**row, "local": instant(row["start_utc"]).astimezone(zone)})
+    if not pending:
         return
-    zone = ZoneInfo(timezone_name)
-    days = sorted({datetime.fromisoformat(r[0]).astimezone(zone).date() for r in dates}, reverse=True)
-    available = [day for day in days if day <= datetime.now(zone).date()]
-    if not available:
-        return
-    day = (st.selectbox("待核对的运动日期", available, format_func=lambda d: d.isoformat())
-           if len(available) > 1 else available[0])
-    st.caption(f"当前资料中有 {len(dates)} 场运动的测量待核对。按开始日期查看 {day:%Y/%m/%d}。")
-    label = "核对运动能量" if all(row[1] for row in dates) else "核对运动记录"
-    st.button(label, key="open_pending_energy", on_click=_open_pending_energy, args=(day,))
+    days = sorted({r["local"].date() for r in pending}, reverse=True)
+    day = (st.selectbox("待核对的运动日期", days, format_func=lambda d: d.isoformat())
+           if len(days) > 1 else days[0])
+    choices = {r["id"]: r for r in sorted(pending, key=lambda r: (instant(r["start_utc"]), r["id"]))
+               if r["local"].date() == day}
+    labels = {key: f"{r['local']:%H:%M %z} · {r['source_name'] or '来源未注明'} · 本机记录 {key}"
+              for key, r in choices.items()}
+    target = (st.selectbox("待核对的运动", list(choices), format_func=labels.get)
+              if len(choices) > 1 else next(iter(choices)))
+    st.caption(f"当前资料中有 {len(pending)} 场运动的测量待核对。按开始日期查看 {day:%Y/%m/%d}。")
+    label = "核对运动能量" if choices[target]["energy"] else "核对运动记录"
+    st.button(label, key="open_pending_energy", on_click=_open_pending_energy, args=(day, (str(repo.path), target)))
 
 
 def render_settings():

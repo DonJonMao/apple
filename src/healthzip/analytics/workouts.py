@@ -17,7 +17,7 @@ from healthzip.normalize import normalize_value, parse_number
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 
 ENERGY_TYPE = "HKQuantityTypeIdentifierActiveEnergyBurned"
-ACTIVITY_PROGRESS_VERSION = "workout-progress-1.1.0"
+ACTIVITY_PROGRESS_VERSION = "workout-progress-1.2.0"
 SUSPECTED_DUPLICATE = "suspected_duplicate_workout"
 _PROGRESS_MODALITIES = ("running", "swimming", "elliptical")
 ACTIVITY_NAMES = {
@@ -65,6 +65,14 @@ def _instant(value):
         return parsed if parsed.tzinfo is not None else None
     except (AttributeError, TypeError, ValueError):
         return None
+
+
+def completed_in_window(row, start, end, visible_at):
+    """Calendar ownership follows the start. Completion and knowledge follow the cutoff."""
+    began, finished = _instant(row.get("start_utc")), _instant(row.get("end_utc"))
+    known = _instant(row.get("available_at")) if row.get("available_at") else visible_at
+    return (began is not None and finished is not None and known is not None
+            and start <= began < end and began <= finished <= visible_at and known <= visible_at)
 
 
 def _nonnegative(value):
@@ -141,7 +149,7 @@ def workout_inventory(repo, timezone_name="Asia/Shanghai"):
             "source_name": workout["source_name"],
             "suspected_duplicate": bool(workout["suspected_duplicate"]),
         })
-    return {"rows": sorted(output, key=lambda row: row["local_start"], reverse=True),
+    return {"rows": sorted(output, key=lambda row: (instant(row["local_start"]), row["id"]), reverse=True),
             "undated_count": undated, "timezone": timezone_name}
 
 
@@ -186,13 +194,13 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
                         stats[stat["workout_id"]].append(stat)
             rows = []
             for workout in selected:
-                when = _instant(workout.get("start_utc"))
-                end = _instant(workout.get("end_utc"))
-                if when is None or end is None or not start <= when < cutoff or end > cutoff:
+                if not completed_in_window(workout, start, cutoff, visible_at):
                     continue
+                when = _instant(workout["start_utc"])
                 energy, energy_source, reason = _recorded_energy(workout, stats[workout["id"]])
                 local = when.astimezone(zone)
                 rows.append({"id": workout["id"], "local_start": local, "local_date": local.date(),
+                    "source_revision_id": workout["source_revision_id"], "end_utc": workout["end_utc"],
                     "activity_name": activity_name(workout.get("activity_type")),
                     "raw_activity_type": workout.get("activity_type"),
                     "duration_seconds": _nonnegative(workout.get("duration_seconds")),
@@ -205,15 +213,15 @@ def scoped_workout_inventory(repo, timezone_name="Asia/Shanghai", *, period="30d
                     "suspected_duplicate": bool(workout.get("suspected_duplicate"))})
             if revision_identity(repo, dependencies=dependencies) != baseline:
                 raise WorkspaceInputsChanged("workout_inputs_changed")
-            return {"rows": sorted(rows, key=lambda row: row["local_start"], reverse=True),
+            return {"rows": sorted(rows, key=lambda row: (instant(row["local_start"]), row["id"]), reverse=True),
                     "undated_count": 0, "timezone": timezone_name,
                     "workspace_scope": {"window_start": start.isoformat(), "window_end": cutoff.isoformat(),
                         "cutoff_time": visible_at.isoformat(), "timezone": timezone_name, "period": period,
-                        "scope_version": "workout-page-2.5.0", "source": "latest_visible_workout_revision",
+                        "scope_version": "workout-page-2.6.0", "source": "latest_visible_workout_revision",
                         "limitations": ["能量优先采用运动本身的记录。缺失时只采用当时已可见且无冲突的整场活动能量统计。"]}}
 
         try:
-            value = cached(repo, "workout-page-2.5.0", arguments, compute, dependencies=dependencies,
+            value = cached(repo, "workout-page-2.6.0", arguments, compute, dependencies=dependencies,
                            max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS)
         except WorkspaceInputsChanged:
             continue
@@ -372,20 +380,19 @@ def workout_revisions_as_of(repo, *, cutoff_time, window_start, window_end):
                          window_end=window_end, include_revision_ids=True)
 
 
-def _completed_workouts(revisions, window, *, finished_by, source_filter, modalities=None):
-    start, end = instant(window.start), instant(window.end)
+def _completed_workouts(revisions, window, *, source_filter, modalities=None):
+    start, end, visible_at = instant(window.start), instant(window.end), instant(window.cutoff_time)
     candidates = defaultdict(list)
     exclusions = []
     for row in revisions:
         modality = str(row.get("activity_type") or "").removeprefix("HKWorkoutActivityType").lower()
         if modalities is not None and modality not in modalities:
             continue
-        began, finished = _instant(row.get("start_utc")), _instant(row.get("end_utc"))
-        if began is None or finished is None or finished <= began or not start <= began < end or finished > finished_by:
+        if not completed_in_window(row, start, end, visible_at):
             if not source_filter or row.get("source_name") in source_filter:
                 exclusions.append({"record_id": f"workout:{row['id']}", "reason": "workout_not_complete_in_window"})
             continue
-        candidates[(modality, began, finished)].append(row)
+        candidates[(modality, instant(row["start_utc"]), instant(row["end_utc"]))].append(row)
     # The import flag describes the row inserted second. The visible group
     # determines its count status, including when a peer is outside the filter.
     completed = []
@@ -401,7 +408,7 @@ def calendar_workouts(repo, *, cutoff_time, window_start, window_end, source_fil
     window = Window(window_start, window_end, cutoff_time)
     if revisions is None:
         revisions = workout_revisions_as_of(repo, cutoff_time=cutoff_time, window_start=window_start, window_end=window_end)
-    completed, _ = _completed_workouts(revisions, window, finished_by=instant(cutoff_time), source_filter=source_filter)
+    completed, _ = _completed_workouts(revisions, window, source_filter=source_filter)
     observations = []
     for modality, rows, suspected in completed:
         for row in rows:
@@ -420,7 +427,7 @@ def build_activity_profiles(repo, *, cutoff_time, window_start, window_end, sour
     if revisions is None:
         revisions = workout_revisions_as_of(repo, cutoff_time=cutoff_time, window_start=window_start, window_end=window_end)
     completed, exclusions = _completed_workouts(revisions, window,
-        finished_by=min(instant(window.end), instant(window.cutoff_time)), source_filter=source_filter,
+        source_filter=source_filter,
         modalities=_PROGRESS_MODALITIES)
     groups = defaultdict(list)
     for modality, rows, suspected in completed:

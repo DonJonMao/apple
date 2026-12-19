@@ -24,9 +24,9 @@ from healthzip.science.state import (
 from healthzip.training.service import TrainingService
 
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
-from .workouts import _nonnegative, _recorded_energy, _totals
+from .workouts import _nonnegative, _recorded_energy, _totals, completed_in_window
 
-SUMMARY_VERSION = "workspace-calendar-summary-3.3.0"
+SUMMARY_VERSION = "workspace-calendar-summary-3.4.0"
 _DOMAINS = {
     "总览": ("heart", "sleep", "workout", "body", "strength"),
     "心率": ("heart",), "体重": ("weight",), "有氧": ("cardio",),
@@ -196,12 +196,12 @@ def _observation_summary(records, output, identity, zone):
                 f"{_source(key, output)}：{len(dates)} 个日期有 {len(points)} 条月经类别原始记录；记录条数不代表出血天数或周期数。")
 
 
-def _workout_summary(records, output, start, cutoff, zone):
+def _workout_summary(records, output, start, end, visible_at, zone):
     groups = defaultdict(list)
     for row in records:
-        when = instant(row["start_utc"])
-        if not start <= when < cutoff or instant(row["end_utc"]) > cutoff:
+        if not completed_in_window(row, start, end, visible_at):
             continue
+        when = instant(row["start_utc"])
         energy, _, _ = _recorded_energy(row, [])
         groups[stream_key(row)].append({"date": when.astimezone(zone).date().isoformat(), "id": row["id"],
             "duration_seconds": _nonnegative(row.get("duration_seconds")), "energy_kcal": energy,
@@ -328,7 +328,7 @@ def _compute(repo, service, domains, cutoff, zone, selected_period=None):
                 _observation_summary(records, item, "OBS-CYCLE-RECORDS", zone)
                 item["limitations"].append("不推断周期阶段、排卵、生理状态或训练处方；缺少类别记录不等于没有月经。")
             if "workout" in domains:
-                _workout_summary(workouts, item, start, selected_end, zone)
+                _workout_summary(workouts, item, start, selected_end, cutoff, zone)
             if "strength" in domains:
                 _strength_summary(strength, item, start, selected_end, zone)
             item.pop("_evaluation")

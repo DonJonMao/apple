@@ -17,7 +17,7 @@ def _number(value, divisor=1):
     return "未记录" if value is None else f"{value / divisor:,.1f}"
 
 
-def _review_energy(repo, rows, read_only):
+def _review_energy(repo, rows, read_only, focus=None):
     pending = [r for r in rows if r.get("energy_review")]
     if not pending:
         return
@@ -27,7 +27,7 @@ def _review_energy(repo, rows, read_only):
     for row in pending:
         review = row["energy_review"]
         when = row["local_start"].strftime("%Y/%m/%d %H:%M")
-        with st.expander(f"{when} · {row['activity_name']} · 核对能量"):
+        with st.expander(f"{when} · {row['activity_name']} · 核对能量", expanded=focus == row["id"]):
             source = row["source_name"] or "未注明"
             st.text(f"来源 {source} · 设备 {row['device'] or '未注明'}")
             st.caption(f"本机运动记录 {row['id']}。请对照 Apple 健康中的这次运动。")
@@ -75,14 +75,14 @@ def _review_energy(repo, rows, read_only):
                     st.rerun()
 
 
-def _review_measurements(repo, rows, read_only):
+def _review_measurements(repo, rows, read_only, focus=None):
     for row in rows:
         for review in row["measurement_reviews"]:
             field = review["field"]
             name = "距离" if field == "distance" else "时长"
             when = row["local_start"].strftime("%Y/%m/%d %H:%M")
             st.warning(f"{when} · {row['activity_name']} · {name}待核对。场次只计一次，暂不汇总有分歧的{name}。")
-            with st.expander(f"核对{name} · 本机记录 {row['id']}"):
+            with st.expander(f"核对{name} · 本机记录 {row['id']}", expanded=focus == row["id"]):
                 st.text(f"来源 {row['source_name'] or '未注明'} · 设备 {row['device'] or '未注明'}")
                 labels = {}
                 for variant in review["variants"]:
@@ -142,8 +142,12 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
     confirmation = st.session_state.pop("energy_confirmation", None)
     if confirmation and confirmation[0] == str(repo.path):
         st.success(confirmation[1])
-    _review_energy(repo, rows, read_only)
-    _review_measurements(repo, rows, read_only)
+    target = st.session_state.pop("pending_workout", None)
+    focus = target[1] if target and target[0] == str(repo.path) and not read_only else None
+    if focus is not None and not any(r["id"] == focus and (r["energy_review"] or r["measurement_reviews"]) for r in rows):
+        st.info("所选运动的待核对记录已变化，请按当前资料重新查看。")
+    _review_energy(repo, rows, read_only, focus)
+    _review_measurements(repo, rows, read_only, focus)
     chart_labels = {"记录时长（分钟）": ("duration_seconds", 60), "运动次数": ("workout_count", 1),
                     "记录能量（kcal）": ("energy_kcal", 1)}
     chart = st.selectbox("趋势内容", list(chart_labels), key="workout_chart")
