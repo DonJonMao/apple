@@ -7,9 +7,10 @@ from healthzip.analytics.cross_target_report import _known_protocol
 from healthzip.analytics.report_observations import (
     exact_reserve,
     load_label,
-    post_gap_pairs,
+    shared_training_edges,
     sleep_coverage,
     sleep_direction_reading,
+    training_edge,
 )
 from healthzip.science.contracts import instant
 
@@ -120,18 +121,6 @@ def _instance_pair(pair, points):
     return tuple(points[ref]["session_exercise_id"] for ref in _pair_refs(pair))
 
 
-def _selected_pairs(fact, *, coverage=False):
-    """Keep the existing emphasis on a falling run and its counterexamples."""
-    item = fact["body"]["sleep"]
-    trail = {p["to_ref"] for p in fact["in_period"]["tail"]}
-    if not trail or not item["counterexamples"]:
-        return item["pairs"]
-    visible = trail | {p["to_ref"] for p in (*item["support"], *item["counterexamples"])}
-    if coverage:
-        visible.update(p["to_ref"] for p in post_gap_pairs(item))
-    return [p for p in item["pairs"] if p["to_ref"] in visible]
-
-
 def _conditions(fact, related, selected):
     """Keep each uninterrupted run of measured conditions on the selected sleep edges."""
     primary = {p["id"]: p for p in _points(fact)}
@@ -213,35 +202,57 @@ def _return_to_load(points, variants):
 
 
 def _pulse(fact):
-    """Explain RHR on the same training decreases, without voting across other signals."""
-    streams = [s for s in fact["body"]["physiology"] if s["metric"] == RHR]
+    """Describe each stream independently, then compare only shared training edges."""
     points = _points(fact)
-    tail = {p["to_ref"] for p in fact["in_period"]["tail"]}
-    if not tail:
-        return ""
-    affected = [p for p in points if p["id"] in tail]
-    if any(o["metric"] == RHR for p in affected for o in p.get("late_body", ())):
-        return "静息心率有记录在训练后才到达，未用于配对。"
+    body = fact["body"]
+    nights = body["sleep"]["pairs"]
+    streams = _signals(fact, RHR)
+    notes = []
+    if any(o["metric"] == RHR for p in points for o in p.get("late_body", ())):
+        notes.append("静息心率有记录在训练后才到达，未用于配对。")
     if not streams:
-        return ""
-    before = fact["in_period"]["tail"][0]["from_ref"]
+        return "".join(notes)
     protocols = {tuple(o.get("source_protocol") or ()) for p in points
-                 if p["id"] in tail or p["id"] == before
                  for o in p.get("physiology", ()) if o["metric"] == RHR}
     if any(not _known_protocol(protocol) for protocol in protocols):
-        return "静息心率协议未确认，保留原值。"
+        notes.append("静息心率协议未确认，保留原值。")
     if len(protocols) > 1:
-        return ("静息心率存在来源变化，分开核对。" if len({p[0] for p in protocols}) > 1
-                else "静息心率设备或协议不同，分开核对。")
-    pairs = [p for s in streams for p in s["pairs"] if p["to_ref"] in tail]
-    if not pairs:
-        return "近期回落缺少可配对的练前静息心率。"
-    rising = sum(p["body_after"] > p["body_before"] for p in pairs)
-    if rising == len(tail):
-        return f"这 {rising} 次回落也伴随静息心率升高（{pairs[0]['body_before']:g}→{pairs[-1]['body_after']:g} bpm）。"
-    if len(pairs) == len(tail) and not rising:
-        return "回落时静息心率未升高，与睡眠线索不一致。"
-    return f"有 {len(pairs)} 次静息心率对照，其中 {rising} 次升高。"
+        notes.append("静息心率存在来源变化，分开核对。" if len({p[0] for p in protocols if p}) > 1
+                     else "静息心率设备或协议不同，分开核对。")
+    pulse = [p for stream in streams for p in stream["pairs"]]
+    if not pulse:
+        return "".join(notes) or "缺少可配对的练前静息心率。"
+    shared = shared_training_edges(nights, pulse)
+    joint = {training_edge(s) for s, _ in shared}
+    if nights:
+        notes.append(f"睡眠和静息心率共同对照 {len(shared)} 对。")
+    if nights and not shared:
+        if set(map(training_edge, nights)).isdisjoint(map(training_edge, pulse)):
+            notes.append("两项记录来自不同训练对，无法判断是否共同变化。")
+        else:
+            notes.append("同一次对照有多条心率来源，无法合并判断。")
+    if shared:
+        falling = [(s, p) for s, p in shared if s["outcome_after"] < s["outcome_before"]]
+        shorter = [(s, p) for s, p in falling if s["body_after"] < s["body_before"]]
+        rising = [p for _, p in shorter if p["body_after"] > p["body_before"]]
+        if falling:
+            notes.append(f"其中 {len(falling)} 对实绩回落。")
+        if rising:
+            notes.append(f"{len(rising)} 对同时出现睡眠缩短、静息心率升高和实绩回落。")
+        if len(shorter) > len(rising):
+            notes.append(f"{len(shorter)-len(rising)} 对睡眠缩短且实绩回落，静息心率未升高，线索不一致。")
+        # Never construct a single range across an interruption or mixed directions.
+        s, p = shared[-1]
+        notes.append(f"{_dates(p)} 睡眠 {_range(s)} 分钟，静息心率 {_range(p)} bpm。")
+    unit = {"repetitions": "次", "m": "米", "s": "秒"}.get(fact["unit"], fact["unit"] or "")
+    for stream in streams:
+        separate = [p for p in stream["pairs"] if training_edge(p) not in joint]
+        if separate:
+            p = separate[-1]
+            source = f"（{stream['source_protocol'][0]}）" if len(streams) > 1 else ""
+            notes.append(f"单独核对静息心率{source} {len(separate)} 对，最近 {_dates(p)} "
+                         f"{_range(p)} bpm，实绩 {_outcome(p)} {unit}。")
+    return "".join(notes)
 
 
 def _without_pair(fact, variants, original):
@@ -388,8 +399,9 @@ def body_highlight(moving, candidates, focus, original, *, selection):
         else:
             detail = ""
     elif k:
-        # Retain the dated counterexamples from the original single-signal reader.
-        detail = f"最近一对 {_dates(latest)}，睡眠 {_range(latest)} 分钟，{outcome} {_outcome(latest)} {unit}。" + original
+        detail = f"最近一对 {_dates(latest)}，睡眠 {_range(latest)} 分钟，{outcome} {_outcome(latest)} {unit}。"
+        if not first["body"]["physiology"]:
+            detail += original
     else:
         detail = _descriptive_span(item, first["unit"])
     if not detail:
@@ -398,9 +410,9 @@ def body_highlight(moving, candidates, focus, original, *, selection):
     # The opening includes the existing primary evidence. Other positions
     # only contribute the actual edges whose execution conditions are cited.
     contrast = _opposite(first, candidates, "sleep")
-    primary = _selected_pairs(first, coverage=not contrast)
+    primary = item["pairs"]
     selected = [_pair_refs(p) for p in reversed(primary)]
-    selected.extend(_pair_refs(p) for f in matches for p in reversed(_selected_pairs(f)))
+    selected.extend(_pair_refs(p) for f in matches for p in reversed(f["body"]["sleep"]["pairs"]))
     if contrast:
         opposite, _, _ = contrast
         other = opposite["body"]["sleep"]
@@ -419,8 +431,7 @@ def body_highlight(moving, candidates, focus, original, *, selection):
         detail = (f"{when}，{task_label(first)} {left} {unit}，"
                   f"{task_label(opposite)}却 {right} {unit}，不能推广到全身。")
         links.append(opposite["series_id"])
-    elif n:
-        detail += _pulse(first)
+    detail += _pulse(first)
     if (item["missing"] and latest["to_ref"] == first["in_period"]["latest_ref"]
             and item["coverage"]["paired_falls"] == item["coverage"]["falls"]):
         detail += f"另有 {len(item['missing'])} 次相邻记录未能配对。"
@@ -429,7 +440,8 @@ def body_highlight(moving, candidates, focus, original, *, selection):
     groups, affected = _conditions(first, candidates, primary)
     for group in groups:
         selected.extend(edge for refs in group["members"] for edge in reversed(list(pairwise(refs))))
-    selection.update(sleep_pairs=[list(pair) for pair in dict.fromkeys(selected)], conditions=groups)
+    selection.update(sleep_pairs=[list(pair) for pair in dict.fromkeys(selected)], conditions=groups,
+                     primary_refs=[p["id"] for p in points])
     conditions = condition_reading(groups, sole_pair=len(primary) == 1)
     limitation = "" if conditions else "不能确定原因，也不能判断整体恢复。"
     return title + count + detail + conditions + limitation, links + affected

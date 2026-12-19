@@ -354,8 +354,14 @@ def _monthly_links(evidence, claims, facts, shared, focus):
         if role != "finding" and sid not in roles.get(role, ()):
             continue
         if role == "body":
-            if selected_pairs and entry["metric"] == "main_sleep_minutes":
-                if tuple(entry["refs"]) not in selected_pairs:
+            if selected_pairs:
+                # The title counts the entire primary sleep trajectory. Additional
+                # positions contribute only named contrasts or execution changes.
+                if entry["metric"] == "main_sleep_minutes":
+                    if tuple(entry["refs"]) not in selected_pairs:
+                        continue
+                elif entry["metric"] != "resting_heart_rate_bpm" or not all(
+                        ref in body["primary_refs"] for ref in entry["refs"]):
                     continue
             elif focus == "overall":
                 if entry["metric"] != shared["metric"] or entry["body_refs"] != shared["body_refs"]:

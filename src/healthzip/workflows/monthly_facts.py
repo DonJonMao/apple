@@ -679,6 +679,12 @@ class _Document:
             if keys:
                 refs = dict.fromkeys(u for key in keys for u in self.facts[key]["refs"])
                 collections[role] = self.add("collection", refs, role=role, sources=keys)
+        body_groups = {}
+        for group, indices in self.summary.get("body_review", {}).get("groups", {}).items():
+            keys = list(dict.fromkeys(self.source_links[i] for i in indices))
+            if keys:
+                refs = dict.fromkeys(u for key in keys for u in self.facts[key]["refs"])
+                body_groups[group] = self.add("collection", refs, role="body", sources=keys)
         ordinary = [
             u
             for scope in self.graph.get("scopes", ())
@@ -694,6 +700,7 @@ class _Document:
             layout=self.layout,
             ordinary=ordinary,
             all=collections,
+            body_groups=body_groups,
             directory=self.directory,
             evidence=self.source_links,
         )

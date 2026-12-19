@@ -3,7 +3,12 @@ from collections import defaultdict
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from healthzip.analytics.report_observations import direct_rir_series, effort_direction, load_label
+from healthzip.analytics.report_observations import (
+    direct_rir_series,
+    effort_direction,
+    has_joint_decline,
+    load_label,
+)
 from healthzip.science.contracts import instant
 
 from .observation_execution import next_check
@@ -568,7 +573,10 @@ def _body(facts, references=None, *, named=False, claims=None):
             claims.append({"role": "body", "metric": metric, "text": line,
                            "series_ids": [f["series_id"] for f in matched]})
         reading.append(line)
-    return ("combined" if len(priorities) > 1 else next(iter(priorities), "execution")), "".join(reading)
+    if len(priorities) > 1:
+        common = any(has_joint_decline(f["week"]["body"]) for f in facts)
+        return ("combined" if common else "execution"), "".join(reading)
+    return next(iter(priorities), "execution"), "".join(reading)
 
 
 def _plan_label(plan_date):

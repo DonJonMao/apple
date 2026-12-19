@@ -1,7 +1,12 @@
 """Project frozen task segments and their paired observations into the monthly reading."""
 from collections import defaultdict
 
-from healthzip.analytics.report_observations import change_reading, load_label, sleep_coverage
+from healthzip.analytics.report_observations import (
+    change_reading,
+    has_joint_decline,
+    load_label,
+    sleep_coverage,
+)
 from healthzip.analytics.work_set_reading import known_changes, missing_labels
 from healthzip.science.contracts import instant
 
@@ -260,10 +265,10 @@ def _body_priority(facts):
             return kind, ("" if len(matched) == len(facts) else _names(matched) + "：") + text
         if kinds == {"sleep", "heart_rate"} and all(
                 any(fact in matches for (k, _), matches in signals.items() if k == kind)
-                for fact in facts for kind in kinds):
+                for fact in facts for kind in kinds) and all(has_joint_decline(f["body"]) for f in facts):
             return "combined", "回落时同时出现睡眠缩短和练前静息心率升高，不能据此确定原因或诊断恢复异常。"
         if len(kinds) > 1:
-            return "execution", "身体记录给出的线索不一致。分开核对睡眠、心率和动作执行，不据此判断恢复。"
+            return "execution", "分开核对睡眠、心率和动作执行，不据此判断恢复。"
         if kinds == {"execution"}:
             return "execution", "回落与练前身体变化没有稳定对应。先核对执行差异，不能据此排除恢复问题。"
         return next(iter(kinds)), "各动作的身体记录变化幅度不同，须分别复核，不能判断整体恢复。"

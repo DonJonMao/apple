@@ -8,12 +8,14 @@ from healthzip.analytics.report_observations import (
     body_observations,
     exact_reserve,
     segment,
+    shared_training_edges,
     sleep_direction_label,
+    training_edge,
 )
 from healthzip.normalize import quantity_value
 from healthzip.science.contracts import canonical_hash, instant
 
-from .month_body_review import condition_reading, day_label, sleep_gaps, task_label
+from .month_body_review import RHR, condition_reading, day_label, sleep_gaps, task_label
 
 SLEEP = "main_sleep_minutes"
 
@@ -31,6 +33,33 @@ def _sample(records, evidence):
     comparisons = {tuple(current[ref]["session_id"] for ref in edge) for edge in slots}
     return {"sessions": len({r["session_id"] for r in current.values()}), "nights": len(nights),
             "comparisons": len(comparisons), "position_pairs": len(slots)}
+
+
+def _pair_groups(summary):
+    """Index physical comparisons once even when two body areas credit the same sets."""
+    evidence = summary["evidence"]
+    by_metric = {SLEEP: {}, RHR: {}}
+    for i, item in enumerate(evidence):
+        if item["role"] == "body" and item["metric"] in by_metric:
+            key = training_edge(item), tuple(map(tuple, item["body_refs"]))
+            by_metric[item["metric"]].setdefault(key, i)
+    indices = {id(evidence[i]): i for values in by_metric.values() for i in values.values()}
+    sleep = list(by_metric[SLEEP].values())
+    pulse = list(by_metric[RHR].values())
+    shared = shared_training_edges((evidence[i] for i in sleep), (evidence[i] for i in pulse))
+    joint = [dict(sleep=indices[id(night)], pulse=indices[id(heart)]) for night, heart in shared]
+    selected = summary.get("brief_links", {}).get("body", ())
+    focus = [i for i in selected if evidence[i]["metric"] == SLEEP]
+    return {
+        "joint_pairs": joint,
+        "groups": {
+            "sleep": sleep,
+            "joint": [i for item in joint for i in (item["sleep"], item["pulse"])],
+            "falls": [i for i in sleep if evidence[i]["outcome_values"][0] > evidence[i]["outcome_values"][1]],
+            "latest": focus[:1],
+            "counterexamples": [i for i in focus if evidence[i]["relation"] == "counterexample"],
+        },
+    }
 
 
 def _payload(stream, pair):
@@ -95,7 +124,8 @@ def bind_pairs(summary, facts, sources):
                 track["pairs"].append(matches[0])
     _require(assigned == {i for ids in aliases.values() for i in ids}, "unexpected_pair")
     review["sample"] = _sample(summary["records"], evidence)
-    review["version"] = "month-body-review-3"
+    review["version"] = "month-body-review-4"
+    review.update(_pair_groups(summary))
     review["readings"] = _readings(review, summary)
     summary["body"].extend(item["text"] for item in review["readings"])
 
@@ -118,8 +148,14 @@ def _readings(review, summary):
             f"去重后有 {sample['comparisons']} 次场间对照，按动作和组位共 {sample['position_pairs']} 对。")
     if sample["position_pairs"] > 1:
         text += "相邻对照或不同组位可能共用同一晚，不能当成独立验证。"
-    indices = list(dict.fromkeys(i for t in review["series"] for i in t["pairs"]
-                                 if summary["evidence"][i]["metric"] == SLEEP))
+    if "groups" in review:
+        indices = review["groups"]["sleep"]
+        text += f"其中实绩回落 {len(review['groups']['falls'])} 对。"
+        if any(e.get("metric") == RHR for e in summary["evidence"]):
+            text += f"睡眠与静息心率在同一组位的共同对照共 {len(review['joint_pairs'])} 对。"
+    else:
+        indices = list(dict.fromkeys(i for t in review["series"] for i in t["pairs"]
+                                     if summary["evidence"][i]["metric"] == SLEEP))
     lines = [{"text": text, "sample_evidence": indices}]
     brief = set(summary.get("brief_links", {}).get("body", ()))
     selected = next((t for t in review["series"] if brief.intersection(t["evidence"])), None)
@@ -159,13 +195,16 @@ def validate_body(summary, multi=None):
         return
     records = {p["id"]: p for p in summary["records"] if p["phase"] == "in_period"}
     evidence = summary["evidence"]
-    _require(review["version"] == "month-body-review-3", "version")
+    archived = review["version"] == "month-body-review-3" and multi is None
+    _require(archived or review["version"] == "month-body-review-4", "version")
     _require(review["sample"] == _sample(summary["records"], evidence), "sample")
     if multi is not None:
         _validate_sources(records, multi)
     _validate_timing(records, summary)
     _validate_pairs(records, review["series"], evidence)
     _validate_links(summary, evidence, records)
+    if not archived:
+        _require(all(review.get(k) == v for k, v in _pair_groups(summary).items()), "pair_groups")
     _require(review["readings"] == _readings(review, summary)
              and all(r["text"] in summary["body"] for r in review["readings"]), "readings")
 
@@ -339,6 +378,16 @@ def _validate_links(summary, evidence, records):
                      for i in links), "claim_series")
             if "sleep_pairs" in claim:
                 _require(claim["text"] == summary["brief"]["body"], "claim_body")
+                if summary["body_review"]["version"] == "month-body-review-4":
+                    # Recover the complete ordered primary cohort from validated series,
+                    # independent of the links chosen for the signed paragraph.
+                    primary = next((t for t in summary["body_review"]["series"]
+                                    if t["refs"] == claim.get("primary_refs")), None)
+                    _require(primary, "primary")
+                    expected = [i for i in primary["pairs"] if evidence[i]["metric"] in (SLEEP, RHR)]
+                    _require(set(expected) <= set(links), "primary_coverage")
+                    sleep = [evidence[i]["refs"] for i in reversed(expected) if evidence[i]["metric"] == SLEEP]
+                    _require(claim["sleep_pairs"][:len(sleep)] == sleep, "primary_order")
                 _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP],
                                           records)
     for scope in (summary.get("graph") or {}).get("scopes", ()):

@@ -326,6 +326,32 @@ def sleep_coverage(item, *, monthly_brief=False):
     return text + ("这些记录不能解释可比段内的回升。" if earlier else "不能用部分或缺失的记录概括这些回落。")
 
 
+def training_edge(pair):
+    """Directed original work sets and revisions, independent of the measured signal."""
+    if "refs" in pair:
+        return tuple(zip(pair["refs"], pair["revisions"], strict=True))
+    return ((pair["from_ref"], pair.get("from_revision")), (pair["to_ref"], pair.get("to_revision")))
+
+
+def shared_training_edges(sleep, pulse):
+    """Only one validated measurement per signal may describe a common transition."""
+    by_edge = defaultdict(list)
+    for measurement in pulse:
+        by_edge[training_edge(measurement)].append(measurement)
+    shared = []
+    for night in sleep:
+        edge = training_edge(night)
+        if len(by_edge[edge]) == 1 and all(ref and revision is not None for ref, revision in edge):
+            shared.append((night, by_edge[edge][0]))
+    return shared
+
+
+def has_joint_decline(body):
+    pulse = [p for s in body["physiology"] if s["metric"] == "resting_heart_rate_bpm" for p in s["pairs"]]
+    return any(p["body_after"] > p["body_before"]
+               for _, p in shared_training_edges(body["sleep"]["support"], pulse))
+
+
 def body_observations(points, *, transitions=None):
     points = sorted(points, key=lambda p: instant(p["occurred_at"]))
 
