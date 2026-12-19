@@ -37,18 +37,31 @@ def start(workbench, exercise="psa.ex.barbell_bench_press"):
     return session, session["exercises"][0], session["exercises"][0]["sets"][0]
 
 
-def test_start_today_independent_of_selected_past_date_and_blank_group(workbench):
+@pytest.mark.parametrize("zone,day", [("Asia/Shanghai", "2026-12-01"), ("UTC", "2026-11-30")])
+def test_start_today_independent_of_selected_past_date_and_blank_group(workbench, monkeypatch, zone, day):
+    # The same instant belongs to two different calendar months.
+    instant = datetime.fromisoformat("2026-11-30T16:02:00+00:00")
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant.astimezone(tz)
+
+    monkeypatch.setattr("healthzip.ui.training_bridge.datetime", Clock)
     repo, svc, state = workbench
     state["selected_date"] = "2001-02-03"
+    state["timezone_name"] = zone
     session, instance, row = start(workbench)
-    assert datetime.fromisoformat(session["started_at"]).date() == datetime.now(timezone.utc).date()
+    started = datetime.fromisoformat(session["started_at"])
+    assert started == instant
+    assert started.date().isoformat() == session["session_date"] == day
     assert instance["condition"]["load_basis"] == "unknown"
     assert not instance["condition"].get("load_basis_confirmed")
     assert all(row.get(key) is None for key in ("load_value", "reps", "duration_s", "distance_m", "rir", "started_at", "ended_at"))
     assert row["completion_state"] == "draft"
     assert not row.get("reference_set") and not row.get("reference_declared_at")
     assert svc.get_session(session["id"])["completed_sets"] == 0
-    snapshot = build_snapshot(repo, state)
+    snapshot = build_snapshot(repo, state, timezone_name=zone)
     assert str(repo.path) not in snapshot["db_scope"]
     assert snapshot["session"]["session_uuid"] == session["session_uuid"]
 

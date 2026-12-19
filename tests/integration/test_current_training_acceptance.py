@@ -3,6 +3,7 @@ import json
 import runpy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -26,9 +27,14 @@ HELP = FLOW["HELP"]
 LONG = runpy.run_path(str(Path(__file__).with_name("test_analysis_long_term_review.py")))
 
 
-def body(repo, *, late=False):
-    now = datetime.now(timezone.utc)
-    end = now-timedelta(hours=1)
+def body(repo, *, late=False, same_day_as=None):
+    end = datetime.now(timezone.utc) - timedelta(hours=1)
+    if same_day_as is not None:
+        # The same-day association scenarios need a sample from the local
+        # training day, even when the suite runs just after midnight.
+        local = same_day_as.astimezone(ZoneInfo("Asia/Shanghai"))
+        midnight = local.replace(hour=0, minute=0, second=0, microsecond=0)
+        end = max(midnight, local - timedelta(hours=1)).astimezone(timezone.utc)
     batch = repo.create_batch(file_sha256="synthetic-current-body", file_name="synthetic.xml", file_size=1, xml_member_path="synthetic.xml")
     for name, raw, unit, value, start in (
         ("sleep_stage", "HKCategoryTypeIdentifierSleepAnalysis", None, "HKCategoryValueSleepAnalysisAsleep", end-timedelta(hours=7)),
@@ -63,7 +69,7 @@ def test_real_template_region_free_record_next_training_and_joint_reports(tmp_pa
     import streamlit as st
 
     repo, svc, instance, _, _ = FLOW["fixture"](tmp_path, monkeypatch)
-    body(repo)
+    body(repo, same_day_as=datetime.now(timezone.utc))
     template = plan(svc, instance)
     # No selected action exists yet: viewing a region cannot invent a plan/load.
     svc.end_session(instance["session_id"])
@@ -237,7 +243,8 @@ def test_late_body_changes_new_report_without_entering_original_advice(tmp_path,
     before = current_advice(repo, instance["id"])
     FLOW["finish"](svc, target)
     before_report = create_report(repo, analyze(repo), period="week", include_details=True)
-    body(repo, late=True)
+    started = svc.get_session(instance["session_id"])["started_at"]
+    body(repo, late=True, same_day_as=datetime.fromisoformat(started))
     after_report = create_report(repo, analyze(repo), period="week", include_details=True)
     assert before_report["current"]["metrics"]["STATE-SDNN"]["value"] is None
     assert after_report["current"]["metrics"]["STATE-SDNN"]["value"]
@@ -479,3 +486,20 @@ def test_joint_report_without_current_actuals_keeps_manual_feedback_separate(tmp
     assert "上次行动观察" not in report["markdown"]
     assert [dict(r) for r in repo.rows("SELECT * FROM training_recommendation_feedback")] == saved_feedback
     repo.close()
+
+
+def test_previous_date_does_not_supply_same_day_body_context():
+    from healthzip.workflows.multi_period import common_context
+
+    started = "2026-12-01T00:02:00+08:00"
+    previous = "2026-11-30T23:02:00+08:00"
+    session = {"id": 1, "started_at": started}
+    point = {"date": "2026-12-01", "session_id": 1, "record_refs": ["work"]}
+    strength = [{"series_id": "bench", "points": [point], "condition_known": False}]
+    sleep = [{"date": "2026-11-30", "event_end": previous, "protocol": ["watch"]}]
+    heart = [{"metric": "hrv_sdnn_ms", "source_identity": ["watch"], "points": [
+        {"date": "2026-11-30", "observations": [{"end": previous, "value": 41}]}
+    ]}]
+    report = common_context(strength, sleep, [], "Asia/Shanghai", body=heart, sessions=[session])
+    assert report["sessions"]["1"]["sleep"] == []
+    assert report["sessions"]["1"]["physiology"] == []
