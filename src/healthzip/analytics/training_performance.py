@@ -27,7 +27,7 @@ from healthzip.training.ontology import (
     validate_outcome_selection,
 )
 from healthzip.training.semantics import TrainingError
-from healthzip.workflows.longitudinal import ordinary_review
+from healthzip.workflows.longitudinal import ordinary_review, with_work_positions
 
 VERSION = "training-performance-1.1.0"
 ENDPOINTS = {"repetitions": ("reps", "repetitions"), "duration": ("duration_s", "s"),
@@ -769,7 +769,13 @@ def build_performance_profiles(service, rows, *, window, protocol_reliability=No
     targets = _target_profiles(records, selected, goals, goal_cache=goal_cache, **settings)
     # Keep ordinary all-set descriptions alongside the prospectively sampled
     # series. These facts carry no reference or plateau inference.
-    descriptive = ordinary_review(records, window.as_dict())
+    positions = {_record_id(row): row["set_position"]
+                 for row in with_work_positions(rows if reference_inventory is None else reference_inventory)
+                 if "set_position" in row}
+    descriptive = ordinary_review(
+        [{**row, "set_position": positions[_record_id(row)]} if _record_id(row) in positions else row
+         for row in records], window.as_dict(),
+    )
     return {"algorithm_version": VERSION, "action_performance_profiles": profiles,
             "user_intent_target_profiles": targets, "reference_observations": [point for _, point in selected],
             **({"goal_bindings": goals} if include_goal_index else {}),

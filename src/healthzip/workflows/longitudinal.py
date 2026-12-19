@@ -41,7 +41,7 @@ def with_work_positions(rows):
 def ordinary_review(records, window, *, separate_protocols=False):
     """All ordinary completed sets, never selected by reference or best result.
 
-    Physical identity, set type and original ordinal define a descriptive series.
+    Physical identity, set type and work slot define a descriptive series.
     Multiple matching instances in one session remain observations but have no
     unique longitudinal pair. Equal-duration earlier/recent halves are an explicit
     display choice; every observed point and its original identity is retained.
@@ -49,7 +49,7 @@ def ordinary_review(records, window, *, separate_protocols=False):
     start, end = instant(window["start"]), instant(window["end"])
     midpoint = start + (end - start) / 2
     groups = defaultdict(list)
-    for raw in records:
+    for raw in with_work_positions(records):
         row = flatten_record(raw)
         if row.get("status") != "completed" or row.get("deleted_at") or not row.get("ended_at"):
             continue
@@ -57,6 +57,8 @@ def ordinary_review(records, window, *, separate_protocols=False):
             continue
         identity = daily_identity(row)
         reasons = list(identity["reason_codes"])
+        if row.get("conflicted"):
+            reasons.append("unresolved_revision_conflict")
         if row.get("set_position") is None:
             reasons.append("set_position_unknown")
         if not row.get("set_type"):
@@ -76,7 +78,7 @@ def ordinary_review(records, window, *, separate_protocols=False):
         groups[key].append({
             "record_id": record_id, "source_record_id": raw.get("id", record_id),
             "session_id": row.get("session_id"), "session_exercise_id": row.get("session_exercise_id"),
-            "date": row["ended_at"], "revision": row.get("revision"),
+            "date": row["ended_at"], "revision": row.get("revision"), "original_number": row.get("set_number"),
             "exercise": row.get("exercise_name") or row.get("raw_exercise_name") or row.get("exercise_id"),
             "condition_key": identity["condition_key"], "condition_limitations": reasons,
             "recorded_load": row.get("load_value"), "recorded_unit": row.get("load_unit"),
@@ -148,7 +150,8 @@ def ordinary_review(records, window, *, separate_protocols=False):
             if key[4] == "machine_setting" and point["recorded_unit"] == "level" and finite(point["recorded_load"]) is not None:
                 load = f"第 {float(point['recorded_load']):g} 档"
             return f"{load} × {point['reps']:g} 次" if point["reps"] is not None else load
-        summary = f"{last['exercise']}第 {key[2] or '未知'} 组，{len(points)} 条实际记录；{first['date'][:10]} {actual(first)}"
+        role = {"warmup": "热身", "assessment": "评估", "other": "其他"}.get(key[3], "")
+        summary = f"{last['exercise']}{role}第 {key[2] or '未知'} 组，{len(points)} 条实际记录；{first['date'][:10]} {actual(first)}"
         if len(points) > 1:
             summary += f" 至 {last['date'][:10]} {actual(last)}，中间各次记录均保留"
         if not eligible:
@@ -166,7 +169,7 @@ def ordinary_review(records, window, *, separate_protocols=False):
             "record_count": sum(g["record_count"] for g in output),
             "summary": [group["summary"] for group in output],
             "period_definition": "equal_elapsed_duration_halves_of_requested_window_product_display_choice",
-            "matching_rule": "physical_condition_set_type_original_position_unique_per_session_chronological_adjacent",
+            "matching_rule": "physical_condition_set_type_work_slot_unique_per_session_adjacent_observations",
             "limitations": ["实际重量、次数与已填写 RIR 分别展示，不合成为能力百分比或停滞判断。",
                             "较早与近期是所选观察范围的等时长两段，阶段内按同负荷列示全部记录的中位数与范围。",
                             "未知条件仍保留原始轨迹；同场同条件同组位出现多个实例时不挑最优记录配对。",

@@ -388,7 +388,7 @@ def render_exercise_progress(repo, catalog_id=None):
         def by_work_position(instance):
             # Align work positions as in the visible table. Preserve original
             # ordinals and IDs in the audit details and the stored session.
-            return [{**r, "set_number": p["set_position"], "conflicted": p["conflicted"]}
+            return [{**r, "set_position": p["set_position"], "conflicted": p["conflicted"]}
                     for r in instance["sets"] if (p := originals_by_id.get(r["set_uuid"]))]
 
         comparison = compare_work_sets(by_work_position(sources[0][1]), by_work_position(sources[1][1]),

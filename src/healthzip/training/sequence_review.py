@@ -13,11 +13,13 @@ from datetime import timedelta
 from pathlib import Path
 
 from healthzip.science.contracts import instant
+from healthzip.science.semantics import flatten_record
 
+from .daily_decisions import attempt_limits
 from .daily_history import daily_comparability
 from .semantics import TrainingError, load_change, timestamp
 
-VERSION = "exercise-sequence-review-1.1.0"
+VERSION = "exercise-sequence-review-1.2.0"
 
 
 def _instance(session, catalog_id):
@@ -34,7 +36,7 @@ def _work_sets(instance):
 
 
 def _observations(rows):
-    keys = ("set_uuid", "set_number", "load_value", "load_unit", "reps", "rir",
+    keys = ("set_uuid", "set_number", "set_position", "load_value", "load_unit", "reps", "rir",
             "duration_s", "distance_m", "started_at", "ended_at", "rest_recorded_s",
             "rest_recorded_method", "rest_actual_s", "stop_reason", "rir_qualifier",
             "quality_status", "pain_flag", "completion_state", "revision")
@@ -55,17 +57,23 @@ def _paired_rest(old, new):
 
 
 def compare_work_sets(previous_rows, current_rows, *, chronological=False):
-    """Two actual sequences. Match original ordinal, variant and load, without choosing a best set."""
+    """Match work slots within distinct instances and retain both physical ordinals."""
     from healthzip.analytics.report_observations import exact_reserve
+    from healthzip.workflows.longitudinal import with_work_positions
 
-    periods = [[row for row in rows if row.get("completion_state") == "completed"
-                and row.get("set_type") == "work" and not row.get("deleted_at")]
-               for rows in (previous_rows, current_rows)]
+    periods = []
+    for source in (previous_rows, current_rows):
+        rows = _work_sets({"sets": with_work_positions(source)})
+        periods.append(sorted(rows, key=lambda r: (r.get("set_number") or 0, r["set_uuid"])))
+
+    def position(row):
+        return row.get("set_position", row.get("set_number"))
+
     indexed = []
     for period in periods:
-        counts = Counter(row.get("set_number") for row in period)
-        indexed.append({row["set_number"]: row for row in period
-                        if row.get("set_number") is not None and counts[row["set_number"]] == 1})
+        counts = Counter(map(position, period))
+        indexed.append({position(row): row for row in period if type(position(row)) is int
+                        and position(row) > 0 and counts[position(row)] == 1})
     matched = sorted(indexed[0].keys() & indexed[1].keys())
     pairs, observations, next_steps = [], [], []
     for number in matched:
@@ -91,18 +99,19 @@ def compare_work_sets(previous_rows, current_rows, *, chronological=False):
         same_external = delta["recorded_change"] == 0
         bodyweight = ((old.get("condition") or {}).get("load_basis") == "bodyweight_no_external"
                       and old.get("load_value") is None and new.get("load_value") is None)
-        restricted = any(
-            r.get("pain_flag") or r.get("conflicted")
-            or r.get("quality_status") in {"restricted", "technique_limited", "invalid"}
-            or r.get("stop_reason") in {"pain", "technical_limit", "technique_limited"}
-            for r in (old, new)
-        )
-        comparable = condition["comparable"] and (same_external or bodyweight) and not restricted
+        previous, current = flatten_record(old), flatten_record(new)
+        restricted = bool(attempt_limits(previous) or attempt_limits(current))
+        same_protocol = previous.get("reference_protocol") == current.get("reference_protocol")
+        comparable = condition["comparable"] and (same_external or bodyweight) and same_protocol and not restricted
         rest_old, rest_new, rest_method = _paired_rest(old, new)
         comparable_reps = comparable and all(row.get("reps") is not None for row in (old, new))
         same_reps = old.get("reps") is not None and old["reps"] == new.get("reps")
         old_rir, new_rir = exact_reserve(old), exact_reserve(new)
-        pairs.append({"set_number": number, "previous_set_id": old["set_uuid"],
+        pairs.append({"set_number": number, "set_position": number, "previous_set_id": old["set_uuid"],
+            "same_protocol": same_protocol,
+            "previous_raw_number": old["set_number"], "current_raw_number": new["set_number"],
+            "previous_revision": old.get("revision"), "current_revision": new.get("revision"),
+            "previous_instance_id": old.get("session_exercise_id"), "current_instance_id": new.get("session_exercise_id"),
             "current_set_id": new["set_uuid"], "comparable": comparable, "condition_check": condition,
             "previous_load_value": old.get("load_value"), "previous_load_unit": old.get("load_unit"),
             "load_value": new.get("load_value"),
@@ -116,10 +125,10 @@ def compare_work_sets(previous_rows, current_rows, *, chronological=False):
             "previous_rest_s": rest_old, "current_rest_s": rest_new, "rest_basis": rest_method,
             "target_limited": all(row.get("stop_reason") in {"plan_target", "planned_stop"}
                                   for row in (old, new))})
-    unmatched = [[row["set_uuid"] for row in period if row.get("set_number") not in matched]
+    unmatched = [[row["set_uuid"] for row in period if position(row) not in matched]
                  for period in periods]
     # A missing earlier set must not turn a later surviving pair into the "first" set.
-    first = pairs[0] if pairs and all(period and period[0]["set_uuid"] == pairs[0][key]
+    first = pairs[0] if pairs and pairs[0]["set_number"] == 1 and all(period and period[0]["set_uuid"] == pairs[0][key]
                         for period, key in zip(periods, ("previous_set_id", "current_set_id"))) else None
     if first and first["reps_change"] == 0:
         for later in pairs[1:]:
@@ -257,7 +266,9 @@ def review_sequence(svc, session_id, prior_session_id, preceding_catalog_id, tar
         cutoff = timestamp()
         events = svc.events_as_of(cutoff_time=cutoff, _session_ids=[previous["id"], current["id"]])
         history = svc.history_as_of(cutoff_time=cutoff, include_incomplete=True, _events=events)
-        visible = {row["set_uuid"]: row for row in history if row.get("set_uuid")}
+        from healthzip.workflows.longitudinal import with_work_positions
+        visible = {r["set_uuid"]: {**r, "set_position": r.get("set_position", r.get("set_number"))}
+                   for r in with_work_positions(history) if r.get("set_uuid")}
         before_rows = [[{**row, **visible.get(row["set_uuid"], {})} for row in _work_sets(item)]
                        for item in before]
         after_rows = [[{**row, **visible.get(row["set_uuid"], {})} for row in _work_sets(item)]
@@ -276,7 +287,10 @@ def review_sequence(svc, session_id, prior_session_id, preceding_catalog_id, tar
     missing, observations = [], []
     preceding_name = before[1]["exercise"]["name"]
     target_name = after[1]["exercise"]["name"]
-    observations.append(f"{previous['started_at'][:10]} 与 {current['started_at'][:10]}：按两场保存的动作顺序核对。")
+    from zoneinfo import ZoneInfo
+    zone = ZoneInfo(timezone_name)
+    observations.append(f"{instant(previous['started_at']).astimezone(zone):%Y-%m-%d} 与 "
+                        f"{instant(current['started_at']).astimezone(zone):%Y-%m-%d}：按所选两场保存的动作顺序核对。")
     observations.append(f"{preceding_name}已完成工作组 {len(before_rows[0])} → {len(before_rows[1])}；各组负荷、次数与 RIR 分别列出。")
     if not all(order):
         missing.append("至少一场中前置动作并未排在所选后续动作之前")

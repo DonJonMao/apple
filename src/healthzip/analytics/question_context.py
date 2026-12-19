@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from zoneinfo import ZoneInfo
 
 from healthzip.science.body_catalog import METRIC_CATALOG
@@ -36,7 +36,7 @@ def evidence_observations(sets, window, *, cutoff_time, source_filter):
         "training_sets": [{"record_id": row.get("set_uuid") or row.get("id"),
             "source_record_id": row.get("id", row.get("set_uuid")),
             **{key: row.get(key) for key in ("revision", "session_id", "session_exercise_id",
-                "ended_at", "status", "deleted_at", "rir", "rir_interval", "rir_qualifier",
+                "set_position", "set_number", "set_type", "ended_at", "status", "deleted_at", "rir", "rir_interval", "rir_qualifier",
                 "rpe", "scale_type", "converted")}} for row in sets]}
 
 
@@ -124,10 +124,16 @@ def event_training_context(events, sessions, sets, timezone_name, *, comparisons
     """A dated log is not assigned an onset time; real intervals keep their order."""
     zone = ZoneInfo(timezone_name)
     by_session = defaultdict(list)
-    for record in sets:
+    from healthzip.workflows.longitudinal import with_work_positions
+
+    for record in with_work_positions(sets):
         by_session[record["session_id"]].append(record)
+    for records in by_session.values():
+        records.sort(key=lambda r: (instant(r["ended_at"]), r.get("exercise_position") or 0,
+                                    r.get("set_number") or 0, r.get("exercise_id") or "", r["set_uuid"]))
     links, grouped, unmatched = [], defaultdict(dict), []
-    for event in events:
+    sessions = sorted(sessions, key=lambda r: (instant(r["started_at"]), str(r["id"])))
+    for event in sorted(events, key=lambda e: (instant(e["date"]), e["title"], str(e.get("source_record_ids")))):
         at = instant(event["date"])
         first = instant(event.get("event_start") or event["date"])
         last = instant(event.get("event_end") or event["date"])
@@ -157,7 +163,9 @@ def event_training_context(events, sessions, sets, timezone_name, *, comparisons
                 identity = daily_identity(record)
                 actuals.append({"exercise": record.get("exercise_name") or record.get("raw_exercise_name") or record.get("exercise_id"),
                     "exercise_id": record.get("exercise_id"), "set_id": record.get("set_uuid"),
-                    "position": record.get("set_number"), "load": record.get("load_value"),
+                    "position": record.get("set_position", record.get("set_number")),
+                    "original_number": record.get("set_number"), "revision": record.get("revision"),
+                    "session_exercise_id": record.get("session_exercise_id"), "load": record.get("load_value"),
                     "unit": record.get("load_unit"), "reps": record.get("reps"), "rir": record.get("rir"),
                     "duration_s": record.get("duration_s"), "distance_m": record.get("distance_m"),
                     "ended_at": record.get("ended_at"), "set_type": record.get("set_type"),
@@ -183,10 +191,14 @@ def event_training_context(events, sessions, sets, timezone_name, *, comparisons
     for group, sessions_by_id in grouped.items():
         by_exercise = defaultdict(list)
         for entry in sessions_by_id.values():
-            for exercise in {r.get("exercise_id") for r in entry["sets"]}:
-                by_exercise[exercise].append({**entry, "sets": [r for r in entry["sets"] if r.get("exercise_id") == exercise]})
+            instances = defaultdict(list)
+            for record in entry["sets"]:
+                instances[record.get("exercise_id")].append(record)
+            for exercise, records in instances.items():
+                by_exercise[exercise].append({**entry, "sets": records})
         for exercise, entries in by_exercise.items():
             entries.sort(key=lambda e: instant(e["session"]["started_at"]))
+            starts = Counter(instant(e["session"]["started_at"]) for e in entries)
             for before, after in zip(entries, entries[1:]):
                 # Two sessions linked to the same single event are not repeated
                 # symptom-event correspondence. Keep those timelines without a pair.
@@ -194,12 +206,17 @@ def event_training_context(events, sessions, sets, timezone_name, *, comparisons
                 b_ids = {i for e in after["events"] for i in e.get("source_record_ids", [])}
                 if not a_ids.isdisjoint(b_ids):
                     continue
-                old, new = {exercise: before["sets"]}, {exercise: after["sets"]}
-                comparison = compare_work_sets(sorted(old[exercise], key=lambda r:r.get("set_number") or 0),
-                                               sorted(new[exercise], key=lambda r:r.get("set_number") or 0))
+                if any(starts[instant(e["session"]["started_at"])] != 1 for e in (before, after)):
+                    unmatched.append({"type": "event_comparison_unmatched", "title": group[0],
+                        "date": after["session"]["started_at"], "session_id": after["session"]["id"],
+                        "first_session_id": before["session"]["id"], "exercise": exercise,
+                        "reason": "训练开始时刻并列，先后待核对。"})
+                    continue
+                comparison = compare_work_sets(before["sets"], after["sets"])
                 for item in comparison["comparisons"]:
                     pairs.append({"type": "event_set_pair", "title": "实际事件对应的同动作组记录",
-                        "event_title": group[0], "exercise": new[exercise][-1].get("exercise_name") or exercise,
+                        "event_title": group[0], "exercise": after["sets"][-1].get("exercise_name") or exercise,
+                        "event_source_record_ids": sorted(a_ids | b_ids, key=str),
                         "session_id": after["session"]["id"], "first_session_id": before["session"]["id"],
                         "first_date": before["session"]["started_at"], "date": after["session"]["started_at"],
                         "first_event_dates": [e["date"] for e in before["events"]], "event_dates": [e["date"] for e in after["events"]],

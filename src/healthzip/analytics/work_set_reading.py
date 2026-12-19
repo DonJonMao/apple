@@ -228,7 +228,7 @@ def recent_work_readings(sets, zone):
         text = (
             subject
             + "，"
-            + ("末两场 " if len(pair) == 2 and not ambiguous else "实记 ")
+            + ("该组位最近两条记录 " if len(pair) == 2 and not ambiguous else "实记 ")
             + "、".join(map(record, pair))
         )
         if delta is None:

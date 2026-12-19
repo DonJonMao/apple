@@ -32,7 +32,7 @@ from .question_context import (
 
 VERSION = "body-questions-1.6"
 GUIDANCE_VERSION = "question-guidance-1.2"
-PRODUCT_CONTEXT_VERSION = "question-period-context-3"
+PRODUCT_CONTEXT_VERSION = "question-period-context-4"
 ASSOCIATION_HISTORY_WEEKS = 8  # Predeclared product scope; not a medical threshold.
 
 QUESTIONS = {
@@ -357,9 +357,9 @@ def _training(repo, start, end, cutoff, *, attempts=None):
     sessions = service.sessions_as_of(cutoff_time=cutoff, _events=events)
     from healthzip.workflows.longitudinal import with_work_positions
 
-    raw = service.history_as_of(cutoff_time=cutoff, include_incomplete=attempts is not None, _events=events)
+    raw = with_work_positions(service.history_as_of(cutoff_time=cutoff, include_incomplete=True, _events=events))
     if attempts is not None:
-        attempts.extend(r for r in with_work_positions(raw)
+        attempts.extend(r for r in raw
                         if r.get("ended_at") and start <= instant(r["ended_at"]) < end)
     sets = [flatten_record(r) for r in raw if r.get("completion_state") == "completed"]
     return [
@@ -399,6 +399,8 @@ def _strength_rows(sets):
         first, last = ordered[0], ordered[-1]
         identity = identities[id(last)]
         limitations = list(identity["reason_codes"])
+        if first.get("conflicted") or last.get("conflicted"):
+            limitations.append("unresolved_revision_conflict")
         if key[2] is None or not key[6]:
             limitations.append("set_position_or_type_unknown")
         if any(n > 1 for n in Counter(item["session_id"] for item in items).values()):
@@ -912,14 +914,20 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
         if links:
             last = max(links, key=lambda r: instant(r["event_at"]))
             facts.append(f"{local_day(last['event_at'])}{last['event_title']}与{local_day(last['started_at'])}实际训练相邻：{last['temporal_relation']}；训练保留 {len(last['actual_sets'])} 个已完成组")
+        latest_pair = max((instant(p["date"]) for p in pairs if p["difference"] is not None), default=None)
+        latest_changes = []
         for pair in pairs:
             if pair["difference"] is None:
                 counter.append(f"{pair['exercise']}第 {pair['set_number']} 组有两次实际记录，但条件或负荷不具备可比性，保留原值。")
             else:
                 description = f"{local_day(pair['first_date'])} 与 {local_day(pair['date'])}均有{pair['event_title']}及实际训练；{pair['exercise']}第 {pair['set_number']} 组同条件次数 {pair['first_value']:g} → {pair['value']:g}"
+                if pair["previous_raw_number"] != pair["current_raw_number"]:
+                    description += "（按工作组位对照，原顺序不同，前置量可能有差异）"
                 support.append(description)
-                if not any("同条件次数" in f for f in facts):
-                    facts.append(description)
+                if instant(pair["date"]) == latest_pair:
+                    latest_changes.append(description)
+        if latest_changes:
+            facts.append("。".join(latest_changes))
         if qid == "E":
             for event in rows:
                 if event.get("type") == "event":
@@ -1104,12 +1112,12 @@ def question_views(
                     obs = workout_hrs.setdefault(hr["id"], {**hr, "workout_ids": []})
                     obs["workout_ids"].append(w["id"])
         health += list(workout_hrs.values())
-        for field in set(fields) & {
+        for field in sorted(set(fields) & {
             "body_mass_kg",
             "height_cm",
             "body_fat_fraction",
             "lean_body_mass_kg",
-        }:
+        }):
             health += _rows(
                 repo, "body_measurement", [field], lower, end, cutoff.isoformat(), sources
             )
