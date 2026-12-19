@@ -198,3 +198,25 @@ def test_partial_coverage_keeps_both_values_on_the_last_paired_fall(database, sl
     for value in ("11/10→11/17", "450→420 分钟", "9→8 次"):
         assert text.count(value) == 1, text
     assert last_date in text and "8→7" not in text and "3 次回落" in text
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_equal_trajectories_share_one_finding_only_when_each_slot_agrees(database, changed):
+    values = [(n, n, n) for n in (10, 9, 8, 10)]
+    if changed:
+        values[-1] = (10, 10, 7)
+    f.make(database, [dict(day=3 + 7*i, hour=17, entries=[(f.B, row)]) for i, row in enumerate(values)])
+    rows = database.rows("SELECT set_uuid, reps FROM strength_set ORDER BY ended_at")
+    assert [r["reps"] for r in rows] == [v for visit in values for v in visit]
+    report, summary = f.issue(database, f.MONTH_CUTOFF)
+    finding = summary["brief"]["finding"]
+    assert finding in report["markdown"]
+    if changed:
+        assert "第 3 组" in finding and "7 次" in finding and "最近各多做 2 次" not in finding
+    else:
+        assert finding.count("末次从 8 次回升至 10 次") == 1
+        assert "第 1、2、3 组" in finding and "60 kg" in finding
+        only, = [c for c in summary["brief_claims"] if c["role"] == "finding"]
+        assert {u for n in only["evidence"] for u in summary["evidence"][n]["refs"]} == {
+            r["set_uuid"] for r in rows
+        }

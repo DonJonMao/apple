@@ -129,7 +129,37 @@ def _direction(f):
     return f["in_period"]["recent_direction"]
 
 
+def _same_task_reading(facts):
+    """One account of identical qualified histories. Keep each slot in the claim."""
+    if (len(facts) < 2 or len({f["exercise_id"] for f in facts}) != 1
+            or len({f["set_position"] for f in facts}) != len(facts)
+            or any(not f["set_position"] or f["unit"] != "repetitions"
+                   or f.get("order_changed") or _comparable_motion(f) is None for f in facts)):
+        return ""
+
+    def visits(fact):
+        return [(p["session_id"], p["session_exercise_id"], p["load"], p["load_unit"],
+                 p["load_basis"], p["condition"], p["value"]) for p in current_points(fact)]
+
+    first = facts[0]
+    history = visits(first)
+    if not all(row[1] for row in history) or any(visits(f) != history for f in facts[1:]):
+        return ""
+    slots = "、".join(map(str, sorted(f["set_position"] for f in facts)))
+    load = load_label(first["load"], first["load_unit"], first["load_basis"])
+    summary = change_reading(first, short=True)
+    if len(first["in_period"]["recent"]) > 1:
+        delta = first["in_period"]["recent"][-1]["delta"]
+        if delta:
+            summary += f"，最近各{'多做' if delta > 0 else '少做'} {abs(delta):g} 次"
+    return f"{first['exercise']} {load}，第 {slots} 组，{summary}"
+
+
 def target_reading(facts, *, claims=None):
+    if shared := _same_task_reading(facts):
+        if claims is not None:
+            claims.append(dict(role="finding", text=shared + "。", series_ids=[f["series_id"] for f in facts]))
+        return shared + "。", ""
     groups = defaultdict(list)
     unconfirmed = defaultdict(list)
     for fact in facts:
@@ -156,7 +186,7 @@ def target_reading(facts, *, claims=None):
         if claims is not None:
             claims.append(dict(role="finding", text=text + "。", series_ids=[]))
 
-    common = shared_change(facts)
+    common = _shared_delta(facts)
     if common:
         parts.append(common)
         if claims is not None:
@@ -563,6 +593,10 @@ def _exercise_change(variants):
 
 def shared_change(facts):
     """Describe equal deltas only when the sets share both recent sessions."""
+    return _same_task_reading(facts) or _shared_delta(facts)
+
+
+def _shared_delta(facts):
     if (len(facts) < 2 or len({f["exercise_id"] for f in facts}) != 1
             or len({f["set_position"] for f in facts}) != len(facts)
             or any(not f["set_position"] or f["unit"] != "repetitions"
