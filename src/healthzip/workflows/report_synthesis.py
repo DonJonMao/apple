@@ -415,6 +415,14 @@ def _task_summary(scope, inventory, actions):
         )
 
 
+def peak_reading(row, inventory):
+    point, end = inventory[row["peaks"][0]], inventory[row["refs"][-1]]
+    return (
+        f"{row['name']}第 {row['position']} 组在 {_date(point)} 达到月内高点 "
+        f"{point['value']:g} {row['unit']}，{_date(end)} 为 {end['value']:g} {row['unit']}。"
+    )
+
+
 def _month(scope, facts, inventory, marks, active, permitted):
     tasks = defaultdict(list)
     edges = set()
@@ -453,11 +461,7 @@ def _month(scope, facts, inventory, marks, active, permitted):
     if scope.get("highlight"):
         peak = active["peaks"]
         if len(peak) == 1:
-            point, end = inventory[peak[0]], inventory[active["refs"][-1]]
-            scope["notes"]["month"] = (
-                f"{active['name']}第 {active['position']} 组在 {_date(point)} 达到月内高点 "
-                f"{point['value']:g} {active['unit']}，{_date(end)} 为 {end['value']:g} {active['unit']}。"
-            )
+            scope["notes"]["month"] = peak_reading(active, inventory)
             scope["peak_note"] = scope["notes"]["month"]
             scope["synthesis"] = "supplement"
     _distribution(scope, tables, active, facts)

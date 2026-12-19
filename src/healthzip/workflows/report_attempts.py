@@ -314,6 +314,8 @@ def annotate_stopped_sets(summary, attempts, mark):
     if notes:
         if not summary.get("brief_claims"):
             summary["before_attempts"] = brief["finding"]
+        if summary["period"] == "month":
+            summary["_attempt_sources"] = tuple((ref, " " + text) for ref, text in notes.items())
         summary["attempt_notes"] = [{"ref": ref, "text": " " + text} for ref, text in notes.items()]
         brief["finding"] += " " + " ".join(notes.values())
     if attempts:

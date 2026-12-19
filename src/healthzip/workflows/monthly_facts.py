@@ -503,6 +503,7 @@ class _Document:
         brief = summary["brief"]
         claims = summary.get("brief_claims", [])
         links = summary.get("brief_links", {})
+        sources = iter(summary.pop("_finding_sources", ()))
         for claim in claims:
             role = claim["role"]
             if role != "finding":
@@ -523,16 +524,21 @@ class _Document:
             ids = list(
                 dict.fromkeys(u for n in claim["evidence"] for u in summary["evidence"][n]["refs"])
             )
-            if not ids:
-                require(not claim.get("run_refs"), "missing_claim_evidence")
-                self.fragment(role, claim["text"])
-                continue
-            kind = claim.get("kind", "observation")
             if selected := claim.get("run_refs"):
+                require(ids, "missing_claim_evidence")
                 require(set(ids) == set(selected), "claim_range")
                 ids = selected
-            if kind in {"task", "distribution", "decline", "order", "coverage", "companion", "event"}:
-                require((kind, tuple(ids), claim["text"]) in self.readings, "statement_subject")
+            source = next(sources, None)
+            require(source == (
+                claim.get("kind", "observation"), claim["text"],
+                tuple((uid, self.points[uid]["revision"]) for uid in ids),
+            ), "statement_subject")
+            kind, text, _ = source
+            if not ids:
+                self.fragment(role, text)
+                continue
+            if kind in {"task", "distribution", "decline", "order", "coverage", "companion", "event", "peak"}:
+                require((kind, tuple(ids), text) in self.readings, "statement_subject")
             key = (
                 self.tasks.get(frozenset(ids))
                 if kind in {"task", "distribution", "companion"}
@@ -556,8 +562,11 @@ class _Document:
             if key is None:
                 key = self.add(kind, ids)
             claim["fact_id"] = key
-            self.fragment(role, claim["text"], key)
+            self.fragment(role, text, key)
+        require(next(sources, None) is None, "statement_members")
         notes = summary.get("attempt_notes", ())
+        require(tuple((n["ref"], n["text"]) for n in notes) == summary.pop("_attempt_sources", ()),
+                "attempt_statement")
         if not self.layout["finding"]:
             # Empty months can have only a workout or an unfinished attempt.
             self.fragment("finding", summary.get("before_attempts", brief["finding"]))
@@ -616,7 +625,7 @@ class _Document:
         Only those explicit user annotations are outside the computed reading.
         """
         from .recorded_progress import recorded_progress
-        from .report_synthesis import _coverage, scope_finding
+        from .report_synthesis import _coverage, peak_reading, scope_finding
         from .work_inventory import _highlights, _task_finding, local_findings, supplements
 
         scopes = self.graph.get("scopes", [])
@@ -643,6 +652,17 @@ class _Document:
                     scope["highlight"] = prior
             if scope.get("synthesis") in {"distribution", "progress"} and len(computed) == 1:
                 allowed.add(("task", tuple(computed[0]["refs"]), scope_finding(scope, "month")))
+            if "peak_note" in scope:
+                row = next(r for r in scope["rows"] if r["series_id"] == scope["highlight"]["series_id"])
+                refs = row["refs"]
+                values = {u: self.points[u]["value"] for u in refs if self.points[u]["value"] is not None}
+                high = max(values.values(), default=None)
+                maxima = [u for u, value in values.items() if value == high]
+                require(len(maxima) == 1 and row["peaks"] == maxima, "peak_members")
+                title = peak_reading(row, self.points)
+                require(title == scope["peak_note"], "peak_reading")
+                for prefix in ("", scope["label"] + "｜"):
+                    allowed.add(("peak", tuple(refs), prefix + title))
             lines = [_task_finding(scope, task) for task in computed]
             for line in [*lines, *local_findings(scope), *supplements(scope)]:
                 if ids := line.get("run_refs"):

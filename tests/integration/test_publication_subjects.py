@@ -101,3 +101,49 @@ def test_independent_statement_membership_and_atomic_retry(sign, tmp_path, damag
         assert repo.one("SELECT count(*) FROM joint_period_report")[0] == 2
         assert load_report(repo, old_id)["markdown"] == old_text
         assert ledger() == sql
+
+
+@pytest.mark.parametrize("damage", ["ordinary", "peak", "attempt", "evidence_order"])
+def test_derived_sentences_must_keep_original_contributors(sign, tmp_path, damage):
+    from tests.muscle_judgment_fixture import BENCH, PULLDOWN
+
+    if damage in {"ordinary", "evidence_order"}:
+        days = [(d, [(BENCH, 50, [7 + n])]) for n, d in enumerate((4, 11, 18, 25))]
+    else:
+        days = [(d, [(PULLDOWN, 5, [9, 9, last])])
+                for d, last in zip((4, 11, 18, 25), (9, 12, 10, 8), strict=True)]
+    limited = (25, PULLDOWN) if damage == "attempt" else None
+    freeze = monthly_facts.freeze_document
+
+    def corrupt(s, *args):
+        if damage == "attempt":
+            claim = s["attempt_notes"][-1]
+        else:
+            kind = "peak" if damage == "peak" else None
+            claim = next(c for c in s["brief_claims"]
+                         if c["role"] == "finding" and c.get("kind") == kind and c["evidence"])
+        if damage == "evidence_order":
+            members = s["evidence"][claim["evidence"][0]]["refs"]
+            assert len(members) == 4
+            members.reverse()
+        else:
+            old = claim["text"]
+            claim["text"] = old + "本次为 175 次。"
+            s["brief"]["finding"] = s["brief"]["finding"].replace(old, claim["text"])
+        freeze(s, *args)
+
+    error = {
+        "attempt": "monthly_fact_attempt_statement",
+        "evidence_order": "body_observation_membership",
+    }.get(damage, "monthly_fact_statement_subject")
+    with (
+        patch.object(monthly_facts, "freeze_document", corrupt),
+        pytest.raises(ValueError, match=error),
+    ):
+        sign(days, limited=limited)
+    with closing(Repository(tmp_path / "cases.db")) as repo:
+        assert not repo.rows("SELECT report_id FROM joint_period_report")
+        assert not repo.rows("SELECT object_id FROM report_content_object")
+        assert len(repo.rows("SELECT set_uuid FROM strength_set")) == sum(
+            len(actions[0][2]) for _, actions in days
+        )

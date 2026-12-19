@@ -306,6 +306,30 @@ def _brief_links(evidence, references):
     return links
 
 
+def _finding_sources(claims, facts, primary):
+    """Bind the original rendering to physical revisions before navigation is assigned."""
+    # A target-specific series may later be exported under a shared physical ID.
+    # Resolve it here, while the exact membership is still known.
+    from .observation_prose import current_points
+
+    series = {
+        sid: {p["id"]: p["revision"] for p in current_points(facts[sid])}
+        for sid in sorted(facts, key=lambda sid: sid != primary)
+    }
+    position = {sid: i for i, sid in enumerate(series)}
+    for claim in claims:
+        if claim["role"] != "finding":
+            continue
+        selected = series.keys() & set(claim["series_ids"])
+        rows = {uid: rev for sid in sorted(selected, key=position.get)
+                for uid, rev in series[sid].items()}
+        refs = claim.get("run_refs") or rows
+        if not rows.keys() >= set(refs):
+            raise ValueError("monthly_fact_finding_source")
+        yield (claim.get("kind", "observation"), claim["text"],
+               tuple((uid, rows[uid]) for uid in refs))
+
+
 def _claim_evidence(claim, evidence, links):
     """A recent run may start later than the full monthly series in the directory."""
     role = claim["role"]
@@ -871,6 +895,8 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                 if last:
                     parts.append({**last, "text": brief[role]})
             claims = parts
+            if defer_checks:
+                extra["_finding_sources"] = tuple(_finding_sources(claims, all_facts, first))
         for claim in claims:
             matches = _claim_evidence(claim, evidence, links)
             bound_claims.append({**claim, "evidence": matches})
