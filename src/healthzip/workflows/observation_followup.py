@@ -125,16 +125,48 @@ def _legacy_report_indexes(repo, identity, *, user_id="local"):
                                       fallback_context=fallback, action_count=row["action_count"])
 
 
+def history_instant(value):
+    """An unreadable historical timestamp cannot rank a question or invalidate a fresh issue."""
+    try:
+        return instant(value)
+    except (ValueError, OverflowError):
+        return None
+
+
+def _stored_entries(repo, row, user_id):
+    # Validate the entire projected index before yielding even its first entry.
+    # Selection still requires verified_history and the original frozen member.
+    if row["index_type"] not in (None, "null", "object"):
+        return None
+    index = json.loads(row["observation_index"] or "{}")
+    if index.get("version") != INDEX_VERSION:
+        return _legacy_report_indexes(repo, row["report_id"], user_id=user_id)
+    entries = index.get("entries")
+    if not isinstance(entries, list):
+        return None
+    for entry in entries:
+        if (not isinstance(entry, dict) or not isinstance(entry.get("target_id"), str)
+                or history_instant(entry.get("cutoff_time")) is None
+                or history_instant(entry.get("observed_end")) is None):
+            return None
+    return entries
+
+
 def _report_candidates(repo, *, user_id="local"):
     cursor = repo.conn.execute("SELECT report_id,created_at,json_extract(payload_json,'$.period') AS period, "
+        "json_type(payload_json,'$.observation_index') AS index_type, "
+        "json_extract(payload_json,'$.history.cutoff_time') AS history_cutoff, "
         "json_extract(payload_json,'$.observation_index') AS observation_index "
         "FROM joint_period_report WHERE user_id=? AND json_valid(payload_json) "
         "AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid DESC", (user_id,))
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
-            index = json.loads(row["observation_index"]) if row["observation_index"] else None
-            entries = (index["entries"] if index and index.get("version") == INDEX_VERSION else
-                       _legacy_report_indexes(repo, row["report_id"], user_id=user_id))
+            entries = _stored_entries(repo, row, user_id)
+            if entries is None or (row["history_cutoff"] is not None
+                                   and history_instant(row["history_cutoff"]) is None):
+                yield row["report_id"], {"invalid_index": True, "cutoff_time": row["history_cutoff"],
+                                         "report_created_at": row["created_at"]}
+                continue
             for entry in entries:
                 # Evidence can predate publication. Only a retrospective report
                 # may use an observation that had not yet been signed at cutoff.
@@ -368,8 +400,25 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
         by_target.setdefault(case["target_id"], []).append((number, case))
 
     def consider(kind, candidates):
+        blocked = set()
         for identity, index in candidates:
+            if index.get("invalid_index"):
+                # Rows arrive newest first. A broken index may hide a newer
+                # question for any target. Do not silently resume an older one.
+                end = history_instant(index["cutoff_time"])
+                signed = history_instant(index["report_created_at"])
+                for number, case in enumerate(cases):
+                    if end and end >= instant(case["scope"]["cutoff_time"]):
+                        continue
+                    if case["scope"]["kind"] == "pretraining" and signed and not visible_before_session(case, signed):
+                        continue
+                    blocked.add(number)
+                    if number not in prior:
+                        case["unverified_history"] = True
+                continue
             for number, case in by_target.get(index.get("target_id"), ()):
+                if number in blocked:
+                    continue
                 # A refresh, state edit or plan change is another reading of
                 # this session. It cannot itself supply a training baseline.
                 if kind == "pretraining" and index.get("session_uuid") == case.get("_session_uuid"):

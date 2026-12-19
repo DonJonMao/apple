@@ -210,6 +210,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
            "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
     def prior_issues():
+        from .observation_followup import history_instant
+
         # A retrospectively signed question may appear after the facts were
         # saved. Same-cutoff copies cannot be a prior observation.
         cutoff = instant(fields["cutoff_time"])
@@ -219,8 +221,11 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             FROM joint_period_report WHERE user_id='local' AND json_valid(payload_json)
             AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid""")
         revision = repo.one("SELECT value FROM schema_meta WHERE key='report_repair_revision'")
-        return canonical_hash([revision[0] if revision else None,
-                               [rid for rid, when in rows if when and instant(when) < cutoff]])
+        # Keep a damaged header in the cache identity. The observation reader
+        # excludes it from the evidence and surfaces the history notice.
+        prior = [rid for rid, when in rows if when and
+                 ((stamp := history_instant(when)) is None or stamp < cutoff)]
+        return canonical_hash([revision[0] if revision else None, prior])
 
     key["publication"] = PUBLICATION_VERSION
     if period != "day":
