@@ -12,6 +12,7 @@ import csv
 import hashlib
 import json
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
@@ -135,6 +136,9 @@ def export_training(repo, path, *, session_ids=None, format=None) -> Path:
     if fmt == "json":
         path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     elif fmt == "csv":
+        # CSV has no audit trail. Carry only per-revision fingerprints of
+        # superseded values, never the historical notes or deleted actuals.
+        bases = _source_bases(TrainingService(repo), bundle["source_events"])
         fields = [
             "schema_version",
             "session_json",
@@ -147,6 +151,7 @@ def export_training(repo, path, *, session_ids=None, format=None) -> Path:
             "planned_json",
             "deleted_at",
             "reference_declared_at",
+            "source_bases_json",
             *ACTUAL_FIELDS,
         ]
         defs = {
@@ -160,6 +165,7 @@ def export_training(repo, path, *, session_ids=None, format=None) -> Path:
                 meta = {
                     k: v for k, v in session.items() if k not in {"sets", "exercises", "rest_timer"}
                 }
+                meta["source_bases"] = bases.get("session:" + session["session_uuid"], {})
                 if not session["exercises"]:
                     writer.writerow({"schema_version": "1.3.0", "session_json": json_text(meta)})
                 for instance in session["exercises"]:
@@ -176,6 +182,7 @@ def export_training(repo, path, *, session_ids=None, format=None) -> Path:
                                 "equipment_json": json_text(machine),
                                 "set_uuid": row.get("set_uuid"),
                                 "source_revision": row.get("revision"),
+                                "source_bases_json": json_text(bases.get(row.get("set_uuid"), {})),
                                 "available_at": row.get("available_at"),
                                 "planned_json": json_text(row.get("planned") or {}),
                                 "deleted_at": row.get("deleted_at"),
@@ -292,6 +299,7 @@ def _read_document(path):
                 **actual,
                 "set_uuid": record["set_uuid"],
                 "revision": int(record["source_revision"]) if record.get("source_revision") else None,
+                "source_bases": json.loads(record.get("source_bases_json") or "{}"),
                 "available_at": record.get("available_at") or None,
                 "planned": json.loads(record["planned_json"] or "{}"),
                 "condition": instance["condition"],
@@ -637,6 +645,15 @@ class _Revision:
             return "retry" if same or applied else "collision"
         return "advanced" if same else "changed"
 
+    def permits_replacement(self, bases):
+        if not self.previous:
+            return True
+        if self.state == "collision" or self.sync.get("decision") in {"pending", "keep_current"}:
+            return False
+        applied_hash = self.sync.get("applied_hash", self.previous["payload_hash"])
+        return (self.applied is not None and bool(applied_hash) and isinstance(bases, dict)
+                and bases.get(str(self.applied)) == applied_hash)
+
     def save(self, current):
         pending = current.get("status") == "conflicted"
         progress = {
@@ -701,7 +718,37 @@ def _row_payload(svc, row):
     return value
 
 
-def _import_set(svc, instance, row, name, events, result):
+def _source_bases(svc, events):
+    """Index the value at each superseded revision on the exporting copy.
+
+    An applied edit records its actual predecessor even for a template set
+    created without an independent add_set event. No revision counter alone
+    establishes that another copy of a backup ever contained our last value.
+    """
+    bases = {}
+    for event in events:
+        kind, before = event.get("entity_type"), event.get("before")
+        if (event.get("status") != "applied" or kind not in ("set", "session")
+                or not isinstance(before, dict) or type(before.get("revision")) is not int):
+            continue
+        uid = before.get(kind + "_uuid")
+        if not isinstance(uid, str) or not uid or uid != event.get("entity_id"):
+            continue
+        key = "session:" + uid if kind == "session" else uid
+        try:
+            payload = _session_values(before) if kind == "session" else _row_payload(svc, before)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            # Incomplete old audit entries cannot authorize an overwrite.
+            continue
+        digest = hashlib.sha256(json_text(payload).encode()).hexdigest()
+        history = bases.setdefault(key, {})
+        revision = str(before["revision"])
+        if history.setdefault(revision, digest) != digest:
+            history[revision] = None
+    return bases
+
+
+def _import_set(svc, instance, row, name, events, result, bases):
     uid = row["set_uuid"]
     payload = _row_payload(svc, row)
     if payload["condition"] != instance["condition"]:
@@ -750,8 +797,7 @@ def _import_set(svc, instance, row, name, events, result):
             replacing = payload["deleted_at"] and not equivalent["deleted_at"] and (
                 {**payload, "deleted_at": False} != equivalent
             )
-            if (replacing or cursor.state == "collision"
-                    or cursor.sync.get("decision") in {"pending", "keep_current"}):
+            if replacing or not cursor.permits_replacement(bases):
                 base = 0
             changed = _apply_source_revision(
                 svc, uid, {**payload, "actual": actual, "deleted_at": row.get("deleted_at")},
@@ -837,10 +883,10 @@ def _apply_session_revision(svc, sid, payload, event_id):
     return current
 
 
-def _import_parent(svc, cursor, exported, existing, result):
+def _import_parent(svc, cursor, exported, existing, result, bases):
     if cursor.state in {"older", "retry", "pending"}:
         result["conflicted"] += int(cursor.state == "pending")
-        return
+        return False
     sid = exported["session_uuid"]
     current = svc.get_session(sid)
     incoming = _session_values(exported)
@@ -857,7 +903,9 @@ def _import_parent(svc, cursor, exported, existing, result):
         (not cursor.previous and _session_values(current) == incoming)
         or cursor.base == current["revision"]
     )
-    if divergent or not aligned or cursor.state == "collision":
+    replacing = _session_values(current) != incoming
+    if (divergent or not aligned or cursor.state == "collision"
+            or (replacing and not cursor.permits_replacement(bases))):
         payload["child_digest"] = svc.child_digest(current["id"])
         changed = svc._mutate(
             "import_session_revision", "session", sid, payload,
@@ -869,6 +917,7 @@ def _import_parent(svc, cursor, exported, existing, result):
         result["sessions_deleted"] += int(deleting)
         result["sessions_restored"] += int(restoring)
     cursor.save(changed)
+    return changed.get("status") != "conflicted"
 
 
 def _import_exercise(svc, session, instance, source_name):
@@ -897,6 +946,19 @@ def _import_exercise(svc, session, instance, source_name):
     cursor.save(changed)
 
 
+def _widens_window(current, incoming):
+    """Only an enclosing interval is safe to install before its corrected sets."""
+    if not all(row.get(k) for row in (current, incoming) for k in ("started_at", "ended_at")):
+        return False
+
+    def bounds(row):
+        return tuple(datetime.fromisoformat(timestamp(row[k])) for k in ("started_at", "ended_at"))
+
+    start, end = bounds(current)
+    left, right = bounds(incoming)
+    return left <= start <= end <= right and (left < start or end < right)
+
+
 def import_training(repo, path, *, source_name="training_file") -> dict:
     data = _read(path)
     if data.get("legacy_csv"):
@@ -921,6 +983,7 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
     events_by_entity = {}
     for event in data.get("source_events", []):
         events_by_entity.setdefault(event.get("entity_id"), []).append(event)
+    bases = _source_bases(svc, data.get("source_events", []))
     sessions = data.get("sessions", [])
     occurrences = Counter(session["session_uuid"] for session in sessions)
     for exported in sessions:
@@ -987,25 +1050,33 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
                 fields = _session_values(exported)
                 parent = _Revision(svc, source_name, "session:" + identity,
                                    {**fields, "revision": exported.get("revision")}, fields)
+                parent_bases = bases.get(parent.key, exported.get("source_bases"))
                 # For a known session, a deletion is one parent operation.
                 # Its children are evidence, never writes that can advance the
                 # cursor before validation, including during a retry.
                 if existing and fields["deleted_at"]:
-                    _import_parent(svc, parent, exported, existing, result)
+                    _import_parent(svc, parent, exported, existing, result, parent_bases)
                     continue
-                # Restore before editing children.
-                restoring = session.get("deleted_at") and not exported.get("deleted_at")
-                if restoring:
-                    _import_parent(svc, parent, exported, existing, result)
+                # Expand before accepting a backfill. Contract only after its
+                # sets move inside. Both directions use the same transaction.
+                parent_first = session.get("deleted_at") or (
+                    existing and parent.state == "changed" and _widens_window(session, fields)
+                )
+                if parent_first:
+                    if not _import_parent(svc, parent, exported, existing, result, parent_bases):
+                        if parent.state in {"older", "retry"}:
+                            raise TrainingError("训练已删除，旧文件不能修改隐藏的组，请核对来源")
+                        continue
                     session = svc.get_session(identity)
                 for instance in exported.get("exercises", []):
                     _import_exercise(svc, session, instance, source_name)
                     for row in instance.get("sets", []):
                         events = [*events_by_entity.get(identity, ()),
                                   *events_by_entity.get(row["set_uuid"], ())]
-                        _import_set(svc, instance, row, source_name, events, result)
-                if not restoring:
-                    _import_parent(svc, parent, exported, existing, result)
+                        row_bases = bases.get(row["set_uuid"], row.get("source_bases"))
+                        _import_set(svc, instance, row, source_name, events, result, row_bases)
+                if not parent_first:
+                    _import_parent(svc, parent, exported, existing, result, parent_bases)
         except (TrainingError, ValueError, KeyError) as exc:
             result.update(before_counts)
             result["invalid"] += 1
