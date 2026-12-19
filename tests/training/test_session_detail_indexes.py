@@ -168,11 +168,11 @@ def test_session_and_exercise_order_and_user_scope_survive_upgrade(service):
             owner.get_session_exercise(foreign_instance["id"])
 
 
-def test_equal_start_rest_predecessor_is_unchanged_after_session_index_upgrade(service):
+def test_equal_start_rest_ambiguity_is_unchanged_after_session_index_upgrade(service):
     drop_indexes(service.conn)
     session = service.start_session("Synthetic simultaneous starts")
     instance = service.add_exercise(session["id"], EXERCISE, {})
-    first = service.add_set(instance["id"], {
+    service.add_set(instance["id"], {
         "completion_state": "completed", "reps": 8, "set_number": 2,
         "started_at": "2026-01-01T10:00:00+00:00",
         "ended_at": "2026-01-01T10:01:00+00:00",
@@ -188,8 +188,10 @@ def test_equal_start_rest_predecessor_is_unchanged_after_session_index_upgrade(s
         "ended_at": "2026-01-01T10:04:00+00:00",
     })
     before = service.get_set(last["id"])
-    assert before["rest_actual_s"] == 120
-    assert before["rest_derivation"]["previous_set_uuid"] == first["set_uuid"]
+    # Concurrent intervals cannot single out a predecessor, before or after indexing.
+    assert before["rest_actual_s"] is None
+    assert before["rest_derivation"]["previous_set_uuid"] is None
+    assert before["rest_derivation"]["reason"] == "overlapping_endpoints"
     previous_event = service.conn.execute("SELECT MAX(rowid) FROM training_event").fetchone()[0]
     migrate_training(service.conn)
     # Adding a draft invokes the real rest recomputation without changing endpoints.

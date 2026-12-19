@@ -374,9 +374,8 @@ def _dependency_state(svc, session, at, *, knowledge_root, context_id, window_da
 
 
 def _fact_revisions(svc, session_id, versions, *, attribution=()):
-    # A rejected stale edit does not modify strength_set and creates no
-    # training_invalidation. Opening or resolving the conflict still changes
-    # whether a historical source can license a current plan edit.
+    # Preserve the signed dependency shape. Conflict events invalidate live
+    # projections without changing the original strength_set revision.
     conflicts = svc.conn.execute(
         "SELECT COUNT(*), COUNT(resolved_by_event_id) FROM training_conflict "
         "WHERE user_id=? AND entity_type='set' AND json_extract(current_json,'$.session_id') IS NOT ?",

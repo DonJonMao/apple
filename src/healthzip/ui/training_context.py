@@ -37,7 +37,7 @@ def _actual(detail, history, position):
         detail["difference"] = "、".join(reasons) + "，仅供查看"
 
 
-def recording_context(session, review):
+def recording_context(session, review, *, disputed=()):
     """Do not reissue a locked review or infer a target from a prior result."""
     if session.get("session_uuid") != review.get("session_uuid"):
         return {}
@@ -62,6 +62,9 @@ def recording_context(session, review):
                 continue
             position = positions[uid]
             detail = result[uid] = {"position": position}
+            if row.get("conflicted") or uid in disputed:
+                detail["reason"] = "此组有修订冲突，已保存实绩保留，请先核对两个版本"
+                continue
             if not action or instance.get("replaced_by_instance_id"):
                 detail["reason"] = "开练时没有这个动作，按本次条件记录"
                 continue
@@ -91,6 +94,9 @@ def recording_context(session, review):
                                     "没有可确认条件的同组位完成记录")
                 continue
             old = sources[0]
+            if old["set_uuid"] in disputed:
+                detail["reason"] = "上次实记有修订冲突，请先核对"
+                continue
             detail["previous"] = _record(old, history)
             point = next((p for p in (group or {}).get("points", ()) if p.get("id") == old["set_uuid"]
                           and p.get("revision") == old["revision"]), None)
@@ -111,7 +117,7 @@ def recording_context(session, review):
             elif not row.get("started_at") or not point.get("set_started_at"):
                 detail["reason"] = "缺少开始时刻，无法核实组前完成量，仅并列实记"
             elif (not row.get("ended_at") or instant(row["started_at"]) <= instant(old["ended_at"])
-                  or any(not r.get("ended_at") or r.get("conflicted") for r in completed)
+                  or any(not r.get("ended_at") for r in completed)
                   or point.get("prior_completed_work_sets") != sum(
                       instant(r["ended_at"]) <= instant(row["started_at"])
                       for r in completed if r["set_uuid"] != uid)):

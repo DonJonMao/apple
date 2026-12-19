@@ -28,6 +28,7 @@ from .ontology import (
     validate_plan_goals,
     validate_scoped_goals,
 )
+from .rest import infer_rest
 from .schema import (
     EVENT_END_SQL,
     EVENT_QUERY_PROJECTION,
@@ -270,6 +271,7 @@ class TrainingService:
         before: Optional[Callable] = None,
         occurred_at=None,
         invalidates=True,
+        force_conflict=False,
     ) -> dict:
         event_id = event_id or str(uuid4())
         request = {
@@ -292,9 +294,9 @@ class TrainingService:
             current = before() if before else None
             recorded = timestamp()
             occurred = timestamp(occurred_at) if occurred_at else recorded
-            if base_revision is not None and (
+            if force_conflict or (base_revision is not None and (
                 current is None or current.get("revision") != base_revision
-            ):
+            )):
                 conflict_id = _uuid(event_id, "conflict")
                 result = {
                     "status": "conflicted",
@@ -320,6 +322,8 @@ class TrainingService:
                     ),
                 )
                 after, status = current, "conflicted"
+                if kind in {"set", "session"}:
+                    self._invalidate(event_id, kind, str(identity), recorded)
             else:
                 result = apply(current, event_id, recorded)
                 if result is None:
@@ -1340,6 +1344,16 @@ class TrainingService:
             "add_exercise", "session_exercise", identity, payload, apply, event_id=event_id
         )
 
+    def _current_sets(self, *, session_id=None, exercise_id=None):
+        clause, key = (("session_id", session_id) if session_id is not None
+                       else ("session_exercise_id", exercise_id))
+        return [_decode(r) for r in self.conn.execute(
+            "SELECT s.*, EXISTS(SELECT 1 FROM training_conflict c WHERE c.user_id=s.user_id "
+            "AND c.entity_type='set' AND c.entity_id=s.set_uuid AND c.resolved_by_event_id IS NULL) "
+            f"AS conflicted FROM strength_set s WHERE {clause}=? AND user_id=? ORDER BY set_number,id",
+            (key, self.user_id),
+        )]
+
     def get_session_exercise(self, identity: str) -> dict:
         item = _decode(
             self.conn.execute(
@@ -1359,13 +1373,7 @@ class TrainingService:
                 (item["catalog_id"],),
             ).fetchone()[0]
         )
-        item["sets"] = [
-            _decode(r)
-            for r in self.conn.execute(
-                "SELECT * FROM strength_set WHERE session_exercise_id=? AND user_id=? ORDER BY set_number,id",
-                (identity, self.user_id),
-            )
-        ]
+        item["sets"] = self._current_sets(exercise_id=identity)
         return item
 
     def get_session(self, session_id) -> dict:
@@ -1377,13 +1385,7 @@ class TrainingService:
                 (item["id"], self.user_id),
             )
         ]
-        item["sets"] = [
-            _decode(r)
-            for r in self.conn.execute(
-                "SELECT * FROM strength_set WHERE session_id=? AND user_id=? ORDER BY set_number,id",
-                (item["id"], self.user_id),
-            )
-        ]
+        item["sets"] = self._current_sets(session_id=item["id"])
         item["completed_sets"] = (
             0
             if item.get("deleted_at")
@@ -1828,78 +1830,11 @@ class TrainingService:
         Missing endpoints never become timer targets or user-entered rest. A
         previous unfinished/overlapping execution prevents using an older end.
         """
-        rows = [
-            self.get_set(row["id"])
-            for row in self.conn.execute(
-                "SELECT id FROM strength_set WHERE session_id=? AND user_id=? AND set_uuid IS NOT NULL",
-                (session_id, self.user_id),
-            )
-        ]
-        executed = [
-            row
-            for row in rows
-            if not row.get("deleted_at")
-            and row.get("completion_state") in {"in_progress", "completed", "aborted"}
-        ]
-        unlocated = [
-            row for row in executed if not row.get("started_at") and not row.get("ended_at")
-        ]
-        for row in rows:
-            seconds = None
-            provenance = {
-                "algorithm_version": "adjacent_endpoints_v2",
-                "previous_set_uuid": None,
-                "previous_ended_at": None,
-                "current_started_at": row.get("started_at"),
-                "reason": "missing_current_start",
-            }
-            if row.get("deleted_at") or row.get("completion_state") not in {
-                "in_progress",
-                "completed",
-                "aborted",
-            }:
-                if row.get("rest_actual_s") is None and row.get("rest_derivation") is None:
-                    continue
-                provenance["reason"] = "not_executed"
-            elif row.get("started_at"):
-                start = datetime.fromisoformat(row["started_at"])
-                prior = [
-                    other
-                    for other in executed
-                    if other["id"] != row["id"]
-                    and (other.get("started_at") or other.get("ended_at"))
-                    and datetime.fromisoformat(other.get("started_at") or other["ended_at"]) < start
-                ]
-                predecessor = (
-                    max(
-                        prior,
-                        key=lambda other: datetime.fromisoformat(
-                            other.get("started_at") or other["ended_at"]
-                        ),
-                    )
-                    if prior
-                    else None
-                )
-                if any(other["id"] != row["id"] for other in unlocated):
-                    provenance["reason"] = "unlocated_other_execution"
-                elif predecessor is None:
-                    provenance["reason"] = "previous_endpoint_unknown"
-                else:
-                    provenance.update(
-                        previous_set_uuid=predecessor["set_uuid"],
-                        previous_ended_at=predecessor.get("ended_at"),
-                    )
-                    if not predecessor.get("ended_at"):
-                        provenance["reason"] = "missing_previous_end"
-                    else:
-                        difference = (
-                            start - datetime.fromisoformat(predecessor["ended_at"])
-                        ).total_seconds()
-                        if difference < 0:
-                            provenance["reason"] = "overlapping_endpoints"
-                        else:
-                            seconds = difference
-                            provenance["reason"] = "derived_from_adjacent_endpoints"
+        rows = [_decode(row) for row in self.conn.execute(
+            "SELECT * FROM strength_set WHERE session_id=? AND user_id=? AND set_uuid IS NOT NULL",
+            (session_id, self.user_id),
+        )]
+        for row, seconds, provenance in infer_rest(rows):
             if row.get("rest_actual_s") == seconds and row.get("rest_derivation") == provenance:
                 continue
             fields = {"rest_actual_s": seconds, "rest_derivation_json": json_text(provenance)}
@@ -2561,7 +2496,7 @@ class TrainingService:
 
         return self._mutate(
             "resolve_conflict", "conflict", conflict_id, request, decide,
-            event_id=event_id, invalidates=False,
+            event_id=event_id,
         )
 
     def audit_events(self, entity_id=None) -> list[dict]:
@@ -2787,6 +2722,21 @@ class TrainingService:
             elif event["entity_type"] == "conflict" and event["action"] == "resolve_conflict":
                 conflicts.pop(event["entity_id"], None)
         conflicting_ids = set(conflicts.values())
+        # A pre-v3 inferred value may have depended on insertion order. Derive
+        # from this cutoff's visible session only, leaving saved events intact.
+        legacy = {r["session_id"] for r in state.values()
+                  if (r.get("rest_derivation") or {}).get("algorithm_version") == "adjacent_endpoints_v2"}
+        if legacy:
+            groups = {sid: [] for sid in legacy}
+            for row in state.values():
+                occurrence = row.get("ended_at") or row.get("started_at")
+                if row["session_id"] in groups and (not occurrence or datetime.fromisoformat(occurrence) <= cutoff):
+                    groups[row["session_id"]].append(row)
+            for group in groups.values():
+                for row, seconds, derivation in infer_rest(group):
+                    state[row["set_uuid"]] = {**row, "rest_actual_s": seconds,
+                                              "rest_derivation": derivation,
+                                              "rest_derivation_json": json_text(derivation)}
         result = []
         for row in state.values():
             session = sessions.get(row["session_id"], {})

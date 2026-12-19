@@ -512,8 +512,12 @@ def _session_review_reading(repo, session, state):
 
     job = state.get("session_review_job_public") or {}
     projected = project(review)
+    disputed = {r[0] for r in repo.conn.execute(
+        "SELECT entity_id FROM training_conflict WHERE user_id=? AND entity_type='set' "
+        "AND resolved_by_event_id IS NULL", (session["user_id"],)
+    )}
     return {**saved, "review": projected, "historical_review": project(historical),
-            "set_context": recording_context(session, review) if projected and projected["reading_permission"] == "permitted" else {},
+            "set_context": recording_context(session, review, disputed=disputed) if projected and projected["reading_permission"] == "permitted" else {},
             "job": job if job.get("session_id") == session["id"] else None}
 
 
@@ -713,8 +717,7 @@ def _resolve_set_conflict(svc, payload, current, event_id, changes=None):
     if revision != current["revision"]:
         return _review_required(current, identity)
     if not identity and changes is None:
-        # A second completion with different values is rejected before any
-        # service edit. There is no persistent conflict entry in that case.
+        # Older clients may report a rejected second completion without a persisted conflict.
         return current
     found = svc.conn.execute(
         "SELECT 1 FROM training_conflict c JOIN training_event e ON e.event_id=c.event_id "
@@ -755,9 +758,11 @@ def _save_set(svc, payload, event_id, received):
                     for key, value in changes.items()
                 )
                 if not equivalent:
-                    return {"status": "conflicted", "current_revision": current["revision"],
-                        "current": current, "proposed": changes,
-                        "message": "此组已完成且数值不同；输入已保留，请核对后使用更正"}
+                    return svc._mutate(
+                        "edit_set", "set", current["set_uuid"], changes, None,
+                        event_id=event_id, base_revision=_revision(payload),
+                        before=lambda: current, force_conflict=True,
+                    )
                 return {**current, "status": "saved", "already_completed": True}
             raise TrainingError("已完成组请使用“更正”保存修改")
     elif not payload.get("correction"):
