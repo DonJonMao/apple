@@ -33,7 +33,7 @@ from .workouts import completed_in_window
 
 VERSION = "body-questions-1.6"
 GUIDANCE_VERSION = "question-guidance-1.2"
-PRODUCT_CONTEXT_VERSION = "question-period-context-6"
+PRODUCT_CONTEXT_VERSION = "question-period-context-7"
 ASSOCIATION_HISTORY_WEEKS = 8  # Predeclared product scope; not a medical threshold.
 
 QUESTIONS = {
@@ -356,7 +356,7 @@ def sleep_sdnn_associations(episodes, points, *, timezone_name):
             "model_scope_limitation": "模型只调整经过时间，未完整控制实际训练、压力、感染及其他生活因素；不是个人预测或训练处方。"}
 
 
-def _training(repo, start, end, cutoff, *, attempts=None):
+def _training(repo, start, end, cutoff, *, attempts=None, incomplete_work=None):
     if not repo.conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='training_event'"
     ).fetchone():
@@ -370,6 +370,9 @@ def _training(repo, start, end, cutoff, *, attempts=None):
     from healthzip.workflows.longitudinal import with_work_positions
 
     raw = with_work_positions(service.history_as_of(cutoff_time=cutoff, include_incomplete=True, _events=events))
+    if incomplete_work is not None:
+        incomplete_work.extend(r for r in raw if r.get("set_type") == "work"
+                               and r.get("completion_state") != "completed")
     if attempts is not None:
         attempts.extend(r for r in raw
                         if r.get("ended_at") and start <= instant(r["ended_at"]) < end)
@@ -677,7 +680,7 @@ def _topic_status(qid, series, sessions, sets, contexts, workouts, goal, actions
 def _render_question(qid, series, sessions, sets, subjective, episodes, workouts, window,
                      *, event_sessions=None, event_sets=None, attempts=None, goal_context=None, action_reviews=None,
                      ordinary_training=None, comparison_series=None, comparison_bounds=None, strength_rows=None,
-                     cycle_enabled=False, legacy_actions=False, workout_hr_support=None):
+                     cycle_enabled=False, legacy_actions=False, workout_hr_support=None, incomplete_work=()):
     def local_day(at):
         return instant(at).astimezone(ZoneInfo(window.timezone)).date().isoformat()
 
@@ -923,7 +926,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
             )
         links, pairs, unmatched = event_training_context(
             rows + contexts, event_sessions or sessions, event_sets or sets,
-            window.timezone, comparisons=qid == "W8")
+            window.timezone, comparisons=qid == "W8", incomplete_work=incomplete_work if qid == "W8" else ())
         rows += links + pairs + unmatched
         if links:
             last = max(links, key=lambda r: instant(r["event_at"]))
@@ -942,6 +945,8 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
                     latest_changes.append(description)
         if latest_changes:
             facts.append("。".join(latest_changes))
+        if any(r.get("incomplete_work_sets") for r in links):
+            caveats.append("有相邻训练包含未完成工作组。只比较同一类日志关联的相邻场次中均完成的组位，未完成组不作零次退步。")
         if qid == "E":
             for event in rows:
                 if event.get("type") == "event":
@@ -1201,11 +1206,12 @@ def question_views(
         series = {k: {stream: [p for p in values if start <= instant(p.get("allocation_at", p["observed_at"])) < end]
                       for stream, values in streams.items()} for k, streams in comparison_series.items()}
         training_needed = any(q in {"W1", "W2", "W4", "W5", "W8", "E"} for q in ids)
-        event_sessions, event_sets = (None, None)
+        event_sessions, event_sets, incomplete_work = (None, None, [])
         attempts = [] if "W1" in ids else None
         if any(i in {"E", "W8"} for i in ids):
             event_sessions, event_sets = _training(
-                repo, start - timedelta(hours=24), min(end + timedelta(hours=24), cutoff), cutoff.isoformat(), attempts=attempts)
+                repo, start - timedelta(hours=24), min(end + timedelta(hours=24), cutoff), cutoff.isoformat(),
+                attempts=attempts, incomplete_work=incomplete_work if "W8" in ids else None)
             # The wider support already contains the same complete as-of
             # session replays. Ordinary questions keep their original endpoint
             # filters and independent top-level observation headers.
@@ -1222,7 +1228,7 @@ def question_views(
             cutoff=cutoff, timezone_name=timezone_name, version=VERSION) if legacy_actions and "W4" in ids else (None, [])
         views = [
             _render_question(q, series, sessions, sets, subjective, episodes, workouts, window,
-                event_sessions=event_sessions, event_sets=event_sets,
+                event_sessions=event_sessions, event_sets=event_sets, incomplete_work=incomplete_work,
                 attempts=[r for r in attempts if start <= instant(r["ended_at"]) < end] if q == "W1" else None,
                 goal_context=goal_context,
                 action_reviews=action_reviews, ordinary_training=ordinary_training,

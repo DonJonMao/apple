@@ -394,6 +394,10 @@ def _render_event_performance(rows):
             precision = "（仅日期，日内顺序未知）" if row.get("event_time_precision") == "calendar_day" else ""
             st.write(f"{row.get('event_title', '实际事件')} · {row.get('event_at', '')}{precision}")
             st.caption(f"训练 {row.get('started_at', '')} — {row.get('ended_at', '')}；{row.get('temporal_relation', '')}")
+            for item in row.get("incomplete_work_sets", []):
+                status = {"aborted": "中止", "skipped": "跳过", "draft": "草稿", "in_progress": "进行中"}.get(
+                    item["completion_state"], "未完成")
+                st.caption(f"{item['exercise']} 工作组 {item['position']} · {status} · 未计入完成组")
             actual = [{label: item.get(key) for key, label in labels.items() if key in item} for item in row.get("actual_sets", [])]
             if actual:
                 st.dataframe(actual, hide_index=True)

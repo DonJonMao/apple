@@ -120,12 +120,17 @@ def subjective_display_value(key, value):
     return str(value) if isinstance(value, (list, dict)) else value
 
 
-def event_training_context(events, sessions, sets, timezone_name, *, comparisons=False):
+def event_training_context(events, sessions, sets, timezone_name, *, comparisons=False, incomplete_work=()):
     """A dated log is not assigned an onset time; real intervals keep their order."""
     zone = ZoneInfo(timezone_name)
     by_session = defaultdict(list)
     from healthzip.workflows.longitudinal import with_work_positions
 
+    incomplete_by_session = defaultdict(list)
+    for record in incomplete_work:
+        incomplete_by_session[record["session_id"]].append(record)
+    for records in incomplete_by_session.values():
+        records.sort(key=lambda r: (r.get("exercise_position") or 0, r.get("set_number") or 0, r["set_uuid"]))
     for record in with_work_positions(sets):
         by_session[record["session_id"]].append(record)
     for records in by_session.values():
@@ -178,10 +183,21 @@ def event_training_context(events, sessions, sets, timezone_name, *, comparisons
                     "temporal_relation": relation, "actual_sets": actuals,
                     "event_source_record_ids": event.get("source_record_ids", []),
                     "matching_scope": "有时刻记录与训练开始相隔24小时内，或区间相交；仅日期记录只连同日本地日期。"}
+            breaks = incomplete_by_session[session["id"]]
+            if breaks:
+                link["incomplete_work_sets"] = [{
+                    "exercise": r.get("exercise_name") or r.get("exercise_id"),
+                    "set_id": r["set_uuid"], "revision": r.get("revision"),
+                    "position": r.get("set_position", r.get("set_number")), "original_number": r.get("set_number"),
+                    "completion_state": r.get("completion_state"), "ended_at": r.get("ended_at"),
+                } for r in breaks]
             links.append(link)
             if comparisons:
                 group = (event["title"], event.get("source"), event.get("category"), event.get("symptom_identity"))
-                entry = grouped[group].setdefault(session["id"], {"session": session, "events": [], "sets": by_session[session["id"]]})
+                # Keep an exercise in chronological order even when every work
+                # slot is unfinished. Only completed rows can supply endpoints.
+                entry = grouped[group].setdefault(session["id"], {
+                    "session": session, "events": [], "sets": by_session[session["id"]] + breaks})
                 entry["events"].append(event)
         if not matched:
             unmatched.append({"type": "event_training_unmatched", "title": event["title"],
@@ -226,7 +242,7 @@ def event_training_context(events, sessions, sets, timezone_name, *, comparisons
                     unmatched.append({"type": "event_comparison_unmatched", "title": group[0],
                         "date": after["session"]["started_at"], "session_id": after["session"]["id"],
                         "first_session_id": before["session"]["id"], "exercise": exercise,
-                        "reason": "有实际训练，但组位缺失或重复，不能形成唯一组对照。"})
+                        "reason": "工作组未完成、缺失或组位重复，无法形成唯一组对照。"})
     return links, pairs, unmatched
 
 

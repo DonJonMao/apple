@@ -98,3 +98,37 @@ def test_event_context_is_stable_and_does_not_pair_duplicate_positions():
     entries = event_training_context(events, sessions, points, "UTC", comparisons=True)
     assert entries == event_training_context(events[::-1], sessions[::-1], points[::-1], "UTC", comparisons=True)
     assert [(p["previous_set_id"], p["current_set_id"]) for p in entries[1]] == [("b", "d")]
+
+
+@pytest.mark.parametrize("middle", ["aborted", "skipped", "draft"])
+def test_w8_keeps_a_wholly_unfinished_middle_exercise_as_a_break(tmp_path, middle):
+    with closing(Repository(tmp_path / "middle.db")) as db:
+        service = TrainingService(db)
+        with training_clock("2026-09-01T12:00:00+08:00"):
+            key, kind, *_ = EQUIPMENT[BENCH]
+            service.create_equipment(key, kind, equipment_id=key)
+        ledger = []
+        for i, state in enumerate(("completed", middle, "completed")):
+            day = f"2026-11-{4 + 5*i:02d}"
+            with training_clock(day + "T18:00:00+08:00") as clock:
+                session = service.start_session(day)
+                exercise = service.add_exercise(session["id"], BENCH, _condition(BENCH), populate_sets=False)
+                clock[0] += timedelta(minutes=2)
+                data = {} if state == "draft" else {"completion_state": state, "set_type": "work"}
+                if state in {"completed", "aborted"}:
+                    data.update(load_value=50, load_unit="kg", reps=7 + i if state == "completed" else 0,
+                                ended_at=clock[0].isoformat(), stop_reason="pain" if state == "aborted" else None)
+                saved = service.add_set(exercise["id"], actual=data)
+                ledger.append(saved["set_uuid"])
+                clock[0] += timedelta(minutes=1)
+                if state != "draft":
+                    service.end_session(session["id"], ended_at=clock[0].isoformat())
+            add_record(db, "health_sample", i + 1, day + "T15:00:00+08:00",
+                       canonical_type="menstrual_flow", category_value="light")
+        question, = analyze_questions(db, question_ids=["W8"], window_start="2026-11-01T00:00:00+08:00",
+                                      window_end=MONTH_CUTOFF, cutoff_time=MONTH_CUTOFF)
+        assert not any(r["type"] == "event_set_pair" for r in question["rows"])
+        links = [r for r in question["rows"] if r["type"] == "event_training"]
+        assert [len(r["actual_sets"]) for r in links] == [1, 0, 1]
+        interruption, = links[1]["incomplete_work_sets"]
+        assert (interruption["set_id"], interruption["completion_state"]) == (ledger[1], middle)
