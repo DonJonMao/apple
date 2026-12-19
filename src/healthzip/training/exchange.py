@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
@@ -210,9 +211,8 @@ def _read(path):
             if not isinstance(values, list) or any(not isinstance(row, dict) for row in values):
                 raise TrainingError(f"{key} 必须是对象列表")
         for session in data.get("sessions", []):
-            if not session.get("session_uuid") or not isinstance(
-                session.get("exercises", []), list
-            ):
+            if (not isinstance(session.get("session_uuid"), str) or not session["session_uuid"]
+                    or not isinstance(session.get("exercises", []), list)):
                 raise TrainingError("训练会话缺少 UUID 或动作列表")
             for instance in session.get("exercises", []):
                 if not isinstance(instance, dict) or not isinstance(instance.get("sets", []), list):
@@ -264,9 +264,9 @@ def _read_document(path):
             if record["schema_version"] != "1.3.0":
                 raise TrainingError(f"第{index}行版本不受支持")
             meta = json.loads(record["session_json"])
-            session = sessions.setdefault(
-                meta["session_uuid"], {**meta, "exercises": [], "sets": []}
-            )
+            # Keep incompatible parent snapshots separate so the importer
+            # can reject the ambiguous session without discarding other sessions.
+            session = sessions.setdefault(json_text(meta), {**meta, "exercises": [], "sets": []})
             if not record["instance_json"]:
                 continue
             instance = json.loads(record["instance_json"])
@@ -745,7 +745,13 @@ def _import_set(svc, instance, row, name, events, result):
             # Unknown ancestry, equal-version collisions and unresolved forks
             # must produce an explicit decision even if a local value matches.
             base = local["revision"] if aligned and cursor.previous else cursor.base
-            if cursor.state == "collision" or cursor.sync.get("decision") in {"pending", "keep_current"}:
+            # A deletion can hide its exact active row. Replacing the
+            # actuals at the same time requires an explicit decision.
+            replacing = payload["deleted_at"] and not equivalent["deleted_at"] and (
+                {**payload, "deleted_at": False} != equivalent
+            )
+            if (replacing or cursor.state == "collision"
+                    or cursor.sync.get("decision") in {"pending", "keep_current"}):
                 base = 0
             changed = _apply_source_revision(
                 svc, uid, {**payload, "actual": actual, "deleted_at": row.get("deleted_at")},
@@ -769,19 +775,41 @@ def _session_values(row):
     return {**{key: row.get(key) for key in _SESSION_FIELDS}, "feedback": row.get("feedback") or {}}
 
 
+def _exercise_values(instance):
+    fields = ("catalog_id", "definition_version", "condition", "planned", "position",
+              "replaced_by_instance_id", "replacement_reason", "deleted_at")
+    return {key: instance.get(key) for key in fields}
+
+
 def _divergent_children(svc, name, current, exported):
-    expected = {r["set_uuid"] for i in exported["exercises"] for r in i["sets"]}
-    expected.update("exercise:" + i["id"] for i in exported["exercises"])
-    children = {r["set_uuid"]: r for r in current["sets"]}
-    children.update({"exercise:" + i["id"]: i for i in current["exercises"]})
-    divergent = expected.symmetric_difference(children)
-    for key, row in children.items():
-        link = _import_record(svc, name, key)
-        if (not link or not _matches_local(svc, row, link["local_revision"])
-                or json.loads(link["raw_json"]).get("sync", {}).get("decision") == "pending"
-                or row.get("conflicted")):
+    """A tombstone must cover the applied snapshot *before* this import.
+
+    A higher source revision by itself cannot prove ancestry across restored
+    backups. Compare both revisions and the canonical payload, never treating
+    the local revision as the source version.
+    """
+    local = {r["set_uuid"]: r for r in current["sets"]}
+    local.update({"exercise:" + i["id"]: i for i in current["exercises"]})
+    divergent = set()
+
+    def check(key, incoming, payload, owner=None):
+        row = local.pop(key, None)
+        if row is None or row.get("session_exercise_id") != owner or row.get("conflicted"):
             divergent.add(key)
-    return sorted(divergent)
+            return
+        cursor = _Revision(svc, name, key, incoming, payload)
+        if (not cursor.previous or cursor.revision is None
+                or cursor.revision != cursor.seen or cursor.seen != cursor.applied
+                or cursor.digest != cursor.previous["payload_hash"]
+                or cursor.sync.get("decision") in {"pending", "keep_current"}
+                or not _matches_local(svc, row, cursor.base)):
+            divergent.add(key)
+
+    for instance in exported["exercises"]:
+        check("exercise:" + instance["id"], instance, _exercise_values(instance))
+        for row in instance["sets"]:
+            check(row["set_uuid"], row, _row_payload(svc, row), instance["id"])
+    return sorted(divergent.union(local))
 
 
 def _apply_session_revision(svc, sid, payload, event_id):
@@ -818,7 +846,12 @@ def _import_parent(svc, cursor, exported, existing, result):
     incoming = _session_values(exported)
     deleting = bool(incoming["deleted_at"] and not current.get("deleted_at"))
     restoring = bool(current.get("deleted_at") and not incoming["deleted_at"])
-    divergent = _divergent_children(svc, cursor.name, current, exported) if deleting else []
+    if deleting and svc.conn.execute(
+        "SELECT 1 FROM training_conflict WHERE user_id=? AND entity_type='session' "
+        "AND entity_id=? AND resolved_by_event_id IS NULL", (svc.user_id, sid),
+    ).fetchone():
+        raise TrainingError("此训练有未解决的场次冲突，未删除。请先核对后重新导入")
+    divergent = _divergent_children(svc, cursor.name, current, exported) if deleting and existing else []
     payload = {"fields": incoming, "divergent_children": divergent}
     aligned = not existing or (
         (not cursor.previous and _session_values(current) == incoming)
@@ -840,9 +873,7 @@ def _import_parent(svc, cursor, exported, existing, result):
 
 def _import_exercise(svc, session, instance, source_name):
     key = "exercise:" + instance["id"]
-    fields = ("catalog_id", "definition_version", "condition", "planned", "position",
-              "replaced_by_instance_id", "replacement_reason", "deleted_at")
-    values = {k: instance.get(k) for k in fields}
+    values = _exercise_values(instance)
     cursor = _Revision(svc, source_name, key,
                        {**values, "revision": instance.get("revision")}, values)
     local = svc.conn.execute(
@@ -860,7 +891,7 @@ def _import_exercise(svc, session, instance, source_name):
             return
         current = svc.get_session_exercise(instance["id"])
         if (cursor.state == "collision" or (cursor.previous and cursor.base != current["revision"])
-                or any(current.get(k) != values[k] for k in fields)):
+                or _exercise_values(current) != values):
             raise TrainingError("动作实例出现不同版本或条件，请核对后重新导入")
         changed = current
     cursor.save(changed)
@@ -890,13 +921,17 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
     events_by_entity = {}
     for event in data.get("source_events", []):
         events_by_entity.setdefault(event.get("entity_id"), []).append(event)
-    for exported in data.get("sessions", []):
+    sessions = data.get("sessions", [])
+    occurrences = Counter(session["session_uuid"] for session in sessions)
+    for exported in sessions:
         before_counts = {
             key: val for key, val in result.items() if isinstance(val, int)
         }
         try:
             with svc._transaction():
                 identity = exported["session_uuid"]
+                if occurrences[identity] != 1:
+                    raise TrainingError("同一文件包含同一场次的多份快照，未导入该场，请核对来源")
                 existing = svc.conn.execute(
                     "SELECT id FROM strength_session WHERE session_uuid=? AND user_id=?",
                     (identity, svc.user_id),
@@ -952,8 +987,13 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
                 fields = _session_values(exported)
                 parent = _Revision(svc, source_name, "session:" + identity,
                                    {**fields, "revision": exported.get("revision")}, fields)
-                # Restore before editing children. Apply a source tombstone
-                # only after the complete local child set has been checked.
+                # For a known session, a deletion is one parent operation.
+                # Its children are evidence, never writes that can advance the
+                # cursor before validation, including during a retry.
+                if existing and fields["deleted_at"]:
+                    _import_parent(svc, parent, exported, existing, result)
+                    continue
+                # Restore before editing children.
                 restoring = session.get("deleted_at") and not exported.get("deleted_at")
                 if restoring:
                     _import_parent(svc, parent, exported, existing, result)

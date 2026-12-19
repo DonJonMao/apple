@@ -447,6 +447,37 @@ def bind_action_plan(action, plan, condition=None):
     action["plan_condition_changes"] = list(dict.fromkeys(changes))
 
 
+def observation_condition_key(point):
+    """Stable identity of the task, including the original load and working position."""
+    return canonical_hash([point["exercise_id"], point["condition"], point["set_position"],
+                           point["load"], point["load_unit"], point.get("mode"), point["unit"]])
+
+
+def observation_anchor(action):
+    """An invalidated baseline is a historical receipt, never the next question."""
+    if action.get("restart"):
+        return action["restart"]
+    if action.get("status") not in {"baseline_ineligible", "baseline_not_in_current_evidence"}:
+        return action.get("baseline")
+    return None
+
+
+def owns_observation_anchor(action, anchor, point):
+    """Check the actual source revision, independently of display and follow-up selection."""
+    return bool(point and point.get("revision") and anchor["id"] == point["id"]
+                and anchor["revision"] == point["revision"]
+                and action["series_id"] == point["series_id"]
+                and action["exercise_id"] == point["exercise_id"]
+                and action["set_position"] == point["set_position"]
+                and action["comparison_condition"] == point["condition"]
+                and action["recorded_load"] == point["load"]
+                and action["recorded_load_unit"] == point["load_unit"]
+                and action["condition_key"] == observation_condition_key(point)
+                and all(anchor[k] == point.get(k) for k in (
+                    "load", "load_unit", "load_basis", "condition", "exercise_id", "set_position",
+                    "value", "unit", "occurred_at", "session_id", "session_exercise_id") if k in anchor))
+
+
 def describe_case(rows, plan, scope):
     groups = defaultdict(list)
     for row in rows:
@@ -463,8 +494,7 @@ def describe_case(rows, plan, scope):
         facts.append({"series_id": sid, "exercise_id": first["exercise_id"], "exercise": first["exercise"],
             "set_position": first["set_position"], "load": first["load"], "load_unit": first["load_unit"],
             "load_basis": first["load_basis"], "unit": first["unit"], "points": group,
-            "condition_key": canonical_hash([first["exercise_id"], first["condition"], first["set_position"],
-                                               first["load"], first["load_unit"], first.get("mode"), first["unit"]]),
+            "condition_key": observation_condition_key(first),
             "in_period": trajectory, "reference": segment(reference, recorded_values=descriptive),
             "prior_work_unknown": prior_work_unknown(*selected),
             "body": body_observations(selected, transitions=trajectory["transitions"]),

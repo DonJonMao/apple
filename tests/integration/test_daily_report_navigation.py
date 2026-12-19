@@ -95,7 +95,7 @@ def test_ordinary_report_navigation_rejects_changed_definition_version(tmp_path,
         svc.add_set(previous["id"], {"completion_state": "completed", "load_value": 55, "load_unit": "kg",
             "reps": 10, "rir": 2, "started_at": historical.isoformat(),
             "ended_at": (historical + timedelta(seconds=30)).isoformat()})
-        svc.end_session(session["id"])
+        svc.end_session(session["id"], ended_at=(historical + timedelta(seconds=30)).isoformat())
     report = ordinary_reports(repo, previous)[0]
     updated = svc.update_exercise(exercise["exercise_id"], {"default_load_basis": "plates_per_side_kg"},
                                   base_revision=exercise["revision"])

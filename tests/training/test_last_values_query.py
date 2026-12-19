@@ -106,6 +106,7 @@ def test_candidate_moved_older_requires_continuing_and_preserves_old_cutoff(hist
     past = at(25)
     earlier = at(2)
     at(30)
+    service.update_session(moved["session_id"], {"started_at": earlier}, base_revision=1)
     service.edit_set(moved["id"], {"started_at": earlier, "ended_at": earlier}, base_revision=moved["revision"])
     _, current, _ = add(40, completed=False)
     assert_choice(service, current, past, moved["set_uuid"])

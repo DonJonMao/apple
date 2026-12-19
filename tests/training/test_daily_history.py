@@ -183,6 +183,8 @@ def test_correction_deletion_undo_reselect_without_rewriting_frozen_history(serv
     assert restored["latest_session"]["id"] == newer_parent["id"]
     assert [r["set_uuid"] for r in restored["records"]] == [actual["set_uuid"]]
     row = service.get_set(actual["id"])
+    service.update_session(newer_parent["id"], {"started_at": "2024-01-01T09:00:00+00:00"},
+                           base_revision=service.get_session(newer_parent["id"])["revision"])
     service.edit_set(row["id"], {"started_at": "2024-01-01T09:01:00+00:00", "ended_at": "2024-01-01T09:01:30+00:00"}, base_revision=row["revision"])
     assert history(service, current)["latest_session"]["id"] == parent["id"]
 

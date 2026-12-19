@@ -234,7 +234,7 @@ def test_timer_retry_does_not_restart_and_delete_undo_recount(workbench):
 
 def test_latest_history_all_sets_and_unknown_history_do_not_need_advice(workbench):
     _, svc, _ = workbench
-    previous = svc.start_session("合成旧训练", started_at=(datetime.now(timezone.utc) - timedelta(days=480)).isoformat())
+    previous = svc.start_session("合成旧训练", started_at=(datetime.now(timezone.utc) - timedelta(days=480, minutes=11)).isoformat())
     prior = svc.add_exercise(previous["id"], "psa.ex.barbell_bench_press", {})
     for index, (load, reps, rir) in enumerate(((55, 10, 2), (55, 9, 1), (50, 11, 2))):
         occurred = datetime.now(timezone.utc) - timedelta(days=480, minutes=10-index)

@@ -328,7 +328,7 @@ def check(browser, base, source, case, width, out, args):
     raw = originals(source)
     legacy = args.expect_4300 or bool(args.archive)
     version = read(source / "result.json")["version"]
-    assert version == "joint-period-report-" + ("4.30.0" if legacy else "4.31.0")
+    assert version == "joint-period-report-" + ("4.30.0" if legacy else "4.31.1")
     report = read(source / "result.json")["report"]
     out.mkdir(parents=True)
     with browser.new_context(

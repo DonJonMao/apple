@@ -270,8 +270,7 @@ def resolve_measurement(repo, workout_id, name, token, choice, *, read_only=Fals
         raise ValueError(
             "read_only_energy_review" if name == "energy" else "read_only_measurement_review"
         )
-    with repo.transaction() as conn:
-        conn.execute("BEGIN IMMEDIATE")
+    with repo.transaction(immediate=True) as conn:
         row = repo.one(
             """SELECT w.*, (SELECT max(revision_id) FROM source_revision
                        WHERE table_name='workout' AND record_id=w.id) AS source_revision_id

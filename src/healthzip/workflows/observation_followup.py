@@ -4,7 +4,13 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 
-from healthzip.analytics.report_observations import ambiguity, prior_work_unknown
+from healthzip.analytics.report_observations import (
+    ambiguity,
+    observation_anchor,
+    observation_condition_key,
+    owns_observation_anchor,
+    prior_work_unknown,
+)
 from healthzip.science.contracts import canonical_hash, instant
 
 INDEX_VERSION = "report-observation-index-2"
@@ -144,15 +150,24 @@ def _published_questions(repo, identity, *, user_id, header=None):
             header = verified_history(repo, identity, user_id)
         except (ValueError, TypeError, KeyError):
             return {}
+    from .monthly_actions import _points
+    from .report_objects import read_multi_period
+
     summary = header.get("multi_period", {}).get("observation_summary", {})
-    selected = {(f["target_id"], f["condition_key"], f["anchor"], f["revision"])
+    if summary.get("action_focus") and "records" not in summary:
+        # Week previews omit rows. Resolve only this verified issue's frozen
+        # observation member, never the current database or a display index.
+        summary = read_multi_period(repo, header, user_id=user_id, fields=("observation_summary",))["observation_summary"]
+    points = _points(summary)
+    selected = {(f["target_id"], f["condition_key"], f["anchor"], f["revision"], f["series_id"])
                 for f in summary.get("action_focus", ())}
     questions = {}
     for action in summary.get("actions", ()):
-        baseline = action.get("restart") or action.get("baseline")
+        baseline = observation_anchor(action)
         if baseline and baseline.get("id") and baseline.get("revision"):
             key = action["target_id"], action["condition_key"], baseline["id"], baseline["revision"]
-            questions[key] = key in selected
+            questions[key] = ((*key, action["series_id"]) in selected
+                              and owns_observation_anchor(action, baseline, points.get(baseline["id"])))
     return questions
 
 
@@ -408,6 +423,12 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
         known = {p["id"]: p for f in old.values() for p in f["points"]}
         for original in previous["observation_actions"]:
             key = original["condition_key"]
+            # A 4.31.0 issue may have attached a real set from a different condition
+            # to a retired question. Do not relay it, even from a valid signed file.
+            anchor = observation_anchor(original)
+            if not anchor or (original.get("restart") and not owns_observation_anchor(
+                    original, anchor, known.get(anchor["id"]))):
+                continue
             action = deepcopy(current.get(key) or original)
             for field in ("followup", "baseline_revision_change", "followup_condition_changes",
                           "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart", "interrupted",
@@ -415,13 +436,13 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 action.pop(field, None)
             bind_action_plan(action, case.get("plan") or [])
             action["prior_observation"] = {"source_id": identity, "cutoff_time": index["cutoff_time"],
-                "kind": previous["scope"]["kind"], "id": original["id"], "baseline": original["baseline"]}
+                "kind": previous["scope"]["kind"], "id": original["id"], "baseline": anchor}
             if case["scope"]["kind"] == "pretraining":
                 action["prior_observation"]["issued_at"] = index.get("report_created_at") or index.get("available_at")
             if original.get("restart"):
                 # A new, signed starting point has a separate question. Never
                 # compare against the retired group or describe it as recovery.
-                action["prior_observation"].update(retired_baseline=original["baseline"], baseline=original["restart"])
+                action["prior_observation"]["retired_baseline"] = original["baseline"]
             observation = action["prior_observation"]
             sources = _question_sources(issued, case["target_id"], key, observation["baseline"], original, verified_questions)
             observation.update(sources=sources, was_focus=any(item["was_focus"] for item in sources))
@@ -434,11 +455,6 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 # The active question is still about the original execution.
                 # Plan order must be checked against that original, too.
                 bind_action_plan(action, case.get("plan") or [])
-            latest = action.get("latest_actual")
-            if (action["status"] in {"baseline_ineligible", "baseline_not_in_current_evidence"}
-                    and latest and latest.get("comparison_eligible") and latest.get("value") is not None
-                    and latest["id"] not in ambiguity(facts[key]["points"])):
-                action["restart"] = latest
             current[key] = action
         case["observation_actions"] = list(current.values())
 
@@ -580,6 +596,14 @@ def _update_action(action, previous, fact, known, case, index):
         action["new_actuals"] = [_point_ref(p) for p in new]
         if ambiguous.get(new[-1]["id"]) != "ambiguous_time":
             action["latest_actual"] = action["new_actuals"][-1]
+
+    def restart_at(candidate):
+        # Peers include other loads and equipment so that intervening records
+        # can break a sequence. Only this fact can restart its own question.
+        if (_record_status(candidate, ambiguous) == "eligible"
+                and candidate in points and observation_condition_key(candidate) == action["condition_key"]):
+            action["restart"] = _point_ref(candidate)
+
     # Only points already in the same target and condition can be anchors.
     # A moved/deleted group must not silently fall back to a nearby original.
     if not anchor or not old:
@@ -587,6 +611,8 @@ def _update_action(action, previous, fact, known, case, index):
         action["status"] = "awaiting_observation" if unscheduled else "baseline_not_in_current_evidence"
         action["baseline"] = baseline
         if not unscheduled:
+            if new:
+                restart_at(new[-1])
             action["baseline_issue"] = "moved_out" if any(
                 row["set_uuid"] == baseline["id"] and row["change_kind"] == "moved_out"
                 for row in case.get("target_attribution_changes", ())
@@ -596,6 +622,8 @@ def _update_action(action, previous, fact, known, case, index):
     if (eligibility == "ineligible" or not _matches_signed(old, anchor, recheck=True)
             or (baseline["revision"] == anchor["revision"] and baseline["value"] != anchor["value"])):
         action.update(status="baseline_ineligible", baseline=baseline)
+        if new:
+            restart_at(new[-1])
         return
     # Already published groups constrain a comparison even if only the final
     # actual is newly visible. Never join around an omitted or withdrawn group.
@@ -635,8 +663,7 @@ def _update_action(action, previous, fact, known, case, index):
     if action.get("historical_additions") or interrupted:
         action["status"] = "incompatible_conditions"
         action["interrupted"] = True
-        if _record_status(new[-1], ambiguous) == "eligible":
-            action["restart"] = _point_ref(new[-1])
+        restart_at(new[-1])
         return
     intervening = [p for p in later if not _same_fields(anchor, p, _IDENTITY)]
     if intervening:
@@ -651,14 +678,12 @@ def _update_action(action, previous, fact, known, case, index):
         if (last["id"] in known or any(p["id"] not in known or not _same_fields(known[p["id"]], p, trace)
                 or _record_status(p, ambiguous) == "ineligible" or _record_status(known[p["id"]], ambiguous) == "ineligible"
                 for p in intervening)):
-            if _record_status(last, ambiguous) == "eligible":
-                action["restart"] = _point_ref(last)
+            restart_at(last)
             return
     statuses = [_record_status(p, ambiguous) for p in later]
     if "ineligible" in statuses or any(not _same_fields(anchor, point, _IDENTITY) for point in new):
         action["status"] = "new_record_ineligible"
-        if statuses[-1] == "eligible":
-            action["restart"] = _point_ref(later[-1])
+        restart_at(later[-1])
         return
     last = later[-1]
     changes = _execution_changes(anchor, later)

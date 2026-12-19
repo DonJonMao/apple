@@ -3,7 +3,11 @@
 from collections import defaultdict
 from itertools import pairwise
 
-from healthzip.analytics.report_observations import exact_reserve
+from healthzip.analytics.report_observations import (
+    exact_reserve,
+    observation_anchor,
+    owns_observation_anchor,
+)
 from healthzip.science.contracts import instant
 
 
@@ -279,7 +283,9 @@ def _focuses(summary):
     selected = []
     questions = defaultdict(list)
     for action in summary["actions"]:
-        anchor = action.get("restart") or action["baseline"]
+        anchor = observation_anchor(action)
+        if not anchor:
+            continue
         questions[action["target_id"], action["exercise_id"], action["set_position"],
                   anchor["id"], anchor["revision"]].append((action, anchor))
     for check in summary["next_checks"]:
@@ -465,6 +471,19 @@ def validate_checks(summary, points):
                  and references(parts) == alerts
                  and parts[0]["text"] == safety_action(points[u] for u in alerts), "safety_reading")
     _require(summary["action_focus"] == _focuses(summary), "focus")
+    # Repeating the selection alone would accept a wrong restart and the
+    # matching wrong index. Resolve selected questions against frozen rows.
+    for action in summary["actions"]:
+        anchor = observation_anchor(action)
+        if not anchor:
+            continue
+        point = points.get(anchor["id"])
+        # A historical baseline may be outside the current report window.
+        # A proposed restart must always have an eligible source here.
+        if point or action.get("restart"):
+            _require(owns_observation_anchor(action, anchor, point), "anchor_source")
+        if action.get("restart"):
+            _require(point["comparison_eligible"] and point["value"] is not None, "restart")
     for scope in scopes:
         validate(scope["checks"], scope["guide"]["next"], [scope])
         if len(scopes) == 1 and not summary.get("other_attempts"):

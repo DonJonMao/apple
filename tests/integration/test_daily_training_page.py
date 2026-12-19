@@ -53,7 +53,7 @@ def ordinary_setup(tmp_path, monkeypatch, *, age=6, history=True, planned=True, 
                     "pain_flag": False, "stop_reason": "target_rir", "started_at": start.isoformat(),
                     "ended_at": (start + timedelta(seconds=30)).isoformat()})
                 rows.append(row)
-            svc.end_session(previous["id"])
+            svc.end_session(previous["id"], ended_at=rows[-1]["ended_at"])
     session = svc.start_session("Synthetic next ordinary", template_id=template["id"] if template else None)
     if template:
         current = svc.get_session(session["id"])["exercises"][0]

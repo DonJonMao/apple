@@ -430,9 +430,8 @@ def import_json_payload(
     )
     result = IncrementalResult(batch_id, source_name)
     try:
-        with repo.transaction():
-            # Serialize lookup and mutation even when two HTTP clients start together.
-            repo.conn.execute("BEGIN IMMEDIATE")
+        # Serialize lookup and mutation even when two HTTP clients start together.
+        with repo.transaction(immediate=True):
             changes = [_decode(source_kind, source_name, kind, item) for kind, item in _iter_payload(payload)]
             anonymous, ambiguous = {}, set()
             for _, _, error, _, upstream, _, key, content in changes:

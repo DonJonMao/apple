@@ -266,6 +266,9 @@ def test_migration_preserves_original_ledger_and_unions_event_multiplicity(tmp_p
                 "UPDATE schema_meta SET value='10' WHERE key='repository_migration_revision'"
             )
             prior = _historical(db)
+            # The fixture owns these legacy writes. The nested visibility edit
+            # must not commit the outer transaction on its behalf.
+            db.conn.commit()
     with closing(Repository(path)) as upgraded:
         assert len(_inventory(upgraded, PAST)) == 3
         assert len(_only(upgraded)["energy_review"]["variants"]) == 3

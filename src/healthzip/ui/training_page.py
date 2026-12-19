@@ -1348,6 +1348,41 @@ def _legacy_history(svc):
                 st.rerun()
 
 
+def _edit_session_history(svc, detail):
+    """Bind input values and revision together, including across Streamlit reruns."""
+    key = "history_session_baseline"
+    identity = detail["session_uuid"] or detail["id"]
+    fields = {"name": ("name", "更正训练名称"), "started_at": ("start", "更正训练开始时间（含时区）")}
+    if detail["session_status"] in {"completed", "aborted"}:
+        fields["ended_at"] = ("end", "更正训练结束时间（含时区）")
+    baseline = st.session_state.get(key)
+    if not baseline or baseline["id"] != identity:
+        baseline = st.session_state[key] = {
+            "id": identity, "revision": detail["revision"],
+            "values": {field: detail.get(field) or "" for field in fields},
+        }
+    if baseline["revision"] != detail["revision"]:
+        st.warning("这场训练已在别处更新。当前输入未保存，请核对最新记录后重新编辑。")
+        if st.button("重新读取训练信息", key=f"refresh_session_{identity}"):
+            del st.session_state[key]
+            st.rerun()
+        return
+    changes = {}
+    for field, (suffix, label) in fields.items():
+        original = baseline["values"][field]
+        value = st.text_input(label, value=original, key=f"history_session_{suffix}_{detail['id']}")
+        if value != original:
+            changes[field] = value
+    if st.button("保存训练信息"):
+        if not changes:
+            st.info("训练信息未改变。")
+        elif any(not changes[k].strip() for k in ("started_at", "ended_at") if k in changes):
+            st.error("请填写包含时区的实际时间，原记录未改。")
+        elif _act(svc.update_session, identity, changes, base_revision=baseline["revision"]):
+            del st.session_state[key]
+            st.rerun()
+
+
 def _history(svc):
     _exchange(svc)
     _legacy_history(svc)
@@ -1418,22 +1453,7 @@ def _history(svc):
                     svc.repo, svc, detail, instance, allow_create=False, key_prefix="history_"
                 )
     with st.expander("训练信息修订与删除"):
-        title = st.text_input(
-            "更正训练名称", value=detail["name"], key=f"history_session_name_{detail['id']}"
-        )
-        start = st.text_input(
-            "更正训练开始时间（含时区）",
-            value=detail.get("started_at") or "",
-            key=f"history_session_start_{detail['id']}",
-        )
-        if st.button("保存训练信息"):
-            if _act(
-                svc.update_session,
-                selected,
-                {"name": title, "started_at": start},
-                base_revision=detail["revision"],
-            ):
-                st.rerun()
+        _edit_session_history(svc, detail)
         key = f"delete_{selected}_{detail['revision']}_{detail['child_digest']}"
         if not detail.get("deleted_at") and st.button("删除此训练（可撤销）", key=key):
             if _act(svc.delete_session, selected, base_revision=detail["revision"],
@@ -1451,13 +1471,10 @@ def _history(svc):
             st.caption(f"{event['recorded_at']} · {event['action']} · {event['status']}")
             if event["entity_type"] in {"set", "session"} and event["status"] == "applied":
                 if st.button("撤销此操作", key="undo_" + event["event_id"]):
-                    current = (
-                        svc.get_set(event["entity_id"])
-                        if event["entity_type"] == "set"
-                        else svc.get_session(event["entity_id"])
-                    )
-                    _act(svc.undo_event, event["event_id"], base_revision=current["revision"])
-                    st.rerun()
+                    # History selects an immutable event. The service proves that the
+                    # inverse is still safe under the write lock, even after a rerun.
+                    if _act(svc.undo_event, event["event_id"], base_revision=None):
+                        st.rerun()
 
 
 def _conflicts(svc):

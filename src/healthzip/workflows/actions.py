@@ -538,7 +538,7 @@ def save_feedback(repo, action_id, status, notes, result, *, event_id, actual_st
     execution = _json({"started_at": start.isoformat() if start else None, "ended_at": stop.isoformat() if stop else None,
                        "time_status": "reported" if start else "unknown", "source": "user_feedback"})
     serialized = _json(result) if result else None
-    with repo.transaction():
+    with repo.transaction(immediate=True):
         existing = repo.one("SELECT action_id,status,notes,result_json,execution_json FROM review_action_event WHERE event_id=?", (event_id,))
         if existing:
             if tuple(existing) != (action_id, status, notes, serialized, execution):

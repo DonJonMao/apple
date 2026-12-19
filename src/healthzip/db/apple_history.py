@@ -189,8 +189,7 @@ def pending_weights(repo):
 
 def resolve_weight(repo, token, choice):
     """Only the reviewed versions may be accepted. Previously rejected bytes stay archived."""
-    with repo.transaction() as conn:
-        conn.execute("BEGIN IMMEDIATE")
+    with repo.transaction(immediate=True) as conn:
         group = next((g for g in pending_weights(repo) if g["token"] == token), None)
         if not group:
             raise ValueError("stale_weight_review")

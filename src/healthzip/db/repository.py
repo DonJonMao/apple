@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional, Union
+from uuid import uuid4
 
 from healthzip.normalize import stable_fingerprint
 
@@ -23,6 +24,32 @@ def _json(value: Any) -> str:
     return json.dumps(
         value if value is not None else {}, ensure_ascii=False, sort_keys=True, default=str
     )
+
+
+@contextmanager
+def connection_transaction(conn: sqlite3.Connection, *, immediate: bool = False):
+    """Own the transaction from entry or isolate just this call in a savepoint."""
+    if not conn.in_transaction:
+        try:
+            conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
+            yield conn
+            conn.commit()
+        except BaseException:
+            # COMMIT itself can fail while the connection still holds the writer lock.
+            conn.rollback()
+            raise
+        return
+
+    token = "nested_" + uuid4().hex
+    conn.execute(f"SAVEPOINT {token}")
+    try:
+        yield conn
+        conn.execute(f"RELEASE SAVEPOINT {token}")
+    except BaseException:
+        if conn.in_transaction:  # Some SQLite errors abort the entire transaction.
+            conn.execute(f"ROLLBACK TO SAVEPOINT {token}")
+            conn.execute(f"RELEASE SAVEPOINT {token}")
+        raise
 
 
 class Repository:
@@ -207,14 +234,8 @@ class Repository:
     def close(self) -> None:
         self.conn.close()
 
-    @contextmanager
-    def transaction(self):
-        try:
-            yield self.conn
-            self.conn.commit()
-        except BaseException:
-            self.conn.rollback()
-            raise
+    def transaction(self, *, immediate: bool = False):
+        return connection_transaction(self.conn, immediate=immediate)
 
     def create_batch(
         self,
@@ -868,7 +889,7 @@ class Repository:
         }
         payload_hash = stable_fingerprint(payload)
         request_key = "legacy_quick:" + client_event_id if client_event_id else None
-        with self.transaction():
+        with self.transaction(immediate=True):
             if request_key:
                 prior = self.one("SELECT * FROM training_event WHERE event_id=?", (request_key,))
                 if prior:

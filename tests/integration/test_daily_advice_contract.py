@@ -43,7 +43,7 @@ def add_past_actuals(svc, condition, monkeypatch, *, age=2, reference=None, fail
                 "started_at": started.isoformat(), "ended_at": (started + timedelta(seconds=30)).isoformat()},
                 base_revision=row["revision"])
             rows.append(row)
-        svc.end_session(parent["id"])
+        svc.end_session(parent["id"], ended_at=rows[-1]["ended_at"])
     return parent, item, rows
 
 

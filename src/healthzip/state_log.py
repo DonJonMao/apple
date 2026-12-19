@@ -127,9 +127,7 @@ def save_state(repo, *, observed_at=None, fatigue=None, soreness=None, pain=None
                         "muscle": label, "side": laterality, "location": detail,
                         "action_scope_json": json.dumps(association, sort_keys=True) if key == "pain" and association else None,
                         "movement_impact": movement_impact if key == "pain" else None})
-    with repo.transaction():
-        if not repo.conn.in_transaction:
-            repo.conn.execute("BEGIN IMMEDIATE")
+    with repo.transaction(immediate=True):
         previous = {row["fingerprint"]: row for row in repo.rows(
             "SELECT * FROM subjective_log WHERE fingerprint IN (?,?,?)",
             (primary, "state-soreness:" + identity, "state-pain:" + identity))}
