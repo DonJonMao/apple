@@ -2721,7 +2721,8 @@ class TrainingService:
             # Project the same availability-safe stream, including tombstones,
             # conflict decisions and nested child snapshots. Summary replay does
             # not need request/before payloads or complete equipment metadata.
-            fields = ("id", "set_uuid", "session_id", "ended_at", "started_at", "completion_state",
+            fields = ("id", "set_uuid", "session_id", "revision", "set_number", "exercise_name",
+                      "ended_at", "started_at", "completion_state",
                       "set_type", "session_exercise_id", "deleted_at", "session_status", "sets")
             projection = ",".join(f"'{name}'," + (
                 "coalesce(json_extract(after_json,'$.sets'),json('[]'))" if name == "sets"
