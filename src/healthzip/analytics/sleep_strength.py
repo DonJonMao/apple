@@ -19,12 +19,13 @@ from healthzip.science.state import (
     period_statistics,
     seconds,
     sleep_intervals,
+    stream_key,
     subtract_intervals,
 )
 
 from .body_metrics import _rows
 
-VERSION = "pretraining-sleep-original-work-set-1.4"
+VERSION = "pretraining-sleep-original-work-set-1.5"
 RELATIONSHIP = "sleep_before_same_load_original_work_position_actual_repetitions"
 
 # Eligibility limits for an implementation shortcut, never analysis limits.
@@ -315,6 +316,41 @@ def _training_sleep_intervals(raw, lower, end, started, protocol, index):
             for item in index[protocol] if item["end"] > first and item["start"] < started]
 
 
+def _sleep_total(intervals):
+    asleep = [(i["start"], i["end"]) for i in intervals if i["stage"] in ASLEEP]
+    awake = [(i["start"], i["end"]) for i in intervals if i["stage"] == "awake"]
+    if not asleep:
+        return None
+    return seconds(subtract_intervals(asleep, awake)) / 60
+
+
+def _sleep_window(repo, intervals, started, protocol, sources, history):
+    """Resolve both clocks once per start/stream, including later corrections and deletions."""
+    first = started - timedelta(hours=24)
+    if started not in history:
+        history[started] = _rows(repo, "health_sample", ["sleep_stage"], first, started,
+                                 started.isoformat(), sources)
+    known = [r for r in history[started] if stream_key(r) == protocol
+             and "unknown" not in str(r.get("temporal_provenance", ""))]
+    current = {i["row"]["id"]: i for i in intervals}
+    previous = [current[r["id"]] for r in known if r["id"] in current and current[r["id"]]["row"] == r]
+    if len(previous) != len(known):
+        # The current cutoff need not contain a superseded interval.
+        previous = sleep_intervals(known, first, started, {"primary_sleep_stream": protocol}, include_awake=True)[0]
+
+    def revisions(items):
+        return [{"record_ref": i["row"]["id"], "available_at": i["row"]["available_at"],
+                 "revision_sha256": canonical_hash(i["row"])} for i in items]
+
+    return {"sleep_24h_observed_minutes": _sleep_total(intervals),
+            "sleep_24h_source_record_ids": sorted(current),
+            "sleep_24h_observed_revisions": revisions(intervals),
+            "sleep_24h_timing_unknown": any("unknown" in str(i["row"].get("temporal_provenance", ""))
+                                            for i in intervals),
+            "sleep_24h_known_minutes": _sleep_total(previous),
+            "sleep_24h_known_revisions": revisions(previous)}
+
+
 def _pretraining_episode_matches(episodes, started, cache):
     """Reuse pure time matching within one build, retaining episode order."""
     by_start = cache.setdefault("by_start", {})
@@ -370,7 +406,7 @@ def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_e
     session_map = {str(s["id"]): s for s in sessions}
     output, all_exclusions, candidate_refs, paired_refs = [], [], {}, {}
     sleep_by_start_and_protocol, reference_by_episode, interval_index = {}, {}, {}
-    episode_matches = {}
+    episode_matches, history = {}, {}
     for series in strength:
         if series.get("set_type") != "work" or series.get("measurement_mode", "repetitions") != "repetitions":
             continue
@@ -448,11 +484,8 @@ def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_e
                 sleep_key = (started, protocol)
                 if sleep_key not in sleep_by_start_and_protocol:
                     intervals = _training_sleep_intervals(raw, lower, end, started, protocol, interval_index)
-                    asleep = [(item["start"], item["end"]) for item in intervals if item["stage"] in ASLEEP]
-                    awake = [(item["start"], item["end"]) for item in intervals if item["stage"] == "awake"]
-                    sleep_by_start_and_protocol[sleep_key] = (seconds(subtract_intervals(asleep, awake)) / 60,
-                        sorted({str(item["row"]["id"]) for item in intervals}))
-                sleep_24h_minutes, sleep_24h_ids = sleep_by_start_and_protocol[sleep_key]
+                    sleep_by_start_and_protocol[sleep_key] = _sleep_window(
+                        repo, intervals, started, protocol, source_filter, history)
                 row = {"record_refs": refs, "source_record_id": point.get("source_record_id"),
                     "session_id": point["session_id"], "date": point.get("date"),
                     "training_started_at": at, "training_ended_at": session_map.get(str(point["session_id"]), {}).get("ended_at"),
@@ -468,8 +501,7 @@ def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_e
                     "sleep_declaration": confirmation,
                     "review_only": known is not True or bool(confirmation and instant(confirmation["saved_at"]) > started),
                     "sleep_confirmation_known_before_training": (instant(confirmation["saved_at"]) <= started if confirmation else None),
-                    "sleep_24h_observed_minutes": sleep_24h_minutes,
-                    "sleep_24h_source_record_ids": list(sleep_24h_ids),
+                    **isolated_copy(sleep_by_start_and_protocol[sleep_key]),
                     "sleep_classification": episode["classification"], "sleep_episode_complete": episode["episode_complete"],
                     "sleep_protocol": episode["protocol"], "sleep_observation_text": _sleep_observation_text(episode, at),
                     "reference": reference, "classification": reference["position"],

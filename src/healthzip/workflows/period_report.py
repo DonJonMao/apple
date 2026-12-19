@@ -1194,7 +1194,12 @@ def _calendar_coverage_lines(multi):
 
 def _sleep_strength_lines(multi, receipts):
     """Render the predeclared comparison, preserving period denominators."""
-    from .report_reading import rir_label, sleep_confirmation_label, sleep_declaration_label
+    from .report_reading import (
+        rir_label,
+        sleep_confirmation_label,
+        sleep_declaration_label,
+        sleep_window_label,
+    )
     lines = []
     scoped_limits = {}
     declarations = {}
@@ -1214,7 +1219,7 @@ def _sleep_strength_lines(multi, receipts):
         for group in groups:
             lines += ["", group["summary"], ""]
             if group.get("rows"):
-                lines += ["|训练日期|练前睡眠|个人前置参考中位数／差|实际次数／RIR|原观测与用户确认|前24小时已记录总量|",
+                lines += ["|训练日期|练前睡眠|个人前置参考中位数／差|实际次数／RIR|所选片段的可见性与用户确认|前24小时同来源睡眠总量|",
                     "|---|---|---|---|---|---|"]
                 for row in group["rows"]:
                     reference = row.get("reference") or {}
@@ -1228,8 +1233,7 @@ def _sleep_strength_lines(multi, receipts):
                     if row.get("sleep_declaration"):
                         visible += "；" + sleep_confirmation_label(row, zone)
                     sleep = row.get("sleep_observation_text") or f"{row['sleep_minutes']:g} min（完整性见原记录）"
-                    total = row.get("sleep_24h_observed_minutes")
-                    total_text = f"{total:g} 分钟（同来源，不等同主睡眠片段）" if total is not None else "历史未单列"
+                    total_text = sleep_window_label(row)
                     lines.append(f"|{row['date']}|{sleep}|{baseline_text}|{row['reps']:g} 次／{rir_label(row)}|{visible}|{total_text}|")
             # Pool presentation only when the exact limitation and its method,
             # physical condition, source and sleep definition agree. Windows

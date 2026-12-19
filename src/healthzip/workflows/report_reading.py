@@ -1378,6 +1378,25 @@ def rir_label(point):
     return "未填"
 
 
+def sleep_window_label(row):
+    """Keep pretraining availability separate from the issued retrospective total."""
+    total = row.get("sleep_24h_observed_minutes")
+    if total is None:
+        return "未单列总量"
+    known = row.get("sleep_24h_known_minutes")
+    timing = f"练前已知 {known:g} 分钟" if known is not None else "练前已知量无法核实"
+    timing += f"。截止回看 {total:g} 分钟（同来源，含所选片段）"
+    if row.get("sleep_24h_timing_unknown"):
+        timing += "，部分记录的可见时点未知"
+    elif known is not None and total != known:
+        before = {r["revision_sha256"] for r in row["sleep_24h_known_revisions"]}
+        after = {r["revision_sha256"] for r in row["sleep_24h_observed_revisions"]}
+        difference = total - known
+        timing += (f"，含事后补入 {difference:g} 分钟" if difference > 0 and before < after
+                   else f"，事后修订净变化 {difference:+g} 分钟")
+    return timing
+
+
 def sleep_confirmation_label(row, timezone_name):
     """Keep the observation clock distinct from an explicit user's save."""
     from healthzip.analytics.display_format import local_timestamp

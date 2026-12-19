@@ -1113,7 +1113,7 @@ def _render_sleep_strength_observations(repo, report, multi, key):
         if st.session_state.get(requested) != fact_id:
             continue
         from healthzip.workflows.report_objects import read_multi_period
-        from healthzip.workflows.report_reading import rir_label
+        from healthzip.workflows.report_reading import rir_label, sleep_window_label
 
         frozen = read_multi_period(repo, report, fields=(metric_key, "raw_training_records"))
         detail = next((item for item in ((frozen.get(metric_key) or {}).get("value") or {}).get("groups", [])
@@ -1141,8 +1141,8 @@ def _render_sleep_strength_observations(repo, report, multi, key):
                     "与参考差分钟": reference.get("difference_from_median_minutes"),
                     "实际次数": row["reps"], "RIR": rir_label(row),
                     "用户确认": sleep_confirmation_label(row, zone),
-                    "前24小时已记录总量（分钟，同来源）": row.get("sleep_24h_observed_minutes"),
-                    "练前可见": "已可见" if row.get("known_before_training") is True
+                    "前24小时同来源睡眠总量": sleep_window_label(row),
+                    "所选片段练前可见": "已可见" if row.get("known_before_training") is True
                         else "当时不可见，回顾补录" if row.get("known_before_training") is False else "未知"})
             st.dataframe(table, hide_index=True)
             chosen = st.selectbox("这条观察中的实际训练与睡眠", range(len(rows)),
@@ -1158,7 +1158,7 @@ def _render_sleep_strength_observations(repo, report, multi, key):
             if row.get("sleep_declaration"):
                 st.caption(sleep_confirmation_label(row, zone))
             if row.get("sleep_24h_observed_minutes") is not None:
-                st.caption(f"前24小时已记录总量 {row['sleep_24h_observed_minutes']:g} 分钟（同来源）；与所选主睡眠片段分别计算。")
+                st.caption("前24小时同来源睡眠总量 · " + sleep_window_label(row))
             protocol = row.get("sleep_protocol") or []
             if protocol:
                 st.caption("睡眠来源：" + " / ".join(str(value or "未记录") for value in protocol))
