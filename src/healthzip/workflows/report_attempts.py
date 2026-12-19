@@ -57,7 +57,11 @@ def restriction_events(points):
     return sorted(events, key=lambda e: instant(e["occurred_at"]))
 
 
-def stopped_sets(raw, window):
+def stopped_sets(raw, window, *, service=None):
+    from healthzip.analytics.muscle_judgment import _condition
+    from healthzip.analytics.training_performance import _historical_goal
+
+    cache = {}
     first, end = map(instant, (window["start"], window["observed_end"]))
     zone = ZoneInfo(window["timezone"])
     for source in with_work_positions(raw):
@@ -107,10 +111,12 @@ def stopped_sets(raw, window):
             date=local.date().isoformat(),
             local_time=local.strftime("%H:%M"),
             mode=mode,
-            condition={k: row.get(k) for k in (
-                "side", "equipment_instance_id", "settings", "definition_version",
-                "repetition_semantics", "measurement_mode", "rom_protocol", "load_basis",
-            )},
+            condition=_condition(row),
+            display_exercise=row["exercise_name"],
+            phase="attempt",
+            target_ids=_historical_goal(
+                service, dict(row, event_start=row.get("started_at"), event_end=when), cache, None
+            )["target_ids"] if service else [],
             unit=unit,
             value=finite(row.get(field)),
             load=finite(row.get("load_value")),
@@ -164,6 +170,20 @@ def _task(point):
     )
 
 
+def _later_completion(event, actual):
+    """A valid later result must prove the very same mechanical task."""
+    return bool(
+        actual["comparison_eligible"]
+        and actual["value"] is not None
+        and event["set_position"] is not None
+        and actual["condition_id"] == event["condition_id"]
+        and (event["load_basis"] != "plates_per_side_kg" or event["external_total_kg"] is not None)
+        and actual["load_value"] == event["load_value"]
+        and actual["load_unit"] == event["load_unit"]
+        and instant(actual["occurred_at"]) > instant(event["occurred_at"])
+    )
+
+
 def annotate_stopped_sets(summary, attempts, mark):
     """An unresolved attempt takes precedence over an older increase, only for its own task."""
     graph = summary.get("graph")
@@ -185,7 +205,8 @@ def annotate_stopped_sets(summary, attempts, mark):
         for row in scope["rows"]:
             for ref in [*row["refs"], *row["last"]["refs"]]:
                 groups[_task(marks[ref])].add(ref)
-        related = [a for a in attempts if _task(a) in groups]
+        related = [a for a in attempts if _task(a) in groups
+                   and scope["target_id"] in (a["target_ids"] or [None])]
         for a in related:
             marks[a["id"]] = mark(a)
             groups[_task(a)].add(a["id"])
@@ -223,21 +244,20 @@ def annotate_stopped_sets(summary, attempts, mark):
                     continue
                 aborted = p.get("completion_state") == "aborted"
                 pending = instant(p["occurred_at"]) == latest
+                resolved = any(_later_completion(p, marks[i]) for i in ordered)
+                historical = not pending and not resolved
                 if aborted:
-                    pending = not any(
-                        marks[i]["comparison_eligible"]
-                        and marks[i]["load_value"] == p["load_value"]
-                        and marks[i]["load_unit"] == p["load_unit"]
-                        and marks[i]["condition_id"] == p["condition_id"]
-                        and instant(marks[i]["occurred_at"]) > instant(p["occurred_at"])
-                        for i in ordered
-                    )
+                    pending = not resolved
                 if not aborted and (not pending or ref not in events):
+                    if historical and ref in events:
+                        notes[ref] = notes.get(ref, "") + f"{events[ref]['when']} 的限制尚无同条件完成记录可核对。"
                     continue
                 shown.add(ref)
                 previous = marks.get(valid)
                 same = bool(previous and previous["date"] == p["date"])
                 detail = _when(p, same) + " " + _describe(p)
+                if historical:
+                    detail += "历史尝试待核对，不能据此判断当前仍有不适。"
                 finding = detail
                 if event := events.get(ref):
                     prefix = event["note"]
@@ -252,7 +272,7 @@ def annotate_stopped_sets(summary, attempts, mark):
                 if pending:
                     active[ref] = p
                 notes[ref] = finding + comparison
-                alerts.append(dict(active=pending, refs=[i for i in (ref, valid) if i], note=detail + comparison))
+                alerts.append(dict(active=pending, historical=historical, refs=[i for i in (ref, valid) if i], note=detail + comparison))
         if alerts:
             from .report_graph import _layout_tracks
 
@@ -262,8 +282,9 @@ def annotate_stopped_sets(summary, attempts, mark):
             # A short highlight replaces the scope title in the reader.
             # Keep the warning visible when a later stop is still unresolved.
             scope.pop("highlight", None)
+            current = any(a["active"] and not a["historical"] for a in alerts)
             for mode, title in scope["titles"].items():
-                scope["titles"][mode] = "最近尝试受限 · " + title
+                scope["titles"][mode] = ("最近尝试受限 · " if current else "历史尝试待核 · ") + title
             scope["latest_attempt"] = max(
                 (marks[a["refs"][0]]["date"] for a in alerts if a["active"])
             )
@@ -274,20 +295,20 @@ def annotate_stopped_sets(summary, attempts, mark):
     for a in attempts:
         if a["id"] not in shown:
             p = mark(a)
-            notes[a["id"]] = _when(p) + " " + _describe(p)
+            from healthzip.analytics.muscle_judgment import _target_metadata
+
+            meta = _target_metadata()
+            targets = a["target_ids"]
+            target = targets[0] if len(targets) == 1 else None
+            label = meta.get(target, {}).get("label_zh")
+            heading = f"{label} · 仅尝试" if label else "另有尝试"
+            notes[a["id"]] = heading + " · " + _when(p) + " " + _describe(p)
             active[a["id"]] = p
             if graph:
                 graph["marks"][a["id"]] = p
-                # No completed series in this scope. Preserve the separate session without
-                # folding the attempt into a muscle's statistics or selecting a surrogate.
-                first = graph["scopes"][0]
-                first.setdefault("attempts", []).append(
-                    dict(active=True, refs=[a["id"]], note="另有尝试 · " + notes[a["id"]])
-                )
-                first["guide"].update(
-                    next="先核对另列的中止尝试，暂不据此前成绩进阶。",
-                    change="有新的可比完成记录后再评估受限组，其他动作分别看。",
-                )
+            summary.setdefault("other_attempts", []).append(
+                dict(target_id=target, active=True, refs=[a["id"]], note=notes[a["id"]])
+            )
     if notes:
         if not summary.get("brief_claims"):
             summary["before_attempts"] = brief["finding"]

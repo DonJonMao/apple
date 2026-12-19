@@ -511,10 +511,13 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         captured = multi_period.pop("target_attribution_corrections", {})
         # Include plan instances and every original (also those outside the
         # model projection). Check actual evidence as well as revision clocks.
+        from healthzip.training.service import TrainingService
+
         from .report_attempts import annotate_stopped_sets, stopped_sets
         from .report_graph import _mark
 
-        attempts = list(stopped_sets(multi_period.get("raw_training_records", ()), payload["report_window"]))
+        attempts = list(stopped_sets(multi_period.get("raw_training_records", ()), payload["report_window"],
+                                     service=TrainingService(repo)))
         payload["fact_evidence"] = canonical_hash([attempts,
             payload.get("report_window"), multi_period.get("report_plan"),
             [(case["target_id"], case["evidence_digest"]) for case in cases], ordinary])

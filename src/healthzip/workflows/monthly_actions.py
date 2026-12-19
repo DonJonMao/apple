@@ -230,7 +230,10 @@ def _safety(alerts, points, text):
             position=p["set_position"],
             series_id=p.get("series_id") or p["session_exercise_id"],
         )
-        tracks.append(_track(row, target, ids, points))
+        track = _track(row, target, ids[:1], points)
+        if ids[1:]:
+            track["background"] = _track(row, target, ids[1:], points)
+        tracks.append(track)
     return [dict(text=text, tracks=tracks, kind="safety")]
 
 
@@ -254,11 +257,10 @@ def bind_checks(summary):
         if group:
             alerts.extend(group)
             scope["checks"] = _safety(group, points, scope["guide"]["next"])
-    if not scopes:
-        alerts = [(None, [p["id"]]) for p in summary.get("stopped_sets", ())]
+    alerts.extend((a["target_id"], a["refs"]) for a in summary.get("other_attempts", ()))
     if alerts:
         summary["next_checks"] = _safety(alerts, points, brief["action"])
-        if len(scopes) == 1:
+        if len(scopes) == 1 and not summary.get("other_attempts"):
             scopes[0]["checks"] = summary["next_checks"]
             scopes[0]["guide"].update(next=brief["action"], change=brief["update"])
     if "next_checks" not in summary:
@@ -329,14 +331,21 @@ def validate_checks(summary, points):
                 ):
                     _require(tr[k] == [p[attr] for p in values], k)
                 if field == "safety":
+                    event = values[0]
+                    _require(len(ids) == 1, "safety_source")
+                    if event.get("completion_state") == "aborted":
+                        targets = event["target_ids"]
+                        _require(tr["target_id"] in targets if len(targets) == 1 else
+                                 tr["target_id"] is None or tr["target_id"] in targets, "attempt_target")
                     _require(
                         any(
-                            a["active"] and a["refs"] == ids
+                            a["active"] and a["refs"] == [*ids, *tr.get("background", {}).get("refs", ())]
                             for scope in context
                             if tr["target_id"] == scope["target_id"]
                             for a in scope.get("attempts", ())
                         )
-                        or (not scopes and ids[0] in {p["id"] for p in summary["stopped_sets"]}),
+                        or any(a["refs"] == ids and tr["target_id"] == a["target_id"]
+                               for a in summary.get("other_attempts", ())),
                         "safety",
                     )
                     continue
@@ -378,7 +387,7 @@ def validate_checks(summary, points):
     validate(parts, summary["brief"]["action"], scopes)
     for scope in scopes:
         validate(scope["checks"], scope["guide"]["next"], [scope])
-        if len(scopes) == 1:
+        if len(scopes) == 1 and not summary.get("other_attempts"):
             _require(scope["checks"] == parts, "local_choice")
         if scope["guide"].get("execution_change") and not any(
             a["active"] for a in scope.get("attempts", ())

@@ -472,7 +472,10 @@ def expected_actions(folder, raw, parts):
         assert text in REMINDERS, text
         return [[]]
     if field == "safety":
-        rows = [r for c in active for r in reversed(c[-2:])]
+        rows = [c[-1] for c in active]
+        # Prior normal work is separately identified, never an affected set.
+        for track, history in zip(p["tracks"], active, strict=True):
+            assert track.get("background", {}).get("refs", []) == identifiers(history[-2:-1])
         assert rows and all(name(c[-1]) in text for c in active), text
     elif field == "task":
         rows = task_sources(tracks)

@@ -345,10 +345,7 @@ def _mark(point):
         side=(point.get("condition") or point).get("side"),
         equipment_instance_id=(point.get("condition") or point).get("equipment_instance_id"),
         load_value=point.get("load"),
-        condition_id=canonical_hash({k: (point.get("condition") or {}).get(k) for k in (
-            "side", "equipment_instance_id", "settings", "definition_version",
-            "repetition_semantics", "measurement_mode", "rom_protocol", "load_basis",
-        )}),
+        condition_id=canonical_hash(point.get("condition") or {}),
         rest_protocol=((point.get("condition") or {}).get("protocol") or {}).get("rest_protocol")
         if isinstance((point.get("condition") or {}).get("protocol"), dict) else None,
         rir_label=rir_label(point) if point.get("rpe") is None else f"RPE {point['rpe']:g}",
@@ -360,6 +357,15 @@ def _mark(point):
         unit=outcome_unit_label(point["unit"]),
         rir=point.get("rir") if not point.get("rir_interval") else None,
     )
+    if row["load_basis"] == "plates_per_side_kg":
+        from healthzip.training.semantics import load_semantics
+
+        condition = point.get("condition") or {}
+        total = load_semantics(row["load_value"], row["load_unit"], row["load_basis"],
+                               symmetric_loading=condition.get("symmetric_loading"),
+                               effective_bar_mass_kg=condition.get("effective_bar_mass_kg"))["external_total_kg"]
+        row["external_total_kg"] = total
+        row["load"] += f"（外重 {total:g} kg）" if total is not None else "（外重待核）"
     return row
 
 
