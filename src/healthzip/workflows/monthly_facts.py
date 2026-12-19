@@ -528,6 +528,8 @@ class _Document:
             if selected := claim.get("run_refs"):
                 require(set(ids) == set(selected), "claim_range")
                 ids = selected
+            if kind in {"task", "distribution", "decline", "order", "coverage", "companion", "event"}:
+                require((kind, tuple(ids), claim["text"]) in self.readings, "statement_subject")
             key = (
                 self.tasks.get(frozenset(ids))
                 if kind in {"task", "distribution", "companion"}
@@ -604,6 +606,51 @@ class _Document:
         for role, parts in self.layout.items():
             require("".join(p["text"] for p in parts) == brief[role], "layout_" + role)
 
+    def verify_readings(self, marks):
+        """Recreate the allowed (statement, ordered contributors) from checked points.
+
+        Graph decorators, including session notes, are added after task selection.
+        Only those explicit user annotations are outside the computed reading.
+        """
+        from .recorded_progress import recorded_progress
+        from .report_synthesis import _coverage, scope_finding
+        from .work_inventory import _highlights, _task_finding, local_findings, supplements
+
+        scopes = self.graph.get("scopes", [])
+        allowed = set()
+        for scope in scopes:
+            computed = recorded_progress(scope["rows"], self.points, marks)
+            actual = [
+                {**item, "rows": [
+                    {k: v for k, v in visit.items() if k not in {"session_note", "session_revision"}}
+                    for visit in item["rows"]
+                ]}
+                for item in scope.get("progress", ())
+            ]
+            tables = {t["exercise_id"]: t for t in scope["tables"]}
+            for item in computed:
+                if item["kind"] == "restricted":
+                    item["restriction_note"] = _coverage(tables[item["exercise_id"]])
+            consistent = actual == computed
+            self.scope(scope)
+            require(consistent, "progress_reading")
+            if "unrestricted_titles" in scope:
+                scope = dict(scope, titles=scope["unrestricted_titles"])
+                if prior := scope.get("prior_decline"):
+                    scope["highlight"] = prior
+            if scope.get("synthesis") in {"distribution", "progress"} and len(computed) == 1:
+                allowed.add(("task", tuple(computed[0]["refs"]), scope_finding(scope, "month")))
+            lines = [_task_finding(scope, task) for task in computed]
+            for line in [*lines, *local_findings(scope), *supplements(scope)]:
+                if ids := line.get("run_refs"):
+                    for prefix in ("", scope["label"] + "｜"):
+                        allowed.add((line["kind"], tuple(ids), prefix + line["text"]))
+        self.readings = allowed
+        if self.graph:
+            overview = self.summary["overview"]
+            require(self.graph["overview"] == overview and
+                    overview["highlights"] == _highlights(scopes), "overview_reading")
+
     def build(self):
         if self.graph:
             require(self.graph["version"] == GRAPH_VERSION, "graph_version")
@@ -634,8 +681,7 @@ class _Document:
                 ),
                 "mark",
             )
-        for scope in self.graph.get("scopes", ()):
-            self.scope(scope)
+        self.verify_readings(marks)
         for entry in self.graph.get("overview", {}).get("highlights", ()):
             ids = entry["refs"]
             if not ids:

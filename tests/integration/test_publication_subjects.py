@@ -1,0 +1,101 @@
+"""Faults before and after document composition must not be publishable."""
+
+from contextlib import closing
+from unittest.mock import patch
+
+import pytest
+
+from healthzip.db.repository import Repository
+from healthzip.workflows import monthly_facts
+from healthzip.workflows.period_report import create_report, load_report
+from tests.integration.test_highlight_scope_4292 import RDL, SQUAT
+from tests.integration.test_highlight_scope_4292 import sign as sign
+from tests.report_fixture_421 import _clock
+
+
+@pytest.mark.parametrize("damage", ["swap", "quantity", "overview", "progress", "sealed"])
+def test_independent_statement_membership_and_atomic_retry(sign, tmp_path, damage):
+    history = [
+        (day, [(SQUAT, 77, [5 + i] * 3), (RDL, 64, [12 - i] * 3)])
+        for i, day in enumerate((2, 8, 15, 22))
+    ]
+    sign(history)
+    cutoff = "2026-12-03T15:00:00+08:00"
+    original = monthly_facts.freeze_document
+    with (
+        closing(Repository(tmp_path / "cases.db")) as repo,
+        patch("healthzip.workflows.period_report.datetime", _clock(cutoff)),
+    ):
+
+        def ledger():
+            return [
+                tuple(r)
+                for r in repo.rows(
+                    "SELECT set_uuid, revision, exercise_id, reps, load_value FROM strength_set ORDER BY ended_at"
+                )
+            ]
+
+        sql = ledger()
+        assert len(sql) == 24
+        sources = {r[0]: r[2:] for r in sql}
+
+        def check(summary):
+            claims = [c for c in summary["brief_claims"] if c.get("kind") == "task"]
+            assert len(claims) == 2
+            for c in claims:
+                (ex,) = {sources[u][0] for u in c["run_refs"]}
+                assert c["run_refs"] == [r[0] for r in sql if r[2] == ex]
+                assert (
+                    ("77 kg" in c["text"] and "5→8" in c["text"])
+                    if ex == SQUAT
+                    else (ex == RDL and "64 kg" in c["text"] and "12→9" in c["text"])
+                )
+            return claims
+
+        def sabotage(summary, *args):
+            a, b = check(summary)
+            if damage == "swap":
+                a["text"], b["text"] = b["text"], a["text"]
+            elif damage == "quantity":
+                c = next(c for c in (a, b) if "77 kg" in c["text"])
+                c["text"] = c["text"].replace("77 kg", "177 kg")
+            elif damage == "overview":
+                x, y = summary["graph"]["overview"]["highlights"]
+                x["refs"], y["refs"] = y["refs"], x["refs"]
+            elif damage == "progress":
+                summary["graph"]["scopes"][0]["progress"][0]["title"] += "错误"
+            summary["brief"]["finding"] = "".join(
+                c["text"] for c in summary["brief_claims"] if c["role"] == "finding"
+            )
+            original(summary, *args)
+            if damage == "sealed":
+                summary["brief"]["finding"] += "封印后修改"
+
+        def publish():
+            return create_report(
+                repo,
+                {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"},
+                period="month",
+                report_month="2026-11",
+                request_id="semantic-retry",
+                knowledge_root=".local/knowledge",
+            )
+
+        old_id, old_text = repo.one("SELECT report_id, markdown FROM joint_period_report")
+        before = repo.one("SELECT count(*) FROM report_content_object")[0]
+        with (
+            patch.object(monthly_facts, "freeze_document", sabotage),
+            pytest.raises(
+                ValueError,
+                match="monthly_fact_(statement_subject|overview_reading|progress_reading|changed_after_validation)",
+            ),
+        ):
+            publish()
+        assert repo.one("SELECT count(*) FROM report_content_object")[0] == before
+        assert repo.one("SELECT count(*) FROM joint_period_report")[0] == 1
+        new = publish()
+        check(new["multi_period"]["observation_summary"])
+        assert new["report_id"] != old_id and publish()["report_id"] == new["report_id"]
+        assert repo.one("SELECT count(*) FROM joint_period_report")[0] == 2
+        assert load_report(repo, old_id)["markdown"] == old_text
+        assert ledger() == sql

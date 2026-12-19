@@ -281,7 +281,9 @@ def annotate_stopped_sets(summary, attempts, mark):
         if any(a["active"] for a in alerts):
             # A short highlight replaces the scope title in the reader.
             # Keep the warning visible when a later stop is still unresolved.
-            scope.pop("highlight", None)
+            if highlight := scope.pop("highlight", None):
+                scope["prior_decline"] = highlight
+            scope["unrestricted_titles"] = scope["titles"].copy()
             current = any(a["active"] and not a["historical"] for a in alerts)
             for mode, title in scope["titles"].items():
                 scope["titles"][mode] = ("最近尝试受限 · " if current else "历史尝试待核 · ") + title

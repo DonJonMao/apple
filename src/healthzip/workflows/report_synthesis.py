@@ -948,6 +948,11 @@ def compact_retest(scope, brief, claims, actions, marks, weekly):
     )
 
 
+def scope_finding(scope, mode):
+    prefix = scope["label"] + "｜组位分化。" if scope.get("synthesis") == "distribution" else ""
+    return prefix + scope["titles"][mode].rstrip("。") + "。" + scope["notes"].get(mode, "")
+
+
 def bind_summary(scope, brief, claims, references):
     """Bind the same signed choice to navigation, downloadable text and the next issue."""
     weekly = references is not None
@@ -993,13 +998,11 @@ def bind_summary(scope, brief, claims, references):
     if detail:
         ids = [detail["series_id"]]
     guide = scope["guide"]
-    finding = scope["titles"][mode].rstrip("。") + "。" + scope["notes"].get(mode, "")
+    finding = scope_finding(scope, mode)
     if kind == "split":
         guide["sleep"] = brief["body"]
     if kind == "effort":
         finding += brief["finding"]
-    if kind == "distribution":
-        finding = scope["label"] + "｜组位分化。" + finding
     if detail:
         if not references["body"]:
             brief["body"] = "缺少可比的练前身体配对，不能据此判断恢复。"
