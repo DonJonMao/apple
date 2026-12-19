@@ -98,7 +98,7 @@ def test_chest_template_smith_two_sessions_end_to_end(tmp_path, monkeypatch):
     assert candidate["input_snapshot"]["source_record_ids"] == [actual["set_uuid"]]
     assert any("候选 / 缺项" in str(x.value) for x in app.markdown)
     repo.close()
-    UI["send"](app, "copy_history", {"instance_id": instance_id, "base_revision": second["exercises"][0]["revision"], "source_set_id": actual["set_uuid"]})
+    UI["send"](app, "copy_history", {"instance_id": instance_id, "base_revision": second["exercises"][0]["revision"], "source_set_id": actual["set_uuid"], "source_revision": actual["revision"]})
     assert not app.exception
     repo = Repository(path)
     svc = TrainingService(repo)

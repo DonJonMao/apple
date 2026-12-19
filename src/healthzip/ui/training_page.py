@@ -969,13 +969,9 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             if result:
                 _accept_set_form(result, prefix, mode, updates)
                 st.rerun()
-    if st.button("复制为下一组草稿", key=prefix + "_copy"):
-        actual = {
-            field: row.get(field)
-            for field in ("load_value", "load_unit", "reps", "duration_s", "distance_m")
-        }
-        actual["completion_state"] = "draft"
-        if _act(svc.add_set, instance["id"], actual, planned):
+    if st.button("复制为下一组草稿", key=f"{prefix}_copy_{revision}_{instance['revision']}"):
+        if _act(svc.copy_set_draft, identity, revision, instance["id"],
+                base_revision=instance["revision"], planned=planned):
             st.rerun()
     if st.button("删除这一组（可撤销）", key=prefix + "_delete"):
         if _act(svc.delete_set, identity, base_revision=revision):

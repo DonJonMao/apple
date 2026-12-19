@@ -591,3 +591,38 @@ test('historical correction preserves the entered execution clock and local draf
   h.acknowledge('save_set',{},'error');
   assert.equal(h.state().drafts['session-1:original-set'].values.ended_at,actual);
 });
+
+test('history copy keeps the displayed source revision and needs confirmation for changed load meaning', () => {
+  const h=harness();
+  h.snapshot.session.exercises[0].condition.load_basis='dumbbells_total_kg';
+  h.snapshot.session.exercises[0].revision=1;
+  h.click('history','original-instance');
+  h.snapshot.history={instance_id:'original-instance',instance_revision:1,latest_session:{
+    occurred_at:'2026-11-20T07:12:00+08:00',session_status:'completed'},
+    records:[{set_uuid:'previous',revision:7,completion_state:'completed',load_value:20,
+      set_type:'warmup',load_unit:'kg',reps:8,condition:{load_basis:'per_dumbbell_kg'},
+      copy_proposal:{changes:['负荷口径'],converted:false,actual:{reps:8,set_type:'warmup'}}}]};
+  h.acknowledge('history');
+  const count=h.commands().length;
+  h.click('copy-history','previous');
+  assert.equal(h.commands().length,count);
+  assert.match(h.html(),/重量留空/);
+  assert.match(h.html(),/每只哑铃/);
+  assert.match(h.html(),/哑铃合计/);
+  h.click('confirm-copy','previous');
+  const cmd=h.commands().at(-1);
+  assert.equal(cmd.action,'copy_history');
+  assert.equal(cmd.payload.confirm_conditions,true);
+  assert.equal(cmd.payload.source_revision,7);
+  assert.equal(cmd.payload.source_set_id,'previous');
+});
+
+test('in-session copy is revision bound', () => {
+  const h=harness();
+  h.snapshot.session.exercises[0].sets[0].revision=3;
+  h.render();
+  h.click('copy-row','original-set',{instance:'original-instance'});
+  const cmd=h.commands().at(-1);
+  assert.equal(cmd.payload.copy_from_set_id,'original-set');
+  assert.equal(cmd.payload.source_revision,3);
+});

@@ -660,12 +660,6 @@ def _add_exercises(svc, payload, event_id):
         event_id=event_id, base_revision=_revision(payload), before=lambda: svc._session(identity))
 
 
-def _copy_values(source):
-    # Actual effort, quality, pain, occurrence/finish time, reference/adoption
-    # identities deliberately do not transfer into a new observation.
-    return {key: source.get(key) for key in COPY_FIELDS if source.get(key) is not None}
-
-
 def _click_time(value, session, received):
     """Use the clock captured by the click, including a delayed offline delivery."""
     if not value:
@@ -808,6 +802,7 @@ def _dispatch(svc, action, p, state, event_id, received):
         return result
     if action == "copy_session":
         result = svc.copy_session(p["source_session_id"],
+            source_revision=p.get("source_revision"), expected_children=p.get("expected_children"),
             timezone_name=state.get("timezone_name", "Asia/Shanghai"),
             allow_active=p.get("allow_active") is True, event_id=event_id)
         state["session_id"] = result["session_uuid"]
@@ -828,20 +823,24 @@ def _dispatch(svc, action, p, state, event_id, received):
             return {"status": "conflicted", "current_revision": instance["revision"],
                     "message": "动作条件已变化，请保留输入并重新核对"}
         source = p.get("source_set_id") if action == "copy_history" else p.get("copy_from_set_id")
-        actual = {}
-        if source:
-            row = svc.get_set(source)
-            if row.get("deleted_at") or row["catalog_id"] != instance["catalog_id"]:
-                raise TrainingError("不能复制已删除或不同动作的记录")
+        if not source:
             if action == "copy_history":
-                history = select_daily_history(svc, instance, cutoff_time=timestamp())
-                candidates = {item["set_uuid"] for item in history["records"]}
-                if row["set_uuid"] not in candidates:
-                    raise TrainingError("这条记录已不属于最近一次动作历史，请重新打开历史")
-            elif row["session_exercise_id"] != instance["id"]:
-                raise TrainingError("复制上一组只能使用本动作实例的记录")
-            actual = _copy_values(row)
-        return svc.add_set(instance["id"], actual, event_id=event_id)
+                raise TrainingError("缺少要复制的历史组，请刷新历史")
+            return svc.add_set(instance["id"], event_id=event_id)
+        revision = p.get("source_revision")
+        if action == "copy_history":
+            history = select_daily_history(svc, instance, cutoff_time=timestamp())
+            if source not in {item["set_uuid"] for item in history["records"]}:
+                raise TrainingError("这条记录已不属于最近一次动作历史，请重新打开历史")
+            cached = state.get("history") or {}
+            if revision is None and cached.get("instance_id") == instance["id"]:
+                # The original component supplied only a UUID. Its server-side
+                # display snapshot, when available, binds that legacy click.
+                revision = next((r["revision"] for r in cached["records"] if r["set_uuid"] == source), None)
+        elif svc.get_set(source)["session_exercise_id"] != instance["id"]:
+            raise TrainingError("复制上一组只能使用本动作实例的记录")
+        return svc.copy_set_draft(source, revision, instance["id"], base_revision=_revision(p),
+                                  confirm_conditions=p.get("confirm_conditions"), event_id=event_id)
     if action == "reorder_exercises":
         _require_active(svc, p["session_id"])
         return svc.reorder_exercises(p["session_id"], p["instance_ids"],
@@ -965,6 +964,9 @@ def handle_command(repo, command, state):
             instance = svc.get_session_exercise(p["instance_id"])
             data = state["history"] = {**select_daily_history(svc, instance, cutoff_time=timestamp()),
                 "instance_id": instance["id"]}
+            data["instance_revision"] = instance["revision"]
+            for row in data["records"]:
+                row["copy_proposal"] = svc.copy_proposal(row, instance)
             state["history_version"] = svc.data_version()
         elif action == "advice":
             from healthzip.training.current import current_advice

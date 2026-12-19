@@ -199,3 +199,60 @@ def test_delete_confirmation_covers_only_this_sessions_children(service, entry, 
     assert service.get_session(session["id"])["deleted_at"]
     service.undo_event(deletion["event_id"], base_revision=deletion["revision"])
     assert service.get_session(session["id"])["sets"] == current["sets"]
+
+
+@pytest.mark.parametrize("mode", ["same", "warmup", "changed", "basis", "count", "side", "equipment", "whole"])
+def test_copy_binds_displayed_values_type_and_units(service, mode):
+    from tests.muscle_judgment_fixture import EQUIPMENT, INCLINE, _condition
+
+    label, kind, *_ = EQUIPMENT[INCLINE]
+    service.create_equipment("甲", kind, equipment_id=label)
+    service.create_equipment("乙", kind, equipment_id=label + "_2")
+    source = _condition(INCLINE)
+    if mode in {"count", "basis"}:
+        source["implement_count"] = 2 if mode == "count" else None
+    old = service.start_session()
+    previous = service.add_exercise(old["id"], INCLINE, source)
+    row = service.add_set(previous["id"], {
+        "reps": 8, "load_value": 20, "load_unit": "kg", "completion_state": "completed",
+        "set_type": "warmup" if mode == "warmup" else "work", "rir": 2,
+    })
+    closed = service.end_session(old["id"])
+    if mode == "whole":
+        service.edit_set(row["id"], {"reps": 5}, base_revision=1)
+        assert send(service, "copy_session", source_session_id=old["id"],
+                    source_revision=closed["revision"], expected_children=closed["child_digest"])["status"] != "saved"
+        assert service.count_sessions() == 1
+        return
+    target = dict(source)
+    if mode in {"basis", "count"}:
+        target["load_basis"] = "dumbbells_total_kg"
+    if mode == "side":
+        target["side"] = "left"
+    if mode == "equipment":
+        target["equipment_instance_id"] = label + "_2"
+    session = service.start_session()
+    item = service.add_exercise(session["id"], INCLINE, target)
+    shown = send(service, "history", instance_id=item["id"])["data"]["records"][0]
+    payload = {"instance_id": item["id"], "base_revision": item["revision"],
+               "source_set_id": shown["set_uuid"], "source_revision": shown["revision"]}
+    if mode == "changed":
+        service.edit_set(row["id"], {"reps": 5, "load_value": 35}, base_revision=1)
+    if mode not in {"same", "warmup"}:
+        assert send(service, "copy_history", **payload)["status"] != "saved"
+        assert not service.get_session(session["id"])["sets"]
+        if mode == "changed":
+            return
+        payload["confirm_conditions"] = True
+    cmd = {"id": str(uuid4()), "action": "copy_history", "payload": payload}
+    first = handle_command(service.repo, cmd, {})
+    assert first["status"] == "saved", first
+    assert handle_command(service.repo, cmd, {})["replayed"]
+    copy, = service.get_session(session["id"])["sets"]
+    assert copy["completion_state"] == "draft" and not copy["ended_at"] and copy["rir"] is None
+    assert copy["reps"] == 8 and copy["set_type"] == ("warmup" if mode == "warmup" else "work")
+    if mode in {"side", "basis", "equipment"}:
+        assert copy["load_value"] is copy["load_unit"] is None
+    else:
+        assert float(copy["load_value"]) == (40 if mode == "count" else 20)
+        assert copy["load_unit"] == "kg"

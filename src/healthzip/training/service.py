@@ -1057,8 +1057,72 @@ class TrainingService:
             occurred_at=started_at,
         )
 
+    @staticmethod
+    def copy_proposal(source, target):
+        """Keep the source role. A changed quantity convention needs an explicit decision."""
+        old, new = source["condition"], target["condition"]
+        labels = {
+            "load_basis": "负荷口径", "side": "侧别", "measurement_mode": "测量方式",
+            "repetition_semantics": "计次方式", "equipment_instance_id": "器械",
+            "definition_version": "动作版本", "effective_bar_mass_kg": "杆重",
+            "implement_count": "器具数量", "symmetric_loading": "对称装片",
+            "assistance_method": "助力方式", "settings": "器械设置",
+        }
+        differences = {k for k in labels if old.get(k) != new.get(k)}
+        actual = {key: source[key] for key in ("load_value", "load_unit", "reps", "duration_s",
+                                               "distance_m", "set_type") if source.get(key) is not None}
+        if "measurement_mode" in differences:
+            actual = {"set_type": source["set_type"]}
+        converted = False
+        if differences:
+            actual.pop("load_value", None)
+            actual.pop("load_unit", None)
+            if (differences == {"load_basis"} and source["load_unit"] == "kg"
+                    and old.get("equipment_instance_id") and old.get("load_basis_confirmed") is True):
+                conversion = {
+                    ("per_dumbbell_kg", "dumbbells_total_kg"): "implements_mass_sum_kg",
+                    ("plates_per_side_kg", "external_total_kg"): "external_total_kg",
+                }.get((old.get("load_basis"), new.get("load_basis")))
+                if conversion:
+                    physical = load_semantics(source["load_value"], source["load_unit"], old["load_basis"], **old)
+                    if physical[conversion] is not None:
+                        actual.update(load_value=physical[conversion], load_unit="kg")
+                        converted = True
+        return {"actual": actual, "converted": converted,
+                "changes": [label for k, label in labels.items() if k in differences]}
+
+    def copy_set_draft(self, source_set_id, source_revision, instance_id, *, base_revision,
+                       confirm_conditions=False, planned=None, event_id=None):
+        """Read, validate and insert as one write, including a retry after source correction."""
+        request = {"source_set_id": source_set_id, "source_revision": source_revision,
+                   "instance_id": instance_id, "base_revision": base_revision,
+                   "confirm_conditions": confirm_conditions, "planned": planned}
+
+        def apply(_, eid, now):
+            row = self.get_set(source_set_id)
+            target = self.get_session_exercise(instance_id)
+            if row.get("deleted_at") or row["catalog_id"] != target["catalog_id"]:
+                raise TrainingError("不能复制已删除或不同动作的记录")
+            self._set_parent(row)
+            if (type(source_revision) is not int or source_revision != row["revision"]
+                    or base_revision != target["revision"]):
+                raise TrainingError("来源组或本次动作已更新，未生成草稿。请重新打开记录核对")
+            if self.conn.execute(
+                "SELECT 1 FROM training_conflict WHERE user_id=? AND entity_type='set' "
+                "AND entity_id=? AND resolved_by_event_id IS NULL", (self.user_id, row["set_uuid"])
+            ).fetchone():
+                raise TrainingError("原组存在修订冲突，请先核对原组")
+            proposal = self.copy_proposal(row, target)
+            if proposal["changes"] and confirm_conditions is not True:
+                raise TrainingError("、".join(proposal["changes"]) + "发生变化，请核对新的草稿含义")
+            return self.add_set(instance_id, proposal["actual"], planned, event_id=_uuid(eid, "draft"))
+
+        return self._mutate("copy_set_draft", "copy", source_set_id, request, apply,
+                            event_id=event_id, invalidates=False)
+
     def copy_session(
         self, source_session_id, *, timezone_name="Asia/Shanghai", allow_active=False,
+        source_revision=None, expected_children=None,
         started_at=None, event_id=None,
     ) -> dict:
         """Copy one explicitly selected session into independent draft rows.
@@ -1072,11 +1136,16 @@ class TrainingService:
         zone = ZoneInfo(timezone_name)
         payload = {"source_session_id": source_session_id, "timezone_name": timezone_name,
                    "allow_active": allow_active, "started_at": started_at}
+        if source_revision is not None or expected_children is not None:
+            payload.update(source_revision=source_revision, expected_children=expected_children)
 
         def apply(current, eid, now):
             source = self.get_session(source_session_id)
             if source.get("deleted_at"):
                 raise TrainingError("来源训练已删除，请先撤销删除")
+            if "source_revision" in payload and (source_revision != source["revision"]
+                    or expected_children != source["child_digest"]):
+                raise TrainingError("来源训练或原组已变化，未复制。请重新核对来源训练")
             if not allow_active and self.list_sessions(active_only=True):
                 raise TrainingError("已有进行中的训练，请选择继续这场训练或另开一场副本")
             local_start = datetime.fromisoformat(timestamp(started_at or now)).astimezone(zone)

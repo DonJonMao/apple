@@ -1526,7 +1526,21 @@
           `<p class="helper">量表版本 ${esc(p.scale_version)} · 记录 ${esc(p.record_id)}</p>`).join('')}
         <p class="helper">${esc((card.source_record_ids||[]).join('、'))}</p></details></div>`).join('')}</section>`;
   }
-  function history(){if(pending?.command.action==='history')return {top:`${back('history-back')}<h1>动作历史</h1>`,body:'<div class="loading">正在读取该动作的最近两次及更早训练记录…</div>'};const inst=instance(ui.historyInstance),raw=snap.history?.instance_id===ui.historyInstance?snap.history:{},result=raw.result||raw.history||raw,rows=result.records||[],latest=result.latest_session;return {top:`${back('history-back')}<div class="title"><h1>动作历史</h1><div class="caption">${esc(inst?displayName(inst):'最近一次真实训练')}</div></div>`,body:`<div class="readonly-note">上次实际仅作事实参考，不自动填入本次，也不代表今天的能力。</div>${latest?`<div class="history-card"><div class="row between"><h3>${date(latest.occurred_at||latest.started_at)}</h3><span class="badge">${stateNames[latest.session_status||latest.status]||'状态未知'}</span></div><p class="helper">该次训练的全部已记录组；记录完整性以实际采集为准。</p>${rows.map((record,i)=>{const r=record.observation||record;return `<div class="history-row"><span>${i+1}</span><div><div class="quantity">${observation(r)}</div><small>${esc(({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',machine_setting:'器械刻度',bodyweight_no_external:'自重',assistance_setting:'助力大小'})[r.load_basis||r.condition?.load_basis]||'口径待确认')} · ${stateNames[r.completion_state]||'状态未知'}${r.set_type==='warmup'?' · 热身组':''}${r.deleted_at?' · 已删除':''}${(r.pain_flag===true||r.pain_flag===1)?' · 有不适':''}${r.quality_status==='technique_limited'?' · 技术受限':''}</small></div>${!r.deleted_at&&activeSession(current())?button('copy-history',I('copy'),'icon',`data-id="${esc(r.set_uuid)}" aria-label="填入历史第${i+1}组为草稿"`):''}</div>`;}).join('')}</div>`:`<div class="empty"><h3>${result.status==='no_history'?'首次记录':'暂无可排序的同动作历史'}</h3><p>${result.status==='no_history'?'暂无该动作的个人训练记录，可以自由记录第一组。':'可能有时间、可见性或条件未知的记录；请查看详细说明。'}</p></div>`}${rows.some(r=>r.daily_comparability?.comparable===false)?'<p class="helper spaced">部分条件与本次不完全可比。保留原值，不把不同口径换算成统一重量。</p>':''}${earlierHistory(result)}${(result.unranked_records||[]).length?`<div class="form-panel spaced"><h3>时间未知的实际记录</h3>${result.unranked_records.map(r=>`<p class="helper">${observation(r)}</p>`).join('')}</div>`:''}<p class="helper spaced">复制仅生成新草稿，不复制实际 RIR、疼痛、质量、时间或完成身份。</p>${button('history-details','历史与比较详情','secondary full spaced')}`};}
+  function copyPreview(r,inst){
+    const review=ui.copyReview,offer=r.copy_proposal;
+    if(!offer?.changes?.length||review?.source_set_id!==r.set_uuid||
+       review.source_revision!==r.revision||review.instance_id!==inst?.id||review.base_revision!==inst.revision)return '';
+    const basis=c=>[loadBasisLabels[c?.load_basis]||'口径待确认',freeSides[c?.side]].filter(Boolean).join(' · ');
+    const draft=offer.actual;
+    return `<div class="form-panel" data-testid="confirm-copy">
+      <strong>${esc(offer.changes.join('、'))}有变化</strong>
+      <p>上次 ${esc(basis(r.condition))} · ${observation(r)}</p>
+      <p>本次 ${esc(basis(inst.condition))} · ${esc(setTypes[draft.set_type])} ·
+        ${offer.converted?'按器具记录换算为 '+esc(loadReading(draft.load_value,draft.load_unit)):'重量留空，请核对并手填'}</p>
+      ${button('confirm-copy','确认后生成草稿','secondary full',`data-id="${esc(r.set_uuid)}"`)}
+      ${button('cancel-copy','取消复制','quiet full')}</div>`;
+  }
+  function history(){if(pending?.command.action==='history')return {top:`${back('history-back')}<h1>动作历史</h1>`,body:'<div class="loading">正在读取该动作的最近两次及更早训练记录…</div>'};const inst=instance(ui.historyInstance),raw=snap.history?.instance_id===ui.historyInstance?snap.history:{},result=raw.result||raw.history||raw,rows=result.records||[],latest=result.latest_session;return {top:`${back('history-back')}<div class="title"><h1>动作历史</h1><div class="caption">${esc(inst?displayName(inst):'最近一次真实训练')}</div></div>`,body:`<div class="readonly-note">上次实际仅作事实参考，不自动填入本次，也不代表今天的能力。</div>${latest?`<div class="history-card"><div class="row between"><h3>${date(latest.occurred_at||latest.started_at)}</h3><span class="badge">${stateNames[latest.session_status||latest.status]||'状态未知'}</span></div><p class="helper">该次训练的全部已记录组；记录完整性以实际采集为准。</p>${rows.map((record,i)=>{const r=record.observation||record;return `<div class="history-row"><span>${i+1}</span><div><div class="quantity">${observation(r)}</div><small>${esc(({external_total_kg:'外部总重',plates_per_side_kg:'单边配重',per_dumbbell_kg:'每只哑铃',machine_setting:'器械刻度',bodyweight_no_external:'自重',assistance_setting:'助力大小'})[r.load_basis||r.condition?.load_basis]||'口径待确认')} · ${stateNames[r.completion_state]||'状态未知'}${r.set_type==='warmup'?' · 热身组':''}${r.deleted_at?' · 已删除':''}${(r.pain_flag===true||r.pain_flag===1)?' · 有不适':''}${r.quality_status==='technique_limited'?' · 技术受限':''}</small></div>${!r.deleted_at&&activeSession(current())?button('copy-history',I('copy'),'icon',`data-id="${esc(r.set_uuid)}" aria-label="填入历史第${i+1}组为草稿"`):''}</div>${copyPreview(r,inst)}`;}).join('')}</div>`:`<div class="empty"><h3>${result.status==='no_history'?'首次记录':'暂无可排序的同动作历史'}</h3><p>${result.status==='no_history'?'暂无该动作的个人训练记录，可以自由记录第一组。':'可能有时间、可见性或条件未知的记录；请查看详细说明。'}</p></div>`}${rows.some(r=>r.daily_comparability?.comparable===false)?'<p class="helper spaced">部分条件与本次不完全可比。保留原值，不把不同口径换算成统一重量。</p>':''}${earlierHistory(result)}${(result.unranked_records||[]).length?`<div class="form-panel spaced"><h3>时间未知的实际记录</h3>${result.unranked_records.map(r=>`<p class="helper">${observation(r)}</p>`).join('')}</div>`:''}<p class="helper spaced">复制仅生成新草稿，不复制实际 RIR、疼痛、质量、时间或完成身份。</p>${button('history-details','历史与比较详情','secondary full spaced')}`};}
   function effortLabel(r){
     if(r.rir_interval||r.rir_qualifier==='at_least'){const low=r.rir_interval?.lower??r.rir,high=r.rir_interval?.upper??null;return `RIR ${low==null?'≤'+esc(high):high==null?'≥'+esc(low):low===high?esc(low):esc(low)+'–'+esc(high)}`;}
     if(r.rir!=null)return `RIR ${esc(r.rir)}`;
@@ -1968,8 +1982,8 @@
       notice={kind:'ok',text:'已保留本地输入。请核对数值后，点击完成或更正保存。'};
       render();return;
     }
-    if(a==='copy-session'){ui.copySource={id:s.id,name:s.name};if((snap.active_sessions||[]).length)navigate('copy-session-choice');else begin('copy_session',{source_session_id:s.id});return;}
-    if(a==='copy-session-separate'){begin('copy_session',{source_session_id:ui.copySource.id,allow_active:true});return;}
+    if(a==='copy-session'){ui.copySource={id:s.id,name:s.name,revision:s.revision,child_digest:s.child_digest};if((snap.active_sessions||[]).length)navigate('copy-session-choice');else begin('copy_session',{source_session_id:s.id,source_revision:s.revision,expected_children:s.child_digest});return;}
+    if(a==='copy-session-separate'){begin('copy_session',{source_session_id:ui.copySource.id,source_revision:ui.copySource.revision,expected_children:ui.copySource.child_digest,allow_active:true});return;}
     if(a==='continue-copy-active'){delete ui.copySource;begin('session',{session_id:id},{openSession:true});return;}
     if(a==='open-copy-source'){begin('session',{session_id:id},{openSession:true});return;}
     if(a==='home'){navigate('home');return;}if(a==='workbench'){navigate('workbench');return;}if(a==='detail'){navigate('detail');return;}if(a==='open-start'){begin('start_session',{});return;}if(a==='open-plan'){navigate('start');return;}
@@ -1992,12 +2006,12 @@
     if(a==='toggle-card'){ui.collapsed??={};ui.collapsed[id]=!ui.collapsed[id];if(!ui.collapsed[id])chooseRecord(instance(id));render();return;}
     if(a==='move-up'||a==='move-down'){const ids=instances().map(x=>x.id),index=ids.indexOf(id),next=index+(a==='move-up'?-1:1);if(next>=0&&next<ids.length){[ids[index],ids[next]]=[ids[next],ids[index]];begin('reorder_exercises',{session_id:sid(),base_revision:s.revision,instance_ids:ids});}return;}
     if(a==='add-set'){const inst=instance(id);begin('add_set',{instance_id:id,base_revision:inst.revision});return;}
-    if(a==='copy-last'){const inst=instance(id),rows=sets(inst);begin('add_set',{instance_id:id,base_revision:inst.revision,copy_from_set_id:rows.at(-1).set_uuid});return;}
+    if(a==='copy-last'){const inst=instance(id),rows=sets(inst);begin('add_set',{instance_id:id,base_revision:inst.revision,copy_from_set_id:rows.at(-1).set_uuid,source_revision:rows.at(-1).revision});return;}
     if(a==='set-menu'){ui.menus[id]=!ui.menus[id];render();return;}
     if(a==='start-set'||a==='cancel-set-start'){markStart(id,a==='cancel-set-start');return;}
     if(a==='complete-set'){saveSet(id,true);return;}if(a==='save-draft'){saveSet(id,false);return;}
     if(a==='edit-completed'){ui.editing[id]=true;draft(rowById(id));render();return;}if(a==='cancel-correction'){delete ui.editing[id];delete ui.drafts[identity(rowById(id))];render();return;}
-    if(a==='copy-row'){const inst=instance(el.dataset.instance);begin('add_set',{instance_id:inst.id,base_revision:inst.revision,copy_from_set_id:id});return;}
+    if(a==='copy-row'){const inst=instance(el.dataset.instance);begin('add_set',{instance_id:inst.id,base_revision:inst.revision,copy_from_set_id:id,source_revision:rowById(id).revision});return;}
     if(a==='set-details'){legacy('set_details',id);return;}
     if(a==='delete-set'){ui.deleteSet=id;navigate('confirm-delete-set');return;}
     if(a==='confirm-delete-set'){const row=rowById(ui.deleteSet);begin('delete_set',{set_id:row.set_uuid,base_revision:row.revision},{nextView:activeSession(s)?'workbench':'detail'});return;}
@@ -2056,7 +2070,19 @@
       return;
     }
     if(a==='history-back'||a==='keep-plan'){returnToRecord();return;}
-    if(a==='copy-history'){const inst=instance(ui.historyInstance);begin('copy_history',{instance_id:inst.id,base_revision:inst.revision,source_set_id:id});return;}
+    if(a==='copy-history'||a==='confirm-copy'){
+      const inst=instance(ui.historyInstance),history=snap.history;
+      const row=history?.records?.find(item=>item.set_uuid===id);
+      if(!row||history.instance_id!==inst?.id){notice={kind:'error',text:'历史已更新，请重新打开动作历史。'};render();return;}
+      const payload={instance_id:inst.id,base_revision:history.instance_revision??inst.revision,source_set_id:id,source_revision:row.revision};
+      if(row.copy_proposal?.changes?.length){
+        if(a!=='confirm-copy'){ui.copyReview=payload;render();return;}
+        if(Object.entries(payload).some(([k,v])=>ui.copyReview?.[k]!==v))return;
+        payload.confirm_conditions=true;
+      }
+      delete ui.copyReview;begin('copy_history',payload);return;
+    }
+    if(a==='cancel-copy'){delete ui.copyReview;render();return;}
     if(a==='refresh-advice'){if(s&&reviewState().plan_revision)begin('session_review',{session_id:s.id,plan_revision:reviewState().plan_revision});return;}
     if(a==='check-option-plan'||a==='apply-review-option'){
       const view=reviewState();

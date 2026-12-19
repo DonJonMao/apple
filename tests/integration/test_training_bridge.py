@@ -140,7 +140,7 @@ def test_copy_drafts_strip_effort_quality_times_and_reference(workbench):
         "body_mass_kg": 80, "added_load_kg": 5, "assistance_value": 7},
         base_revision=row["revision"])
     result = send(workbench, "add_set", instance_id=instance["id"], base_revision=instance["revision"],
-                  copy_from_set_id=row["set_uuid"])
+                  copy_from_set_id=row["set_uuid"], source_revision=row["revision"])
     assert result["status"] == "saved", result
     copied = result["data"]
     assert float(copied["load_value"]) == 12.5 and copied["reps"] == 10
