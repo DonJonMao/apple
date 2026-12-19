@@ -291,7 +291,7 @@ def _read_document(path):
             row = {
                 **actual,
                 "set_uuid": record["set_uuid"],
-                "revision": int(record["source_revision"]),
+                "revision": int(record["source_revision"]) if record.get("source_revision") else None,
                 "available_at": record.get("available_at") or None,
                 "planned": json.loads(record["planned_json"] or "{}"),
                 "condition": instance["condition"],
@@ -558,11 +558,287 @@ def _import_instance(svc, session, instance, source_name):
             instance.get("replaced_from_exercise_id"), instance.get("replacement_reason"),
             exercise_snapshot=definition, bound_at=now, preserve_anatomy_time=True,
         )
+        svc.conn.execute(
+            "UPDATE training_session_exercise SET replaced_by_instance_id=?,deleted_at=? WHERE id=?",
+            (instance.get("replaced_by_instance_id"), instance.get("deleted_at"), identity),
+        )
         return svc.get_session_exercise(identity)
 
     return svc._mutate("import_exercise", "session_exercise", identity,
                        {"source": source_name, "condition": condition, "planned": planned}, apply,
                        event_id=_id(source_name, "exercise", identity))
+
+
+def _import_record(svc, name, key):
+    return svc.conn.execute(
+        "SELECT * FROM training_import_record WHERE source_name=? AND source_uuid=?",
+        (name, key),
+    ).fetchone()
+
+
+class _Revision:
+    """One per-source cursor. Local revision only advances on successful application."""
+
+    def __init__(self, svc, name, key, row, payload):
+        self.svc, self.name, self.key = svc, name, key
+        self.revision = row.get("revision")
+        if self.revision is not None and (type(self.revision) is not int or self.revision < 1):
+            raise TrainingError("来源修订须为正整数或留空")
+        self.digest = hashlib.sha256(json_text(payload).encode()).hexdigest()
+        self.event_id = _id(name, key, self.revision or 1, self.digest)
+        self.previous = _import_record(svc, name, key)
+        self.base = self.previous["local_revision"] if self.previous else 0
+        self.seen = self.previous["source_revision"] if self.previous else None
+        prior = json.loads(self.previous["raw_json"]) if self.previous else {}
+        self.sync = prior.get("sync", {"applied_revision": self.seen})
+        self.applied = self.sync["applied_revision"]
+        self.raw = {"record": row}
+        self.state = self._state()
+
+    def _state(self):
+        if not self.previous:
+            return "new"
+        if self.seen is not None and (self.revision is None or self.revision < self.seen):
+            return "older"
+        conflict = self.svc.conn.execute(
+            "SELECT resolved_by_event_id FROM training_conflict WHERE user_id=? AND event_id=?",
+            (self.svc.user_id, self.event_id),
+        ).fetchone()
+        if conflict:
+            return "retry" if conflict[0] else "pending"
+        same = self.previous["payload_hash"] == self.digest
+        if self.revision == self.seen:
+            applied = self.applied == self.seen and self.sync.get("applied_hash") == self.digest
+            return "retry" if same or applied else "collision"
+        return "advanced" if same else "changed"
+
+    def save(self, current):
+        pending = current.get("status") == "conflicted"
+        progress = {
+            "event_id": self.event_id,
+            "applied_revision": self.applied if pending else self.revision,
+            "applied_hash": (self.sync.get("applied_hash", self.previous["payload_hash"])
+                             if pending and self.previous else None if pending else self.digest),
+            "decision": "pending" if pending else "applied",
+        }
+        self.svc.conn.execute(
+            "INSERT INTO training_import_record(source_name,source_uuid,source_revision,"
+            "payload_hash,local_uuid,local_revision,raw_json,imported_at) VALUES(?,?,?,?,?,?,?,?) "
+            "ON CONFLICT(source_name,source_uuid) DO UPDATE SET source_revision=excluded.source_revision,"
+            "payload_hash=excluded.payload_hash,local_revision=excluded.local_revision,"
+            "raw_json=excluded.raw_json,imported_at=excluded.imported_at",
+            (self.name, self.key, self.revision, self.digest, self.key,
+             self.base if pending else current["revision"],
+             json_text({**self.raw, "sync": progress}), timestamp()),
+        )
+
+
+def _record_decision(svc, conflict, choice, current):
+    """Called inside the decision transaction, before a subsequent file can arrive."""
+    event = conflict["event_id"]
+    key = ("session:" if conflict["entity_type"] == "session" else "") + conflict["entity_id"]
+    row = svc.conn.execute(
+        "SELECT * FROM training_import_record WHERE source_uuid=? "
+        "AND json_extract(raw_json,'$.sync.event_id')=?", (key, event)
+    ).fetchone()
+    if not row:
+        if choice != "keep_current" and svc.conn.execute(
+            "SELECT 1 FROM training_event WHERE event_id=? AND action IN "
+            "('import_set_revision','import_session_revision')", (event,)
+        ).fetchone() and svc.conn.execute(
+            "SELECT 1 FROM training_import_record WHERE source_uuid=? "
+            "AND json_extract(raw_json,'$.sync.event_id') IS NOT NULL", (key,)
+        ).fetchone():
+            raise TrainingError("已收到其他来源版本，请核对最新文件。旧提案没有覆盖实绩。")
+        return
+    raw = json.loads(row["raw_json"])
+    raw["sync"]["decision"] = choice
+    baseline = row["local_revision"]
+    if choice == "apply_proposed":
+        baseline = current["revision"]
+        raw["sync"]["applied_revision"] = row["source_revision"]
+        raw["sync"]["applied_hash"] = row["payload_hash"]
+    svc.conn.execute(
+        "UPDATE training_import_record SET raw_json=?,local_revision=? WHERE source_name=? AND source_uuid=?",
+        (json_text(raw), baseline, row["source_name"], key),
+    )
+
+
+def _row_payload(svc, row):
+    value = _payload(row)
+    actual = svc._actual(value["actual"], value["condition"], value["planned"])
+    actual.pop("weight_kg", None)
+    # SQLite emits 0/1 for booleans, the CSV reader emits Python bool.
+    for field in ("pain_flag", "reference_set"):
+        if actual.get(field) is not None:
+            actual[field] = int(actual[field])
+    value["actual"] = actual
+    return value
+
+
+def _import_set(svc, instance, row, name, events, result):
+    uid = row["set_uuid"]
+    payload = _row_payload(svc, row)
+    if payload["condition"] != instance["condition"]:
+        raise TrainingError("原组条件与动作实例不同，请核对来源快照")
+    cursor = _Revision(svc, name, uid, row, payload)
+    local = svc.conn.execute(
+        "SELECT * FROM strength_set WHERE set_uuid=? AND user_id=?", (uid, svc.user_id)
+    ).fetchone()
+    if local and local["session_exercise_id"] != instance["id"]:
+        raise TrainingError("原组与目标动作实例不一致")
+    if cursor.state in {"older", "retry", "pending"}:
+        result["conflicted" if cursor.state == "pending" else "duplicate"] += 1
+        return
+    cursor.raw["source_events"] = events
+    actual = dict(payload["actual"])
+    actual.pop("reference_set", None)  # source declarations stay private to raw_json
+    actual.update(source_method="import", source_record_id=uid)
+    if not local:
+        if cursor.previous:
+            raise TrainingError("来源原组缺少本机基线，请核对备份")
+        changed = svc.add_set(
+            instance["id"], actual, payload["planned"], set_id=uid,
+            event_id=cursor.event_id, allow_completed_session=True,
+        )
+        result["new"] += 1
+        if payload["deleted_at"]:
+            changed = svc.delete_set(uid, base_revision=changed["revision"],
+                                     event_id=_id(cursor.event_id, "delete"))
+            result["deleted"] += 1
+    else:
+        local = svc.get_set(uid)
+        equivalent = _row_payload(svc, local)
+        for candidate in (payload, equivalent):
+            candidate["actual"].pop("reference_set", None)
+            candidate["deleted_at"] = bool(candidate["deleted_at"])
+        aligned = (not cursor.previous or cursor.base == local["revision"])
+        if aligned and cursor.state != "collision" and equivalent == payload:
+            changed = local
+            result["duplicate"] += 1
+        else:
+            # Unknown ancestry, equal-version collisions and unresolved forks
+            # must produce an explicit decision even if a local value matches.
+            base = 0 if cursor.state == "collision" or cursor.sync.get("decision") in {
+                "pending", "keep_current"
+            } else cursor.base
+            changed = _apply_source_revision(
+                svc, uid, {**payload, "actual": actual, "deleted_at": row.get("deleted_at")},
+                base_revision=base, event_id=cursor.event_id,
+            )
+            if changed.get("status") == "conflicted":
+                result["conflicted"] += 1
+            else:
+                result["updated"] += 1
+                result["deleted"] += int(bool(payload["deleted_at"] and not local["deleted_at"]))
+                result["restored"] += int(bool(local["deleted_at"] and not payload["deleted_at"]))
+    cursor.save(changed)
+
+
+_SESSION_FIELDS = ("name", "notes", "session_status", "started_at", "ended_at", "session_rpe",
+                   "session_rpe_scale", "session_rpe_collected_at", "duration_seconds",
+                   "duration_protocol", "feedback", "deleted_at")
+
+
+def _session_values(row):
+    return {**{key: row.get(key) for key in _SESSION_FIELDS}, "feedback": row.get("feedback") or {}}
+
+
+def _divergent_children(svc, name, current, exported):
+    expected = {r["set_uuid"] for i in exported["exercises"] for r in i["sets"]}
+    expected.update("exercise:" + i["id"] for i in exported["exercises"])
+    children = {r["set_uuid"]: r for r in current["sets"]}
+    children.update({"exercise:" + i["id"]: i for i in current["exercises"]})
+    divergent = expected.symmetric_difference(children)
+    for key, row in children.items():
+        link = _import_record(svc, name, key)
+        if (not link or link["local_revision"] != row["revision"]
+                or json.loads(link["raw_json"]).get("sync", {}).get("decision") == "pending"
+                or row.get("conflicted")):
+            divergent.add(key)
+    return sorted(divergent)
+
+
+def _apply_session_revision(svc, sid, payload, event_id):
+    current = svc._session(sid)
+    incoming = payload["fields"]
+    if current.get("deleted_at") and not incoming["deleted_at"]:
+        tombstone = svc.conn.execute(
+            "SELECT event_id FROM training_event WHERE user_id=? AND entity_type='session' "
+            "AND entity_id=? AND action='delete_session' AND status='applied' ORDER BY rowid DESC LIMIT 1",
+            (svc.user_id, sid),
+        ).fetchone()
+        if not tombstone:
+            raise TrainingError("缺少整场删除事件，请核对历史记录")
+        current = svc.undo_event(tombstone["event_id"], base_revision=current["revision"],
+                                 event_id=_id(event_id, "restore"))
+    values = _session_values(current)
+    changes = {key: value for key, value in incoming.items()
+               if key != "deleted_at" and values[key] != value}
+    if changes:
+        current = svc.update_session(sid, changes, base_revision=current["revision"],
+                                     event_id=_id(event_id, "feedback"))
+    if incoming["deleted_at"] and not current.get("deleted_at"):
+        current = svc.delete_session(sid, base_revision=current["revision"],
+                                     event_id=_id(event_id, "delete"))
+    return current
+
+
+def _import_parent(svc, cursor, exported, existing, result):
+    if cursor.state in {"older", "retry", "pending"}:
+        result["conflicted"] += int(cursor.state == "pending")
+        return
+    sid = exported["session_uuid"]
+    current = svc.get_session(sid)
+    incoming = _session_values(exported)
+    deleting = bool(incoming["deleted_at"] and not current.get("deleted_at"))
+    restoring = bool(current.get("deleted_at") and not incoming["deleted_at"])
+    divergent = _divergent_children(svc, cursor.name, current, exported) if deleting else []
+    payload = {"fields": incoming, "divergent_children": divergent}
+    aligned = not existing or (
+        (not cursor.previous and _session_values(current) == incoming)
+        or cursor.base == current["revision"]
+    )
+    if divergent or not aligned or cursor.state == "collision":
+        payload["child_digest"] = svc.child_digest(current["id"])
+        changed = svc._mutate(
+            "import_session_revision", "session", sid, payload,
+            None, before=lambda: svc._session(sid), base_revision=0, event_id=cursor.event_id,
+        )
+        result["conflicted"] += 1
+    else:
+        changed = _apply_session_revision(svc, sid, payload, cursor.event_id)
+        result["sessions_deleted"] += int(deleting)
+        result["sessions_restored"] += int(restoring)
+    cursor.save(changed)
+
+
+def _import_exercise(svc, session, instance, source_name):
+    key = "exercise:" + instance["id"]
+    fields = ("catalog_id", "definition_version", "condition", "planned", "position",
+              "replaced_by_instance_id", "replacement_reason", "deleted_at")
+    values = {k: instance.get(k) for k in fields}
+    cursor = _Revision(svc, source_name, key,
+                       {**values, "revision": instance.get("revision")}, values)
+    local = svc.conn.execute(
+        "SELECT session_id FROM training_session_exercise WHERE id=? AND user_id=?",
+        (instance["id"], svc.user_id),
+    ).fetchone()
+    if not local:
+        if session.get("deleted_at"):
+            raise TrainingError("所属训练已删除，不能导入隐藏动作")
+        changed = _import_instance(svc, session, instance, source_name)
+    else:
+        if local["session_id"] != session["id"]:
+            raise TrainingError("导入动作身份与已有场次不一致")
+        if cursor.state in {"older", "retry"}:
+            return
+        current = svc.get_session_exercise(instance["id"])
+        if (cursor.state == "collision" or (cursor.previous and cursor.base != current["revision"])
+                or any(current.get(k) != values[k] for k in fields)):
+            raise TrainingError("动作实例出现不同版本或条件，请核对后重新导入")
+        changed = current
+    cursor.save(changed)
 
 
 def import_training(repo, path, *, source_name="training_file") -> dict:
@@ -577,15 +853,21 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
         "duplicate": 0,
         "updated": 0,
         "deleted": 0,
+        "restored": 0,
+        "sessions_deleted": 0,
+        "sessions_restored": 0,
         "conflicted": 0,
         "invalid": 0,
         "errors": [],
     }
     with svc._transaction():
         _catalog(svc, data)
+    events_by_entity = {}
+    for event in data.get("source_events", []):
+        events_by_entity.setdefault(event.get("entity_id"), []).append(event)
     for exported in data.get("sessions", []):
         before_counts = {
-            key: result[key] for key in ("new", "duplicate", "updated", "deleted", "conflicted")
+            key: val for key, val in result.items() if isinstance(val, int)
         }
         try:
             with svc._transaction():
@@ -642,171 +924,23 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
                         session_goals=plan.get("session_goals"),
                         event_id=_id(source_name, "session", identity),
                     )
+                fields = _session_values(exported)
+                parent = _Revision(svc, source_name, "session:" + identity,
+                                   {**fields, "revision": exported.get("revision")}, fields)
+                # Restore before editing children. Apply a source tombstone
+                # only after the complete local child set has been checked.
+                restoring = session.get("deleted_at") and not exported.get("deleted_at")
+                if restoring:
+                    _import_parent(svc, parent, exported, existing, result)
+                    session = svc.get_session(identity)
                 for instance in exported.get("exercises", []):
-                    instance_id = instance["id"]
-                    current = svc.conn.execute(
-                        "SELECT session_id FROM training_session_exercise WHERE id=? AND user_id=?",
-                        (instance_id, svc.user_id),
-                    ).fetchone()
-                    if not current:
-                        _import_instance(svc, session, instance, source_name)
-                    elif current["session_id"] != session["id"]:
-                        raise TrainingError("导入动作身份与已有场次不一致")
+                    _import_exercise(svc, session, instance, source_name)
                     for row in instance.get("sets", []):
-                        source_uuid = row["set_uuid"]
-                        payload = _payload(row)
-                        # Normalize CSV numbers only for stable source hashing.
-                        payload["actual"] = svc._actual(
-                            payload["actual"],
-                            payload["condition"],
-                            payload["planned"],
-                        )
-                        payload["actual"].pop("weight_kg", None)
-                        digest = hashlib.sha256(json_text(payload).encode()).hexdigest()
-                        mapping = svc.conn.execute(
-                            "SELECT * FROM training_import_record WHERE source_name=? AND source_uuid=?",
-                            (source_name, source_uuid),
-                        ).fetchone()
-                        if mapping and mapping["payload_hash"] == digest:
-                            result["duplicate"] += 1
-                            continue
-                        local_row = svc.conn.execute(
-                            "SELECT id FROM strength_set WHERE set_uuid=? AND user_id=?",
-                            (source_uuid, svc.user_id),
-                        ).fetchone()
-                        event_id = _id(source_name, source_uuid, row.get("revision") or 1, digest)
-                        actual = dict(payload["actual"])
-                        actual.pop("reference_set", None)  # source declaration remains in raw_json
-                        actual["source_method"] = "import"
-                        actual["source_record_id"] = source_uuid
-                        if local_row:
-                            local = svc.get_set(source_uuid)
-                            conflict = svc.conn.execute(
-                                "SELECT * FROM training_conflict WHERE event_id=? AND user_id=?",
-                                (event_id, svc.user_id),
-                            ).fetchone()
-                            equivalent = {
-                                k: local.get(k)
-                                for k in payload["actual"]
-                                if k not in {"reference_set"}
-                            }
-                            if conflict:
-                                if not conflict["resolved_by_event_id"]:
-                                    result["conflicted"] += 1
-                                    continue
-                                # Keeping local values is also a final decision about
-                                # this source revision. Do not reopen its old receipt.
-                                changed = local
-                                result["duplicate"] += 1
-                            elif (
-                                all(
-                                    str(equivalent[k]) == str(v)
-                                    or (equivalent[k] is None and v is None)
-                                    for k, v in payload["actual"].items()
-                                    if k in equivalent
-                                )
-                                and bool(local.get("deleted_at")) == bool(payload["deleted_at"])
-                                and local.get("condition") == payload["condition"]
-                                and local.get("planned", {}) == payload["planned"]
-                            ):
-                                changed = local
-                                result["duplicate"] += 1
-                            elif mapping and int(row.get("revision") or 1) < (
-                                mapping["source_revision"] or 1
-                            ):
-                                result["duplicate"] += 1
-                                continue
-                            else:
-                                base = mapping["local_revision"] if mapping else 0
-                                changed = _apply_source_revision(
-                                    svc,
-                                    source_uuid,
-                                    {**payload, "actual": actual},
-                                    base_revision=base,
-                                    event_id=event_id,
-                                )
-                                if changed.get("status") == "conflicted":
-                                    result["conflicted"] += 1
-                                    continue
-                                result["updated"] += 1
-                                if payload["deleted_at"] and not local.get("deleted_at"):
-                                    result["deleted"] += 1
-                        else:
-                            changed = svc.add_set(
-                                instance_id,
-                                actual,
-                                payload["planned"],
-                                set_id=source_uuid,
-                                event_id=event_id,
-                                allow_completed_session=True,
-                            )
-                            result["new"] += 1
-                        if (
-                            not local_row
-                            and payload["deleted_at"]
-                            and not changed.get("deleted_at")
-                        ):
-                            changed = svc.delete_set(
-                                source_uuid,
-                                base_revision=changed["revision"],
-                                event_id=_id(event_id, "delete"),
-                            )
-                            result["deleted"] += 1
-                        svc.conn.execute(
-                            "INSERT INTO training_import_record(source_name,source_uuid,source_revision,payload_hash,local_uuid,local_revision,raw_json,imported_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(source_name,source_uuid) DO UPDATE SET source_revision=excluded.source_revision,payload_hash=excluded.payload_hash,local_revision=excluded.local_revision,raw_json=excluded.raw_json,imported_at=excluded.imported_at",
-                            (
-                                source_name,
-                                source_uuid,
-                                row.get("revision") or 1,
-                                digest,
-                                source_uuid,
-                                changed["revision"],
-                                json_text(
-                                    {
-                                        "record": row,
-                                        "source_events": [
-                                            event
-                                            for event in data.get("source_events", [])
-                                            if event.get("entity_id") in {source_uuid, identity}
-                                        ],
-                                    }
-                                ),
-                                timestamp(),
-                            ),
-                        )
-                # Freeze source feedback as a new local revision, never overwrite
-                # a subsequent local edit during an unrelated reimport.
-                current = svc.get_session(identity)
-                if not existing and exported.get("session_status") in {
-                    "completed",
-                    "aborted",
-                    "paused",
-                }:
-                    changes = {
-                        k: exported.get(k)
-                        for k in (
-                            "session_status",
-                            "ended_at",
-                            "session_rpe",
-                            "session_rpe_scale",
-                            "session_rpe_collected_at",
-                            "duration_seconds",
-                            "duration_protocol",
-                        )
-                    }
-                    changes["feedback"] = exported.get("feedback") or {}
-                    svc.update_session(
-                        identity,
-                        changes,
-                        base_revision=current["revision"],
-                        event_id=_id(source_name, "session_end", identity),
-                    )
-                if exported.get("deleted_at") and not svc.get_session(identity).get("deleted_at"):
-                    svc.delete_session(
-                        identity,
-                        base_revision=svc.get_session(identity)["revision"],
-                        event_id=_id(source_name, "session_deleted", identity),
-                    )
+                        events = [*events_by_entity.get(identity, ()),
+                                  *events_by_entity.get(row["set_uuid"], ())]
+                        _import_set(svc, instance, row, source_name, events, result)
+                if not restoring:
+                    _import_parent(svc, parent, exported, existing, result)
         except (TrainingError, ValueError, KeyError) as exc:
             result.update(before_counts)
             result["invalid"] += 1

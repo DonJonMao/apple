@@ -2165,6 +2165,16 @@ class TrainingService:
             event_id=event_id,
         )
 
+    def child_digest(self, session_id):
+        """Optimistic confirmation scope, including draft, deleted and restored children."""
+        rows = self.conn.execute(
+            "SELECT 'exercise',id,revision FROM training_session_exercise WHERE session_id=? AND user_id=? "
+            "UNION ALL SELECT 'set',COALESCE(set_uuid,id),revision FROM strength_set "
+            "WHERE session_id=? AND user_id=? ORDER BY 1,2",
+            (session_id, self.user_id, session_id, self.user_id),
+        )
+        return hashlib.sha256(json_text([tuple(row) for row in rows]).encode()).hexdigest()
+
     def delete_session(self, session_id, *, base_revision: int, event_id=None) -> dict:
         current = self._session(session_id)
         identity = current["session_uuid"] or str(current["id"])
@@ -2487,7 +2497,14 @@ class TrainingService:
                     "SELECT action FROM training_event WHERE event_id=?", (conflict["event_id"],)
                 ).fetchone()
                 child_id = _uuid(identity, "accepted-change")
-                if kind == "session" and event and event["action"] == "update_session":
+                if event and event["action"] == "import_session_revision":
+                    from .exchange import _apply_session_revision
+
+                    if (choice != "apply_proposed" or current["revision"] != conflict["current_revision"]
+                            or self.child_digest(current["id"]) != selected["child_digest"]):
+                        raise TrainingError("场次或子项已变化，请保留本地并重新核对")
+                    result = _apply_session_revision(self, entity, selected, child_id)
+                elif kind == "session" and event and event["action"] == "update_session":
                     result = self.update_session(
                         entity, selected, base_revision=current["revision"], event_id=child_id
                     )
@@ -2532,6 +2549,10 @@ class TrainingService:
                         base_revision=current["revision"],
                         event_id=child_id,
                     )
+            if kind in {"session", "set"}:
+                from .exchange import _record_decision
+
+                _record_decision(self, conflict, choice, result)
             self.conn.execute(
                 "UPDATE training_conflict SET resolved_by_event_id=? WHERE id=?",
                 (identity, conflict_id),
