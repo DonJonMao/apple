@@ -331,10 +331,25 @@ class Repository:
             raise ValueError("unsupported_incremental_table")
         key = "source_record_id=?" if record_id is not None else "source_record_id IS NULL AND logical_key=?"
         args = [source_kind, record_id if record_id is not None else logical_key]
-        if source_id is not None:
-            key += """ AND EXISTS (SELECT 1 FROM ingest_event
-                    WHERE batch_id=entry.import_batch_id AND source_id=?)"""
+        # Older direct repository imports did not create ingest events. Only
+        # the unambiguous namespace:id form can identify their owner. A
+        # delimiter inside either part needs an actual ownership receipt.
+        legacy_owner = None
+        if isinstance(record_id, str) and record_id.count(":") == 1 and all(record_id.split(":")):
+            legacy_owner = record_id.partition(":")[0]
+        if source_id is None and legacy_owner:
+            previous = self.one("SELECT id FROM sync_source WHERE name=?", (legacy_owner,))
+            source_id = previous["id"] if previous else None
+        no_receipt = "NOT EXISTS (SELECT 1 FROM ingest_event WHERE batch_id=entry.import_batch_id)"
+        if source_id is None:
+            key += f" AND {no_receipt}"
+        else:
+            key += " AND (EXISTS (SELECT 1 FROM ingest_event WHERE batch_id=entry.import_batch_id AND source_id=?)"
             args.append(source_id)
+            if legacy_owner:
+                key += f" OR ({no_receipt} AND EXISTS (SELECT 1 FROM sync_source WHERE id=? AND name=?))"
+                args.extend([source_id, legacy_owner])
+            key += ")"
         rows = self.rows(f"SELECT * FROM {table} entry WHERE source_kind=? AND record_status='active' "
                          f"AND {key} LIMIT 2", tuple(args))
         if len(rows) > 1:

@@ -201,3 +201,25 @@ def test_ambiguous_anonymous_candidates_are_retained(tmp_path):
             assert result.errors == ["ambiguous_sync_identity"] * 2
             assert [tuple(r) for r in db.rows("SELECT record_status, normalized_value FROM health_sample ORDER BY 2")] == [
                 ("active", 66), ("ambiguous_sync_identity", 69), ("ambiguous_sync_identity", 76)]
+
+
+@pytest.mark.parametrize("kind,table", [("sample", "health_sample"), ("workout", "workout")])
+def test_direct_legacy_api_requires_unique_owner_before_deletion(tmp_path, kind, table):
+    with closing(Repository(tmp_path / "old.db")) as repo:
+        batch = repo.create_batch(file_sha256="ownerless", file_name="legacy", file_size=1, xml_member_path="")
+        for raw in ("owner:one", "owner:has:separator"):
+            data = dict(fingerprint=raw, source_kind="health_auto_export", source_record_id=raw,
+                        start_utc=START, end_utc=END, source_name="other")
+            if kind == "sample":
+                result = repo.insert_incremental_sample(batch, dict(data, canonical_type="body_mass_kg",
+                                                      raw_type="HKQuantityTypeIdentifierBodyMass", normalized_value=81, created_at=START))
+            else:
+                result = repo.insert_incremental_workout(batch, dict(data, activity_type="Walking"))
+            assert result == "new"
+        repo.conn.commit()
+        assert push(repo, "one", None, namespace="other", kind=kind).deleted == 0
+        assert push(repo, "separator", None, namespace="owner:has", kind=kind).deleted == 0
+        assert push(repo, "has:separator", None, namespace="owner", kind=kind).deleted == 0
+        assert push(repo, "one", None, namespace="owner", kind=kind).deleted == 1
+        assert [row[0] for row in repo.rows(f"SELECT source_record_id FROM {table} WHERE record_status='active'")] == [
+            "owner:has:separator"]
