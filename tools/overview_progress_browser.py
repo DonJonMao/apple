@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import sqlite3
 from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
@@ -44,6 +45,16 @@ def seed(path):
     return sets
 
 
+def sql_records(db):
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+        conn.row_factory = sqlite3.Row
+        return [dict(row) for row in conn.execute("""
+            SELECT s.name,s.session_status,s.started_at,g.set_uuid,g.set_number,g.revision,
+                   g.set_type,g.completion_state,g.reps,g.ended_at
+            FROM strength_session s JOIN strength_set g ON g.session_id=s.id
+            WHERE s.deleted_at IS NULL AND g.deleted_at IS NULL ORDER BY s.id,g.set_number""")]
+
+
 def verify(browser, base, db, originals, out, width):
     touch = width < 500
     ctx = browser.new_context(viewport={"width": width, "height": 844}, timezone_id="Asia/Shanghai",
@@ -62,6 +73,18 @@ def verify(browser, base, db, originals, out, width):
     page.set_default_timeout(12000)
     page.on("pageerror", lambda exc: proof["errors"].append(str(exc)))
     frame = BrowserCheck(page, db, out)
+    cdp = ctx.new_cdp_session(page)
+    records = sql_records(db)
+    assert {(row["name"], row["set_number"]): row["set_uuid"] for row in records} == originals
+    proof["sql_records"] = records
+
+    def zoom():
+        cdp.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 2})
+        assert page.evaluate("visualViewport.scale") == 2
+
+    def normal_size():
+        cdp.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 1})
+        assert page.evaluate("visualViewport.scale") == 1
 
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
@@ -78,6 +101,11 @@ def verify(browser, base, db, originals, out, width):
         text = page.locator("body").inner_text()
         (out / f"{width}-{name}.txt").write_text(text)
         page.screenshot(path=out / f"{width}-{name}.png")
+        if name != "failure":
+            zoom()
+            proof[name + "_scale"] = page.evaluate("visualViewport.scale")
+            page.screenshot(path=out / f"{width}-{name}-2x.png")
+            normal_size()
         proof[name] = page.evaluate("""() => [...document.querySelectorAll('html,body,[data-testid=stMain]')]
             .filter(e => e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth])""")
         assert not proof[name] and not page.get_by_test_id("stException").count()
@@ -101,9 +129,12 @@ def verify(browser, base, db, originals, out, width):
             for summary in expand.all():
                 activate(summary)
             visible = capture(label)
-            for (session, number), identity in originals.items():
-                counted = session in included and not (session == "当次场" and number == 1)
-                assert (identity in visible) == counted, (label, session, number)
+            for row in records:
+                counted = (row["session_status"] == "completed" if label == "完成训练"
+                           else row["set_type"] == "work") and row["completion_state"] == "completed"
+                ref = f"原序号 {row['set_number']} · 原组 {row['set_uuid']} · 修订 {row['revision']}"
+                assert (ref in visible) == counted, (label, row)
+                assert (row["set_uuid"] in visible) == counted, (label, row)
             if label == "已记录工作组":
                 page.reload()
                 button("打开原场 · 跨日场").wait_for()
@@ -117,7 +148,15 @@ def verify(browser, base, db, originals, out, width):
             button("查看完成训练").wait_for()
         page.goto(base + "/?workspace=progress")
         page.get_by_text("核对所选工作组及修订", exact=True).wait_for()
-        activate(page.locator("summary").filter(has_text="核对所选工作组及修订"))
+        disclosure = page.locator("summary").filter(has_text="核对所选工作组及修订")
+        disclosure.scroll_into_view_if_needed()
+        zoom()
+        disclosure.focus()
+        disclosure.press("Enter")
+        expect(page.get_by_text(originals["跨日场", 1], exact=False).first).to_be_visible()
+        proof["progress_expansion_scale"] = page.evaluate("visualViewport.scale")
+        assert proof["progress_expansion_scale"] == 2
+        normal_size()
         text = capture("progress")
         assert "11 → 12 次" in text and "6 → 7 次" in text
         for key, identity in originals.items():
@@ -126,6 +165,7 @@ def verify(browser, base, db, originals, out, width):
         activate(button("打开比较场次原始训练"))
         frame.wait(lambda: frame.testid("training-detail").is_visible())
         assert "跨日场" in frame.testid("training-detail").inner_text()
+        assert sql_records(db) == records
         assert not proof["errors"] and not proof["remote"]
         proof["passed"] = True
     except Exception:
