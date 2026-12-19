@@ -145,10 +145,14 @@
       if(p.command.action==='session'){activateSessionForms(current());ui.session_id=sid();if(ui.view==='home'||p.options.openSession)ui.view=activeSession(current())?'workbench':'detail';}
       if(p.command.action==='add_exercises'){delete ui.catalogTarget;ui.view='workbench';const added=instance(r.data?.added_instance_ids?.at(-1));if(added){ui.expanded=added.id;delete ui.collapsed?.[added.id];const row=sets(added)[0];ui.scrollTo=row?`set-row-${row.set_uuid}`:`exercise-card-${added.id}`;ui.focusSet=row?.set_uuid;}}
       if(['add_set','copy_history'].includes(p.command.action)){ui.view='workbench';ui.expanded=p.command.payload.instance_id;const list=sets(instance(ui.expanded)||{});ui.scrollTo=list.length?`set-row-${list.at(-1).set_uuid}`:null;ui.focusSet=list.at(-1)?.set_uuid;delete ui.collapsed?.[ui.expanded];}
-      if(p.command.action==='end_session'){
+      if(['end_session','revise_session_feedback'].includes(p.command.action)){
         ui.endRequested=false; delete ui.discardReviewed; ui.view='detail';
         ui.scrollTo='session-result';
-        notice={kind:'ok',text:r.data?.discarded_draft_count
+        delete ui.formDirty?.finish; delete ui.formErrors?.finish; delete ui.formReview?.finish;
+        ui.finish={}; ui.finishEdited={};
+        notice={kind:'ok',text:p.command.action==='revise_session_feedback'
+          ? '已更新整场反馈。结束时刻和训练组均未更改。'
+          : r.data?.discarded_draft_count
           ? `训练已结束，已放弃 ${r.data.discarded_draft_count} 个未完成组。完成记录已保留。`
           : '训练已结束，实际记录已保留。未完成组仍保持原状态。'};
       }
@@ -184,7 +188,7 @@
       if(p.command.action==='legacy')ui.legacyReturn=true;
       if(p.options.nextView&&!p.options.keepNewInput)ui.view=p.options.nextView;
       ui.lastError=null;ui.failedCommand=null;
-      if(p.options.reviewForm){ui.formReview??={};ui.formReview[p.options.reviewForm]={revision:current()?.revision,name:current()?.name,notes:sessionNotes(current()),session_rpe:current()?.session_rpe,scale:current()?.session_rpe_scale,duration:current()?.duration_seconds};}
+      if(p.options.reviewForm){ui.formReview??={};ui.formReview[p.options.reviewForm]={revision:current()?.revision,closed:!activeSession(current()),name:current()?.name,notes:sessionNotes(current()),session_rpe:current()?.session_rpe,scale:current()?.session_rpe_scale,duration:current()?.duration_seconds};}
       if(p.options.reviewConflict){ui.conflictReview??={};const row=rowById(p.options.reviewConflict);if(row)ui.conflictReview[p.options.reviewConflict]={revision:row.revision,server:{...row}};}
       if(['save_set','keep_current_set'].includes(p.command.action)){
         const id=p.command.payload.set_id;
@@ -215,7 +219,7 @@
       }
       notice={kind:'error',text:message};ui.failedCommand=p.command.action==='apply_session_review_option'?null:p.command;ui.endRequested=false;delete ui.discardReviewed;
       if(p.command.action==='delete_session'){ui.view=ui.deleteSession?.return_view||'home';delete ui.deleteSession;ui.failedCommand=null;}
-      const form=p.command.action==='end_session'?'finish':p.command.action==='update_session'?(Object.hasOwn(p.command.payload.changes||{},'notes')?'notes':'rename'):null;if(form){ui.formErrors??={};ui.formErrors[form]={message,conflicted:ui.lastError.conflicted};}
+      const form=['end_session','revise_session_feedback'].includes(p.command.action)?'finish':p.command.action==='update_session'?(Object.hasOwn(p.command.payload.changes||{},'notes')?'notes':'rename'):null;if(form){ui.formErrors??={};ui.formErrors[form]={message,conflicted:ui.lastError.conflicted};}
     }
     pending=null;persist();
     if(ui.catalogQueued&&ui.view==='catalog')queueMicrotask(()=>queryCatalog());
@@ -1731,8 +1735,15 @@
       ${button('history-back','返回继续记录','secondary full spaced')}`};
   }
 
-  function finish(){const s=current(),list=instances(),rows=list.flatMap(sets),completed=rows.filter(x=>x.completion_state==='completed').length,unfinished=rows.filter(x=>['draft','in_progress'].includes(x.completion_state)).length,f=ui.finish;return {top:`${back('workbench')}<div class="title"><h1>结束这次训练</h1><div class="caption">${esc(s?.name||'自由训练')}</div></div>`,body:`${sessionConflict('finish')}<div class="summary-grid" data-testid="finish-summary"><div class="summary-number"><strong>${completed}</strong><span>已完成组</span></div><div class="summary-number"><strong>${list.filter(x=>countComplete(x)>0).length}</strong><span>个已完成动作</span></div><div class="summary-number"><strong>${unfinished}</strong><span>未完成组</span></div></div><p class="helper">${unfinished?`${unfinished} 个未完成组未计入完成量。`:'已保存的实际记录会保留。'}</p><p class="helper">实际经过时间：${elapsed(s?.started_at,s?.ended_at)}${!completed?' · 没有完成组，本场不会计入完成训练次数。':''}</p><label class="spaced">未完成内容<select data-local="finish.draft_policy" aria-label="未完成草稿处理"><option value="save" ${(!f.draft_policy||f.draft_policy==='save')?'selected':''}>保存未完成草稿后结束</option><option value="local" ${f.draft_policy==='local'?'selected':''}>只计已完成；待同步输入保留本机</option><option value="discard" ${f.draft_policy==='discard'?'selected':''}>结束并放弃未完成组</option></select></label>${f.draft_policy==='discard'?`<p class="helper">确认后将移除 ${unfinished} 个未完成组。更改先保存到修订历史，保存失败会保留本机输入。</p>`:''}<div class="form-panel stack spaced"><label>训练备注（可选）<textarea data-local="finish.notes" ${pending?.command.action==='end_session'?'disabled':''} aria-label="结束训练备注" placeholder="今天的感受、未完成原因…">${esc(f.notes??sessionNotes(s))}</textarea></label><div class="form-grid"><label>整场 sRPE（可选）<input inputmode="decimal" type="text" data-local="finish.session_rpe" ${pending?.command.action==='end_session'?'disabled':''} value="${esc(f.session_rpe??'')}" placeholder="${f.rpe_scale==='borg6_20'?'6–20':f.rpe_scale==='rir_rpe10'?'1–10':'0–10'}" aria-label="整场sRPE"></label><label>实际时长（分钟，可选）<input inputmode="decimal" type="text" data-local="finish.duration_minutes" ${pending?.command.action==='end_session'?'disabled':''} value="${esc(f.duration_minutes??'')}" placeholder="留空保留未知" aria-label="整场实际时长"></label></div><label>评分量表<select data-local="finish.rpe_scale" ${pending?.command.action==='end_session'?'disabled':''} aria-label="整场评分量表">${Object.entries(sessionScales).map(([key,label])=>`<option value="${key}" ${(f.rpe_scale||'cr10')===key?'selected':''}>${label}</option>`).join('')}</select></label><p class="helper">整场主观用力与组 RIR 分开记录，均为可选。</p></div>`,footer:button('confirm-end',f.draft_policy==='discard'?`放弃 ${unfinished} 个未完成组并结束`:'确认结束训练','primary full',`data-testid="confirm-end-training" ${pending?'disabled':''}`)};}
-  function sessionConflict(kind){const error=ui.formErrors?.[kind],reviewed=ui.formReview?.[kind];return `${error?.conflicted?`<div class="notice error"><span>${esc(error.message)}</span></div>${button('review-form-conflict','核对最新训练信息','secondary full',`data-id="${kind}"`)}`:''}${reviewed?`<div class="conflict-panel"><strong>已读取最新保存内容</strong><p>${kind==='rename'?'训练名称：'+esc(reviewed.name):kind==='notes'?'训练备注：'+esc(reviewed.notes||'空'):esc(reviewed.name)+' · 整场评分 '+esc(reviewed.session_rpe??'未知')+' · '+esc(sessionScales[reviewed.scale]||'量表未知')+' · 时长 '+esc(reviewed.duration!=null?reviewed.duration/60+' 分钟':'未知')}</p><p class="helper">本地输入保留在下方。请对照后决定是否用它更新最新记录。</p>${button('rebase-form','保留本地输入，使用当前训练版本','secondary full tight',`data-id="${kind}"`)}</div>`:''}`;}
+  function finish(){const s=current(),list=instances(),rows=list.flatMap(sets),completed=rows.filter(x=>x.completion_state==='completed').length,unfinished=rows.filter(x=>['draft','in_progress'].includes(x.completion_state)).length,f=ui.finish;
+    const closed=!activeSession(s),blocked=closed&&(!f.reviewedClosed||ui.formErrors?.finish?.conflicted);
+    const waiting=['end_session','revise_session_feedback'].includes(pending?.command.action);
+    return {top:`${back('workbench')}<div class="title"><h1>${closed?'核对整场反馈':'结束这次训练'}</h1><div class="caption">${esc(s?.name||'自由训练')}</div></div>`,body:`${sessionConflict('finish')}<div class="summary-grid" data-testid="finish-summary"><div class="summary-number"><strong>${completed}</strong><span>已完成组</span></div><div class="summary-number"><strong>${list.filter(x=>countComplete(x)>0).length}</strong><span>个已完成动作</span></div><div class="summary-number"><strong>${unfinished}</strong><span>未完成组</span></div></div><p class="helper">${unfinished?`${unfinished} 个未完成组未计入完成量。`:'已保存的实际记录会保留。'}</p><p class="helper">实际经过时间：${elapsed(s?.started_at,s?.ended_at)}${!completed?' · 没有完成组，本场不会计入完成训练次数。':''}</p>${closed?'<p class="helper">这场训练已经结束。补记只更新你改过的反馈，保留结束时刻和全部训练组。</p>':`<label class="spaced">未完成内容<select data-local="finish.draft_policy" aria-label="未完成草稿处理"><option value="save" ${(!f.draft_policy||f.draft_policy==='save')?'selected':''}>保存未完成草稿后结束</option><option value="local" ${f.draft_policy==='local'?'selected':''}>只计已完成；待同步输入保留本机</option><option value="discard" ${f.draft_policy==='discard'?'selected':''}>结束并放弃未完成组</option></select></label>${f.draft_policy==='discard'?`<p class="helper">确认后将移除 ${unfinished} 个未完成组。更改先保存到修订历史，保存失败会保留本机输入。</p>`:''}`}<div class="form-panel stack spaced"><label>训练备注（可选）<textarea data-local="finish.notes" ${waiting?'disabled':''} aria-label="结束训练备注" placeholder="今天的感受、未完成原因…">${esc(f.notes??sessionNotes(s))}</textarea></label><div class="form-grid"><label>整场 sRPE（可选）<input inputmode="decimal" type="text" data-local="finish.session_rpe" ${waiting?'disabled':''} value="${esc(f.session_rpe??'')}" placeholder="${f.rpe_scale==='borg6_20'?'6–20':f.rpe_scale==='rir_rpe10'?'1–10':'0–10'}" aria-label="整场sRPE"></label><label>实际时长（分钟，可选）<input inputmode="decimal" type="text" data-local="finish.duration_minutes" ${waiting?'disabled':''} value="${esc(f.duration_minutes??'')}" placeholder="留空保留未知" aria-label="整场实际时长"></label></div><label>评分量表<select data-local="finish.rpe_scale" ${waiting?'disabled':''} aria-label="整场评分量表">${Object.entries(sessionScales).map(([key,label])=>`<option value="${key}" ${(f.rpe_scale||'cr10')===key?'selected':''}>${label}</option>`).join('')}</select></label><p class="helper">整场主观用力与组 RIR 分开记录，均为可选。</p></div>`,footer:button('confirm-end',closed?'确认更新反馈':f.draft_policy==='discard'?`放弃 ${unfinished} 个未完成组并结束`:'确认结束训练','primary full',`data-testid="confirm-end-training" ${pending||blocked?'disabled':''}`)};}
+  function sessionConflict(kind){
+    const changed=kind==='finish'&&!activeSession(current())&&!ui.finish.reviewedClosed;
+    const error=ui.formErrors?.[kind]||(changed?{conflicted:true,message:'这场训练已在另一处结束，请核对已存反馈。'}:null);
+    const reviewed=ui.formReview?.[kind];
+    return `${error?.conflicted?`<div class="notice error"><span>${esc(error.message)}</span></div>${button('review-form-conflict','核对最新训练信息','secondary full',`data-id="${kind}"`)}`:''}${reviewed?`<div class="conflict-panel"><strong>已读取最新保存内容</strong><p>${kind==='rename'?'训练名称：'+esc(reviewed.name):kind==='notes'?'训练备注：'+esc(reviewed.notes||'空'):esc(reviewed.name)+' · 备注 '+esc(reviewed.notes||'空')+' · 整场评分 '+esc(reviewed.session_rpe??'未知')+' · '+esc(sessionScales[reviewed.scale]||'量表未知')+' · 时长 '+esc(reviewed.duration!=null?reviewed.duration/60+' 分钟':'未知')}</p><p class="helper">本地输入保留在下方。请对照后决定是否用它更新最新记录。</p>${button('rebase-form','保留本地输入，使用当前训练版本','secondary full tight',`data-id="${kind}"`)}</div>`:''}`;}
   function formView(kind){const s=current(),name=kind==='rename'?'修改训练名称':kind==='notes'?'训练备注':kind==='rest'?'休息计时':kind==='copy-session-choice'?'选择今天的训练':'训练更多操作';let body='';
     if(kind==='rename')body=`<label>训练名称<input data-local="rename" value="${esc(ui.rename??s?.name??'')}" aria-label="新的训练名称"></label>${button('save-name','保存名称','primary full spaced')}`;
     if(kind==='notes')body=`<label>训练备注<textarea data-local="notes" aria-label="训练备注">${esc(ui.notes??sessionNotes(s))}</textarea></label><p class="helper">先保存备注再结束；未提交的输入会保留在本浏览器。</p>${button('save-notes','保存备注','primary full spaced')}`;
@@ -1813,13 +1824,13 @@
   function legacy(view,id){const payload={view};if(['set_details'].includes(view)){payload.set_id=id;payload.id=id;}else if(['instance_settings','recommendations','comparison'].includes(view)){payload.instance_id=id;payload.id=id;}else if(view==='catalog_detail'){payload.exercise_id=id;payload.id=id;}else{payload.session_id=sid();payload.id=sid();}begin('legacy',payload);}
   function flushBeforeEnd(){
     if(pending||!ui.endRequested)return;
-    if(ui.finish.draft_policy!=='local'){const unsaved=instances().flatMap(sets).find(row=>draft(row).dirty);if(unsaved){saveSet(unsaved.set_uuid,false);return;}}
+    if(!ui.finish.reviewedClosed&&ui.finish.draft_policy!=='local'){const unsaved=instances().flatMap(sets).find(row=>draft(row).dirty);if(unsaved){saveSet(unsaved.set_uuid,false);return;}}
     const f=ui.finish,changed=ui.finishEdited||{},payload={session_id:sid(),base_revision:ui.formRevisions?.finish||current().revision};
     if(changed.notes)payload.notes=f.notes??'';if(changed.session_rpe)payload.session_rpe=f.session_rpe===''?null:f.session_rpe??null;
     if(changed.session_rpe||changed.rpe_scale)payload.rpe_scale=f.rpe_scale||'cr10';
     if(changed.duration_minutes)payload.duration_minutes=f.duration_minutes===''?null:f.duration_minutes??null;
-    if(f.draft_policy==='discard')payload.discard_drafts=ui.discardReviewed;
-    begin('end_session',payload);
+    if(!f.reviewedClosed&&f.draft_policy==='discard')payload.discard_drafts=ui.discardReviewed;
+    begin(f.reviewedClosed?'revise_session_feedback':'end_session',payload);
   }
   // Persist the click instant in the command. A retry must never retime it.
   const clickedAt = () => new Date(Date.now()+clockOffset).toISOString();
@@ -1961,7 +1972,22 @@
     if(pending?.command.action==='add_exercises'&&(a.startsWith('catalog-')||a==='close-catalog'||a==='favorite')){notice={kind:'pending',text:'正在添加动作，保存后会返回训练页。'};render();return;}
     if(a==='retry-failed'){if(!pending&&ui.failedCommand){pending={command:ui.failedCommand,started:Date.now(),options:{}};ui.failedCommand=null;retry();}return;}if(a==='dismiss'){notice=null;render();return;}if(a==='retry'){retry();return;}if(a==='completed-noop')return;
     if(a==='review-form-conflict'){begin('session',{session_id:sid()},{reviewForm:id});return;}
-    if(a==='rebase-form'){const reviewed=ui.formReview?.[id];if(reviewed){ui.formRevisions??={};ui.formRevisions[id]=reviewed.revision;delete ui.formReview[id];if(ui.formErrors)delete ui.formErrors[id];notice={kind:'ok',text:'已保留本地输入。请核对后再次保存或确认结束。'};render();}return;}
+    if(a==='rebase-form'){
+      const reviewed=ui.formReview?.[id];
+      if(!reviewed)return;
+      ui.formRevisions??={};ui.formRevisions[id]=reviewed.revision;
+      if(id==='finish'){
+        const latest={notes:reviewed.notes,session_rpe:reviewed.session_rpe??'',
+          rpe_scale:reviewed.scale||'cr10',duration_minutes:reviewed.duration!=null?reviewed.duration/60:''};
+        for(const [field,value] of Object.entries(latest)){
+          if(!ui.finishEdited?.[field]&&!(field==='rpe_scale'&&ui.finishEdited?.session_rpe))ui.finish[field]=value;
+        }
+        ui.finish.reviewedClosed=reviewed.closed;
+      }
+      delete ui.formReview[id];if(ui.formErrors)delete ui.formErrors[id];
+      notice={kind:'ok',text:'已保留本地输入。请核对后再次确认。'};
+      persist();render();return;
+    }
     if(a==='review-conflict'){begin('session',{session_id:sid()},{reviewConflict:id});return;}
     if(a==='keep-current'||a==='rebase-draft'){
       const row=rowById(id),reviewed=ui.conflictReview?.[id];
@@ -2109,7 +2135,7 @@
     if(a==='open-finish'){if(!ui.formDirty?.finish){ui.finish={notes:sessionNotes(s),session_rpe:s?.session_rpe??'',rpe_scale:s?.session_rpe_scale||'cr10',duration_minutes:s?.duration_seconds!=null?s.duration_seconds/60:''};ui.finishEdited={};}navigate('finish');return;}
     if(a==='confirm-end'){
       if(pending)return;
-      if(ui.finish.draft_policy==='discard'){
+      if(!ui.finish.reviewedClosed&&ui.finish.draft_policy==='discard'){
         const unfinished=instances().flatMap(sets).filter(row=>['draft','in_progress'].includes(row.completion_state));
         ui.discardReviewed=Object.fromEntries(unfinished.map(row=>[row.set_uuid,row.revision]));
       }

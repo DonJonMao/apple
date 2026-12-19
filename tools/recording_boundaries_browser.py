@@ -134,6 +134,13 @@ def run(browser, output, width):
                 proof["saved_feedback"] = sql("SELECT session_rpe,duration_seconds FROM strength_session WHERE id=?", current)
                 assert proof["saved_feedback"] == [{"session_rpe": 6, "duration_seconds": 1800}]
                 shot("finish_conflict", saved)
+                previous = sql("SELECT ended_at FROM strength_session WHERE id=?", current)
+                c.click("rebase-form", "finish")
+                c.click("confirm-end")
+                proof["revised_feedback"] = sql(
+                    "SELECT session_rpe,duration_seconds,ended_at FROM strength_session WHERE id=?", current)
+                assert proof["revised_feedback"] == [dict(previous[0], session_rpe=9, duration_seconds=2700)]
+                shot("feedback_corrected", c.testid("session-result"))
                 assert not proof["errors"] and not proof["remote"]
                 proof["passed"] = True
             except Exception:

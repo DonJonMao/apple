@@ -71,6 +71,7 @@ function harness() {
   return { click, input, state, commands, acknowledge, openPicker, snapshot, render,
     html: () => app.innerHTML,
     flushTimers: () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(fn => fn()); },
+    local: (local, value) => appEvents.input({target: {dataset: {local}, value}}),
     target: value => appEvents.input({ target: { dataset: { local: 'catalogTarget' }, value } }),
     search: value => appEvents.input({ target: { dataset: { search: 'catalog' }, value } }),
   };
@@ -625,4 +626,43 @@ test('in-session copy is revision bound', () => {
   const cmd=h.commands().at(-1);
   assert.equal(cmd.payload.copy_from_set_id,'original-set');
   assert.equal(cmd.payload.source_revision,3);
+});
+
+
+test('closed-session conflict requires a reviewed feedback revision without discarding drafts', () => {
+  const h=harness();
+  h.click('open-finish');
+  h.local('finish.session_rpe','9');
+  h.local('finish.draft_policy','discard');
+  h.click('confirm-end');
+  Object.assign(h.snapshot.session,{session_status:'completed',revision:2,notes:'original',
+    session_rpe:6,session_rpe_scale:'cr10',duration_seconds:1800});
+  h.acknowledge('end_session',{},'conflicted');
+  h.click('review-form-conflict','finish');
+  h.acknowledge('session');
+  assert.match(h.html(),/整场评分 6/);
+  assert.match(h.html(),/original/);
+  assert.match(h.html(),/value="9"/);
+  h.click('rebase-form','finish');
+  assert.match(h.html(),/确认更新反馈/);
+  assert.match(h.html(),/value="30"/);
+  h.click('confirm-end');
+  const cmd=h.commands().at(-1);
+  assert.equal(cmd.action,'revise_session_feedback');
+  assert.equal(cmd.payload.base_revision,2);
+  assert.equal(cmd.payload.session_rpe,'9');
+  assert.equal(cmd.payload.duration_minutes,undefined);
+  assert.equal(cmd.payload.discard_drafts,undefined);
+  h.acknowledge('revise_session_feedback',{revision:3});
+  assert.equal(h.state().view,'detail');
+});
+
+test('finish opened before an unsolicited close can still request a current review', () => {
+  const h=harness();
+  h.click('open-finish');
+  h.local('finish.notes','mine');
+  Object.assign(h.snapshot.session,{session_status:'completed',revision:2,notes:'theirs'});
+  h.render();
+  assert.match(h.html(),/核对最新训练信息/);
+  assert.match(h.html(),/mine/);
 });

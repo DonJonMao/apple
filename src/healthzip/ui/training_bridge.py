@@ -874,13 +874,20 @@ def _dispatch(svc, action, p, state, event_id, received):
         if "ended_at" in changes and changes.get("session_status") != "aborted":
             raise TrainingError("更正训练时间请打开训练详情")
         return svc.update_session(p["session_id"], changes, base_revision=_revision(p), event_id=event_id)
-    if action == "end_session":
+    if action in {"end_session", "revise_session_feedback"}:
         current = svc._session(p["session_id"])
-        if current.get("session_status") in {"completed", "aborted"} and not current.get("deleted_at"):
+        closed = current.get("session_status") in {"completed", "aborted"} and not current.get("deleted_at")
+        correcting = action == "revise_session_feedback"
+        if correcting:
+            if not closed or set(p) - {"session_id", "base_revision", "notes", "session_rpe",
+                                       "duration_minutes", "rpe_scale"}:
+                raise TrainingError("补记仅能更新已结束训练的反馈，不能改变组或结束时间")
+        elif not closed:
+            _require_active(svc, p["session_id"])
+        if closed and (not correcting or current["revision"] != _revision(p)):
             return {"status": "conflicted", "current_revision": current["revision"],
                     "current": current, "proposed": p,
                     "message": "训练已在另一处结束。本次反馈尚未保存，请核对已存内容后补记。"}
-        _require_active(svc, p["session_id"])
         minutes = numeric(p.get("duration_minutes"), "训练时长分钟")
         score = numeric(p.get("session_rpe", current.get("session_rpe")), "整场主观用力")
         feedback = deepcopy(current.get("feedback") or {})
@@ -893,6 +900,18 @@ def _dispatch(svc, action, p, state, event_id, received):
             duration_protocol = current.get("duration_protocol")
         scale = p.get("rpe_scale", current.get("session_rpe_scale")) or "cr10"
         collected_at = (timestamp() if "session_rpe" in p else current.get("session_rpe_collected_at")) if score is not None else None
+        if correcting:
+            changes = {}
+            if "notes" in p:
+                changes.update(notes=p["notes"], feedback=feedback)
+            if "session_rpe" in p or "rpe_scale" in p:
+                changes.update(session_rpe=score, session_rpe_scale=scale if score is not None else None,
+                               session_rpe_collected_at=collected_at)
+            if "duration_minutes" in p:
+                changes.update(duration_seconds=duration_seconds, duration_protocol=duration_protocol)
+            if not changes:
+                raise TrainingError("尚未填写需要补记的反馈")
+            return svc.update_session(p["session_id"], changes, base_revision=_revision(p), event_id=event_id)
         discard = p.get("discard_drafts")
         if "discard_drafts" in p:
             # The workbench command holds a single write transaction. A new draft

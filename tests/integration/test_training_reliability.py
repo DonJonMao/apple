@@ -278,3 +278,26 @@ def test_withdraw_actual_time_keeps_other_facts_and_never_uses_edit_time(service
             service.edit_set(row["id"], {"ended_at": at(6)}, base_revision=actual["revision"])
         assert actual == service.get_set(row["id"])
         assert service.get_session(session["id"])["sets"] == [actual]
+
+
+def test_reviewed_feedback_changes_only_explicit_fields_and_keeps_the_original_end(service):
+    session = service.start_session()
+    action = service.add_exercise(session["id"], BENCH, {})
+    draft = service.add_set(action["id"])
+    params = {"session_id": session["id"], "base_revision": session["revision"], "session_rpe": 9}
+    assert send(service, "revise_session_feedback", **params)["status"] == "error"
+    closed = service.end_session(session["id"], session_rpe=6, rpe_scale="cr10",
+                                 duration_seconds=1800, duration_protocol="elapsed", notes="original")
+    assert send(service, "end_session", **params)["status"] == "conflicted"
+    assert send(service, "revise_session_feedback", **params)["status"] == "conflicted"
+    params["base_revision"] = closed["revision"]
+    assert send(service, "revise_session_feedback", **params,
+                discard_drafts={draft["set_uuid"]: 1})["status"] == "error"
+    assert service.get_session(session["id"])["session_rpe"] == 6
+    cmd = {"id": "save-correction", "action": "revise_session_feedback", "payload": params}
+    assert handle_command(service.repo, cmd, {})["status"] == "saved"
+    assert handle_command(service.repo, cmd, {})["replayed"]
+    updated = service.get_session(session["id"])
+    assert updated["revision"] == closed["revision"] + 1 and updated["session_rpe"] == 9
+    for key in ("session_status", "ended_at", "duration_seconds", "duration_protocol", "notes", "sets"):
+        assert updated[key] == closed[key]
