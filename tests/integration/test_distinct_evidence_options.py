@@ -35,3 +35,15 @@ def test_same_date_same_value_different_devices(sign, monkeypatch):
 
     with pytest.raises(Selected):
         ui.render_evidence(None, report, "test", route_for("signed", doc, key))
+
+
+@pytest.mark.parametrize(
+    "other", [("clock", "B", "p", "1"), ("clock", "A", "q", "1"), ("clock", "A", "p", "2")]
+)
+def test_same_named_measurements_show_the_distinguishing_protocol_field(other):
+    from healthzip.workflows.month_body_review import _protocol_label
+
+    streams = [dict(source_protocol=protocol) for protocol in [("clock", "A", "p", "1"), other]]
+    labels = [_protocol_label(s, streams) for s in streams]
+    assert labels[0] != labels[1] and all("clock" in label for label in labels)
+    assert labels == [_protocol_label(s, streams[::-1]) for s in streams]

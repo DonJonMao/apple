@@ -211,6 +211,19 @@ def _return_to_load(points, variants):
     return "".join(changes)
 
 
+def _protocol_label(stream, streams):
+    """Show enough of the frozen source, device and protocol to disambiguate streams."""
+    if len(streams) < 2:
+        return ""
+    key = tuple(stream["source_protocol"])
+    others = [tuple(s["source_protocol"]) for s in streams if s is not stream]
+    size = len(key)
+    for size in range(1, len(key) + 1):
+        if all(other[:size] != key[:size] for other in others):
+            break
+    return "（" + " / ".join(str(field or "未注明") for field in key[:size]) + "）"
+
+
 def _pulse(fact):
     """Describe each stream independently, then compare only shared training edges."""
     points = _points(fact)
@@ -259,7 +272,7 @@ def _pulse(fact):
         separate = [p for p in stream["pairs"] if training_edge(p) not in joint]
         if separate:
             p = separate[-1]
-            source = f"（{stream['source_protocol'][0]}）" if len(streams) > 1 else ""
+            source = _protocol_label(stream, streams)
             notes.append(f"单独核对静息心率{source} {len(separate)} 对，最近 {_dates(p)} "
                          f"{_range(p)} bpm，实绩 {_outcome(p)} {unit}。")
     return "".join(notes)

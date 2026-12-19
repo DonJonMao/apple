@@ -402,6 +402,8 @@ def _validate_claim(summary, evidence, records, claim, text, links, verified, sc
     if "sleep_pairs" not in claim:
         return
     _require(claim["text"] == text, "claim_body")
+    _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP], records,
+                              legacy=summary["body_review"]["version"] == "month-body-review-3")
     if summary["body_review"]["version"] == "month-body-review-4":
         # Recover the complete ordered primary cohort from validated series,
         # independent of the links chosen for the signed paragraph.
@@ -413,8 +415,6 @@ def _validate_claim(summary, evidence, records, claim, text, links, verified, sc
         sleep = [evidence[i]["refs"] for i in reversed(expected) if evidence[i]["metric"] == SLEEP]
         _require(claim["sleep_pairs"][:len(sleep)] == sleep, "primary_order")
         _verify_sleep_statement(summary.get("graph") or {}, verified, claim, scope)
-    _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP], records,
-                              legacy=summary["body_review"]["version"] == "month-body-review-3")
 
 
 def _validate_links(summary, evidence, records, verified):
