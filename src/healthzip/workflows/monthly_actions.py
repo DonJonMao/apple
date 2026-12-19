@@ -1,4 +1,4 @@
-"""Select monthly checks before exporting their evidence, including graph-only checks."""
+"""Bind final calendar actions to their own evidence after local and safety review."""
 
 from itertools import pairwise
 
@@ -245,6 +245,54 @@ def _points(summary):
     }
 
 
+def week_checks(brief, claims, scopes, points, evidence):
+    """Weekly evidence preserves prior-week and last-visit windows from week_refs."""
+    if len(scopes) == 1 and scopes[0]["guide"].get("checks"):
+        return choose(brief, claims, scopes, points)
+
+    parts = []
+    for claim in claims:
+        if claim["role"] != "action":
+            continue
+        tracks = []
+        for sid in dict.fromkeys(claim["series_ids"]):
+            entries = [e for e in evidence if e["series_id"] == sid and e["refs"]]
+            chosen = [e for e in entries if e["role"] == "action"]
+            for entry in chosen or [e for e in entries if e["role"] == "finding"]:
+                ids = entry["refs"]
+                point = points[ids[0]]
+                row = dict(exercise_id=point["exercise_id"], position=point["set_position"], series_id=sid)
+                tracks.append(_track(row, entry["target_id"], ids, points))
+        parts.append(dict(kind="weekly" if tracks else "reminder", text=claim["text"], tracks=tracks))
+    if not parts:
+        parts = [dict(kind="reminder", text=brief["action"], tracks=[])]
+    _require(_text(parts) == brief["action"], "week_selection")
+    if len(scopes) == 1:
+        scopes[0]["checks"] = parts
+        scopes[0]["guide"].update(next=brief["action"], change=brief["update"])
+    return parts
+
+
+def _focuses(summary):
+    """Freeze business questions from selected tasks, never from display indices."""
+    selected = []
+    for check in summary["next_checks"]:
+        for track in check["tracks"]:
+            members = set(zip(track["refs"], track["revisions"], strict=True))
+            for action in summary["actions"]:
+                anchor = action.get("restart") or action["baseline"]
+                if (action["target_id"] == track["target_id"]
+                        and action["exercise_id"] == track["exercise_id"]
+                        and action["set_position"] == track["position"]
+                        and (anchor["id"], anchor["revision"]) in members):
+                    selected.append(dict(kind=check["kind"], target_id=track["target_id"],
+                                         condition_key=action["condition_key"], series_id=action["series_id"],
+                                         anchor=anchor["id"], revision=anchor["revision"],
+                                         role="restriction" if check["kind"] == "safety" else "observation",
+                                         refs=track["refs"], revisions=track["revisions"]))
+    return selected
+
+
 def bind_checks(summary):
     """Safety wins before the single export of action indices for the signed brief."""
     graph = summary.get("graph") or {}
@@ -265,6 +313,7 @@ def bind_checks(summary):
             scopes[0]["guide"].update(next=brief["action"], change=brief["update"])
     if "next_checks" not in summary:
         summary["next_checks"] = [dict(text=brief["action"], tracks=[], kind="reminder")]
+    summary["action_focus"] = _focuses(summary)
     for scope in scopes:
         if scope.get("brief"):
             scope["brief"]["action"] = _text(scope["checks"])
@@ -333,6 +382,15 @@ def validate_checks(summary, points):
                 if field == "safety":
                     event = values[0]
                     _require(len(ids) == 1, "safety_source")
+                    if background := tr.get("background"):
+                        other = background["refs"]
+                        _require(len(other) == 1 and other[0] in points, "background")
+                        normal = points[other[0]]
+                        _require(normal["comparison_eligible"]
+                                 and normal["exercise_id"] == tr["exercise_id"]
+                                 and normal["set_position"] == tr["position"]
+                                 and background == _track(tr, tr["target_id"], other, points),
+                                 "background_source")
                     if event.get("completion_state") == "aborted":
                         targets = event["target_ids"]
                         _require(tr["target_id"] in targets if len(targets) == 1 else
@@ -349,12 +407,21 @@ def validate_checks(summary, points):
                         "safety",
                     )
                     continue
+                if field == "weekly":
+                    _require(summary["period"] == "week", "weekly_context")
+                    _require(any(
+                        not e.get("claim_only") and e["role"] in {"finding", "action"}
+                        and e["target_id"] == tr["target_id"]
+                        and e["series_id"] == values[0]["series_id"]
+                        and e["refs"] == ids for e in summary["evidence"]
+                    ), "weekly_window")
+                    continue
                 row = rows.get((tr["target_id"], tr["series_id"]))
                 _require(
                     row
                     and row["exercise_id"] == tr["exercise_id"]
                     and row["position"] == tr["position"]
-                    and set(ids) <= set(row["refs"]),
+                    and set(ids) <= set(row["refs"] + row["recent_refs"]),
                     "series",
                 )
                 if field in {"review", "task"}:
@@ -385,6 +452,7 @@ def validate_checks(summary, points):
 
     parts = summary["next_checks"]
     validate(parts, summary["brief"]["action"], scopes)
+    _require(summary["action_focus"] == _focuses(summary), "focus")
     for scope in scopes:
         validate(scope["checks"], scope["guide"]["next"], [scope])
         if len(scopes) == 1 and not summary.get("other_attempts"):

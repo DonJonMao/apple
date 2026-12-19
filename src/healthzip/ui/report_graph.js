@@ -228,13 +228,24 @@
       container.append(card);
     }
 
+    function background(refs) {
+      const label="背景 · "+identity(point(refs[0]))+" · 另看正常记录";
+      return evidence("hz-reference hz-background",label,refs,"仅作背景，不属于受限原组。",label+" ›");
+    }
     function checkList(parts,cls) {
       const list=div("hz-check-list");
       for(const part of parts){
         if(part.fact_id){
           list.append(factButton(cls,part.fact_id,"下一步 · "+part.text+" · 看原组",
             [span("hz-step-label",part.text),span("hz-more","看原组 ›")]));
+        }else if(part.tracks?.length){
+          const refs=[...new Set(part.tracks.flatMap(t=>t.refs))];
+          list.append(evidence(cls,"下一步 · "+part.text+" · 看原组",refs,"",
+            span("hz-step-label",part.text),span("hz-more","看原组 ›")));
         }else list.append(div("hz-note",part.text));
+        for(const track of part.tracks||[]){
+          if(track.background?.refs?.length)list.append(background(track.background.refs));
+        }
       }
       return list;
     }
@@ -242,7 +253,9 @@
     function taskCard(rows,brief,guide,foot) {
       const task=div("hz-sheet hz-task",div("hz-caption",icon("target"),"下一步"));
       for(const item of scope.attempts||[]){
-        const alert=evidence("hz-attempt",item.note,item.refs,item.note,item.note+" ›");
+        const main=view.next_checks?item.refs.slice(0,1):item.refs;
+        const alert=evidence("hz-attempt",item.note,main,item.note,item.note+" ›");
+        if(view.next_checks&&item.refs.length>1&&(!weekly||!item.active))foot.append(background(item.refs.slice(1)));
         (item.active?task:foot).append(alert);
       }
       if(!legacy&&!indexed&&weekly){
@@ -259,6 +272,8 @@
       const refs=scope.action_refs||follow?.refs;
       if(documentView&&scope.check_layout){
         task.append(checkList(scope.check_layout,"hz-step"));
+      }else if(weekly&&view.next_checks&&scope.checks){
+        task.append(checkList(scope.checks,"hz-step"));
       }else if(indexed&&refs?.length){
         const heading=weekly&&mode==="aligned"?"下一步 · 依据最近记录":"下一步";
         const evidenceLabel=follow?"上次关注与原组":"看原组";
@@ -347,7 +362,13 @@
     }
     function overviewCard() {
       const overview=view.overview;
-      if(!overview || weekly || (!documentView && overview.exercises < 2))return null;
+      if(!overview || (weekly&&!view.next_checks) || (!documentView&&!weekly&&overview.exercises < 2))return null;
+      if(weekly){
+        const card=div("hz-overview hz-sheet",div("hz-kicker",icon("calendar"),view.start+" 至 "+view.end+" · 周报"),
+          strong(overview.total),div("hz-caption",icon("target"),"下一步"),checkList(view.next_checks,"hz-next-check"));
+        for(const item of view.other_attempts||[])card.append(evidence("hz-attempt",item.note,item.refs,item.note,item.note+" ›"));
+        return card;
+      }
       const intro=div("hz-overview hz-sheet",
         div("hz-kicker",icon("calendar"),view.start.slice(0,7)+" · 全身训练 · 截至 "+day(view.end)),
         strong(overview.total));
@@ -355,6 +376,7 @@
         if(!view.complete)intro.append(div("hz-note","部分月份 · "+view.start+" 至 "+view.end));
         if(overview.extent)intro.append(div("hz-note",overview.extent));
       }
+      for(const item of view.other_attempts||[])intro.append(evidence("hz-attempt",item.note,item.refs,item.note,item.note+" ›"));
       const lines=div("hz-changes");
       const affected=scopes.flatMap(s=>s.restrictions||[]).map(e=>e.ref);
       for(const item of overview.highlights) {
@@ -389,6 +411,9 @@
       const actionRefs=overview.action_refs;
       if(documentView&&view.checks){
         intro.append(div("hz-caption",icon("target"),"下一步"),checkList(view.checks,"hz-next-check"));
+        for(const part of view.next_checks||[])for(const track of part.tracks){
+          if(track.background?.refs?.length)intro.append(background(track.background.refs));
+        }
       }else if(action&&actionRefs?.length)intro.append(evidence("hz-next-check","下一次 · "+action,
         actionRefs,view.brief.update,strong("下一步　"),span("",action),span("hz-more"," ›")));
       else if(action)intro.append(div("hz-check",strong("下一步　"),action));

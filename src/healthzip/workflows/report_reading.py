@@ -482,7 +482,7 @@ def _scoped_tracks(groups):
     return scoped, aliases
 
 
-def build_observation_summary(cases, window, *, body_series=(), period="month", ordinary=None, plan_date=None, attempts=()):
+def build_observation_summary(cases, window, *, body_series=(), period="month", ordinary=None, plan_date=None, attempts=(), defer_checks=False):
     """Freeze a readable projection of the same full facts sent for explanation."""
     from healthzip.analytics.cross_target_report import cross_target_review
     from healthzip.analytics.display_format import format_measurement
@@ -855,7 +855,11 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
             target["conclusion_in_brief"] = bool(parts) and all(id(c) in included for c in parts)
     if weekly or targets:
         if weekly:
-            links = _brief_links(evidence, references)
+            from .monthly_actions import week_checks
+
+            extra["next_checks"] = week_checks(brief, claims, (graph or {}).get("scopes", []), inventory, evidence)
+            claims = [c for c in claims if c["role"] != "action"]
+            links = _brief_links(evidence, {**references, "action": []})
         else:
             links = _monthly_links(evidence, claims, all_facts, shared, focus)
         bound_claims = []
@@ -877,12 +881,10 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                 selected = [a for a in actions if a["target_id"] == target["target_id"] and
                             (a["target_id"] is not None or a["series_id"] in target["series_ids"])]
                 args = ([target], selected, {"pairs": []}, all_facts, training)
-                _, local = week_brief(*args, [], "", plan_date=plan_date)
+                local_claims = []
+                _, local = week_brief(*args, [], "", plan_date=plan_date, claims=local_claims)
+                week_checks(local, local_claims, [scope], inventory, evidence)
                 scope["brief"] = {k: local[k] for k in ("action", "safety", "body", "update")}
-        elif weekly and graph["scopes"][0].get("guide"):
-            guide = graph["scopes"][0]["guide"]
-            if guide.get("execution_change"):
-                brief.update(action=guide["next"], update=guide["change"])
         from .report_graph import bind_evidence
 
         bind_evidence(graph, evidence, links, weekly)
@@ -933,6 +935,10 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
         from .month_body_facts import bind_pairs
 
         bind_pairs(result, all_facts, sources)
+    elif not defer_checks:
+        from .monthly_actions import bind_checks
+
+        bind_checks(result)
     return result
 
 

@@ -554,14 +554,14 @@ def _row(f, points, week, inventory, sleep, paired, moments):
         break_refs=break_refs,
         break_details=break_details,
         break_groups=break_groups,
-        recent_refs=[p["id"] for p in chain] if not week else [],
+        recent_refs=[p["id"] for p in chain],
         # Monthly segments may describe raw counts even when start times
         # are missing. Such an edge cannot support a same-condition claim.
         recorded_edges=[[t["from_ref"], t["to_ref"]] for t in segment["transitions"]] if not week else [],
         qualified_edges=[[t["from_ref"], t["to_ref"]] for t in segment["transitions"]
                          if t["to_ref"] not in stops
                          and not prior_work_unknown(inventory[t["from_ref"]], inventory[t["to_ref"]])]
-                        if not week else [],
+                        if not week else [[e["from_ref"], e["to_ref"]] for e in run],
         peaks=[] if stops or segment["ambiguous_refs"] else segment["max_refs"],
         pairs=pairs,
         ambiguous=segment["ambiguous_refs"],
@@ -711,7 +711,7 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
             row = _row(f, points, f["week"] if weekly else None, inventory, sleep, paired, moments)
             question = questions.get((target["target_id"], sid))
             previous = (question or {}).get("followup") or {}
-            refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"]]
+            refs = [*row["refs"], *row["last"]["refs"], *row["aligned"]["refs"], *row["recent_refs"]]
             refs.extend(row["break_refs"].values())
             refs.extend(ref for e in row["evidence"] for ref in e["refs"])
             original = (previous.get("from_ref") or {}).get("id")
@@ -883,18 +883,12 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
                 r for r in rows if r["context"] and (r["rest_changed"] or r["less_reserve"])
             ]
             if important and focus in {"execution", "missing"}:
-                if weekly and len(important) <= 3:
-                    guide["execution_change"] = True
-                    guide["next"] = "。".join(r["label"] + " · " + r["context"] for r in important) + "。"
-                    if not all(r["less_reserve"] for r in important):
-                        guide["next"] += "下次按相近的执行条件分别核对。"
-                elif not weekly:
-                    from .monthly_actions import execution_checks
+                from .monthly_actions import execution_checks
 
-                    checks = execution_checks(important, target["target_id"], inventory)
-                    if checks:
-                        guide.update(execution_change=True, checks=checks,
-                                     next="".join(p["text"] for p in checks))
+                checks = execution_checks(important, target["target_id"], inventory)
+                if checks:
+                    guide.update(execution_change=True, checks=checks,
+                                 next="".join(p["text"] for p in checks))
                 if guide.get("execution_change"):
                     guide["change"] = "自报余力只作参考。条件不同，先保留实际次数。"
         titles = {m: _headline(rows, m) for m in modes}

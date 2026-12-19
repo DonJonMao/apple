@@ -78,6 +78,9 @@ def graph_html(report, summary, *, preview=False):
         brief=summary["brief"],
     )
     data["capabilities"] = caps
+    if "action_focus" in summary:
+        data["next_checks"] = summary["next_checks"]
+        data["other_attempts"] = summary.get("other_attempts", [])
     if caps["scoped"]:
         data["timezone"] = window.get("timezone")
     if caps["document"] and (doc := summary.get("month_document")):

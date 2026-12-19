@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 import streamlit as st
 
 from healthzip.analytics.display_format import local_timestamp
+from healthzip.science.contracts import canonical_hash
 from healthzip.workflows.monthly_facts import VERSION, resolve_route, route_for
 from healthzip.workflows.report_reading import (
     number,
@@ -156,10 +157,23 @@ def _fact_anchor(report, doc, key, text):
             f'href="{url}">{escape(text)}</a>')
 
 
+def _backgrounds(report, summary):
+    """Separate report-bound routes keep normal history out of the alert picker."""
+    for part in summary.get("next_checks", ()):
+        for track in part["tracks"]:
+            prior = track.get("background")
+            if prior:
+                yield "background-" + canonical_hash([report["report_id"], track]), track, prior
+
+
 def _claim_links(report, summary, role):
     if doc := summary.get("month_document"):
         return "".join(_fact_anchor(report, doc, part["fact_id"], part["text"])
                        for part in doc["layout"][role])
+    if role == "action" and "next_checks" in summary:
+        claims = iter(i for i, c in enumerate(summary["brief_claims"]) if c["role"] == role)
+        return "".join(_anchor(report, f"claim-{next(claims)}", p["text"]) if p["tracks"]
+                       else escape(p["text"]) for p in summary["next_checks"])
     return _historical_links(report, summary, role)
 
 
@@ -537,10 +551,19 @@ def render_evidence(repo, report, key, selection):
     st.markdown(_anchor(report, None, f"← 返回{label}概览"), unsafe_allow_html=True)
     claim = None
     index_text = selection.removeprefix("claim-")
-    if "month_document" in summary:
-        points = {p["id"]: p for p in _records(repo, report, summary)}
-        for bucket in ("reference_records","stopped_sets"):
-            points.update((p["id"], p) for p in summary.get(bucket, ()))
+    points = {p["id"]: p for p in _records(repo, report, summary)}
+    for bucket in ("reference_records", "stopped_sets"):
+        points.update((p["id"], p) for p in summary.get(bucket, ()))
+    if selection.startswith("background-"):
+        selected = []
+        for route, _, prior in _backgrounds(report, summary):
+            if selection == route:
+                claim = {"text": "背景 · 正常记录，与受限原组分开核对。"}
+                selected.append(dict(statement=claim["text"], observation_role="action", observations=[
+                    dict(record_ref=u, session_id=points[u]["session_id"], date=points[u]["date"], revision=rev)
+                    for u, rev in zip(prior["refs"], prior["revisions"], strict=True)
+                ]))
+    elif "month_document" in summary:
         selected, claim = _selected_fact(points, report, summary, selection)
     elif (selection.startswith("claim-") and index_text.isascii() and index_text.isdecimal()
             and len(index_text) <= 8 and int(index_text) < len(summary.get("brief_claims", ()))):
@@ -565,12 +588,19 @@ def render_evidence(repo, report, key, selection):
         st.write(claim["text"])
     elif by_category:
         st.write(summary["brief"][role])
-    if "month_document" not in summary:
-        points = {point["id"]: point for point in _records(repo, report, summary)}
 
     def label(index):
         if role == "body":
-            return selected[index]["statement"]
+            statement = selected[index]["statement"]
+            if not (summary.get("month_document") or {}).get("body_groups"):
+                return statement
+            first, last = selected[index]["observations"]
+            a, b = points[first["record_ref"]], points[last["record_ref"]]
+            metric = {"main_sleep_minutes": "睡眠", "resting_heart_rate_bpm": "心率",
+                      "hrv_sdnn_ms": "SDNN"}.get(first["metric"], "身体")
+            dates = f"{a['date'][5:]}→{b['date'][5:]}"
+            slot = f"第 {a['set_position']} 组" if a["set_position"] else "组位待核"
+            return f"{dates} · {slot} · {metric} · {observation_load_label(a)} · {statement}"
         locations = selected[index]["observations"]
         point = points[locations[0]["record_ref"]]
         name = point["display_exercise"] + f" · 第 {point['set_position']} 组"
@@ -609,6 +639,11 @@ def render_evidence(repo, report, key, selection):
                              key=f"{key}:record:{selection}:{chosen}")
     point = points[reference]
     location = locations[reference]
+    if role == "action":
+        for route, track, prior in _backgrounds(report, summary):
+            if reference in track["refs"]:
+                label = f"另看背景 · {prior['dates'][0]} 第 {prior['position']} 组正常记录"
+                st.markdown(_anchor(report, route, label), unsafe_allow_html=True)
     frozen = read_multi_period(repo, report, fields=("raw_training_records",))
     rows = [row for row in frozen.get("raw_training_records", ())
             if row.get("set_uuid") == reference and row.get("revision") == point["revision"] == location["revision"]

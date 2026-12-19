@@ -110,15 +110,15 @@ def handoff(actions, *, monthly=False, claims=None):
             prior.get(k) for k in ("source_id", "cutoff_time", "kind", "baseline")
         ):
             continue
-        source = prior["source_id"], prior["cutoff_time"], prior["kind"]
+        source = prior["source_id"], prior["cutoff_time"], prior["kind"], monthly or prior.get("was_focus", False)
         sources[source][_outcome(action, monthly=monthly)].append(action)
     lines = []
-    for (_, cutoff, kind), groups in sources.items():
+    for (_, cutoff, kind, focused), groups in sorted(sources.items(), key=lambda pair: not pair[0][-1]):
         label = {"week": "周报", "month": "月报"}.get(kind, "报告")
         prefix = (
             f"截至 {cutoff[:10]} 的{label}后，"
             if monthly
-            else f"上次关注（{label}截至 {cutoff[:10]}）"
+            else f"上次关注（{label}截至 {cutoff[:10]}）" if focused else f"同期实绩（{label}截至 {cutoff[:10]}）"
         )
         if monthly and list(groups) == ["没有新记录，仍待观察"]:
             focus = [

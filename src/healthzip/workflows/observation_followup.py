@@ -135,40 +135,28 @@ def _report_candidates(repo, *, user_id="local"):
                 yield row["report_id"], {**entry, "report_created_at": row["created_at"], "kind": row["period"]}
 
 
-def _published_questions(repo, identity, *, user_id):
-    """Read just the frozen action identities of the selected week/month.
+def _published_questions(repo, identity, *, user_id, header=None):
+    """An intact older reading can document results without proving a focus."""
+    from .report_integrity import verified_history
 
-    A case can include many observations. Only an action that its *issued*
-    brief actually linked was a reader-facing focus. The compact 4.26 object
-    has the same links, so decoding or regenerating its full report is unnecessary.
-    """
-    rows = repo.rows("""
-        WITH signed AS (
-            SELECT json_extract(COALESCE(view.payload_json, report.payload_json),
-                                '$.multi_period.observation_summary') AS summary
-              FROM joint_period_report AS report
-              LEFT JOIN report_content_object AS view ON view.user_id=report.user_id
-               AND view.object_id=json_extract(report.payload_json,'$.reading_ref')
-             WHERE report.user_id=? AND report.report_id=?
-        ), focus AS (
-            SELECT json_extract(summary,'$.evidence[' || link.value || '].series_id') AS series,
-                   json_extract(summary,'$.evidence[' || link.value || '].target_id') AS target
-              FROM signed, json_each(summary,'$.brief_links.action') AS link
-             WHERE link.type='integer' AND link.value>=0
-        )
-        SELECT json_extract(a.value,'$.condition_key') AS condition_key,
-               json_extract(a.value,'$.baseline.id') AS anchor,
-               json_extract(a.value,'$.baseline.revision') AS revision,
-               json_extract(a.value,'$.target_id') AS target_id,
-               EXISTS(SELECT 1 FROM focus
-                       WHERE focus.series=json_extract(a.value,'$.series_id')
-                         AND focus.target=json_extract(a.value,'$.target_id')) AS focused
-          FROM signed, json_each(summary,'$.actions') AS a""", (user_id, identity))
-    return {(r["target_id"], r["condition_key"], r["anchor"], r["revision"]): bool(r["focused"])
-            for r in rows if r["anchor"] and r["revision"]}
+    if header is None:
+        try:
+            header = verified_history(repo, identity, user_id)
+        except (ValueError, TypeError, KeyError):
+            return {}
+    summary = header.get("multi_period", {}).get("observation_summary", {})
+    selected = {(f["target_id"], f["condition_key"], f["anchor"], f["revision"])
+                for f in summary.get("action_focus", ())}
+    questions = {}
+    for action in summary.get("actions", ()):
+        baseline = action.get("restart") or action.get("baseline")
+        if baseline and baseline.get("id") and baseline.get("revision"):
+            key = action["target_id"], action["condition_key"], baseline["id"], baseline["revision"]
+            questions[key] = key in selected
+    return questions
 
 
-def _question_sources(issued, target_id, key, baseline, original):
+def _question_sources(issued, target_id, key, baseline, original, verified_questions):
     signature = target_id, key, baseline["id"], baseline["revision"]
     sources = []
     for source, questions in issued:
@@ -182,7 +170,8 @@ def _question_sources(issued, target_id, key, baseline, original):
             and _same_fields(parent["baseline"], baseline, ("id", "revision"))
             and not any(s["was_focus"] for s in sources)):
         sources.extend(s for s in parent["sources"] if s["was_focus"]
-                       and not any(existing["source_id"] == s["source_id"] for existing in sources))
+                       and not any(existing["source_id"] == s["source_id"] for existing in sources)
+                       and verified_questions(s["source_id"]).get(signature))
     return sources
 
 
@@ -398,18 +387,21 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
             continue
         if previous is None:
             continue
-        issued = []
-        for source_id, source in publications.get(number, {}).values():
+        def verified_questions(source_id):
             if source_id not in questions:
                 try:
-                    history(source_id)
-                    questions[source_id] = _published_questions(repo, source_id, user_id=user_id)
+                    questions[source_id] = _published_questions(
+                        repo, source_id, user_id=user_id, header=history(source_id))
                 except (ValueError, KeyError, TypeError):
                     case["unverified_history"] = True
-                    continue
+                    questions[source_id] = {}
+            return questions[source_id]
+
+        issued = []
+        for source_id, source in publications.get(number, {}).values():
             issued.append(({"source_id": source_id, "kind": source["kind"], "cutoff_time": source["cutoff_time"],
                             "issued_at": source.get("report_created_at"), "observed_end": source.get("observed_end")},
-                           questions[source_id]))
+                           verified_questions(source_id)))
         current = {a["condition_key"]: a for a in case.get("observation_actions", ())}
         facts = {f["condition_key"]: f for f in case.get("descriptive_facts", ())}
         old = {f["condition_key"]: f for f in previous.get("descriptive_facts", ())}
@@ -431,7 +423,7 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 # compare against the retired group or describe it as recovery.
                 action["prior_observation"].update(retired_baseline=original["baseline"], baseline=original["restart"])
             observation = action["prior_observation"]
-            sources = _question_sources(issued, case["target_id"], key, observation["baseline"], original)
+            sources = _question_sources(issued, case["target_id"], key, observation["baseline"], original, verified_questions)
             observation.update(sources=sources, was_focus=any(item["was_focus"] for item in sources))
             observation["signed_at"] = index.get("report_created_at") or index.get("available_at")
             observation["observed_end"] = index.get("observed_end")

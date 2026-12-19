@@ -251,6 +251,13 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
 
             if payload.get("version") != version or payload.get("period") != period:
                 raise ValueError("frozen_report_version_mismatch")
+            if period == "week":
+                from .monthly_actions import _points, validate_checks
+
+                summary = payload["multi_period"]["observation_summary"]
+                validate_checks(summary, _points(summary))
+                if render_report(repo, payload) != text:
+                    raise ValueError("frozen_report_text_mismatch")
             if period == "month":
                 from .monthly_facts import validate_document
 
@@ -537,7 +544,7 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
 
         multi_period["observation_summary"] = build_observation_summary(
             cases, {**period_window, "cutoff_time": current["cutoff_time"]}, body_series=multi_period.get("body", ()), period=period,
-            ordinary=ordinary, attempts=attempts, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
+            ordinary=ordinary, attempts=attempts, defer_checks=True, plan_date=(multi_period.get("report_plan") or {}).get("local_date"))
         summary = multi_period["observation_summary"]
         from .work_inventory import bind_inventory
 
@@ -545,11 +552,12 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
             summary["history_notice"] = "前序报告或依据未通过核验，相关历史判断未接续。本期实绩仍可查。"
             summary["brief"]["safety"] += summary["history_notice"]
         annotate_stopped_sets(summary, attempts, _mark)
+        if not attempts and period == "week" and not summary["coverage"]["recorded_work_sets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
+            summary["brief"]["action"] = multi_period["focus"]
+            summary.pop("next_checks", None)
         bind_inventory(summary, multi_period, calendar_facts)
         if summary["targets"]:
             multi_period["findings"] = [t["conclusion"] for t in summary["targets"]]
-        if not attempts and period == "week" and not summary["coverage"]["recorded_work_sets"] and (multi_period.get("focus_fact") or {}).get("kind") == "body_record":
-            summary["brief"]["action"] = multi_period["focus"]
         if (summary["actions"] and summary["targets"]) or not summary["coverage"]["recorded_work_sets"]:
             multi_period["focus"] = summary["brief"]["action"]
         payload["multi_period"] = multi_period

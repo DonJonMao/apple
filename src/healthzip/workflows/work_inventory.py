@@ -395,11 +395,12 @@ def _highlights(scopes):
 
 
 def bind_inventory(summary, multi, calendar):
-    if summary.get("period") == "month":
-        from .monthly_actions import bind_checks
+    from .monthly_actions import _points, bind_checks, validate_checks
 
-        bind_checks(summary)
+    bind_checks(summary)
     _bind_inventory(summary, multi, calendar)
+    if summary.get("period") == "week":
+        validate_checks(summary, _points(summary))
     if summary.get("period") == "month":
         from .monthly_facts import freeze_document
 
@@ -501,13 +502,7 @@ def _bind_inventory(summary, multi, calendar):
     }
     from .monthly_actions import references
 
-    if summary["period"] == "month":
-        overview["action_refs"] = references(summary["next_checks"])
-    else:
-        alerts = [u for s in scopes for a in s.get("attempts", ()) if a["active"] for u in a["refs"]]
-        selected = [u for i in summary.get("brief_links", {}).get("action", ())
-                    for u in summary["evidence"][i]["refs"] if u in graph["marks"]]
-        overview["action_refs"] = list(dict.fromkeys(alerts or selected))
+    overview["action_refs"] = references(summary["next_checks"])
     summary["overview"] = overview
     if graph:
         graph["overview"] = overview

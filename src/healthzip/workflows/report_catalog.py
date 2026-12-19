@@ -575,7 +575,7 @@ def _observation_links(summary):
     records = {point["id"]: point for point in summary.get("records", ())}
     version = observation_generation(summary["version"]) if summary.get("version") else 0
     doc = summary.get("month_document")
-    if doc:
+    if doc or summary.get("next_checks"):
         for bucket in ("reference_records", "stopped_sets"):
             for point in summary.get(bucket, ()):
                 records[point["id"]] = dict(point, series_id=point.get("series_id") or point["session_exercise_id"])
