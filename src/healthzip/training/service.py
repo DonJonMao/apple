@@ -1417,12 +1417,16 @@ class TrainingService:
     def _current_sets(self, *, session_id=None, exercise_id=None):
         clause, key = (("session_id", session_id) if session_id is not None
                        else ("session_exercise_id", exercise_id))
-        return [_decode(r) for r in self.conn.execute(
+        rows = [_decode(r) for r in self.conn.execute(
             "SELECT s.*, EXISTS(SELECT 1 FROM training_conflict c WHERE c.user_id=s.user_id "
             "AND c.entity_type='set' AND c.entity_id=s.set_uuid AND c.resolved_by_event_id IS NULL) "
             f"AS conflicted FROM strength_set s WHERE {clause}=? AND user_id=? ORDER BY set_number,id",
             (key, self.user_id),
         )]
+        for row in rows:
+            if not row["conflicted"]:
+                del row["conflicted"]  # Preserve the public raw set shape outside conflicts.
+        return rows
 
     def get_session_exercise(self, identity: str) -> dict:
         item = _decode(
@@ -1563,7 +1567,7 @@ class TrainingService:
             before=lambda: self.get_set(original["id"]),
         )
 
-    def _actual(self, actual: dict, condition: dict, planned=None) -> dict:
+    def _actual(self, actual: dict, condition: dict, planned=None, *, prior=None) -> dict:
         allowed = {
             "completion_state",
             "set_type",
@@ -1638,7 +1642,7 @@ class TrainingService:
         if result.get("pain_flag") not in {None, True, False}:
             raise TrainingError("疼痛标记必须是真/假或未知")
         for field in ("started_at", "ended_at"):
-            if result.get(field):
+            if result.get(field) and result[field] != (prior or {}).get(field):
                 result[field] = timestamp(result[field])
         if (
             result.get("started_at")
@@ -1697,9 +1701,11 @@ class TrainingService:
                     and (prior or {}).get("completion_state") not in {"completed", "aborted"}):
                 fields["ended_at"] = now
             return
-        if prior and all(prior.get(key) == fields.get(key)
-                         for key in ("completion_state", "started_at", "ended_at")):
-            return  # unrelated correction to an existing observation
+        if (prior and prior["completion_state"] == state
+                and all(fields.get(key) in (None, prior.get(key)) for key in ("started_at", "ended_at"))):
+            # A correction can withdraw a timestamp. It cannot create an execution
+            # or supply a replacement endpoint without validation below.
+            return
         if (state == "in_progress" or not fields.get("ended_at")
                 or not session.get("started_at") or not session.get("ended_at")):
             raise TrainingError("训练已结束，请补填本组在场内的实际结束时间，原组未改")
@@ -1889,7 +1895,7 @@ class TrainingService:
                 raise TrainingError("旧记录口径未知，请先显式关联并确认动作条件")
             actual = {k: old.get(k) for k in allowed if old.get(k) is not None}
             actual.update(changes)
-            checked = self._actual(actual, condition, old.get("planned"))
+            checked = self._actual(actual, condition, old.get("planned"), prior=old)
             session = self._set_parent(old, executing=(
                 checked["completion_state"] in {"completed", "in_progress", "aborted"}
                 and old["completion_state"] not in {"completed", "aborted"}

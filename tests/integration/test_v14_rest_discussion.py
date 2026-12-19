@@ -30,7 +30,7 @@ def rest_setup(discussion_setup):
     w.close()
     target = instance["sets"][0]
     svc.update_set_target(target["id"], {**target["planned"], "rest_seconds": 180}, base_revision=target["revision"])
-    past = svc.start_session("Synthetic rest observations")
+    past = svc.start_session("Synthetic rest observations", started_at="2026-11-10T10:00:00Z")
     exercise = svc.add_exercise(past["id"], "psa.ex.barbell_bench_press", instance["condition"])
     first = svc.add_set(exercise["id"], {"completion_state": "completed", "reps": 10,
         "started_at": "2026-11-10T10:00:00Z", "ended_at": "2026-11-10T10:01:00Z"})
@@ -38,7 +38,7 @@ def rest_setup(discussion_setup):
         "started_at": "2026-11-10T10:03:00Z", "ended_at": "2026-11-10T10:04:00Z",
         "rest_recorded_s": 115, "rest_recorded_method": "stopwatch"})
     assert second["rest_actual_s"] == 120
-    svc.end_session(past["id"])
+    svc.end_session(past["id"], ended_at="2026-11-10T10:05:00Z")
     return repo, svc, session, instance, first, second
 
 

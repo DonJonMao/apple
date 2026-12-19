@@ -9,7 +9,7 @@ import pytest
 
 from healthzip.db.repository import Repository
 from healthzip.training.offline import apply_event_batch
-from healthzip.training.service import TrainingService
+from healthzip.training.service import TrainingError, TrainingService
 from healthzip.ui.training_bridge import build_snapshot, handle_command
 from tests import pretraining_fixture_419 as pre
 from tests.integration.test_workbench_starts_429 import _command
@@ -256,3 +256,25 @@ def test_copy_binds_displayed_values_type_and_units(service, mode):
     else:
         assert float(copy["load_value"]) == (40 if mode == "count" else 20)
         assert copy["load_unit"] == "kg"
+
+@pytest.mark.parametrize("endpoint", ["started_at", "ended_at"])
+def test_withdraw_actual_time_keeps_other_facts_and_never_uses_edit_time(service, endpoint):
+    with training_clock(at(0)) as clock:
+        session = service.start_session()
+        exercise = service.add_exercise(session["id"], BENCH, {})
+        clock[0] = datetime.fromisoformat(at(3))
+        row = service.add_set(exercise["id"], {
+            "completion_state": "completed", "reps": 9, "started_at": at(1), "ended_at": at(2)
+        })
+        service.end_session(session["id"])
+        clock[0] = datetime.fromisoformat(at(6))
+        service.edit_set(row["id"], {endpoint: None}, base_revision=row["revision"])
+        current = service.get_set(row["id"])
+        service.edit_set(row["id"], {"reps": 8}, base_revision=current["revision"])
+        actual = service.get_set(row["id"])
+        for key in ("started_at", "ended_at"):
+            assert actual[key] == (None if endpoint == key else row[key])
+        with pytest.raises(TrainingError):
+            service.edit_set(row["id"], {"ended_at": at(6)}, base_revision=actual["revision"])
+        assert actual == service.get_set(row["id"])
+        assert service.get_session(session["id"])["sets"] == [actual]
