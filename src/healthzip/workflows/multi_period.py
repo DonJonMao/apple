@@ -845,8 +845,16 @@ def _build_multi_period(repo, current, *, period, display_count=None, knowledge_
     )
     priority = {"resting_heart_rate_bpm": 0, "hrv_sdnn_ms": 1, "sleep_stage": 2, "body_mass_kg": 3}
     body.sort(key=lambda s: (priority.get(s["metric"], 10), s["title"], str(s["source_identity"])))
-    strength.sort(key=lambda s: (s["position"] != 1, not s["condition_known"], s["exercise"], str(s["load"])))
-    from .report_reading import action_key, focus_from_facts, strength_findings, strength_groups
+    from .report_reading import (
+        action_key,
+        focus_from_facts,
+        strength_findings,
+        strength_groups,
+        strength_record_order,
+    )
+
+    strength.sort(key=lambda s: (s["position"] != 1, not s["condition_known"], s["exercise"],
+                                 str(s["load"]), strength_record_order(s)))
     findings = strength_findings(strength) + [s["summary"] for s in body]
     if not findings:
         def subjective_date(row):

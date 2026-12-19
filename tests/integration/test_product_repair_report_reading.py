@@ -206,3 +206,21 @@ def test_representative_original_pounds_are_not_joined_to_normalized_kilograms(t
     first["points"][-1].update(recorded_load=66.14, recorded_unit="lb", load=30, unit="kg")
     text = strength_findings(multi["strength"])[0]
     assert "单边 66.14 lb" in text and "单边 30 lb" not in text
+
+
+def test_quick_record_fallback_is_independent_of_generated_ids_and_input_order():
+    def entry(series, exercise, at, pos=1):
+        return dict(series_id=series, exercise_id=exercise, exercise=exercise, position=pos,
+                    points=[dict(occurred_at=at, record_refs=[series], session_id=at)])
+
+    later = "2026-11-10T13:10:00+08:00"
+    first = "2026-11-10T05:01:00Z"
+    other = entry("000", "fly", "2026-11-10T05:00:00Z", pos=2)
+    for earlier_id, later_id in (("aaa", "zzz"), ("zzz", "aaa")):
+        bench = entry(earlier_id, "press", first)
+        squat = entry(later_id, "squat", later)
+        for rows in ([bench, squat, other], [other, squat, bench]):
+            text, fact = focus_from_facts(rows, [], {})
+            assert "press" in text
+            assert fact["record_refs"] == [earlier_id]
+            assert fact["session_ids"] == [first]

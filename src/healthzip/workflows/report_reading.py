@@ -1660,6 +1660,14 @@ def strength_findings(series):
     return findings
 
 
+def strength_record_order(series):
+    """Break reading ties by actual time before using a store-specific identity."""
+    times = (instant(point["occurred_at"]) for point in series["points"] if point.get("occurred_at"))
+    first = min(times, default=None)
+    return (first is None, first, series.get("exercise_id") or "", series.get("position") or 0,
+            str(series.get("load")), series["series_id"])
+
+
 def focus_from_facts(strength, body, context):
     clues = context.get("grouped_clues") or context.get("clues") or []
     relevant = sorted([clue for clue in clues if clue.get("extra_prior_work_count", 0) > 0], key=lambda clue: (-clue.get("extra_prior_work_count", 0),
@@ -1677,7 +1685,7 @@ def focus_from_facts(strength, body, context):
             "record_refs": list(dict.fromkeys(ref for pair in contrasts for name in ("previous", "current") for ref in pair[name])),
             "session_ids": list(dict.fromkeys(sid for pair in contrasts for sid in (pair["previous_session_id"], pair["session_id"]))) }
     if strength:
-        item = sorted(strength, key=lambda item: (item.get("position") != 1, item["series_id"]))[0]
+        item = min(strength, key=lambda row: (row.get("position") != 1, strength_record_order(row)))
         outcome = {"s": "时长", "m": "距离"}.get(item.get("unit"), "次数和实际 RIR")
         return f"下次{item['exercise']}时，核对相同负荷与原组位的{outcome}；现有共同记录不足以提出更具体的线索。", {
             "fact_id": item["series_id"], "kind": "training_record", "series_ids": [item["series_id"]],
