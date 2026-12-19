@@ -576,6 +576,31 @@ def _import_record(svc, name, key):
     ).fetchone()
 
 
+def _matches_local(svc, row, base):
+    """An auto-derived rest revision carries no exchange fields.
+
+    Require a contiguous chain. An intervening user edit (even if reverted),
+    missing event or another kind of child still requires independent review.
+    """
+    revision = row["revision"]
+    if base == revision:
+        return True
+    if not row.get("set_uuid") or not base or base > revision:
+        return False
+    changes = svc.conn.execute(
+        "SELECT base_revision FROM training_event WHERE user_id=? AND entity_type='set' "
+        "AND entity_id=? AND status='applied' AND action='derive_rest' "
+        "AND base_revision>=? AND base_revision<? "
+        "AND json_extract(after_json,'$.revision')=base_revision+1 ORDER BY base_revision",
+        (svc.user_id, row["set_uuid"], base, revision),
+    )
+    for entry in changes:
+        if entry[0] != base:
+            return False
+        base += 1
+    return base == revision
+
+
 class _Revision:
     """One per-source cursor. Local revision only advances on successful application."""
 
@@ -712,16 +737,16 @@ def _import_set(svc, instance, row, name, events, result):
         for candidate in (payload, equivalent):
             candidate["actual"].pop("reference_set", None)
             candidate["deleted_at"] = bool(candidate["deleted_at"])
-        aligned = (not cursor.previous or cursor.base == local["revision"])
+        aligned = not cursor.previous or _matches_local(svc, local, cursor.base)
         if aligned and cursor.state != "collision" and equivalent == payload:
             changed = local
             result["duplicate"] += 1
         else:
             # Unknown ancestry, equal-version collisions and unresolved forks
             # must produce an explicit decision even if a local value matches.
-            base = 0 if cursor.state == "collision" or cursor.sync.get("decision") in {
-                "pending", "keep_current"
-            } else cursor.base
+            base = local["revision"] if aligned and cursor.previous else cursor.base
+            if cursor.state == "collision" or cursor.sync.get("decision") in {"pending", "keep_current"}:
+                base = 0
             changed = _apply_source_revision(
                 svc, uid, {**payload, "actual": actual, "deleted_at": row.get("deleted_at")},
                 base_revision=base, event_id=cursor.event_id,
@@ -752,7 +777,7 @@ def _divergent_children(svc, name, current, exported):
     divergent = expected.symmetric_difference(children)
     for key, row in children.items():
         link = _import_record(svc, name, key)
-        if (not link or link["local_revision"] != row["revision"]
+        if (not link or not _matches_local(svc, row, link["local_revision"])
                 or json.loads(link["raw_json"]).get("sync", {}).get("decision") == "pending"
                 or row.get("conflicted")):
             divergent.add(key)

@@ -169,3 +169,52 @@ def test_diagnostic_readonly_and_untracked_local_children(ledger):
         src.undo_event(deleted["event_id"], base_revision=deleted["revision"])
         assert import_training(repo, export(3))["sessions_restored"] == 1
         assert dst.get_session(sid)["sets"][0]["reps"] == 12
+
+
+@pytest.mark.parametrize("order", list(permutations(range(3))))
+@pytest.mark.parametrize("edited", [False, True])
+def test_recomputed_neighbour_is_not_an_independent_source_edit(tmp_path, order, edited):
+    def at(minute):
+        return f"2026-09-14T11:{minute:02d}:00+08:00"
+
+    with closing(Repository(tmp_path / "a.db")) as source, closing(Repository(tmp_path / "b.db")) as target:
+        src = TrainingService(source)
+        dst = TrainingService(target)
+        sid = src.start_session(started_at=at(0))["session_uuid"]
+        instance = src.add_exercise(sid, "psa.ex.smith_incline_press", {})
+        for number, i in enumerate(order, 1):
+            src.add_set(instance["id"], {
+                "set_number": number, "reps": 8, "started_at": at(i * 4 + 1), "ended_at": at(i * 4 + 2),
+                "completion_state": "completed",
+            }, set_id=f"row{i}")
+        closed = src.end_session(sid, ended_at=at(16))
+        first = import_training(target, export_training(source, tmp_path / "first.csv"))
+        assert first["new"] == 3 and dst.get_set("row1")["rest_actual_s"] == 180
+        if edited:
+            dst.edit_set("row1", {"reps": 10}, base_revision=dst.get_set("row1")["revision"])
+        src.edit_set("row0", {"ended_at": at(3)}, base_revision=src.get_set("row0")["revision"])
+        second = import_training(target, export_training(source, tmp_path / "update.json"))
+        assert second["invalid"] == 0 and second["conflicted"] == int(edited), second
+        assert dst.get_set("row1")["rest_actual_s"] == 120
+        assert dst.get_set("row1")["reps"] == (10 if edited else 8)
+        src.delete_session(sid, base_revision=closed["revision"])
+        final = import_training(target, export_training(source, tmp_path / "deletion.csv"))
+        assert final["invalid"] == 0 and final["sessions_deleted"] == int(not edited), final
+        assert dst.count_sessions() == int(edited)
+
+
+def test_deciding_an_import_must_review_intervening_local_edits(ledger):
+    src, _, uid, export, path = ledger
+    with closing(Repository(path)) as repo:
+        dst = TrainingService(repo)
+        import_training(repo, export(1))
+        dst.edit_set(uid, {"reps": 10}, base_revision=1)
+        src.edit_set(uid, {"reps": 7}, base_revision=1)
+        assert import_training(repo, export(2))["conflicted"] == 1
+        conflict, = dst.list_conflicts()
+        latest = dst.edit_set(uid, {"reps": 12}, base_revision=2)
+        with pytest.raises(TrainingError):
+            dst.resolve_conflict(conflict["id"], choice="apply_proposed")
+        assert dst.get_set(uid)["reps"] == 12
+        dst.resolve_conflict(conflict["id"], choice="apply_proposed", expected_revision=latest["revision"])
+        assert dst.get_set(uid)["reps"] == 7

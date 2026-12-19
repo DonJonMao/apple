@@ -2571,8 +2571,10 @@ class TrainingService:
                 elif kind != "set":
                     raise TrainingError("此实体请按当前版本显式重新提交")
                 elif event and event["action"] == "import_set_revision":
-                    from .exchange import _apply_source_revision
+                    from .exchange import _apply_source_revision, _matches_local
 
+                    if expected_revision is None and not _matches_local(self, current, conflict["current_revision"]):
+                        raise TrainingError("此组在导入冲突后又有修订，请核对最新记录后再选择")
                     result = _apply_source_revision(
                         self,
                         conflict["entity_id"],
