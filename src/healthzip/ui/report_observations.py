@@ -359,6 +359,16 @@ def _details(repo, report, summary, key):
                 for index in row.get("evidence", ()) if len(row.get("evidence", ())) <= 2 else ():
                     st.markdown(_fact_anchor(report, doc, doc["evidence"][index],
                                              summary["evidence"][index]["text"]), unsafe_allow_html=True)
+            if doc and doc.get("body_groups"):
+                titles = {"sleep": "全部睡眠对照", "falls": "有睡眠对照的回落", "joint": "睡眠与心率共同对照",
+                          "latest": "摘要最近一对睡眠", "counterexamples": "摘要睡眠反例"}
+                anchors = []
+                for name, title in titles.items():
+                    if group := doc["body_groups"].get(name):
+                        count = len(doc["facts"][group]["sources"]) // (2 if name == "joint" else 1)
+                        anchors.append(_anchor(report, route_for(report["report_id"], doc, group),
+                                               f"{title} · {count} 对"))
+                st.markdown("　".join(anchors), unsafe_allow_html=True)
             for line in (summary.get("overall_review") or {}).get("reading", ()):
                 st.write(line)
             if any(item["role"] == "body" for item in summary["evidence"]):
@@ -581,11 +591,18 @@ def render_evidence(repo, report, key, selection):
         st.write(link["statement"])
     locations = {item["record_ref"]: item for item in link["observations"]}
     evidence = [points[ref] for ref in locations]
+    varied_slots = len({p["set_position"] for p in evidence}) > 1
+    varied_equipment = len({p.get("equipment_instance_id") for p in evidence}) > 1
+
     def point_option(ref):
         point = points[ref]
         label = _point_label(point, document="month_document" in summary)
         if "month_document" in summary:
-            label += f" · 修订 {point['revision']} · {ref[:8]}"
+            # Put the fields that distinguish these particular choices first on narrow screens.
+            mark = (summary.get("graph") or {}).get("marks", {}).get(ref, {})
+            device = mark.get("device_label") or str(point.get("equipment_instance_id") or "器械未记")
+            hints = [f"第 {point['set_position']} 组" if varied_slots else "", device if varied_equipment else ""]
+            label = " · ".join(filter(None, [*hints, label, f"修订 {point['revision']}", ref[:8]]))
         return label
 
     reference = st.selectbox("核对原组的日期与时刻", list(locations), format_func=point_option,
