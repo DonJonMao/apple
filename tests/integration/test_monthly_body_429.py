@@ -104,6 +104,7 @@ def test_denominator_exception_and_condition_are_readable_on_the_signed_brief(re
         assert "9 次共同" not in text
     if kwargs.get("rest"):
         assert "第 1 组实际休息" not in text
+        assert "手记" in text
     if kwargs.get("values") == (11, 11, 11, 11):
         assert all("反例" in item["note"] for row in s["graph"]["scopes"][0]["rows"]
                    for item in row["evidence"] if item["metric"] == "main_sleep_minutes")

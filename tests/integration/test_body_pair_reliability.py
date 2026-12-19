@@ -102,6 +102,7 @@ def test_all_counted_pairs_have_exact_signed_endpoints(sign, reps, nights, effor
               if nights[i] is not None and nights[i+1] is not None]
     links = summary["brief_links"]["body"]
     assert len(links) == len(starts) and f"{len(starts)} 次相邻" in text
+    assert text.count("不能判断整体恢复") <= 1
     scope, = summary["graph"]["scopes"]
     doc = summary["month_document"]
     part, = doc["layout"]["body"]

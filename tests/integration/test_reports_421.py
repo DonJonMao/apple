@@ -54,9 +54,18 @@ def test_identical_month_survives_different_signature_times(tmp_path, monkeypatc
                 INCLINE,
             }
             if role == "body":
-                assert {tuple(by_ref[ref]["date"] for ref in e["refs"]) for e in rows} == {
-                    (DAYS[i], DAYS[i + 1]) for i in (3, 5, 6)
-                }
+                # The paragraph counts all five adjacent edges of both exercises.
+                # Its dedicated counterexample route preserves the earlier narrow set.
+                def endpoints(entries):
+                    return [(by_ref[e["refs"][0]]["exercise_id"], *[by_ref[u]["date"] for u in e["refs"]])
+                            for e in entries]
+                assert endpoints(rows) == [
+                    (ex, DAYS[i], DAYS[i+1]) for ex in (BENCH, INCLINE) for i in (6, 5, 4, 3, 2)
+                ]
+                group = month["body_review"]["groups"]["counterexamples"]
+                assert endpoints([month["evidence"][i] for i in group]) == [
+                    (ex, DAYS[i], DAYS[i+1]) for ex in (BENCH, INCLINE) for i in (6, 5, 3)
+                ]
         assert (
             len(
                 [

@@ -76,6 +76,12 @@ def _range(pair):
     return f"{pair['body_before']:g}→{pair['body_after']:g}"
 
 
+def _clock_range(pair):
+    from .observation_prose import _duration
+
+    return "→".join(_duration(pair[key]).strip() for key in ("body_before", "body_after"))
+
+
 def _outcome(pair):
     return f"{pair['outcome_before']:g}→{pair['outcome_after']:g}"
 
@@ -170,7 +176,7 @@ def _conditions(fact, related, selected):
     return list(grouped.values()), links
 
 
-def condition_reading(groups, *, sole_pair):
+def condition_reading(groups, *, sole_pair, legacy=False):
     sections = []
     for group in groups:
         label, unit = ("实际休息", "秒") if group["field"] == "rest_seconds" else ("自报余力", "次")
@@ -179,7 +185,11 @@ def condition_reading(groups, *, sole_pair):
         when = "这两场" if sole_pair else f"{day_label(group['dates'][0])} 至 {day_label(group['dates'][-1])}"
         if not sections or sections[-1][0] != when:
             sections.append((when, []))
-        sections[-1][1].append(f"第 {positions} 组{label}也有变化（{values} {unit}）。")
+        method = ""
+        if not legacy and group["field"] == "rest_seconds":
+            name = {"manual": "手记", "stopwatch": "秒表", "timer": "计时"}.get(group["method"], group["method"])
+            method = f"，{name}"
+        sections[-1][1].append(f"第 {positions} 组{label}也有变化（{values} {unit}{method}）。")
     return ("".join(when + "，" + "".join(parts) for when, parts in sections)
             + ("这些条件同时变化，不能单独判断睡眠的影响。" if sections else ""))
 
@@ -367,9 +377,7 @@ def body_highlight(moving, candidates, focus, original, *, selection):
     count = sleep_direction_reading(item, first["unit"])
     latest = pairs[-1]
     if len(pairs) == 1:
-        from .observation_prose import _duration
-
-        times = "→".join(_duration(latest[key]).strip() for key in ("body_before", "body_after"))
+        times = _clock_range(latest)
         title = f"{names}，本月 {first['in_period']['sessions']} 场、{len(nights)} 晚。"
         detail = (f"{_dates(latest)}，睡眠 {times}（{_range(latest)} 分钟），{_outcome(latest)} {unit}。"
                   "只对上这两次。" + _return_to_load(points, variants))
@@ -399,9 +407,15 @@ def body_highlight(moving, candidates, focus, original, *, selection):
         else:
             detail = ""
     elif k:
-        detail = f"最近一对 {_dates(latest)}，睡眠 {_range(latest)} 分钟，{outcome} {_outcome(latest)} {unit}。"
-        if not first["body"]["physiology"]:
-            detail += original
+        falls = item["coverage"]["paired_falls"]
+        detail = f"{falls} 次回落都有睡眠对照。" if falls else ""
+        detail += f"最近一对 {_dates(latest)}，睡眠 {_range(latest)} 分钟，{outcome} {_outcome(latest)} {unit}。"
+        earlier = next((p for p in reversed(item["counterexamples"])
+                        if p["body_after"] < p["body_before"] and p["outcome_after"] > p["outcome_before"]), None)
+        if earlier:
+            times = _clock_range(earlier)
+            detail += (f"此前 {_dates(earlier)} 睡眠缩短，{times}（{_range(earlier)} 分钟），"
+                       f"{outcome}反而从 {earlier['outcome_before']:g} 增至 {earlier['outcome_after']:g} {unit}。")
     else:
         detail = _descriptive_span(item, first["unit"])
     if not detail:

@@ -336,7 +336,7 @@ def _key(entry):
     return entry["series_id"], entry["metric"], *entry["refs"], tuple(map(tuple, entry["body_refs"]))
 
 
-def _validate_condition_links(claim, pairs, records):
+def _validate_condition_links(claim, pairs, records, *, legacy):
     """Only actual, connected sleep edges from the selected instances can support execution details."""
     ordered = list(dict.fromkeys(tuple(entry["refs"]) for entry in pairs))
     _require(ordered and claim["sleep_pairs"] == [list(edge) for edge in ordered], "sleep_selection")
@@ -365,7 +365,7 @@ def _validate_condition_links(claim, pairs, records):
                 _require(group["method"] and all(row["rest_recorded_method"] == group["method"] for row in rows),
                          "condition_method")
             _require(values == group["values"], "condition_values")
-    _require(condition_reading(claim["conditions"], sole_pair=len(visits) == 1) in claim["text"], "condition_reading")
+    _require(condition_reading(claim["conditions"], sole_pair=len(visits) == 1, legacy=legacy) in claim["text"], "condition_reading")
 
 
 def _validate_claim(summary, evidence, records, claim, text, links):
@@ -386,7 +386,8 @@ def _validate_claim(summary, evidence, records, claim, text, links):
         _require({_key(evidence[i]) for i in expected} <= {_key(evidence[i]) for i in links}, "primary_coverage")
         sleep = [evidence[i]["refs"] for i in reversed(expected) if evidence[i]["metric"] == SLEEP]
         _require(claim["sleep_pairs"][:len(sleep)] == sleep, "primary_order")
-    _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP], records)
+    _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP], records,
+                              legacy=summary["body_review"]["version"] == "month-body-review-3")
 
 
 def _validate_links(summary, evidence, records):

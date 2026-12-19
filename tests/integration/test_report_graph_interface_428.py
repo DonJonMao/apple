@@ -106,8 +106,22 @@ def test_month_focus_has_full_decline_and_exact_sleep_counterexample(repo):
     ]
     visible = scope["proofs"]["body"]
     assert visible == list(dict.fromkeys(ref for pair in pairs for ref in pair["refs"]))
-    assert not any(marks[k]["date"] == "2026-11-01" for k in visible)
-    counter = next(pair for pair in pairs if marks[pair["refs"][1]]["date"] == "2026-11-10")
+    # The full body paragraph counts both trajectories. Only the focused
+    # counterexamples exclude the 11/01→05 pair and the later joint rise.
+    expected = []
+    for action in (f.B, f.I):
+        rows = repo.rows("SELECT set_uuid FROM strength_set WHERE exercise_id=? "
+                         "AND set_date LIKE '2026-11-%' ORDER BY ended_at", (action,))
+        assert len(rows) == 6
+        expected.extend([[rows[i]["set_uuid"], rows[i+1]["set_uuid"]] for i in (4, 3, 2, 1, 0)])
+    assert [p["refs"] for p in pairs] == expected
+    doc = summary["month_document"]
+    focus = doc["facts"][doc["body_groups"]["counterexamples"]]
+    selected = [doc["facts"][key]["refs"] for key in focus["sources"]]
+    assert selected == [expected[i] for i in (0, 1, 3, 5, 6, 8)]
+    assert all(marks[k]["date"] != "2026-11-01" for edge in selected for k in edge)
+    counter = next(pair for pair in pairs if pair["refs"] in selected
+                   and marks[pair["refs"][1]]["date"] == "2026-11-10")
     older, newer = [marks[k] for k in counter["refs"]]
     assert older["exercise_id"] == newer["exercise_id"]
     assert [older["value"], newer["value"]] == [9, 10]
