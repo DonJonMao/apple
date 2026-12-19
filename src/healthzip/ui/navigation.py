@@ -45,7 +45,10 @@ def initialize_navigation():
         # verifies the link against this workspace before showing any figure.
         token = st.query_params.get("card", "").split(".")
         if len(token) == 3 and token[0] == route and token[1] in {"week", "month"}:
-            st.session_state["body_period"] = "本周" if token[1] == "week" else "本月"
+            if route == ROUTES["训练"]:
+                st.session_state["training_section"] = "训练明细"
+            else:
+                st.session_state["body_period"] = "本周" if token[1] == "week" else "本月"
     elif st.session_state["main_workspace"] not in PAGES:
         select_destination(st.session_state["main_workspace"])
     # Streamlit otherwise removes the hidden subpage widgets on navigation.

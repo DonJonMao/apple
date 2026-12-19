@@ -41,10 +41,19 @@ else:
             render_overview(repo, timezone_name=timezone_name)
         elif page == "训练":
             st.session_state.setdefault("training_section", "本次训练")
-            section = st.radio("训练内容", ["本次训练", "动作进展", "运动记录"], horizontal=True, key="training_section", label_visibility="collapsed")
+            sections = ["本次训练", "动作进展", "运动记录"]
+            token = st.query_params.get("card", "").split(".")
+            if len(token) == 3 and token[0] == "strength" and token[1] in {"week", "month"}:
+                sections.append("训练明细")
+            elif st.session_state["training_section"] == "训练明细":
+                st.session_state["training_section"] = "本次训练"
+            section = st.radio("训练内容", sections, horizontal=True, key="training_section", label_visibility="collapsed")
             if section == "本次训练":
                 from healthzip.ui.training_page import render_training
                 render_training(repo)
+            elif section == "训练明细":
+                from healthzip.ui.calendar_cards import render_training_card
+                render_training_card(repo, token[1], timezone_name)
             elif section == "动作进展":
                 from healthzip.ui.sequence_review import render_exercise_progress
                 render_exercise_progress(repo)

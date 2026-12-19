@@ -9,6 +9,7 @@ import streamlit as st
 
 from healthzip.analytics import workspace_summary as summaries
 from healthzip.analytics.workspaces import latest_observation_dates
+from healthzip.science.contracts import instant
 from healthzip.ui import calendar_cards as cards
 from healthzip.ui.theme import open_workspace
 
@@ -152,11 +153,8 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
             if fact.get("source") and title not in {"完成训练", "已记录工作组"}:
                 column.caption(fact["source"])
             destination = {"睡眠中位数": "睡眠", "静息心率": "心率", "体重": "体重"}.get(title, "训练")
-            if destination in cards.METRICS:
-                column.button("查看" + title, key="overview_fact:" + title, on_click=cards.open_card,
-                              args=(cards.context(repo, destination, item, timezone_name, fact),))
-            else:
-                column.button("查看" + title, key="overview_fact:" + title, on_click=open_workspace, args=(destination,))
+            column.button("查看" + title, key="overview_fact:" + title, on_click=cards.open_card,
+                          args=(cards.context(repo, destination, item, timezone_name, fact),))
         _trend(item)
         st.write("本期发现")
         # The same period's deterministic statements; no full-period comparison.
@@ -186,14 +184,24 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
     left, right = st.columns(2)
     left.button("查看身体主题", on_click=_open_body, args=(label,), use_container_width=True)
     right.button("导入与同步", on_click=open_workspace, args=("导入与同步",), use_container_width=True)
-    recent = repo.rows("SELECT name,started_at,session_uuid FROM strength_session WHERE deleted_at IS NULL AND session_status='completed' ORDER BY started_at DESC LIMIT 3")
+    recent = []
+    for row in repo.conn.execute("SELECT name,started_at,session_uuid FROM strength_session "
+                                 "WHERE deleted_at IS NULL AND session_status='completed'"):
+        try:
+            when = instant(row["started_at"])
+        except (TypeError, ValueError):
+            continue  # A missing or unzoned time cannot be ranked as the most recent start.
+        recent.append((when, row))
     if recent:
         st.write("最近训练")
-        for row in recent:
-            if st.button(f"{(row['started_at'] or '')[:10]} · {row['name'] or '训练'}", key="recent_training:" + row["session_uuid"]):
+        recent.sort(key=lambda item: (item[0], str(item[1]["session_uuid"])), reverse=True)
+        for when, row in recent[:3]:
+            local = when.astimezone(zone)
+            if st.button(f"{local:%Y-%m-%d} · {row['name'] or '训练'}", key="recent_training:" + row["session_uuid"]):
                 from healthzip.ui.training_workbench import open_recorded_session
                 open_recorded_session(repo, row["session_uuid"])
                 st.rerun()
+            st.caption(f"{local:%Y-%m-%d %H:%M %z} 开始 · {timezone_name}")
         st.button("查看训练历史", on_click=open_workspace, args=("训练",), key="overview_history")
     st.button("周月复盘", on_click=open_workspace, args=("复盘",), key="overview_review")
     with st.expander("分析依据与范围"):

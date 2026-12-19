@@ -26,7 +26,7 @@ from healthzip.training.service import TrainingService
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
 from .workouts import _nonnegative, _recorded_energy, _totals, completed_in_window
 
-SUMMARY_VERSION = "workspace-calendar-summary-3.4.0"
+SUMMARY_VERSION = "workspace-calendar-summary-3.5.0"
 _DOMAINS = {
     "总览": ("heart", "sleep", "workout", "body", "strength"),
     "心率": ("heart",), "体重": ("weight",), "有氧": ("cardio",),
@@ -216,14 +216,22 @@ def _workout_summary(records, output, start, end, visible_at, zone):
     for key, rows in groups.items():
         totals = _totals(rows)
         dates = sorted({row["date"] for row in rows})
-        common = {"source": _source(key, output), "source_identity": list(key), "sample_count": len(rows),
-                  "observed_days": len(dates), "dates": dates, "source_record_ids": sorted(row["id"] for row in rows),
-                  "limitations": ["运动按开始日期归属；只累计已记录时长和 Workout 本身总能量字段，缺失不补值。"]}
-        output["facts"].extend([{**common, "label": "运动记录", "value": len(rows), "unit": "次"},
-            {**common, "label": "已记录运动时长", "value": totals["duration_seconds"] / 60 if totals["duration_seconds"] is not None else None, "unit": "分钟",
-             "missing_count": totals["missing_duration_count"]},
-            {**common, "label": "Workout 报告能量", "value": totals["energy_kcal"], "unit": "kcal",
-             "missing_count": totals["missing_energy_count"]}])
+        candidates = sorted(row["id"] for row in rows)
+        for label, value, unit, field in (
+            ("运动记录", len(rows), "次", None),
+            ("已记录运动时长", totals["duration_seconds"] / 60 if totals["duration_seconds"] is not None else None,
+             "分钟", "duration_seconds"),
+            ("Workout 报告能量", totals["energy_kcal"], "kcal", "energy_kcal"),
+        ):
+            contributors = [r for r in rows if not field or r[field] is not None]
+            days = sorted({r["date"] for r in contributors})
+            output["facts"].append({
+                "label": label, "value": value, "unit": unit, "source": _source(key, output),
+                "source_identity": list(key), "sample_count": len(contributors),
+                "missing_count": len(rows) - len(contributors), "observed_days": len(days), "dates": days,
+                "candidate_record_ids": candidates, "source_record_ids": sorted(r["id"] for r in contributors),
+                "limitations": ["运动按开始日期归属，只累计已记录时长和运动本身的总能量，缺失不补值。"],
+            })
         duration = f"已记录时长合计 {_number(totals['duration_seconds'] / 60)} 分钟" if totals["duration_seconds"] is not None else "时长未记录"
         energy = f"Workout 报告能量合计 {_number(totals['energy_kcal'])} kcal" if totals["energy_kcal"] is not None else "Workout 总能量未记录"
         output["conclusions"].append(f"{_source(key, output)}：{len(dates)} 个日期有 {len(rows)} 次运动记录，{duration}，{energy}。")
@@ -247,23 +255,33 @@ def _strength_summary(rows, output, start, cutoff, zone):
         by_date[day][1] += row.get("set_type") == "work"
     dates = sorted(by_date)
     sessions = {row["session_id"] for row in valid}
-    completed_sessions = {row["session_id"] for row in valid if row.get("session_status") == "completed"}
-    work_sets = [row for row in valid if row.get("set_type") == "work"]
-    daily = [{"date": day, "completed_sets": by_date[day][0], "work_sets": by_date[day][1]}
-             for day in dates]
-    output["strength_daily"] = daily
+    output["strength_daily"] = [
+        {"date": day, "completed_sets": by_date[day][0], "work_sets": by_date[day][1]} for day in dates
+    ]
     exercises = {row.get("session_exercise_id") for row in valid} - {None}
-    common = {"source": "本地力量训练记录", "sample_count": len(valid), "observed_days": len(dates),
-              "dates": dates, "source_record_ids": sorted(f"strength_set:{row['set_uuid']}" for row in valid),
-              "limitations": ["只统计有实际结束时间、无冲突且未删除的完成组；热身与工作组按原类型保留。",
-                               "涉及场次不等于整场已完成或已完整记录；未按跨动作、单位或负荷口径计算容量。"]}
-    output["facts"].extend([{**common, "label": "已完成实际组", "value": len(valid), "unit": "组"},
-        {**common, "label": "有完成组的训练场次", "value": len(sessions), "unit": "场"},
-        {**common, "label": "有完成组的动作实例", "value": len(exercises), "unit": "个"},
-        {**common, "label": "已完成训练", "value": len(completed_sessions), "unit": "次",
-         "limitations": ["整场状态已结束且本期至少有一组实际完成；空会话与进行中训练不计为完成训练。"]},
-        {**common, "label": "已记录工作组", "value": len(work_sets), "unit": "组",
-         "limitations": ["仅已完成、明确标为工作组的实际记录；未知组类型不猜测为工作组。"]}])
+    candidates = sorted(f"strength_set:{row['set_uuid']}" for row in valid)
+
+    def append(label, unit, rows, count_key, limitation):
+        counts = {r[count_key] for r in rows}
+        days = sorted({instant(r["ended_at"]).astimezone(zone).date().isoformat() for r in rows})
+        versions = {f"strength_set:{r['set_uuid']}": r.get("revision") for r in rows}
+        output["facts"].append({
+            "label": label, "unit": unit, "source": "本地力量训练记录",
+            "value": len(counts), "sample_count": len(counts), "count_by": count_key,
+            "observed_days": len(days), "dates": days,
+            "candidate_record_ids": candidates, "source_record_ids": sorted(versions),
+            "source_revisions": versions, "session_ids": sorted({r["session_id"] for r in rows}),
+            "limitations": [limitation],
+        })
+
+    append("已完成实际组", "组", valid, "set_uuid", "只统计有实际结束时间、无冲突且未删除的完成组。")
+    append("有完成组的训练场次", "场", valid, "session_id", "涉及场次不等于整场已完成或已完整记录。")
+    append("有完成组的动作实例", "个", [r for r in valid if r.get("session_exercise_id") is not None],
+           "session_exercise_id", "按原动作实例计数，不合并同场重复动作。")
+    append("已完成训练", "次", [r for r in valid if r.get("session_status") == "completed"],
+           "session_id", "整场状态已结束且本期至少有一组实际完成。空会话与进行中训练不计为完成训练。")
+    append("已记录工作组", "组", [r for r in valid if r.get("set_type") == "work"],
+           "set_uuid", "仅已完成、明确标为工作组的实际记录，未知组类型不猜测为工作组。")
     output["conclusions"].append(f"力量训练：{len(dates)} 个日期记录了 {len(valid)} 个完成组，涉及 {len(sessions)} 场训练、{len(exercises)} 个动作实例；草稿、跳过与删除记录未计入。")
 
 
@@ -334,7 +352,7 @@ def _compute(repo, service, domains, cutoff, zone, selected_period=None):
             item.pop("_evaluation")
         item.pop("_source_labels")
         for fact in item["facts"] + ([item["workouts"]] if "workouts" in item else []):
-            if "metric_id" in fact or "workout_count" in fact:
+            if "source_revisions" not in fact:
                 fact["source_revisions"] = {key: revisions[key] for key in fact["source_record_ids"]}
         if not item["conclusions"]:
             item["conclusions"] = [f"{label}截至当前暂无可用于此工作区摘要的有效记录；可继续查看历史或记录新的数据。"]

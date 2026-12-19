@@ -53,7 +53,7 @@ def context(repo, section, item, zone, fact):
         "section": section,
         "partial": item["window"]["partial"],
         "records": fact["source_revisions"],
-        "metric": fact.get("metric_id"),
+        "metric": fact.get("metric_id") or fact.get("label"),
         "source": fact.get("source_identity"),
         "statistic": fact.get("statistic_kind"),
     }
@@ -71,12 +71,15 @@ def context(repo, section, item, zone, fact):
 def open_card(card):
     clear_card()
     section = card["section"]
-    st.session_state["body_period"] = PERIODS[card["period"]]
+    if section != "训练":
+        st.session_state["body_period"] = PERIODS[card["period"]]
     if section in METRICS:
         from healthzip.ui.body_workspace import _SUMMARIES
 
         st.session_state["body_metric:" + section] = _SUMMARIES[section]
     select_destination(section)
+    if section == "训练":
+        st.session_state["training_section"] = "训练明细"
     st.session_state["calendar_card"] = card
     st.session_state["apply_card_source"] = True
     st.query_params["card"] = card["token"]
@@ -99,8 +102,11 @@ def resolve_card(repo, section, period, zone):
     ):
         clear_card()
         return None
-    latest = workspace_summary(repo, section, timezone_name=zone, period=period)["periods"][0]
-    if section == "运动":
+    workspace = "力量" if section == "训练" else section
+    latest = workspace_summary(repo, workspace, timezone_name=zone, period=period)["periods"][0]
+    if section == "训练":
+        candidates = [row for row in latest["facts"] if row["label"] in {"已完成训练", "已记录工作组"}]
+    elif section == "运动":
         candidates = [latest["workouts"]] if "workouts" in latest else []
     else:
         candidates = [row for row in latest["facts"] if row.get("metric_id") == METRICS[section]]
@@ -180,3 +186,63 @@ def render_card(card, analysis):
                 ],
                 hide_index=True,
             )
+
+
+def render_training_card(repo, period, timezone_name):
+    """Reopen the counted sessions or original sets at the card's own cutoff."""
+    from collections import defaultdict
+
+    from healthzip.analytics.work_set_reading import work_point
+    from healthzip.science.contracts import instant
+    from healthzip.training.service import TrainingService
+    from healthzip.ui.training_workbench import open_recorded_session
+    from healthzip.workflows.longitudinal import with_work_positions
+
+    card = resolve_card(repo, "训练", period, timezone_name)
+    if not card:
+        return
+    fact, window, zone = card["fact"], card["window"], ZoneInfo(timezone_name)
+    first, last = (instant(window[key]).astimezone(zone) for key in ("start", "end"))
+    st.subheader(f"{PERIODS[period]}{fact['label']} · {fact['value']} {fact['unit']}")
+    st.caption(f"{first:%Y-%m-%d} — {last:%Y-%m-%d %H:%M} · {timezone_name} · 按组结束时刻归属")
+    st.caption(fact["limitations"][0])
+    return_button(period)
+    if not fact["source_record_ids"]:
+        st.info("在这个范围内没有计入该项的原始记录。")
+        return
+    service = TrainingService(repo, initialize=False)
+    events = service.events_as_of(cutoff_time=window["end"], _session_ids=fact["session_ids"], _replay_only=True)
+    sessions = {s["id"]: s for s in service.sessions_as_of(cutoff_time=window["end"], _events=events)}
+    raw = service.history_as_of(cutoff_time=window["end"], include_incomplete=True, _events=events)
+    by_id = {f"strength_set:{r['set_uuid']}": r for r in with_work_positions(raw)}
+    by_session = defaultdict(list)
+    for key in fact["source_record_ids"]:
+        row = by_id.get(key)
+        if (not row or row["session_id"] not in sessions or row.get("conflicted")
+                or row.get("revision") != fact["source_revisions"][key]):
+            st.warning("对应原组或修订已变化，请返回总览查看最新卡片。")
+            return
+        by_session[row["session_id"]].append(row)
+    order = sorted(by_session, key=lambda sid: (instant(sessions[sid]["started_at"]), sid), reverse=True)
+    pages = (len(order) + 19) // 20
+    page = st.number_input("训练明细页", 1, pages, 1, key=card["token"]) if pages > 1 else 1
+    for sid in order[(page - 1) * 20:page * 20]:
+        session = sessions[sid]
+        start = instant(session["started_at"]).astimezone(zone)
+        rows = sorted(by_session[sid], key=lambda r: (instant(r["ended_at"]), r["set_uuid"]))
+        with st.container(border=True):
+            name = session.get("name") or "训练"
+            st.write(f"**{start:%Y-%m-%d %H:%M} · {name}**")
+            for row in rows:
+                p = work_point(row, zone)
+                role = {"work": "工作组", "warmup": "热身组", "assessment": "测试组"}.get(
+                    p.get("set_type"), "其他组")
+                if p.get("set_type") == "work" and p.get("set_position"):
+                    role += f" {p['set_position']}"
+                st.write(f"{p['date']} {p['local_time']} · {p.get('exercise_name') or '动作'} · "
+                         f"{role} · {p['load_label']} · {p['actual_label']}")
+            with st.expander("核对原始序号与修订"):
+                for row in rows:
+                    st.text(f"原序号 {row['set_number']} · 原组 {row['set_uuid']} · 修订 {row['revision']}")
+            st.button(f"打开原场 · {name}", key="card_session:" + session["session_uuid"],
+                      on_click=open_recorded_session, args=(repo, session["session_uuid"]))
