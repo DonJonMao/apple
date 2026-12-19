@@ -74,3 +74,17 @@ def test_correct_closed_interval_before_replaying_rejected_set(history):
     app.text_input(key=f"history_session_end_{start['id']}").set_value("2026-11-30T23:59:00+08:00")
     save(app)
     assert app.error and svc.get_session(start["id"])["ended_at"] == time
+
+
+def test_undo_empty_session_retires_the_form_until_restored(history):
+    svc, start, page = history
+    app = page()
+    app.button(key="undo_" + start["event_id"]).click().run()
+    assert not app.exception and svc.get_session(start["id"])["deleted_at"]
+    assert any("这场训练已删除" in w.value for w in app.warning)
+    assert all("已在别处更新" not in w.value for w in app.warning)
+    assert not any(b.label in {"保存训练信息", "重新读取训练信息"} for b in app.button)
+    undo_id = svc.repo.one("SELECT event_id FROM training_event WHERE action='undo_event'")[0]
+    app.button(key="undo_" + undo_id).click().run()
+    assert not app.exception and not svc.get_session(start["id"])["deleted_at"]
+    assert any(b.label == "保存训练信息" for b in app.button)

@@ -1351,6 +1351,9 @@ def _legacy_history(svc):
 def _edit_session_history(svc, detail):
     """Bind input values and revision together, including across Streamlit reruns."""
     key = "history_session_baseline"
+    if detail.get("deleted_at"):
+        st.session_state.pop(key, None)
+        return
     identity = detail["session_uuid"] or detail["id"]
     fields = {"name": ("name", "更正训练名称"), "started_at": ("start", "更正训练开始时间（含时区）")}
     if detail["session_status"] in {"completed", "aborted"}:
@@ -1362,7 +1365,7 @@ def _edit_session_history(svc, detail):
             "values": {field: detail.get(field) or "" for field in fields},
         }
     if baseline["revision"] != detail["revision"]:
-        st.warning("这场训练已在别处更新。当前输入未保存，请核对最新记录后重新编辑。")
+        st.warning("这场训练已有新版本。请核对最新记录后重新编辑。")
         if st.button("重新读取训练信息", key=f"refresh_session_{identity}"):
             del st.session_state[key]
             st.rerun()
