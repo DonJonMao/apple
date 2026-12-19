@@ -201,8 +201,8 @@ def validate_body(summary, multi=None):
     if multi is not None:
         _validate_sources(records, multi)
     _validate_timing(records, summary)
-    _validate_pairs(records, review["series"], evidence)
-    _validate_links(summary, evidence, records)
+    verified = _validate_pairs(records, review["series"], evidence, (summary.get("graph") or {}).get("marks", {}))
+    _validate_links(summary, evidence, records, verified)
     if not archived:
         _require(all(review.get(k) == v for k, v in _pair_groups(summary).items()), "pair_groups")
     _require(review["readings"] == _readings(review, summary)
@@ -283,9 +283,9 @@ def _validate_timing(records, summary):
                      and (not late["confirmed_at"] or instant(late["confirmed_at"]) <= cutoff), "retrospective")
 
 
-def _validate_pairs(records, tracks, evidence):
+def _validate_pairs(records, tracks, evidence, marks):
     """Replay existing strict pairing on each frozen original sequence, never across a gap."""
-    expected = {}
+    expected, verified = {}, {}
     seen = set()
     membership = _owners(evidence, records)
     for track in tracks:
@@ -300,6 +300,10 @@ def _validate_pairs(records, tracks, evidence):
         changes = segment(points, recorded_values=True)
         signals = body_observations(points, transitions=changes["transitions"])
         sleep = signals["sleep"]
+        # Reuse the verified segment and strict exposure edges for the paragraph.
+        # A series may occur in multiple areas with distinct membership.
+        verified[tuple(refs)] = (owners, dict(points[0], points=points, in_period=changes, body=signals,
+                                              device_label=marks.get(refs[0], {}).get("device_label")))
         _require(track["sessions"] == changes["sessions"] and track["paired"] == len(sleep["pairs"])
                  and track["support"] == len(sleep["support"])
                  and track["counterexamples"] == len(sleep["counterexamples"])
@@ -330,6 +334,7 @@ def _validate_pairs(records, tracks, evidence):
         _require(key in expected and all(entry[k] == v for k, v in expected[key].items()), "observation_values")
         actual.add(key)
     _require(actual == expected.keys(), "incomplete")
+    return verified
 
 
 def _key(entry):
@@ -368,7 +373,28 @@ def _validate_condition_links(claim, pairs, records, *, legacy):
     _require(condition_reading(claim["conditions"], sole_pair=len(visits) == 1, legacy=legacy) in claim["text"], "condition_reading")
 
 
-def _validate_claim(summary, evidence, records, claim, text, links):
+def _verify_sleep_statement(graph, verified, claim, scope):
+    """Render from checked records; a matching copy of the paragraph proves nothing."""
+    from .month_body_review import body_highlight
+    from .report_synthesis import bind_month_context
+
+    primary = verified[tuple(claim["primary_refs"])][1]
+    candidates = [fact for owners, fact in verified.values()
+                  if scope is None or scope["target_id"] in owners]
+    moving = [primary, *(f for f in candidates if f is not primary and f["series_id"] in claim["series_ids"])]
+    selection = {}
+    text, _ = body_highlight(moving, candidates, "", "", selection=selection)
+    brief = {"body": text}
+    if scope is None:
+        # A single-area report may append a sourced, unscaled fatigue observation.
+        # Omit guide decorations from the replay to avoid touching frozen state.
+        clean = [dict(s, guide={}) for s in graph.get("scopes", ())]
+        bind_month_context({"scopes": clean, "marks": graph.get("marks", {})}, brief)
+    _require(brief["body"] == claim["text"] and selection.get("sleep_pairs") == claim["sleep_pairs"]
+             and selection.get("conditions") == claim["conditions"], "statement")
+
+
+def _validate_claim(summary, evidence, records, claim, text, links, verified, scope=None):
     _require(len(set(links)) == len(links) and all(type(i) is int and 0 <= i < len(evidence)
              and evidence[i]["role"] == "body" for i in links), "link")
     _require(claim["evidence"] == links and all(evidence[i]["series_id"] in claim["series_ids"]
@@ -386,20 +412,21 @@ def _validate_claim(summary, evidence, records, claim, text, links):
         _require({_key(evidence[i]) for i in expected} <= {_key(evidence[i]) for i in links}, "primary_coverage")
         sleep = [evidence[i]["refs"] for i in reversed(expected) if evidence[i]["metric"] == SLEEP]
         _require(claim["sleep_pairs"][:len(sleep)] == sleep, "primary_order")
+        _verify_sleep_statement(summary.get("graph") or {}, verified, claim, scope)
     _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP], records,
                               legacy=summary["body_review"]["version"] == "month-body-review-3")
 
 
-def _validate_links(summary, evidence, records):
+def _validate_links(summary, evidence, records, verified):
     links = summary.get("brief_links", {}).get("body", ())
     _require(len(set(links)) == len(links) and all(type(i) is int and 0 <= i < len(evidence)
              and evidence[i]["role"] == "body" for i in links), "link")
     for claim in summary.get("brief_claims", ()):
         if claim["role"] == "body":
-            _validate_claim(summary, evidence, records, claim, summary["brief"]["body"], links)
+            _validate_claim(summary, evidence, records, claim, summary["brief"]["body"], links, verified)
     for scope in (summary.get("graph") or {}).get("scopes", ()):
         if local := scope.get("local_body"):
-            _validate_claim(summary, evidence, records, local, scope["brief"]["body"], local["evidence"])
+            _validate_claim(summary, evidence, records, local, scope["brief"]["body"], local["evidence"], verified, scope)
             _require(all(evidence[i]["target_id"] == scope["target_id"] for i in local["evidence"]),
                      "local_target")
         selected = [evidence[i] for i in links if evidence[i]["target_id"] == scope["target_id"]]

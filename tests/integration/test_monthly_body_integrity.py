@@ -220,3 +220,35 @@ def test_equal_trajectories_share_one_finding_only_when_each_slot_agrees(databas
         assert {u for n in only["evidence"] for u in summary["evidence"][n]["refs"]} == {
             r["set_uuid"] for r in rows
         }
+
+
+@pytest.mark.parametrize("fault", ["duration", "coverage", "unit"])
+def test_correlated_body_text_mutations_abort_signing_and_allow_one_clean_retry(database, monkeypatch, fault):
+    from healthzip.workflows import monthly_facts
+
+    _write(database, (10, 9, 8, 10), (480, 450, 420, 390))
+    freeze = monthly_facts.freeze_document
+
+    def corrupt(summary, multi, calendar):
+        claim, = [c for c in summary["brief_claims"] if c["role"] == "body"]
+        old = claim["text"]
+        before, after = {
+            "duration": ("420→390 分钟", "420→290 分钟"),
+            "coverage": ("3 次相邻", "4 次相邻"),
+            "unit": ("8→10 次", "8→10 秒"),
+        }[fault]
+        assert before in old
+        changed = old.replace(before, after)
+        claim["text"] = summary["brief"]["body"] = changed
+        summary["graph"]["scopes"][0]["guide"]["sleep"] = changed
+        freeze(summary, multi, calendar)
+
+    with monkeypatch.context() as m:
+        m.setattr(monthly_facts, "freeze_document", corrupt)
+        with pytest.raises(ValueError, match="body_observation_statement"):
+            f.issue(database, f.MONTH_CUTOFF)
+    assert not database.rows("SELECT report_id FROM joint_period_report")
+    report, summary = f.issue(database, f.MONTH_CUTOFF)
+    assert "420→390 分钟" in summary["brief"]["body"]
+    assert "8→10 次" in report["markdown"]
+    assert len(database.rows("SELECT report_id FROM joint_period_report")) == 1
