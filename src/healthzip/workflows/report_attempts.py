@@ -319,14 +319,13 @@ def annotate_stopped_sets(summary, attempts, mark):
     if attempts:
         brief["finding"] += "中止不计入完成组或趋势。"
     if active:
-        brief["action"] = (
-            "先核对"
-            + "、".join(
-                dict.fromkeys(
-                    p["exercise"] + (f"第 {p['set_position']} 组" if p["set_position"] else "")
-                    for p in active.values()
-                )
-            )
-            + "的尝试与限制，暂不依据此前成绩进阶。"
-        )
+        brief["action"] = safety_action(active.values())
         brief["update"] = "有新的可比完成记录后再评估受限组，其他动作分别看。"
+
+
+def safety_action(events):
+    subjects = dict.fromkeys(
+        p["exercise"] + (f"第 {p['set_position']} 组" if p["set_position"] else "")
+        for p in events
+    )
+    return "先核对" + "、".join(subjects) + "的尝试与限制，暂不依据此前成绩进阶。"

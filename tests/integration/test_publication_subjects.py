@@ -13,7 +13,7 @@ from tests.integration.test_highlight_scope_4292 import sign as sign
 from tests.report_fixture_421 import _clock
 
 
-@pytest.mark.parametrize("damage", ["swap", "quantity", "overview", "progress", "sealed"])
+@pytest.mark.parametrize("damage", ["swap", "quantity", "overview", "counts", "progress", "sealed"])
 def test_independent_statement_membership_and_atomic_retry(sign, tmp_path, damage):
     history = [
         (day, [(SQUAT, 77, [5 + i] * 3), (RDL, 64, [12 - i] * 3)])
@@ -62,6 +62,8 @@ def test_independent_statement_membership_and_atomic_retry(sign, tmp_path, damag
             elif damage == "overview":
                 x, y = summary["graph"]["overview"]["highlights"]
                 x["refs"], y["refs"] = y["refs"], x["refs"]
+            elif damage == "counts":
+                summary["graph"]["overview"]["total"] += "额外场次"
             elif damage == "progress":
                 summary["graph"]["scopes"][0]["progress"][0]["title"] += "错误"
             summary["brief"]["finding"] = "".join(
@@ -87,7 +89,7 @@ def test_independent_statement_membership_and_atomic_retry(sign, tmp_path, damag
             patch.object(monthly_facts, "freeze_document", sabotage),
             pytest.raises(
                 ValueError,
-                match="monthly_fact_(statement_subject|overview_reading|progress_reading|changed_after_validation)",
+                match="monthly_fact_(statement_subject|overview_reading|overview_counts|progress_reading|changed_after_validation)",
             ),
         ):
             publish()

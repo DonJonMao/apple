@@ -1,5 +1,6 @@
 """Bind final calendar actions to their own evidence after local and safety review."""
 
+from collections import defaultdict
 from itertools import pairwise
 
 from healthzip.analytics.report_observations import exact_reserve
@@ -276,15 +277,16 @@ def week_checks(brief, claims, scopes, points, evidence):
 def _focuses(summary):
     """Freeze business questions from selected tasks, never from display indices."""
     selected = []
+    questions = defaultdict(list)
+    for action in summary["actions"]:
+        anchor = action.get("restart") or action["baseline"]
+        questions[action["target_id"], action["exercise_id"], action["set_position"],
+                  anchor["id"], anchor["revision"]].append((action, anchor))
     for check in summary["next_checks"]:
         for track in check["tracks"]:
-            members = set(zip(track["refs"], track["revisions"], strict=True))
-            for action in summary["actions"]:
-                anchor = action.get("restart") or action["baseline"]
-                if (action["target_id"] == track["target_id"]
-                        and action["exercise_id"] == track["exercise_id"]
-                        and action["set_position"] == track["position"]
-                        and (anchor["id"], anchor["revision"]) in members):
+            for uid, revision in zip(track["refs"], track["revisions"], strict=True):
+                key = track["target_id"], track["exercise_id"], track["position"], uid, revision
+                for action, anchor in questions.get(key, ()):
                     selected.append(dict(kind=check["kind"], target_id=track["target_id"],
                                          condition_key=action["condition_key"], series_id=action["series_id"],
                                          anchor=anchor["id"], revision=anchor["revision"],
@@ -452,6 +454,16 @@ def validate_checks(summary, points):
 
     parts = summary["next_checks"]
     validate(parts, summary["brief"]["action"], scopes)
+    from .report_attempts import safety_action
+
+    alerts = list(dict.fromkeys([
+        *(a["refs"][0] for s in scopes for a in s.get("attempts", ()) if a["active"]),
+        *(a["refs"][0] for a in summary.get("other_attempts", ())),
+    ]))
+    if alerts:
+        _require(len(parts) == 1 and parts[0]["kind"] == "safety"
+                 and references(parts) == alerts
+                 and parts[0]["text"] == safety_action(points[u] for u in alerts), "safety_reading")
     _require(summary["action_focus"] == _focuses(summary), "focus")
     for scope in scopes:
         validate(scope["checks"], scope["guide"]["next"], [scope])

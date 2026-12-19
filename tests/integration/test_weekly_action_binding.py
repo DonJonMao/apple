@@ -122,3 +122,30 @@ def test_final_check_and_next_question_use_the_same_physical_groups(
         if not monthly:
             title, separator, others = follow["brief"]["finding"].partition("同期实绩")
             assert "上次关注" in title and separator and "第 1 组" in others
+
+
+@pytest.mark.parametrize("preceding", [False, True])
+def test_attempts_can_be_the_only_current_records_in_several_areas(
+    tmp_path, monkeypatch, preceding
+):
+    from tests.integration.test_attempt_relationships import BACK, PULLDOWN, _visits
+
+    monkeypatch.chdir(tmp_path)
+    tasks = [(BENCH, CHEST), (PULLDOWN, BACK)]
+    history = [[(ex, target, False, {}) for ex, target in tasks]] if preceding else []
+    history.append([(ex, target, True, {}) for ex, target in reversed(tasks)])
+    with closing(Repository(tmp_path / "empty.db")) as repo:
+        ledger = _visits(repo, history)
+        _, s = _issue(
+            repo,
+            "2026-11-16T12:00:00+08:00",
+            period="week",
+            week_start="2026-11-09" if preceding else "2026-11-02",
+        )
+        assert s["coverage"]["recorded_work_sets"] == 0 and s["action_focus"] == []
+        (action,) = s["next_checks"]
+        assert action["kind"] == "safety"
+        assert {(t["target_id"], *t["refs"], *t["revisions"]) for t in action["tracks"]} == {
+            (target, uid, rev) for uid, rev, target, stopped in ledger if stopped
+        }
+        assert len(s["brief_links"]["action"]) == 2

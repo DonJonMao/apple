@@ -6,6 +6,7 @@ attempts, and one original can legitimately appear in several target views.
 
 from collections import defaultdict
 from html import escape
+from zoneinfo import ZoneInfo
 
 from healthzip.analytics.training_performance import ENDPOINTS
 from healthzip.science.contracts import finite, instant
@@ -407,6 +408,19 @@ def bind_inventory(summary, multi, calendar):
         freeze_document(summary, multi, calendar)
 
 
+def work_counts(records, other, zone):
+    """Calendar totals come from the deduplicated events, independent of area membership."""
+    exercises = {r.get("exercise_id") or r.get("catalog_id") or r.get("exercise_name") for r in records}
+    days = len({instant(r["ended_at"]).astimezone(zone).date() for r in records})
+    sessions = len({r["session_id"] for r in records})
+    total = len(records)
+    return dict(
+        training_days=days, exercises=len(exercises), plotted_work_sets=total - other, other_work_sets=other,
+        total=f"{days} 天 · {sessions} 场、{len(exercises)} 个动作、{total} 组",
+        extent=f"已绘制 {total-other} 组，另有 {other} 组见原组清单" if other else "",
+    )
+
+
 def _bind_inventory(summary, multi, calendar):
     """Compare the as-of calendar index, raw event replay, evidence and graph."""
     window = summary["window"]
@@ -446,19 +460,10 @@ def _bind_inventory(summary, multi, calendar):
             _check_mark(source, graph["marks"][uid], records[uid])
             if records[uid]["value"] is None:
                 other.append(_unplotted(source, "缺少与动作记录方式对应的数值"))
-    exercises = {
-        r.get("exercise_id") or r.get("catalog_id") or r.get("exercise_name") for r in current
-    }
-    dates = window["training"]["work_dates"]
-    sessions = {r["session_id"] for r in current}
-    if len(sessions) != coverage["sessions"]:
+    counts = work_counts(current, len(other), ZoneInfo(window["timezone"]))
+    if (len({r["session_id"] for r in current}) != coverage["sessions"]
+            or counts["training_days"] != len(window["training"]["work_dates"])):
         raise ValueError("当期工作组与训练场次不一致，停止签发")
-    counts = dict(
-        training_days=len(dates),
-        exercises=len(exercises),
-        plotted_work_sets=len(ids) - len(other),
-        other_work_sets=len(other),
-    )
     if other:
         summary["unplotted"] = other
     headings, ordinary = [], []
@@ -484,12 +489,9 @@ def _bind_inventory(summary, multi, calendar):
                         dict(date=row["date"], note=note, refs=[], revision=session["revision"]),
                     )
                     source["refs"].extend(ref for ref in row["refs"] if ref not in source["refs"])
-    total = f"{len(dates)} 天 · {len(sessions)} 场、{len(exercises)} 个动作、{len(ids)} 组"
-    extent = f"已绘制 {len(ids) - len(other)} 组，另有 {len(other)} 组见原组清单" if other else ""
+    total, extent = counts["total"], counts["extent"]
     overview = {
         **counts,
-        "total": total,
-        "extent": extent,
         "targets": headings,
         "ordinary": ordinary,
         "highlights": _highlights(scopes),

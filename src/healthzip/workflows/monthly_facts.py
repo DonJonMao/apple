@@ -54,7 +54,7 @@ def _source_id(row):
 
 def _validate_sources(summary, multi, calendar):
     """Compare to the independent calendar and event replay before producing a seal."""
-    from .work_inventory import _check_mark
+    from .work_inventory import _check_mark, work_counts
 
     window = summary["window"]
     zone = ZoneInfo(window["timezone"])
@@ -72,6 +72,9 @@ def _validate_sources(summary, multi, calendar):
         and expected <= original.keys(),
         "inventory",
     )
+    if expected:
+        counts = work_counts([original[u] for u in expected], len(other), zone)
+        require(all(summary["overview"].get(k) == v for k, v in counts.items()), "overview_counts")
     for uid, row in current.items():
         src = original[uid]
         mark = marks[uid]
