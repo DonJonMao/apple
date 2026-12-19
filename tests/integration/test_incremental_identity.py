@@ -58,9 +58,9 @@ def test_identity_history_and_zero(tmp_path, kind, table, column):
             assert sorted((r["source_record_id"], r[column]) for r in samples_as_of(db, stamp, table)) == events
         if kind == "workout":
             assert tuple(db.one("SELECT distance_value, energy_value FROM workout WHERE id=(SELECT max(id) FROM workout)")) == (0, 0)
-        count = db.count("source_revision")
+        count = db.one("SELECT COUNT(*) FROM source_revision")[0]
         assert push(db, "q", 0, kind=kind).duplicate == 1
-        assert db.count("source_revision") == count
+        assert db.one("SELECT COUNT(*) FROM source_revision")[0] == count
 
 
 @pytest.mark.parametrize("order", list(permutations([1, 2, 3])))
@@ -119,7 +119,7 @@ def test_failed_write_leaves_no_orphan(tmp_path):
         db.conn.execute("CREATE TRIGGER fail BEFORE INSERT ON health_sample BEGIN SELECT RAISE(ABORT, 'fault'); END")
         with pytest.raises(sqlite3.IntegrityError, match="fault"):
             push(db, "p", 66)
-        assert db.count("source_revision") == 1
+        assert db.one("SELECT COUNT(*) FROM source_revision")[0] == 1
         assert db.one("SELECT record_status FROM health_sample")[0] == "active"
         db.conn.execute("DROP TRIGGER fail")
         assert push(db, "p", 66).updated == 1
@@ -156,4 +156,48 @@ def test_upgrade_backup_rollback(tmp_path, monkeypatch):
     for _ in range(2):
         with closing(Repository(legacy)) as db:
             assert push(db, "q", 70).duplicate == 1
-            assert db.count("source_revision") == 1
+            assert db.one("SELECT COUNT(*) FROM source_revision")[0] == 1
+
+
+def test_read_only_diagnostics_for_preexisting_duplicate(tmp_path):
+    from healthzip.importers.diagnostic import diagnose
+
+    path = tmp_path / "diagnose.db"
+    with closing(Repository(path)) as db:
+        push(db, "p", 66)
+        push(db, "p", 65)
+        db.conn.execute("UPDATE health_sample SET record_status='active'")
+        db.conn.commit()
+        with pytest.raises(ValueError, match="ambiguous_active"):
+            push(db, "p", 64)
+    with closing(Repository(path, read_only=True)) as db:
+        assert diagnose(db.conn)["confirmed"]["duplicate_active_identities"] == [
+            {"table": "health_sample", "row_ids": [1, 2], "count": 2}
+        ]
+        assert db.conn.total_changes == 0
+
+
+def test_failed_json_file_does_not_keep_last_success(tmp_path):
+    with closing(Repository(tmp_path / "seen.db")) as db:
+        data = tmp_path / "sample.json"
+        data.write_text('{"samples":[]}')
+        assert import_json_file(data, db, source_name="phone").status == "completed"
+        data.write_text('{"samples":')
+        with pytest.raises(json.JSONDecodeError):
+            import_json_file(data, db, source_name="phone")
+        assert db.one("SELECT status FROM sync_file")[0] == "error"
+        data.write_text('{"samples":[null]}')
+        assert import_json_file(data, db, source_name="phone").invalid == 1
+
+
+def test_ambiguous_anonymous_candidates_are_retained(tmp_path):
+    with closing(Repository(tmp_path / "ambiguous.db")) as db:
+        push(db, "p", 66)
+        anonymous = [dict(type="weight_body_mass", unit="kg", date=START, source="device", value=v)
+                     for v in (69, 76)]
+        for records in (anonymous, anonymous[::-1]):
+            result = import_json_payload({"samples": records}, db, source_name="mobile")
+            assert result.invalid == 2
+            assert result.errors == ["ambiguous_sync_identity"] * 2
+            assert [tuple(r) for r in db.rows("SELECT record_status, normalized_value FROM health_sample ORDER BY 2")] == [
+                ("active", 66), ("ambiguous_sync_identity", 69), ("ambiguous_sync_identity", 76)]

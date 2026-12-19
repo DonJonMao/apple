@@ -14,3 +14,18 @@
 |I08 `import/body_w5.json` XML 排序使 0.750 变 0.800，异时最近值正常|训练原组和此前最近独立称重，日中位不替代测量| `analytics/body_questions.relative_load_observations` 同刻选第一项。W5、问题页与报告须保留并列证据，排除无法唯一确定的比值，依赖体重和训练修订|
 |L01 `lift/min.json` 单日热身后 W8 为 12→9 或 8→13|训练事件、动作实例、原组 UUID、修订与原序号。按完整场次 `workflows/longitudinal.with_work_positions` 排除已知非工作位，保留缺位| `body_questions._training`、`question_context.event_training_context`、`training/sequence_review` 及同名 UI 另按原序号。W1–W8 共用问题输入，W1/W4、W5、W8 分别形成实际对照、体重比、事件对照。进步、会话复盘、周月及多期另用同组位工具。缺位、冲突和多实例不冒充唯一可比组|
 |L02 `lift/order.json` 种子 0 与 1 的主句和事实 ID 不同|固定事件、场次、组位及截止，排序依训练时刻和实例顺序| `question_context` 遍历集合，`body_questions` 首选随之漂移。问题、签发正文与结构化上下文须用确定顺序并保留并列项。依赖训练和身体事件修订|
+
+## I01–04 实施与复核
+
+`tests/integration/test_incremental_identity.py` 首轮 13 红，其中一项故障注入在断言时误用了限制表名的 count，已改用直接 SQL。新旧增量定向 23 通过。附件 `ingest_cases.py` 六个断言均通过。
+
+|事项|修后实测与自动断言|对照及限制|
+|---|---|---|
+|I01|a=81、b=80。identity_history_and_zero 在样本和运动两表逐次比活动行，回放九个已知截止。ordered_replay 穷举三个版本的六个排列，含重启、删除、重建。failed_write 测物理插入故障回滚|同值不同 ID 独立。无 ID 保留同源逻辑键更新，同批多值候选保留为 ambiguous_sync_identity，需重发明确 ID|
+|I02|Mobile 发删除只剩 Scale:m。namespace_and_fallback_id 验证含分隔符的同步源、无 ID 与已知 ID 彼此隔离|源由调用方选择，删改均按同一来源种类、同步源和原始 ID。source/sourceName 是设备名。未引入跨来源授权|
+|I03|320→410 被计更新，0 kcal、0 m 均保留，重复提交不生成新修订|按整个运动原值比较。activeEnergyBurned 优先于 energy，只有缺失才后备，两个字段都保留在 raw。Apple ZIP 冲突仍走独立核对|
+|I04|66→67 等长重写可检出。partial_then_corrected_file 验 JSON/JSONL 部分失败、重试和修正，坏 JSON 也写文件失败状态|完整行才推进。inode、截断、等长 mtime、已读前后各 16 KiB 用于提示或自动重扫。追加中改写更早的中段不保证检出，可显式 import_jsonl_file(..., rescan=True)。未提供上游版本的历史文件应先核对新旧顺序|
+
+增量记录可提供非负整数 `sync_version`，支持同版重放、同版不同值拒绝、旧版拒绝回退、无值删除墓碑。使用后缺少版本的改动保留失败回执。未声明该字段的旧协议按到达顺序，不能从设备软件版本或测量时间推断源修订。相同内容可安全重送当前值，但无版本数据不能证明某份旧文件比当前更新。既有重复活动身份拒绝覆盖，可通过 `importers.diagnostic.diagnose(conn)` 只读检查。
+
+迁移仍为 schema 5，仓储标记 13→14。ingest_event 新增可空的 entity_key、sync_version、record_digest 及索引，旧行不回填。先用 `db.backup.backup_database` 备份，旧签发库可直接 `Repository(path, read_only=True)`，mode=ro，跳过迁移。可写升级在 BEGIN IMMEDIATE 内执行，旧应用拒绝打开较新标记。upgrade_backup_rollback 测试在升级完成、提交前故障，验证原标记与列回滚、备份恢复到新路径、只读拒写与两次正常启动。回退应用时用 `restore_database` 恢复升级前副本到新路径，另留升级后库和新增原始记录，不用旧程序写升级后的文件。

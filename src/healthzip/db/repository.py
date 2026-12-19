@@ -16,7 +16,7 @@ SCHEMA = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
 CURRENT_SCHEMA_VERSION = 5
 # Bump for any additive migration, including changes below schema version 5.
 # This marker is committed only after the complete migration succeeds.
-REPOSITORY_MIGRATION_REVISION = 13
+REPOSITORY_MIGRATION_REVISION = 14
 
 
 def _json(value: Any) -> str:
@@ -26,10 +26,12 @@ def _json(value: Any) -> str:
 
 
 class Repository:
-    def __init__(self, path: Union[str, Path], *, timeout: float = 30.0):
+    def __init__(self, path: Union[str, Path], *, timeout: float = 30.0, read_only: bool = False):
         self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(str(self.path), timeout=timeout)
+        if not read_only:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        target = self.path.resolve().as_uri() + "?mode=ro" if read_only else str(self.path)
+        self.conn = sqlite3.connect(target, timeout=timeout, uri=read_only)
         self.conn.row_factory = sqlite3.Row
         try:
             from healthzip.training.history_candidates import register_history_functions
@@ -37,6 +39,12 @@ class Repository:
             self.conn.execute("PRAGMA foreign_keys=ON")
             register_history_functions(self.conn)
             current = self._schema_is_current()
+            if read_only:
+                self.conn.execute("PRAGMA query_only=ON")
+                schema = self.one("SELECT value FROM schema_meta WHERE key='schema_version'")
+                if schema is None or int(schema[0]) != CURRENT_SCHEMA_VERSION:
+                    raise ValueError("unsupported_read_only_schema")
+                return
             if self.conn.execute("PRAGMA journal_mode").fetchone()[0].lower() != "wal":
                 self.conn.execute("PRAGMA journal_mode=WAL")
             if current:
@@ -132,6 +140,9 @@ class Repository:
                 "records_deleted": "INTEGER DEFAULT 0",
                 "records_invalid": "INTEGER DEFAULT 0",
             },
+            "ingest_event": {
+                "entity_key": "TEXT", "sync_version": "INTEGER", "record_digest": "TEXT",
+            },
             "health_sample": {
                 "source_kind": "TEXT NOT NULL DEFAULT 'apple_zip'",
                 "source_record_id": "TEXT",
@@ -157,6 +168,9 @@ class Repository:
 
         self._execute_schema(
             """
+            CREATE INDEX IF NOT EXISTS idx_ingest_versions ON ingest_event(entity_key, sync_version DESC)
+                WHERE sync_version IS NOT NULL AND status='processed';
+            CREATE INDEX IF NOT EXISTS idx_ingest_owner ON ingest_event(batch_id, source_id);
             CREATE INDEX IF NOT EXISTS idx_sample_source_record ON health_sample(source_kind, source_record_id);
             CREATE INDEX IF NOT EXISTS idx_sample_logical_key ON health_sample(source_kind, logical_key);
             CREATE INDEX IF NOT EXISTS idx_workout_source_record ON workout(source_kind, source_record_id);
@@ -236,7 +250,7 @@ class Repository:
             (file_sha256,),
         ).fetchone()
 
-    def finish_batch(self, batch_id: int, **fields: Any) -> None:
+    def finish_batch(self, batch_id: int, *, commit=True, **fields: Any) -> None:
         allowed = {
             "exported_at",
             "apple_scope_json",
@@ -264,7 +278,8 @@ class Repository:
             return
         sql = ", ".join(f"{k}=?" for k in fields)
         self.conn.execute(f"UPDATE import_batch SET {sql} WHERE id=?", (*fields.values(), batch_id))
-        self.conn.commit()
+        if commit:
+            self.conn.commit()
 
     def insert_sample(self, batch_id: int, data: dict[str, Any]) -> bool:
         data = dict(data)
@@ -306,73 +321,62 @@ class Repository:
         )
         return cur.rowcount == 1
 
-    def insert_incremental_sample(self, batch_id: int, data: dict[str, Any]) -> str:
-        """Insert one sample and classify its idempotency outcome.
+    def active_incremental(self, table, source_kind, source_id, record_id, logical_key=None):
+        """Restrict lookup to the owning sync source, even for legacy unscoped fallback keys.
 
-        A source record ID identifies the logical object when an exporter
-        provides one.  A changed object is retained for provenance while the
-        previous version becomes ``superseded``; analytics only use active rows.
+        A printable namespace:id is not injective when either part contains a colon.
+        Historical ingest events identify the owner without parsing that string.
         """
+        if table not in {"health_sample", "workout"}:
+            raise ValueError("unsupported_incremental_table")
+        key = "source_record_id=?" if record_id is not None else "source_record_id IS NULL AND logical_key=?"
+        args = [source_kind, record_id if record_id is not None else logical_key]
+        if source_id is not None:
+            key += """ AND EXISTS (SELECT 1 FROM ingest_event
+                    WHERE batch_id=entry.import_batch_id AND source_id=?)"""
+            args.append(source_id)
+        rows = self.rows(f"SELECT * FROM {table} entry WHERE source_kind=? AND record_status='active' "
+                         f"AND {key} LIMIT 2", tuple(args))
+        if len(rows) > 1:
+            raise ValueError("ambiguous_active_source_identity")
+        return rows[0] if rows else None
+
+    def _insert_incremental(self, table, batch_id, data):
         data = dict(data)
-        data.setdefault("source_kind", "incremental")
-        data.setdefault("record_status", "active")
-        source_kind = data.get("source_kind") or "incremental"
-        source_record_id = data.get("source_record_id")
-        logical_key = data.get("logical_key")
-        existing = None
-        if source_record_id:
-            existing = self.one(
-                "SELECT * FROM health_sample WHERE source_kind=? AND source_record_id=? "
-                "AND record_status='active' ORDER BY id DESC LIMIT 1",
-                (source_kind, str(source_record_id)),
-            )
-        elif logical_key:
-            existing = self.one(
-                "SELECT * FROM health_sample WHERE source_kind=? AND logical_key=? "
-                "AND record_status='active' ORDER BY id DESC LIMIT 1",
-                (source_kind, str(logical_key)),
-            )
+        source_kind = data.setdefault("source_kind", "incremental")
+        record_id = data.get("source_record_id")
+        existing = self.active_incremental(table, source_kind, data.get("_sync_source_id"),
+                                           record_id, data.get("logical_key"))
         if existing is not None:
-            if existing["fingerprint"] == data.get("fingerprint"):
+            # Compare persisted fields, including legacy workouts whose old digest
+            # omitted energy. Never borrow a physical row by matching its content.
+            ignore = {"fingerprint", "created_at", "record_status", "suspected_duplicate"}
+            if all(existing[k] == value for k, value in data.items()
+                   if k in existing.keys() and k not in ignore):
                 return "duplicate"
-            collision = self.one(
-                "SELECT * FROM health_sample WHERE fingerprint=?", (data.get("fingerprint"),)
-            )
-            if collision is not None:
-                if collision["record_status"] == "superseded":
-                    self.conn.execute(
-                        "UPDATE health_sample SET record_status='superseded' WHERE id=?",
-                        (int(existing["id"]),),
-                    )
-                    self.conn.execute(
-                        "UPDATE health_sample SET record_status='active',import_batch_id=?,supersedes_id=NULL WHERE id=?",
-                        (batch_id, int(collision["id"])),
-                    )
-                    return "updated"
-                return "duplicate"
-            previous = self.one(
-                "SELECT * FROM health_sample WHERE source_kind=? AND fingerprint=? "
-                "AND record_status='superseded' ORDER BY id DESC LIMIT 1",
-                (source_kind, data.get("fingerprint")),
-            )
-            if previous is not None:
-                self.conn.execute(
-                    "UPDATE health_sample SET record_status='superseded' WHERE id=?",
-                    (int(existing["id"]),),
-                )
-                self.conn.execute(
-                    "UPDATE health_sample SET record_status='active',import_batch_id=?,supersedes_id=NULL WHERE id=?",
-                    (batch_id, int(previous["id"])),
-                )
-                return "updated"
-            data["supersedes_id"] = int(existing["id"])
-            self.conn.execute(
-                "UPDATE health_sample SET record_status='superseded' WHERE id=?", (int(existing["id"]),)
-            )
-            if self.insert_sample(batch_id, data):
-                return "updated"
-            return "duplicate"
-        return "new" if self.insert_sample(batch_id, data) else "duplicate"
+            data["supersedes_id"] = existing["id"]
+            self.conn.execute(f"UPDATE {table} SET record_status='superseded' WHERE id=?", (existing["id"],))
+        # The original schema requires a globally unique physical fingerprint.
+        # Include revision lineage so returning to an earlier value appends history.
+        data["fingerprint"] = stable_fingerprint([
+            "incremental-v2", source_kind, data.get("_sync_source_id"), record_id, batch_id,
+            data.get("supersedes_id"), data["fingerprint"],
+        ])
+        if table == "health_sample":
+            inserted = self.insert_sample(batch_id, data)
+        else:
+            workout_id, inserted = self.insert_workout(batch_id, data)
+            if inserted:
+                for stat in data.get("statistics", []):
+                    self.insert_workout_stat(workout_id, stat)
+                for event in data.get("events", []):
+                    self.insert_workout_event(workout_id, event)
+        if not inserted:
+            raise ValueError("incremental_insert_failed")
+        return "updated" if existing is not None else "new"
+
+    def insert_incremental_sample(self, batch_id: int, data: dict[str, Any]) -> str:
+        return self._insert_incremental("health_sample", batch_id, data)
 
     def insert_workout(self, batch_id: int, data: dict[str, Any]) -> tuple[Optional[int], bool]:
         data = dict(data)
@@ -426,73 +430,7 @@ class Repository:
         return (int(row[0]) if row else None), self.conn.total_changes > before
 
     def insert_incremental_workout(self, batch_id: int, data: dict[str, Any]) -> str:
-        data = dict(data)
-        data.setdefault("source_kind", "incremental")
-        data.setdefault("record_status", "active")
-        source_kind = data.get("source_kind") or "incremental"
-        source_record_id = data.get("source_record_id")
-        logical_key = data.get("logical_key")
-        existing = None
-        if source_record_id:
-            existing = self.one(
-                "SELECT * FROM workout WHERE source_kind=? AND source_record_id=? "
-                "AND record_status='active' ORDER BY id DESC LIMIT 1",
-                (source_kind, str(source_record_id)),
-            )
-        elif logical_key:
-            existing = self.one(
-                "SELECT * FROM workout WHERE source_kind=? AND logical_key=? "
-                "AND record_status='active' ORDER BY id DESC LIMIT 1",
-                (source_kind, str(logical_key)),
-            )
-        if existing is not None:
-            if existing["fingerprint"] == data.get("fingerprint"):
-                return "duplicate"
-            collision = self.one("SELECT * FROM workout WHERE fingerprint=?", (data.get("fingerprint"),))
-            if collision is not None:
-                if collision["record_status"] == "superseded":
-                    self.conn.execute(
-                        "UPDATE workout SET record_status='superseded' WHERE id=?", (int(existing["id"]),)
-                    )
-                    self.conn.execute(
-                        "UPDATE workout SET record_status='active',import_batch_id=?,supersedes_id=NULL WHERE id=?",
-                        (batch_id, int(collision["id"])),
-                    )
-                    return "updated"
-                return "duplicate"
-            previous = self.one(
-                "SELECT * FROM workout WHERE source_kind=? AND fingerprint=? "
-                "AND record_status='superseded' ORDER BY id DESC LIMIT 1",
-                (source_kind, data.get("fingerprint")),
-            )
-            if previous is not None:
-                self.conn.execute(
-                    "UPDATE workout SET record_status='superseded' WHERE id=?", (int(existing["id"]),)
-                )
-                self.conn.execute(
-                    "UPDATE workout SET record_status='active',import_batch_id=?,supersedes_id=NULL WHERE id=?",
-                    (batch_id, int(previous["id"])),
-                )
-                return "updated"
-            data["supersedes_id"] = int(existing["id"])
-            self.conn.execute(
-                "UPDATE workout SET record_status='superseded' WHERE id=?", (int(existing["id"]),)
-            )
-            workout_id, inserted = self.insert_workout(batch_id, data)
-            if inserted and workout_id:
-                for stat in data.get("statistics", []):
-                    self.insert_workout_stat(workout_id, stat)
-                for event in data.get("events", []):
-                    self.insert_workout_event(workout_id, event)
-                return "updated"
-            return "duplicate"
-        workout_id, inserted = self.insert_workout(batch_id, data)
-        if inserted and workout_id:
-            for stat in data.get("statistics", []):
-                self.insert_workout_stat(workout_id, stat)
-            for event in data.get("events", []):
-                self.insert_workout_event(workout_id, event)
-        return "new" if inserted else "duplicate"
+        return self._insert_incremental("workout", batch_id, data)
 
     def get_or_create_sync_source(
         self, name: str, kind: str, config: Optional[dict[str, Any]] = None
@@ -576,10 +514,13 @@ class Repository:
         payload_hash: Optional[str],
         status: str,
         error: Optional[str] = None,
+        entity_key: Optional[str] = None,
+        sync_version: Optional[int] = None,
+        record_digest: Optional[str] = None,
     ) -> int:
         cur = self.conn.execute(
-            "INSERT INTO ingest_event(source_id,batch_id,upstream_id,event_kind,payload_hash,received_at,status,error) "
-            "VALUES(?,?,?,?,?,?,?,?)",
+            "INSERT INTO ingest_event(source_id,batch_id,upstream_id,event_kind,payload_hash,received_at,status,error,entity_key,sync_version,record_digest) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (
                 source_id,
                 batch_id,
@@ -589,6 +530,9 @@ class Repository:
                 datetime.now(timezone.utc).isoformat(),
                 status,
                 error,
+                entity_key,
+                sync_version,
+                record_digest,
             ),
         )
         return int(cur.lastrowid)

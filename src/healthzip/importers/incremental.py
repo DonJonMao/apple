@@ -54,6 +54,7 @@ class IncrementalResult:
     records_seen: int = 0
     new: int = 0
     duplicate: int = 0
+    stale: int = 0
     updated: int = 0
     deleted: int = 0
     invalid: int = 0
@@ -69,6 +70,7 @@ class IncrementalResult:
             "records_seen": self.records_seen,
             "new": self.new,
             "duplicate": self.duplicate,
+            "stale": self.stale,
             "updated": self.updated,
             "deleted": self.deleted,
             "invalid": self.invalid,
@@ -151,7 +153,7 @@ def _sample_from_metric(
     source_name = item.get("source") or item.get("sourceName") or source_kind
     source_version = item.get("sourceVersion")
     device = item.get("device")
-    source_record_id = item.get("id") or item.get("uuid")
+    source_record_id = _upstream_id(item)
     if source_record_id is not None:
         source_record_id = f"{source_namespace}:{source_record_id}"
     metadata = {
@@ -197,7 +199,7 @@ def _sample_from_metric(
         "normalized_value": normalized,
         "normalized_unit": normalized_unit,
         "unit_status": unit_status,
-        "category_value": category,
+        "category_value": str(category) if category is not None else None,
         "start_utc": start_utc,
         "end_utc": end_utc,
         "creation_utc": None,
@@ -228,26 +230,26 @@ def _workout_from_item(
     if not activity:
         return None, "missing_workout_type"
     source_name = item.get("source") or item.get("sourceName") or source_kind
-    source_record_id = item.get("id") or item.get("uuid")
+    source_record_id = _upstream_id(item)
     logical_key = stable_fingerprint([activity, start_utc, end_utc, source_name])
     if source_record_id is not None:
         source_record_id = f"{source_namespace}:{source_record_id}"
     else:
         source_record_id = logical_key
-    fingerprint = stable_fingerprint(
-        [activity, start_utc, end_utc, item.get("duration"), item.get("distance"), source_name]
-    )
+    fingerprint = stable_fingerprint(item)
     duration = parse_number(item.get("duration"))
     distance = item.get("distance")
     if isinstance(distance, dict):
-        distance_value = parse_number(distance.get("qty") or distance.get("value"))
+        distance_value = parse_number(distance.get("qty") if distance.get("qty") is not None else distance.get("value"))
         distance_unit = distance.get("units") or distance.get("unit")
     else:
         distance_value = parse_number(distance)
         distance_unit = item.get("distanceUnit")
-    energy = item.get("activeEnergyBurned") or item.get("energy")
+    energy = item.get("activeEnergyBurned")
+    if energy is None:
+        energy = item.get("energy")
     if isinstance(energy, dict):
-        energy_value = parse_number(energy.get("qty") or energy.get("value"))
+        energy_value = parse_number(energy.get("qty") if energy.get("qty") is not None else energy.get("value"))
         energy_unit = energy.get("units") or energy.get("unit")
     else:
         energy_value = parse_number(energy)
@@ -286,46 +288,121 @@ def _iter_payload(payload: dict[str, Any]) -> Iterator[tuple[str, Any]]:
     data = payload.get("data", payload)
     for metric in data.get("metrics", []) or []:
         if not isinstance(metric, dict):
+            yield "invalid", {}
             continue
         name = metric.get("name")
         units = metric.get("units")
         for item in metric.get("data", []) or []:
             if isinstance(item, dict):
                 yield "metric", (str(name or ""), units, item)
+            else:
+                yield "invalid", {}
     for item in data.get("workouts", []) or []:
         if isinstance(item, dict):
             yield "workout", item
+        else:
+            yield "invalid", {}
     for item in data.get("samples", data.get("health_samples", [])) or []:
         if isinstance(item, dict):
             yield "sample", item
+        else:
+            yield "invalid", {}
     for item in data.get("deleted", data.get("deleted_samples", [])) or []:
         if isinstance(item, dict):
             yield "deleted", item
+        else:
+            yield "invalid", {}
 
 
-def _deleted_id(item: dict[str, Any]) -> Optional[str]:
-    value = item.get("id") or item.get("uuid") or item.get("source_record_id")
-    return str(value) if value is not None else None
+def _upstream_id(item):
+    return next((str(item[k]) for k in ("id", "uuid", "source_record_id")
+                 if item.get(k) is not None and str(item[k]).strip()), None)
 
 
-def _mark_deleted(repo: Repository, source_kind: str, source_namespace: str, item: dict[str, Any]) -> bool:
-    upstream_id = _deleted_id(item)
-    if not upstream_id:
-        return False
-    record_namespace = item.get("source") or item.get("sourceName") or source_namespace
-    upstream_id = f"{record_namespace}:{upstream_id}"
-    table = "workout" if item.get("kind") == "workout" else "health_sample"
-    rows = repo.rows(
-        f"SELECT id FROM {table} WHERE source_kind=? AND source_record_id=? AND record_status='active'",
-        (source_kind, upstream_id),
-    )
-    if not rows:
-        return False
-    repo.conn.execute(
-        f"UPDATE {table} SET record_status='deleted' WHERE source_kind=? AND source_record_id=? AND record_status='active'",
-        (source_kind, upstream_id),
-    )
-    return True
+def _version_decision(repo, key, version, record_digest):
+    """Order explicitly versioned changes. A device sourceVersion is not a revision."""
+    if version is not None and (type(version) is not int or not 0 <= version < 2**63):
+        return "invalid_sync_version"
+    last = repo.one("SELECT sync_version,record_digest FROM ingest_event "
+                    "WHERE entity_key=? AND status='processed' AND sync_version IS NOT NULL "
+                    "ORDER BY sync_version DESC LIMIT 1", (key,))
+    if last is None:
+        return None
+    if version is None:
+        return "missing_sync_version"
+    if version < last[0]:
+        return "stale"
+    if version == last[0]:
+        return "duplicate" if last[1] == record_digest else "same_version_conflict"
+    return None
+
+
+def _decode(source_kind, namespace, kind, item):
+    record = item[-1] if kind == "metric" else item
+    deleting = kind == "deleted"
+    table = "workout" if (record.get("kind") if deleting else kind) == "workout" else "health_sample"
+    upstream = _upstream_id(record)
+    if deleting:
+        error = None if upstream else "missing_deletion_id"
+        if record.get("kind", "sample") not in {"workout", "sample", "health_sample"}:
+            error = "unsupported_deletion_kind"
+        data = {"source_record_id": f"{namespace}:{upstream}"}
+    elif kind == "invalid":
+        data, error = None, "invalid_record"
+    elif kind == "metric":
+        data, error = _sample_from_metric(*item, source_kind, namespace)
+    elif kind == "sample":
+        data, error = _sample_from_metric(
+            str(item.get("raw_type") or item.get("type") or ""),
+            item.get("raw_unit") or item.get("unit"), item, source_kind, namespace,
+        )
+    else:
+        data, error = _workout_from_item(item, source_kind, namespace)
+    version = record.get("sync_version")
+    record_id = (data or {}).get("source_record_id")
+    key = stable_fingerprint([source_kind, namespace, table, record_id or (data or {}).get("logical_key")])
+    content = stable_fingerprint(["deleted" if deleting else "active", (data or {}).get("fingerprint")])
+    return (kind, data, error, table, upstream, version, key, content)
+
+
+def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous):
+    kind, data, error, table, upstream, version, key, content = change
+    record_id = (data or {}).get("source_record_id")
+    if not error and key in ambiguous:
+        # Keep all conflicting candidates out of current facts. Repeated scans
+        # of the same failed file must not duplicate their physical rows.
+        candidate = {**data, "record_status": "ambiguous_sync_identity",
+                     "fingerprint": stable_fingerprint(["pending-sync", key, content])}
+        if table == "workout":
+            repo.insert_workout(result.batch_id, candidate)
+        else:
+            repo.insert_sample(result.batch_id, candidate)
+        error = "ambiguous_sync_identity"
+    decision = error or _version_decision(repo, key, version, content)
+    event = dict(source_id=source_id, batch_id=result.batch_id, upstream_id=record_id or upstream,
+                 payload_hash=digest, entity_key=key, record_digest=content)
+    if decision in {"duplicate", "stale"}:
+        outcome = decision
+    elif decision:
+        result.invalid += 1
+        if len(result.errors) < 20:
+            result.errors.append(decision)
+        repo.record_ingest_event(**event, event_kind=kind, status="invalid", error=decision)
+        return
+    elif kind == "deleted":
+        existing = repo.active_incremental(table, source_kind, source_id, record_id)
+        if existing:
+            repo.conn.execute(f"UPDATE {table} SET record_status='deleted' WHERE id=?", (existing["id"],))
+        outcome = "deleted" if existing else "duplicate"
+    else:
+        data["_sync_source_id"] = source_id
+        insert = repo.insert_incremental_workout if kind == "workout" else repo.insert_incremental_sample
+        outcome = insert(result.batch_id, data)
+    setattr(result, outcome, getattr(result, outcome) + 1)
+    if data.get("local_date"):
+        result.date_min = min(result.date_min or data["local_date"], data["local_date"])
+        result.date_max = max(result.date_max or data["local_date"], data["local_date"])
+    repo.record_ingest_event(**event, event_kind=outcome, status="processed", sync_version=version)
 
 
 def import_json_payload(
@@ -354,67 +431,21 @@ def import_json_payload(
     result = IncrementalResult(batch_id, source_name)
     try:
         with repo.transaction():
-            for kind, item in _iter_payload(payload):
+            # Serialize lookup and mutation even when two HTTP clients start together.
+            repo.conn.execute("BEGIN IMMEDIATE")
+            changes = [_decode(source_kind, source_name, kind, item) for kind, item in _iter_payload(payload)]
+            anonymous, ambiguous = {}, set()
+            for _, _, error, _, upstream, _, key, content in changes:
+                if not error and not upstream and anonymous.setdefault(key, content) != content:
+                    ambiguous.add(key)
+            for change in changes:
                 result.records_seen += 1
-                if kind == "deleted":
-                    result.deleted += int(_mark_deleted(repo, source_kind, source_name, item))
-                    repo.record_ingest_event(
-                        source_id=int(source["id"]),
-                        batch_id=batch_id,
-                        upstream_id=_deleted_id(item),
-                        event_kind="deleted",
-                        payload_hash=digest,
-                        status="processed",
-                    )
-                    continue
-                if kind == "metric":
-                    data, error = _sample_from_metric(*item, source_kind, source_name)
-                elif kind == "sample":
-                    name = item.get("raw_type") or item.get("type")
-                    data, error = _sample_from_metric(
-                        str(name or ""),
-                        item.get("raw_unit") or item.get("unit"),
-                        item,
-                        source_kind,
-                        source_name,
-                    )
-                else:
-                    data, error = _workout_from_item(item, source_kind, source_name)
-                if data is None:
-                    result.invalid += 1
-                    if len(result.errors) < 20:
-                        result.errors.append(error or "invalid_record")
-                    repo.record_ingest_event(
-                        source_id=int(source["id"]),
-                        batch_id=batch_id,
-                        upstream_id=_deleted_id(item) if isinstance(item, dict) else None,
-                        event_kind=kind,
-                        payload_hash=digest,
-                        status="invalid",
-                        error=error,
-                    )
-                    continue
-                outcome = (
-                    repo.insert_incremental_workout(batch_id, data)
-                    if kind == "workout"
-                    else repo.insert_incremental_sample(batch_id, data)
-                )
-                setattr(result, outcome, getattr(result, outcome) + 1)
-                if data.get("local_date"):
-                    result.date_min = min(result.date_min or data["local_date"], data["local_date"])
-                    result.date_max = max(result.date_max or data["local_date"], data["local_date"])
-                repo.record_ingest_event(
-                    source_id=int(source["id"]),
-                    batch_id=batch_id,
-                    upstream_id=data.get("source_record_id"),
-                    event_kind=outcome,
-                    payload_hash=digest,
-                    status="processed",
-                )
+                _ingest(repo, result, int(source["id"]), source_kind, change, digest, ambiguous)
             result.status = "partial_failed" if result.invalid else "completed"
             repo.finish_batch(
                 batch_id,
                 status=result.status,
+                commit=False,
                 records_seen=result.records_seen,
                 records_inserted=result.new + result.updated,
                 records_deduplicated=result.duplicate,
@@ -431,20 +462,13 @@ def import_json_payload(
                 records_invalid=result.invalid,
                 error_samples_json=json.dumps(result.errors, ensure_ascii=False),
             )
-            repo.update_sync_source_status(int(source["id"]), success=True)
+            repo.update_sync_source_status(int(source["id"]), success=not result.invalid,
+                                           error=", ".join(result.errors) or None)
     except Exception:
         repo.update_sync_source_status(int(source["id"]), success=False, error="incremental import failed")
         repo.finish_batch(batch_id, status="partial_failed")
         raise
     return result
-
-
-def _load_json(path: Path) -> tuple[dict[str, Any], bytes]:
-    raw = path.read_bytes()
-    value = json.loads(raw.decode("utf-8"))
-    if not isinstance(value, dict):
-        raise ValueError(f"{path} must contain a JSON object")
-    return value, raw
 
 
 def import_json_file(
@@ -460,34 +484,37 @@ def import_json_file(
     source = repo.get_or_create_sync_source(source_name, source_kind)
     state = repo.get_sync_file(int(source["id"]), str(file_path))
     stat = file_path.stat()
-    if state and state["status"] == "completed" and state["content_hash"] == digest:
+    if state and state["status"] == "completed" and state["content_hash"] == stable_fingerprint([source_kind, digest]):
         return IncrementalResult(None, source_name, status="unchanged")
-    payload = json.loads(raw.decode("utf-8"))
-    if not isinstance(payload, dict):
-        raise ValueError(f"{file_path} must contain a JSON object")
-    result = import_json_payload(
-        payload,
-        repo,
-        source_name=source_name,
-        source_kind=source_kind,
-        source_ref=str(file_path),
-        raw_bytes=raw,
-    )
-    repo.upsert_sync_file(
-        int(source["id"]),
-        str(file_path),
-        {
-            "inode": getattr(stat, "st_ino", 0),
-            "size_bytes": stat.st_size,
-            "mtime_ns": stat.st_mtime_ns,
-            "content_hash": digest,
-            "format": "json",
-            "last_offset": stat.st_size,
-            "status": "completed",
-            "last_error": None,
-        },
-    )
+    state = {
+        "inode": stat.st_ino,
+        "size_bytes": stat.st_size,
+        "mtime_ns": stat.st_mtime_ns,
+        "content_hash": stable_fingerprint([source_kind, digest]),
+        "format": "json",
+    }
+    try:
+        result = import_json_payload(
+            json.loads(raw.decode("utf-8")), repo, source_name=source_name, source_kind=source_kind,
+            source_ref=str(file_path), raw_bytes=raw,
+        )
+    except Exception as exc:
+        repo.upsert_sync_file(int(source["id"]), str(file_path),
+                              dict(state, last_offset=0, status="error", last_error=str(exc)[:300]))
+        raise
+    repo.upsert_sync_file(int(source["id"]), str(file_path),
+                          dict(state, last_offset=stat.st_size if not result.invalid else 0,
+                               status=result.status, last_error=", ".join(result.errors) or None))
     return result
+
+
+def _checkpoint(handle, offset, source_kind):
+    """Bounded check of the consumed prefix. The protocol remains append-only."""
+    block = 16 * 1024
+    handle.seek(0)
+    first = handle.read(min(block, offset))
+    handle.seek(max(len(first), offset - block))
+    return stable_fingerprint([source_kind, _payload_hash(first + handle.read(offset - handle.tell()))])
 
 
 def import_jsonl_file(
@@ -496,6 +523,7 @@ def import_jsonl_file(
     *,
     source_name: str,
     source_kind: str = "health_auto_export_jsonl",
+    rescan: bool = False,
 ) -> list[IncrementalResult]:
     """Read complete JSONL lines after the persisted offset.
 
@@ -507,10 +535,15 @@ def import_jsonl_file(
     stat = file_path.stat()
     state = repo.get_sync_file(int(source["id"]), str(file_path))
     offset = int(state["last_offset"] if state else 0)
-    if state and (int(state["size_bytes"] or 0) > stat.st_size or int(state["inode"] or 0) != getattr(stat, "st_ino", 0)):
-        offset = 0
     results: list[IncrementalResult] = []
+    status, error = "completed", None
     with file_path.open("rb") as handle:
+        if state and (rescan or state["size_bytes"] > stat.st_size
+                      or state["inode"] != stat.st_ino
+                      or (state["size_bytes"] == stat.st_size and state["mtime_ns"] != stat.st_mtime_ns
+                          and offset == stat.st_size)
+                      or (offset and state["content_hash"] != _checkpoint(handle, offset, source_kind))):
+            offset = 0
         handle.seek(offset)
         while True:
             line_start = handle.tell()
@@ -533,6 +566,9 @@ def import_jsonl_file(
                     raw_bytes=raw,
                 )
                 results.append(result)
+                if result.invalid:
+                    status, error = result.status, ", ".join(result.errors)
+                    break
             except Exception as exc:
                 error = str(exc)[:300]
                 repo.upsert_sync_file(
@@ -544,12 +580,14 @@ def import_jsonl_file(
                         "mtime_ns": stat.st_mtime_ns,
                         "format": "jsonl",
                         "last_offset": line_start,
+                        "content_hash": _checkpoint(handle, line_start, source_kind),
                         "status": "error",
                         "last_error": error,
                     },
                 )
                 raise
             offset = handle.tell()
+        checkpoint = _checkpoint(handle, offset, source_kind)
     repo.upsert_sync_file(
         int(source["id"]),
         str(file_path),
@@ -557,11 +595,11 @@ def import_jsonl_file(
             "inode": getattr(stat, "st_ino", 0),
             "size_bytes": stat.st_size,
             "mtime_ns": stat.st_mtime_ns,
-            "content_hash": None,
+            "content_hash": checkpoint,
             "format": "jsonl",
             "last_offset": offset,
-            "status": "completed",
-            "last_error": None,
+            "status": status,
+            "last_error": error,
         },
     )
     return results

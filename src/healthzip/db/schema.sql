@@ -120,6 +120,6 @@ CREATE INDEX IF NOT EXISTS idx_sync_file_source ON sync_file(source_id, status);
 CREATE TABLE IF NOT EXISTS ingest_event (
  id INTEGER PRIMARY KEY, source_id INTEGER REFERENCES sync_source(id), batch_id INTEGER REFERENCES import_batch(id),
  upstream_id TEXT, event_kind TEXT NOT NULL, payload_hash TEXT, received_at TEXT NOT NULL,
- status TEXT NOT NULL, error TEXT
+ status TEXT NOT NULL, error TEXT, entity_key TEXT, sync_version INTEGER, record_digest TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_ingest_event_upstream ON ingest_event(source_id, upstream_id);
