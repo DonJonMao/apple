@@ -551,7 +551,6 @@ def _render_calendar_job(repo, timezone_name, period, *, display_count=None, rep
 def _render_report_progress(slot, database, context_id, *, status=None, toolbar=None):
     from healthzip.db.repository import Repository
     from healthzip.ui.report_jobs import poll_report, report_progress
-    from healthzip.workflows.dependencies import input_version
     job = st.session_state[slot]
     from_fragment = status is None
     if from_fragment:
@@ -571,18 +570,6 @@ def _render_report_progress(slot, database, context_id, *, status=None, toolbar=
             st.warning("这次任务未完成或已过期，当前没有可打开的任务结果。请核对报告设置后重新生成，或从历史打开已保存的版本。")
         return
     report = status["result"]
-    repo = Repository(database)
-    try:
-        changed = job.get("revision") is not None and input_version(
-            repo, context_id, include_sleep_selection=True, include_target_attribution=report["period"] != "day"
-        ) != job["revision"]
-    finally:
-        repo.close()
-    if changed:
-        st.caption("以下复盘保留生成时的范围和记录版本，当前数据已有更新。")
-    from healthzip.ui.health_explanation import knowledge_clock
-    if job.get("knowledge") is not None and job.get("knowledge") != knowledge_clock(".local/knowledge"):
-        st.caption("资料或用途审核已有更新。以下内容保留为历史复盘，新解释请重新生成并核对当前依据。")
     from contextlib import closing
     from urllib.parse import urlencode
 

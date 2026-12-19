@@ -41,7 +41,8 @@ def replay_database(folder):
 def archive(root, expected_version=OLD):
     """Read real old receipts. No calls to the report builder or migrations."""
     view, graph = {OLD: ("report-reading-view-18", "working-set-graph-9"),
-                   "joint-period-report-4.30.0": ("report-reading-view-19", "working-set-graph-10")}[expected_version]
+                   "joint-period-report-4.30.0": ("report-reading-view-19", "working-set-graph-10"),
+                   "joint-period-report-4.30.1": ("report-reading-view-19", "working-set-graph-10")}[expected_version]
     rows = []
     counts = Counter()
     for name, expected in BATCHES.items():
@@ -54,7 +55,7 @@ def archive(root, expected_version=OLD):
             raw = md.read_bytes()
             summary = read(folder / "body.json")["summary"] if name == "18" else read(folder / "summary.json")
             before = digest(db.read_bytes())
-            with closing(Repository(db)) as repo:
+            with closing(Repository(db, read_only=True)) as repo:
                 repo.conn.execute("PRAGMA query_only=ON")
                 rid, saved, text = repo.one("SELECT report_id,payload_json,markdown FROM joint_period_report")
                 manifest = json.loads(saved)
@@ -171,7 +172,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--from-version", choices=[OLD, "joint-period-report-4.30.0"], default=OLD)
+    parser.add_argument("--from-version", choices=[OLD, "joint-period-report-4.30.0", "joint-period-report-4.30.1"], default=OLD)
     parser.add_argument("--benchmark", type=Path, help="Generated 966-work-set synthetic database")
     args = parser.parse_args()
     if not __debug__ or args.output.exists():

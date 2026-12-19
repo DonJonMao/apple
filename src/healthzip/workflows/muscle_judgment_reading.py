@@ -71,10 +71,12 @@ def comparison_reading(entry):
             return _PRIOR_BOUNDARY.get(prior.get("status"))
         return None
     start = _CHANGE_DIRECTION[comparison["status"]]
-    period = (prior.get("cutoff_time") or "")[:10]
+    period = (prior.get("period_start") or prior.get("cutoff_time") or "")[:10]
     if period:
         kind = _PRIOR_KIND.get(prior.get("period"), "研判")
-        start += f"（比较 {period} {kind}）"
+        cutoff = prior.get("cutoff_time")
+        until = f"，资料截至 {cutoff[:10]}" if cutoff and prior.get("period_start") else ""
+        start += f"（比较 {period} {kind}{until}）"
     before, current = DIRECTION[comparison["previous_direction"]], DIRECTION[comparison["direction"]]
     if comparison.get("boundary") == "judgment_scope_changed" and prior.get("judgment_scope") in _SCOPE:
         before += f"（{_SCOPE[prior['judgment_scope']]}）"

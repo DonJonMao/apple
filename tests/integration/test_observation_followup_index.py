@@ -49,9 +49,9 @@ def test_thirteen_unrelated_reports_do_not_hide_latest_compatible_observation(tm
         assert "descriptive_facts" not in json.dumps(index)
         latest = original["report_id"]
         if legacy:
-            copied = {key: value for key, value in manifest.items() if key != "observation_index"}
-            latest = "legacy-related"
-            _insert(repo, latest, copied)
+            # Force the normal compatibility reader without damaging the signature.
+            monkeypatch.setattr("healthzip.workflows.observation_followup.INDEX_VERSION",
+                                "report-observation-index-next")
         for number in range(13):
             other = deepcopy(index["entries"][0])
             other["target_id"] = "muscle.latissimus_dorsi"

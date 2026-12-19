@@ -1,5 +1,4 @@
 """Past pretraining cannot borrow advice from a report signed in its future."""
-import json
 from contextlib import closing
 from datetime import datetime
 
@@ -26,18 +25,14 @@ def _signed_report(repo, seeded, monkeypatch, *, signed_at, legacy):
             return instant(signed_at).astimezone(tz)
 
     monkeypatch.setattr("healthzip.workflows.period_report.datetime", ReportClock)
+    if legacy:
+        monkeypatch.setattr("healthzip.workflows.observation_followup.report_observation_index",
+                            lambda *_: None)
     report = create_report(repo, seeded["analysis"], period="month", report_month="2026-11",
                            knowledge_root=repo.path.parent / "no-knowledge")
     frozen = repo.one("SELECT * FROM joint_period_report WHERE report_id=?", (report["report_id"],))
     assert instant(frozen["created_at"]) == instant(signed_at)
     identity = report["report_id"]
-    if legacy:
-        manifest = json.loads(frozen["payload_json"])
-        del manifest["observation_index"]
-        identity = "legacy-published-observation"
-        repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)",
-            (identity, "local", frozen["created_at"], json.dumps(manifest), frozen["markdown"]))
-        repo.conn.commit()
     return identity, dict(frozen)
 
 

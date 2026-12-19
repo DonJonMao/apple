@@ -75,6 +75,28 @@ def _report_link(report, **location):
     return "?" + urlencode({"workspace": "review", "report": report["report_id"], **location})
 
 
+def _report_notices(repo, report):
+    """All entry points use the signed input clocks, including after restart."""
+    from healthzip.workflows.dependencies import input_version
+    from healthzip.workflows.period_report import _knowledge_identity
+    from healthzip.workflows.report_versions import REPORT_VERSION
+
+    revision = report.get("input_revision")
+    context_id = (report.get("declaration") or {}).get("context_id")
+    if not revision or ("context" in revision and not context_id):
+        yield "这份历史报告缺少完整的资料版本，无法核验后续更新。"
+    elif input_version(repo, context_id, include_sleep_selection=True,
+                       include_target_attribution=report["period"] != "day") != revision:
+        yield "以下复盘保留生成时的范围和记录版本，当前数据已有更新。"
+    signature, algorithm = _knowledge_identity(".local/knowledge")
+    if not report.get("knowledge_signature") or report.get("knowledge_signature_algorithm") != algorithm:
+        yield "无法核验这份历史报告的资料审核版本。"
+    elif report["knowledge_signature"] != signature:
+        yield "资料或用途审核已有更新。以下内容保留为历史复盘，新解释请重新生成并核对当前依据。"
+    if report["period"] in ("week", "month") and report.get("version") != REPORT_VERSION:
+        yield "旧版原文和入口按签发时保留。部分行动与原组的对应关系无法核实，请对照原始记录。"
+
+
 def render_frozen_workspace(repo, report, key, *, toolbar=None):
     from healthzip.ui.review_page import (
         _render_frozen_details,
@@ -82,6 +104,8 @@ def render_frozen_workspace(repo, report, key, *, toolbar=None):
         _render_report_source_status,
     )
 
+    for notice in _report_notices(repo, report):
+        st.caption(notice)
     state = _state(key)
     _open_frozen_link(report, state)
     panel_key = "report_layer:" + key

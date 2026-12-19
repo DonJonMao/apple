@@ -55,7 +55,7 @@ def expectations(source, db, archive):
         rid, encoded, md = conn.execute(
             "SELECT report_id,payload_json,markdown FROM joint_period_report"
         ).fetchone()
-        expected = "4.30.0" if archive else "4.30.1"
+        expected = "4.30.0" if archive else "4.31.0"
         assert json.loads(encoded)["version"] == "joint-period-report-" + expected
         assert (source / "month.md").read_bytes() == md.encode()
         nights = {

@@ -124,25 +124,22 @@ def _prior_detail(repo, row, entry, user_id):
         from healthzip.training.session_review import read_judgment_member
 
         return read_judgment_member(repo, row["identity"], entry["target_id"], user_id=user_id)
+    from .report_integrity import verified_history
+
+    header = verified_history(repo, row["identity"], user_id)
     if reference := entry.get("details_ref") or (row["legacy_ref"] and {"$frozen_object": row["legacy_ref"]}):
         from .report_objects import read_object
 
         return read_object(repo, reference, user_id=user_id)
-    inline = repo.conn.execute(
-        "SELECT j.value FROM joint_period_report r LEFT JOIN report_content_object h ON h.user_id=r.user_id "
-        "AND h.object_id=COALESCE(json_extract(r.payload_json,'$.reading_ref'),json_extract(r.payload_json,'$.content_ref')) "
-        "CROSS JOIN json_each(COALESCE(h.payload_json,r.payload_json),'$.muscle_judgments') j "
-        "WHERE r.user_id=? AND r.report_id=? AND json_extract(j.value,'$.target_id')=?",
-        (user_id, row["identity"], entry["target_id"]),
-    ).fetchone()
-    return loads(inline[0]) if inline else None
+    return next((item for item in header.get("muscle_judgments", ())
+                 if item.get("target_id") == entry["target_id"]), None)
 
 
 def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_id="local"):
     """Find the nearest eligible verdict per target across all formal entry points."""
     from healthzip.training.session_review import judgment_previews_as_of
 
-    from .observation_followup import visible_before_session
+    from .observation_followup import _observed_end, visible_before_session
 
     scopes = {scope for scope in (comparison_scope, legacy_scope) if scope is not None}
     by_target = {case["target_id"]: case for case in cases}
@@ -163,6 +160,9 @@ def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_i
             as_of = instant(case["scope"]["cutoff_time"])
             evidence_at = instant(entry["scope"]["cutoff_time"])
             recorded = instant(row["recorded_at"])
+            horizon = instant(_observed_end(entry["scope"]))
+            if horizon > instant(_observed_end(case["scope"])):
+                continue
         except (TypeError, ValueError, KeyError):
             failures.add(target)
             continue
@@ -173,7 +173,7 @@ def _prior_judgments(repo, cases, comparison_scope, *, legacy_scope=None, user_i
             continue
         # Issuance time orders versions of the same evidence cutoff. The
         # frozen kind and identity break exact timestamp ties across stores.
-        rank = (evidence_at, recorded, row["kind"], row["identity"])
+        rank = (horizon, evidence_at, recorded, row["kind"], row["identity"])
         reason = _prior_incompatibility(entry, case, scopes)
         if reason is None:
             if target not in candidates or rank > candidates[target][0]:
@@ -276,6 +276,8 @@ def _comparison_receipt(kind, identity, prior, recorded_at):
                  for ref in item["records"]}
     scope = prior["scope"]
     return {"status": "comparable", "kind": kind, "id": identity, "period": scope["kind"],
+            "period_start": scope.get("period_start"), "period_end": scope.get("period_end"),
+            "observed_end": scope.get("observed_end"),
             "cutoff_time": scope["cutoff_time"], "recorded_at": recorded_at,
             "direction": prior["direction"], "confidence": prior.get("confidence"),
             "judgment_scope": prior.get("judgment_scope"), "exercise_ids": sorted(exercises - {None})}

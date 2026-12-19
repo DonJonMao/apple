@@ -218,7 +218,9 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                    json_extract(payload_json,'$.cutoff_time'))
             FROM joint_period_report WHERE user_id='local' AND json_valid(payload_json)
             AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid""")
-        return canonical_hash([rid for rid, when in rows if when and instant(when) < cutoff])
+        revision = repo.one("SELECT value FROM schema_meta WHERE key='report_repair_revision'")
+        return canonical_hash([revision[0] if revision else None,
+                               [rid for rid, when in rows if when and instant(when) < cutoff]])
 
     key["publication"] = PUBLICATION_VERSION
     if period != "day":
@@ -284,6 +286,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
                 if existing is not None:
                     raise _ReportAlreadyPublished(existing)
+            if payload is None and check_token != (repo.one("PRAGMA data_version")[0], repo.conn.total_changes):
+                check_cache(repo, verified, snapshot, cache_binding, version)
             if not inputs_current():
                 raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
             if with_judgment and not judgment_request.allowed():
@@ -293,8 +297,6 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                     raise ValueError("frozen_report_analysis_digest_mismatch")
                 batch.write()
                 verify_objects(repo, ids, run_id)
-            elif check_token != (repo.one("PRAGMA data_version")[0], repo.conn.total_changes):
-                check_cache(repo, verified, snapshot, cache_binding, version)
             metadata = {"created_at": datetime.now(timezone.utc).isoformat(), "content_signature": signature,
                         "freeze_request_id": request_id if identity else uuid4().hex,
                         "report_id_signature_algorithm": "json-markdown-sha256-plus-freeze-request-2"}
@@ -536,6 +538,9 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         summary = multi_period["observation_summary"]
         from .work_inventory import bind_inventory
 
+        if any(case.get("unverified_history") for case in cases):
+            summary["history_notice"] = "前序报告或依据未通过核验，相关历史判断未接续。本期实绩仍可查。"
+            summary["brief"]["safety"] += summary["history_notice"]
         annotate_stopped_sets(summary, attempts, _mark)
         bind_inventory(summary, multi_period, calendar_facts)
         if summary["targets"]:

@@ -136,6 +136,20 @@ def check_cache(repo, cached, snapshot, cache_binding, version):
         verify_objects(repo, ids, run_id)
 
 
+def verified_history(repo, identity, user_id="local"):
+    """Authenticate the selected issue before trusting a projected SQL candidate."""
+    from .report_objects import _read_object_json
+
+    manifest, _ = read_manifest(repo, identity, user_id)
+    header = manifest
+    reference = manifest.get("reading_ref") or manifest.get("content_ref")
+    if reference:
+        header = json.loads(_read_object_json(repo, {"$frozen_object": reference}, user_id))
+    if not isinstance(header, dict):
+        raise ValueError("frozen_report_header_invalid")
+    return header
+
+
 def read_manifest(repo, report_id, user_id="local"):
     row = repo.one("""SELECT payload_json,markdown,created_at FROM joint_period_report
         WHERE report_id=? AND user_id=?""", (report_id, user_id))
@@ -150,7 +164,7 @@ def read_manifest(repo, report_id, user_id="local"):
         raise ValueError("frozen_report_manifest_invalid")
     version = saved.get("version")
     check_calendar_version(version)
-    current = version == REPORT_VERSION or str(saved.get("reading_ref", "")).startswith(_PREFIX)
+    current = version in {REPORT_VERSION, "joint-period-report-4.30.0", "joint-period-report-4.30.1"} or str(saved.get("reading_ref", "")).startswith(_PREFIX)
     if current or (version == "joint-period-report-4.29.2" and "content_signature" in saved):
         manifest = {key: value for key, value in saved.items() if key not in _METADATA}
         expected = content_digest(json.dumps(manifest, ensure_ascii=False), markdown)

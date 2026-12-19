@@ -25,31 +25,30 @@ def _actions(report):
     return {action["exercise_id"]: action for action in report["multi_period"]["observation_summary"]["actions"]}
 
 
-def _legacy_v1_copy(repo, report):
-    original = repo.one("SELECT * FROM joint_period_report WHERE report_id=?", (report["report_id"],))
-    payload = json.loads(original["payload_json"])
-    payload["observation_index"]["version"] = "report-observation-index-1"
-    for entry in payload["observation_index"]["entries"]:
-        entry.pop("observed_end", None)
-    identity = "legacy-v1-november"
-    payload["report_id"] = identity
-    frozen = json.dumps(payload, ensure_ascii=False)
-    repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)",
-                      (identity, "local", original["created_at"], frozen, original["markdown"]))
-    repo.conn.commit()
-    return identity, frozen
+def _v1_index(entries, references):
+    from healthzip.workflows.observation_followup import observation_entry_index
+
+    rows = [observation_entry_index(entry, ref) for entry, ref in zip(entries, references, strict=True)
+            if entry.get("observation_actions")]
+    for row in rows:
+        row.pop("observed_end")
+    return {"version": "report-observation-index-1", "entries": rows}
 
 
 @pytest.mark.parametrize("legacy", [False, True])
 @pytest.mark.parametrize("new_bench", [None, 10])
-def test_later_generated_older_month_keeps_latest_business_observation(tmp_path, legacy, new_bench):
+def test_later_generated_older_month_keeps_latest_business_observation(tmp_path, legacy, new_bench, monkeypatch):
     with closing(Repository(tmp_path / "selected-history.db")) as repo:
         seeded = seed_monthly_v3(repo)
-        november = _report(repo, seeded, "2026-11", "2026-12-01T00:00:00+08:00")
+        with monkeypatch.context() as m:
+            if legacy:
+                m.setattr("healthzip.workflows.observation_followup.report_observation_index", _v1_index)
+            november = _report(repo, seeded, "2026-11", "2026-12-01T00:00:00+08:00")
         source_id = november["report_id"]
         legacy_bytes = None
         if legacy:
-            source_id, legacy_bytes = _legacy_v1_copy(repo, november)
+            legacy_bytes = repo.one("SELECT payload_json FROM joint_period_report WHERE report_id=?", (source_id,))[0]
+            assert json.loads(legacy_bytes)["observation_index"]["version"] == "report-observation-index-1"
         october = _report(repo, seeded, "2026-10", "2026-12-02T00:00:00+08:00")
         # A historical October review cannot borrow a November observation,
         # despite its later information cutoff and later generation request.

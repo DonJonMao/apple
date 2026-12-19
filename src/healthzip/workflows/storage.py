@@ -49,6 +49,14 @@ def migrate_workflows(conn):
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT")
     conn.execute("INSERT OR IGNORE INTO schema_meta(key,value) VALUES('workflow_context_version','0')")
     conn.execute("INSERT OR IGNORE INTO schema_meta(key,value) VALUES('review_action_version','0')")
+    # Normal publication is append-only. An out-of-band edit to an issued
+    # source or a child invalidates any cached derivation of that source.
+    conn.execute("INSERT OR IGNORE INTO schema_meta(key,value) VALUES('report_repair_revision','0')")
+    for table in ("joint_period_report", "report_content_object"):
+        for operation in ("UPDATE", "DELETE"):
+            conn.execute(f"""CREATE TRIGGER IF NOT EXISTS {table}_repair_{operation.lower()}
+                AFTER {operation} ON {table} BEGIN
+                UPDATE schema_meta SET value=CAST(value AS INTEGER)+1 WHERE key='report_repair_revision'; END""")
     for table in ("review_action", "review_action_event"):
         for operation in ("INSERT", "UPDATE", "DELETE"):
             conn.execute(f"""CREATE TRIGGER IF NOT EXISTS {table}_revision_{operation.lower()}

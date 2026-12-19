@@ -215,19 +215,17 @@ def _session_candidates(repo, cases, *, user_id="local"):
                                      "member_index": row["member_index"]}
 
 
-def _read_selected(repo, kind, identity, index, *, user_id="local"):
+def _read_selected(repo, kind, identity, index, *, user_id="local", header=None):
     from .report_objects import read_muscle_judgment
 
     if kind == "pretraining":
         from healthzip.training.session_review import read_judgment_member
 
         return read_judgment_member(repo, identity, index["target_id"], user_id=user_id)
-    if index.get("details_ref"):
-        header = {"muscle_judgments": [{"target_id": index["target_id"], "details_ref": index["details_ref"]}]}
-    else:
-        from .report_catalog import _report_header
+    if header is None:
+        from .report_integrity import verified_history
 
-        header = _report_header(repo, identity, user_id)
+        header = verified_history(repo, identity, user_id)
     if user_id != "local":
         from .report_objects import read_object
 
@@ -352,6 +350,15 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     prior = {}
     publications = {}
     questions = {}
+    headers = {}
+
+    def history(identity):
+        from .report_integrity import verified_history
+
+        if identity not in headers:
+            headers[identity] = verified_history(repo, identity, user_id)
+        return headers[identity]
+
     by_target = {}
     for number, case in enumerate(cases):
         by_target.setdefault(case["target_id"], []).append((number, case))
@@ -383,13 +390,23 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
         if number not in prior:
             continue
         kind, identity, index = prior[number]
-        previous = _read_selected(repo, kind, identity, index, user_id=user_id)
+        try:
+            previous = _read_selected(repo, kind, identity, index, user_id=user_id,
+                                      header=history(identity) if kind == "report" else None)
+        except (ValueError, KeyError, TypeError):
+            case["unverified_history"] = True
+            continue
         if previous is None:
             continue
         issued = []
         for source_id, source in publications.get(number, {}).values():
             if source_id not in questions:
-                questions[source_id] = _published_questions(repo, source_id, user_id=user_id)
+                try:
+                    history(source_id)
+                    questions[source_id] = _published_questions(repo, source_id, user_id=user_id)
+                except (ValueError, KeyError, TypeError):
+                    case["unverified_history"] = True
+                    continue
             issued.append(({"source_id": source_id, "kind": source["kind"], "cutoff_time": source["cutoff_time"],
                             "issued_at": source.get("report_created_at"), "observed_end": source.get("observed_end")},
                            questions[source_id]))
