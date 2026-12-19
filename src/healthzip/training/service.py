@@ -1703,6 +1703,12 @@ class TrainingService:
         right = datetime.fromisoformat(end) if end else None
         if left and right and right < left:
             raise TrainingError("训练结束不能早于开始")
+        # Restoring visibility alone must not require a clock correction that
+        # cannot be made while deleted. Closing still checks the full interval.
+        if (current.get("deleted_at") and changes == {"deleted_at": None}
+                and current["session_status"] in {"draft", "in_progress", "paused"}
+                and left and not right and self._implicit_opening(current)):
+            left = None
         rows = self.conn.execute(
             "SELECT started_at,ended_at FROM strength_set WHERE session_id=? AND user_id=? "
             "AND deleted_at IS NULL AND completion_state IN ('in_progress','completed','aborted')",
@@ -2582,6 +2588,9 @@ class TrainingService:
                         event_id=child_id,
                     )
                 elif event and event["action"] == "delete_set":
+                    # The proposal is empty, but deleting hides every field.
+                    if expected_revision is None and current["revision"] != conflict["current_revision"]:
+                        raise TrainingError("这组记录已更新，请核对最新版本后再确认删除")
                     result = self.delete_set(
                         conflict["entity_id"], base_revision=current["revision"], event_id=child_id
                     )

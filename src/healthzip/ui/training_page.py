@@ -1462,36 +1462,78 @@ def _history(svc):
             if _act(svc.delete_session, selected, base_revision=detail["revision"],
                     expected_children=detail["child_digest"]):
                 st.rerun()
-    events = [
-        dict(x)
-        for x in svc.conn.execute(
-            "SELECT * FROM training_event WHERE user_id=? ORDER BY recorded_at DESC LIMIT 30",
-            (svc.user_id,),
-        )
-    ]
     with st.expander("撤销与版本记录"):
-        for event in events:
-            st.caption(f"{event['recorded_at']} · {event['action']} · {event['status']}")
-            if event["entity_type"] in {"set", "session"} and event["status"] == "applied":
-                if st.button("撤销此操作", key="undo_" + event["event_id"]):
-                    # History selects an immutable event. The service proves that the
-                    # inverse is still safe under the write lock, even after a rerun.
-                    if _act(svc.undo_event, event["event_id"], base_revision=None):
-                        st.rerun()
+        _session_events(svc, detail)
+
+
+def _session_events(svc, detail):
+    """Restrict both the displayed identity and the buttons to this session, including deletions."""
+    identity = detail["session_uuid"] or str(detail["id"])
+    rows = {str(r["set_uuid"] or r["id"]): r for r in detail["sets"]}
+    # Drive the entity index with this session's IDs rather than scanning the user's audit log.
+    events = svc.conn.execute(
+        "WITH scope(kind, uid) AS (SELECT 'session', ? UNION ALL SELECT 'set', value FROM json_each(?)) "
+        "SELECT e.event_id,e.recorded_at,e.entity_type,e.entity_id,e.action,e.status "
+        "FROM scope CROSS JOIN training_event e "
+        "WHERE e.user_id=? AND e.entity_type=scope.kind AND e.entity_id=scope.uid "
+        "ORDER BY e.rowid DESC",
+        (identity, json.dumps(list(rows)), svc.user_id),
+    ).fetchall()
+    page_size = 30
+    offset = 0
+    if len(events) > page_size:
+        pages = (len(events) + page_size - 1) // page_size
+        page = st.number_input("本场操作页码", min_value=1, max_value=pages, step=1,
+                               key=f"event_page_{detail['id']}")
+        offset = (page - 1) * page_size
+        st.caption(f"本场共 {len(events)} 条操作，第 {page} / {pages} 页。")
+    labels = {
+        "start_session": "开始训练", "update_session": "更新训练", "delete_session": "删除训练",
+        "add_set": "添加组", "edit_set": "更正组", "delete_set": "删除组",
+        "undo_event": "撤销操作", "derive_rest": "重算实休", "update_set_target": "更正目标",
+    }
+    for event in events[offset:offset + page_size]:
+        scope = detail["name"]
+        if event["entity_type"] == "set":
+            row = rows[event["entity_id"]]
+            scope = f"{row['exercise_name']} · 第 {row['set_number']} 组"
+        action = labels.get(event["action"], event["action"])
+        applied = event["status"] == "applied"
+        status = "已生效" if applied else "冲突"
+        st.caption(f"{event['recorded_at']} · {scope} · {action} · {status}")
+        if not applied or event["action"] == "derive_rest":
+            continue
+        if detail.get("deleted_at") and event["entity_type"] == "set":
+            continue
+        if st.button("撤销此操作", key="undo_" + event["event_id"]):
+            # The immutable event defines scope. The service checks intervening edits under lock.
+            if _act(svc.undo_event, event["event_id"], base_revision=None):
+                st.rerun()
 
 
 def _conflicts(svc):
     conflicts = [
         dict(x)
         for x in svc.conn.execute(
-            "SELECT * FROM training_conflict WHERE user_id=? AND resolved_by_event_id IS NULL",
+            "SELECT c.*, e.action FROM training_conflict c LEFT JOIN training_event e "
+            "ON e.user_id=c.user_id AND e.event_id=c.event_id "
+            "WHERE c.user_id=? AND c.resolved_by_event_id IS NULL",
             (svc.user_id,),
         )
     ]
     for conflict in conflicts:
         st.warning("有冲突的修改；当前事实尚未被覆盖。")
-        st.write("当前版本", json.loads(conflict["current_json"]))
-        st.write("提交的更改", json.loads(conflict["proposed_json"]))
+        key = conflict["id"]
+        revision = None
+        if conflict["action"] == "delete_set":
+            current = svc.get_set(conflict["entity_id"])
+            revision = current["revision"]
+            key = f"{key}_{revision}"
+            st.write("当前版本", current)
+            st.warning(f"提交的操作会删除{current['exercise_name']}第 {current['set_number']} 组。")
+        else:
+            st.write("当前版本", json.loads(conflict["current_json"]))
+            st.write("提交的更改", json.loads(conflict["proposed_json"]))
         choice = st.selectbox(
             "选择保留的版本",
             ["keep_current", "apply_proposed"],
@@ -1499,10 +1541,10 @@ def _conflicts(svc):
                 "keep_current": "保留当前事实",
                 "apply_proposed": "应用提交的更改",
             }[x],
-            key="conflict_choice_" + conflict["id"],
+            key="conflict_choice_" + key,
         )
-        if st.button("确认解决冲突", key="conflict_resolve_" + conflict["id"]):
-            if _act(svc.resolve_conflict, conflict["id"], choice=choice):
+        if st.button("确认解决冲突", key="conflict_resolve_" + key):
+            if _act(svc.resolve_conflict, conflict["id"], choice=choice, expected_revision=revision):
                 st.rerun()
     with st.expander("离线事件与重试"):
         st.write(svc.list_outbox())
