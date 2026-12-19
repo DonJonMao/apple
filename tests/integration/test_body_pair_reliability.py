@@ -115,3 +115,34 @@ def test_all_counted_pairs_have_exact_signed_endpoints(sign, reps, nights, effor
         assert all(evidence["body_revisions"])
     if effort:
         assert "自报余力" in text and "3→1" in text
+
+
+def test_unrelated_area_retains_its_own_trajectory_and_signed_groups(tmp_path, monkeypatch):
+    from tests.muscle_judgment_fixture import BACK
+
+    monkeypatch.chdir(tmp_path)
+    original = f._selection
+
+    def choose(target, position):
+        return original(target if position else BACK, position)
+
+    monkeypatch.setattr(f, "_selection", choose)
+    with closing(f.Repository(tmp_path / "areas.db")) as repo:
+        ids = f.make(repo, [dict(day=3 + 4*i, hour=18, sleep=night,
+                                 entries=[(f.B, [value]), (f.I, [10])])
+                            for i, (value, night) in enumerate([(7, 420), (8, 430), (9, 440), (8, 455)])])
+        _, summary = f.issue(repo, f.MONTH_CUTOFF)
+    assert len(summary["graph"]["scopes"]) == 2
+    for area in summary["graph"]["scopes"]:
+        offset = 0 if area["target_id"] == f.CHEST else 1
+        pairs = [summary["evidence"][i] for i in area["local_body"]["evidence"]]
+        assert [e["refs"] for e in pairs] == [[ids[i+offset], ids[i+offset+2]] for i in [4, 2, 0]]
+    doc = summary["month_document"]
+    wanted = {"sleep": {0, 1, 2, 3, 4, 5}, "counterexamples": {4}, "latest": {4}, "falls": {4}}
+    for name, starts in wanted.items():
+        sources = doc["facts"][doc["body_groups"][name]]["sources"]
+        assert {tuple(doc["facts"][key]["refs"]) for key in sources} == {(ids[i], ids[i+2]) for i in starts}
+    one, two = summary["graph"]["scopes"]
+    one["local_body"], two["local_body"] = two["local_body"], one["local_body"]
+    with pytest.raises(ValueError, match="body_observation_"):
+        validate_body(summary)

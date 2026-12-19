@@ -833,10 +833,20 @@ def build_observation_summary(cases, window, *, body_series=(), period="month", 
                 selected = [a for a in actions if a["target_id"] == target["target_id"] and
                             (a["target_id"] is not None or a["series_id"] in target["series_ids"])]
                 local_claims = []
-                _, local = brief_reading([target], selected, {"pairs": []}, all_facts,
-                                         training, claims=local_claims)
+                local_focus, local = brief_reading([target], selected, {"pairs": []}, all_facts,
+                                                   training, claims=local_claims)
                 choose(local, local_claims, [scope], inventory, local=True)
                 scope["brief"] = {k: local[k] for k in ("action", "safety", "body", "update")}
+                # Each area has a separate body statement. Its contributing comparisons
+                # can differ from those selected for the full month's opening.
+                local_links = _monthly_links(evidence, local_claims, all_facts, {}, local_focus)
+                local_body = next(c for c in reversed(local_claims) if c["role"] == "body")
+                scope["local_body"] = {
+                    **local_body,
+                    "series_ids": [sources.get(sid, sid) for sid in local_body["series_ids"]],
+                    "evidence": [i for i in local_links["body"]
+                                 if evidence[i]["target_id"] == target["target_id"]],
+                }
         claims = [c for c in claims if c["role"] != "action"]
     if not weekly:
         included = {id(c) for c in claims if c["role"]=="finding"}

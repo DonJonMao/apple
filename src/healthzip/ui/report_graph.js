@@ -93,7 +93,7 @@
         if(e.clientX < box.left||e.clientX>box.right||e.clientY < box.top||e.clientY>box.bottom) panel.close();
       }
     });
-    function originals(trigger, title, refs, context="", notes=[], priority=[], pairs=[]) {
+    function originals(trigger, title, refs, context="", notes=[], priority=[], pairs=[], bodyProof=null) {
       origin=trigger;
       const close = button("hz-close","关闭依据",()=>panel.close(),"关闭 ×");
       const content = div("hz-proof-list", context?div("hz-note",context):null);
@@ -102,10 +102,14 @@
         for(const note of notes)audit.append(div("hz-note",note));
         content.append(audit);
       }
-      const linked=new Set(refs);
-      const primary=new Set(priority.filter(ref=>linked.has(ref)));
-      const extra=primary.size&&linked.size>primary.size?
-        elem("details","hz-proof-others",elem("summary","","其余相关原组 · "+(linked.size-primary.size)+" 组")):null;
+      // The signed edges are authoritative. Other recorded measurements remain
+      // available as background even when no strict comparison was possible.
+      const linked=new Set([...(bodyProof?.refs||[]),...refs]);
+      const primary=new Set(bodyProof?.refs||priority.filter(ref=>linked.has(ref)));
+      if(bodyProof)pairs=bodyProof.pairs;
+      const extra=(bodyProof||primary.size)&&linked.size>primary.size?
+        elem("details","hz-proof-others",elem("summary","",(bodyProof?"背景记录（不计入本段配对）":"其余相关原组")+
+          " · "+(linked.size-primary.size)+" 组")):null;
       const captions=new Map();
       for(const item of pairs){
         const key=item.refs[0];
@@ -159,6 +163,7 @@
               "量表未确认":null].filter(Boolean).join(" · ")))),
           details);
         entry.dataset.ref=ref;entry.dataset.revision=p.revision;
+        entry.dataset.evidenceRole=extra&&!primary.has(ref)?"background":"primary";
         const destination=extra&&!primary.has(ref)?extra:content;
         for(const caption of captions.get(ref)||[])destination.append(div("hz-pair-caption",caption));
         destination.append(entry);
@@ -194,7 +199,8 @@
         const p=point(ref);
         if(p.night||p.review_night||p.late_observations?.length||p.observations?.length)refs.add(ref);
       }
-      if(scoped&&refs.size)for(const ref of scope.proofs?.body||[])refs.add(ref);
+      const proof=scope.body_proof||view.body_proof;
+      if(scoped&&refs.size)for(const ref of proof?.refs||scope.proofs?.body||[])refs.add(ref);
       const explanation=guide.sleep_coverage?guide.sleep_coverage+" "+brief.body:(guide.sleep||brief.body);
       if(!refs.size){
         if(brief.body)container.append(div("hz-sheet hz-no-pair",brief.body));
@@ -216,7 +222,7 @@
       const notes=[...new Set(annotations.map(e=>e.note).filter(Boolean))];
       const title=label+" · "+scope.label;
       const card=button("hz-sheet hz-pair",title,b=>originals(b,title,[...refs],explanation,notes,
-        scope.proofs?.body,scope.body_pairs),
+        scope.proofs?.body,scope.body_pairs,proof),
         span("hz-between",span("hz-caption",icon(legacy||sleepLine?"sleep":"chart"),key),span("hz-more",label+" ›")),sleepLine,
         span("hz-body-copy",explanation));
       container.append(card);
@@ -376,7 +382,7 @@
       const bodyText=view.brief.body;
       const paired=scopes.flatMap(s=>s.body_pairs||[]);
       if(bodyText&&bodyRefs.length)intro.append(button("hz-overview-body","身体记录 · "+bodyText,
-        b=>originals(b,"身体记录与训练",bodyRefs,bodyText,[],paired.flatMap(pair=>pair.refs),paired),
+        b=>originals(b,"身体记录与训练",bodyRefs,bodyText,[],paired.flatMap(pair=>pair.refs),paired,view.body_proof),
         span("hz-caption",icon("sleep"),"身体记录",span("hz-more","›")),span("",bodyText)));
       else if(bodyText)intro.append(div("hz-note","身体记录 · "+bodyText));
       const action=view.brief.action;

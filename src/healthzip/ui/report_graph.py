@@ -49,6 +49,13 @@ def _plain_origins(graph):
     return base64.b64encode(data.encode()).decode()
 
 
+def _body_proof(summary, links):
+    """Project only the signed, ordered comparisons for this specific paragraph."""
+    pairs = [{field: summary["evidence"][i][field] for field in ("metric", "refs", "text")}
+             for i in links]
+    return {"refs": list(dict.fromkeys(u for pair in pairs for u in pair["refs"])), "pairs": pairs}
+
+
 def graph_html(report, summary, *, preview=False):
     graph = summary.get("graph")
     if not graph:
@@ -77,6 +84,12 @@ def graph_html(report, summary, *, preview=False):
         data["complete"] = window["complete"]
         data["cutoff"] = window.get("cutoff_time")
         data["directory"] = doc["directory"]
+        if "body_groups" in doc:
+            data["body_proof"] = _body_proof(summary, summary.get("brief_links", {}).get("body", ()))
+            data["scopes"] = [
+                dict(scope, body_proof=_body_proof(summary, scope["local_body"]["evidence"]))
+                if "local_body" in scope else scope for scope in graph["scopes"]
+            ]
         if "next_checks" in summary:
             data["checks"] = doc["layout"]["action"]
         data["facts"] = {

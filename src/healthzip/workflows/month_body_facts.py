@@ -368,29 +368,39 @@ def _validate_condition_links(claim, pairs, records):
     _require(condition_reading(claim["conditions"], sole_pair=len(visits) == 1) in claim["text"], "condition_reading")
 
 
+def _validate_claim(summary, evidence, records, claim, text, links):
+    _require(len(set(links)) == len(links) and all(type(i) is int and 0 <= i < len(evidence)
+             and evidence[i]["role"] == "body" for i in links), "link")
+    _require(claim["evidence"] == links and all(evidence[i]["series_id"] in claim["series_ids"]
+             for i in links), "claim_series")
+    if "sleep_pairs" not in claim:
+        return
+    _require(claim["text"] == text, "claim_body")
+    if summary["body_review"]["version"] == "month-body-review-4":
+        # Recover the complete ordered primary cohort from validated series,
+        # independent of the links chosen for the signed paragraph.
+        primary = next((t for t in summary["body_review"]["series"]
+                        if t["refs"] == claim.get("primary_refs")), None)
+        _require(primary, "primary")
+        expected = [i for i in primary["pairs"] if evidence[i]["metric"] in (SLEEP, RHR)]
+        _require({_key(evidence[i]) for i in expected} <= {_key(evidence[i]) for i in links}, "primary_coverage")
+        sleep = [evidence[i]["refs"] for i in reversed(expected) if evidence[i]["metric"] == SLEEP]
+        _require(claim["sleep_pairs"][:len(sleep)] == sleep, "primary_order")
+    _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP], records)
+
+
 def _validate_links(summary, evidence, records):
     links = summary.get("brief_links", {}).get("body", ())
     _require(len(set(links)) == len(links) and all(type(i) is int and 0 <= i < len(evidence)
              and evidence[i]["role"] == "body" for i in links), "link")
     for claim in summary.get("brief_claims", ()):
         if claim["role"] == "body":
-            _require(claim["evidence"] == links and all(evidence[i]["series_id"] in claim["series_ids"]
-                     for i in links), "claim_series")
-            if "sleep_pairs" in claim:
-                _require(claim["text"] == summary["brief"]["body"], "claim_body")
-                if summary["body_review"]["version"] == "month-body-review-4":
-                    # Recover the complete ordered primary cohort from validated series,
-                    # independent of the links chosen for the signed paragraph.
-                    primary = next((t for t in summary["body_review"]["series"]
-                                    if t["refs"] == claim.get("primary_refs")), None)
-                    _require(primary, "primary")
-                    expected = [i for i in primary["pairs"] if evidence[i]["metric"] in (SLEEP, RHR)]
-                    _require(set(expected) <= set(links), "primary_coverage")
-                    sleep = [evidence[i]["refs"] for i in reversed(expected) if evidence[i]["metric"] == SLEEP]
-                    _require(claim["sleep_pairs"][:len(sleep)] == sleep, "primary_order")
-                _validate_condition_links(claim, [evidence[i] for i in links if evidence[i]["metric"] == SLEEP],
-                                          records)
+            _validate_claim(summary, evidence, records, claim, summary["brief"]["body"], links)
     for scope in (summary.get("graph") or {}).get("scopes", ()):
+        if local := scope.get("local_body"):
+            _validate_claim(summary, evidence, records, local, scope["brief"]["body"], local["evidence"])
+            _require(all(evidence[i]["target_id"] == scope["target_id"] for i in local["evidence"]),
+                     "local_target")
         selected = [evidence[i] for i in links if evidence[i]["target_id"] == scope["target_id"]]
         fields = ("refs", "metric", "text")
         _require([[pair[k] for k in fields] for pair in scope["body_pairs"]]
