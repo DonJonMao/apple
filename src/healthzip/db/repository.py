@@ -724,7 +724,8 @@ class Repository:
             "cycle_event",
         }:
             raise ValueError(table)
-        return int(self.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+        where = " WHERE deleted_at IS NULL" if table in {"strength_session", "strength_set"} else ""
+        return int(self.conn.execute(f"SELECT COUNT(*) FROM {table}{where}").fetchone()[0])
 
     @atomic_write
     def insert_external(self, table: str, data: dict[str, Any], columns: Iterable[str]) -> bool:
@@ -754,7 +755,7 @@ class Repository:
     def _legacy_session(self, session_id: int):
         """A legacy row has no event identity. Never edit a versioned aggregate here."""
         row = self.one(
-            "SELECT session_date,session_uuid,user_id FROM strength_session WHERE id=?",
+            "SELECT session_date,session_uuid,user_id,deleted_at FROM strength_session WHERE id=?",
             (int(session_id),),
         )
         if row is not None and (row["session_uuid"] is not None or row["user_id"] != "local"):
@@ -816,13 +817,17 @@ class Repository:
         ).fetchone()
         if row is None:
             raise RuntimeError("strength session was not created")
-        self._legacy_session(row[0])
-        if self.conn.total_changes == before:
+        legacy = self._legacy_session(row[0])
+        if legacy["deleted_at"]:
+            raise ValueError("旧场次已删除，请先核对恢复")
+        inserted = self.conn.total_changes > before
+        revision16.legacy_identity(self.conn, "session", fingerprint, row[0])
+        if not inserted:
             stored = self.one("SELECT session_date,started_at,name,source,notes FROM strength_session WHERE id=?",
                               (row[0],))
             if tuple(stored) != (session_date, started_at or session_date, name.strip(), source.strip(), notes.strip()):
                 raise ValueError("legacy_session_fingerprint_conflict")
-        return int(row[0]), self.conn.total_changes > before
+        return int(row[0]), inserted
 
     @atomic_write
     def insert_strength_set(
@@ -833,8 +838,9 @@ class Repository:
         fingerprint: Optional[str] = None,
         commit: bool = True,
     ) -> tuple[int, bool]:
-        if self._legacy_session(session_id) is None:
-            raise ValueError("训练记录不存在")
+        session = self._legacy_session(session_id)
+        if session is None or session["deleted_at"]:
+            raise ValueError("训练记录不存在或已删除")
 
         def _float_or_none(value: Any) -> Optional[float]:
             return None if value is None or value == "" else float(value)
@@ -893,7 +899,9 @@ class Repository:
             raise RuntimeError("strength set was not created")
         if row["session_id"] != int(session_id) or row["set_uuid"] is not None:
             raise ValueError("此组已属于其他训练或已启用修订记录")
-        return int(row[0]), self.conn.total_changes > before
+        inserted = self.conn.total_changes > before
+        revision16.legacy_identity(self.conn, "set", fingerprint, row[0])
+        return int(row[0]), inserted
 
     def save_strength_session(
         self,
@@ -1026,14 +1034,14 @@ class Repository:
     def list_strength_sessions(self, limit: int = 30) -> list[sqlite3.Row]:
         return self.rows(
             "SELECT s.*, COUNT(t.id) AS set_count "
-            "FROM strength_session s LEFT JOIN strength_set t ON t.session_id=s.id "
+            "FROM strength_session s LEFT JOIN strength_set t ON t.session_id=s.id AND t.deleted_at IS NULL WHERE s.deleted_at IS NULL "
             "GROUP BY s.id ORDER BY COALESCE(s.started_at,s.session_date) DESC, s.id DESC LIMIT ?",
             (max(1, min(int(limit), 200)),),
         )
 
     def list_strength_sets(self, session_id: int) -> list[sqlite3.Row]:
         return self.rows(
-            "SELECT * FROM strength_set WHERE session_id=? ORDER BY set_number, id",
+            "SELECT * FROM strength_set WHERE session_id=? AND deleted_at IS NULL ORDER BY set_number, id",
             (int(session_id),),
         )
 
@@ -1047,26 +1055,26 @@ class Repository:
             date.fromisoformat(str(session_date))
         except ValueError as exc:
             raise ValueError("训练日期必须是 YYYY-MM-DD") from exc
-        old = self._legacy_session(session_id)
-        if old is None:
+        if self._legacy_session(session_id) is None:
             raise ValueError("训练记录不存在")
-        self.conn.execute(
-            "UPDATE strength_session SET session_date=?,started_at=?,name=?,notes=? WHERE id=?",
-            (session_date, started_at, name.strip(), notes.strip(), int(session_id)),
-        )
-        if old["session_date"] != session_date:
-            # Keep the parent session date and its child rows aligned so that
-            # period analysis does not silently use a stale set date.
-            self.conn.execute(
-                "UPDATE strength_set SET set_date=? WHERE session_id=?",
-                (session_date, int(session_id)),
-            )
+        from healthzip.training.service import TrainingService
+
+        TrainingService(self).revise_legacy_session(int(session_id), {
+            "session_date": session_date, "started_at": started_at, "name": name.strip(), "notes": notes.strip(),
+        })
 
     def delete_strength_session(self, session_id: int) -> int:
-        """Delete a manually logged session and its sets atomically."""
+        from healthzip.training.service import TrainingService
+
         with self.transaction(immediate=True):
-            if self._legacy_session(session_id) is None:
+            row = self._legacy_session(session_id)
+            if row is None or row["deleted_at"]:
                 return 0
-            self.conn.execute("DELETE FROM strength_set WHERE session_id=?", (int(session_id),))
-            cur = self.conn.execute("DELETE FROM strength_session WHERE id=?", (int(session_id),))
-        return int(cur.rowcount)
+            TrainingService(self).revise_legacy_session(int(session_id), {"deleted_at": True})
+            return 1
+
+    def restore_strength_session(self, session_id: int, *, deleted_at: str):
+        from healthzip.training.service import TrainingService
+
+        return TrainingService(self).revise_legacy_session(
+            int(session_id), {"deleted_at": None}, restoring=deleted_at)

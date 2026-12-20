@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 from healthzip.copying import isolated_copy
 from healthzip.db.repository import connection_transaction
 
-from .history import TrainingHistory
+from .history import TrainingHistory, child_signature, summarize
 from .history import report_event_reads as report_event_reads
 from .history_candidates import latest_values_as_of, register_history_functions
 from .ledger import TrainingLedger, _decode, _uuid
@@ -1179,6 +1179,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             payload["reviewed_anatomy_snapshot"] = reviewed_anatomy_snapshot
 
         def apply(current, eid, now):
+            if replaced_from_exercise_id is not None:
+                raise TrainingError("请从原动作发起替换，不能单独添加替换关系")
             session = self._session(session_id)
             if session.get("deleted_at") or session.get("session_status") not in {
                 "draft",
@@ -1238,7 +1240,6 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 bound_targets,
                 index,
                 version=definition_version,
-                replaced_from=replaced_from_exercise_id,
                 reason=replacement_reason,
                 exercise_snapshot=frozen_exercise,
                 reviewed_anatomy_snapshot=reviewed_anatomy_snapshot,
@@ -1299,16 +1300,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             )
         ]
         item["sets"] = self._current_sets(session_id=item["id"])
-        item["completed_sets"] = (
-            0
-            if item.get("deleted_at")
-            else sum(
-                r.get("completion_state") == "completed" and not r.get("deleted_at")
-                for r in item["sets"]
-            )
-        )
+        summarize(item)
         item["rest_timer"] = self.timer_status(item["id"])
-        item["child_digest"] = self.child_digest(item["id"])
         return item
 
     def _session_inventory_filter(self, include_deleted, active_only):
@@ -1543,11 +1536,20 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         if (not closed and state in {"completed", "aborted"} and "ended_at" not in fields
                 and (prior or {}).get("completion_state") not in {"completed", "aborted"}):
             fields["ended_at"] = now
-        if (prior and not prior.get("deleted_at") and prior["completion_state"] == state
-                and all(fields.get(key) in (None, prior.get(key)) for key in ("started_at", "ended_at"))):
-            # A correction can withdraw a timestamp. It cannot create an execution
-            # or supply a replacement endpoint without validation below.
-            return
+        endpoints = fields.get("started_at"), fields.get("ended_at")
+        if prior and (prior.get("started_at") or prior.get("ended_at")) and not any(endpoints):
+            raise TrainingError("不能清空唯一的执行时间，请保留或更正实际时刻")
+        if prior and prior["completion_state"] == state:
+            if not prior.get("deleted_at") and all(
+                fields.get(k) in (None, prior.get(k)) for k in ("started_at", "ended_at")
+            ):
+                return
+            if prior.get("deleted_at") and (not any(endpoints) or state == "in_progress"):
+                # Recovery of an old unknown time stays explicitly pending.
+                self._check_set_interval(*endpoints,
+                    *(datetime.fromisoformat(session[k]) if session.get(k) else None
+                      for k in ("started_at", "ended_at")))
+                return
         if closed and (state == "in_progress" or not fields.get("ended_at")
                        or not session.get("started_at") or not session.get("ended_at")):
             raise TrainingError("训练已结束，请补填本组在场内的实际结束时间，原组未改")
@@ -1803,7 +1805,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             before=lambda: self.get_set(original["id"]),
         )
 
-    def undo_event(self, original_event_id: str, *, base_revision: Optional[int], event_id=None) -> dict:
+    def undo_event(self, original_event_id: str, *, base_revision: Optional[int], event_id=None,
+                   repair_time=None) -> dict:
         """The event defines the inverse. Versioned callers also require an exact row revision."""
         from .undo import inverse_fields
 
@@ -1828,6 +1831,14 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         def apply(current, eid, now):
             columns = {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}
             changes = inverse_fields(self.conn, event, current, columns, now)
+            if repair_time is not None:
+                if (kind != "set" or not current.get("deleted_at") or changes.get("deleted_at", True) is not None
+                        or not current.get("session_exercise_id") or not isinstance(repair_time, dict)
+                        or not repair_time.get("ended_at") or set(repair_time) - {"started_at", "ended_at"}):
+                    raise TrainingError("恢复并补时仅适用于已删除的组，请核对实际时间")
+                changes.update({k: timestamp(v) for k, v in repair_time.items() if v})
+                if current["completion_state"] == "in_progress":
+                    changes["completion_state"] = "aborted"
             candidate = {**current, **changes}
             if kind == "session":
                 if candidate.get("deleted_at"):
@@ -1854,7 +1865,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "undo_event",
             kind,
             identity,
-            {"original_event_id": original_event_id},
+            {"original_event_id": original_event_id,
+             **({"repair_time": repair_time} if repair_time is not None else {})},
             apply,
             event_id=event_id,
             base_revision=base_revision,
@@ -2037,7 +2049,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "WHERE session_id=? AND user_id=? ORDER BY 1,2",
             (session_id, self.user_id, session_id, self.user_id),
         )
-        return hashlib.sha256(json_text([tuple(row) for row in rows]).encode()).hexdigest()
+        return child_signature(tuple(row) for row in rows)
 
     def _check_delete_scope(self, current, expected):
         if not expected or expected != self.child_digest(current["id"]):
@@ -2410,11 +2422,10 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         normalized.pop("reviewed_anatomy_snapshot", None)
 
         def apply(old, eid, now):
-            if any(
-                row.get("completion_state") in {"in_progress", "completed", "aborted", "failed"}
-                for row in old["sets"]
-                if not row.get("deleted_at")
-            ):
+            from .reference import executed, historical_sets
+
+            if any(executed(row) and row.get("session_exercise_id") == old["id"]
+                   for rows in (old["sets"], historical_sets(self, old["session_id"])) for row in rows):
                 raise TrainingError("已有执行记录的测量条件不可覆盖；请使用替换动作建立新条件")
             from .anatomy import (
                 assert_mapping_version,
@@ -2490,6 +2501,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             if old.get("replaced_by_instance_id"):
                 raise TrainingError("此动作已经替换")
             session = self._session(old["session_id"])
+            if old.get("deleted_at") or session.get("deleted_at"):
+                raise TrainingError("已删除的动作或场次不能替换")
             if session.get("session_status") not in {"draft", "in_progress", "paused"}:
                 raise TrainingError("已结束训练不能替换动作")
             for row in old["sets"]:

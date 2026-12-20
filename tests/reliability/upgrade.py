@@ -100,7 +100,13 @@ def upgrade(folder, root):
             frozen = json.loads(path.with_suffix(".json").read_text())
             opened = load_report(repo, frozen["report_id"], include_details=True)
             assert json.dumps(opened, sort_keys=True) == json.dumps(frozen, sort_keys=True)
-            TrainingService(repo).start_session("new")
+            svc = TrainingService(repo)
+            endpoint = repo.one("SELECT started_at FROM strength_session WHERE name='missing endpoint'")[0]
+            row = svc.undo_event("missing", base_revision=None, repair_time={"ended_at": endpoint})
+            assert row["ended_at"] and row["reps"] == 7 and row["deleted_at"] is None
+            assert svc.get_session(row["session_id"])["completed_sets"] == 1
+            print("recovered", row["set_uuid"], row["ended_at"], flush=True)
+            svc.start_session("new")
             assert publication_snapshot(old, cutoff) == publication_snapshot(repo, cutoff)
             now = datetime.now(timezone.utc).isoformat()
             assert publication_snapshot(old, now) == publication_snapshot(repo, now)

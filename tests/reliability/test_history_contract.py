@@ -68,3 +68,65 @@ def test_each_intermediate_state(completed):
             assert snap["child_digest"] == live["child_digest"]
             assert not svc.list_conflicts()
         assert row["revision"] == 2 + 6 * (i + 1)
+
+
+def test_kept_and_applied_decisions_need_fresh_preview(completed):
+    from healthzip.training.offline_basis import decision_state
+
+    svc, sid, _, row = completed
+    uid = row["set_uuid"]
+    svc.edit_set(uid, {"reps": 9}, base_revision=row["revision"])
+    conflict = svc.delete_set(uid, base_revision=row["revision"])["conflict_id"]
+    preview = decision_state(svc, conflict)
+    assert svc.session_as_of(sid, cutoff_time=CUTOFF)["disputed_sets"] == 1
+    current = svc.edit_set(uid, {"reps": 12}, base_revision=row["revision"]+1)
+    for choice in ("keep_current", "apply_proposed"):
+        with pytest.raises(TrainingError):
+            svc.resolve_conflict(conflict, choice=choice, decision_basis=preview["decision_basis"])
+    args = dict(choice="apply_proposed", event_id="decision",
+                decision_basis=decision_state(svc, conflict)["decision_basis"])
+    receipt = svc.resolve_conflict(conflict, **args)
+    child = receipt["undo_target"]
+    assert child and child != "decision" and receipt["applied_event_ids"] == [child]
+    assert receipt["effects"][0]["deleted"]
+    assert svc.get_set(uid)["deleted_at"]
+    restored = svc.undo_event(child, base_revision=current["revision"]+1)
+    assert restored["reps"] == 12 and not restored["deleted_at"]
+    assert svc.resolve_conflict(conflict, **args)["undo_target"] == child
+    assert not svc.get_set(uid)["deleted_at"]
+    assert not svc.session_as_of(sid, cutoff_time=CUTOFF)["disputed_sets"]
+
+
+def test_legacy_date_delete_and_restore(tmp_path):
+    from tests.reliability.upgrade import quick
+
+    with closing(Repository(tmp_path / "legacy")) as repo:
+        record = quick(repo)
+        sid = record["session_id"]
+        repo.update_strength_session(sid, session_date="2025-10-06", started_at="2025-10-06",
+                                     name="legacy", notes="")
+        assert repo.list_strength_sets(sid)[0]["set_date"] == "2025-10-06"
+        assert quick(repo)["replayed"]
+        repo.delete_strength_session(sid)
+        assert not repo.list_strength_sets(sid)
+        deleted = repo.one("SELECT deleted_at FROM strength_session WHERE id=?", (sid,))[0]
+        repo.restore_strength_session(sid, deleted_at=deleted)
+        assert repo.list_strength_sets(sid)[0]["id"] == record["set_id"]
+        assert repo.one("SELECT count(*) FROM training_effect WHERE kind='set'")[0] >= 3
+
+
+def test_executed_then_reverted_is_still_bound(completed):
+    svc, _, ex, row = completed
+    svc.undo_event(row["event_id"], base_revision=row["revision"])
+    with pytest.raises(TrainingError, match="条件"):
+        svc.update_condition(ex, {**CONDITION, "load_basis": "plates_per_side_kg"}, base_revision=1)
+    assert svc.conn.execute("SELECT count(DISTINCT condition_version_id) FROM training_effect "
+                            "WHERE kind='set'").fetchone()[0] == 1
+
+
+def test_replacement_requires_both_ends(completed):
+    svc, sid, ex, _ = completed
+    with pytest.raises(TrainingError, match="替换"):
+        svc.add_exercise(sid, "psa.ex.smith_incline_press", CONDITION,
+                         replaced_from_exercise_id=ex)
+    assert not svc.get_session_exercise(ex)["replaced_by_instance_id"]

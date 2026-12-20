@@ -55,8 +55,8 @@ def migrate(conn):
         kind TEXT NOT NULL,fingerprint TEXT NOT NULL,identity TEXT NOT NULL UNIQUE,
         PRIMARY KEY(kind,fingerprint))""")
     for kind in ("session", "set"):
-        for row in conn.execute(f"SELECT fingerprint FROM strength_{kind} WHERE {kind}_uuid IS NULL"):
-            legacy_identity(conn, kind, row[0])
+        for row in conn.execute(f"SELECT fingerprint,id FROM strength_{kind} WHERE {kind}_uuid IS NULL"):
+            legacy_identity(conn, kind, row[0], row[1])
     for row in conn.execute("""SELECT * FROM strength_set WHERE session_exercise_id IS NOT NULL
             AND set_uuid IS NOT NULL"""):
         key = condition_version(conn, row, "migration")
@@ -66,7 +66,10 @@ def migrate(conn):
                                           row["session_exercise_id"], key))
 
 
-def legacy_identity(conn, kind, fingerprint):
+def legacy_identity(conn, kind, fingerprint, local_id):
+    # A local key locates a missing fingerprint only within an individual
+    # database. Its generated opaque identity is preserved in backups.
+    fingerprint = json.dumps(["local", local_id] if fingerprint is None else ["fingerprint", fingerprint])
     conn.execute("INSERT OR IGNORE INTO legacy_identity VALUES(?,?,?)",
                  (kind, fingerprint, str(uuid4())))
     return conn.execute("SELECT identity FROM legacy_identity WHERE kind=? AND fingerprint=?",

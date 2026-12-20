@@ -4,6 +4,7 @@ Window indexes only nominate sessions. All visible revisions of each selected
 session must be replayed, including later tombstones and conflict decisions.
 """
 
+import hashlib
 import json
 from collections import OrderedDict
 from contextlib import contextmanager
@@ -54,6 +55,47 @@ def _published_revision(row, event, previous=None):
         return previous
     available = max(row["available_at"], event["published_at"], key=datetime.fromisoformat)
     return row if row["available_at"] == available else {**row, "available_at": available}
+
+
+def child_signature(versions):
+    return hashlib.sha256(json_text(sorted(versions)).encode()).hexdigest()
+
+
+def summarize(session):
+    """Never reuse a parent event's projection after replaying individual edits."""
+    rows = session["sets"]
+    live = [r for r in rows if not r.get("deleted_at") and not session.get("deleted_at")]
+    session["completed_sets"] = sum(r.get("completion_state") == "completed" for r in live)
+    session["disputed_sets"] = sum(bool(r.get("conflicted")) for r in live)
+    session["pending_time_sets"] = sum(
+        (r.get("completion_state") in {"completed", "aborted"}
+         and not (r.get("started_at") or r.get("ended_at")))
+        or (r.get("completion_state") == "in_progress" and session.get("session_status") in {"completed", "aborted"})
+        for r in live)
+    session["child_digest"] = child_signature(
+        [("exercise", e["id"], e["revision"]) for e in session["exercises"]]
+        + [("set", r.get("set_uuid") or r["id"], r["revision"]) for r in rows])
+    return session
+
+
+def _disputes(events, cutoff, user_id):
+    pending = {}
+    for event in events:
+        if event.get("user_id", user_id) != user_id or not visible_at(event, cutoff):
+            continue
+        if event["status"] == "conflicted":
+            key = (event.get("result") or {}).get("conflict_id")
+            pending[key] = (event["entity_type"], event["entity_id"])
+        elif event["entity_type"] == "conflict" and event["action"] == "resolve_conflict":
+            pending.pop(event["entity_id"], None)
+    return set(pending.values())
+
+
+def _disputed(row, session, conflicts):
+    return bool(conflicts and (
+        ("set", row.get("set_uuid")) in conflicts
+        or ("session_exercise", row.get("session_exercise_id")) in conflicts
+        or ("session", session.get("session_uuid")) in conflicts))
 
 
 class TrainingHistory:
@@ -236,8 +278,8 @@ class TrainingHistory:
         window = self._query_window(window_start, window_end)
         events = self.events_as_of(cutoff_time=cutoff_time, window_start=window_start,
                                   window_end=window_end, _replay_only=True) if _events is None else _events
-        state, sessions, conflicts = {}, {}, {}
-        resolutions = {}
+        state, sessions = {}, {}
+        conflicts = _disputes(events, cutoff, self.user_id)
 
         def save_observation(row, event):
             previous = state.get(row["set_uuid"])
@@ -250,23 +292,10 @@ class TrainingHistory:
                 if include_source_events else row
             )
 
-        conflict_ids = [(event.get("result") or {}).get("conflict_id") for event in events
-                        if event["status"] == "conflicted"]
-        for conflict in self.conn.execute(
-            "SELECT id,resolved_by_event_id FROM training_conflict WHERE user_id=? "
-            "AND id IN (SELECT value FROM json_each(?))", (self.user_id, json_text(conflict_ids))
-        ):
-            conflict = dict(conflict)
-            if conflict.get("resolved_by_event_id"):
-                resolutions.setdefault(conflict["resolved_by_event_id"], []).append(conflict["id"])
         for event in events:
             if event.get("user_id", self.user_id) != self.user_id or not visible_at(event, cutoff):
                 continue
             row = event.get("after")
-            if event["status"] == "conflicted":
-                result = event.get("result") or {}
-                conflicts[result.get("conflict_id")] = event["entity_id"]
-                continue
             if event["status"] != "applied" or not isinstance(row, dict):
                 continue
             if event["entity_type"] == "session" and row.get("id"):
@@ -280,13 +309,6 @@ class TrainingHistory:
                         save_observation(child, event)
             elif event["entity_type"] == "set" and row.get("set_uuid"):
                 save_observation(row, event)
-                # An independent correction or derived-rest revision does not
-                # resolve a saved user conflict. Only its explicit decision can.
-                for conflict_id in resolutions.get(event["event_id"], []):
-                    conflicts.pop(conflict_id, None)
-            elif event["entity_type"] == "conflict" and event["action"] == "resolve_conflict":
-                conflicts.pop(event["entity_id"], None)
-        conflicting_ids = set(conflicts.values())
         # A pre-v3 inferred value may have depended on insertion order. Derive
         # from this cutoff's visible session only, leaving saved events intact.
         legacy = {r["session_id"] for r in state.values()
@@ -325,7 +347,7 @@ class TrainingHistory:
                     "session_deleted_at": session_deleted,
                     "session_status": session.get("session_status"),
                     "session_started_at": session.get("started_at"),
-                    "conflicted": row["set_uuid"] in conflicting_ids,
+                    "conflicted": _disputed(row, session, conflicts),
                 }
             )
         return sorted(
@@ -359,7 +381,7 @@ class TrainingHistory:
             if event.get("user_id", self.user_id) != self.user_id or not visible_at(event, cutoff):
                 continue
             row = event.get("after")
-            if isinstance(row, dict) and row.get("id"):
+            if isinstance(row, dict) and row.get("id") and row.get("session_uuid"):
                 # Freeze checks compare the stored revision to the live row. Never
                 # substitute that earlier storage clock for report visibility.
                 source = {**row, "recorded_available_at": row.get("available_at")}
@@ -422,15 +444,23 @@ class TrainingHistory:
         # A target can already be visible although its planned/entered execution
         # time is future. This is the object/plan view; scientific observations
         # still go through history_as_of's independent event-time checks.
-        sets = list(known_sets.values())
+        conflicts = _disputes(events, datetime.fromisoformat(timestamp(cutoff_time)), self.user_id)
+        sets = []
+        for row in known_sets.values():
+            clean = dict(row)
+            clean.pop("conflicted", None)
+            if _disputed(row, session, conflicts):
+                clean["conflicted"] = True
+            sets.append(clean)
+        sets.sort(key=lambda r: (r.get("set_number") or 0, r["id"]))
         exercises = []
         for item in instances.values():
             rows = [row for row in sets if row.get("session_exercise_id") == item["id"]]
             rows.sort(key=lambda row: (row["set_number"], row["id"]))
             exercises.append({**item, "sets": rows})
         exercises.sort(key=lambda item: (item["position"], item["id"]))
-        result = {**session, "exercises": exercises, "sets": sets,
-                  "snapshot_cutoff": timestamp(cutoff_time)}
+        result = summarize({**session, "exercises": exercises, "sets": sets,
+                            "snapshot_cutoff": timestamp(cutoff_time)})
         scope = _REPORT_EVENT_READS.get()
         # Only audited read-only goal consumers may borrow the report's replay
         # inputs. Public results retain isolation, including during savepoints.

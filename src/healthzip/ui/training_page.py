@@ -1462,6 +1462,8 @@ def _history(svc):
             if _act(svc.delete_session, selected, base_revision=detail["revision"],
                     expected_children=detail["child_digest"]):
                 st.rerun()
+    if detail.get("pending_time_sets"):
+        st.warning(f"时间待补 {detail['pending_time_sets']} 组。请核对原始记录，未确定的时刻不用于时间趋势。")
     with st.expander("撤销与版本记录"):
         _session_events(svc, detail)
 
@@ -1505,6 +1507,14 @@ def _session_events(svc, detail):
             continue
         if detail.get("deleted_at") and event["entity_type"] == "set":
             continue
+        if (event["entity_type"] == "set" and row.get("deleted_at") and not row.get("ended_at")
+                and event["action"] == "delete_set"):
+            end = st.text_input("恢复并补时，输入含时区的实际结束时间。留空则原时间待核。",
+                                key="recover_end_" + event["event_id"])
+            if end and st.button("恢复并补时（进行中组记为中止）", key="repair_" + event["event_id"]):
+                if _act(svc.undo_event, event["event_id"], base_revision=row["revision"],
+                        repair_time={"ended_at": end}):
+                    st.rerun()
         if st.button("撤销此操作", key="undo_" + event["event_id"]):
             # The immutable event defines scope. The service checks intervening edits under lock.
             if _act(svc.undo_event, event["event_id"], base_revision=None):

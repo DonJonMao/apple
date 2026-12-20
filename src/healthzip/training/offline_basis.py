@@ -20,6 +20,8 @@ def _digest(value):
 # Joined children and presentation fields aren't part of a single entity's
 # revision. Destructive aggregate operations bind children separately.
 _TRANSIENT = {
+    "effects", "applied_event_ids", "request_event_id", "undo_target", "workspace_uuid",
+    "activation_id", "disputed_sets", "pending_time_sets",
     "status", "event_id", "replayed", "conflicted", "sets", "completed_sets",
     "child_digest", "exercises", "rest_timer", "catalog_active", "exercise",
     "current_version", "offline_basis", "offline_origin", "offline_children",

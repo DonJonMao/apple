@@ -14,6 +14,7 @@ from typing import Callable, Optional
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from healthzip.db.publication import training_publication_time
+from healthzip.db.revision16 import condition_version, legacy_identity
 from healthzip.db.training_events import append_event
 
 from .semantics import TrainingError, json_text
@@ -48,6 +49,8 @@ class _WriteScope:
     recorded: str
     new_exercises: set[str] = field(default_factory=set)
     inserted: set[tuple[str, int, str]] = field(default_factory=set)
+    updates: dict = field(default_factory=dict)
+    children: list = field(default_factory=list)
     observed: set[tuple] = field(default_factory=set)
 
     def __post_init__(self):
@@ -55,7 +58,7 @@ class _WriteScope:
             self.observed.add(_observation(self.kind, self.before))
             if self.action == "reorder_exercises":
                 self.observed.update(_observation("session_exercise", x) for x in self.before["exercises"])
-            if self.action in {"replace_exercise", "update_condition"}:
+            if self.action in {"replace_exercise", "update_condition", "revise_legacy_session"}:
                 self.observed.update(_observation("set", x) for x in self.before["sets"])
 
 
@@ -121,6 +124,10 @@ class TrainingLedger:
         child = observed and not primary and not old.get("deleted_at")
         if primary and observed:
             advance = True
+        elif (observed and scope.action == "revise_legacy_session" and kind == "set"
+              and not old["set_uuid"] and old["session_id"] == scope.before["id"]
+              and fields <= {"set_date", "deleted_at"}):
+            advance = True
         elif child and scope.action == "reorder_exercises" and kind == "session_exercise" and fields == {"position"}:
             advance = True
         elif child and scope.action == "update_condition" and kind == "set" and fields == _CONDITION_FIELDS:
@@ -142,6 +149,9 @@ class TrainingLedger:
             values["revision"] = version + 1
             if kind != "session_exercise":
                 values["available_at"] = scope.recorded
+        if advance:
+            scope.updates[kind, old["id"]] = (version, {k: [old[k], v] for k, v in values.items()
+                                                       if old[k] != v})
         where = (*keys, "user_id", "revision", "deleted_at")
         assignment = ",".join(f"{key}=?" for key in values)
         predicate = " AND ".join(f"{key} IS ?" for key in where)
@@ -149,6 +159,83 @@ class TrainingLedger:
             f"UPDATE {table} SET {assignment} WHERE {predicate}",
             (*values.values(), *(old[key] for key in where)),
         ))
+
+    def _effects(self, scope):
+        """Collect only physical changes owned by this event, after in-place annotations."""
+        created = {(kind, key): (0, None) for kind, key, _ in scope.inserted}
+        created.update({("session_exercise", key): (0, None) for key in scope.new_exercises})
+        for (kind, key), (prior, delta) in {**created, **scope.updates}.items():
+            table, keys = _ENTITIES[kind]
+            row = self.conn.execute(f"SELECT * FROM {table} WHERE user_id=? AND id=?",
+                                    (self.user_id, key)).fetchone()
+            if not row or row["revision"] != prior + 1:
+                raise TrainingError("写入后版本不符，请核对记录")
+            uid = row[keys[0]] or legacy_identity(self.conn, kind, row["fingerprint"], key)
+            effect = {"event_id": scope.event_id, "kind": kind, "identity": uid,
+                      "old_revision": prior, "new_revision": row["revision"],
+                      "deleted": bool(row["deleted_at"])}
+            if kind == "set":
+                effect["set_uuid"] = uid
+                if row["session_exercise_id"]:
+                    snapshot = json.loads(row["condition_json"])
+                    if any(row[col] != snapshot.get(attr) for col, attr in (
+                        ("load_basis", "load_basis"), ("side", "side"),
+                        ("range_of_motion", "rom_protocol"), ("repetition_semantics", "repetition_semantics"),
+                    )):
+                        raise TrainingError("原组与条件快照不一致，请核对口径")
+                    effect["instance_id"] = row["session_exercise_id"]
+                    effect["condition_version_id"] = condition_version(self.conn, row, scope.event_id)
+            # Main event already contains both images. Inline child edits need a delta.
+            yield effect, json_text(delta) if delta and (kind, uid) != (scope.kind, scope.identity) else None
+
+    def _record_effects(self, owned):
+        for effect, delta in owned:
+            self._require_one(self.conn.execute(
+                "INSERT INTO training_effect(kind,identity,revision,event_id,user_id,instance_id,"
+                "condition_version_id,delta_json) VALUES(?,?,?,?,?,?,?,?)",
+                (effect["kind"], effect["identity"], effect["new_revision"], effect["event_id"],
+                 self.user_id, effect.get("instance_id"), effect.get("condition_version_id"), delta),
+            ))
+
+    def revise_legacy_session(self, sid, changes, *, restoring=None, event_id=None):
+        """Keep old physical IDs and fingerprints. All edits go through the same CAS."""
+        if set(changes) - {"session_date", "started_at", "name", "notes", "deleted_at"}:
+            raise TrainingError("未知旧场次字段")
+
+        def read():
+            self.repo._legacy_session(sid)
+            row = self._session(sid)
+            row["sets"] = self._current_sets(session_id=sid)
+            if row["session_uuid"] or any(r["set_uuid"] or r["session_exercise_id"] for r in row["sets"]):
+                raise TrainingError("旧场次包含已启用修订的组，请核对")
+            return row
+
+        def apply(current, eid, now):
+            self._check_session_conflicts(current)
+            if bool(current["deleted_at"]) != bool(restoring):
+                raise TrainingError("场次删除状态已变化")
+            values = dict(changes)
+            if restoring:
+                if current["deleted_at"] != restoring:
+                    raise TrainingError("请核对删除修订")
+                values["deleted_at"] = None
+            elif "deleted_at" in values:
+                values["deleted_at"] = now
+            self._write_entity("session", current, values)
+            for row in current["sets"]:
+                child = {}
+                if "session_date" in values and values["session_date"] != current["session_date"]:
+                    child["set_date"] = values["session_date"]
+                if "deleted_at" in values and row["deleted_at"] == restoring:
+                    child["deleted_at"] = values["deleted_at"]
+                if child:
+                    self._write_entity("set", row, child)
+            return read()
+
+        with self._transaction():
+            initial = read()
+            return self._mutate("revise_legacy_session", "session", str(sid), changes, apply,
+                                event_id=event_id, base_revision=initial["revision"], before=read)
 
     def _exercise_scope(self, session_id, instance_id):
         scope = self._write_scope()
@@ -282,7 +369,12 @@ class TrainingLedger:
                         raise TrainingError("该请求原来指向另一条记录，请重新核对")
                 result = json.loads(saved["result_json"])
                 return {**result, "replayed": True}
+            if self.conn.execute("SELECT 1 FROM training_outbox WHERE event_id=? "
+                                 "AND status='mobile_rejected'", (event_id,)).fetchone():
+                raise TrainingError("此请求已拒绝，请保留原件并以新编号提交修正")
             current = before() if before else None
+            owned = []
+            children = []
             # Read-modify-write needs a real observed revision. Only inverses and
             # multi-entity field checks validate their read set inside apply().
             if base_revision is not None:
@@ -342,6 +434,8 @@ class TrainingLedger:
                             result["session_id"], event_id, recorded, result["id"]
                         )
                         result = {**result, **self.get_set(result["id"])}
+                    owned = list(self._effects(self._scope))
+                    children = self._scope.children
                 finally:
                     self._scope = previous
                 result = {"status": "saved", **result, "event_id": event_id}
@@ -356,6 +450,23 @@ class TrainingLedger:
                                          source_event_id=event_id, recorded_at=recorded)
                 if invalidates:
                     self._invalidate(event_id, kind, str(identity), occurred)
+            effects = [effect for effect, _ in owned] + children
+            # A resolution is a receipt for a decision. Its child owns the actual edit.
+            undo = None
+            if action == "resolve_conflict":
+                if result.get("resolution") != "keep_current":
+                    undo = result.get("undo_target")
+            elif kind in {"set", "session"} and action in {
+                "edit_set", "add_set", "delete_set", "undo_event", "update_session",
+                "start_session", "delete_session", "edit_legacy_set", "restore_set",
+            } and status == "applied" and owned:
+                undo = event_id
+            result = {**result, "request_event_id": event_id, "effects": effects,
+                      "applied_event_ids": list(dict.fromkeys(e["event_id"] for e in effects)),
+                      "undo_target": undo, "workspace_uuid": self.repo.workspace_uuid,
+                      "activation_id": self.repo.activation_id}
+            if status == "applied":
+                after = result
             self._require_one(append_event(
                 self.conn, event_id=event_id, user_id=self.user_id, device_id=self.device_id,
                 kind=kind, identity=str(identity), action=action, base_revision=base_revision,
@@ -363,6 +474,9 @@ class TrainingLedger:
                 status=status, before=json_text(current) if current is not None else None,
                 after=json_text(after) if after is not None else None, result=json_text(result),
             ))
+            self._record_effects(owned)
+            if self._scope:
+                self._scope.children.extend(effects)
             # Ordinary recording and plan edits never create, revoke or move a
             # research reference designation. Existing identities remain in
             # their original events; new designations require the explicit
@@ -474,7 +588,7 @@ class TrainingLedger:
         return [
             _decode(row)
             for row in self.conn.execute(
-                "SELECT * FROM training_outbox WHERE user_id=? ORDER BY created_at,rowid", (self.user_id,)
+                "SELECT * FROM training_outbox WHERE user_id=? AND status NOT LIKE 'mobile_%' ORDER BY created_at,rowid", (self.user_id,)
             )
         ]
 
@@ -487,7 +601,8 @@ class TrainingLedger:
         ]
 
     def resolve_conflict(
-        self, conflict_id: str, *, choice: str, changes=None, event_id=None, expected_revision=None
+        self, conflict_id: str, *, choice: str, changes=None, event_id=None, expected_revision=None,
+        decision_basis=None,
     ) -> dict:
         """Freeze the decision and its accepted row together, including on a lost reply.
 
@@ -496,6 +611,9 @@ class TrainingLedger:
         nor mistake another choice for a retry of the original edit.
         """
         request = {"choice": choice, "changes": changes, "expected_revision": expected_revision}
+
+        if decision_basis is not None:
+            request["decision_basis"] = decision_basis
 
         def decide(_, identity, now):
             conflict = _decode(self.conn.execute(
@@ -540,6 +658,17 @@ class TrainingLedger:
                 type(expected_revision) is not int or (current or {}).get("revision") != expected_revision
             ):
                 raise TrainingError("电脑端又有更新，请核对最新值后重新选择")
+            if decision_basis is not None:
+                from .offline_basis import decision_state
+
+                if decision_state(self, conflict_id).get("decision_basis") != decision_basis:
+                    raise TrainingError("电脑端又有更新，请核对最新值后重新选择")
+            elif expected_revision is None and current and current.get("revision") != conflict["current_revision"]:
+                from .exchange_receipts import _matches_local
+
+                if (event["action"] not in {"edit_set", "import_set_revision"}
+                        or not _matches_local(self, current, conflict["current_revision"])):
+                    raise TrainingError("电脑端又有更新，请核对最新版本后重新选择")
             # Claim just this decision under the write lock. Nested operations
             # must still see every other pending proposal. Failure rolls it back.
             claimed = self.conn.execute(
@@ -554,10 +683,6 @@ class TrainingLedger:
                 selected = changes if choice == "merge_explicit" else conflict["proposed"]
                 if not isinstance(selected, dict):
                     raise TrainingError("显式合并必须给出字段")
-                if expected_revision is None and current and any(
-                    current.get(key) != (conflict.get("current") or {}).get(key) for key in selected
-                ):
-                    raise TrainingError("电脑端拟覆盖的字段又有更新，请核对最新值后重新选择")
                 child_id = _uuid(identity, "accepted-change")
                 if event["action"] == "import_session_revision":
                     from .exchange import _apply_session_revision
@@ -576,7 +701,7 @@ class TrainingLedger:
                     from .exchange import _apply_source_revision
                     from .exchange_receipts import _matches_local
 
-                    if expected_revision is None and not _matches_local(self, current, conflict["current_revision"]):
+                    if expected_revision is None and decision_basis is None and not _matches_local(self, current, conflict["current_revision"]):
                         raise TrainingError("此组在导入冲突后又有修订，请核对最新记录后再选择")
                     result = _apply_source_revision(
                         self,
@@ -586,9 +711,6 @@ class TrainingLedger:
                         event_id=child_id,
                     )
                 elif event["action"] == "delete_set":
-                    # The proposal is empty, but deleting hides every field.
-                    if expected_revision is None and current["revision"] != conflict["current_revision"]:
-                        raise TrainingError("这组记录已更新，请核对最新版本后再确认删除")
                     result = self.delete_set(
                         conflict["entity_id"], base_revision=current["revision"], event_id=child_id
                     )

@@ -51,7 +51,14 @@ def test_nested_public_write_fails_without_leaking_half_an_edit(tmp_path):
             assert repo.conn.in_transaction
         assert repo.count("strength_session") == 2
         assert repo.one("SELECT session_date FROM strength_session WHERE id=?", (sid,))[0] == "2026-09-02"
+        # Soft deletion now goes through the same guarded child update.
+        with pytest.raises(sqlite3.IntegrityError, match="set failure"):
+            repo.delete_strength_session(sid)
+        assert repo.count("strength_set") == 1
+        assert repo.one("SELECT deleted_at FROM strength_session WHERE id=?", (sid,))[0] is None
+        repo.conn.execute("DROP TRIGGER fail")
         assert repo.delete_strength_session(sid) == 1
+        assert repo.one("SELECT count(*) FROM strength_set WHERE deleted_at IS NOT NULL")[0] == 1
         assert repo.count("strength_set") == 0
 
 

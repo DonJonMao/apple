@@ -80,24 +80,31 @@ def scope(row):
 
 
 def observed(row):
-    return bool(row.get("started_at") or row.get("ended_at")
-        or row.get("completion_state") in {"in_progress", "completed", "aborted"}
+    return bool(executed(row)
         or row.get("completion_state") == "skipped" and not (row.get("reference_selection") or {}).get("replacement_before_start_event_id"))
 
 
-def locked_scopes(svc, session):
-    locked = {scope(row) for row in session["sets"] if observed(row)}
-    # Ledger, rather than current state alone: deleting/reverting a poor result
-    # must never reopen the ability to sample a better already-observed group.
-    for raw in svc.conn.execute("SELECT after_json FROM training_event WHERE user_id=? AND status='applied' "
-            "AND entity_type IN ('set','session_exercise','session') AND "
-            "(json_extract(after_json,'$.session_id')=? OR (entity_type='session' AND json_extract(after_json,'$.id')=?))",
-            (svc.user_id, session["id"], session["id"])):
+def historical_sets(svc, session_id):
+    """Undo or deletion can never make an observed execution unobserved."""
+    from .schema import EVENT_SESSION_SQL
+
+    for raw in svc.conn.execute(
+        "SELECT after_json FROM training_event WHERE user_id=? AND status='applied' "
+        f"AND entity_type IN ('set','session_exercise','session') AND ({EVENT_SESSION_SQL})=?",
+        (svc.user_id, session_id),
+    ):
         value = json.loads(raw[0])
-        for row in [value] if value.get("set_uuid") else value.get("sets", []):
-            if observed(row):
-                locked.add(scope(row))
-    return locked
+        yield from [value] if value.get("set_uuid") else value.get("sets", [])
+
+
+def executed(row):
+    return bool(row.get("started_at") or row.get("ended_at")
+                or row.get("completion_state") in {"in_progress", "completed", "aborted", "failed"})
+
+
+def locked_scopes(svc, session):
+    return {scope(row) for rows in (session["sets"], historical_sets(svc, session["id"]))
+            for row in rows if observed(row)}
 
 
 def selection(svc, session, instance, row, now, origin):
