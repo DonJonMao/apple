@@ -7,6 +7,7 @@ import pytest
 
 from artifacts.decision_428.month.replay import Z, f, seed
 from healthzip.training.ontology import muscle_target_registry, validate_plan_goals
+from tests.synthetic_arrival import fixture_sql
 
 
 def reconcile(raw, summary):
@@ -219,7 +220,7 @@ def test_wearable_only_workouts_do_not_turn_into_work_sets(tmp_path, monkeypatch
         for status in ("completed", "already_imported"):
             assert import_apple_zip(archive, repo).status == status
         # Set the import clock, never the contents of the report.
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-29T13:00:00+08:00'")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-29T13:00:00+08:00'")
         repo.conn.commit()
         doc, summary = f.issue(repo, f.MONTH_CUTOFF)
         assert len(summary["workout_only"]["records"]) == 4

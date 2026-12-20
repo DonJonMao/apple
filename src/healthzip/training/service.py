@@ -9,19 +9,19 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections import OrderedDict
-from contextlib import contextmanager
-from contextvars import ContextVar
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
-from typing import Callable, Optional
-from uuid import NAMESPACE_URL, uuid4, uuid5
+from typing import Optional
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from healthzip.copying import isolated_copy
 from healthzip.db.repository import connection_transaction
 
+from .history import TrainingHistory
+from .history import report_event_reads as report_event_reads
 from .history_candidates import latest_values_as_of, register_history_functions
+from .ledger import TrainingLedger, _decode, _uuid
 from .ontology import (
     OUTCOME_PLAN_FIELDS,
     overlay_plan_goals,
@@ -29,12 +29,10 @@ from .ontology import (
     validate_plan_goals,
     validate_scoped_goals,
 )
+from .recommendations import TrainingRecommendations
 from .rest import infer_rest
 from .schema import (
-    EVENT_END_SQL,
     EVENT_QUERY_PROJECTION,
-    EVENT_SESSION_SQL,
-    EVENT_START_SQL,
     TRAINING_SCHEMA_VERSION,
     migrate_training,
 )
@@ -68,41 +66,6 @@ SESSION_SCALES = {**SCALES, "Foster_modified_CR10": (0, 10)}
 # migration, including additions that retain the public training schema version.
 TRAINING_INITIALIZATION_VERSION = "training-service-init-v2"
 TRAINING_INITIALIZATION_KEY = "training_service_initialization"
-_REPORT_EVENT_READS = ContextVar("healthzip_report_training_events", default=None)
-_REPORT_EVENT_ROW_CACHE_LIMIT = 32768
-
-
-@contextmanager
-def report_event_reads(repo):
-    """Bounded, read-only replay input sharing for one explicit report."""
-    # Complete query results and pure row decodes have separate lifetimes.
-    # A transaction must re-read SQL after a savepoint rollback, while an exact
-    # row value remains safe to decode once across different query windows.
-    token = _REPORT_EVENT_READS.set((repo, OrderedDict(), OrderedDict()))
-    try:
-        yield
-    finally:
-        _REPORT_EVENT_READS.reset(token)
-
-
-def _decode(row) -> Optional[dict]:
-    if row is None:
-        return None
-    result = dict(row)
-    for key, value in list(result.items()):
-        if key.endswith("_json"):
-            result[key[:-5]] = json.loads(value) if value is not None else None
-    if "condition" in result:
-        result["reviewed_anatomy_snapshot"] = (result["condition"] or {}).get(
-            "reviewed_anatomy_snapshot"
-        )
-    return result
-
-
-def _uuid(event_id: str, suffix: str) -> str:
-    return str(uuid5(NAMESPACE_URL, f"healthzip:{event_id}:{suffix}"))
-
-
 _ACTUAL_FIELDS = {
     "completion_state",
     "set_type",
@@ -147,7 +110,19 @@ def _merge_feedback(previous, patch):
     return result
 
 
-class TrainingService:
+class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
+    @staticmethod
+    def _decode_event(row):
+        return _decode(row)
+
+    @staticmethod
+    def _copy_history(value):
+        return isolated_copy(value)
+
+    @staticmethod
+    def _timestamp(*args):
+        return timestamp(*args)
+
     def __init__(self, repo, user_id: str = "local", device_id: str = "local", *, initialize=True):
         if not user_id.strip() or not device_id.strip():
             raise TrainingError("user_id/device_id 不能为空")
@@ -216,191 +191,6 @@ class TrainingService:
             self.conn.execute(
                 "INSERT OR IGNORE INTO schema_meta(key,value) VALUES('training_data_version','0')"
             )
-
-    def data_version(self) -> str:
-        row = self.conn.execute(
-            "SELECT value FROM schema_meta WHERE key='training_data_version'"
-        ).fetchone()
-        return row[0] if row is not None else "0"
-
-    def _invalidate(
-        self,
-        event_id: str,
-        entity_type: str,
-        entity_id: str,
-        affected_from=None,
-        *,
-        mark_recommendations_stale=True,
-    ):
-        self.conn.execute(
-            "UPDATE schema_meta SET value=CAST(value AS INTEGER)+1 WHERE key='training_data_version'"
-        )
-        self.conn.execute(
-            "INSERT INTO training_invalidation(event_id,user_id,entity_type,entity_id,affected_from,created_at) VALUES(?,?,?,?,?,?)",
-            (event_id, self.user_id, entity_type, entity_id, affected_from, timestamp()),
-        )
-        # Frozen inputs are never rewritten; current display may flag them stale.
-        if mark_recommendations_stale:
-            self.conn.execute(
-                "UPDATE training_recommendation SET stale=1 WHERE user_id=?", (self.user_id,)
-            )
-        if self.conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='analysis_run'"
-        ).fetchone():
-            columns = {r[1] for r in self.conn.execute("PRAGMA table_info(analysis_run)")}
-            if "invalidated_at" in columns:
-                self.conn.execute(
-                    "UPDATE analysis_run SET invalidated_at=? WHERE invalidated_at IS NULL",
-                    (timestamp(),),
-                )
-        for table in ("daily_feature", "insight"):
-            if self.conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
-            ).fetchone():
-                # These caches have no revision history; preserve source facts and
-                # immutable recommendations, rebuild caches on the next analysis.
-                self.conn.execute(f"DELETE FROM {table}")
-
-    def pending_invalidations(self) -> list[dict]:
-        return [
-            dict(r)
-            for r in self.conn.execute(
-                "SELECT * FROM training_invalidation WHERE user_id=? AND status='pending' ORDER BY id",
-                (self.user_id,),
-            )
-        ]
-
-    def mark_recomputed(self, analysis_version: str, through_id: int):
-        with self._transaction():
-            self.conn.execute(
-                "UPDATE training_invalidation SET status='recomputed',analysis_version=? WHERE user_id=? AND status='pending' AND id<=?",
-                (analysis_version, self.user_id, through_id),
-            )
-
-    def _mutate(
-        self,
-        action: str,
-        kind: str,
-        identity: str,
-        payload: dict,
-        apply: Callable,
-        *,
-        event_id: Optional[str] = None,
-        base_revision=None,
-        before: Optional[Callable] = None,
-        occurred_at=None,
-        invalidates=True,
-        force_conflict=False,
-        verify_fields=False,
-    ) -> dict:
-        event_id = event_id or str(uuid4())
-        request = {
-            "action": action,
-            "kind": kind,
-            "identity": str(identity),
-            "payload": payload,
-            "base_revision": base_revision,
-        }
-        digest = hashlib.sha256(json_text(request).encode()).hexdigest()
-        with self._transaction():
-            saved = self.conn.execute(
-                "SELECT * FROM training_event WHERE event_id=?", (event_id,)
-            ).fetchone()
-            if saved:
-                if saved["user_id"] != self.user_id or saved["payload_hash"] != digest:
-                    raise TrainingError("event_id 已用于其他请求；重试必须使用相同请求内容")
-                result = json.loads(saved["result_json"])
-                return {**result, "replayed": True}
-            current = before() if before else None
-            # Read-modify-write needs a real observed revision. Only inverses and
-            # multi-entity field checks validate their read set inside apply().
-            if base_revision is not None:
-                if type(base_revision) is not int or not 0 <= base_revision < 2**63:
-                    raise TrainingError("修订必须为非负整数，请重新核对记录")
-            elif current is not None and not verify_fields:
-                raise TrainingError("缺少已核对的修订，请保留输入并刷新后确认")
-            recorded = timestamp()
-            occurred = timestamp(occurred_at) if occurred_at else recorded
-            if force_conflict or (base_revision is not None and (
-                current is None or current.get("revision") != base_revision
-            )):
-                conflict_id = _uuid(event_id, "conflict")
-                result = {
-                    "status": "conflicted",
-                    "conflict_id": conflict_id,
-                    "event_id": event_id,
-                    "current_revision": current.get("revision") if current else None,
-                    "current": current,
-                    "proposed": payload,
-                }
-                self.conn.execute(
-                    "INSERT INTO training_conflict(id,user_id,event_id,entity_type,entity_id,base_revision,current_revision,current_json,proposed_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                    (
-                        conflict_id,
-                        self.user_id,
-                        event_id,
-                        kind,
-                        str(identity),
-                        base_revision,
-                        current.get("revision") if current else None,
-                        json_text(current),
-                        json_text(payload),
-                        recorded,
-                    ),
-                )
-                after, status = current, "conflicted"
-                if kind in {"set", "session"}:
-                    self._invalidate(event_id, kind, str(identity), recorded)
-            else:
-                result = apply(current, event_id, recorded)
-                if result is None:
-                    result = {}
-                if (
-                    kind == "set"
-                    and action in {"add_set", "edit_set", "delete_set", "undo_event"}
-                    and result.get("set_uuid")
-                ):
-                    self._rederive_session_rest(
-                        result["session_id"], event_id, recorded, result["id"]
-                    )
-                    result = {**result, **self.get_set(result["id"])}
-                result = {"status": "saved", **result, "event_id": event_id}
-                after, status = result, "applied"
-                if (kind == "set" and action in {"add_set", "edit_set", "undo_event"}
-                        and result.get("completion_state") in {"completed", "in_progress", "aborted"}
-                        or kind == "session" and action == "update_session"
-                        and result.get("session_status") in {"completed", "aborted"}):
-                    from .session_review import record_work_boundary
-
-                    record_work_boundary(self, kind=kind, action=action, result=result,
-                                         source_event_id=event_id, recorded_at=recorded)
-                if invalidates:
-                    self._invalidate(event_id, kind, str(identity), occurred)
-            self.conn.execute(
-                "INSERT INTO training_event(event_id,user_id,device_id,entity_type,entity_id,action,base_revision,payload_hash,payload_json,occurred_at,recorded_at,status,before_json,after_json,result_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (
-                    event_id,
-                    self.user_id,
-                    self.device_id,
-                    kind,
-                    str(identity),
-                    action,
-                    base_revision,
-                    digest,
-                    json_text(payload),
-                    occurred,
-                    recorded,
-                    status,
-                    json_text(current) if current is not None else None,
-                    json_text(after) if after is not None else None,
-                    json_text(result),
-                ),
-            )
-            # Ordinary recording and plan edits never create, revoke or move a
-            # research reference designation. Existing identities remain in
-            # their original events; new designations require the explicit
-            # optional reference action.
-            return result
 
     def get_exercise(self, exercise_id: str, version: Optional[int] = None) -> dict:
         sql = "SELECT * FROM exercise_catalog WHERE exercise_id=? AND owner_id IN ('public',?)"
@@ -967,14 +757,50 @@ class TrainingService:
         return self.create_template(name, source["items"], template_goals=source.get("template_goals"),
                                     event_id=event_id)
 
-    def _session(self, session_id) -> dict:
-        row = self.conn.execute(
-            "SELECT * FROM strength_session WHERE (session_uuid=? OR id=?) AND user_id=?",
-            (str(session_id), session_id, self.user_id),
+    def _entity_row(self, kind, key):
+        """Integers are SQLite keys. Text addresses stable IDs before legacy row aliases."""
+        table, uuid_column = {
+            "session": ("strength_session", "session_uuid"),
+            "set": ("strength_set", "set_uuid"),
+        }[kind]
+        if isinstance(key, str):
+            row = self.conn.execute(
+                f"SELECT * FROM {table} WHERE {uuid_column}=? AND user_id=?",
+                (key, self.user_id),
+            ).fetchone()
+            if row is not None or not (key.isascii() and key.isdecimal()):
+                return row
+            # Another user's stable identity is not a local row alias.
+            if self.conn.execute(
+                f"SELECT 1 FROM {table} WHERE {uuid_column}=?", (key,)
+            ).fetchone():
+                return None
+        elif type(key) is not int or not 0 < key < 2**63:
+            return None
+        return self.conn.execute(
+            f"SELECT * FROM {table} WHERE id=? AND user_id=?", (key, self.user_id)
         ).fetchone()
+
+    def _session(self, session_id) -> dict:
+        row = self._entity_row("session", session_id)
         if row is None:
             raise TrainingError("找不到此训练会话")
         return _decode(row)
+
+    def _insert_session(self, started, title, plan, *, template_id=None, template_version=None):
+        scope = self._write_scope()
+        if scope.kind != "session" or scope.action not in {"start_session", "copy_session"}:
+            raise TrainingError("新训练缺少对应的开始或复制事件")
+        result = self.conn.execute(
+            "INSERT INTO strength_session(fingerprint,session_date,started_at,name,source,notes,"
+            "session_uuid,user_id,revision,session_status,template_id,template_version,"
+            "plan_snapshot_json,recorded_at,available_at) "
+            "VALUES(?,?,?,?,?,?,?,?,1,'in_progress',?,?,?,?,?)",
+            ("v13:" + scope.identity, started[:10], started, title, "manual_v13", "",
+             scope.identity, self.user_id, template_id, template_version,
+             json_text(plan) if plan else None, scope.recorded, scope.recorded),
+        )
+        return self._created("session", result, scope.identity)
 
     def start_session(
         self,
@@ -1033,25 +859,8 @@ class TrainingService:
 
         def apply(current, eid, now):
             title = name or (template["name"] if template else "临时训练")
-            cursor = self.conn.execute(
-                "INSERT INTO strength_session(fingerprint,session_date,started_at,name,source,notes,session_uuid,user_id,revision,session_status,template_id,template_version,plan_snapshot_json,recorded_at,available_at) VALUES(?,?,?,?,?,?,?,?,1,'in_progress',?,?,?,?,?)",
-                (
-                    "v13:" + str(identity),
-                    started[:10],
-                    started,
-                    title,
-                    "manual_v13",
-                    "",
-                    str(identity),
-                    self.user_id,
-                    template_id,
-                    template["version"] if template else None,
-                    json_text(plan) if plan else None,
-                    now,
-                    now,
-                ),
-            )
-            sid = cursor.lastrowid
+            sid = self._insert_session(started, title, plan, template_id=template_id,
+                                       template_version=template["version"] if template else None)
             for position, item in enumerate(
                 template["items"] if template and populate_template else []
             ):
@@ -1207,15 +1016,7 @@ class TrainingService:
                           "relation_adjustments": adjustments}
             goals = session_plan_goals(source)
             plan = {"copy_source": source_ref, **({"session_goals": goals} if goals else {})}
-            cursor = self.conn.execute(
-                "INSERT INTO strength_session(fingerprint,session_date,started_at,name,source,notes,"
-                "session_uuid,user_id,revision,session_status,plan_snapshot_json,recorded_at,available_at) "
-                "VALUES(?,?,?,?,?,?,?,?,1,'in_progress',?,?,?)",
-                ("v13:" + identity, local_start.date().isoformat(), local_start.isoformat(),
-                 source["name"], "manual_v13", "", identity, self.user_id,
-                 json_text(plan), now, now),
-            )
-            sid = cursor.lastrowid
+            sid = self._insert_session(local_start.isoformat(), source["name"], plan)
             for position, item in enumerate(items):
                 instance_id = _uuid(eid, f"exercise:{position}")
                 self._insert_exercise(sid, instance_id, item["catalog_id"], item["condition"],
@@ -1251,8 +1052,7 @@ class TrainingService:
                         "source_instance_id": item["id"]})
             source_ref["relation_groups"] = [{"source_group_id": old, "group_id": new}
                                                for old, new in groups.items()]
-            self.conn.execute("UPDATE strength_session SET plan_snapshot_json=? WHERE id=?",
-                (json_text(plan), sid))
+            self._write_entity("session", self._session(sid), {"plan_snapshot_json": json_text(plan)})
             return self.get_session(sid)
 
         return self._mutate("copy_session", "session", identity, payload, apply,
@@ -1275,9 +1075,18 @@ class TrainingService:
         preserve_anatomy_time=False,
         anatomy_from_plan=False,
         reuse_approved_anatomy=False,
+        *,
+        replaced_by_instance_id=None,
+        deleted_at=None,
     ):
         from .anatomy import assert_mapping_version, bind_mapping, reusable_mapping
         from .mapping_contract import is_versioned_mapping
+
+        scope = self._exercise_scope(session_id, identity)
+        if scope.action != "import_exercise" and (
+            replaced_by_instance_id is not None or deleted_at is not None
+        ):
+            raise TrainingError("仅可导入已有的动作替换或删除状态")
         snapshot = self._condition(exercise_id, condition, version)
         mapping = reviewed_anatomy_snapshot
         if mapping is None:
@@ -1302,8 +1111,9 @@ class TrainingService:
             raise TrainingError("冻结动作定义身份不匹配")
         targets = {**targets, **validate_plan_goals(targets)}
         self._validate_target_mode(targets, exercise_snapshot["recording_mode"])
-        self.conn.execute(
-            "INSERT INTO training_session_exercise(id,session_id,user_id,position,catalog_id,definition_version,condition_json,condition_key,comparability_status,planned_json,replaced_from_exercise_id,replacement_reason) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        inserted = self.conn.execute(
+            "INSERT INTO training_session_exercise(id,session_id,user_id,position,catalog_id,definition_version,condition_json,condition_key,comparability_status,planned_json,replaced_from_exercise_id,replacement_reason,"
+            "definition_snapshot_json,replaced_by_instance_id,deleted_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 identity,
                 session_id,
@@ -1317,12 +1127,13 @@ class TrainingService:
                 json_text(targets),
                 replaced_from,
                 reason,
+                json_text(exercise_snapshot),
+                replaced_by_instance_id,
+                deleted_at,
             ),
         )
-        self.conn.execute(
-            "UPDATE training_session_exercise SET definition_snapshot_json=? WHERE id=?",
-            (json_text(exercise_snapshot), identity),
-        )
+        self._require_one(inserted)
+        scope.new_exercises.add(identity)
         self.conn.execute(
             "INSERT INTO exercise_preference(user_id,exercise_id,last_used_at) VALUES(?,?,?) ON CONFLICT(user_id,exercise_id) DO UPDATE SET last_used_at=excluded.last_used_at",
             (self.user_id, exercise_id, timestamp()),
@@ -1573,15 +1384,12 @@ class TrainingService:
         def apply(old, eid, now):
             if old.get("deleted_at"):
                 raise TrainingError("请先撤销删除，再编辑此组")
-            fields = {**checked, "revision": old["revision"] + 1, "available_at": now}
+            fields = dict(checked)
             if "weight_kg" in checked:
                 fields["legacy_raw_value"] = (
                     None if checked["weight_kg"] is None else str(checked["weight_kg"])
                 )
-            self.conn.execute(
-                "UPDATE strength_set SET " + ",".join(f"{k}=?" for k in fields) + " WHERE id=?",
-                (*fields.values(), old["id"]),
-            )
+            self._write_entity("set", old, fields)
             return self.get_set(old["id"])
 
         return self._mutate(
@@ -1754,8 +1562,24 @@ class TrainingService:
     def _insert_set(
         self, session_exercise_id: str, identity: str, actual: dict, planned: dict, now: str
     ) -> dict:
+        scope = self._check_set_scope(session_exercise_id, identity, now)
         exercise = self.get_session_exercise(session_exercise_id)
         session = self._session(exercise["session_id"])
+        if scope.action == "add_set":
+            expected = scope.payload.get("expected_exercise_revision", 1)
+            if type(expected) is not int or expected != exercise["revision"]:
+                raise TrainingError("动作条件已变化或未确认，请保留输入并核对重量口径后再添加组")
+            if actual != scope.payload.get("actual") or planned != scope.payload.get("planned"):
+                raise TrainingError("组内容与原请求不符")
+        if exercise.get("deleted_at"):
+            raise TrainingError("动作已删除，请核对原训练")
+        allowed_states = {"draft", "in_progress", "paused"}
+        if scope.action == "add_set" and scope.payload.get("allow_completed_session") is True:
+            allowed_states |= {"completed", "aborted"}
+        if session.get("deleted_at") or session.get("session_status") not in allowed_states:
+            raise TrainingError("训练结束后请通过历史修订记录变更")
+        if exercise.get("replaced_by_instance_id"):
+            raise TrainingError("此动作已替换，请记录到新动作")
         condition = exercise["condition"]
         fields = self._actual(actual, condition, planned)
         if fields.get("reference_set"):
@@ -1799,20 +1623,21 @@ class TrainingService:
             "source_method": "manual",
             **fields,
         }
+        if "reference_set" in actual and actual["reference_set"] is False:
+            values["reference_selection_json"] = json_text({
+                "state": "withdrawn_by_user", "invalidated_at": now, "reason": "user_explicit_withdrawal",
+            })
         columns = list(values)
-        self.conn.execute(
+        cursor = self.conn.execute(
             f"INSERT INTO strength_set({','.join(columns)}) VALUES({','.join('?' for _ in columns)})",
             tuple(values.values()),
         )
+        self._created("set", cursor, identity)
         if fields.get("reference_set"):
             from .reference import manual_selection
-            meta = manual_selection(self, self.get_set(identity), now)
-            self.conn.execute("UPDATE strength_set SET reference_selection_json=? WHERE set_uuid=?",
-                (json_text(meta), identity))
-        elif "reference_set" in actual and actual["reference_set"] is False:
-            self.conn.execute("UPDATE strength_set SET reference_selection_json=? WHERE set_uuid=?",
-                (json_text({"state": "withdrawn_by_user", "invalidated_at": now,
-                    "reason": "user_explicit_withdrawal"}), identity))
+            row = self.get_set(identity)
+            meta = manual_selection(self, row, now)
+            self._write_entity("set", row, {"reference_selection_json": json_text(meta)})
         return self.get_set(identity)
 
     def add_set(
@@ -1841,20 +1666,6 @@ class TrainingService:
             payload["expected_exercise_revision"] = expected_exercise_revision
 
         def apply(old, eid, now):
-            exercise = self.get_session_exercise(session_exercise_id)
-            expected = 1 if expected_exercise_revision is None else expected_exercise_revision
-            if type(expected) is not int or expected != exercise["revision"]:
-                raise TrainingError("动作条件已变化或未确认，请保留输入并核对重量口径后再添加组")
-            session = self._session(exercise["session_id"])
-            if exercise.get("deleted_at"):
-                raise TrainingError("动作已删除，请核对原训练")
-            allowed_states = {"draft", "in_progress", "paused"}
-            if allow_completed_session:
-                allowed_states |= {"completed", "aborted"}
-            if session.get("deleted_at") or session.get("session_status") not in allowed_states:
-                raise TrainingError("训练结束后请通过历史修订记录变更")
-            if exercise.get("replaced_by_instance_id"):
-                raise TrainingError("此动作已替换，请记录到新动作")
             return self._insert_set(
                 session_exercise_id, str(identity), actual or {}, planned or {}, now
             )
@@ -1870,10 +1681,7 @@ class TrainingService:
         )
 
     def get_set(self, set_id) -> dict:
-        row = self.conn.execute(
-            "SELECT * FROM strength_set WHERE (set_uuid=? OR id=?) AND user_id=?",
-            (str(set_id), set_id, self.user_id),
-        ).fetchone()
+        row = self._entity_row("set", set_id)
         if row is None:
             raise TrainingError("找不到此训练组")
         return _decode(row)
@@ -1925,15 +1733,8 @@ class TrainingService:
             elif "reference_set" in changes and not changes["reference_set"]:
                 checked["reference_selection_json"] = json_text({**(old.get("reference_selection") or {}),
                     "state": "withdrawn_by_user", "invalidated_at": now, "reason": "user_explicit_withdrawal"})
-            checked.update(
-                revision=old["revision"] + 1,
-                available_at=now,
-                warmup=int(checked["set_type"] == "warmup"),
-            )
-            self.conn.execute(
-                "UPDATE strength_set SET " + ",".join(f"{k}=?" for k in checked) + " WHERE id=?",
-                (*checked.values(), old["id"]),
-            )
+            checked["warmup"] = int(checked["set_type"] == "warmup")
+            self._write_entity("set", old, checked)
             return self.get_set(old["id"])
 
         return self._mutate(
@@ -1944,7 +1745,7 @@ class TrainingService:
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=lambda: self.get_set(identity),
+            before=lambda: self.get_set(original["id"]),
             occurred_at=changes.get("ended_at") or changes.get("started_at"),
         )
 
@@ -1963,17 +1764,11 @@ class TrainingService:
                 continue
             fields = {"rest_actual_s": seconds, "rest_derivation_json": json_text(provenance)}
             if row["id"] == edited_id:
-                self.conn.execute(
-                    "UPDATE strength_set SET rest_actual_s=?,rest_derivation_json=? WHERE id=?",
-                    (seconds, json_text(provenance), edited_id),
-                )
+                self._write_entity("set", row, fields)
                 continue
 
             def apply(old, eid, recorded, fields=fields, identity=row["id"]):
-                self.conn.execute(
-                    "UPDATE strength_set SET rest_actual_s=?,rest_derivation_json=?,revision=revision+1,available_at=? WHERE id=?",
-                    (fields["rest_actual_s"], fields["rest_derivation_json"], recorded, identity),
-                )
+                self._write_entity("set", old, fields)
                 return self.get_set(identity)
 
             self._mutate(
@@ -1994,10 +1789,7 @@ class TrainingService:
         def apply(old, eid, now):
             if old.get("session_exercise_id"):
                 self._set_parent(old)
-            self.conn.execute(
-                "UPDATE strength_set SET deleted_at=?,revision=revision+1,available_at=? WHERE id=?",
-                (now, now, old["id"]),
-            )
+            self._write_entity("set", old, {"deleted_at": now})
             return self.get_set(old["id"])
 
         return self._mutate(
@@ -2008,7 +1800,7 @@ class TrainingService:
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=lambda: self.get_set(identity),
+            before=lambda: self.get_set(original["id"]),
         )
 
     def undo_event(self, original_event_id: str, *, base_revision: Optional[int], event_id=None) -> dict:
@@ -2024,6 +1816,14 @@ class TrainingService:
         kind, identity = event["entity_type"], event["entity_id"]
         fetch = self.get_set if kind == "set" else self._session
         table = "strength_set" if kind == "set" else "strength_session"
+
+        def original_row():
+            current = fetch(identity)
+            snapshot = json.loads(event["after_json"] or "null")
+            if (not isinstance(snapshot, dict) or snapshot.get("id") != current["id"]
+                    or snapshot.get(f"{kind}_uuid") != current.get(f"{kind}_uuid")):
+                raise TrainingError("原始事件与当前训练记录身份不符，无法安全撤销")
+            return current
 
         def apply(current, eid, now):
             columns = {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}
@@ -2044,11 +1844,7 @@ class TrainingService:
                                       if candidate.get(k) is not None},
                                      candidate["condition"], candidate.get("planned"), prior=current)
                     self._execution_time(parent, candidate, now, prior=current)
-            changes.update(revision=current["revision"] + 1, available_at=now)
-            self.conn.execute(
-                f"UPDATE {table} SET " + ",".join(f"{k}=?" for k in changes) + " WHERE id=?",
-                (*changes.values(), current["id"]),
-            )
+            self._write_entity(kind, current, changes)
             result = fetch(identity)
             if kind == "session":
                 result["child_digest"] = self.child_digest(current["id"])
@@ -2062,7 +1858,7 @@ class TrainingService:
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=lambda: fetch(identity),
+            before=original_row,
             verify_fields=True,
         )
 
@@ -2119,7 +1915,8 @@ class TrainingService:
         }
         if set(changes) - allowed:
             raise TrainingError("未知训练反馈字段")
-        identity = self._session(session_id)["session_uuid"] or str(session_id)
+        session = self._session(session_id)
+        identity = session["session_uuid"] or str(session["id"])
 
         def apply(old, eid, now):
             values = dict(changes)
@@ -2151,12 +1948,8 @@ class TrainingService:
                 values["feedback_json"] = json_text(
                     _merge_feedback(old.get("feedback"), values.pop("feedback"))
                 )
-            values.update(revision=old["revision"] + 1, available_at=now)
-            self.conn.execute(
-                "UPDATE strength_session SET " + ",".join(f"{k}=?" for k in values) + " WHERE id=?",
-                (*values.values(), old["id"]),
-            )
-            return self.get_session(identity)
+            self._write_entity("session", old, values)
+            return self.get_session(old["id"])
 
         return self._mutate(
             "update_session",
@@ -2166,7 +1959,7 @@ class TrainingService:
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=lambda: self._session(identity),
+            before=lambda: self._session(session["id"]),
             occurred_at=changes.get("ended_at"),
         )
 
@@ -2249,6 +2042,9 @@ class TrainingService:
     def _check_delete_scope(self, current, expected):
         if not expected or expected != self.child_digest(current["id"]):
             raise TrainingError("缺少快照或此训练的组或动作已变化，未删除任何记录。请核对最新组数后重新确认")
+        self._check_session_conflicts(current)
+
+    def _check_session_conflicts(self, current):
         # A pending proposal need not change any row revision. Never hide it
         # behind a session tombstone, including one created by undo or import.
         if self.conn.execute(
@@ -2261,7 +2057,7 @@ class TrainingService:
             "WHERE session_id=? AND user_id=c.user_id))) LIMIT 1",
             (self.user_id, current["session_uuid"] or str(current["id"]), current["id"], current["id"]),
         ).fetchone():
-            raise TrainingError("此训练还有未解决的冲突，请先核对冲突再确认整场删除")
+            raise TrainingError("此训练还有未解决的冲突，请先核对冲突再确认整场操作")
 
     def delete_session(self, session_id, *, base_revision: int, expected_children=None, event_id=None) -> dict:
         current = self._session(session_id)
@@ -2271,11 +2067,8 @@ class TrainingService:
             if old.get("deleted_at"):
                 raise TrainingError("此训练已经删除，请核对历史")
             self._check_delete_scope(old, expected_children)
-            self.conn.execute(
-                "UPDATE strength_session SET deleted_at=?,revision=revision+1,available_at=? WHERE id=?",
-                (now, now, old["id"]),
-            )
-            return self._session(identity)
+            self._write_entity("session", old, {"deleted_at": now})
+            return self._session(old["id"])
 
         return self._mutate(
             "delete_session",
@@ -2285,7 +2078,7 @@ class TrainingService:
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=lambda: self._session(identity),
+            before=lambda: self._session(current["id"]),
         )
 
     def save_session_as_template(self, session_id, name: str, *, event_id=None) -> dict:
@@ -2339,26 +2132,54 @@ class TrainingService:
             "original_targets": original,
         }
 
+    def _apply_exercise_revision(
+        self, current, *, position, replaced_by_instance_id, replacement_reason
+    ):
+        """An imported action revision may only update its checked local instance."""
+        scope = self._write_scope()
+        if (scope.action != "import_exercise_revision" or scope.kind != "session_exercise"
+                or scope.before is not current or scope.identity != current["id"]):
+            raise TrainingError("导入动作与已核对的事件不符")
+        if type(position) is not int or not 0 <= position < 2**63:
+            raise TrainingError("导入的动作顺序无效")
+        if replaced_by_instance_id is not None and not self.conn.execute(
+            "SELECT 1 FROM training_session_exercise "
+            "WHERE user_id=? AND session_id=? AND id=? AND id<>?",
+            (self.user_id, current["session_id"], replaced_by_instance_id, current["id"]),
+        ).fetchone():
+            raise TrainingError("替换目标与原动作不在同一场训练")
+        self._write_entity("session_exercise", current, {
+            "position": position, "replaced_by_instance_id": replaced_by_instance_id,
+            "replacement_reason": replacement_reason,
+        })
+        return self.get_session_exercise(current["id"])
+
+    def _advance_session_revision(self, current, now):
+        scope = self._write_scope()
+        if (scope.action not in {"add_exercises", "reorder_exercises"}
+                or scope.kind != "session" or scope.identity != current["session_uuid"]
+                or scope.before is not current or scope.recorded != now):
+            raise TrainingError("本次操作未核对该训练的修订")
+        if current.get("deleted_at"):
+            raise TrainingError("本场训练已删除，请重新核对")
+        self._write_entity("session", current, {})
+
     def reorder_exercises(
         self, session_id, ordered_ids: list[str], *, base_revision: int, event_id=None
     ) -> dict:
-        session = self.get_session(session_id)
-        original_ids = {x["id"] for x in session["exercises"] if not x.get("deleted_at")}
-        if len(ordered_ids) != len(original_ids) or set(ordered_ids) != original_ids:
-            raise TrainingError("排序必须恰好包含本会话的全部有效动作")
+        session = self._session(session_id)
         identity = session["session_uuid"] or str(session["id"])
 
         def apply(old, eid, now):
+            # Individual additions need not bump the session revision. Validate
+            # the exact membership under the same lock as the position changes.
+            members = {x["id"]: x for x in old["exercises"] if not x.get("deleted_at")}
+            if len(ordered_ids) != len(members) or set(ordered_ids) != members.keys():
+                raise TrainingError("排序必须恰好包含本会话的全部有效动作")
+            self._advance_session_revision(old, now)
             for position, instance_id in enumerate(ordered_ids):
-                self.conn.execute(
-                    "UPDATE training_session_exercise SET position=?,revision=revision+1 WHERE id=?",
-                    (position, instance_id),
-                )
-            self.conn.execute(
-                "UPDATE strength_session SET revision=revision+1,available_at=? WHERE id=?",
-                (now, session["id"]),
-            )
-            return self.get_session(identity)
+                self._write_entity("session_exercise", members[instance_id], {"position": position})
+            return self.get_session(old["id"])
 
         return self._mutate(
             "reorder_exercises",
@@ -2368,7 +2189,7 @@ class TrainingService:
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=lambda: self._session(identity),
+            before=lambda: self.get_session(session["id"]),
         )
 
     def timer_status(self, session_id, *, as_of=None) -> Optional[dict]:
@@ -2437,719 +2258,6 @@ class TrainingService:
                 )
             return self.timer_status(session["id"], as_of=now)
 
-    def queue_event(self, operation: str, arguments: dict, *, event_id=None) -> dict:
-        """Durably save a local draft event before attempting replay.
-
-        The outbox is a local retry protocol; it does not imply a cloud sync or
-        permission to send health records anywhere.
-        """
-        allowed = {
-            "start_session",
-            "add_exercise",
-            "add_set",
-            "edit_set",
-            "delete_set",
-            "update_session",
-            "delete_session",
-            "create_template",
-            "update_template",
-            "undo_event",
-        }
-        if operation not in allowed:
-            raise TrainingError("此操作不能进入离线队列")
-        identity = event_id or str(uuid4())
-        args = dict(arguments)
-        args["event_id"] = identity
-        if operation == "delete_session" and not args.get("expected_children"):
-            raise TrainingError("删除前请核对本场组数和动作")
-        with self._transaction():
-            old = self.conn.execute(
-                "SELECT * FROM training_outbox WHERE event_id=?", (identity,)
-            ).fetchone()
-            if old:
-                if (
-                    old["user_id"] != self.user_id
-                    or old["arguments_json"] != json_text(args)
-                    or old["operation"] != operation
-                ):
-                    raise TrainingError("离线 event_id 的请求内容不一致")
-                return _decode(old)
-            self.conn.execute(
-                "INSERT INTO training_outbox(event_id,user_id,operation,arguments_json,status,created_at) VALUES(?,?,?,?,'pending',?)",
-                (identity, self.user_id, operation, json_text(args), timestamp()),
-            )
-        return {"event_id": identity, "status": "pending", "operation": operation}
-
-    def replay_outbox(self) -> list[dict]:
-        rows = list(
-            self.conn.execute(
-                "SELECT * FROM training_outbox WHERE user_id=? AND status IN ('pending','failed','conflicted') ORDER BY created_at,rowid",
-                (self.user_id,),
-            )
-        )
-        results = []
-        for row in rows:
-            if row["status"] == "conflicted":
-                conflict = self.conn.execute(
-                    "SELECT resolved_by_event_id FROM training_conflict WHERE event_id=? AND user_id=?",
-                    (row["event_id"], self.user_id),
-                ).fetchone()
-                if conflict is None or conflict["resolved_by_event_id"] is None:
-                    results.append(
-                        {
-                            "event_id": row["event_id"],
-                            "status": "conflicted",
-                            "result": json.loads(row["result_json"]),
-                        }
-                    )
-                    break
-                with self._transaction():
-                    self.conn.execute(
-                        "UPDATE training_outbox SET status='resolved' WHERE event_id=?",
-                        (row["event_id"],),
-                    )
-                continue
-            try:
-                arguments = json.loads(row["arguments_json"])
-                from .offline import apply_deferred
-
-                result = apply_deferred(self, row["operation"], arguments)
-                state = "conflicted" if result.get("status") == "conflicted" else "applied"
-                with self._transaction():
-                    self.conn.execute(
-                        "UPDATE training_outbox SET status=?,attempts=attempts+1,last_error=NULL,result_json=? WHERE event_id=?",
-                        (state, json_text(result), row["event_id"]),
-                    )
-                results.append({"event_id": row["event_id"], "status": state, "result": result})
-                if state == "conflicted":
-                    break
-            except (TrainingError, ValueError, KeyError, TypeError) as exc:
-                with self._transaction():
-                    self.conn.execute(
-                        "UPDATE training_outbox SET status='failed',attempts=attempts+1,last_error=? WHERE event_id=?",
-                        (str(exc), row["event_id"]),
-                    )
-                results.append({"event_id": row["event_id"], "status": "failed", "error": str(exc)})
-                break
-        return results
-
-    def list_outbox(self) -> list[dict]:
-        return [
-            _decode(row)
-            for row in self.conn.execute(
-                "SELECT * FROM training_outbox WHERE user_id=? ORDER BY created_at", (self.user_id,)
-            )
-        ]
-
-    def list_conflicts(self, *, unresolved_only=True) -> list[dict]:
-        sql = "SELECT * FROM training_conflict WHERE user_id=?"
-        if unresolved_only:
-            sql += " AND resolved_by_event_id IS NULL"
-        return [
-            _decode(r) for r in self.conn.execute(sql + " ORDER BY created_at", (self.user_id,))
-        ]
-
-    def resolve_conflict(
-        self, conflict_id: str, *, choice: str, changes=None, event_id=None, expected_revision=None
-    ) -> dict:
-        """Freeze the decision and its accepted row together, including on a lost reply.
-
-        The decision has its own request digest. A proposed edit is a separate
-        entity event in the same transaction, so replay can neither edit twice
-        nor mistake another choice for a retry of the original edit.
-        """
-        request = {"choice": choice, "changes": changes, "expected_revision": expected_revision}
-
-        def decide(_, identity, now):
-            conflict = _decode(self.conn.execute(
-                "SELECT * FROM training_conflict WHERE id=? AND user_id=?",
-                (conflict_id, self.user_id),
-            ).fetchone())
-            if not conflict:
-                raise TrainingError("找不到此冲突")
-            if conflict.get("resolved_by_event_id"):
-                raise TrainingError("此冲突已解决，请重新核对电脑端的记录")
-            if choice not in {"keep_current", "apply_proposed", "merge_explicit"}:
-                raise TrainingError("请明确选择冲突解决方式")
-            kind, entity = conflict["entity_type"], conflict["entity_id"]
-            if kind == "set":
-                current = self.get_set(entity)
-            elif kind == "session":
-                current = self._session(entity)
-            else:
-                current = conflict["current"]
-            if expected_revision is not None and (
-                type(expected_revision) is not int or (current or {}).get("revision") != expected_revision
-            ):
-                raise TrainingError("电脑端又有更新，请核对最新值后重新选择")
-            # Claim just this decision under the write lock. Nested operations
-            # must still see every other pending proposal. Failure rolls it back.
-            self.conn.execute(
-                "UPDATE training_conflict SET resolved_by_event_id=? WHERE id=?",
-                (identity, conflict_id),
-            )
-            result = current or {}
-            if choice != "keep_current":
-                selected = changes if choice == "merge_explicit" else conflict["proposed"]
-                if not isinstance(selected, dict):
-                    raise TrainingError("显式合并必须给出字段")
-                if expected_revision is None and current and any(
-                    current.get(key) != (conflict.get("current") or {}).get(key) for key in selected
-                ):
-                    raise TrainingError("电脑端拟覆盖的字段又有更新，请核对最新值后重新选择")
-                event = self.conn.execute(
-                    "SELECT action FROM training_event WHERE event_id=?", (conflict["event_id"],)
-                ).fetchone()
-                child_id = _uuid(identity, "accepted-change")
-                if event and event["action"] == "import_session_revision":
-                    from .exchange import _apply_session_revision
-
-                    if (choice != "apply_proposed" or current["revision"] != conflict["current_revision"]
-                            or self.child_digest(current["id"]) != selected["child_digest"]):
-                        raise TrainingError("场次或子项已变化，请保留本地并重新核对")
-                    result = _apply_session_revision(self, entity, selected, child_id)
-                elif kind == "session" and event and event["action"] == "update_session":
-                    result = self.update_session(
-                        entity, selected, base_revision=current["revision"], event_id=child_id
-                    )
-                elif kind != "set":
-                    raise TrainingError("此实体请按当前版本显式重新提交")
-                elif event and event["action"] == "import_set_revision":
-                    from .exchange import _apply_source_revision, _matches_local
-
-                    if expected_revision is None and not _matches_local(self, current, conflict["current_revision"]):
-                        raise TrainingError("此组在导入冲突后又有修订，请核对最新记录后再选择")
-                    result = _apply_source_revision(
-                        self,
-                        conflict["entity_id"],
-                        selected,
-                        base_revision=current["revision"],
-                        event_id=child_id,
-                    )
-                elif event and event["action"] == "delete_set":
-                    # The proposal is empty, but deleting hides every field.
-                    if expected_revision is None and current["revision"] != conflict["current_revision"]:
-                        raise TrainingError("这组记录已更新，请核对最新版本后再确认删除")
-                    result = self.delete_set(
-                        conflict["entity_id"], base_revision=current["revision"], event_id=child_id
-                    )
-                elif event and event["action"] == "undo_event":
-                    result = self.undo_event(
-                        selected["original_event_id"],
-                        base_revision=current["revision"],
-                        event_id=child_id,
-                    )
-                elif event and event["action"] == "update_set_target":
-                    result = self.update_set_target(
-                        conflict["entity_id"],
-                        selected["planned"],
-                        base_revision=current["revision"],
-                        event_id=child_id,
-                    )
-                else:
-                    operation = (
-                        self.edit_legacy_set
-                        if event and event["action"] == "edit_legacy_set"
-                        else self.edit_set
-                    )
-                    result = operation(
-                        conflict["entity_id"],
-                        selected,
-                        base_revision=current["revision"],
-                        event_id=child_id,
-                    )
-            if kind in {"session", "set"}:
-                from .exchange import _record_decision
-
-                _record_decision(self, conflict, choice, result)
-            return {**result, "resolution": choice, "conflict_id": conflict_id}
-
-        return self._mutate(
-            "resolve_conflict", "conflict", conflict_id, request, decide,
-            event_id=event_id,
-        )
-
-    def audit_events(self, entity_id=None) -> list[dict]:
-        sql, args = "SELECT * FROM training_event WHERE user_id=?", [self.user_id]
-        if entity_id is not None:
-            sql += " AND entity_id=?"
-            args.append(str(entity_id))
-        return [_decode(r) for r in self.conn.execute(sql + " ORDER BY recorded_at,rowid", args)]
-
-    @staticmethod
-    def _query_window(window_start, window_end):
-        if bool(window_start) != bool(window_end):
-            raise TrainingError("查询窗口必须同时指定起止时间")
-        if not window_start:
-            return None
-        start, end = (datetime.fromisoformat(timestamp(value)) for value in (window_start, window_end))
-        if start >= end:
-            raise TrainingError("查询窗口结束时间必须晚于开始时间")
-        return start, end
-
-    def events_as_of(self, *, cutoff_time, window_start=None, window_end=None,
-                     support_windows=(), required_set_ids=(), _session_ids=None, _share_report_readonly=False,
-                     _summary_projection=False, _replay_only=False):
-        """Read one availability-safe event stream for sets, sessions and plans.
-
-        Any visible revision can nominate a session, but *all* its visible events are
-        replayed, including later moves and tombstones. Old session starts do
-        not hide later completed sets. Required execution/baseline IDs and
-        declared follow-up windows expand support explicitly, without sampling.
-        """
-        cutoff = datetime.fromisoformat(timestamp(cutoff_time))
-        cutoff_time = cutoff.isoformat()
-        window = self._query_window(window_start, window_end)
-        clauses, args = ["user_id=?", "julianday(recorded_at)<=julianday(?)+0.001/86400"], [self.user_id, cutoff_time]
-        if _session_ids is not None:
-            if not _session_ids:
-                return []
-            clauses.append(f"({EVENT_SESSION_SQL}) IN (SELECT value FROM json_each(?))")
-            args.append(json_text(sorted(set(_session_ids))))
-        elif window:
-            windows = {tuple(value.isoformat() for value in window)}
-            for first, last in support_windows:
-                parsed = self._query_window(first, last)
-                if parsed:
-                    windows.add(tuple(value.isoformat() for value in parsed))
-            fields = (f"{EVENT_SESSION_SQL} AS session_id,recorded_at,"
-                      "COALESCE(json_extract(after_json,'$.ended_at'),json_extract(after_json,'$.started_at')) AS support_end,"
-                      "COALESCE(json_extract(after_json,'$.started_at'),json_extract(after_json,'$.ended_at')) AS support_start")
-            # SQLite dates have millisecond precision. Fetch only indexed scalar
-            # metadata first, and check exact time before nominating a session.
-            # A future correction cannot change a past snapshot's support set.
-            candidates = [f"SELECT {fields},0 AS required FROM json_each(?) bounds CROSS JOIN training_event "
-                f"ON user_id=? AND {EVENT_END_SQL}>=julianday(json_extract(bounds.value,'$[0]'))-0.001/86400 "
-                f"AND {EVENT_START_SQL}<=julianday(json_extract(bounds.value,'$[1]'))+0.001/86400 "
-                "WHERE julianday(recorded_at)<=julianday(?)+0.001/86400"]
-            candidate_args = [json_text(sorted(windows)), self.user_id, cutoff_time]
-            if required_set_ids:
-                candidates.append(f"SELECT {fields},1 AS required FROM training_event "
-                    "WHERE user_id=? AND entity_type='set' AND entity_id IN (SELECT value FROM json_each(?)) "
-                    "AND julianday(recorded_at)<=julianday(?)+0.001/86400")
-                candidate_args.extend((self.user_id, json_text(sorted({str(x) for x in required_set_ids})), cutoff_time))
-            parsed_windows = [(datetime.fromisoformat(first), datetime.fromisoformat(last)) for first, last in windows]
-            session_ids = set()
-            for candidate in self.conn.execute(" UNION ALL ".join(candidates), candidate_args):
-                if candidate["session_id"] is None or datetime.fromisoformat(candidate["recorded_at"]) > cutoff:
-                    continue
-                if not candidate["required"]:
-                    first, last = datetime.fromisoformat(candidate["support_start"]), datetime.fromisoformat(candidate["support_end"])
-                    if not any(start <= last < end or (last > start and first < end) for start, end in parsed_windows):
-                        continue
-                session_ids.add(candidate["session_id"])
-            if not session_ids:
-                return []
-            clauses.append(f"({EVENT_SESSION_SQL}) IN (SELECT value FROM json_each(?))")
-            args.append(json_text(sorted(session_ids)))
-        else:
-            clauses.append("entity_type IN ('session','session_exercise','set','conflict')")
-        scope = _REPORT_EVENT_READS.get()
-        active_scope = scope if scope and scope[0] is self.repo else None
-        # total_changes catches this connection's raw writes; data_version
-        # catches other connections. Never retain whole query results inside a
-        # transaction: rollback does not rewind total_changes.
-        cache = active_scope[1] if active_scope and not self.conn.in_transaction else None
-        row_cache = active_scope[2] if active_scope else None
-        key = ((self.data_version(), self.conn.execute("PRAGMA data_version").fetchone()[0],
-                self.conn.total_changes, _summary_projection, _replay_only, tuple(clauses),
-                tuple([args[0], cutoff.astimezone(timezone.utc).isoformat(), *args[2:]]))
-               if cache is not None else None)
-        if cache is not None and key in cache:
-            cache.move_to_end(key)
-            return cache[key] if _share_report_readonly else isolated_copy(cache[key])
-        selected = "SELECT rowid AS event_order,* FROM training_event WHERE " + " AND ".join(clauses)
-        # Keep-current conflict decisions have no session payload. Join their
-        # explicit conflict identity to the already selected original event.
-        sql = ("WITH selected AS (" + selected + ") SELECT * FROM selected UNION ALL "
-               "SELECT e.rowid AS event_order,e.* FROM training_event e "
-               "JOIN training_conflict c ON c.id=e.entity_id AND c.user_id=e.user_id "
-               "WHERE e.user_id=? AND e.entity_type='conflict' "
-               "AND c.event_id IN (SELECT event_id FROM selected) "
-               "AND e.event_id NOT IN (SELECT event_id FROM selected) "
-               "AND julianday(e.recorded_at)<=julianday(?)+0.001/86400")
-        if _summary_projection:
-            # Project the same availability-safe stream, including tombstones,
-            # conflict decisions and nested child snapshots. Summary replay does
-            # not need request/before payloads or complete equipment metadata.
-            fields = ("id", "set_uuid", "session_id", "revision", "set_number", "exercise_name",
-                      "ended_at", "started_at", "completion_state",
-                      "set_type", "session_exercise_id", "deleted_at", "session_status", "sets")
-            projection = ",".join(f"'{name}'," + (
-                "coalesce(json_extract(after_json,'$.sets'),json('[]'))" if name == "sets"
-                else f"json_extract(after_json,'$.{name}')") for name in fields)
-            sql = ("SELECT event_order,event_id,user_id,entity_type,entity_id,action,status,recorded_at,"
-                   f"CASE WHEN after_json IS NOT NULL THEN json_object({projection}) END AS after_json,"
-                   # Only conflicts consume result; skip exact duplicate snapshots.
-                   "CASE WHEN status<>'conflicted' AND result_json=after_json "
-                   "THEN NULL ELSE result_json END AS result_json FROM (" + sql + ")")
-        elif _replay_only:
-            # History/analysis replay consumes final snapshots and conflict
-            # results, never the duplicate request and before payloads.
-            sql = ("SELECT event_order,event_id,user_id,entity_type,entity_id,action,status,recorded_at,"
-                   "after_json,CASE WHEN status<>'conflicted' AND result_json=after_json "
-                   "THEN NULL ELSE result_json END AS result_json FROM (" + sql + ")")
-        rows = [row for row in self.conn.execute(sql, (*args, self.user_id, cutoff_time))
-                if datetime.fromisoformat(row["recorded_at"]) <= cutoff]
-        rows.sort(key=lambda row: (datetime.fromisoformat(row["recorded_at"]), row["event_order"]))
-        if row_cache is None:
-            decoded = [_decode(row) for row in rows]
-        else:
-            decoded = []
-            for row in rows:
-                # Include every selected scalar, not merely an event ID or its
-                # ordering. Direct edits, rollback and projection differences
-                # cannot reuse a differently valued after/result snapshot.
-                row_key = (self.user_id, _summary_projection, _replay_only,
-                           tuple(row.keys()), tuple(row))
-                if row_key in row_cache:
-                    row_cache.move_to_end(row_key)
-                    value = row_cache[row_key]
-                else:
-                    value = _decode(row)
-                    row_cache[row_key] = value
-                    while len(row_cache) > _REPORT_EVENT_ROW_CACHE_LIMIT:
-                        row_cache.popitem(last=False)
-                decoded.append(value)
-        if cache is not None:
-            cache[key] = decoded
-            while len(cache) > 4:
-                cache.popitem(last=False)
-        return isolated_copy(decoded) if active_scope and not _share_report_readonly else decoded
-
-    def history_summary_as_of(self, *, cutoff_time, window_start, window_end):
-        """Minimal calendar facts with the exact normal event replay semantics."""
-        events = self.events_as_of(cutoff_time=cutoff_time, window_start=window_start,
-                                   window_end=window_end, _summary_projection=True)
-        return self.history_as_of(cutoff_time=cutoff_time, window_start=window_start,
-                                  window_end=window_end, _events=events)
-
-    def history_as_of(
-        self,
-        *,
-        cutoff_time: str,
-        condition_key=None,
-        include_incomplete: bool = False,
-        include_deleted: bool = False,
-        include_source_events: bool = False,
-        window_start=None,
-        window_end=None,
-        _events=None,
-    ) -> list[dict]:
-        """Replay only facts and revisions available by the decision cutoff.
-
-        Planned/draft/aborted records remain available when requested for metric
-        denominators. Session tombstones hide all child facts until an undo event;
-        future corrections, deletion, and conflicts never rewrite prior snapshots.
-        """
-        cutoff = datetime.fromisoformat(timestamp(cutoff_time))
-        window = self._query_window(window_start, window_end)
-        events = self.events_as_of(cutoff_time=cutoff_time, window_start=window_start,
-                                  window_end=window_end, _replay_only=True) if _events is None else _events
-        state, sessions, conflicts = {}, {}, {}
-        resolutions = {}
-
-        def save_observation(row, event):
-            state[row["set_uuid"]] = (
-                {**row, "source_training_event_id": event["event_id"],
-                 "source_training_event_at": event["recorded_at"]}
-                if include_source_events else row
-            )
-
-        conflict_ids = [(event.get("result") or {}).get("conflict_id") for event in events
-                        if event["status"] == "conflicted"]
-        for conflict in self.conn.execute(
-            "SELECT id,resolved_by_event_id FROM training_conflict WHERE user_id=? "
-            "AND id IN (SELECT value FROM json_each(?))", (self.user_id, json_text(conflict_ids))
-        ):
-            conflict = dict(conflict)
-            if conflict.get("resolved_by_event_id"):
-                resolutions.setdefault(conflict["resolved_by_event_id"], []).append(conflict["id"])
-        for event in events:
-            if datetime.fromisoformat(event["recorded_at"]) > cutoff:
-                continue
-            row = event.get("after")
-            if event["status"] == "conflicted":
-                result = event.get("result") or {}
-                conflicts[result.get("conflict_id")] = event["entity_id"]
-                continue
-            if event["status"] != "applied" or not isinstance(row, dict):
-                continue
-            if event["entity_type"] == "session" and row.get("id"):
-                sessions[row["id"]] = row
-                for child in row.get("sets", []):
-                    if child.get("set_uuid") and child["set_uuid"] not in state:
-                        save_observation(child, event)
-            elif event["entity_type"] == "session_exercise":
-                for child in row.get("sets", []):
-                    if child.get("set_uuid"):
-                        save_observation(child, event)
-            elif event["entity_type"] == "set" and row.get("set_uuid"):
-                save_observation(row, event)
-                # An independent correction or derived-rest revision does not
-                # resolve a saved user conflict. Only its explicit decision can.
-                for conflict_id in resolutions.get(event["event_id"], []):
-                    conflicts.pop(conflict_id, None)
-            elif event["entity_type"] == "conflict" and event["action"] == "resolve_conflict":
-                conflicts.pop(event["entity_id"], None)
-        conflicting_ids = set(conflicts.values())
-        # A pre-v3 inferred value may have depended on insertion order. Derive
-        # from this cutoff's visible session only, leaving saved events intact.
-        legacy = {r["session_id"] for r in state.values()
-                  if (r.get("rest_derivation") or {}).get("algorithm_version") == "adjacent_endpoints_v2"}
-        if legacy:
-            groups = {sid: [] for sid in legacy}
-            for row in state.values():
-                occurrence = row.get("ended_at") or row.get("started_at")
-                if row["session_id"] in groups and (not occurrence or datetime.fromisoformat(occurrence) <= cutoff):
-                    groups[row["session_id"]].append(row)
-            for group in groups.values():
-                for row, seconds, derivation in infer_rest(group):
-                    state[row["set_uuid"]] = {**row, "rest_actual_s": seconds,
-                                              "rest_derivation": derivation,
-                                              "rest_derivation_json": json_text(derivation)}
-        result = []
-        for row in state.values():
-            session = sessions.get(row["session_id"], {})
-            when = row.get("ended_at") or row.get("started_at")
-            if not when and include_incomplete:
-                when = session.get("started_at")
-            if not when or datetime.fromisoformat(when) > cutoff:
-                continue
-            if window and not window[0] <= datetime.fromisoformat(when) < window[1]:
-                continue
-            if not include_incomplete and row.get("completion_state") != "completed":
-                continue
-            session_deleted = session.get("deleted_at")
-            if not include_deleted and (row.get("deleted_at") or session_deleted):
-                continue
-            if condition_key and row.get("condition_key") != condition_key:
-                continue
-            result.append(
-                {
-                    **row,
-                    "session_deleted_at": session_deleted,
-                    "session_status": session.get("session_status"),
-                    "session_started_at": session.get("started_at"),
-                    "conflicted": row["set_uuid"] in conflicting_ids,
-                }
-            )
-        return sorted(
-            result,
-            key=lambda x: (
-                datetime.fromisoformat(x.get("ended_at") or x.get("started_at") or x["session_started_at"]),
-                x["set_uuid"],
-            ),
-        )
-
-    def record_recommendation(
-        self,
-        candidate: dict,
-        input_snapshot: dict,
-        *,
-        cutoff_time: str,
-        theory_version: str,
-        data_version=None,
-    ) -> dict:
-        required = {
-            "candidate_id",
-            "target_session",
-            "action_kind",
-            "proposed_change",
-            "target_range",
-            "reason_evidence_ids",
-            "eligibility",
-            "uncertainty",
-            "verification_protocol",
-            "followup_window",
-            "rule_version",
-            "user_choice",
-        }
-        missing = required - set(candidate)
-        if missing:
-            raise TrainingError("候选缺少字段: " + ",".join(sorted(missing)))
-        cutoff = timestamp(cutoff_time)
-        if not theory_version:
-            raise TrainingError("必须记录理论版本或明确 none_reviewed")
-        for identity in input_snapshot.get("source_record_ids", []):
-            row = self.get_set(identity)
-            actual_time = row.get("ended_at") or row.get("started_at")
-            if not actual_time or not row.get("available_at"):
-                raise TrainingError("来源记录缺少事件时间或可用时间")
-            if max(
-                datetime.fromisoformat(actual_time), datetime.fromisoformat(row["available_at"])
-            ) > datetime.fromisoformat(cutoff):
-                raise TrainingError("来源记录在建议截止时间之后发生或才可用")
-        frozen = {
-            "candidate": candidate,
-            "input_snapshot": input_snapshot,
-            "cutoff_time": cutoff,
-            "theory_version": theory_version,
-            "data_version": str(data_version if data_version is not None else self.data_version()),
-        }
-        identity = str(candidate["candidate_id"])
-        with self._transaction():
-            old = self.conn.execute(
-                "SELECT * FROM training_recommendation WHERE candidate_id=?", (identity,)
-            ).fetchone()
-            if old:
-                if (
-                    old["user_id"] != self.user_id
-                    or old["candidate_json"] != json_text(candidate)
-                    or old["input_snapshot_json"] != json_text(input_snapshot)
-                    or old["cutoff_time"] != cutoff
-                    or old["theory_version"] != theory_version
-                    or (data_version is not None and old["data_version"] != frozen["data_version"])
-                ):
-                    raise TrainingError("已冻结建议不得重写；请创建新 candidate_id")
-                return _decode(old)
-            from .followup import validate_frozen_window
-            created_at = timestamp()
-            validate_frozen_window(candidate["followup_window"], created_at=created_at)
-            self.conn.execute(
-                "INSERT INTO training_recommendation(candidate_id,user_id,target_session,cutoff_time,data_version,theory_version,rule_version,input_snapshot_json,candidate_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (
-                    identity,
-                    self.user_id,
-                    candidate["target_session"],
-                    cutoff,
-                    frozen["data_version"],
-                    theory_version,
-                    candidate["rule_version"],
-                    json_text(input_snapshot),
-                    json_text(candidate),
-                    created_at,
-                ),
-            )
-            self._invalidate(
-                "recommendation:" + identity,
-                "recommendation",
-                identity,
-                timestamp(),
-                mark_recommendations_stale=False,
-            )
-            return _decode(
-                self.conn.execute(
-                    "SELECT * FROM training_recommendation WHERE candidate_id=?", (identity,)
-                ).fetchone()
-            )
-
-    def recommendation_feedback(
-        self,
-        candidate_id: str,
-        *,
-        user_choice=None,
-        execution_state=None,
-        nonexecution_reason=None,
-        actual_record_ids=None,
-        outcome=None,
-        occurred_at=None,
-        event_id=None,
-    ) -> dict:
-        candidate = self.conn.execute(
-            "SELECT * FROM training_recommendation WHERE candidate_id=? AND user_id=?",
-            (candidate_id, self.user_id),
-        ).fetchone()
-        if candidate is None:
-            raise TrainingError("找不到此建议")
-        if user_choice not in {None, "accepted", "declined", "modified", "deferred"}:
-            raise TrainingError("用户选择无效")
-        if execution_state not in {
-            None,
-            "executed",
-            "partially_executed",
-            "not_executed",
-            "unknown",
-        }:
-            raise TrainingError("执行状态无效")
-        if execution_state == "not_executed" and not nonexecution_reason:
-            raise TrainingError("未执行须记录原因或明确 unknown")
-        actual_record_ids = actual_record_ids or []
-        for identity in actual_record_ids:
-            self.get_set(identity)
-        payload = {
-            "candidate_id": candidate_id,
-            "user_choice": user_choice,
-            "execution_state": execution_state,
-            "nonexecution_reason": nonexecution_reason,
-            "actual_record_ids": actual_record_ids,
-            "outcome": outcome or {},
-            "occurred_at": occurred_at,
-        }
-
-        def apply(old, eid, now):
-            self.conn.execute(
-                "INSERT INTO training_recommendation_feedback(event_id,candidate_id,user_id,user_choice,execution_state,nonexecution_reason,actual_record_ids_json,outcome_json,occurred_at,recorded_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (
-                    eid,
-                    candidate_id,
-                    self.user_id,
-                    user_choice,
-                    execution_state,
-                    nonexecution_reason,
-                    json_text(actual_record_ids),
-                    json_text(outcome or {}),
-                    timestamp(occurred_at) if occurred_at else now,
-                    now,
-                ),
-            )
-            self._invalidate(
-                eid,
-                "recommendation_feedback",
-                candidate_id,
-                now,
-                mark_recommendations_stale=False,
-            )
-            return {**payload, "recorded_at": now}
-
-        with self._transaction():
-            if event_id is None:
-                latest = self.conn.execute("SELECT payload_json,result_json,event_id FROM training_event "
-                    "WHERE user_id=? AND entity_type='recommendation' AND entity_id=? AND action='recommendation_feedback' "
-                    "AND status='applied' ORDER BY recorded_at DESC,rowid DESC LIMIT 1",
-                    (self.user_id, candidate_id)).fetchone()
-                if latest and json.loads(latest["payload_json"]) == payload:
-                    return {**json.loads(latest["result_json"]), "replayed": True}
-                event_id = _uuid(candidate_id, json_text({"previous": latest["event_id"] if latest else None, "payload": payload}))
-            return self._mutate(
-                "recommendation_feedback", "recommendation", candidate_id, payload, apply,
-                event_id=event_id, occurred_at=occurred_at, invalidates=False,
-            )
-
-    def list_recommendations(self, *, cutoff_time=None, window_start=None, window_end=None) -> list[dict]:
-        window = self._query_window(window_start, window_end)
-        if window:
-            window_start, window_end = (value.isoformat() for value in window)
-        cutoff_time = timestamp(cutoff_time) if cutoff_time else None
-        sql, args = "SELECT * FROM training_recommendation WHERE user_id=?", [self.user_id]
-        if window:
-            sql += (" AND candidate_id IN ("
-                "SELECT candidate_id FROM training_recommendation WHERE user_id=? "
-                "AND julianday(created_at)>=julianday(?)-0.001/86400 AND julianday(created_at)<=julianday(?)+0.001/86400 UNION "
-                "SELECT candidate_id FROM training_recommendation_feedback WHERE user_id=? "
-                "AND julianday(occurred_at)>=julianday(?)-0.001/86400 AND julianday(occurred_at)<=julianday(?)+0.001/86400 UNION "
-                "SELECT candidate_id FROM training_recommendation WHERE user_id=? "
-                "AND julianday(json_extract(candidate_json,'$.followup_window.end'))>=julianday(?)-0.001/86400 "
-                "AND julianday(json_extract(candidate_json,'$.followup_window.start'))<=julianday(?)+0.001/86400)")
-            args.extend((self.user_id, window_start, window_end) * 3)
-        if cutoff_time:
-            sql += " AND julianday(created_at)<=julianday(?)+0.001/86400"
-            args.append(cutoff_time)
-        rows = [
-            _decode(r)
-            for r in self.conn.execute(sql + " ORDER BY created_at DESC", args)
-            if not cutoff_time or datetime.fromisoformat(r["created_at"]) <= datetime.fromisoformat(timestamp(cutoff_time))
-        ]
-        for row in rows:
-            row["feedback"] = [
-                _decode(r)
-                for r in self.conn.execute(
-                    "SELECT * FROM training_recommendation_feedback WHERE candidate_id=? AND user_id=? ORDER BY recorded_at",
-                    (row["candidate_id"], self.user_id),
-                )
-            ]
-        return rows
-
     def mapping_preview(self, from_exercise: str, to_exercise: str) -> dict:
         left, right = self.get_exercise(from_exercise), self.get_exercise(to_exercise)
         keys = {"recording_mode", "equipment_type", "default_load_basis", "definition_version"}
@@ -3217,99 +2325,6 @@ class TrainingService:
         """Convenience UI entry; timer never fills actual_rest_s."""
         return self.rest_timer(session_id, "start", target_seconds=target_seconds, at=at)
 
-    def sessions_as_of(self, *, cutoff_time: str, include_deleted: bool = False, _events=None) -> list[dict]:
-        """Availability-safe session metadata, including independently recorded sRPE."""
-        cutoff = datetime.fromisoformat(timestamp(cutoff_time))
-        sessions = {}
-        if _events is None:
-            # Session replay only consumes applied parent revisions. Read their
-            # snapshots directly without deserializing every historical set.
-            rows = self.conn.execute("SELECT rowid,recorded_at,after_json FROM training_event "
-                "WHERE user_id=? AND entity_type='session' AND status='applied' AND "
-                "julianday(recorded_at)<=julianday(?)+0.001/86400", (self.user_id, cutoff.isoformat()))
-            ordered = sorted(rows, key=lambda row: (datetime.fromisoformat(row["recorded_at"]), row["rowid"]))
-            events = ({"entity_type": "session", "status": "applied", "recorded_at": row["recorded_at"],
-                       "after": json.loads(row["after_json"]) if row["after_json"] else None} for row in ordered)
-        else:
-            events = _events
-        for event in events:
-            if event["entity_type"] != "session" or event["status"] != "applied":
-                continue
-            if datetime.fromisoformat(event["recorded_at"]) > cutoff:
-                continue
-            row = event.get("after")
-            if isinstance(row, dict) and row.get("id"):
-                sessions[row["id"]] = row
-        return [
-            row
-            for row in sessions.values()
-            if row.get("started_at")
-            and datetime.fromisoformat(row["started_at"]) <= cutoff
-            and (include_deleted or not row.get("deleted_at"))
-        ]
-
-    def session_as_of(self, session_id, *, cutoff_time: str, include_deleted: bool = False,
-                      _events=None, _share_report_readonly=False) -> dict:
-        """Reconstruct session, exercise definitions/conditions and set targets.
-
-        Never resolve historical objects through today's catalog or targets.
-        Session events may contain full nested snapshots (start, reorder, undo);
-        later visible exercise/set events supersede those snapshots in order.
-        """
-        if _events is None:
-            key = self.conn.execute("SELECT id FROM strength_session WHERE user_id=? AND "
-                "(id=? OR session_uuid=?)", (self.user_id, session_id, str(session_id))).fetchone()
-            events = self.events_as_of(cutoff_time=cutoff_time, _session_ids=[key[0]] if key else None,
-                                       _share_report_readonly=True, _replay_only=True)
-        else:
-            cutoff = datetime.fromisoformat(timestamp(cutoff_time))
-            events = [event for event in _events if event["user_id"] == self.user_id
-                      and datetime.fromisoformat(event["recorded_at"]) <= cutoff]
-        visible = self.sessions_as_of(cutoff_time=cutoff_time, include_deleted=include_deleted, _events=events)
-        session = next((row for row in visible if str(session_id) in
-                        {str(row["id"]), str(row.get("session_uuid"))}), None)
-        if session is None:
-            raise TrainingError("该训练在截止时点不可见或已删除")
-        instances, known_sets = {}, {}
-        for event in events:
-            row = event.get("after")
-            if event["status"] != "applied" or not isinstance(row, dict):
-                continue
-            if event["entity_type"] == "session" and row.get("id") == session["id"]:
-                for item in row.get("exercises", []):
-                    instances[item["id"]] = item
-                for child in row.get("sets", []):
-                    known_sets[child["set_uuid"]] = child
-            elif event["entity_type"] == "session_exercise" and row.get("session_id") == session["id"]:
-                if event["action"] == "replace_exercise" and (previous := instances.get(event["entity_id"])):
-                    instances[event["entity_id"]] = {**previous, "replaced_by_instance_id": row["id"],
-                        "replacement_reason": row.get("replacement_reason"), "revision": previous["revision"] + 1}
-                instances[row["id"]] = row
-                for child in row.get("sets", []):
-                    known_sets[child["set_uuid"]] = child
-            elif event["entity_type"] == "set" and row.get("session_id") == session["id"]:
-                known_sets[row["set_uuid"]] = row
-        # A target can already be visible although its planned/entered execution
-        # time is future. This is the object/plan view; scientific observations
-        # still go through history_as_of's independent event-time checks.
-        sets = list(known_sets.values())
-        exercises = []
-        for item in instances.values():
-            rows = [row for row in sets if row.get("session_exercise_id") == item["id"]]
-            rows.sort(key=lambda row: (row["set_number"], row["id"]))
-            exercises.append({**item, "sets": rows})
-        exercises.sort(key=lambda item: (item["position"], item["id"]))
-        result = {**session, "exercises": exercises, "sets": sets,
-                  "snapshot_cutoff": timestamp(cutoff_time)}
-        scope = _REPORT_EVENT_READS.get()
-        # Only audited read-only goal consumers may borrow the report's replay
-        # inputs. Public results retain isolation, including during savepoints.
-        if scope and scope[0] is self.repo:
-            if _share_report_readonly and not self.conn.in_transaction:
-                return result
-            return isolated_copy(result)
-        return result
-
     def check_session_review_option(self, payload, *, current_session_id, context_id=None, event_id=None):
         """Record a deliberate review of one exact change, without writing any plan."""
         from .review_option import resolve_review_option
@@ -3367,10 +2382,7 @@ class TrainingService:
                 self._set_parent(old)
             if old.get("completion_state") not in {"draft", "in_progress"}:
                 raise TrainingError("已完成或中止组的当时目标不可事后重写")
-            self.conn.execute(
-                "UPDATE strength_set SET planned_json=?,revision=revision+1,available_at=? WHERE id=?",
-                (json_text(target), now, old["id"]),
-            )
+            self._write_entity("set", old, {"planned_json": json_text(target)})
             return self.get_set(identity)
 
         return self._mutate(
@@ -3381,7 +2393,7 @@ class TrainingService:
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=lambda: self.get_set(identity),
+            before=lambda: self.get_set(original["id"]),
         )
 
     def update_condition(
@@ -3427,29 +2439,22 @@ class TrainingService:
                                preserve_time=True, condition=snapshot)
             if mapping is not None:
                 snapshot["reviewed_anatomy_snapshot"] = mapping
-            self.conn.execute(
-                "UPDATE training_session_exercise SET condition_json=?,condition_key=?,comparability_status=?,revision=revision+1 WHERE id=?",
-                (
-                    json_text(snapshot),
-                    snapshot["condition_key"],
-                    snapshot["comparability_status"],
-                    session_exercise_id,
-                ),
-            )
-            self.conn.execute(
-                "UPDATE strength_set SET condition_json=?,condition_key=?,comparability_status=?,load_basis=?,side=?,range_of_motion=?,repetition_semantics=?,revision=revision+1,available_at=? WHERE session_exercise_id=? AND deleted_at IS NULL",
-                (
-                    json_text(snapshot),
-                    snapshot["condition_key"],
-                    snapshot["comparability_status"],
-                    snapshot["load_basis"],
-                    snapshot.get("side"),
-                    snapshot.get("rom_protocol"),
-                    snapshot.get("repetition_semantics"),
-                    now,
-                    session_exercise_id,
-                ),
-            )
+            conditions = {
+                "condition_json": json_text(snapshot),
+                "condition_key": snapshot["condition_key"],
+                "comparability_status": snapshot["comparability_status"],
+            }
+            self._write_entity("session_exercise", old, conditions)
+            child_conditions = {
+                **conditions,
+                "load_basis": snapshot["load_basis"],
+                "side": snapshot.get("side"),
+                "range_of_motion": snapshot.get("rom_protocol"),
+                "repetition_semantics": snapshot.get("repetition_semantics"),
+            }
+            for row in old["sets"]:
+                if not row.get("deleted_at"):
+                    self._write_entity("set", row, child_conditions)
             return self.get_session_exercise(session_exercise_id)
 
         return self._mutate(
@@ -3496,9 +2501,8 @@ class TrainingService:
                         # Skipping an unstarted slot solely to replace its action
                         # is a plan change, not a new observed performance.
                         selection = {**(row.get("reference_selection") or {}), "replacement_before_start_event_id": eid}
-                        self.conn.execute("UPDATE strength_set SET reference_selection_json=? WHERE id=?",
-                            (json_text(selection), row["id"]))
-                    self.edit_set(
+                        self._write_entity("set", row, {"reference_selection_json": json_text(selection)})
+                    skipped = self.edit_set(
                         row["id"],
                         {
                             "completion_state": "skipped",
@@ -3508,6 +2512,8 @@ class TrainingService:
                         base_revision=row["revision"],
                         event_id=_uuid(eid, "skip:" + str(row["id"])),
                     )
+                    if skipped["status"] != "saved":
+                        raise TrainingError("待替换的原组已变化，请重新核对")
             # Replacing the action does not by itself replace the stated goal.
             prior = old.get("planned") or {}
             inherited_goals = {key: prior[key] for key in OUTCOME_PLAN_FIELDS if key in prior}
@@ -3521,10 +2527,9 @@ class TrainingService:
                 replaced_from=old["catalog_id"],
                 reason=reason,
             )
-            self.conn.execute(
-                "UPDATE training_session_exercise SET replaced_by_instance_id=?,replacement_reason=?,revision=revision+1 WHERE id=?",
-                (identity, reason, session_exercise_id),
-            )
+            self._write_entity("session_exercise", old, {
+                "replaced_by_instance_id": identity, "replacement_reason": reason,
+            })
             for index, target in enumerate(normalized.get("sets", [])):
                 self._insert_set(identity, _uuid(eid, "draft:" + str(index)), {}, target, now)
             return self.get_session_exercise(identity)

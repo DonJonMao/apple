@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import sqlite3
 
+from .publication import source_publication_time
+
 EVENT_END_SQL = "julianday(COALESCE(json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at')))"
 EVENT_START_SQL = "julianday(COALESCE(json_extract(payload_json,'$.start_utc'),json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at')))"
 CANONICAL_TYPE_SQL = "json_extract(payload_json,'$.canonical_type')"
@@ -22,13 +24,15 @@ def latest_visible_source(repo, table, cutoff_time, *, canonical_types=(), befor
     cutoff_us = _instant_microseconds(cutoff_time)
     before = before or cutoff_time
     event_text = "COALESCE(json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at'))"
+    visible = source_publication_time(repo.conn, "current")
+    newer = source_publication_time(repo.conn, "newer")
     clauses = ["table_name=?", f"{EVENT_END_SQL}<=julianday(?)+0.001/86400",
-               f"healthzip_instant_us({event_text})<?", "healthzip_instant_us(available_at)<=?",
+               f"healthzip_instant_us({event_text})<?", f"healthzip_instant_us({visible})<=?",
                "COALESCE(json_extract(payload_json,'$.record_status'),'active')='active'",
-               """NOT EXISTS (SELECT 1 FROM source_revision AS newer
+               f"""NOT EXISTS (SELECT 1 FROM source_revision AS newer
                     WHERE newer.table_name=current.table_name AND newer.record_id=current.record_id
                       AND newer.revision_id>current.revision_id
-                      AND healthzip_instant_us(newer.available_at)<=?)"""]
+                      AND healthzip_instant_us({newer})<=?)"""]
     args = [table, before, _instant_microseconds(before), cutoff_us, cutoff_us]
     if canonical_types:
         clauses.append(CANONICAL_TYPE_SQL + " IN (" + ",".join("?" for _ in canonical_types) + ")")
@@ -37,7 +41,7 @@ def latest_visible_source(repo, table, cutoff_time, *, canonical_types=(), befor
         clauses.append("COALESCE(json_extract(payload_json,'$.source_name'),json_extract(payload_json,'$.source_bundle_id'),json_extract(payload_json,'$.source')) IN (" + ",".join("?" for _ in sources) + ")")
         args.extend(sources)
     index = TYPE_EVENT_INDEX if canonical_types else "source_revision_event_window"
-    rows = repo.rows("SELECT payload_json,available_at FROM source_revision AS current INDEXED BY " + index +
+    rows = repo.rows(f"SELECT payload_json,{visible} AS available_at FROM source_revision AS current INDEXED BY " + index +
                     " WHERE " + " AND ".join(clauses) + f" ORDER BY {EVENT_END_SQL} DESC LIMIT 1", args)
     return {**json.loads(rows[0]["payload_json"]), "available_at": rows[0]["available_at"]} if rows else None
 
@@ -195,7 +199,8 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
     index = " INDEXED BY source_revision_type_window" if canonical_types else ""
     candidate = "SELECT DISTINCT record_id FROM source_revision" + index + " WHERE " + " AND ".join(clauses)
     query_started = perf_counter()
-    rows = repo.rows("SELECT revision_id,record_id,available_at,payload_json,temporal_provenance FROM source_revision "
+    visible = source_publication_time(repo.conn)
+    rows = repo.rows(f"SELECT revision_id,record_id,{visible} AS available_at,payload_json,temporal_provenance FROM source_revision "
                      "WHERE table_name=? AND record_id IN (" + candidate + ") "
                      "AND julianday(available_at)<=julianday(?)+0.001/86400 ORDER BY record_id,revision_id DESC",
                      (table, *args, cutoff_time))
@@ -203,7 +208,7 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
     output = []
     seen = set()
     for row in rows:
-        if when(row["available_at"]) > cutoff or row["record_id"] in seen:
+        if row["available_at"] is None or when(row["available_at"]) > cutoff or row["record_id"] in seen:
             continue
         seen.add(row["record_id"])
         payload = json.loads(row["payload_json"])

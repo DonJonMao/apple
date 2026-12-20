@@ -5,6 +5,7 @@ from contextlib import closing
 from healthzip.analytics.body_metrics import analyze_questions
 from healthzip.db.repository import Repository
 from healthzip.workflows.period_report import create_report, load_report
+from tests.synthetic_arrival import fixture_sql
 
 START = "2024-09-09T00:00:00+08:00"
 END = "2024-09-12T00:00:00+08:00"
@@ -22,7 +23,7 @@ def record(repo, kind, value, *, table="health_sample", identity=1, unit="count"
         row.update(fatigue=value, notes="已填写的背景", recorded_at=at)
     if kind in {"high_hr_event", "menstrual_flow"}:
         row.update(category_value="recorded", normalized_value=None)
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES(?,?,?,?,'synthetic')",
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES(?,?,?,?,'synthetic')",
                       (table, identity, at, json.dumps(row)))
     repo.conn.commit()
 

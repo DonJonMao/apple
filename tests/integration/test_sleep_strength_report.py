@@ -9,6 +9,7 @@ from healthzip.db.repository import Repository
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import audit_bundle, read_multi_period, reconstruct_report
 from tests.sleep_strength_fixture import CUTOFF, make_sleep_strength
+from tests.synthetic_arrival import fixture_sql
 
 
 @pytest.mark.parametrize("period", ["week", "month"])
@@ -54,7 +55,7 @@ def test_normal_frozen_report_answers_sleep_question_and_reconstructs(tmp_path, 
         row = repo.one("SELECT * FROM source_revision WHERE table_name='health_sample' ORDER BY revision_id LIMIT 1")
         changed = json.loads(row["payload_json"])
         changed["category_value"] = "HKCategoryValueSleepAnalysisAwake"
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES(?,?,?,?,?)",
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES(?,?,?,?,?)",
             ("health_sample", row["record_id"], "2026-11-23T08:00:00+08:00", json.dumps(changed), "synthetic_late_correction"))
         repo.conn.commit()
         assert load_report(repo, report["report_id"]) == original

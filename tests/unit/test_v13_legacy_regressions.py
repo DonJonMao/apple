@@ -9,6 +9,7 @@ from healthzip.db.repository import Repository
 from healthzip.db.temporal_schema import samples_as_of
 from healthzip.strength_log import save_strength_log
 from healthzip.temporal import sleep_nights
+from tests.synthetic_arrival import fixture_sql
 
 
 def sample(repo, typ, value, day, *, category=None, end=None):
@@ -52,12 +53,12 @@ def test_source_revision_preserves_original_cutoff_after_edit_and_delete(tmp_pat
     sample(repo, "resting_heart_rate_bpm", 60, event)
     original = dict(repo.one("SELECT * FROM source_revision ORDER BY revision_id LIMIT 1"))
     # Freeze an explicit deterministic knowledge-time boundary (not event time).
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-01T00:00:00Z'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-01T00:00:00Z'")
     repo.conn.execute("UPDATE health_sample SET normalized_value=62")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-03T00:00:00Z' WHERE revision_id>?", (original["revision_id"],))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-03T00:00:00Z' WHERE revision_id>?", (original["revision_id"],))
     assert samples_as_of(repo, "2026-11-02T00:00:00Z")[0]["normalized_value"] == 60
     repo.conn.execute("UPDATE health_sample SET record_status='deleted'")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-05T00:00:00Z' WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-05T00:00:00Z' WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)")
     assert samples_as_of(repo, "2026-11-04T00:00:00Z")[0]["normalized_value"] == 62
     assert samples_as_of(repo, "2026-11-06T00:00:00Z") == []
     repo.close()

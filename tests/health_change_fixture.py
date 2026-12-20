@@ -8,6 +8,7 @@ from unittest.mock import patch
 from healthzip.db.repository import Repository
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
+from tests.synthetic_arrival import fixture_sql, training_time
 
 CUTOFF = "2026-11-22T00:00:00+08:00"
 
@@ -29,7 +30,7 @@ def create_health_change_fixture(path):
                "start_original": start.isoformat(), "end_original": end.isoformat(),
                "metadata_json": json.dumps(metadata or {}), "category_value": category,
                "record_status": "active"}
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                           "VALUES('health_sample',?,?,?,'synthetic_acceptance')",
                           (count, end.isoformat(), json.dumps(row)))
 
@@ -58,7 +59,7 @@ def create_health_change_fixture(path):
                 category="HKCategoryValueSleepAnalysisAsleepREM")
     subjective = {"id": 1, "day": "2026-11-20", "fatigue": 7, "notes": "合成自报：近期训练后疲劳",
                   "record_status": "active", "observed_at": "2026-11-20T20:00:00+08:00"}
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                       "VALUES('subjective_log',1,?,?,'synthetic_acceptance')",
                       (subjective["observed_at"], json.dumps(subjective)))
     repo.conn.commit()
@@ -67,7 +68,9 @@ def create_health_change_fixture(path):
     for day, sets in ((17, 2), (10, 2), (5, 4), (2, 4)):
         at = cutoff - timedelta(days=day) + timedelta(hours=17)
         recorded = (at + timedelta(hours=1)).isoformat()
-        with patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else recorded):
+        with patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else recorded), patch(
+            "healthzip.db.publication._publication_time", training_time
+        ):
             session = service.start_session("合成验收训练", started_at=at.isoformat())
             exercise = service.add_exercise(session["id"], "psa.ex.barbell_bench_press",
                 {"load_basis": "external_total_kg", "load_basis_confirmed": True})

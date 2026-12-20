@@ -742,7 +742,7 @@ def _repeat_records(service, reliability, window):
             design = (row.get("planned") or {}).get("repeat_measurement_design_id")
             if (identity in ids and design and row.get("completion_state") == "draft"
                     and not row.get("started_at") and not row.get("ended_at") and not row.get("deleted_at")):
-                registrations[identity].append({"at": instant(event["recorded_at"]), "design_id": design,
+                registrations[identity].append({"at": instant(event["published_at"]), "design_id": design,
                                                 "event_id": event["event_id"]})
     return {identity: {**row, "repeat_preregistrations": registrations[identity]}
             for row in service.history_as_of(cutoff_time=window.cutoff_time, include_source_events=True, _events=events)

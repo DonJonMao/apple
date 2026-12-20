@@ -8,6 +8,7 @@ import pytest
 from healthzip.db.repository import Repository
 from healthzip.training import TrainingService
 from healthzip.training.offline import apply_event_batch
+from healthzip.training.offline_basis import observe_deferred
 
 
 def test_commit_failure_releases_writer_and_same_event_can_retry(tmp_path):
@@ -27,6 +28,7 @@ def test_commit_failure_releases_writer_and_same_event_can_retry(tmp_path):
             event_id="correct-reps",
             arguments=dict(set_id=uid, base_revision=row["revision"], changes={"reps": 10}),
         )
+        event["arguments"]["expected_basis"] = observe_deferred(svc, "edit_set", event["arguments"])
         version = svc.data_version()
 
         def reject_commit(op, name, *_):

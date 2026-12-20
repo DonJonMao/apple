@@ -11,6 +11,7 @@ from threading import Lock
 
 from healthzip.ai.consent import ConsentGrant
 from healthzip.analytics.cache import cached
+from healthzip.db.publication import report_publication_time, training_publication_time
 from healthzip.science.contracts import canonical_hash, instant
 
 VERSION = "muscle-judgment-issuance-10"
@@ -101,8 +102,9 @@ def _report_judgment_previews(repo, cutoff, targets, user_id):
     # content-only manifest can point directly to its target details instead.
     member = "COALESCE(legacy.payload_json,j.value)"
     projection = judgment_prior_projection(member)
+    published = report_publication_time(repo.conn, "r")
     return repo.conn.execute(
-        f"""SELECT r.report_id AS identity,r.created_at AS recorded_at,'report' AS kind,
+        f"""SELECT r.report_id AS identity,{published} AS recorded_at,'report' AS kind,
                    {projection} AS entry,json_extract(j.value,'$.$frozen_object') AS legacy_ref
             FROM joint_period_report r
             LEFT JOIN report_content_object h ON h.user_id=r.user_id AND
@@ -217,23 +219,24 @@ def _withdrawn_originals(repo, missing, prior_cutoff, cutoff, user_id):
     if not missing:
         return []
 
+    published = training_publication_time(repo.conn)
     rows = repo.rows(
-        "SELECT rowid,entity_id,event_id,recorded_at,after_json FROM training_event WHERE user_id=? "
+        f"SELECT rowid,entity_id,event_id,recorded_at,{published} AS published_at,after_json FROM training_event WHERE user_id=? "
         "AND entity_type='set' AND status='applied' AND entity_id IN (SELECT value FROM json_each(?)) "
-        "AND julianday(recorded_at)>=julianday(?) AND julianday(recorded_at)<=julianday(?)",
+        "AND julianday(published_at)>=julianday(?) AND julianday(published_at)<=julianday(?)",
         (user_id, dumps(sorted(missing)), prior_cutoff, cutoff))
     start, end = instant(prior_cutoff), instant(cutoff)
     checked, result = set(), []
-    for row in sorted(rows, key=lambda item: (instant(item["recorded_at"]), item["rowid"]), reverse=True):
+    for row in sorted(rows, key=lambda item: (instant(item["published_at"]), item["rowid"]), reverse=True):
         identity = row["entity_id"]
-        if identity in checked or not start < instant(row["recorded_at"]) <= end:
+        if identity in checked or not start < instant(row["published_at"]) <= end:
             continue
         checked.add(identity)
         current = loads(row["after_json"] or "{}")
         if current and (current.get("deleted_at") or current.get("set_type") != "work"
                         or current.get("completion_state") != "completed"):
             result.append({"set_uuid": identity, "event_id": row["event_id"], "recorded_at": row["recorded_at"],
-                           "set_revision": current.get("revision"), "change_kind": "withdrawn"})
+                           "published_at": row["published_at"], "set_revision": current.get("revision"), "change_kind": "withdrawn"})
     return result
 
 
@@ -242,7 +245,8 @@ def _changes_since(repo, case, prior, user_id):
     versions = {row.get("id"): row.get("revision") for row in originals.values() if row.get("id")}
     prior_cutoff = prior["scope"]["cutoff_time"]
     cutoff = instant(prior_cutoff)
-    receipts = [row for row in case.get("target_attribution_changes", ()) if instant(row["recorded_at"]) > cutoff]
+    receipts = [row for row in case.get("target_attribution_changes", ())
+                if instant(row.get("published_at") or row["recorded_at"]) > cutoff]
     incoming = {row["set_uuid"]: row for row in receipts if row["change_kind"] == "moved_in"}
     changed = []
     for point in case["points"]:

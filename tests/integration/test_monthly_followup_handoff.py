@@ -139,7 +139,11 @@ def _save_state(repo, at, **values):
 
         repo.conn.create_function("strftime", 2, stamp)
         try:
-            with patch("healthzip.state_log.datetime", _clock(at)):
+            from healthzip.training.history_candidates import _instant_microseconds
+
+            with patch("healthzip.state_log.datetime", _clock(at)), patch(
+                "healthzip.db.publication._publication_time", return_value=(at, _instant_microseconds(at))
+            ):
                 save_state(repo, **values)
         finally:
             repo.conn.create_function("strftime", 2, None)

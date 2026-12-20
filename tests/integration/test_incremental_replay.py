@@ -39,7 +39,8 @@ def test_file_retry_and_repair_leave_newer_facts_intact(tmp_path, ext, remove):
     expected = [] if remove else [("phone_export:x", 85)]
     db = tmp_path / "db"
     with closing(Repository(db)) as repo:
-        result = sync_folder(tmp_path, repo)
+        # This fixture explicitly defines 01 then 02 as a producer-ordered feed.
+        result = sync_folder(tmp_path, repo, ordered=True)
         assert [row["status"] for row in result["batches"]] == ["partial_failed", "completed"]
         assert active(repo) == expected
         before = repo.one("SELECT COUNT(*) FROM source_revision")[0]
@@ -61,7 +62,7 @@ def test_rechecking_old_jsonl_does_not_resurrect_deleted_record(tmp_path, reason
     write(first, {"samples": [sample(79)]}, {"samples": [sample(80)]})
     write(second, {"deleted": [{"id": "x"}]})
     with closing(Repository(tmp_path / "db")) as repo:
-        scan = sync_folder(tmp_path, repo)
+        scan = sync_folder(tmp_path, repo, ordered=True)
         assert active(repo) == []
         assert [b["status"] for b in scan["batches"]] == ["completed"] * 3
         before = repo.one("SELECT COUNT(*) FROM source_revision")[0]
@@ -127,9 +128,9 @@ def test_jsonl_legacy_receipts_only_cover_previously_seen_lines(tmp_path):
     first = tmp_path / "01.jsonl"
     write(first, {"samples": [sample(79)]}, {"samples": [sample(80)]})
     with closing(Repository(tmp_path / "db")) as repo:
-        def scan():
-            return import_jsonl_file(first, repo, source_name="watch", rescan=True)
-        scan()
+        def scan(*, ordered=False):
+            return import_jsonl_file(first, repo, source_name="watch", rescan=True, ordered=ordered)
+        scan(ordered=True)
         # Existing installations stored the path without the line position.
         with repo.transaction():
             repo.conn.execute("UPDATE import_batch SET source_ref=file_name")
@@ -148,7 +149,7 @@ def test_same_path_real_changes_can_return_to_an_earlier_value(tmp_path):
     with closing(Repository(tmp_path / "db")) as repo:
         for value in (80, 85, 80):
             write(path, {"samples": [sample(value)]})
-            assert sync_folder(tmp_path, repo)["status"] == "completed"
+            assert sync_folder(tmp_path, repo, ordered=True)["status"] == "completed"
             assert active(repo) == [("phone_export:x", value)]
         assert repo.count("health_sample") == 3
 

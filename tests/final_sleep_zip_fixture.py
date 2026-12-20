@@ -1,10 +1,13 @@
 """Standard synthetic Apple XML and ordinary training events for F4."""
+from contextlib import contextmanager
+from datetime import datetime
 from unittest.mock import patch
 from zipfile import ZipFile
 
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
 from tests.product_refresh_fixture import CONDITION, EXERCISE
+from tests.synthetic_arrival import publication_at
 
 BEFORE = "2026-11-17T18:05:00+08:00"
 SAVED = "2026-11-17T18:10:00+08:00"
@@ -44,16 +47,28 @@ def complete_training(repo, *, day=17):
     return session, actual
 
 
-def declaration_app(path, *, clock=SAVED):
+@contextmanager
+def confirmation_clock(click, published_at=None):
+    """Simulate the UI event and SQLite acknowledgement as distinct instants."""
+    from healthzip.training.history_candidates import _instant_microseconds
+
+    at = published_at or click
+    assert _instant_microseconds(at) >= _instant_microseconds(click)
+    with patch("healthzip.ui.sleep_selection._now", return_value=datetime.fromisoformat(click)), \
+            publication_at(at):
+        yield
+
+
+def declaration_app(path, *, clock=SAVED, published_at=None):
     from streamlit.testing.v1 import AppTest
 
     return AppTest.from_string(
-        "from datetime import datetime\nfrom unittest.mock import patch\n"
+        "from tests.final_sleep_zip_fixture import confirmation_clock\n"
         "from healthzip.db.repository import Repository\n"
         "from healthzip.analytics.v13 import analyze\n"
         "from healthzip.ui.sleep_selection import render_sleep_selection\n"
         f"repo=Repository({str(path)!r})\n"
-        f"with patch('healthzip.ui.sleep_selection._now',return_value=datetime.fromisoformat({clock!r})):\n"
+        f"with confirmation_clock({clock!r}, {published_at!r}):\n"
         f" render_sleep_selection(repo,analyze(repo,cutoff_time={clock!r},timezone_name={ZONE!r}))\nrepo.close()"
     ).run(timeout=30)
 

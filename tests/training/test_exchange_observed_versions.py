@@ -1,5 +1,7 @@
 """Version numbers order one copy, never all files made from a backup."""
 
+import csv
+import json
 from contextlib import ExitStack, closing
 
 import pytest
@@ -138,6 +140,24 @@ def test_equal_revision_and_value_cannot_hide_an_earlier_fork(copies, operation)
         assert len(target.list_conflicts()) == 1
 
 
+def without_predecessors(path):
+    if path.suffix == ".json":
+        bundle = json.loads(path.read_text())
+        bundle.pop("source_events")
+        path.write_text(json.dumps(bundle))
+    else:
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        for row in rows:
+            instance = json.loads(row["instance_json"])
+            instance.pop("source_bases")
+            row["instance_json"] = json.dumps(instance)
+        with path.open("w", encoding="utf-8-sig", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+
+
 @pytest.mark.parametrize("operation", ["reorder", "replace"])
 @pytest.mark.parametrize("fmt", ["csv", "json"])
 def test_unprovable_instance_change_is_visible_and_rolls_back_the_session(tmp_path, operation, fmt):
@@ -158,11 +178,19 @@ def test_unprovable_instance_change_is_visible_and_rolls_back_the_session(tmp_pa
                 base_revision=second["revision"],
             )
         a.end_session(sid)
+        without_predecessors(export_training(src, path))
         for _ in range(2):
-            receipt = import_training(dst, export_training(src, path))
+            receipt = import_training(dst, path)
             assert receipt["invalid"] == 1 and not receipt["new"]
             assert "本场未导入" in receipt["errors"][0]["reason"]
             assert not TrainingService(dst).get_session(sid)["sets"]
+        target = TrainingService(dst)
+        (conflict,) = target.list_conflicts()
+        target.resolve_conflict(conflict["id"], choice="apply_proposed")
+        assert not target.list_conflicts()
+        (actual,) = target.get_session(sid)["sets"]
+        assert actual["reps"] == 10 and actual["pain_flag"]
+        assert not import_training(dst, path)["new"]
 
 
 def test_old_receipt_without_parent_history_cannot_authorize_a_convergent_fork(copies):

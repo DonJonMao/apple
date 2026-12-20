@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from statistics import median
 from zoneinfo import ZoneInfo
 
+from healthzip.db.publication import action_visibility, feedback_visibility
 from healthzip.science.body_catalog import METRIC_CATALOG
 from healthzip.science.contracts import canonical_hash, instant
 
@@ -345,11 +346,43 @@ def select_action(repo, question, action_text, review_due, *, source_filter=(), 
     return identity
 
 
+def actions_as_of(repo, cutoff_time, *, action_id=None, recent=False):
+    """One SQLite snapshot for a choice and its latest visible response.
+
+    User timestamps order choices and responses. A delayed earlier response
+    cannot be seen before publication or displace a newer user decision.
+    """
+    cutoff = instant(cutoff_time).isoformat()
+    visible, action_args = action_visibility(repo.conn, cutoff, "a")
+    feedback_visible, feedback_args = feedback_visibility(repo.conn, cutoff, "candidate")
+    scope = " AND a.action_id=?" if action_id is not None else ""
+    order = ("ORDER BY healthzip_instant_us(a.selected_at) DESC,a.action_id LIMIT 100" if recent
+             else "ORDER BY healthzip_instant_us(a.selected_at),a.action_id")
+    rows = repo.rows(f"""SELECT a.*, e.rowid AS sequence, e.event_id, e.recorded_at, e.status,
+                                e.notes, e.result_json, e.execution_json
+        FROM review_action a LEFT JOIN review_action_event e ON e.rowid=(
+            SELECT candidate.rowid FROM review_action_event candidate
+            WHERE candidate.action_id=a.action_id AND {feedback_visible}
+              AND healthzip_instant_us(candidate.recorded_at)<=healthzip_instant_us(?)
+            ORDER BY healthzip_instant_us(candidate.recorded_at) DESC,candidate.rowid DESC LIMIT 1)
+        WHERE a.user_id='local' AND {visible}
+          AND healthzip_instant_us(a.selected_at)<=healthzip_instant_us(?) {scope} {order}""",
+        (*feedback_args, cutoff, *action_args, cutoff, *((action_id,) if action_id is not None else ())))
+    for raw in rows:
+        action = dict(raw)
+        feedback = {key: action.pop(key) for key in
+                    ("sequence", "event_id", "recorded_at", "status", "notes", "result_json", "execution_json")}
+        action["feedback"] = {**feedback, "action_id": action["action_id"]} if feedback["sequence"] is not None else None
+        yield action
+
+
 def list_actions(repo):
-    rows = repo.rows("SELECT a.*,e.status,e.notes,e.result_json,e.execution_json,e.recorded_at AS feedback_at FROM review_action a "
-        "LEFT JOIN review_action_event e ON e.rowid=(SELECT rowid FROM review_action_event WHERE action_id=a.action_id ORDER BY julianday(recorded_at) DESC,rowid DESC LIMIT 1) "
-        "WHERE a.user_id='local' ORDER BY a.selected_at DESC LIMIT 100")
-    return [dict(row) for row in rows]
+    result = []
+    for action in actions_as_of(repo, datetime.now(timezone.utc), recent=True):
+        feedback = action.pop("feedback") or {}
+        result.append({**action, "feedback_at": feedback.get("recorded_at"),
+                       **{key: feedback.get(key) for key in ("status", "notes", "result_json", "execution_json")}})
+    return result
 
 
 def _identity(row):
@@ -494,13 +527,10 @@ def evaluate_action(repo, action, *, end, cutoff, timezone_name=None, version=No
 
 
 def followup(repo, action_id, *, cutoff_time=None):
-    row = repo.one("SELECT * FROM review_action WHERE action_id=? AND user_id='local'", (action_id,))
-    if row is None:
-        raise ValueError("所选行动在当前工作区不存在。")
-    action = dict(row)
     now = instant(cutoff_time) if cutoff_time else datetime.now(timezone.utc)
-    events = [dict(r) for r in repo.rows("SELECT rowid AS sequence,* FROM review_action_event WHERE action_id=?", (action_id,)) if instant(r["recorded_at"]) <= now]
-    action["feedback"] = max(events, key=lambda r: (instant(r["recorded_at"]), r["sequence"])) if events else None
+    action = next(actions_as_of(repo, now, action_id=action_id), None) if action_id else None
+    if action is None:
+        raise ValueError("所选行动在当前工作区不存在或截止时不可见。")
     baseline = json.loads(action["baseline_json"])
     from healthzip.analytics.body_questions import VERSION as question_version
     review = evaluate_action(repo, action, end=now, cutoff=now, version=question_version)

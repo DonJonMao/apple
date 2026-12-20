@@ -276,10 +276,61 @@ function persist(){
  }
  document.getElementById('queueCount').textContent=state.outbox.length+' 个事件待同步；本机保存 '+state.sessions.length+' 场训练。';
 }
+// A pending predecessor has no receipt yet. Keep that dependency in the
+// same atomic localStorage write, then bind it once to its exact result.
+function observedBasis(operation,a,s=current()){
+ const prior=predicate=>state.outbox.slice().reverse().find(e=>!['review','conflicted'].includes(e.delivery)&&predicate(e));
+ const observed=(event,basis)=>event?{after:event.event_id}:basis;
+ if(operation==='start_session')return a.template_id?{template:state.templates.find(t=>t.id===a.template_id)?.offline_basis}:{};
+ if(!s||operation.startsWith('create_'))return {};
+ const session=observed(prior(e=>e.arguments.session_id===s.uuid&&['start_session','update_session','end_session'].includes(e.operation)),s.offline_basis);
+ if(operation==='update_session'||operation==='end_session')return {session};
+ if(operation==='add_exercise'){
+  const row=s.exercises.find(x=>x.id===a.session_exercise_id)?.exercise;
+  const definition=Object.fromEntries(['exercise_id','definition_version','recording_mode','equipment_type','default_load_basis','side'].map(k=>[k,row?.[k]??null]));
+  const id=a.condition?.equipment_instance_id;
+  const equipment=id?observed(prior(e=>e.operation==='create_equipment'&&e.arguments.equipment_id===id),
+   state.equipment.find(x=>x.id===id)?.offline_basis):undefined;
+  return {session,definition,equipment};
+ }
+ const undo=operation==='undo_event';
+ const owner=s.exercises.find(x=>x.id===a.session_exercise_id||x.sets.some(r=>undo?r.delete_event_id===a.original_event_id:r.uuid===a.set_id));
+ if(!owner)return {};
+ const exercise=observed(prior(e=>e.operation==='add_exercise'&&e.arguments.session_exercise_id===owner.id),owner.offline_basis);
+ const origin=observed(prior(e=>e.operation==='start_session'&&e.arguments.session_id===s.uuid),s.offline_origin);
+ if(operation==='add_set')return {exercise,origin};
+ const target=owner.sets.find(r=>undo?r.delete_event_id===a.original_event_id:r.uuid===a.set_id);
+ if(!target)return {};
+ const previous=prior(e=>e.arguments.set_id===target.uuid||e.operation==='undo_event'&&e.arguments.original_event_id===target.delete_event_id);
+ return {record:observed(previous,target.offline_basis),exercise,origin};
+}
 function enqueue(operation,args){
- const event={event_id:uuid(),operation,session_key:state.active,arguments:JSON.parse(JSON.stringify(args))};
+ const event={event_id:uuid(),operation,session_key:state.active,
+  arguments:JSON.parse(JSON.stringify({...args,expected_basis:observedBasis(operation,args)}))};
  state.outbox.push(event);
  return event.event_id;
+}
+function bindReceipt(event,result){
+ if(!result?.offline_basis)return;
+ for(const next of state.outbox){
+  if(next.delivery)continue;
+  const basis=next.arguments.expected_basis;
+  for(const [part,ref] of Object.entries(basis||{})){
+   if(ref?.after===event.event_id)basis[part]=part==='origin'?result.offline_origin:result.offline_basis;
+  }
+ }
+ if(event.operation==='start_session'){
+  const s=sessionOf(result);
+  if(s)s.offline_origin=result.offline_origin;
+ }
+ if(event.operation==='add_exercise'){
+  const x=state.sessions.find(s=>s.uuid===scope(event))?.exercises.find(x=>x.id===result.id);
+  if(x)x.offline_basis=result.offline_basis;
+ }
+ if(event.operation==='create_equipment'){
+  const equipment=state.equipment.find(x=>x.id===result.id);
+  if(equipment)equipment.offline_basis=result.offline_basis;
+ }
 }
 function field(parent,label,value='',type='text'){const l=el('label',label),n=el('input',null,{type,'aria-label':label});n.value=value??'';if(type==='number'){n.step='any';n.min='0'}l.append(n);parent.append(l);return n}
 function choose(parent,label,options,value){const l=el('label',label),n=el('select',null,{'aria-label':label});for(const o of options){const[k,t]=Array.isArray(o)?o:[o,o];const opt=el('option',t,{value:k});n.append(opt)}if(value!==undefined)n.value=value;l.append(n);parent.append(l);return n}
@@ -829,7 +880,7 @@ function renderSync(){
    const control=button(box,label,()=>{
     if(syncing||state.outbox.some(e=>e.arguments.conflict_id===c.conflict_id))return;
     const event={event_id:uuid(),operation:'resolve_conflict',session_key:s?.uuid,
-     arguments:{conflict_id:c.conflict_id,choice,expected_revision:c.current.revision}};
+     arguments:{conflict_id:c.conflict_id,choice,expected_revision:c.current.revision,expected_basis:{decision:c.decision_basis}}};
     state.outbox.unshift(event);persist();renderSync();sync();
    });
    control.disabled=pending;
@@ -853,6 +904,10 @@ function renderSync(){
    box.append(el('p','电脑可能已保存。重连后按原内容和原编号重试，不会重复添加。'));
   }else{
    box.append(el('p',e.error||'请核对原记录。'));
+   if(e.operation!=='add_set'){
+    box.append(el('p','请切回原数据库核对。原始请求和未提交输入仍保存在本机。'));
+    button(box,'导出含待核对记录的备份',exportBackup);
+   }
    if(s&&e.operation==='add_set'&&findSet(s,e.arguments.set_id)){
     const x=s.exercises.find(x=>x.id===e.arguments.session_exercise_id),row=findSet(s,e.arguments.set_id);
     if(x)box.append(el('p',labelExercise(x.exercise)+' · '+(bases.find(([key])=>key===x.condition.load_basis)?.[1]||'未知口径')));
@@ -871,15 +926,15 @@ function configuration(){const url=new URL(document.getElementById('base').value
 async function request(path,body){configuration();const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(state.base+path,{method:body?'POST':'GET',headers:{'X-HealthZip-Token':state.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:controller.signal,credentials:'omit'});const data=await response.json();if(!response.ok)throw Error(data.error||`HTTP ${response.status}`);return data}finally{clearTimeout(timeout)}}
 const setFields=['completion_state','load_value','load_unit','reps','duration_s','distance_m','rir','stop_reason','set_type','reference_set','quality_status','started_at','ended_at'];
 function importedSet(r){
- return {uuid:r.set_uuid,revision:r.revision,planned:r.planned||{},actual:Object.fromEntries(setFields.map(k=>[k,r[k]])),deleted:!!r.deleted_at};
+ return {uuid:r.set_uuid,revision:r.revision,offline_basis:r.offline_basis,planned:r.planned||{},actual:Object.fromEntries(setFields.map(k=>[k,r[k]])),deleted:!!r.deleted_at};
 }
 function sessionFields(server){
- const keys=['name','started_at','ended_at','session_rpe','session_rpe_scale','session_rpe_collected_at','duration_seconds','duration_protocol','revision'];
+ const keys=['offline_basis','offline_origin','name','started_at','ended_at','session_rpe','session_rpe_scale','session_rpe_collected_at','duration_seconds','duration_protocol','revision'];
  return {...Object.fromEntries(keys.map(k=>[k,server[k]])),status:server.session_status||'completed',received_revision:server.revision,feedback:server.feedback?.notes??''};
 }
 function importSession(server){
  return {uuid:server.session_uuid,...sessionFields(server),exercises:(server.exercises||[]).map(x=>({
-  id:x.id,revision:x.revision,exercise:x.exercise,condition:x.condition,targets:x.planned,sets:x.sets.map(importedSet)
+  id:x.id,revision:x.revision,offline_basis:x.offline_basis,exercise:x.exercise,condition:x.condition,targets:x.planned,sets:x.sets.map(importedSet)
  }))};
 }
 function cacheSession(server){
@@ -891,7 +946,7 @@ function cacheSession(server){
     ||s.exercises.some(x=>x.sets.some(row=>differences(row).length)))return false;
  for(const x of fresh.exercises)for(const row of x.sets){
   const previous=findSet(s,row.uuid);
-  if(previous)row.delete_event_id=previous.delete_event_id;
+  if(previous?.offline_basis&&previous.offline_basis===row.offline_basis)row.delete_event_id=previous.delete_event_id;
  }
  Object.assign(s,fresh);
 }
@@ -922,7 +977,7 @@ function reviewSuccessor(e,s,keep){
  if(keep){
   // Only an unsent successor can be replaced. An unknown result must replay unchanged.
   const changes=e.arguments.changes;
-  const args={...e.arguments,base_revision:row.revision};
+  const args={...e.arguments,base_revision:row.revision,expected_basis:observedBasis(e.operation,e.arguments,s)};
   state.outbox[state.outbox.indexOf(e)]={event_id:uuid(),operation:e.operation,session_key:s.uuid,arguments:args};
   Object.assign(row.actual,changes);row.revision++;
  }else removeEvent(e);
@@ -947,7 +1002,9 @@ function acceptReceipt(event,receipt){
  const decision=event.operation==='resolve_conflict';
  const c=state.conflicts.find(x=>x.conflict_id===event.arguments.conflict_id);
  if(receipt.status==='failed'){
-  if(decision&&c&&receipt.authoritative&&receipt.resolved){
+  if(decision&&c&&receipt.proposal_basis&&c.proposal_basis!==receipt.proposal_basis){
+   event.delivery='failed';event.error='接收器中的原始提案与本机不一致。请导出本机备份，切回原数据库核对。';
+  }else if(decision&&c&&receipt.authoritative&&receipt.resolved){
    // Another client settled the conflict first. Show its accepted value;
    // the local decision was refused and never described as successful.
    c.settled=receipt.authoritative;
@@ -955,6 +1012,7 @@ function acceptReceipt(event,receipt){
   }else if(decision&&c&&receipt.authoritative&&!receipt.resolved){
    // The rejected choice did not write. Keep the original conflict for a fresh choice.
    removeEvent(event);c.current=receipt.authoritative;c.error=receipt.error;
+   c.proposed=receipt.proposed??c.proposed;c.decision_basis=receipt.decision_basis;
   }else{
    event.delivery='failed';event.error=receipt.error;
   }
@@ -963,7 +1021,9 @@ function acceptReceipt(event,receipt){
  if(receipt.status==='conflicted'&&!receipt.resolved){
   event.delivery='conflicted';
   const conflict=receipt.result;
-  state.conflicts.push({...conflict,current:receipt.authoritative||conflict.current});
+  state.conflicts.push({...conflict,current:receipt.authoritative||conflict.current,
+   proposed:receipt.proposed??conflict.proposed,decision_basis:receipt.decision_basis,
+   proposal_basis:receipt.proposal_basis});
   return;
  }
  if(decision||receipt.resolved){
@@ -975,7 +1035,7 @@ function acceptReceipt(event,receipt){
   state.conflicts=state.conflicts.filter(x=>x.conflict_id!==conflictId);
   acceptRow(row,true);
  }else{
-  removeEvent(event);acceptRow(receipt.result);
+  bindReceipt(event,receipt.result);removeEvent(event);acceptRow(receipt.result);
  }
 }
 function sync(){return withWriter(sendEvents)}

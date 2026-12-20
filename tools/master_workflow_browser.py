@@ -44,6 +44,7 @@ def prepare_fixture(db):
     from healthzip.training.semantics import timestamp
     from healthzip.training.service import TrainingService
     from healthzip.workflows.actions import followup, save_feedback, select_action
+    from tests.synthetic_arrival import fixture_sql, publication_at
 
     receipt = create_master_science_fixture(db)
     repo = Repository(db)
@@ -71,7 +72,7 @@ def prepare_fixture(db):
             added = import_apple_zip(archive, repo, include_cycle=True)
         # Explicitly synthetic availability, as in master_science_fixture; never
         # applied to a user database or to production importer behavior.
-        repo.conn.execute("UPDATE source_revision SET available_at=COALESCE(json_extract(payload_json,'$.end_utc'), "
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=COALESCE(json_extract(payload_json,'$.end_utc'), "
                           "json_extract(payload_json,'$.observed_at')) WHERE temporal_provenance='locally_observed' "
                           "AND table_name IN ('health_sample','subjective_log')")
         repo.conn.commit()
@@ -89,7 +90,7 @@ def prepare_fixture(db):
                         "tempo": "controlled", "rest_protocol": "recorded-180s"}}
         for day, repetitions in (("2026-11-17", 10), ("2026-11-20", 12)):
             recorded = day + "T19:00:00+08:00"
-            with patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else recorded):
+            with publication_at(recorded), patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else recorded):
                 session = service.start_session("合成同条件执行", started_at=day + "T18:00:00+08:00")
                 instance = service.add_exercise(session["id"], exercise["exercise_id"], condition)
                 for index in range(2):
@@ -100,15 +101,16 @@ def prepare_fixture(db):
                         "ended_at": f"{day}T18:{6 + index * 4:02}:00+08:00"})
                 service.end_session(session["id"], ended_at=day + "T18:30:00+08:00")
                 complete_sessions.append(session["id"])
-        with patch("healthzip.advice.datetime", fixed_clock("2026-11-01T00:00:00+08:00")):
+        with publication_at("2026-11-01T00:00:00+08:00"), patch("healthzip.advice.datetime", fixed_clock("2026-11-01T00:00:00+08:00")):
             goal = save_profile(repo, {"age": None, "training_goal": "strength"})
         selected = "2026-11-18T00:00:00+08:00"
         baseline = analyze_questions(repo, window_start="2026-11-01T00:00:00+08:00", window_end=selected,
                                      cutoff_time=selected, timezone_name="Asia/Shanghai", question_ids=["W4"])[0]
-        action_id = select_action(repo, baseline, baseline["steps"][0], "2026-11-25T12:00:00+08:00",
-                                  selected_at=selected)
+        with publication_at(selected):
+            action_id = select_action(repo, baseline, baseline["steps"][0], "2026-11-25T12:00:00+08:00",
+                                      selected_at=selected)
         result = followup(repo, action_id, cutoff_time="2026-11-21T22:00:00+08:00")
-        with patch("healthzip.workflows.actions.datetime", fixed_clock("2026-11-21T22:00:00+08:00")):
+        with publication_at("2026-11-21T22:00:00+08:00"), patch("healthzip.workflows.actions.datetime", fixed_clock("2026-11-21T22:00:00+08:00")):
             save_feedback(repo, action_id, "executed", "合成执行反馈：已沿用记录条件完成复查", result,
                           event_id="master-workflow-executed")
         return {**receipt, "extra_cycle_records": added.records_inserted, "state_id": state_id,

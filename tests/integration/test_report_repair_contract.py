@@ -13,6 +13,7 @@ from healthzip.ui.overview import _select_cards
 from healthzip.ui.review_page import report_sections
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import audit_bundle, reconstruct_report
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2024-09-12T00:00:00+08:00"
 START = "2024-09-09T00:00:00+08:00"
@@ -38,7 +39,7 @@ def independent_records(repo):
     row = {**rows[1], "id": 100, "normalized_value": 80, "raw_value": "80", "source_name": "独立合成乙", "device": "独立设备乙"}
     rows.append(row)
     for row in rows:
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic')",
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic')",
                           (row["id"], row["end_utc"], json.dumps(row)))
     repo.conn.commit()
 

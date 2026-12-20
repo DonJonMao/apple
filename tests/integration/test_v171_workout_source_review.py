@@ -9,6 +9,7 @@ from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.workflows.calendar_facts import read_report_day
 from healthzip.workflows.period_report import create_report, load_report
+from tests.synthetic_arrival import fixture_sql
 
 DAY = "2026-11-07"
 ZONE = "Asia/Shanghai"
@@ -36,7 +37,7 @@ def import_workouts(repo, archive, order):
     assert imported.status == "completed" and imported.records_inserted == len(order)
     for key in order:
         available = f"{DAY}T{'09:30' if key == 'watch' else '12:00'}:00+08:00"
-        repo.conn.execute("""UPDATE source_revision SET available_at=? WHERE table_name='workout'
+        fixture_sql(repo.conn, """UPDATE source_revision SET available_at=? WHERE table_name='workout'
             AND record_id=(SELECT id FROM workout WHERE source_record_id=?)""", (available, f"review-{key}"))
     repo.conn.commit()
 

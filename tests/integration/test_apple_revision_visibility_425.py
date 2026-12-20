@@ -79,7 +79,7 @@ def body(db, when=NOW):
 
 def test_pending_energy_cannot_escape_via_activity_page(repo):
     upload(repo, 320)
-    old = repo.one("SELECT max(available_at) FROM source_revision")[0]
+    old = repo.one("SELECT published_at FROM fact_publication WHERE input_change=1 ORDER BY sequence DESC LIMIT 1")[0]
     assert body(repo) == [320]
     upload(repo, 350, version="2")
     assert inventory(repo)["energy_kcal"] is None

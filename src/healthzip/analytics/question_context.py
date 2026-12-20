@@ -250,20 +250,19 @@ def visible_goal_actions(repo, start, end, cutoff):
     from healthzip.advice import profile
     has_profile = repo.one("SELECT 1 FROM sqlite_master WHERE type='table' AND name='advice_profile_revision'")
     goal = profile(repo, cutoff_time=cutoff.isoformat()) if has_profile else {"revision": None, "fields": {}, "provenance": {}}
+    from healthzip.workflows.actions import actions_as_of
+
     actions = []
-    for raw in repo.rows("SELECT * FROM review_action WHERE user_id='local' ORDER BY selected_at,action_id"):
-        action = dict(raw)
+    for action in actions_as_of(repo, cutoff):
         selected = instant(action["selected_at"])
-        if selected > cutoff or selected >= end:
+        if selected >= end:
             continue
-        visible = [dict(r) for r in repo.rows("SELECT rowid AS sequence,* FROM review_action_event WHERE action_id=?", (action["action_id"],))
-                   if instant(r["recorded_at"]) <= cutoff]
-        feedback = max(visible, key=lambda r:(instant(r["recorded_at"]),r["sequence"])) if visible else None
+        feedback = action["feedback"]
         if not (selected >= start or instant(action["review_due"]) >= start or
                 feedback and instant(feedback["recorded_at"]) >= start or
                 not feedback or feedback["status"] in {"partial", "not_executed"}):
             continue
-        actions.append({**action, "feedback": feedback, "baseline": json.loads(action["baseline_json"]),
+        actions.append({**action, "baseline": json.loads(action["baseline_json"]),
                         "sources": json.loads(action["source_filter_json"])})
     return goal, actions, canonical_hash({"goal": goal, "actions": actions})
 

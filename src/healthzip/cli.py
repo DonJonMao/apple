@@ -67,10 +67,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("json_path")
     s.add_argument("--source", default="phone_export")
     s.add_argument("--source-kind", default="health_auto_export")
+    s.add_argument("--confirm-change", help="核对原记录后，填入该条冲突的 confirm_change 码")
     s = sub.add_parser("sync-folder", help="扫描 JSON/JSONL 手机同步目录并导入新增数据")
     s.add_argument("directory")
     s.add_argument("--source", default="phone_export")
     s.add_argument("--source-kind", default="health_auto_export")
+    s.add_argument("--confirm-change", help="核对原记录后，填入该条冲突的 confirm_change 码")
     sub.add_parser("sync-status", help="查看增量同步来源、文件游标和最近批次")
     s = sub.add_parser("serve", help="启动本机 / 局域网增量接收器")
     s.add_argument("--bind", default="127.0.0.1", help="监听地址；局域网访问时显式使用 0.0.0.0")
@@ -191,7 +193,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif args.command == "import-subjective":
             _dump(import_subjective_csv(args.csv_path, repo))
         elif args.command in {"import-json", "sync-folder"}:
-            source = {"source_name": args.source, "source_kind": args.source_kind}
+            source = {"source_name": args.source, "source_kind": args.source_kind,
+                      "confirm_change": args.confirm_change}
             if args.command == "import-json":
                 result = import_json_file(args.json_path, repo, **source).as_dict()
             else:

@@ -43,7 +43,7 @@ def _outcome(recommendation, latest, records, *, cutoff_time=None):
             continue
         observed = flatten_record(row)
         try:
-            boundary = max(instant(recommendation["cutoff_time"]), instant(recommendation["created_at"]))
+            boundary = max(instant(recommendation["cutoff_time"]), instant(recommendation.get("published_at") or recommendation["created_at"]))
             after_candidate = instant(observed.get("started_at") or observed.get("ended_at")) > boundary
             before_feedback = instant(observed.get("ended_at")) <= instant(latest["occurred_at"])
         except (ValueError, KeyError):
@@ -85,7 +85,8 @@ def _outcome(recommendation, latest, records, *, cutoff_time=None):
             "comparison_reason_codes": [key + ("_incompatible" if value is False else "_unknown")
                                         for key, value in checks.items() if value is not True],
             "created_at": recommendation["created_at"], "feedback_missing": not bool(latest),
-            "available_at": latest.get("recorded_at") or recommendation["created_at"],
+            "available_at": (latest.get("published_at") or latest.get("recorded_at")
+                             or recommendation.get("published_at") or recommendation["created_at"]),
             "event_end": latest.get("occurred_at") or recommendation["created_at"],
             "source_record_ids": latest.get("actual_record_ids", []), **details, "followup": followup}
 
@@ -113,7 +114,7 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
             # declarations must not expand a query or become valid by omission.
             try:
                 from healthzip.training.followup import validate_frozen_window
-                validate_frozen_window(followup, created_at=recommendation["created_at"])
+                validate_frozen_window(followup, created_at=recommendation.get("published_at") or recommendation["created_at"])
             except (ValueError, KeyError):
                 pass
             else:
@@ -187,7 +188,7 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
     for event in events:
         if event.get("action") != "start_session" or event.get("status") != "applied":
             continue
-        if datetime.fromisoformat(event["recorded_at"]) > datetime.fromisoformat(cutoff_time.replace("Z", "+00:00")):
+        if datetime.fromisoformat(event["published_at"]) > bound:
             continue
         original = event.get("after") or {}
         if not original.get("plan_snapshot") or original.get("id") not in {s["id"] for s in sessions}:
@@ -211,7 +212,7 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
                 planned.append({"id": slot["set_uuid"], "session_id": original["id"], "targets": slot["targets"],
                                 "measurement_mode": mode, "definition_version": item.get("definition_version")})
         plans.append({"session_id": original["id"], "event_end": original["started_at"],
-                      "available_at": event["recorded_at"], "sets": planned})
+                      "available_at": event["published_at"], "sets": planned})
     planned_ids = {s["id"] for p in plans for s in p["sets"]}
     for row in records:
         if row.get("set_uuid") in planned_ids:

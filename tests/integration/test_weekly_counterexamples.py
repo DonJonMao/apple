@@ -17,6 +17,7 @@ from tests.monthly_report_v3_fixture import (
     seed_monthly_v3,
     training_clock,
 )
+from tests.synthetic_arrival import fixture_sql
 from tests.weekly_fixture import END, ZONE, seed_week
 from tools.weekly_replay import issue
 
@@ -133,7 +134,7 @@ def test_preceding_group_restricted_and_late_observation_are_not_skipped(tmp_pat
         with training_clock("2026-11-22T11:00:00+08:00"):
             TrainingService(repo).edit_set(b["set_uuid"], {"quality_status": "technique_limited", "pain_flag": True},
                                            base_revision=b["revision"])
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-26T20:00:00+08:00' WHERE revision_id=8")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-26T20:00:00+08:00' WHERE revision_id=8")
         repo.conn.commit()
         r = issue(repo, {"cutoff_time": END, "timezone": ZONE})
         assert _fact(repo, r)["week"]["pair"] is None

@@ -112,7 +112,7 @@ def followup_observations(recommendation, latest, records, anchor, *, cutoff_tim
         output["reason_codes"] = ["followup_window_not_predeclared"]
         return output
     try:
-        validate_frozen_window(plan, created_at=recommendation["created_at"])
+        validate_frozen_window(plan, created_at=recommendation.get("published_at") or recommendation["created_at"])
         start, end, cutoff = instant(plan["start"]), instant(plan["end"]), instant(cutoff_time)
     except (ValueError, KeyError):
         output.update(status="unavailable", reason_codes=["invalid_or_retrospective_followup_window"])

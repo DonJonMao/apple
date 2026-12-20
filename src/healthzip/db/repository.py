@@ -4,21 +4,24 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from contextlib import contextmanager
 from datetime import datetime, timezone
-from functools import wraps
 from pathlib import Path
 from typing import Any, Iterable, Optional, Union
-from uuid import uuid4
 
 from healthzip.normalize import stable_fingerprint
+
+from .publication import PublicationConnection, check_publication_schema, migrate_publications
+from .source_writes import retire_incremental
+from .sync_receipts import ensure_sync_schema
+from .training_events import append_event
+from .transactions import atomic_write, connection_transaction
 
 SCHEMA = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
 
 CURRENT_SCHEMA_VERSION = 5
 # Bump for any additive migration, including changes below schema version 5.
 # This marker is committed only after the complete migration succeeds.
-REPOSITORY_MIGRATION_REVISION = 14
+REPOSITORY_MIGRATION_REVISION = 15
 
 
 def _json(value: Any) -> str:
@@ -27,53 +30,13 @@ def _json(value: Any) -> str:
     )
 
 
-@contextmanager
-def connection_transaction(conn: sqlite3.Connection, *, immediate: bool = False):
-    """Own the transaction from entry or isolate just this call in a savepoint."""
-    if not conn.in_transaction:
-        try:
-            conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
-            yield conn
-            conn.commit()
-        except BaseException:
-            # COMMIT itself can fail while the connection still holds the writer lock.
-            conn.rollback()
-            raise
-        return
-
-    token = "nested_" + uuid4().hex
-    conn.execute(f"SAVEPOINT {token}")
-    try:
-        yield conn
-        conn.execute(f"RELEASE SAVEPOINT {token}")
-    except BaseException:
-        if conn.in_transaction:  # Some SQLite errors abort the entire transaction.
-            conn.execute(f"ROLLBACK TO SAVEPOINT {token}")
-            conn.execute(f"RELEASE SAVEPOINT {token}")
-        raise
-
-
-def _atomic_write(method):
-    """Commit only work owned here. Nested public calls use a savepoint."""
-    @wraps(method)
-    def write(repo, *args, **kwargs):
-        if not kwargs.get("commit", True):
-            if not repo.conn.in_transaction:
-                raise ValueError("commit=False requires a caller-owned transaction")
-            return method(repo, *args, **kwargs)
-        with repo.transaction(immediate=True):
-            return method(repo, *args, **kwargs)
-
-    return write
-
-
 class Repository:
     def __init__(self, path: Union[str, Path], *, timeout: float = 30.0, read_only: bool = False):
         self.path = Path(path)
         if not read_only:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         target = self.path.resolve().as_uri() + "?mode=ro" if read_only else str(self.path)
-        self.conn = sqlite3.connect(target, timeout=timeout, uri=read_only)
+        self.conn = sqlite3.connect(target, timeout=timeout, uri=read_only, factory=PublicationConnection)
         self.conn.row_factory = sqlite3.Row
         try:
             from healthzip.training.history_candidates import register_history_functions
@@ -81,6 +44,9 @@ class Repository:
             self.conn.execute("PRAGMA foreign_keys=ON")
             register_history_functions(self.conn)
             current = self._schema_is_current()
+            if current:
+                check_publication_schema(self.conn)
+            self.conn.publication_ready = current
             if read_only:
                 self.conn.execute("PRAGMA query_only=ON")
                 schema = self.one("SELECT value FROM schema_meta WHERE key='schema_version'")
@@ -90,6 +56,7 @@ class Repository:
             if self.conn.execute("PRAGMA journal_mode").fetchone()[0].lower() != "wal":
                 self.conn.execute("PRAGMA journal_mode=WAL")
             if current:
+                self.conn.recover_publications()
                 return
             self.conn.execute("BEGIN IMMEDIATE")
             # A concurrent opener may have completed the migration while this
@@ -101,7 +68,10 @@ class Repository:
                     "INSERT OR REPLACE INTO schema_meta(key,value) VALUES('repository_migration_revision',?)",
                     (str(REPOSITORY_MIGRATION_REVISION),),
                 )
+            check_publication_schema(self.conn)
+            self.conn.publication_ready = True
             self.conn.commit()
+            self.conn.recover_publications()
         except BaseException:
             self.conn.rollback()
             self.conn.close()
@@ -146,6 +116,13 @@ class Repository:
         existing = self.conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()
         if existing and int(existing[0]) > CURRENT_SCHEMA_VERSION:
             raise ValueError("database_schema_newer_than_application")
+        prior = self.conn.execute("SELECT value FROM schema_meta WHERE key='repository_migration_revision'").fetchone()
+        if prior and prior[0] == "14" and existing and int(existing[0]) == CURRENT_SCHEMA_VERSION:
+            # The prior release already completed all reconciliation. Do not
+            # re-run Apple deduplication or alter any historical source rows.
+            ensure_sync_schema(self.conn)
+            migrate_publications(self.conn)
+            return
         self._migrate_v2()
         migrate_training(self.conn)
         migrate_catalog(self.conn)
@@ -155,6 +132,8 @@ class Repository:
         migrate_apple_history(self.conn)
         migrate_apple_workouts(self.conn)
         migrate_workflows(self.conn)
+        ensure_sync_schema(self.conn)
+        migrate_publications(self.conn)
         self.conn.execute("UPDATE schema_meta SET value=? WHERE key='schema_version'", (str(CURRENT_SCHEMA_VERSION),))
 
     def _migrate_v2(self) -> None:
@@ -252,7 +231,7 @@ class Repository:
     def transaction(self, *, immediate: bool = False):
         return connection_transaction(self.conn, immediate=immediate)
 
-    @_atomic_write
+    @atomic_write
     def create_batch(
         self,
         *,
@@ -286,7 +265,7 @@ class Repository:
             (file_sha256,),
         ).fetchone()
 
-    @_atomic_write
+    @atomic_write
     def finish_batch(self, batch_id: int, *, commit=True, **fields: Any) -> None:
         allowed = {
             "exported_at",
@@ -405,7 +384,7 @@ class Repository:
                    if k in existing.keys() and k not in ignore):
                 return "duplicate"
             data["supersedes_id"] = existing["id"]
-            self.conn.execute(f"UPDATE {table} SET record_status='superseded' WHERE id=?", (existing["id"],))
+            retire_incremental(self.conn, table, existing, "superseded")
         # The original schema requires a globally unique physical fingerprint.
         # Include revision lineage so returning to an earlier value appends history.
         data["fingerprint"] = stable_fingerprint([
@@ -482,7 +461,7 @@ class Repository:
     def insert_incremental_workout(self, batch_id: int, data: dict[str, Any]) -> str:
         return self._insert_incremental("workout", batch_id, data)
 
-    @_atomic_write
+    @atomic_write
     def get_or_create_sync_source(
         self, name: str, kind: str, config: Optional[dict[str, Any]] = None
     ) -> sqlite3.Row:
@@ -504,7 +483,7 @@ class Repository:
     def get_sync_file(self, source_id: int, path: str) -> Optional[sqlite3.Row]:
         return self.one("SELECT * FROM sync_file WHERE source_id=? AND path=?", (source_id, path))
 
-    @_atomic_write
+    @atomic_write
     def upsert_sync_file(self, source_id: int, path: str, fields: dict[str, Any]) -> sqlite3.Row:
         now = datetime.now(timezone.utc).isoformat()
         current = self.get_sync_file(source_id, path)
@@ -599,7 +578,7 @@ class Repository:
             ],
         }
 
-    @_atomic_write
+    @atomic_write
     def update_sync_source_status(
         self, source_id: int, *, success: bool, error: Optional[str] = None, cursor: Optional[str] = None
     ) -> None:
@@ -696,7 +675,7 @@ class Repository:
             raise ValueError(table)
         return int(self.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
 
-    @_atomic_write
+    @atomic_write
     def insert_external(self, table: str, data: dict[str, Any], columns: Iterable[str]) -> bool:
         # CSV adapters may insert standalone legacy sets only. Sessions,
         # actions, revisions and linked sets belong to the training service.
@@ -707,6 +686,10 @@ class Repository:
             data.get(key) is not None for key in ("session_id", "set_uuid", "session_exercise_id")
         ):
             raise ValueError("legacy CSV cannot attach or identify a training set")
+        known = {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}
+        forbidden = {"id", "user_id", "revision", "session_id", "set_uuid", "session_exercise_id", "deleted_at"}
+        if not cols or len(cols) != len(set(cols)) or not set(cols) <= known - forbidden:
+            raise ValueError("unsupported_external_columns")
         values = [data.get(c) for c in cols]
         cur = self.conn.execute(
             f"INSERT OR IGNORE INTO {table}({','.join(cols)}) VALUES ({','.join('?' for _ in cols)})",
@@ -727,7 +710,29 @@ class Repository:
             raise ValueError("此训练已启用修订记录，请通过训练工作台修改")
         return row
 
-    @_atomic_write
+    def insert_legacy_exchange_set(self, session_id, values):
+        """Legacy exchange cannot create a versioned child or change its owner."""
+        if not self.conn.in_transaction:
+            raise ValueError("legacy_exchange_requires_transaction")
+        if session_id is not None and self._legacy_session(session_id) is None:
+            raise ValueError("legacy_session_missing")
+        if (values.get("session_id") != session_id or values.get("user_id") != "local"
+                or values.get("set_uuid") is not None or values.get("session_exercise_id") is not None
+                or not values.get("fingerprint")):
+            raise ValueError("invalid_legacy_identity")
+        columns = {row[1] for row in self.conn.execute("PRAGMA table_info(strength_set)")} - {"id"}
+        if not values.keys() <= columns:
+            raise ValueError("invalid_legacy_columns")
+        result = self.conn.execute(
+            f"INSERT INTO strength_set({','.join(values)}) VALUES({','.join('?' for _ in values)}) "
+            "ON CONFLICT(fingerprint) DO NOTHING", tuple(values.values()))
+        if not result.rowcount:
+            found = self.one("SELECT * FROM strength_set WHERE fingerprint=?", (values["fingerprint"],))
+            if not found or any(found[k] != v for k, v in values.items()):
+                raise ValueError("legacy_fingerprint_conflict")
+        return result.rowcount
+
+    @atomic_write
     def create_strength_session(
         self,
         *,
@@ -761,9 +766,14 @@ class Repository:
         if row is None:
             raise RuntimeError("strength session was not created")
         self._legacy_session(row[0])
+        if self.conn.total_changes == before:
+            stored = self.one("SELECT session_date,started_at,name,source,notes FROM strength_session WHERE id=?",
+                              (row[0],))
+            if tuple(stored) != (session_date, started_at or session_date, name.strip(), source.strip(), notes.strip()):
+                raise ValueError("legacy_session_fingerprint_conflict")
         return int(row[0]), self.conn.total_changes > before
 
-    @_atomic_write
+    @atomic_write
     def insert_strength_set(
         self,
         session_id: int,
@@ -951,13 +961,15 @@ class Repository:
             }
             if request_key:
                 now = datetime.now(timezone.utc).isoformat()
-                self.conn.execute(
-                    "INSERT INTO training_event(event_id,user_id,device_id,entity_type,entity_id,action,"
-                    "payload_hash,payload_json,occurred_at,recorded_at,status,after_json,result_json) "
-                    "VALUES(?,'local','legacy_quick','set',?,'append_legacy_set',?,?,?,?,'applied',?,?)",
-                    (request_key, str(set_id), payload_hash, _json(payload), now, now,
-                     _json(dict(self.one("SELECT * FROM strength_set WHERE id=?", (set_id,)))), _json(result)),
+                cursor = append_event(
+                    self.conn, event_id=request_key, user_id="local", device_id="legacy_quick",
+                    kind="set", identity=str(set_id), action="append_legacy_set", base_revision=None,
+                    digest=payload_hash, payload=_json(payload), occurred=now, recorded=now, status="applied",
+                    before=None, after=_json(dict(self.one("SELECT * FROM strength_set WHERE id=?", (set_id,)))),
+                    result=_json(result),
                 )
+                if cursor.rowcount != 1:
+                    raise ValueError("legacy_receipt_not_written")
         return result
 
     def list_strength_sessions(self, limit: int = 30) -> list[sqlite3.Row]:
@@ -974,7 +986,7 @@ class Repository:
             (int(session_id),),
         )
 
-    @_atomic_write
+    @atomic_write
     def update_strength_session(
         self, session_id: int, *, session_date: str, started_at: str, name: str, notes: str
     ) -> None:

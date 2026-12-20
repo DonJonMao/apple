@@ -1,20 +1,21 @@
 """Closed set of compatible calendar readers. Never promote an unknown document."""
 
-REPORT_VERSION = "joint-period-report-4.31.1"
-DAY_REPORT_VERSION = "joint-period-report-4.12.0"
+REPORT_VERSION = "joint-period-report-4.32.0"
+DAY_REPORT_VERSION = REPORT_VERSION
 GRAPH_VERSION = "working-set-graph-10"
 OBSERVATION_VERSION = "observation-reading-17"
 READING_VERSION = "report-reading-view-19"
 MULTI_VERSION = "calendar-multi-period-1.15"
 DIRECTORY_VERSION = 3
-PUBLICATION_VERSION = "validated-calendar-content-1"
+PREVIOUS_PUBLICATION_VERSION = "validated-calendar-content-1"
+PUBLICATION_VERSION = "validated-calendar-content-2"
 
 # Older inline documents can have no calendar version. Once a document
 # identifies as a calendar report it must match a released contract.
 _CALENDAR_VERSIONS = {
     "joint-period-report-" + release for release in (
         "1.3.1", "2.0.0", "3.0.0", "3.0.1", "3.0.2", "4.0.0", "4.1.1",
-        *(f"4.{minor}.0" for minor in range(2, 30)), "4.14.1", "4.25.1", "4.29.1", "4.29.2", "4.30.0", "4.30.1", "4.31.0"
+        *(f"4.{minor}.0" for minor in range(2, 30)), "4.14.1", "4.25.1", "4.29.1", "4.29.2", "4.30.0", "4.30.1", "4.31.0", "4.31.1"
     )
 } | {REPORT_VERSION}
 _GRAPHS = {f"working-set-graph-{n}": n for n in range(1, 11)}

@@ -9,6 +9,7 @@ import pytest
 
 from healthzip.db.repository import Repository
 from healthzip.training.offline import apply_event_batch
+from healthzip.training.offline_basis import observe_deferred
 from healthzip.training.service import TrainingError, TrainingService
 from healthzip.ui.training_bridge import build_snapshot, handle_command
 from tests import pretraining_fixture_419 as pre
@@ -111,6 +112,7 @@ def test_delayed_correction_needs_actual_endpoint_and_live_parent(service, entry
         item = service.add_exercise(session["id"], BENCH, {})
         draft = service.add_set(item["id"])
         uid = draft["set_uuid"]
+        seen = observe_deferred(service, "edit_set", {"set_id": uid})
         clock[0] = datetime.fromisoformat("2026-12-01T00:02:00+08:00")
         if parent == "completed":
             service.end_session(session["id"])
@@ -125,7 +127,7 @@ def test_delayed_correction_needs_actual_endpoint_and_live_parent(service, entry
             ok = stamp == actual and parent == "completed"
             if entry == "offline":
                 event = {"operation": "edit_set", "event_id": str(uuid4()), "arguments": {
-                    **args, "changes": {"completion_state": "completed", "reps": 9, **time_arg}}}
+                    **args, "expected_basis": seen, "changes": {"completion_state": "completed", "reps": 9, **time_arg}}}
                 for _ in range(2):
                     result = apply_event_batch(service.repo, [event])["results"][0]
                     assert (result["status"] == "applied") == ok, result
@@ -170,12 +172,14 @@ def test_delete_confirmation_covers_only_this_sessions_children(service, entry, 
     if mutation == "restore":
         row = service.delete_set(row["id"], base_revision=1)
     seen = service.get_session(session["id"])
+    basis = observe_deferred(service, "delete_session", {"session_id": session["id"]})
 
     def remove(snapshot):
         args = dict(session_id=session["id"], base_revision=snapshot["revision"],
                     expected_children=snapshot["child_digest"])
         if entry == "workbench":
             return send(service, "delete_session", **args)
+        args["expected_basis"] = basis if snapshot is seen else observe_deferred(service, "delete_session", args)
         event = {"operation": "delete_session", "event_id": str(uuid4()), "arguments": args}
         step = apply_event_batch(service.repo, [event])["results"][0]
         return {"status": "saved" if step["status"] == "applied" else step["status"], "data": step.get("result")}

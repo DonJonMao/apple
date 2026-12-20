@@ -8,6 +8,7 @@ import pytest
 from healthzip.db.repository import Repository
 from healthzip.training import TrainingError, TrainingService
 from healthzip.training.offline import apply_event_batch
+from healthzip.training.offline_basis import observe_deferred
 from tests.muscle_judgment_fixture import BENCH, training_clock
 
 OPEN = "2026-11-30T23:50:00+08:00"
@@ -49,6 +50,9 @@ def test_close_and_completion_keep_a_valid_interval_after_retries(
             arguments=dict(set_id=uid, changes=complete, base_revision=1),
         ),
     ]
+    for event in events:
+        args = event["arguments"]
+        args["expected_basis"] = observe_deferred(svc, event["operation"], args)
     if not close_first:
         events.reverse()
     batches = [events] if same_batch else [[event] for event in events]

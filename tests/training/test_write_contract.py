@@ -10,6 +10,7 @@ import pytest
 from healthzip.db.repository import Repository
 from healthzip.training import TrainingError, TrainingService
 from healthzip.training.offline import apply_event_batch
+from healthzip.training.offline_basis import observe_deferred
 
 
 @pytest.fixture
@@ -63,6 +64,7 @@ def test_delayed_group_cannot_change_the_meaning_of_40kg(opened, via, scope):
     assert svc.get_session(sid)["completed_sets"] == 0 and svc.data_version() == before
     args["expected_exercise_revision"] = 2
     args["actual"]["load_value"] = 20
+    args["expected_basis"] = observe_deferred(svc, "add_set", args)
     result = submit(svc, "browser", "add_set", "rechecked", **args)
     assert result == "applied"
     assert svc.get_set("group")["load_basis"] == "plates_per_side_kg"

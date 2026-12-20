@@ -12,6 +12,7 @@ from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.science.contracts import instant
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
+from tests.synthetic_arrival import fixture_sql
 
 KW = {
     "window_start": "2026-11-01T00:00:00+08:00",
@@ -27,7 +28,7 @@ def imported(tmp_path, body):
     repo = Repository(tmp_path / "db")
     outcome = import_apple_zip(archive, repo, include_cycle=True)
     assert outcome.errors_count == 0
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-03T00:00:00+08:00'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-03T00:00:00+08:00'")
     repo.conn.execute("UPDATE import_batch SET imported_at='2026-11-03T00:00:00+08:00'")
     repo.conn.commit()
     return repo
@@ -60,7 +61,7 @@ def test_alternate_workout_and_ring_totals_are_used_without_cross_representation
         == "calendar_day"
     )
     repo.conn.execute("UPDATE workout SET record_status='deleted'")
-    repo.conn.execute(
+    fixture_sql(repo.conn,
         "UPDATE source_revision SET available_at='2026-11-04T00:00:00+08:00' WHERE table_name='workout' AND json_extract(payload_json,'$.record_status')='deleted'"
     )
     repo.conn.commit()
@@ -76,7 +77,7 @@ def test_daily_snapshots_and_delete_are_asof_not_additive_or_resurrected(tmp_pat
         '<ActivitySummary dateComponents="2026-11-01" activeEnergyBurned="500" activeEnergyBurnedUnit="kcal"/>',
     )
     repo.conn.execute("UPDATE activity_summary SET active_energy=600")
-    repo.conn.execute(
+    fixture_sql(repo.conn,
         "UPDATE source_revision SET available_at='2026-11-03T10:00:00+08:00' WHERE table_name='activity_summary' AND json_extract(payload_json,'$.active_energy')=600"
     )
     repo.conn.commit()
@@ -93,7 +94,7 @@ def test_daily_snapshots_and_delete_are_asof_not_additive_or_resurrected(tmp_pat
         == 600
     )
     repo.conn.execute("DELETE FROM activity_summary")
-    repo.conn.execute(
+    fixture_sql(repo.conn,
         "UPDATE source_revision SET available_at='2026-11-03T20:00:00+08:00' WHERE table_name='activity_summary' AND json_extract(payload_json,'$.record_status')='deleted'"
     )
     repo.conn.commit()
@@ -110,7 +111,7 @@ def test_legacy_nutrition_and_cycle_use_real_logs_and_date_precision(tmp_path):
     repo.conn.execute(
         "INSERT INTO cycle_event(event_date,canonical_type,category_value,source) VALUES('2026-11-01','menstrual_flow','1','manual')"
     )
-    repo.conn.execute(
+    fixture_sql(repo.conn,
         "UPDATE source_revision SET available_at='2026-11-03T00:00:00+08:00' WHERE table_name IN ('nutrition_day','cycle_event')"
     )
     repo.conn.commit()

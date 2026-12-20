@@ -13,6 +13,7 @@ from tests.product_refresh_fixture import (
     make_trajectory,
     training_session,
 )
+from tests.synthetic_arrival import fixture_sql
 
 
 def facts(path, fields, period="week", count=None):
@@ -179,7 +180,7 @@ def test_future_corrections_deletion_and_source_date_move_cannot_rewrite_asof(tm
         for rid, changes in ((1, {"normalized_value": 200}), (11, {"record_status": "deleted"}),
                              (21, {"end_utc": "2027-01-01T08:00:00+08:00", "start_utc": "2027-01-01T08:00:00+08:00"})):
             row = json.loads(repo.one("SELECT payload_json FROM source_revision WHERE record_id=?", (rid,))[0])
-            repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_late_correction')",
+            fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_late_correction')",
                 (rid, "2026-12-01T10:00:00+08:00", json.dumps({**row, **changes})))
         repo.conn.commit()
     assert facts(path, fields) == old

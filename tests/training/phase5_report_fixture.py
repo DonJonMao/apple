@@ -3,6 +3,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from healthzip.importers.apple_xml import import_apple_zip
+from tests.synthetic_arrival import fixture_sql
 
 ZONE = "Asia/Shanghai"
 DUPLICATE_DAY = "2026-11-07"
@@ -75,12 +76,12 @@ def import_fixture(repo, path):
         available = f"{day}T{end}+08:00"
         if identity == "duplicate-app":
             available = f"{day}T12:00:00+08:00"
-        repo.conn.execute("""
+        fixture_sql(repo.conn, """
             UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=(
                 SELECT id FROM workout WHERE source_record_id=?)
             """, (available, identity))
     for identity, _, _, end, _, _ in SAMPLES:
-        repo.conn.execute("""
+        fixture_sql(repo.conn, """
             UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=(
                 SELECT id FROM health_sample WHERE source_record_id=?)
             """, (f"{BODY_DAY}T{end}+08:00", identity))
@@ -95,7 +96,7 @@ def sample_correction(repo, identity, raw, category, normalized):
                       (raw, category, normalized, record_id))
     latest = repo.one("SELECT MAX(revision_id) FROM source_revision WHERE table_name='health_sample' AND record_id=?",
                       (record_id,))[0]
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id=?",
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id=?",
                       ("2026-11-13T09:00:00+08:00", latest))
     repo.conn.commit()
     return latest

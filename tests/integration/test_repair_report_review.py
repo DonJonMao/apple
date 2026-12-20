@@ -15,6 +15,7 @@ from healthzip.workflows.dependencies import input_version
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import audit_bundle, reconstruct_report
 from tests.integration.test_action_outcome_repairs import sample
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-08-14T00:00:00Z"
 
@@ -193,7 +194,7 @@ def test_declared_sleep_keeps_300_minutes_and_period_450_minutes_with_explicit_i
     _import_xml(repo, tmp_path, [f'<Record type="HKCategoryTypeIdentifierSleepAnalysis" value="HKCategoryValueSleepAnalysisAsleepCore" '
         f'sourceName="{source}" device="synthetic" sourceVersion="1" startDate="{start}" endDate="{end}">'
         '<MetadataEntry key="protocol_id" value="fixed"/></Record>' for source, start, end in raw])
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-08-12T09:00:00Z'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-08-12T09:00:00Z'")
     repo.conn.commit()
     original = analyze(repo, cutoff_time=CUTOFF, timezone_name="UTC", period="week")
     options = original["sleep_options"]

@@ -4,6 +4,8 @@ import json
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from healthzip.db.publication import training_visibility
+
 SCALE_VERSION = "healthzip_original_ordinal_5_v1"
 ANCHORS = {"0": "无", "1": "轻微", "2": "中等", "3": "明显", "4": "很强"}
 
@@ -51,11 +53,12 @@ def action_binding(repo, item, *, cutoff_time=None):
 
     condition = item["condition"]
     last_change = None
+    visible, args = training_visibility(repo.conn, cutoff_time) if cutoff_time else ("1", ())
     for event in repo.rows(
             "SELECT event_id, recorded_at, before_json, after_json FROM training_event "
             "WHERE user_id=? AND entity_type='session_exercise' AND entity_id=? "
-            "AND action='update_condition' AND status='applied' ORDER BY rowid DESC",
-            (condition.get("user_id", "local"), item["id"])):
+            f"AND action='update_condition' AND status='applied' AND {visible} ORDER BY rowid DESC",
+            (condition.get("user_id", "local"), item["id"], *args)):
         if cutoff_time and instant(event["recorded_at"]) > instant(cutoff_time):
             continue
         before, after = (json.loads(event[field] or "{}").get("condition", {})

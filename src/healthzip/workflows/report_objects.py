@@ -16,6 +16,7 @@ from . import report_multi_storage
 from .report_integrity import (
     PreparedContent,
     check_analysis,
+    check_frozen_publication,
     check_object,
     object_kind,
     read_manifest,
@@ -221,7 +222,7 @@ def compact_sleep_strength(metric):
     if "sleep_declaration_audit" in value:
         preview["value"]["sleep_declaration_audit"] = [{key: item for key, item in audit.items()
             if key in {"version", "selection_id", "analysis_run_id", "attribution_date", "timezone",
-                "saved_at", "status", "accepted", "reason_codes"}}
+                "saved_at", "published_at", "status", "accepted", "reason_codes"}}
             for audit in value["sleep_declaration_audit"]]
     preview["value"]["groups"] = [{key: item for key, item in group.items() if key in {
         "fact_id", "series_id", "title", "exercise", "position", "load", "load_basis", "unit",
@@ -726,6 +727,9 @@ def audit_bundle(repo, report_id):
         if manifest.get("reading_ref"):
             collect({"$frozen_object": manifest["reading_ref"]})
         content = objects[manifest["content_ref"]]
+        check_frozen_publication(manifest, content)
+        if manifest.get("reading_ref"):
+            check_frozen_publication(manifest, objects[manifest["reading_ref"]])
         current = content["current_ref"]["id"]
         frozen = repo.one("SELECT result_json FROM analysis_run WHERE run_id=?", (current,))
         if frozen is None:
@@ -805,6 +809,7 @@ def reconstruct_report(bundle):
     if manifest.get("storage_format") not in {FORMAT, LEGACY_FORMAT}:
         return dict(manifest)
     content = _resolve_bundle_objects(bundle, bundle["content_objects"][manifest["content_ref"]])
+    check_frozen_publication(manifest, content)
     reference = content.pop("current_ref")
     content["current"] = bundle["analysis_objects"][reference["id"]]
     return {**content, **report_metadata(manifest)}

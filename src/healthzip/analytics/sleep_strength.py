@@ -24,8 +24,9 @@ from healthzip.science.state import (
 )
 
 from .body_metrics import _rows
+from .sleep_selection import confirmation_time
 
-VERSION = "pretraining-sleep-original-work-set-1.5"
+VERSION = "pretraining-sleep-original-work-set-1.6"
 RELATIONSHIP = "sleep_before_same_load_original_work_position_actual_repetitions"
 
 # Eligibility limits for an implementation shortcut, never analysis limits.
@@ -188,7 +189,7 @@ def _reference(episode, episodes, timezone_name, baseline_days):
         # even when several nights arrived together just before publication.
         and e.get("available_at") and not e.get("historical_visibility_unknown")
         and instant(e["available_at"]) <= end
-        and (not e.get("user_confirmation") or instant(e["user_confirmation"]["saved_at"]) <= end)]
+        and (not e.get("user_confirmation") or instant(confirmation_time(e["user_confirmation"])) <= end)]
     # One independent local wake date per source is the reference unit. An
     # ambiguous pair of main episodes is retained in the audit, not averaged.
     by_day = defaultdict(list)
@@ -231,7 +232,7 @@ def _sleep_observation_text(episode, training_started_at=None):
         confirmation = episode.get("user_confirmation")
         if confirmation:
             prefix = ("事后确认的主睡眠片段：" if training_started_at
-                and instant(confirmation["saved_at"]) > instant(training_started_at) else "用户确认的主睡眠片段：")
+                and instant(confirmation_time(confirmation)) > instant(training_started_at) else "用户确认的主睡眠片段：")
             return prefix + f"所选主睡眠记录到 {minutes} 分钟，整夜时长未知（用户声明）"
         text = f"该次主睡眠记录到 {minutes} 分钟，整夜时长未知"
         return text + ("（完整性未知）" if episode["episode_complete"] is None else "")
@@ -481,6 +482,7 @@ def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_e
                 known = (instant(episode["available_at"]) <= started
                     if episode.get("available_at") and not episode.get("historical_visibility_unknown") else None)
                 confirmation = episode.get("user_confirmation")
+                confirmed_before = instant(confirmation_time(confirmation)) <= started if confirmation else None
                 sleep_key = (started, protocol)
                 if sleep_key not in sleep_by_start_and_protocol:
                     intervals = _training_sleep_intervals(raw, lower, end, started, protocol, interval_index)
@@ -499,8 +501,8 @@ def _build_sleep_strength(repo, strength, sessions=(), *, window_start, window_e
                     "sleep_source_record_ids": episode["source_record_ids"], "sleep_source_revisions": episode.get("source_revisions", []),
                     "sleep_available_at": episode.get("available_at"), "known_before_training": known,
                     "sleep_declaration": confirmation,
-                    "review_only": known is not True or bool(confirmation and instant(confirmation["saved_at"]) > started),
-                    "sleep_confirmation_known_before_training": (instant(confirmation["saved_at"]) <= started if confirmation else None),
+                    "review_only": known is not True or confirmed_before is False,
+                    "sleep_confirmation_known_before_training": confirmed_before,
                     **isolated_copy(sleep_by_start_and_protocol[sleep_key]),
                     "sleep_classification": episode["classification"], "sleep_episode_complete": episode["episode_complete"],
                     "sleep_protocol": episode["protocol"], "sleep_observation_text": _sleep_observation_text(episode, at),

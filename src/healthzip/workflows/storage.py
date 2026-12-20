@@ -2,6 +2,8 @@
 import json
 from datetime import datetime, timezone
 
+from healthzip.db.publication import context_publication_time, retirement_publication_time
+from healthzip.db.transactions import atomic_write
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.training.semantics import numeric
 
@@ -71,6 +73,7 @@ CONTEXT_FIELDS = {"population", "available_loads", "allowed_strategies", "sessio
                   "primary_sleep_stream", "reference_selection", "sleep_selection", "followup_window"}
 
 
+@atomic_write
 def save_context(repo, values, *, replaces_context_id=None):
     """Persist a small explicit declaration, without conferring evidence authority."""
     if not isinstance(values, dict) or set(values) - CONTEXT_FIELDS:
@@ -105,7 +108,6 @@ def save_context(repo, values, *, replaces_context_id=None):
         (identity, "local", json.dumps(payload, ensure_ascii=False, sort_keys=True), datetime.now(timezone.utc).isoformat()))
     if replaces_context_id and replaces_context_id != identity:
         _context_event(repo, replaces_context_id, "superseded", identity)
-    repo.conn.commit()
     return identity
 
 
@@ -117,22 +119,25 @@ def _context_event(repo, context_id, kind, replacement_id=None):
         (identity, context_id, kind, replacement_id, datetime.now(timezone.utc).isoformat()))
 
 
+@atomic_write
 def withdraw_context(repo, context_id):
     _context_event(repo, context_id, "withdrawn")
-    repo.conn.commit()
 
 
 def context_as_of(repo, context_id, cutoff_time, mode):
     if context_id is None:
         return {"context_id": None, "values": {}, "recorded_at": None}
-    row = repo.conn.execute("SELECT * FROM workflow_context_revision WHERE context_id=? AND user_id='local'", (context_id,)).fetchone()
+    confirmed = context_publication_time(repo.conn)
+    row = repo.conn.execute(f"SELECT *,{confirmed} AS published_at FROM workflow_context_revision "
+                            "WHERE context_id=? AND user_id='local'", (context_id,)).fetchone()
     if row is None:
         raise ValueError("workflow_context_not_found_in_local_scope")
-    if mode == "prospective" and instant(row["recorded_at"]) > instant(cutoff_time):
+    if row["published_at"] is None or (mode == "prospective" and instant(row["published_at"]) > instant(cutoff_time)):
         raise ValueError("context_not_available_at_cutoff")
     visible_at = instant(cutoff_time) if mode == "prospective" else datetime.now(timezone.utc)
-    if any(instant(event[0]) <= visible_at for event in repo.conn.execute(
-            "SELECT recorded_at FROM workflow_context_event WHERE context_id=?", (context_id,))):
+    retired = retirement_publication_time(repo.conn)
+    if any(event[0] is not None and instant(event[0]) <= visible_at for event in repo.conn.execute(
+            f"SELECT {retired} FROM workflow_context_event WHERE context_id=?", (context_id,))):
         raise ValueError("workflow_context_withdrawn_or_superseded")
     return {"context_id": context_id, "values": json.loads(row["payload_json"]), "recorded_at": row["recorded_at"],
             "provenance": "explicit_user_declaration_not_professional_verification"}

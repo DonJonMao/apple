@@ -1,0 +1,298 @@
+"""Durable visibility for SQLite facts.
+
+A ledger insert and its sequence commit together. A second short transaction
+acknowledges the durable prefix *after* COMMIT returns. Neither event time nor
+the time spent waiting for COMMIT is evidence that another reader saw a fact.
+An interrupted acknowledgement can only delay visibility. Repair never
+backdates it. SQLite has one writer, so no earlier uncommitted transaction can
+be skipped by another publisher.
+"""
+from __future__ import annotations
+
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from time import monotonic, sleep
+
+from .transactions import connection_transaction
+
+
+def _instant_microseconds(value):
+    """Exact UTC key for accepted ISO timestamps; retain original text separately."""
+    if value is None:
+        return None
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("timezone_required")
+    difference = parsed.astimezone(timezone.utc) - datetime(1970, 1, 1, tzinfo=timezone.utc)
+    return ((difference.days * 86400 + difference.seconds) * 1000000
+            + difference.microseconds)
+
+
+# One report row, its open publication and the report membership.
+REPORT_WRITE_CHANGES = 3
+# Seal the pending transaction, then durably acknowledge it.
+REPORT_COMMIT_CHANGES = 2
+
+# Use stable primary keys, not mutable position or SQLite's reusable rowid.
+_LEDGERS = {
+    "report": ("joint_period_report", "report_id", "TEXT", "created_at"),
+    "action": ("review_action", "action_id", "TEXT", "selected_at"),
+    "feedback": ("review_action_event", "event_id", "TEXT", "recorded_at"),
+    "source": ("source_revision", "revision_id", "INTEGER", "available_at"),
+    "training": ("training_event", "event_id", "TEXT", "recorded_at"),
+    "sleep": ("sleep_main_selection", "selection_seq", "INTEGER", "saved_at"),
+    "context": ("workflow_context_revision", "context_id", "TEXT", "recorded_at"),
+    "retirement": ("workflow_context_event", "event_id", "TEXT", "recorded_at"),
+    "profile": ("advice_profile_revision", "revision", "INTEGER", "recorded_at"),
+    "recommendation": ("training_recommendation", "candidate_id", "TEXT", "created_at"),
+}
+
+
+class PublicationPending(RuntimeError):
+    """Business writes are durable. Confirm before reporting or resubmitting."""
+
+
+def migrate_publications(conn):
+    # Old rows remain a legacy baseline. No commit timestamp can be inferred
+    # for them. Existing report JSON, revision IDs and event IDs are untouched.
+    conn.execute("""CREATE TABLE IF NOT EXISTS fact_publication(
+        sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+        input_change INTEGER NOT NULL DEFAULT 1 CHECK(input_change IN (0,1)),
+        sealed INTEGER NOT NULL DEFAULT 0 CHECK(sealed IN (0,1)),
+        published_at TEXT, published_us INTEGER,
+        CHECK ((published_at IS NULL)=(published_us IS NULL)),
+        CHECK (published_at IS NULL OR sealed=1))""")
+    conn.execute("""CREATE UNIQUE INDEX IF NOT EXISTS publication_open
+        ON fact_publication(sealed) WHERE sealed=0""")
+    conn.execute("""CREATE INDEX IF NOT EXISTS publication_pending
+        ON fact_publication(sequence) WHERE published_us IS NULL""")
+    conn.execute("""CREATE INDEX IF NOT EXISTS publication_time
+        ON fact_publication(published_us,sequence)""")
+    conn.execute("""CREATE INDEX IF NOT EXISTS publication_input_time
+        ON fact_publication(published_us, sequence) WHERE input_change=1""")
+    for name, (table, key, kind, _) in _LEDGERS.items():
+        initial = not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                                   (name + "_publication",)).fetchone()
+        contributes = int(name != "report")
+        conn.execute(f"""CREATE TABLE IF NOT EXISTS {name}_publication(
+            {key} {kind} PRIMARY KEY REFERENCES {table}({key}) ON DELETE CASCADE,
+            sequence INTEGER REFERENCES fact_publication(sequence))""")
+        if initial:
+            # The presence of a NULL sequence is explicit legacy provenance.
+            # Losing a membership later must never turn a new fact into legacy.
+            conn.execute(f"INSERT INTO {name}_publication({key}) SELECT {key} FROM {table}")
+        conn.execute(f"CREATE INDEX IF NOT EXISTS {name}_by_publication ON {name}_publication(sequence)")
+        conn.execute(f"""CREATE TRIGGER IF NOT EXISTS publish_{name} AFTER INSERT ON {table}
+            BEGIN
+              INSERT INTO fact_publication(sealed,input_change)
+                SELECT 0,{contributes} WHERE NOT EXISTS(SELECT 1 FROM fact_publication WHERE sealed=0);
+              UPDATE fact_publication SET input_change=1
+                WHERE sealed=0 AND input_change=0 AND {contributes}=1;
+              INSERT INTO {name}_publication({key}, sequence)
+                SELECT NEW.{key}, sequence FROM fact_publication WHERE sealed=0;
+              SELECT CASE WHEN NOT EXISTS(
+                SELECT 1 FROM {name}_publication WHERE {key}=NEW.{key} AND sequence IS NOT NULL
+              ) THEN RAISE(ABORT,'publication_membership_missing') END;
+            END""")
+    conn.execute("""CREATE TRIGGER IF NOT EXISTS publication_final BEFORE UPDATE ON fact_publication
+                  WHEN OLD.published_us IS NOT NULL
+                  BEGIN SELECT RAISE(ABORT,'published_receipt_is_final'); END""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_training_import_entity ON training_import_record(source_uuid)")
+
+
+def _clock():
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+
+
+def _publication_time(conn):
+    now = _clock()
+    us = _instant_microseconds(now)
+    last = conn.execute("SELECT published_at,published_us FROM fact_publication "
+                        "WHERE published_us IS NOT NULL ORDER BY published_us DESC LIMIT 1").fetchone()
+    if last and last[1] >= us:
+        # Two close commits or a regressing device clock must not move the
+        # visibility boundary of an already observed publication backwards.
+        instant = datetime.fromisoformat(last[0].replace("Z", "+00:00"))
+        now, us = (instant + timedelta(microseconds=1)).isoformat(), last[1] + 1
+    return now, us
+
+
+def _confirm(conn):
+    """Acquire the writer before sampling time, including during recovery."""
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        now, us = _publication_time(conn)
+        conn.execute("UPDATE fact_publication SET sealed=1,published_at=?,published_us=? "
+                     "WHERE published_us IS NULL", (now, us))
+        if conn.execute("SELECT 1 FROM fact_publication WHERE published_us IS NULL LIMIT 1").fetchone():
+            raise sqlite3.IntegrityError("publication_confirmation_incomplete")
+        sqlite3.Connection.commit(conn)
+    except BaseException as exc:
+        conn.rollback()
+        raise PublicationPending("记录已提交，可见时间尚未确认。请重新打开工作区核对，勿重复提交。") from exc
+
+
+class PublicationConnection(sqlite3.Connection):
+    """Own the physical commit, including connection context managers."""
+
+    publication_ready = False
+
+    def recover_publications(self):
+        if self.in_transaction:
+            raise ValueError("publication_recovery_requires_committed_connection")
+        if self.execute("SELECT 1 FROM fact_publication WHERE published_us IS NULL LIMIT 1").fetchone():
+            _confirm(self)
+
+    def commit(self):
+        if not self.publication_ready or not self.in_transaction:
+            return super().commit()
+        staged = self.execute("SELECT 1 FROM fact_publication WHERE sealed=0").fetchone()
+        if staged:
+            sealed = self.execute("UPDATE fact_publication SET sealed=1 WHERE sealed=0")
+            if sealed.rowcount != 1:
+                raise sqlite3.IntegrityError("publication_seal_failed")
+        super().commit()
+        if staged:
+            _confirm(self)
+
+    def __enter__(self):
+        # sqlite3's default context manager defers BEGIN until the first DML.
+        # That permits the first nested service to commit the caller's work.
+        if not hasattr(self, "_scopes"):
+            self._scopes = []
+        scope = connection_transaction(self)
+        conn = scope.__enter__()
+        self._scopes.append(scope)
+        return conn
+
+    def __exit__(self, *exc):
+        return self._scopes.pop().__exit__(*exc)
+
+
+def check_publication_schema(conn):
+    expected = {"fact_publication", "sync_event_receipt", "publication_final"}
+    for domain in _LEDGERS:
+        expected.update((domain + "_publication", "publish_" + domain))
+    found = {r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type IN ('table','trigger') AND name IN ("
+        + ",".join("?" for _ in expected) + ")", tuple(expected))}
+    if found != expected:
+        raise ValueError("incomplete_publication_schema:" + ",".join(sorted(expected - found)))
+
+
+def _installed(conn):
+    if isinstance(conn, PublicationConnection):
+        return conn.publication_ready
+    return bool(conn.execute("SELECT 1 FROM sqlite_master WHERE name='fact_publication'").fetchone())
+
+
+def _enabled(conn):
+    if not _installed(conn):
+        return False
+    sql = "SELECT 1 FROM fact_publication WHERE published_us IS NULL AND sealed=1 LIMIT 1"
+    if conn.execute(sql).fetchone():
+        # Give an active publisher the chance to finish without taking its
+        # writer lock. Never wait inside a pinned snapshot or retry a write.
+        deadline = monotonic() + 0.25
+        while conn.in_transaction or conn.execute(sql).fetchone():
+            if conn.in_transaction or monotonic() >= deadline:
+                raise PublicationPending("记录已提交，正在确认可见时间。请重试或重新打开工作区。")
+            sleep(0.005)
+    return True
+
+
+def publication_snapshot(repo, cutoff_time):
+    conn = repo.conn
+    us = _instant_microseconds(cutoff_time)
+    if not _installed(conn):
+        return {"version": 1, "sequence": 0}
+    # The two fields are evaluated on the same SQLite read snapshot. A
+    # partially published prefix cannot be frozen, even by its own writer.
+    seq, pending = conn.execute("""SELECT
+        (SELECT sequence FROM fact_publication WHERE input_change=1 AND published_us<=?
+         ORDER BY published_us DESC, sequence DESC LIMIT 1),
+        EXISTS(SELECT 1 FROM fact_publication WHERE published_us IS NULL)""", (us,)).fetchone()
+    if pending:
+        raise PublicationPending("有未完成发布的记录，暂不能签发。请完成写入或重新打开工作区。")
+    return {"version": 1, "sequence": seq or 0}
+
+
+def _visibility(conn, domain, cutoff_time, alias):
+    if not alias.isidentifier():
+        raise ValueError("invalid_publication_alias")
+    if not _enabled(conn):
+        return "1", ()
+    key = _LEDGERS[domain][1]
+    # The ledger filter on event/availability time is independently required.
+    return (f"EXISTS (SELECT 1 FROM {domain}_publication m LEFT JOIN fact_publication p USING(sequence) "
+            f"WHERE m.{key}={alias}.{key} AND (m.sequence IS NULL OR p.published_us<=?))",
+            (_instant_microseconds(cutoff_time),))
+
+
+def _effective_time(conn, domain, alias):
+    if not alias.isidentifier():
+        raise ValueError("invalid_publication_alias")
+    _, key, _, clock = _LEDGERS[domain]
+    original = f"{alias}.{clock}"
+    if not _enabled(conn):
+        return original
+    # Preserve the original spelling for historical rows and later declarations.
+    return (f"(SELECT CASE WHEN m.sequence IS NULL THEN {original} WHEN p.published_us IS NULL THEN NULL "
+            f"WHEN p.published_us>healthzip_instant_us({original}) THEN p.published_at ELSE {original} END "
+            f"FROM {domain}_publication m LEFT JOIN fact_publication p USING(sequence) WHERE m.{key}={alias}.{key})")
+
+
+def training_visibility(conn, cutoff_time, alias="training_event"):
+    return _visibility(conn, "training", cutoff_time, alias)
+
+
+def source_visibility(conn, cutoff_time, alias="source_revision"):
+    return _visibility(conn, "source", cutoff_time, alias)
+
+
+def sleep_visibility(conn, cutoff_time, alias="sleep_main_selection"):
+    return _visibility(conn, "sleep", cutoff_time, alias)
+
+
+def recommendation_visibility(conn, cutoff_time, alias="training_recommendation"):
+    return _visibility(conn, "recommendation", cutoff_time, alias)
+
+
+def training_publication_time(conn, alias="training_event"):
+    return _effective_time(conn, "training", alias)
+
+
+def source_publication_time(conn, alias="source_revision"):
+    return _effective_time(conn, "source", alias)
+
+
+def sleep_publication_time(conn, alias="sleep_main_selection"):
+    return _effective_time(conn, "sleep", alias)
+
+
+def context_publication_time(conn):
+    return _effective_time(conn, "context", "workflow_context_revision")
+
+
+def retirement_publication_time(conn):
+    return _effective_time(conn, "retirement", "workflow_context_event")
+
+
+def profile_visibility(conn, cutoff_time):
+    return _visibility(conn, "profile", cutoff_time, "advice_profile_revision")
+
+
+def recommendation_publication_time(conn, alias="training_recommendation"):
+    return _effective_time(conn, "recommendation", alias)
+
+
+def report_publication_time(conn, alias="joint_period_report"):
+    return _effective_time(conn, "report", alias)
+
+
+def action_visibility(conn, cutoff_time, alias="review_action"):
+    return _visibility(conn, "action", cutoff_time, alias)
+
+
+def feedback_visibility(conn, cutoff_time, alias="review_action_event"):
+    return _visibility(conn, "feedback", cutoff_time, alias)

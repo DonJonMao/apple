@@ -14,6 +14,7 @@ from healthzip.db.apple_history import (
     reconcile_pending_weights,
     uuid_weight_collisions,
 )
+from healthzip.db.source_writes import update_apple_workout
 from healthzip.db.temporal_schema import _revision_triggers
 from healthzip.normalize import normalize_value, parse_number, stable_fingerprint
 
@@ -73,16 +74,8 @@ def _state(row):
 def _write(conn, workout_id, variants, selected, reason):
     chosen = next((entry for entry in variants if entry["key"] == selected), {})
     state = {"variants": variants, "selection": selected, "reason": reason}
-    conn.execute(
-        """UPDATE workout SET energy_value=?,energy_unit=?,apple_energy_json=?
-                    WHERE id=? AND record_status='active' AND source_kind='apple_zip'""",
-        (
-            chosen.get("value"),
-            chosen.get("unit"),
-            json.dumps(state, ensure_ascii=False),
-            workout_id,
-        ),
-    )
+    update_apple_workout(conn, workout_id, energy_value=chosen.get("value"), energy_unit=chosen.get("unit"),
+                         apple_energy_json=json.dumps(state, ensure_ascii=False))
 
 
 def _same_energy(a, b):
@@ -210,14 +203,9 @@ def insert_apple_workout(repo, batch, data):
         ):
             # A matching but incomplete physical description is reviewable.
             # Never split it purely because a calorie value changed.
-            repo.conn.execute(
-                "UPDATE workout SET suspected_duplicate=1 WHERE id=?", (candidate["id"],)
-            )
+            update_apple_workout(repo.conn, candidate["id"], suspected_duplicate=1)
         if "original_timestamps" not in _metadata(original):
-            repo.conn.execute(
-                "UPDATE workout SET metadata_json=? WHERE id=?",
-                (data["metadata_json"], original["id"]),
-            )
+            update_apple_workout(repo.conn, original["id"], metadata_json=data["metadata_json"])
         return original["id"], False, change
     if candidates and (
         len(matches) > 1

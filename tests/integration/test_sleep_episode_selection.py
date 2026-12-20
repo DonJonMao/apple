@@ -10,6 +10,7 @@ from streamlit.testing.v1 import AppTest
 from healthzip.analytics.v13 import analyze
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-11-20T12:00:00+00:00"
 
@@ -26,20 +27,19 @@ def sleep_repo(tmp_path, *, month="11"):
                 (17, "Synthetic Watch A", "AsleepDeep"), (17, "Synthetic Watch B", "AsleepCore"),
                 (17, "Synthetic Phone", "InBed")]) + '</HealthData>')
     assert import_apple_zip(path, repo).status == "completed"
-    repo.conn.execute("UPDATE source_revision SET available_at=?", (f"2026-{month}-18T08:00:00+00:00",))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=?", (f"2026-{month}-18T08:00:00+00:00",))
     repo.conn.commit()
     return repo
 
 
 def open_app(path, *, cutoff=CUTOFF, period=None):
     return AppTest.from_string(
-        "from datetime import datetime\n"
-        "from unittest.mock import patch\n"
+        "from tests.final_sleep_zip_fixture import confirmation_clock\n"
         "from healthzip.db.repository import Repository\n"
         "from healthzip.analytics.v13 import analyze\n"
         "from healthzip.ui.analysis_page import render_analysis\n"
         f"repo=Repository({str(path)!r})\n"
-        "with patch('healthzip.ui.sleep_selection._now',return_value=datetime.fromisoformat('2026-11-20T12:00:01+00:00')):\n"
+        "with confirmation_clock('2026-11-20T12:00:01+00:00'):\n"
         f"    render_analysis(repo, {{'v13':analyze(repo,cutoff_time={cutoff!r},timezone_name='UTC',period={period!r})}})\n"
         "repo.close()"
     ).run(timeout=30)
@@ -186,7 +186,7 @@ def test_source_change_requires_reconfirmation_without_substituting_another_watc
         repo.conn.execute("UPDATE health_sample SET end_utc='2026-11-18T05:00:00Z' WHERE source_name='Synthetic Watch A' AND end_utc LIKE '2026-11-18%'")
     else:
         repo.conn.execute("UPDATE health_sample SET record_status='deleted' WHERE source_name='Synthetic Watch A'")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-21T01:00:00Z' WHERE revision_id>?", (original_revision,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-21T01:00:00Z' WHERE revision_id>?", (original_revision,))
     repo.conn.commit()
     old = analyze(repo, cutoff_time="2026-11-21T00:00:00Z", timezone_name="UTC", context={"sleep_selection": selected})
     assert old["metrics"]["STATE-SLEEP-MAIN"]["value"] == before["metrics"]["STATE-SLEEP-MAIN"]["value"]

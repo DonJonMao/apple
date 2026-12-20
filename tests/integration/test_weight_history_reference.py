@@ -4,6 +4,7 @@ import pytest
 
 from healthzip.analytics.workspaces import analyze_workspace
 from healthzip.db.repository import Repository
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-11-18T12:00:00+00:00"
 
@@ -15,7 +16,7 @@ def add_sample(repo, name, event, value, unit="kg", *, available="2026-10-18T00:
         "end_utc": event, "local_date": event[:10], "source_name": "合成称重来源",
         "created_at": available})
     identifier = repo.one("SELECT id FROM health_sample WHERE fingerprint=?", (name,))[0]
-    repo.conn.execute("UPDATE source_revision SET available_at=? "
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? "
                       "WHERE table_name='health_sample' AND record_id=?", (available, identifier))
     return identifier
 
@@ -61,14 +62,14 @@ def test_visible_moved_and_deleted_records_do_not_resurrect_old_weight(repo):
     add_sample(repo, "unit-unknown", "2026-09-20T02:00:00+00:00", 99, "unknown")
     repo.conn.execute("UPDATE health_sample SET start_utc='2026-12-01T00:00:00Z',"
                       "end_utc='2026-12-01T00:00:00Z' WHERE id=?", (moved,))
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-17T00:00:00Z' "
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-17T00:00:00Z' "
                       "WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision WHERE record_id=?)", (moved,))
     repo.conn.commit()
     result = analyze_workspace(repo, "体重 / 有氧", cutoff_time=CUTOFF)
     assert result["weight"]["latest_observations"][0]["date"] == "2025-05-01"
     assert result["workspace_scope"]["history_reference"]["searched_time_pages"] == 2
     repo.conn.execute("UPDATE health_sample SET record_status='deleted' WHERE id=?", (older,))
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-17T00:00:00Z' "
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-17T00:00:00Z' "
                       "WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision WHERE record_id=?)", (older,))
     repo.conn.commit()
     assert analyze_workspace(repo, "体重 / 有氧", cutoff_time=CUTOFF)["weight"]["latest_observations"] == []
@@ -86,7 +87,7 @@ def test_history_page_start_boundary_keeps_its_true_date(repo):
 def test_body_measurement_history_uses_its_own_timestamp_source_and_unit(repo):
     repo.conn.execute("INSERT INTO body_measurement(fingerprint,measured_at,local_date,value,unit,canonical_type,source) "
                       "VALUES('synthetic-body','2026-09-20T00:00:00Z','2026-09-20',154,'lb','body_mass_kg','手工称重')")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-09-21T00:00:00Z' "
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-09-21T00:00:00Z' "
                       "WHERE table_name='body_measurement'")
     repo.conn.commit()
     output = analyze_workspace(repo, "体重 / 有氧", cutoff_time=CUTOFF)

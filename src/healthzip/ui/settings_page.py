@@ -96,7 +96,10 @@ def import_feedback(result, *, sync=False):
             parts.append(f"{label} {field:,} 条")
     if failed:
         parts.append(f"{issues} 项需要检查" if issues else "部分未完成")
-        hints.append("请检查数据格式、时间和文件完整性。")
+        if sync and any(row.get("conflicts") for row in batches):
+            hints.append("无法确认先后的变更未写入。请查看同步核对明细。")
+        else:
+            hints.append("请检查数据格式、时间和文件完整性。")
     message = "，".join(parts) + "。" + "".join(hints) + breakdown
     if failed:
         return "warning", "本次读取未完成。" + message
@@ -106,6 +109,21 @@ def import_feedback(result, *, sync=False):
 def import_summary(result, *, sync=False):
     style, message = import_feedback(result, sync=sync)
     getattr(st, style)(("增量同步 · " if sync else "Apple Health · ") + message)
+    if not sync:
+        return
+    for batch in result.get("batches", []):
+        if not batch.get("conflicts"):
+            continue
+        with st.expander(f"同步核对明细 · 批次 {batch['batch_id']}"):
+            st.caption("每批最多显示 20 条。处理后请重新扫描。核对码只对应本次看到的原记录和变更。")
+            for conflict in batch["conflicts"]:
+                st.text(conflict["guidance"])
+                if "current" in conflict:
+                    st.text(f"本机　{conflict['current']}\n传入　{conflict['incoming']}")
+                st.json({k: v for k, v in conflict.items()
+                         if k not in {"guidance", "confirm_change", "current", "incoming"} and v is not None})
+                if conflict["confirm_change"]:
+                    st.code(conflict["confirm_change"], language=None)
 
 
 def _open_pending_energy(day, target):
@@ -249,6 +267,8 @@ def render_settings():
     with st.form("incremental_sync"):
         folder = st.text_input("手机增量同步目录（JSON/JSONL）", "")
         source = st.text_input("同步来源名称", "phone_export")
+        confirmation = st.text_input("单条变更核对码（选填）", "")
+        st.caption("不同设备请保持各自固定的来源名称。首次扫描请留空核对码。")
         sync = st.form_submit_button("扫描增量数据")
     if sync:
         results.pop("sync", None)
@@ -256,7 +276,8 @@ def render_settings():
         try:
             repo = Repository(st.session_state["database_path"])
             with st.spinner("正在检查增量文件…"):
-                results["sync"] = sync_folder(folder, repo, source_name=source or "phone_export")
+                results["sync"] = sync_folder(folder, repo, source_name=source or "phone_export",
+                                              confirm_change=confirmation.strip() or None)
         except Exception as exc:
             results["sync"] = {"status": "failed", "errors": [str(exc)]}
         finally:

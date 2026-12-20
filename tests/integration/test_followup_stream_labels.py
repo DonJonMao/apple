@@ -9,6 +9,7 @@ from healthzip.db.repository import Repository
 from healthzip.science import evaluate
 from healthzip.ui import health_comparison, review_page
 from healthzip.workflows import period_report, report_objects
+from tests.synthetic_arrival import fixture_sql
 
 START = "2025-02-03T00:00:00+08:00"
 END = "2025-02-05T00:00:00+08:00"
@@ -262,7 +263,7 @@ def test_report_version_invalidates_old_cache_and_preserves_frozen_bytes(tmp_pat
     assert current_version != old_version
     with closing(Repository(tmp_path / "synthetic-protocols.sqlite3")) as repo:
         for row in _records():
-            repo.conn.execute(
+            fixture_sql(repo.conn,
                 "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,"
                 "temporal_provenance) VALUES('health_sample',?,?,?,'synthetic')",
                 (row["id"], row["available_at"], json.dumps(row)),

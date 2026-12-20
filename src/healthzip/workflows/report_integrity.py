@@ -10,9 +10,15 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 
+from healthzip.db.publication import REPORT_COMMIT_CHANGES, REPORT_WRITE_CHANGES
 from healthzip.science.contracts import canonical_hash
 
-from .report_versions import PUBLICATION_VERSION, REPORT_VERSION, check_calendar_version
+from .report_versions import (
+    PREVIOUS_PUBLICATION_VERSION,
+    PUBLICATION_VERSION,
+    REPORT_VERSION,
+    check_calendar_version,
+)
 
 _PREFIX = "r3:"
 _METADATA = {
@@ -89,10 +95,26 @@ class PreparedContent:
             raise ValueError("frozen_report_workspace_changed_during_batch")
 
 
-def verification_token(repo, ids, run_id):
+def verify_staged_report(repo, saved, saved_json, markdown, previous_changes):
+    """Reject a swallowed or re-targeted insert before SQLite commits anything."""
+    check_receipt(saved, saved["report_id"], saved["created_at"])
+    record = repo.one("""SELECT r.created_at,r.payload_json,r.markdown
+        FROM joint_period_report r JOIN report_publication m ON m.report_id=r.report_id
+        JOIN fact_publication p ON p.sequence=m.sequence
+        WHERE r.report_id=? AND r.user_id='local' AND p.input_change=0
+          AND p.sealed=0 AND p.published_us IS NULL""", (saved["report_id"],))
+    if (record is None or tuple(record) != (saved["created_at"], saved_json, markdown)
+            or repo.conn.total_changes != previous_changes + REPORT_WRITE_CHANGES):
+        raise ValueError("frozen_report_publication_write_conflict")
+
+
+def verification_token(repo, ids, run_id, *, committing=False):
     # SQLite data_version advances on other connections' writes. total_changes
     # advances on our own. Never compare these values across connections.
-    return repo.conn, repo.one("PRAGMA data_version")[0], repo.conn.total_changes, ids, run_id
+    # Only anticipate the known bookkeeping for our own receipt. Any extra
+    # recovery or other connection's write forces normal verification.
+    changes = repo.conn.total_changes + (REPORT_COMMIT_CHANGES if committing else 0)
+    return repo.conn, repo.one("PRAGMA data_version")[0], changes, ids, run_id
 
 
 def verify_objects(repo, ids, run_id):
@@ -113,12 +135,37 @@ def verify_objects(repo, ids, run_id):
     check_analysis(run_id, row[0])
 
 
-def validation_receipt(snapshot, cache_binding, run_id, ids, with_judgment):
+def _check_publication(value):
+    if (not isinstance(value, dict) or set(value) != {"version", "sequence"}
+            or type(value["version"]) is not int or value["version"] != 1
+            or type(value["sequence"]) is not int or value["sequence"] < 0):
+        raise ValueError("frozen_report_publication_invalid")
+
+
+def check_frozen_publication(manifest, header):
+    """The signed receipt and whichever projection was opened must agree.
+
+    Historical readers never ask the live ledger to supply a missing sequence.
+    """
+    receipt = manifest.get("validation") or {}
+    if not isinstance(header, dict) or not isinstance(receipt, dict):
+        raise ValueError("frozen_report_publication_invalid")
+    if receipt.get("version") == PUBLICATION_VERSION:
+        _check_publication(receipt.get("publication_snapshot"))
+        _check_publication(header.get("publication_snapshot"))
+        if receipt.get("publication_snapshot") != header["publication_snapshot"]:
+            raise ValueError("frozen_report_publication_mismatch")
+    elif "publication_snapshot" in header or manifest.get("version") == REPORT_VERSION:
+        raise ValueError("frozen_report_publication_mismatch")
+
+
+def validation_receipt(snapshot, cache_binding, run_id, ids, with_judgment, publication):
+    _check_publication(publication)
     return {"version": PUBLICATION_VERSION, "snapshot": snapshot, "cache_binding": cache_binding, "analysis_id": run_id,
-            "objects_digest": canonical_hash(ids), "with_judgment": with_judgment}
+            "objects_digest": canonical_hash(ids), "with_judgment": with_judgment, "publication_snapshot": publication}
 
 
-def check_cache(repo, cached, snapshot, cache_binding, version):
+def check_cache(repo, cached, snapshot, cache_binding, version, publication):
     if not isinstance(cached, tuple) or len(cached) != 5:
         raise ValueError("frozen_report_cache_invalid")
     raw, text, digest, judgment, ids = cached
@@ -126,10 +173,13 @@ def check_cache(repo, cached, snapshot, cache_binding, version):
             or not isinstance(ids, tuple) or not isinstance(judgment, bool)):
         raise ValueError("frozen_report_cache_digest_mismatch")
     manifest = json.loads(raw)
-    receipt = manifest.get("validation") or {}
+    receipt = manifest.get("validation") if isinstance(manifest, dict) else None
+    if not isinstance(receipt, dict):
+        raise ValueError("frozen_report_cache_validation_mismatch")
+    _check_publication(receipt.get("publication_snapshot"))
     run_id = receipt.get("analysis_id")
     if (not run_id or version != manifest.get("version")
-            or receipt != validation_receipt(snapshot, cache_binding, run_id, ids, judgment)
+            or receipt != validation_receipt(snapshot, cache_binding, run_id, ids, judgment, publication)
             or manifest.get("content_ref") not in ids or manifest.get("reading_ref") not in ids):
         raise ValueError("frozen_report_cache_validation_mismatch")
     if getattr(repo, "_verified_calendar_content", None) != verification_token(repo, ids, run_id):
@@ -147,6 +197,7 @@ def verified_history(repo, identity, user_id="local"):
         header = json.loads(_read_object_json(repo, {"$frozen_object": reference}, user_id))
     if not isinstance(header, dict):
         raise ValueError("frozen_report_header_invalid")
+    check_frozen_publication(manifest, header)
     return header
 
 
@@ -164,7 +215,8 @@ def read_manifest(repo, report_id, user_id="local"):
         raise ValueError("frozen_report_manifest_invalid")
     version = saved.get("version")
     check_calendar_version(version)
-    current = version in {REPORT_VERSION, "joint-period-report-4.30.0", "joint-period-report-4.30.1"} or str(saved.get("reading_ref", "")).startswith(_PREFIX)
+    current = version in {REPORT_VERSION, "joint-period-report-4.30.0", "joint-period-report-4.30.1",
+                          "joint-period-report-4.31.1"} or str(saved.get("reading_ref", "")).startswith(_PREFIX)
     if current or (version == "joint-period-report-4.29.2" and "content_signature" in saved):
         manifest = {key: value for key, value in saved.items() if key not in _METADATA}
         expected = content_digest(json.dumps(manifest, ensure_ascii=False), markdown)
@@ -180,8 +232,13 @@ def check_receipt(saved, report_id, created_at):
     """Verify the lightweight manifest without opening its Markdown or trajectories."""
     validation = saved.get("validation") or {}
     if (saved.get("report_id") != report_id or created_at != saved.get("created_at")
-            or not isinstance(validation, dict) or validation.get("version") != PUBLICATION_VERSION
+            or not isinstance(validation, dict)
             or validation.get("snapshot") != saved.get("input_snapshot")
             or saved.get("receipt_digest") != canonical_hash(
                 {key: value for key, value in saved.items() if key != "receipt_digest"})):
+        raise ValueError("frozen_report_receipt_mismatch")
+    if validation.get("version") == PUBLICATION_VERSION:
+        _check_publication(validation.get("publication_snapshot"))
+    elif (validation.get("version") != PREVIOUS_PUBLICATION_VERSION or saved.get("version") == REPORT_VERSION
+          or "publication_snapshot" in validation):
         raise ValueError("frozen_report_receipt_mismatch")

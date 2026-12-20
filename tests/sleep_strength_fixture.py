@@ -7,6 +7,7 @@ from healthzip.db.repository import Repository
 from healthzip.importers.incremental import import_json_payload
 from healthzip.training.service import TrainingService
 from tests.product_refresh_fixture import training_session
+from tests.synthetic_arrival import fixture_sql
 
 SIX = [(3, 345, 9), (6, 455, 10), (10, 350, 8), (13, 455, 11), (17, 355, 10), (20, 455, 10)]
 FLAT = [(3, 345, 10), (10, 455, 10), (17, 350, 10)]
@@ -38,7 +39,7 @@ def import_sleep(repo, day, minutes, *, available_at=None, source="合成主睡�
     # synthetic fixture supplies an independent historical arrival time only
     # for revisions created by this normal import (never real user data).
     arrival = available_at or (end + timedelta(minutes=5)).isoformat()
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id>?", (arrival, before))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id>?", (arrival, before))
     repo.conn.commit()
     if duplicate:
         repeated = import_json_payload(payload, repo, source_name=namespace, source_kind="canonical")

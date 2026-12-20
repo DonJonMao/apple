@@ -11,6 +11,11 @@ from healthzip.analytics.report_observations import (
     owns_observation_anchor,
     prior_work_unknown,
 )
+from healthzip.db.publication import (
+    report_publication_time,
+    training_publication_time,
+    training_visibility,
+)
 from healthzip.science.contracts import canonical_hash, instant
 
 INDEX_VERSION = "report-observation-index-2"
@@ -164,7 +169,7 @@ def _damaged_horizon(repo, row, user_id):
     """Bound the gap using the independently addressed reading, never as evidence."""
     from .report_objects import read_object
 
-    cutoff = history_instant(row["history_cutoff"]) or history_instant(row["created_at"])
+    cutoff = history_instant(row["history_cutoff"]) or history_instant(row["published_at"])
     end = None
     if isinstance(row["reading_ref"], str) and row["reading_ref"].startswith("r3:"):
         try:
@@ -175,7 +180,7 @@ def _damaged_horizon(repo, row, user_id):
         except (KeyError, TypeError, ValueError):
             pass
     return {"invalid_index": True, "cutoff_time": cutoff, "observed_end": min(end, cutoff) if end and cutoff else cutoff,
-            "report_created_at": row["created_at"]}
+            "report_created_at": row["published_at"]}
 
 
 def _report_candidates(repo, *, user_id="local"):
@@ -183,20 +188,26 @@ def _report_candidates(repo, *, user_id="local"):
 
     # Check the compact receipt *before* filtering its entries. A valid-shaped
     # empty or retargeted index must not hide a newer, unverifiable question.
-    cursor = repo.conn.execute("""SELECT report_id,created_at,json_extract(payload_json,'$.period') AS period,
+    published = report_publication_time(repo.conn)
+    cursor = repo.conn.execute(f"""SELECT report_id,created_at,published_at,json_extract(payload_json,'$.period') AS period,
         json_type(payload_json,'$.observation_index') AS index_type,
         json_extract(payload_json,'$.history.cutoff_time') AS history_cutoff,
         json_extract(payload_json,'$.observation_index') AS observation_index,
         json_extract(payload_json,'$.reading_ref') AS reading_ref,
         CASE WHEN json_type(payload_json,'$.receipt_digest') IS NOT NULL
              OR json_extract(payload_json,'$.reading_ref') LIKE 'r3:%' THEN payload_json END AS receipt
-        FROM (SELECT rowid AS sequence, report_id, created_at,
+        FROM (SELECT rowid AS sequence, report_id, created_at, {published} AS published_at,
                      CASE WHEN json_valid(payload_json) THEN payload_json END AS payload_json
               FROM joint_period_report WHERE user_id=?)
         WHERE payload_json IS NULL OR json_extract(payload_json,'$.period') IN ('week','month')
         ORDER BY sequence DESC""", (user_id,))
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
+            if row["published_at"] is None:
+                # A missing receipt is a gap. Silently skipping it would
+                # promote an older, potentially superseded question.
+                yield row["report_id"], _damaged_horizon(repo, row, user_id)
+                continue
             try:
                 if row["receipt"]:
                     check_receipt(json.loads(row["receipt"]), row["report_id"], row["created_at"])
@@ -212,7 +223,7 @@ def _report_candidates(repo, *, user_id="local"):
             for entry in entries:
                 # Evidence can predate publication. Only a retrospective report
                 # may use an observation that had not yet been signed at cutoff.
-                yield row["report_id"], {**entry, "report_created_at": row["created_at"], "kind": row["period"]}
+                yield row["report_id"], {**entry, "report_created_at": row["published_at"], "kind": row["period"]}
 
 
 def _published_questions(repo, identity, *, user_id, header=None):
@@ -269,7 +280,9 @@ def _session_candidates(repo, cases, *, user_id="local"):
     from healthzip.training.session_review import _ISSUE, _KIND
 
     cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
-    cursor = repo.conn.execute("""SELECT event.event_id,event.entity_id,event.recorded_at,member.key AS member_index,
+    visible, args = training_visibility(repo.conn, cutoff, "event")
+    published = training_publication_time(repo.conn, "event")
+    cursor = repo.conn.execute(f"""SELECT event.event_id,event.entity_id,{published} AS recorded_at,member.key AS member_index,
         json_extract(member.value,'$.target_id') AS target_id,
         json_extract(member.value,'$.scope') AS scope,json_extract(member.value,'$.outcomes') AS outcomes,
         json_extract(member.value,'$.attribution') AS attribution,
@@ -279,8 +292,8 @@ def _session_candidates(repo, cases, *, user_id="local"):
           AND json_extract(event.result_json,'$.status')='ready'
           AND julianday(event.recorded_at)<=julianday(?)+0.001/86400
           AND json_extract(member.value,'$.target_id') IN (SELECT value FROM json_each(?))
-          AND json_array_length(member.value,'$.observation_actions')>0
-        ORDER BY event.rowid DESC""", (user_id, _KIND, _ISSUE, cutoff, json.dumps(sorted({c["target_id"] for c in cases}))))
+          AND json_array_length(member.value,'$.observation_actions')>0 AND {visible}
+        ORDER BY event.rowid DESC""", (user_id, _KIND, _ISSUE, cutoff, json.dumps(sorted({c["target_id"] for c in cases})), *args))
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
             if instant(row["recorded_at"]) > instant(cutoff):

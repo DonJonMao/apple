@@ -11,6 +11,7 @@ from healthzip.training import TrainingService
 from healthzip.training import service as service_module
 from healthzip.training.schema import migrate_training
 from healthzip.training.semantics import timestamp
+from tests.synthetic_arrival import fixture_sql
 
 
 @pytest.fixture
@@ -169,6 +170,7 @@ def test_nested_completed_snapshots_nominate_candidates_without_independent_set_
     session, instance, row = add(1)
     # Synthetic audit graph exercises both replay-supported nested snapshot forms.
     service.conn.execute("DELETE FROM training_event WHERE entity_type='set' AND entity_id=?", (row["set_uuid"],))
+    service.conn.commit()
     at(2)
     after = (service.get_session(session["id"]) if entity_type == "session"
              else service.get_session_exercise(instance["id"]))
@@ -207,7 +209,7 @@ def test_projection_tracks_update_delete_and_transaction_rollback(history):
     original = dict(service.conn.execute("SELECT * FROM training_event WHERE event_id=?", (row["event_id"],)).fetchone())
     future = at(10)
     service.conn.execute("SAVEPOINT synthetic_projection_update")
-    service.conn.execute("UPDATE training_event SET recorded_at=? WHERE event_id=?", (future, row["event_id"]))
+    fixture_sql(service.conn, "UPDATE training_event SET recorded_at=? WHERE event_id=?", (future, row["event_id"]))
     assert_choice(service, current, at(4), None)
     service.conn.execute("ROLLBACK TO synthetic_projection_update")
     service.conn.execute("RELEASE synthetic_projection_update")
@@ -262,7 +264,7 @@ def test_exact_microsecond_visibility_and_true_offset_order(history):
     _, _, first = add(1)
     _, _, latest = add(2)
     recorded = at(4).replace("+00:00", ".000001+00:00")
-    service.conn.execute("UPDATE training_event SET recorded_at=? WHERE event_id=?", (recorded, latest["event_id"]))
+    fixture_sql(service.conn, "UPDATE training_event SET recorded_at=? WHERE event_id=?", (recorded, latest["event_id"]))
     _, current, _ = add(5, completed=False)
     assert_choice(service, current, at(4), first["set_uuid"])
     assert_choice(service, current, recorded, latest["set_uuid"])
@@ -304,7 +306,7 @@ def test_warm_repository_connection_registers_projection_function_without_servic
     second = Repository(service.repo.path)
     try:
         when = at(4)
-        second.conn.execute("UPDATE training_event SET recorded_at=? WHERE event_id=?", (when, row["event_id"]))
+        fixture_sql(second.conn, "UPDATE training_event SET recorded_at=? WHERE event_id=?", (when, row["event_id"]))
         second.conn.commit()
         projected = service.conn.execute("SELECT recorded_at,recorded_instant_us FROM training_event_set_candidate WHERE event_id=?", (row["event_id"],)).fetchone()
         assert projected[0] == when
@@ -316,7 +318,7 @@ def test_warm_repository_connection_registers_projection_function_without_servic
 def test_automatic_cutoff_can_make_previously_recorded_future_set_eligible(history):
     service, at, add, _ = history
     _, _, future = add(10)
-    service.conn.execute("UPDATE training_event SET recorded_at=?", (at(1),))
+    fixture_sql(service.conn, "UPDATE training_event SET recorded_at=?", (at(1),))
     _, current, _ = add(3, completed=False)
     at(5)
     assert service.last_values(current["id"])["status"] == "insufficient"

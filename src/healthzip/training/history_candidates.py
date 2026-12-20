@@ -1,20 +1,9 @@
 """Derived historical candidates for exact, progressively bounded lookups."""
 
-from datetime import datetime, timezone
+
+from healthzip.db.publication import _instant_microseconds, training_visibility
 
 from .semantics import timestamp
-
-
-def _instant_microseconds(value):
-    """Exact UTC key for accepted ISO timestamps; retain original text separately."""
-    if value is None:
-        return None
-    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    if parsed.tzinfo is None:
-        raise ValueError("timezone_required")
-    difference = parsed.astimezone(timezone.utc) - datetime(1970, 1, 1, tzinfo=timezone.utc)
-    return ((difference.days * 86400 + difference.seconds) * 1000000
-            + difference.microseconds)
 
 
 def register_history_functions(conn):
@@ -97,6 +86,7 @@ def latest_values_as_of(service, condition_key, excluded_session_id, cutoff_time
     """
     cutoff = timestamp(cutoff_time)
     cutoff_us = _instant_microseconds(cutoff)
+    visible, visibility_args = training_visibility(service.conn, cutoff, "training_event_set_candidate")
     batch_size = 64  # Query batch size, never a limit on historical support.
     cursor, best, seen_sessions = None, None, set()
 
@@ -106,8 +96,8 @@ def latest_values_as_of(service, condition_key, excluded_session_id, cutoff_time
     while True:
         sql = ("SELECT * FROM training_event_set_candidate WHERE user_id=? "
                "AND condition_key=? AND candidate_instant_us<=? "
-               "AND recorded_instant_us<=? AND session_id!=?")
-        args = [service.user_id, condition_key, cutoff_us, cutoff_us, excluded_session_id]
+               f"AND recorded_instant_us<=? AND session_id!=? AND {visible}")
+        args = [service.user_id, condition_key, cutoff_us, cutoff_us, excluded_session_id, *visibility_args]
         if cursor is not None:
             sql += " AND (candidate_instant_us,set_uuid,event_id,slot)<(?,?,?,?)"
             args.extend(cursor)

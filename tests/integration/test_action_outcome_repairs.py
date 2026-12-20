@@ -16,6 +16,7 @@ from healthzip.workflows.actions import (
     save_feedback,
     select_action,
 )
+from tests.synthetic_arrival import fixture_sql, publication_at
 
 START = "2026-08-01T00:00:00Z"
 END = "2026-08-05T00:00:00Z"
@@ -35,7 +36,7 @@ def sample(repo, identity, day, value, *, metric="resting_heart_rate_bpm", sourc
                "source_name": source, "device": "synthetic-device", "source_version": "1",
                "start_utc": at, "end_utc": at, "record_status": "active",
                "metadata_json": json.dumps(metadata)}
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic')",
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic')",
         (identity, available or at, json.dumps(payload)))
     repo.conn.commit()
 
@@ -46,8 +47,9 @@ def baseline(repo, *, qid="W4"):
 
 
 def choose(repo, question, *, primary=None, due="2026-08-12T12:00:00Z"):
-    return select_action(repo, question, question["steps"][0], due,
-        selected_at=SELECTED, planned_start=SELECTED, primary=primary)
+    with publication_at(SELECTED):
+        return select_action(repo, question, question["steps"][0], due,
+            selected_at=SELECTED, planned_start=SELECTED, primary=primary)
 
 
 def populate(repo):
@@ -82,8 +84,9 @@ def test_execution_does_not_imply_full_window_or_causal_success(tmp_path, status
     repo = Repository(tmp_path / "execution.sqlite")
     populate(repo)
     identity = choose(repo, baseline(repo), primary={"kind": "metric", "metric": "resting_heart_rate_bpm"})
-    save_feedback(repo, identity, status, "合成执行反馈", None, event_id="feedback",
-                  recorded_at="2026-08-12T09:00:00Z")
+    with publication_at("2026-08-12T09:00:00Z"):
+        save_feedback(repo, identity, status, "合成执行反馈", None, event_id="feedback",
+                      recorded_at="2026-08-12T09:00:00Z")
     review = followup(repo, identity, cutoff_time="2026-08-12T18:00:00Z")["review"]
     assert review["status"] == "partial_window" and review["review_due_reached"]
     assert review["definition"]["early_review"]
@@ -99,9 +102,10 @@ def test_late_start_early_stop_preserves_original_planned_window(tmp_path):
     repo = Repository(tmp_path / "late.sqlite")
     populate(repo)
     identity = choose(repo, baseline(repo), primary={"kind": "metric", "metric": "resting_heart_rate_bpm"})
-    save_feedback(repo, identity, "stopped", "提前停止", None, event_id="late",
-        actual_start="2026-08-11T09:00:00Z", actual_end="2026-08-12T08:00:00Z",
-        recorded_at="2026-08-12T10:00:00Z")
+    with publication_at("2026-08-12T10:00:00Z"):
+        save_feedback(repo, identity, "stopped", "提前停止", None, event_id="late",
+            actual_start="2026-08-11T09:00:00Z", actual_end="2026-08-12T08:00:00Z",
+            recorded_at="2026-08-12T10:00:00Z")
     review = followup(repo, identity, cutoff_time=STOP)["review"]
     assert review["followup_window"]["start"] == instant(SELECTED).isoformat()
     assert review["followup_window"]["end"] == instant(STOP).isoformat()
@@ -135,9 +139,9 @@ def test_old_action_and_saved_feedback_are_not_rewritten_or_given_a_definition(t
     repo = Repository(tmp_path / "legacy.sqlite")
     q = baseline(repo)
     frozen = json.dumps(q)
-    repo.conn.execute("INSERT INTO review_action(action_id,user_id,question_id,selected_at,review_due,action_text,baseline_json,source_filter_json) VALUES(?,?,?,?,?,?,?,?)",
+    fixture_sql(repo.conn, "INSERT INTO review_action(action_id,user_id,question_id,selected_at,review_due,action_text,baseline_json,source_filter_json) VALUES(?,?,?,?,?,?,?,?)",
         ("old", "local", "W4", SELECTED, STOP, "旧行动原文", frozen, "[]"))
-    repo.conn.execute("INSERT INTO review_action_event(event_id,action_id,recorded_at,status,notes,result_json) VALUES(?,?,?,?,?,?)",
+    fixture_sql(repo.conn, "INSERT INTO review_action_event(event_id,action_id,recorded_at,status,notes,result_json) VALUES(?,?,?,?,?,?)",
         ("old-event", "old", "2026-08-11T00:00:00Z", "partial", "旧反馈", '{"old": "frozen"}'))
     repo.conn.commit()
     before = tuple(repo.one("SELECT * FROM review_action WHERE action_id='old'"))
@@ -154,7 +158,8 @@ def test_correction_new_review_preserves_old_freeze_and_historical_cutoff(tmp_pa
     populate(repo)
     identity = choose(repo, baseline(repo), primary={"kind": "metric", "metric": "resting_heart_rate_bpm"})
     original = followup(repo, identity, cutoff_time=STOP)
-    save_feedback(repo, identity, "partial", "第一次复评", original, event_id="v1", recorded_at=STOP)
+    with publication_at(STOP):
+        save_feedback(repo, identity, "partial", "第一次复评", original, event_id="v1", recorded_at=STOP)
     frozen = repo.one("SELECT result_json FROM review_action_event WHERE event_id='v1'")[0]
     sample(repo, 4, 10, 180, available="2026-08-15T00:00:00Z")
     # Compare the same observation window with a later availability cutoff.
@@ -162,7 +167,8 @@ def test_correction_new_review_preserves_old_freeze_and_historical_cutoff(tmp_pa
     assert updated["review"]["primary_observations"][0]["value"] == 66
     assert updated["evaluation_id"] != original["evaluation_id"]
     assert followup(repo, identity, cutoff_time=STOP)["review"]["primary_observations"][0]["value"] == 65
-    save_feedback(repo, identity, "partial", "更正后的复评", updated, event_id="v2", recorded_at="2026-08-16T00:00:00Z")
+    with publication_at("2026-08-16T00:00:00Z"):
+        save_feedback(repo, identity, "partial", "更正后的复评", updated, event_id="v2", recorded_at="2026-08-16T00:00:00Z")
     assert repo.one("SELECT result_json FROM review_action_event WHERE event_id='v1'")[0] == frozen
     assert repo.one("SELECT count(*) FROM review_action_event")[0] == 2
     repo.close()
@@ -180,7 +186,7 @@ def test_method_change_and_cross_workspace_cannot_be_comparable(tmp_path, monkey
     with pytest.raises(ValueError, match="当前工作区不存在"):
         followup(other, identity, cutoff_time=STOP)
     row = dict(repo.one("SELECT * FROM review_action WHERE action_id=?", (identity,)))
-    other.conn.execute("INSERT INTO review_action(" + ",".join(row) + ") VALUES(" + ",".join("?" for _ in row) + ")", tuple(row.values()))
+    fixture_sql(other.conn, "INSERT INTO review_action(" + ",".join(row) + ") VALUES(" + ",".join("?" for _ in row) + ")", tuple(row.values()))
     other.conn.commit()
     with pytest.raises(ValueError, match="不属于当前工作区"):
         followup(other, identity, cutoff_time=STOP)
@@ -223,8 +229,9 @@ def test_legacy_action_read_and_new_action_free_report_keep_frozen_identity(tmp_
     repo = Repository(tmp_path / "report.sqlite")
     populate(repo)
     identity = choose(repo, baseline(repo), primary={"kind": "metric", "metric": "resting_heart_rate_bpm"})
-    save_feedback(repo, identity, "partial", "合成真实执行反馈", None, event_id="first-feedback",
-        actual_start="2026-08-11T09:00:00Z", recorded_at="2026-08-12T09:00:00Z")
+    with publication_at("2026-08-12T09:00:00Z"):
+        save_feedback(repo, identity, "partial", "合成真实执行反馈", None, event_id="first-feedback",
+            actual_start="2026-08-11T09:00:00Z", recorded_at="2026-08-12T09:00:00Z")
     direct = followup(repo, identity, cutoff_time=STOP)["review"]
     questions = analyze_questions(repo, window_start=SELECTED, window_end=STOP, cutoff_time=STOP,
         timezone_name="UTC", question_ids=["W4"], period="week", legacy_actions=True)
@@ -234,8 +241,9 @@ def test_legacy_action_read_and_new_action_free_report_keep_frozen_identity(tmp_
     assert not next(q for q in first["questions"] if q["id"] == "W4")["action_reviews"]
     assert direct["summary"] not in first["markdown"]
     saved_json = repo.one("SELECT payload_json FROM joint_period_report WHERE report_id=?", (first["report_id"],))[0]
-    save_feedback(repo, identity, "executed", "仅执行反馈改变，健康数据未修改", None,
-                  event_id="feedback-only", recorded_at="2026-08-13T09:00:00Z")
+    with publication_at("2026-08-13T09:00:00Z"):
+        save_feedback(repo, identity, "executed", "仅执行反馈改变，健康数据未修改", None,
+                      event_id="feedback-only", recorded_at="2026-08-13T09:00:00Z")
     feedback_report = create_report(repo, {"cutoff_time": STOP, "timezone": "UTC"},
         period="week", knowledge_root=tmp_path / "no-private-knowledge", include_details=True)
     feedback_review = followup(repo, identity, cutoff_time=STOP)["review"]
@@ -288,7 +296,7 @@ def test_first_primary_measurement_invalidates_w4_even_if_baseline_had_none(tmp_
              "start_utc": "2026-08-01T22:00:00Z", "end_utc": "2026-08-02T06:00:00Z",
              "category_value": "HKCategoryValueSleepAnalysisAsleepUnspecified",
              "metadata_json": json.dumps({"protocol_id": "declared-protocol"})}
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',10,?,?,'synthetic')",
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',10,?,?,'synthetic')",
                       (sleep["end_utc"], json.dumps(sleep)))
     repo.conn.commit()
     q = baseline(repo, qid="W6")
@@ -338,11 +346,13 @@ def test_latest_feedback_is_ordered_by_visibility_time_not_append_order(tmp_path
     repo = Repository(tmp_path / "feedback-order.sqlite")
     populate(repo)
     identity = choose(repo, baseline(repo), primary={"kind": "metric", "metric": "resting_heart_rate_bpm"})
-    save_feedback(repo, identity, "executed", "较新的实际反馈", None, event_id="newer",
-                  recorded_at="2026-08-13T00:00:00Z")
-    save_feedback(repo, identity, "partial", "后来补入较早反馈", None, event_id="older",
-                  recorded_at="2026-08-12T00:00:00Z")
+    with publication_at("2026-08-13T00:00:00Z"):
+        save_feedback(repo, identity, "executed", "较新的实际反馈", None, event_id="newer",
+                      recorded_at="2026-08-13T00:00:00Z")
+    with publication_at("2026-08-13T03:00:00Z"):
+        save_feedback(repo, identity, "partial", "后来补入较早反馈", None, event_id="older",
+                      recorded_at="2026-08-12T00:00:00Z")
     assert list_actions(repo)[0]["status"] == "executed"
     assert followup(repo, identity, cutoff_time=STOP)["review"]["execution_status"] == "executed"
-    assert followup(repo, identity, cutoff_time="2026-08-12T12:00:00Z")["review"]["execution_status"] == "partial"
+    assert followup(repo, identity, cutoff_time="2026-08-12T12:00:00Z")["review"]["execution_status"] == "unreported"
     repo.close()

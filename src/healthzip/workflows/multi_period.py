@@ -20,6 +20,7 @@ from healthzip.analytics.body_metrics import (
     recorded_sleep_condition,
     workout_heart_rows,
 )
+from healthzip.db.publication import training_visibility
 from healthzip.science.body_catalog import METRIC_CATALOG
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.science.semantics import flatten_record
@@ -763,11 +764,13 @@ def _build_multi_period(repo, current, *, period, display_count=None, knowledge_
         # Calendar chart length is not a search limit for the last visit.
         # Nominate using event metadata, then replay all visible revisions as
         # usual. Do not infer the prior visit from today's mutable set table.
-        earliest = repo.one("""SELECT COALESCE(json_extract(after_json,'$.ended_at'),
+        visible, args = training_visibility(repo.conn, cutoff)
+        earliest = repo.one(f"""SELECT COALESCE(json_extract(after_json,'$.ended_at'),
             json_extract(after_json,'$.started_at')) AS at FROM training_event
             WHERE user_id='local' AND entity_type='set' AND status='applied'
             AND julianday(recorded_at)<=julianday(?) AND julianday(at) IS NOT NULL
-            ORDER BY julianday(at) LIMIT 1""", (cutoff,))
+            AND healthzip_instant_us(recorded_at)<=healthzip_instant_us(?) AND {visible}
+            ORDER BY julianday(at) LIMIT 1""", (cutoff, cutoff, *args))
         if earliest:
             history_start = min(history_start, instant(earliest[0]).astimezone(
                 ZoneInfo(current["timezone"])).replace(hour=0, minute=0, second=0, microsecond=0))

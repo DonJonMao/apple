@@ -19,10 +19,10 @@ function recorder() {
   vm.runInContext(source, context);
   return vm.runInContext(`
     releaseWriter=()=>{}; render=()=>{}; state=empty(); state.active='s';
-    function load(revision,basis='external_total_kg'){
-      return cacheSession({session_uuid:'s',session_status:'in_progress',revision:20,exercises:[
-        {id:'bench',revision,exercise:{exercise_id:'press',definition_version:12,recording_mode:'repetitions'},
-         condition:{load_basis:basis},sets:[{set_uuid:'prior',revision:5,completion_state:'draft'}]}
+    function load(revision,basis='external_total_kg',copy='A'){
+      return cacheSession({session_uuid:'s',session_status:'in_progress',revision:20,offline_basis:'session'+copy,offline_origin:'origin'+copy,exercises:[
+        {id:'bench',revision,offline_basis:'bench'+copy,exercise:{exercise_id:'press',definition_version:12,recording_mode:'repetitions'},
+         condition:{load_basis:basis},sets:[{set_uuid:'prior',revision:5,completion_state:'draft',offline_basis:'set'+copy}]}
       ]});
     }
     ({state,current,addInstance,addDraft,load,saveSet,acceptReceipt,discardRejectedSet,enqueue})
@@ -90,4 +90,47 @@ test('legacy cache never guesses missing versions or changes a pending request',
     r.load(8);
     assert.equal(JSON.stringify(r.state.outbox),saved);
   }
+});
+
+
+test('reconnecting to a different copy at the same revision cannot adopt its write basis', () => {
+  const r=recorder();
+  r.load(4);
+  const x=r.current().exercises[0], row=x.sets[0];
+  row.local_draft={reps:'8',load_value:'40'};
+  row.actual.load_unit='kg';
+  r.load(4,'plates_per_side_kg','B');
+  assert.equal(r.current().exercises[0].condition.load_basis,'external_total_kg');
+  r.saveSet(x,row,{completion_state:'completed',reps:8,load_value:40});
+  const event=r.state.outbox[0];
+  assert.deepEqual({...event.arguments.expected_basis},{origin:'originA',exercise:'benchA',record:'setA'});
+  const frozen=JSON.stringify(event.arguments);
+  r.acceptReceipt(event,{status:'failed',error:'来源不同'});
+  r.load(4,'plates_per_side_kg','B');
+  assert.equal(JSON.stringify(event.arguments),frozen);
+  assert.equal(row.actual.load_value,40);
+});
+
+test('successive offline edits depend on exact receipts, never on reconnect state', () => {
+  const r=recorder();
+  r.load(4);
+  const x=r.addInstance(r.current(),{exercise_id:'press',definition_version:12},{});
+  const row=r.addDraft(x);
+  r.saveSet(x,row,{reps:8});
+  r.saveSet(x,row,{reps:9});
+  const [move,create,first,next]=r.state.outbox;
+  assert.equal(move.arguments.expected_basis.session,'sessionA');
+  assert.equal(create.arguments.expected_basis.exercise.after,move.event_id);
+  assert.equal(first.arguments.expected_basis.record.after,create.event_id);
+  assert.equal(next.arguments.expected_basis.record.after,first.event_id);
+  r.acceptReceipt(move,{status:'applied',result:{id:x.id,offline_basis:'move-receipt'}});
+  r.acceptReceipt(create,{status:'applied',result:{set_uuid:row.uuid,revision:1,offline_basis:'draft-receipt'}});
+  r.load(4,'plates_per_side_kg','B');
+  assert.equal(first.arguments.expected_basis.record,'draft-receipt');
+  assert.equal(next.arguments.expected_basis.record.after,first.event_id);
+  r.acceptReceipt(first,{status:'applied',result:{set_uuid:row.uuid,revision:2,offline_basis:'edit-receipt'}});
+  assert.deepEqual({...next.arguments.expected_basis},
+    {record:'edit-receipt',exercise:'move-receipt',origin:'originA'});
+  assert.equal(row.actual.reps,9);
+  assert.equal(r.state.outbox.length,1);
 });

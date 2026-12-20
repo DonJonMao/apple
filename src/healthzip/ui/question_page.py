@@ -122,14 +122,19 @@ def render_question(question, *, repo):
             st.dataframe([row for row in display if row], hide_index=True, use_container_width=True)
             _render_estimate_support(rows, window["timezone"])
             _render_event_performance(rows)
-            sessions = sorted({str(row["session_id"]) for row in rows if row.get("session_id")}
-                              | {str(row["first_session_id"]) for row in rows if row.get("first_session_id")}
-                              | {str(identity) for row in rows for identity in row.get("same_date_sessions", [])})
+            sessions = sorted(
+                {row["session_id"] for row in rows if row.get("session_id")}
+                | {row["first_session_id"] for row in rows if row.get("first_session_id")}
+                | {identity for row in rows for identity in row.get("same_date_sessions", [])},
+                key=str,
+            )
             if sessions:
+                from healthzip.training.service import TrainingService
+
+                svc = TrainingService(repo, initialize=False)
                 session_labels = {}
                 for index, identity in enumerate(sessions, 1):
-                    session = repo.one("SELECT session_date,name FROM strength_session WHERE id=? OR session_uuid=?",
-                                       (identity, identity))
+                    session = svc._entity_row("session", identity)
                     session_labels[identity] = (f"{session['session_date']} · {session['name'] or '实际训练'}"
                                                 if session else f"关联训练 {index}")
                 selected = st.selectbox("打开对应训练", sessions, format_func=session_labels.get,
@@ -298,7 +303,7 @@ def _association(association, namespace="period", timezone_name=None):
 def _open_training(repo, session_id):
     from healthzip.training.service import TrainingService
     from healthzip.ui.training_workbench import open_recorded_session
-    session = TrainingService(repo, initialize=False).get_session(int(session_id) if str(session_id).isdigit() else session_id)
+    session = TrainingService(repo, initialize=False).get_session(session_id)
     open_recorded_session(repo, session["session_uuid"])
 
 

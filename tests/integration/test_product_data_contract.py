@@ -16,6 +16,7 @@ from healthzip.analytics.workspace_summary import workspace_summary
 from healthzip.analytics.workspaces import analyze_workspace, latest_observation_dates
 from healthzip.db.repository import Repository
 from healthzip.training.service import TrainingService
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-11-20T12:00:00+00:00"
 
@@ -38,7 +39,7 @@ def revision(repo, identity, canonical="resting_heart_rate_bpm", value=60, *,
         "normalized_unit": unit, "raw_value": str(value), "raw_unit": unit,
         "source_name": source, "device": "Synthetic", "metadata_json": "{}",
         "start_utc": event, "end_utc": event, "record_status": status}
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                       "VALUES(?,?,?,?,'synthetic')", (table, identity, available, json.dumps(payload)))
     repo.conn.commit()
 
@@ -74,7 +75,7 @@ def test_domain_revision_invalidates_old_type_and_restoration(repo, change):
     first = heart(repo)
     assert values(first) == [60]
     if change == "availability":
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-12-01T00:00:00Z'")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-12-01T00:00:00Z'")
         repo.conn.commit()
     else:
         revision(repo, 1, canonical="step_count" if change == "type" else "resting_heart_rate_bpm",
@@ -150,7 +151,7 @@ def test_sleep_fixed_24h_dependency_does_not_change_page_calendar_facts(repo, tm
     payload = {"id": 1, "canonical_type": "sleep_stage", "source_name": "Synthetic sleep",
         "device": "Synthetic", "category_value": "HKCategoryValueSleepAnalysisAsleepCore",
         "start_utc": (end - timedelta(hours=8)).isoformat(), "end_utc": night_end, "record_status": "active"}
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                       "VALUES('health_sample',1,?,?,'synthetic')", (night_end, json.dumps(payload)))
     repo.conn.commit()
     view = analyze_workspace(repo, "睡眠", cutoff_time=cutoff, period=period)
@@ -305,11 +306,11 @@ def test_workout_scope_preserves_visible_revision_and_shared_range(repo):
     identity, _ = repo.insert_workout(batch, {"fingerprint": "synthetic-workout", "activity_type": "HKWorkoutActivityTypeRunning",
         "start_utc": "2026-11-18T12:00:00Z", "end_utc": "2026-11-18T13:00:00Z", "duration_seconds": 3600,
         "energy_value": 200, "energy_unit": "kcal", "source_name": "Synthetic"})
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-19T00:00:00Z'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-19T00:00:00Z'")
     repo.conn.commit()
     view = scoped_workout_inventory(repo, period="month", cutoff_time=CUTOFF)
     assert len(view["rows"]) == 1 and view["rows"][0]["energy_kcal"] == 200
     repo.conn.execute("UPDATE workout SET record_status='deleted' WHERE id=?", (identity,))
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-19T01:00:00Z' WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-19T01:00:00Z' WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)")
     repo.conn.commit()
     assert scoped_workout_inventory(repo, period="month", cutoff_time=CUTOFF)["rows"] == []

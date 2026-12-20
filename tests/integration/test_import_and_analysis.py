@@ -6,6 +6,7 @@ from healthzip.analytics import all_analysis, core, persist_analysis, v13, works
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.quality import inventory, readiness
+from tests.synthetic_arrival import fixture_sql
 
 IMPORT_TIME = "2026-12-08T02:00:00+00:00"
 NOW = "2026-12-08T04:00:00+00:00"
@@ -29,7 +30,7 @@ class FrozenDate(date):
 def pin_import(repo):
     # The revision ledger records the local import time through SQLite's clock.
     # Pin that fixture clock separately from the dates in the original export.
-    repo.conn.execute("UPDATE source_revision SET available_at=?", (IMPORT_TIME,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=?", (IMPORT_TIME,))
     repo.conn.commit()
 
 

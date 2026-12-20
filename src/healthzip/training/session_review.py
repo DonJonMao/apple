@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from healthzip.db.publication import training_publication_time, training_visibility
 from healthzip.science.contracts import canonical_hash, instant
 
 from .schema import EVENT_SESSION_SQL
@@ -83,16 +84,18 @@ def judgment_previews_as_of(repo, cutoff_time, *, targets, user_id="local"):
     """Stream target headers; the shared selector checks exact signature visibility."""
     from healthzip.workflows.muscle_judgment import judgment_prior_projection
 
+    visible, args = training_visibility(repo.conn, cutoff_time, "e")
+    published = training_publication_time(repo.conn, "e")
     return repo.conn.execute(
-        f"""SELECT e.event_id AS identity,e.entity_id AS session_uuid,e.recorded_at,'pretraining' AS kind,
+        f"""SELECT e.event_id AS identity,e.entity_id AS session_uuid,{published} AS recorded_at,'pretraining' AS kind,
                    {judgment_prior_projection('j.value')} AS entry
             FROM training_event e CROSS JOIN json_each(e.result_json,'$.review.muscle_judgments') j
             WHERE e.user_id=? AND e.entity_type=? AND e.action=? AND e.status='applied'
                 AND json_extract(e.result_json,'$.status')='ready'
                 AND julianday(json_extract(e.result_json,'$.review.cutoff_time'))<=julianday(?)
                 AND json_extract(j.value,'$.status')='completed'
-                AND json_extract(j.value,'$.target_id') IN (SELECT value FROM json_each(?))""",
-        (user_id, _KIND, _ISSUE, cutoff_time, json.dumps(targets)),
+                AND json_extract(j.value,'$.target_id') IN (SELECT value FROM json_each(?)) AND {visible}""",
+        (user_id, _KIND, _ISSUE, cutoff_time, json.dumps(targets), *args),
     )
 
 
@@ -176,12 +179,14 @@ def _boundary_source(svc, session, event, *, work=None):
 
 
 def _issued_at(svc, session, at):
+    visible, args = training_visibility(svc.conn, at.isoformat())
+    published = training_publication_time(svc.conn)
     rows = svc.conn.execute(
-        "SELECT rowid AS event_order,event_id,recorded_at,result_json FROM training_event WHERE user_id=? "
+        f"SELECT rowid AS event_order,event_id,recorded_at,{published} AS published_at,result_json FROM training_event WHERE user_id=? "
         "AND entity_type=? AND entity_id=? AND action=? AND status='applied' "
         "AND json_type(result_json,'$.review')='object' "
-        "AND julianday(recorded_at)<=julianday(?)+0.001/86400",
-        (svc.user_id, _KIND, _identity(session), _ISSUE, at.isoformat()),
+        f"AND julianday(recorded_at)<=julianday(?)+0.001/86400 AND {visible}",
+        (svc.user_id, _KIND, _identity(session), _ISSUE, at.isoformat(), *args),
     )
     return sorted((row for row in rows if instant(row["recorded_at"]) <= at),
                   key=lambda row: (instant(row["recorded_at"]), row["event_order"]), reverse=True)
@@ -192,11 +197,12 @@ def _binding(svc, session, at):
 
     cutoff = instant(at)
     event_id = _event_id(svc, _BOUNDARY, _identity(session))
+    visible, args = training_visibility(svc.conn, at)
     saved_row = svc.conn.execute(
-        "SELECT recorded_at,result_json FROM training_event WHERE user_id=? AND event_id=? AND action=? "
-        "AND entity_type=? AND status='applied'", (svc.user_id, event_id, _BOUNDARY, _KIND),
+        f"SELECT recorded_at,result_json,{visible} AS visible FROM training_event WHERE user_id=? AND event_id=? AND action=? "
+        "AND entity_type=? AND status='applied'", (*args, svc.user_id, event_id, _BOUNDARY, _KIND),
     ).fetchone()
-    if saved_row and instant(saved_row["recorded_at"]) <= cutoff:
+    if saved_row and saved_row["visible"] and instant(saved_row["recorded_at"]) <= cutoff:
         saved = json.loads(saved_row["result_json"])
         interpretation = saved.get("binding") or {}
         if interpretation.get("schema_version") == BINDING_VERSION:
@@ -205,8 +211,8 @@ def _binding(svc, session, at):
         source_receipt = {"event_id": event_id, "review_id": raw.get("review_id")}
         source = svc.conn.execute(
             "SELECT rowid AS event_order,event_id,action,entity_type,recorded_at,after_json FROM training_event "
-            "WHERE user_id=? AND event_id=? AND status='applied'",
-            (svc.user_id, raw.get("event_id")),
+            f"WHERE user_id=? AND event_id=? AND status='applied' AND {visible}",
+            (svc.user_id, raw.get("event_id"), *args),
         ).fetchone()
         boundary = (_boundary_source(svc, session, {**dict(source), "after": json.loads(source["after_json"])})
                     if source and source["after_json"] and instant(source["recorded_at"]) <= cutoff else None)

@@ -7,6 +7,7 @@ import pytest
 
 from healthzip.db.repository import REPOSITORY_MIGRATION_REVISION, Repository
 from healthzip.db.temporal_schema import QUERY_PROJECTION_VERSION, TYPE_EVENT_INDEX, samples_as_of
+from tests.synthetic_arrival import fixture_sql
 
 WINDOW = {"window_start": "2026-11-01T00:00:00Z", "window_end": "2026-11-20T00:00:00Z"}
 CUTOFF = "2026-11-21T00:00:00Z"
@@ -14,7 +15,7 @@ CUTOFF = "2026-11-21T00:00:00Z"
 
 def _revision(repo, identity, canonical, *, when="2026-11-10T12:00:00Z",
               available="2026-11-11T00:00:00Z", status="active"):
-    repo.conn.execute(
+    fixture_sql(repo.conn,
         "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
         "VALUES('health_sample',?,?,?,'synthetic')",
         (identity, available, json.dumps({"id": identity, "canonical_type": canonical,

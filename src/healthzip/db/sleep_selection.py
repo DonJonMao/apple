@@ -6,15 +6,20 @@ These rows refer to immutable analyses; they never edit Apple observations.
 """
 import json
 
+from healthzip.db.transactions import atomic_write
 from healthzip.science.contracts import canonical_hash, instant
+
+from .publication import sleep_publication_time, sleep_visibility
 
 VERSION = "saved-main-sleep-selection-1"
 
 
 def confirmations_as_of(repo, cutoff_time, timezone_name):
     latest = {}
-    rows = repo.rows("SELECT * FROM sleep_main_selection WHERE timezone=? "
-                    "AND julianday(saved_at)<=julianday(?)+0.001/86400", (timezone_name, cutoff_time))
+    visible, args = sleep_visibility(repo.conn, cutoff_time)
+    published = sleep_publication_time(repo.conn)
+    rows = repo.rows(f"SELECT *, {published} AS published_at FROM sleep_main_selection WHERE timezone=? AND {visible} "
+                    "AND julianday(saved_at)<=julianday(?)+0.001/86400", (timezone_name, *args, cutoff_time))
     # Two browser saves may finish in the opposite order. Resolve the actual
     # confirmation instants exactly, with sequence only breaking equal times.
     for row in sorted(rows, key=lambda item: (instant(item["saved_at"]), item["selection_seq"]), reverse=True):
@@ -22,7 +27,7 @@ def confirmations_as_of(repo, cutoff_time, timezone_name):
             continue
         latest[row["attribution_date"]] = {"version": VERSION, "selection_id": row["selection_id"],
             "attribution_date": row["attribution_date"], "timezone": row["timezone"], "saved_at": row["saved_at"],
-            "status": row["status"], "analysis_run_id": row["analysis_run_id"],
+            "published_at": row["published_at"], "status": row["status"], "analysis_run_id": row["analysis_run_id"],
             "declaration": json.loads(row["declaration_json"])}
     return sorted(latest.values(), key=lambda row: row["attribution_date"])
 
@@ -54,6 +59,7 @@ def save_confirmation(repo, result, run_id, *, saved_at):
         "saved_at": saved_at, "status": "confirmed", "analysis_run_id": run_id, "declaration": main})
 
 
+@atomic_write
 def withdraw_confirmation(repo, attribution_date, timezone_name, *, saved_at):
     """Explicit tombstone: no fallback to a previous source or saved version."""
     current = next((row for row in confirmations_as_of(repo, saved_at, timezone_name)
@@ -63,5 +69,4 @@ def withdraw_confirmation(repo, attribution_date, timezone_name, *, saved_at):
     identity = _append(repo, {"attribution_date": attribution_date, "timezone": timezone_name,
         "saved_at": saved_at, "status": "withdrawn", "analysis_run_id": current["analysis_run_id"],
         "declaration": current["declaration"]})
-    repo.conn.commit()
     return identity

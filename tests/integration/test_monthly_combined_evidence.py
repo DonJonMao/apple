@@ -9,6 +9,7 @@ from healthzip.importers.incremental import import_json_payload
 from healthzip.workflows.period_report import create_report
 from tests.integration.test_monthly_followup_handoff import _save_state
 from tests.monthly_report_v3_fixture import BENCH, DAYS, TURN, import_sleep, seed_monthly_v3
+from tests.synthetic_arrival import fixture_sql
 
 
 def mixed_input(repo, scenario):
@@ -40,7 +41,7 @@ def mixed_input(repo, scenario):
             assert receipt.status == "completed" and receipt.new == 1
             # Simulate only the import arrival of the isolated inserted revision.
             at = "19:25" if pulse and scenario == "late" and i >= 4 else "08:04"
-            repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id>?",
+            fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id>?",
                               (f"{day}T{at}:00+08:00", revision))
             repo.conn.commit()
     return fixture["analysis"]

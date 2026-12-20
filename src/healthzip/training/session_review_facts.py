@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.analytics.muscle_exposure import build_muscle_exposure
 from healthzip.analytics.sleep_strength import build_sleep_strength
+from healthzip.db.publication import training_visibility
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.science.semantics import flatten_record
 from healthzip.science.strength import _completed
@@ -365,10 +366,11 @@ def _sleep_clues(result, series):
 def _approved_inventory(service, cutoff_time):
     latest = {}
     cutoff = instant(cutoff_time)
+    visible, args = training_visibility(service.conn, cutoff_time)
     for row in service.conn.execute(
         "SELECT entity_id, recorded_at, after_json FROM training_event "
-        "WHERE user_id=? AND entity_type='anatomy_mapping' AND status='applied' ORDER BY rowid DESC",
-        (service.user_id,),
+        f"WHERE user_id=? AND entity_type='anatomy_mapping' AND status='applied' AND {visible} ORDER BY rowid DESC",
+        (service.user_id, *args),
     ):
         if row["entity_id"] not in latest and instant(row["recorded_at"]) <= cutoff:
             latest[row["entity_id"]] = (json.loads(row["after_json"] or "{}").get("mapping") or {}).get("review_status")

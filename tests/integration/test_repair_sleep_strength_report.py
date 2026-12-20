@@ -10,6 +10,7 @@ from healthzip.importers.incremental import import_json_payload
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import read_multi_period
 from tests.repair_sleep_strength_fixture import GOAL_FLAT, GOAL_SIX, make_goal_fixture
+from tests.synthetic_arrival import fixture_sql
 
 
 def independent_reference(scenario):
@@ -99,7 +100,7 @@ def test_month_rhr_uses_four_daily_values_without_averaging_week_medians(tmp_pat
                 "sourceName": "合成月参考手表", "device": "synthetic-watch"}]}, repo,
                 source_name="synthetic-month-import", source_kind="canonical")
             assert imported.status == "completed" and imported.invalid == 0
-            repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND available_at>?", (at, "2026-12-01"))
+            fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND available_at>?", (at, "2026-12-01"))
             repo.conn.commit()
         report = create_report(repo, {"cutoff_time": "2026-11-30T23:00:00+08:00", "timezone": "Asia/Shanghai"},
             period="month", knowledge_root=tmp_path / "missing")

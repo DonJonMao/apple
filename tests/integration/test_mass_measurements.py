@@ -13,6 +13,7 @@ from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.ui.body_pages import weight_rows
 from tests.muscle_judgment_fixture import BENCH, CHEST, EQUIPMENT, _session, training_clock
+from tests.synthetic_arrival import fixture_sql
 
 DAY = "2026-11-16"
 SCOPE = dict(window_start="2026-11-01T00:00:00+08:00", window_end="2026-12-01T00:00:00+08:00",
@@ -35,7 +36,7 @@ def build(repo, tmp_path, records):
         name, kind, *_ = EQUIPMENT[BENCH]
         TrainingService(repo).create_equipment(name, kind, equipment_id=name)
     _session(repo, DAY, {BENCH: 8}, order=(BENCH,), target=CHEST)
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-17T01:00:00+08:00' WHERE table_name='health_sample'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-17T01:00:00+08:00' WHERE table_name='health_sample'")
     repo.conn.commit()
 
 
@@ -79,7 +80,7 @@ def test_same_device_keeps_its_label_across_selected_periods(tmp_path):
         build(db, tmp_path, [("Z", 6, 76), ("A", 9, 77)])
         detail = weight_rows(analyze_workspace(db, "体重", **SCOPE))
         # Set a fixed observation arrival, independent of the wall clock running this test.
-        db.conn.execute("UPDATE source_revision SET available_at='2026-11-16T10:30:00+08:00' WHERE table_name='health_sample'")
+        fixture_sql(db.conn, "UPDATE source_revision SET available_at='2026-11-16T10:30:00+08:00' WHERE table_name='health_sample'")
         db.conn.commit()
         period = workspace_summary(db, "总览", cutoff_time="2026-11-30T20:00:00+08:00", period="month")
         labels = {row["value"]: row["source"] for row in period["periods"][0]["facts"] if row["label"] == "体重"}

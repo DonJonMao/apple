@@ -17,6 +17,7 @@ from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.ui.calendar_cards import context, primary_fact
 from healthzip.ui.settings_page import import_feedback
+from tests.synthetic_arrival import fixture_sql
 
 ZONE = "Asia/Shanghai"
 CUTOFF = "2026-12-13T16:56:00+08:00"
@@ -52,7 +53,7 @@ def add_reading(repo, day, value, device="primary", protocol="v1", source="Z"):
             "metadata_json": json.dumps({"protocol_id": protocol}),
         },
     )
-    repo.conn.execute("UPDATE source_revision SET available_at=?", (CUTOFF,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=?", (CUTOFF,))
     repo.conn.commit()
 
 
@@ -103,7 +104,7 @@ def test_priority_scope_revision_and_cache(repo):
     repo.conn.execute(
         "UPDATE health_sample SET normalized_value=69,raw_value='69' WHERE normalized_value=68"
     )
-    repo.conn.execute("UPDATE source_revision SET available_at=?", (CUTOFF,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=?", (CUTOFF,))
     repo.conn.commit()
     changed = weekly(repo)
     new = primary_fact(changed["facts"])
@@ -133,7 +134,7 @@ def test_missing_workout_duration_and_unfinished_event(repo):
             **({"duration": str(mins), "durationUnit": "min"} if mins is not None else {}),
         )
     assert archive(repo, "sports.zip", doc)["records_inserted"] == 4
-    repo.conn.execute("UPDATE source_revision SET available_at=?", (CUTOFF,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=?", (CUTOFF,))
     repo.conn.commit()
     sports = weekly(repo)["workouts"]
     assert sports["workout_count"] == 3

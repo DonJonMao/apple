@@ -5,6 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .offline_basis import (
+    decision_state,
+    receipt_basis,
+    session_with_basis,
+    validate_observation,
+    with_basis,
+)
 from .semantics import TrainingError
 from .service import TrainingService
 
@@ -29,10 +36,15 @@ OPERATIONS = {
 
 
 def browser_bootstrap(repo) -> dict:
+    svc = TrainingService(repo)
+    with repo.transaction():
+        return _bootstrap(repo, svc)
+
+
+def _bootstrap(repo, svc):
     from .catalog_import import public_catalog, published_snapshot
     from .catalog_media import media_for
 
-    svc = TrainingService(repo)
     sessions = svc.list_sessions(limit=30)
     templates = svc.list_templates()
     # A presentation can change without changing the physical definition version.
@@ -55,25 +67,12 @@ def browser_bootstrap(repo) -> dict:
         "catalog_snapshot_id": published_snapshot(repo.conn),
         "catalog_public_ids": [x["exercise_id"] for x in public_catalog(repo)["items"]],
         "catalog_definitions": definitions,
-        "equipment": svc.list_equipment(),
-        "templates": templates,
-        "sessions": [svc.get_session(row["id"]) for row in sessions],
+        "equipment": [with_basis(svc, "equipment", x) for x in svc.list_equipment()],
+        "templates": [with_basis(svc, "template", x) for x in templates],
+        "sessions": [session_with_basis(svc, svc.get_session(row["id"])) for row in sessions],
         "conflicts": svc.list_conflicts(),
         "private_data": True,
     }
-
-
-def _decision_state(svc, conflict_id):
-    """Fresh snapshot even for an old session omitted by the bootstrap cache."""
-    row = svc.conn.execute(
-        "SELECT entity_type, entity_id, resolved_by_event_id FROM training_conflict "
-        "WHERE user_id=? AND id=?", (svc.user_id, conflict_id)
-    ).fetchone()
-    if not row or row["entity_type"] not in {"set", "session"}:
-        return {}
-    read = svc.get_set if row["entity_type"] == "set" else svc._session
-    return {"authoritative": read(row["entity_id"]),
-            "resolved": row["resolved_by_event_id"] is not None}
 
 
 def _session_key(svc, args, by_exercise, by_set):
@@ -97,7 +96,7 @@ def _session_key(svc, args, by_exercise, by_set):
     return key
 
 
-def apply_deferred(svc, operation, arguments, *, created=()):
+def apply_deferred(svc, operation, arguments, *, created=None):
     """Both persistent queues have the same rules for delayed commands."""
     if operation not in OPERATIONS:
         raise TrainingError("此操作不能离线执行")
@@ -105,19 +104,24 @@ def apply_deferred(svc, operation, arguments, *, created=()):
         raise TrainingError("删除请求缺少本场组版本，请刷新后重新确认")
     if operation == "add_set" and arguments.get("allow_completed_session"):
         raise TrainingError("离线页不能向已结束训练追加组，请复制到新训练")
-    if operation == "add_set" and type(arguments.get("expected_exercise_revision")) is not int:
-        # An older client can only replay an exact receipt (checked by the
-        # ledger), or reference the original exercise created in this batch.
-        if "expected_exercise_revision" in arguments or (
-            arguments.get("session_exercise_id") not in created and not svc.conn.execute(
-                "SELECT 1 FROM training_event WHERE user_id=? AND event_id=? AND action='add_set'",
-                (svc.user_id, arguments.get("event_id")),
-            ).fetchone()
-        ):
-            raise TrainingError("缺少动作版本，请保留输入并重新核对重量口径")
-    if operation in {"end_session", "undo_event"} and type(arguments.get("base_revision")) is not int:
-        raise TrainingError("缺少已核对的修订，请刷新后重新确认")
-    return getattr(svc, operation)(**arguments)
+    args = dict(arguments)
+    expected = args.pop("expected_basis", None)
+    with svc._transaction():
+        # Check the observation and mutate under one writer lock. On a
+        # retry the ledger verifies the original command, not current heads.
+        saved = svc.conn.execute(
+            "SELECT 1 FROM training_event WHERE user_id=? AND event_id=?",
+            (svc.user_id, args.get("event_id")),
+        ).fetchone()
+        if not saved:
+            if operation == "add_set" and type(args.get("expected_exercise_revision")) is not int:
+                if ("expected_exercise_revision" in args
+                        or not created or args.get("session_exercise_id") not in created["exercise"]):
+                    raise TrainingError("缺少动作版本，请保留输入并重新核对重量口径")
+            if operation in {"end_session", "undo_event"} and type(args.get("base_revision")) is not int:
+                raise TrainingError("缺少已核对的修订，请刷新后重新确认")
+            validate_observation(svc, operation, args, expected, created)
+        return receipt_basis(svc, getattr(svc, operation)(**args))
 
 
 def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -> dict:
@@ -128,7 +132,7 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -
     svc = TrainingService(repo, device_id=device_id)
     results = []
     blocked, by_exercise, by_set = set(), {}, {}
-    created = set()
+    created = {"session": set(), "exercise": set(), "receipts": {}}
     for event in events:
         if not isinstance(event, dict):
             raise TrainingError("事件必须是对象")
@@ -154,8 +158,13 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -
         receipt = {"event_id": identity}
         try:
             result = apply_deferred(svc, operation, {**arguments, "event_id": identity}, created=created)
-            if operation == "add_exercise" and result.get("status") == "saved":
-                created.add(result["id"])
+            if result.get("status") == "saved":
+                created["receipts"][identity] = result
+                if not result.get("replayed"):
+                    if operation == "add_exercise":
+                        created["exercise"].add(result["id"])
+                    elif operation == "start_session":
+                        created["session"].add(result["session_uuid"])
             state = "conflicted" if result.get("status") == "conflicted" else "applied"
             receipt.update(status=state, result=result)
         except (TrainingError, ValueError, TypeError, KeyError) as exc:
@@ -163,7 +172,8 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -
         if operation == "resolve_conflict" or receipt["status"] == "conflicted":
             conflict_id = arguments.get("conflict_id") or receipt.get("result", {}).get("conflict_id")
             if isinstance(conflict_id, str):
-                receipt.update(_decision_state(svc, conflict_id))
+                with repo.transaction():
+                    receipt.update(decision_state(svc, conflict_id))
         results.append(receipt)
         if receipt["status"] != "applied":
             if key is None:

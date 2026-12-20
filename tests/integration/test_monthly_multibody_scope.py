@@ -28,6 +28,7 @@ from tests.muscle_judgment_fixture import (
     _selection,
     training_clock,
 )
+from tests.synthetic_arrival import fixture_sql
 
 DECLINE = (10, 11, 12, 12, 10, 8)
 IMPROVE = (8, 9, 10, 10, 11, 12)
@@ -115,7 +116,7 @@ def _body(repo, scenario):
         assert result.status == "completed" and result.new == 1 and result.invalid == 0
         # Only revisions created by this public import receive simulated
         # historical arrival times; no physiological value or binding changes.
-        repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id>?", (arrival, previous))
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id>?", (arrival, previous))
         repo.conn.commit()
         row = repo.one("SELECT record_id,revision_id FROM source_revision WHERE revision_id>?", (previous,))
         originals.append({"id": row[0], "revision": row[1], "date": day, "value": value,

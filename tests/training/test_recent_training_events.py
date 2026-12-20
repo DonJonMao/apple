@@ -9,6 +9,7 @@ from healthzip.training import TrainingService
 from healthzip.training import service as service_module
 from healthzip.training.schema import migrate_training
 from healthzip.training.semantics import timestamp
+from tests.synthetic_arrival import fixture_many, fixture_sql
 
 RECENT_SQL = "SELECT * FROM training_event WHERE user_id=? ORDER BY recorded_at DESC LIMIT 30"
 
@@ -89,9 +90,9 @@ def test_recent_index_upgrade_is_atomic_and_preserves_original_event_bytes(event
 def test_equal_timestamp_boundary_preserves_the_declared_order_and_user_scope(event_history):
     repo = event_history
     tied_ids = {f"synthetic-event-0-{number}" for number in range(560, 600)}
-    repo.conn.executemany("UPDATE training_event SET recorded_at=? WHERE event_id=?",
+    fixture_many(repo.conn, "UPDATE training_event SET recorded_at=? WHERE event_id=?",
         [("2026-01-01T00:00:00+00:00", identity) for identity in tied_ids])
-    repo.conn.execute("UPDATE training_event SET recorded_at=? WHERE user_id=?",
+    fixture_sql(repo.conn, "UPDATE training_event SET recorded_at=? WHERE user_id=?",
         ("2027-01-01T00:00:00+00:00", "synthetic-other"))
     rows = list(repo.conn.execute(RECENT_SQL, ("local",)))
     assert len(rows) == len({row["event_id"] for row in rows}) == 30

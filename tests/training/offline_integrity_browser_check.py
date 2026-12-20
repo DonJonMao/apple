@@ -415,6 +415,16 @@ def three(c):
     assert not active(d) and reps(local(a)) == [11, 7]
 
 
+def held_response(page, pending):
+    # The request event precedes the route's server round trip. Wait for
+    # that response, keeping it withheld from the recorder throughout.
+    for _ in range(200):
+        if pending:
+            return pending[0]
+        page.wait_for_timeout(25)
+    raise AssertionError("Synthetic receiver supplied no held response")
+
+
 def inflight(c, closed=False):
     a = c.open()
     start(a)
@@ -432,8 +442,7 @@ def inflight(c, closed=False):
     a.route("**/v1/training/events", hold, times=1)
     with a.expect_request("**/v1/training/events"):
         a.locator("#sync").click()
-    a.wait_for_timeout(180)
-    route, reply = pending[0]
+    route, reply = held_response(a, pending)
     assert reply.status == 200
     c.results["applied_before_transfer"] = c.verify_db()
     if closed:
@@ -682,8 +691,7 @@ def bootstrap(c):
     connection(a)
     with a.expect_request("**/v1/training/bootstrap"):
         a.locator("#connect").click()
-    a.wait_for_timeout(120)
-    route, reply = pending[0]
+    route, reply = held_response(a, pending)
     assert reply.status == 200
     enter(a, 0, 8)
     c.sync(a)

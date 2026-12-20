@@ -5,6 +5,8 @@ import sqlite3
 from collections import defaultdict
 from datetime import datetime
 
+from healthzip.db.publication import training_visibility
+
 from .mapping_contract import (
     MAPPING_SCHEMA_VERSION,
     USAGE_SCOPES,
@@ -27,13 +29,14 @@ class AnatomyReview:
 
     def get(self, mapping, *, cutoff_time=None, include_ledger_evidence=False):
         identity = mapping_identity(mapping)
+        cutoff = datetime.fromisoformat(timestamp(cutoff_time))
+        visible, args = training_visibility(self.service.conn, cutoff.isoformat())
         rows = self.service.conn.execute(
             "SELECT event_id,action,recorded_at,after_json FROM training_event "
             "WHERE user_id=? AND entity_type=? AND entity_id=? AND status='applied' "
-            "ORDER BY rowid DESC",
-            (self.service.user_id, self.kind, identity),
+            f"AND {visible} ORDER BY rowid DESC",
+            (self.service.user_id, self.kind, identity, *args),
         )
-        cutoff = datetime.fromisoformat(timestamp(cutoff_time))
         event = next((row for row in rows if datetime.fromisoformat(row["recorded_at"]) <= cutoff), None)
         if event is None:
             return None
@@ -54,14 +57,15 @@ class AnatomyReview:
     def applicable(self, condition, *, cutoff_time, source_library):
         """Find unambiguous current approvals for the exact recorded conditions."""
         cutoff = datetime.fromisoformat(timestamp(cutoff_time))
+        visible, args = training_visibility(self.service.conn, cutoff.isoformat())
         events = self.service.conn.execute(
             "SELECT entity_id,after_json,recorded_at FROM training_event "
             "WHERE user_id=? AND entity_type=? AND status='applied' "
             "AND action IN ('review_anatomy_mapping','revoke_anatomy_mapping') "
             "AND json_extract(after_json, '$.mapping.exercise_id')=? "
             "AND json_extract(after_json, '$.mapping.exercise_definition_version')=? "
-            "ORDER BY rowid DESC",
-            (self.service.user_id, self.kind, condition["exercise_id"], condition["definition_version"]),
+            f"AND {visible} ORDER BY rowid DESC",
+            (self.service.user_id, self.kind, condition["exercise_id"], condition["definition_version"], *args),
         )
         seen, by_target = set(), defaultdict(list)
         for event in events:

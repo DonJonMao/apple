@@ -10,6 +10,7 @@ from healthzip.analytics.cache import clear
 from healthzip.analytics.workspace_summary import workspace_summary
 from healthzip.db.repository import Repository
 from healthzip.training.service import TrainingService
+from tests.synthetic_arrival import fixture_sql
 
 summary_module = importlib.import_module("healthzip.analytics.workspace_summary")
 CUTOFF = "2026-11-19T10:00:00+00:00"
@@ -37,7 +38,7 @@ def add(repo, identity, canonical, value=None, unit="bpm", *, end="2026-11-17T12
         "start_utc": start or end, "end_utc": end, "local_date": end[:10], "source_name": source,
         "device": device, "metadata_json": json.dumps({"protocol_id": protocol}), "created_at": available})
     identifier = repo.one("SELECT id FROM health_sample WHERE fingerprint=?", (identity,))[0]
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=?",
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=?",
                       (available, identifier))
     repo.conn.commit()
     return identifier
@@ -145,15 +146,15 @@ def test_correction_moves_out_of_window_delete_and_restore_invalidate_cache(repo
     identifier = add(repo, "rhr", "resting_heart_rate_bpm", 55)
     assert fact(view(repo, "心率 / HRV"), "静息心率")["value"] == 55
     repo.conn.execute("UPDATE health_sample SET start_utc='2026-10-01T00:00:00+00:00',end_utc='2026-10-01T00:00:00+00:00' WHERE id=?", (identifier,))
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)", (VISIBLE,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)", (VISIBLE,))
     repo.conn.commit()
     assert view(repo, "心率 / HRV")["facts"] == []
     repo.conn.execute("UPDATE health_sample SET start_utc='2026-11-17T12:00:00+00:00',end_utc='2026-11-17T12:00:00+00:00',record_status='deleted' WHERE id=?", (identifier,))
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)", (VISIBLE,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)", (VISIBLE,))
     repo.conn.commit()
     assert view(repo, "心率 / HRV")["facts"] == []
     repo.conn.execute("UPDATE health_sample SET record_status='active' WHERE id=?", (identifier,))
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)", (VISIBLE,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)", (VISIBLE,))
     repo.conn.commit()
     assert fact(view(repo, "心率 / HRV"), "静息心率")["value"] == 55
 
@@ -167,7 +168,7 @@ def test_workout_known_totals_missing_units_and_source_separation(repo):
             "activity_type": "HKWorkoutActivityTypeRunning", "start_utc": "2026-11-17T12:00:00+00:00",
             "end_utc": "2026-11-17T13:00:00+00:00", "duration_seconds": duration,
             "energy_value": energy, "energy_unit": unit})
-        repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?", (VISIBLE, identifier))
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?", (VISIBLE, identifier))
     repo.conn.commit()
     result = view(repo, "运动")
     energies = {item["source"]: item for item in result["facts"] if item["label"] == "Workout 报告能量"}
@@ -258,7 +259,7 @@ def test_concurrent_correction_recomputes_from_new_baseline(repo, monkeypatch):
         calls.append(1)
         if len(calls) == 1:
             repo.conn.execute("UPDATE health_sample SET raw_value='75',normalized_value=75 WHERE id=?", (identifier,))
-            repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)", (VISIBLE,))
+            fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)", (VISIBLE,))
             repo.conn.commit()
         return rows
 

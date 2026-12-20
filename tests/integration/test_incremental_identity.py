@@ -11,6 +11,7 @@ from healthzip.db.backup import backup_database, restore_database
 from healthzip.db.repository import Repository
 from healthzip.db.temporal_schema import samples_as_of
 from healthzip.importers.incremental import import_json_file, import_json_payload, import_jsonl_file
+from tests.synthetic_arrival import fixture_sql
 
 START = "2021-02-13T22:40:00Z"
 END = "2021-02-13T23:00:00Z"
@@ -49,7 +50,7 @@ def test_identity_history_and_zero(tmp_path, kind, table, column):
                 del expected[current]
             else:
                 expected[current] = value
-            db.conn.execute("UPDATE source_revision SET available_at=? WHERE available_at>?", (stamp, stamp))
+            fixture_sql(db.conn, "UPDATE source_revision SET available_at=? WHERE available_at>?", (stamp, stamp))
             db.conn.commit()
             prior[stamp] = sorted(expected.items())
             assert [tuple(row) for row in db.rows(f"SELECT source_record_id,{column} FROM {table} "
@@ -95,13 +96,13 @@ def test_namespace_and_fallback_id_do_not_overlap(tmp_path):
 def test_partial_then_corrected_file(tmp_path, ext):
     path = tmp_path / ("records." + ext)
     with closing(Repository(tmp_path / "file.db")) as db:
-        def write(v):
+        def write(v, *, ordered=False):
             path.write_text(json.dumps({"samples": [
                 dict(id=name, type="weight_body_mass", date=START, value=weight, unit="kg")
                 for name, weight in (("q", 73), ("p", v))]}) + "\n")
             if ext == "json":
-                return import_json_file(path, db, source_name="files")
-            return import_jsonl_file(path, db, source_name="files")[0]
+                return import_json_file(path, db, source_name="files", ordered=ordered)
+            return import_jsonl_file(path, db, source_name="files", ordered=ordered)[0]
         for _ in range(2):
             assert write("bad").status == "partial_failed"
             assert db.count("health_sample") == 1
@@ -109,7 +110,9 @@ def test_partial_then_corrected_file(tmp_path, ext):
         assert write(86).status == "completed"
         assert db.count("health_sample") == 2
         assert db.one("SELECT status FROM sync_file")[0] == "completed"
-        assert write(87).updated == 1
+        # A same-path rewrite alone no longer proves that the observation is newer.
+        assert write(87).errors == ["unknown_sync_order"]
+        assert write(87, ordered=True).updated == 1
         assert db.one("SELECT normalized_value FROM health_sample WHERE source_record_id='files:p' AND record_status='active'")[0] == 87
 
 

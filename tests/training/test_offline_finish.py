@@ -7,6 +7,7 @@ import pytest
 from healthzip.db.repository import Repository
 from healthzip.training import TrainingService
 from healthzip.training.offline import apply_event_batch
+from healthzip.training.offline_basis import observe_deferred
 
 CLOSED = "2026-11-22T16:42:00+08:00"
 
@@ -40,6 +41,8 @@ def training(tmp_path):
                 planned={"reps_min": 8, "reps_max": 12},
             )
         before = svc.get_session(uid)
+        before["session_basis"] = observe_deferred(svc, "end_session", {"session_id": uid})
+        before["set_basis"] = observe_deferred(svc, "edit_set", {"set_id": before["sets"][0]["set_uuid"]})
         yield svc, before
 
 
@@ -49,6 +52,7 @@ def finish(session):
         "end_session",
         session_id=session["session_uuid"],
         ended_at=CLOSED,
+        expected_basis=session["session_basis"],
         feedback={"notes": "合成复核"},
         session_rpe=5,
         rpe_scale="cr10",
@@ -65,6 +69,7 @@ def edit(session, changes):
         "edit-426",
         "edit_set",
         set_id=row["set_uuid"],
+        expected_basis=session["set_basis"],
         base_revision=row["revision"],
         changes=changes,
     )

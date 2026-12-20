@@ -10,6 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.normalize import TYPE_MAP
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-11-22T00:00:00+08:00"
 RANGE_START = "2026-07-20T00:00:00+08:00"
@@ -185,7 +186,7 @@ def create_master_science_fixture(path, *, include_training=True):
         receipt = import_apple_zip(archive, repo, include_cycle=True)
     # Give this synthetic-only fixture reproducible original availability times.
     # Real importer rows are intentionally never backdated.
-    repo.conn.execute(
+    fixture_sql(repo.conn,
         "UPDATE source_revision SET available_at=json_extract(payload_json,'$.end_utc') WHERE temporal_provenance='locally_observed' AND table_name IN ('health_sample','workout')"
     )
     repo.conn.commit()

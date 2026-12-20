@@ -13,6 +13,7 @@ except ImportError:  # The command-line core still works without UI extras.
 
 from healthzip.analytics.cache import cached
 from healthzip.analytics.v13 import persist
+from healthzip.db.publication import publication_snapshot
 from healthzip.knowledge.revisions import knowledge_authority_clock
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.training.anatomy import AnatomyReview
@@ -28,11 +29,13 @@ from .report_inputs import period_facts, shared_report_inputs
 from .report_integrity import (
     PreparedContent,
     check_cache,
+    check_frozen_publication,
     content_digest,
     read_manifest,
     validation_receipt,
     verification_token,
     verify_objects,
+    verify_staged_report,
 )
 from .report_versions import (
     DAY_REPORT_VERSION,
@@ -189,6 +192,9 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             pass
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     input_options = {"include_sleep_selection": True, "include_target_attribution": period != "day"}
+    # Capture only after looking up an existing request. A retry reopens the
+    # exact signed issue even when new data has since been published.
+    publication = publication_snapshot(repo, fields["cutoff_time"])
     before = input_version(repo, context_id, **input_options)
     common_before = {key: value for key, value in before.items() if key != ATTRIBUTION_VERSION_KEY}
     knowledge_before = _knowledge_identity(knowledge_root)
@@ -204,7 +210,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     version = DAY_REPORT_VERSION if period == "day" else REPORT_VERSION
     key = {"version": version, "period": period, "display_count": display_count, "report_date": report_date,
            "report_month": report_month, "week_start": week_start, "preceding_fact_report_id": preceding_fact_report_id,
-           "selection": fields, "inputs": before,
+           "selection": fields, "inputs": before, "publication_snapshot": publication,
            "mapping_review_revision": mapping_revision,
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
@@ -243,7 +249,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
 
     def inputs_current(*, for_judgment=False):
         options = {**input_options, "include_target_attribution": period != "day" and not for_judgment}
-        return ((period == "day" or prior_issues() == key["prior_issues"])
+        return (publication_snapshot(repo, fields["cutoff_time"]) == publication
+                and (period == "day" or prior_issues() == key["prior_issues"])
                 and input_version(repo, context_id, **options) == (common_before if for_judgment else before)
                 and _knowledge_identity(knowledge_root) == knowledge_before and anatomy_review.revision() == mapping_revision
                 and bool(load_preferences(repo.path).get("cycle_enabled")) == cycle_enabled)
@@ -256,6 +263,9 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
 
             if payload.get("version") != version or payload.get("period") != period:
                 raise ValueError("frozen_report_version_mismatch")
+            if (payload.get("publication_snapshot") != publication
+                    or instant(payload["cutoff_time"]) != instant(fields["cutoff_time"])):
+                raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
             if period == "week":
                 from .monthly_actions import _points, validate_checks
 
@@ -282,14 +292,22 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             manifest = save_content(batch, payload, commit=False)
             ids = tuple(batch.objects)
             with_judgment = completed_judgments(payload.get("muscle_judgments"))
-            manifest["validation"] = validation_receipt(snapshot, cache_binding, run_id, ids, with_judgment)
+            manifest["validation"] = validation_receipt(snapshot, cache_binding, run_id, ids, with_judgment, publication)
+            # Check both serialized projections before writing. Detecting a
+            # mixed snapshot for the first time on load would leave a durable,
+            # unreplayable request. The cache receipt binds these exact bytes.
+            for field in ("content_ref", "reading_ref"):
+                _, encoded = batch.objects[manifest[field]]
+                header = _decode_content(encoded, manifest.get("content_decoder") == "orjson-compatible-1")
+                check_frozen_publication(manifest, header)
+                del header
             raw = json.dumps(manifest, ensure_ascii=False)
             verified = raw, text, content_digest(raw, text), with_judgment, ids
         else:
             # The original validation authenticated this exact immutable set.
             # Any intervening database write invalidates this read check.
             check_token = (repo.one("PRAGMA data_version")[0], repo.conn.total_changes)
-            check_cache(repo, verified, snapshot, cache_binding, version)
+            check_cache(repo, verified, snapshot, cache_binding, version, publication)
         payload_json, text, signature, with_judgment, ids = verified
         notify("保存冻结版本")
         repo.conn.execute("BEGIN IMMEDIATE")
@@ -299,7 +317,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 if existing is not None:
                     raise _ReportAlreadyPublished(existing)
             if payload is None and check_token != (repo.one("PRAGMA data_version")[0], repo.conn.total_changes):
-                check_cache(repo, verified, snapshot, cache_binding, version)
+                check_cache(repo, verified, snapshot, cache_binding, version, publication)
             if not inputs_current():
                 raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
             if with_judgment and not judgment_request.allowed():
@@ -330,11 +348,10 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                     raise _JudgmentConsentChanged
                 if _knowledge_identity(knowledge_root) != knowledge_before:
                     raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
-            if repo.conn.total_changes != previous_changes + 1:
-                raise ValueError("frozen_report_publication_write_conflict")
+            verify_staged_report(repo, saved, saved_json, text, previous_changes)
             # Capture this inside the transaction so a concurrent write just
             # after COMMIT can never be mistaken for a previously verified one.
-            token = verification_token(repo, ids, saved["validation"]["analysis_id"])
+            token = verification_token(repo, ids, saved["validation"]["analysis_id"], committing=True)
             repo.conn.commit()
             repo._verified_calendar_content = token
             return report_id, verified
@@ -425,6 +442,9 @@ def _assemble_for_freeze(*args, _freeze_owner, **kwargs):
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
               *, report_date=None, report_month=None, week_start=None, preceding_fact_report_id=None,
               judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None, preceding_evidence=None):
+    # Independent of the cache key. Never stamp an already assembled payload
+    # with a newer sequence at the time it happens to be saved.
+    publication = publication_snapshot(repo, analysis["cutoff_time"])
     context_id = (analysis.get("selection_context") or {}).get("workflow_context_id")
     notify("读取本期事实")
     selected_context = dict(analysis.get("selection_context") or {})
@@ -488,6 +508,7 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                               for key in ("sleep_strength", "sleep_strength_current")}
     notify("整理可追溯报告")
     payload = {"version": DAY_REPORT_VERSION if period == "day" else REPORT_VERSION,
+        "publication_snapshot": publication,
         "preceding_fact_report_id": preceding_fact_report_id,
         "period": period, "cutoff_time": current["cutoff_time"], "report_date": report_date,
         "current": current, "questions": questions, "calendar_facts": calendar_facts,
@@ -617,6 +638,7 @@ def load_report(repo, report_id, *, include_details=False, reading_cache=None):
     if saved.get("storage_format") in {"frozen-report-references-1", "frozen-report-references-2"}:
         from .report_objects import read_content, read_reading, report_metadata
         content = read_content(repo, saved) if include_details else read_reading(repo, saved, reading_cache=reading_cache)
+        check_frozen_publication(saved, content)
         return {**content, **report_metadata(saved), "markdown": markdown_text}
     return {**saved, "markdown": markdown_text}
 

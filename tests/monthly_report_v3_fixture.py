@@ -21,6 +21,7 @@ from tests.muscle_judgment_fixture import (
     training_clock,
 )
 from tests.sleep_strength_fixture import import_sleep
+from tests.synthetic_arrival import fixture_sql
 
 VERSION = "monthly-report-v3-fixture-1"
 REPORT_MONTH = "2026-11"
@@ -124,7 +125,7 @@ def _import_rhr(repo, mode):
         assert result.status == "completed" and result.new == 1 and result.invalid == 0
         # The formal import creates the observation and revision. Only this
         # newly imported synthetic revision gets a simulated historical clock.
-        repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id>?", (arrival, before))
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id>?", (arrival, before))
         repo.conn.commit()
         receipts.append({"date": day.isoformat(), "value": value, "unit": "count/min",
                          "measured_at": at, "available_at": arrival, "upstream_id": item["id"]})

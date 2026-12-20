@@ -11,6 +11,7 @@ from healthzip.db.repository import Repository
 from healthzip.knowledge import KnowledgeWorkbench, domains, metric_retrieval, vector_index
 from healthzip.science.observations import evaluate
 from healthzip.ui import metric_evidence
+from tests.synthetic_arrival import fixture_sql
 
 BOUNDS = {'cutoff_time': '2026-11-17T00:00:00+00:00', 'window_start': '2026-11-01T00:00:00+00:00',
     'window_end': '2026-11-17T00:00:00+00:00'}
@@ -30,7 +31,7 @@ def insert_samples(repo):
             'source_name': 'Synthetic source', 'device': 'SYNTHETIC PRIVATE DEVICE', 'source_version': '1',
             'metadata_json': '{}', 'quality_flags_json': '{}', 'created_at': '2026-11-10T09:00:00+00:00'})
     # Fixture visibility is explicit and independent of the wall clock running this test.
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-10T09:00:00+00:00' WHERE table_name='health_sample'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-10T09:00:00+00:00' WHERE table_name='health_sample'")
     repo.conn.commit()
 
 
@@ -65,7 +66,7 @@ def test_real_source_ledger_feeds_observations_separately_and_revisions_invalida
         assert cycle['value']['streams'][0]['observations'][0]['recorded_category'] == 'UNINTERPRETED SOURCE CATEGORY'
         assert computed['observation_query_plan']['returned_records'] == 2
         repo.conn.execute("UPDATE health_sample SET record_status='deleted' WHERE id=1")
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-11T09:00:00+00:00' WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-11T09:00:00+00:00' WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision)")
         repo.conn.commit()
         current = analyze(repo, cutoff_time=BOUNDS['cutoff_time'], timezone_name='UTC')
         assert current['observations']['OBS-VO2-REPORTED']['value'] is None

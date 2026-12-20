@@ -18,6 +18,7 @@ from healthzip.workflows.period_report import (
 )
 from healthzip.workflows.report_inputs import period_facts, shared_report_inputs
 from tests.health_change_fixture import CUTOFF, create_health_change_fixture
+from tests.synthetic_arrival import fixture_sql
 
 
 def test_subset_preparation_matches_independent_metric_execution(tmp_path):
@@ -146,7 +147,7 @@ def test_hot_report_is_new_freeze_and_source_correction_invalidates_content(tmp_
         row = repo.one("SELECT payload_json FROM source_revision WHERE table_name='health_sample' AND record_id=1")
         corrected = json.loads(row[0])
         corrected.update(normalized_value=71, raw_value="71")
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                           "VALUES('health_sample',1,?,?,'synthetic_correction')", (CUTOFF, json.dumps(corrected)))
         repo.conn.commit()
         progress = []

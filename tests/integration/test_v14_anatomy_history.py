@@ -10,6 +10,7 @@ from healthzip.analytics.v13 import analyze, snapshot
 from healthzip.db.repository import Repository
 from healthzip.training.exchange import export_training, import_training
 from healthzip.training.offline import apply_event_batch, browser_bootstrap
+from healthzip.training.offline_basis import observe_deferred
 from healthzip.training.semantics import TrainingError
 from healthzip.training.service import TrainingService
 
@@ -71,9 +72,9 @@ def test_str05_06_real_history_keeps_mapping_versions_and_unknown_legacy(tmp_pat
         review = mapping()
         first_session, first_instance, first = record(svc, review)
         original = deepcopy(first["reviewed_anatomy_snapshot"])
-        cutoff = (
-            datetime.fromisoformat(first["available_at"]) + timedelta(microseconds=1)
-        ).isoformat()
+        # The first row has been published. Its in-transaction timestamp can
+        # precede COMMIT, and the second record has not been started yet.
+        cutoff = datetime.now(timezone.utc).isoformat()
         review["direct"].append("must_not_mutate_saved_snapshot")
         _, _, second = record(svc, mapping("2", "synthetic_new_relation"))
         assert svc.get_set(first["id"])["reviewed_anatomy_snapshot"] == original
@@ -113,6 +114,7 @@ def test_str05_06_real_history_keeps_mapping_versions_and_unknown_legacy(tmp_pat
                 "condition": cached_template["items"][0]["condition"],
             },
         }
+        event["arguments"]["expected_basis"] = observe_deferred(svc, "add_exercise", event["arguments"])
         first_receipt = apply_event_batch(repo, [event])["results"][0]["result"]
         repeated = apply_event_batch(repo, [event])["results"][0]["result"]
         assert first_receipt["reviewed_anatomy_snapshot"]["version"] == "1"

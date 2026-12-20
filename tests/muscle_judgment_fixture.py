@@ -8,6 +8,7 @@ from healthzip.training import service as training_service
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
 from tests.sleep_strength_fixture import import_sleep
+from tests.synthetic_arrival import training_time
 
 ZONE = "Asia/Shanghai"
 WEEK_CUTOFF = "2026-11-29T23:59:59+08:00"
@@ -51,7 +52,7 @@ def training_clock(at):
     def stamp(value=None):
         return timestamp(value) if value is not None else clock[0].isoformat()
 
-    with patch.object(training_service, "timestamp", stamp):
+    with patch.object(training_service, "timestamp", stamp), patch("healthzip.db.publication._publication_time", training_time):
         yield clock
 
 

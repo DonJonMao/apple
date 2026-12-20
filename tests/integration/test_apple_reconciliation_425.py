@@ -17,6 +17,7 @@ from healthzip.db.repository import Repository
 from healthzip.db.temporal_schema import samples_as_of
 from healthzip.importers import apple_xml
 from healthzip.ui.settings_page import import_feedback
+from tests.synthetic_arrival import fixture_sql
 
 START = "2024-08-10T00:00:00+08:00"
 END = "2024-08-11T00:00:00+08:00"
@@ -106,7 +107,7 @@ def _only(repo):
 def _historical(repo):
     # Give synthetic revisions an explicit earlier visibility boundary.
     with repo.transaction() as conn:
-        conn.execute("UPDATE source_revision SET available_at=?", (PAST,))
+        fixture_sql(conn, "UPDATE source_revision SET available_at=?", (PAST,))
     return [tuple(r) for r in repo.rows("SELECT * FROM source_revision ORDER BY revision_id")]
 
 

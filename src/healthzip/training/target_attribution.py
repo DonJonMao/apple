@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 
+from healthzip.db.publication import training_publication_time, training_visibility
 from healthzip.science.contracts import instant
 
 from .ontology import muscle_target_ids, resolve_review_goals
@@ -26,12 +27,25 @@ def _snapshots(service, *, cutoff_time=None, set_ids=None):
     if cutoff is not None:
         clauses.append("julianday(recorded_at)<=julianday(?)+0.001/86400")
         args.append(cutoff_time)
+        visible, visibility_args = training_visibility(service.conn, cutoff_time)
+        clauses.append(visible)
+        args.extend(visibility_args)
+    published = training_publication_time(service.conn) if cutoff is not None else "recorded_at"
     rows = service.conn.execute(
-        "SELECT entity_id,recorded_at,after_json FROM training_event WHERE " + " AND ".join(clauses) + " ORDER BY rowid", args)
-    latest = {}
+        f"SELECT entity_id,event_id,recorded_at,{published} AS published_at,after_json FROM training_event WHERE "
+        + " AND ".join(clauses) + " ORDER BY rowid", args)
+    latest, arrivals = {}, {}
     for row in rows:
         if cutoff is None or instant(row["recorded_at"]) <= cutoff:
             latest[row["entity_id"]] = json.loads(row["after_json"])
+            if cutoff is not None and row["published_at"] != row["recorded_at"]:
+                arrivals[row["event_id"]] = row["published_at"]
+    # A newer correction can carry receipts from several earlier revisions.
+    # Preserve the original edit date and use each receipt's own publication.
+    for snapshot in latest.values():
+        for item in (snapshot, *snapshot.get("changes", {}).values()):
+            if item.get("event_id") in arrivals:
+                item["published_at"] = arrivals[item["event_id"]]
     return latest
 
 

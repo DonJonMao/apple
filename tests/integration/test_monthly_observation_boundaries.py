@@ -20,6 +20,7 @@ from healthzip.workflows.observation_followup import _context, bind_observation_
 from healthzip.workflows.report_reading import observation_action_reading
 from tests.monthly_report_v3_fixture import DAYS, seed_monthly_v3
 from tests.muscle_judgment_fixture import BENCH, CHEST, training_clock
+from tests.synthetic_arrival import fixture_sql
 
 
 def _points(values, *, position=1, series="first", condition="original"):
@@ -104,14 +105,14 @@ def test_formally_imported_late_and_post_training_rhr_stay_out_of_pretraining_pa
         late = repo.one("SELECT revision_id FROM source_revision WHERE table_name='health_sample' "
                         "AND json_extract(payload_json,'$.canonical_type')='resting_heart_rate_bpm' "
                         "AND json_extract(payload_json,'$.normalized_value')=68")
-        repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id=?",
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id=?",
                           ("2026-11-22T07:35:00+08:00", late[0]))
         post = repo.one("SELECT revision_id,payload_json FROM source_revision WHERE table_name='health_sample' "
                         "AND json_extract(payload_json,'$.canonical_type')='resting_heart_rate_bpm' "
                         "AND json_extract(payload_json,'$.normalized_value')=70")
         payload = json.loads(post[1])
         payload.update(start_utc="2026-11-25T19:30:00+08:00", end_utc="2026-11-25T19:30:00+08:00")
-        repo.conn.execute("UPDATE source_revision SET available_at=?,payload_json=? WHERE revision_id=?",
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=?,payload_json=? WHERE revision_id=?",
                           ("2026-11-25T19:35:00+08:00", json.dumps(payload), post[0]))
         repo.conn.commit()
         multi, cases = _formal_cases(repo, seeded)

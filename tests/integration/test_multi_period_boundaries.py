@@ -13,6 +13,7 @@ from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
 from healthzip.workflows.multi_period import build_multi_period
 from tests.product_refresh_fixture import CONDITION, EXERCISE, training_session
+from tests.synthetic_arrival import fixture_sql
 
 
 def revision(repo, identity, kind, value, at, *, start=None, source="合成手表 A", unit="count/min", metadata=None, available=None):
@@ -24,7 +25,7 @@ def revision(repo, identity, kind, value, at, *, start=None, source="合成手�
         "metadata_json": json.dumps(metadata or {"protocol_id": "fixed-synthetic-protocol"})}
     if kind == "sleep_stage":
         row["category_value"] = value
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
         "VALUES('health_sample',?,?,?,'synthetic_boundary_validation')",
         (identity, available or at, json.dumps(row)))
     return row
@@ -232,7 +233,7 @@ def test_recorded_before_training_is_distinct_from_known_before_training(tmp_pat
         revision(repo, 3, "resting_heart_rate_bpm", 65, "2026-11-24T18:00:00+08:00")
         revision(repo, 4, "hrv_sdnn_ms", 40, "2026-11-24T09:00:00+08:00", unit="ms")
         fatigue = {"id": 1, "observed_at": "2026-11-23T22:00:00+00:00", "fatigue": 7}
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
             "VALUES('subjective_log',1,?,?,'synthetic_boundary_validation')",
             ("2026-11-24T08:00:00+08:00", json.dumps(fatigue)))
         data = result(repo, "2026-11-25T12:00:00+08:00")

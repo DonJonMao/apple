@@ -368,7 +368,7 @@ def _legacy_seed(folder):
         periods = {}
         for period, cutoff in (("week", WEEK_CUTOFF), ("month", MONTH_CUTOFF)):
             report = create_report(repo, {"cutoff_time": cutoff, "timezone": ZONE}, period=period, knowledge_root=knowledge)
-            assert report["version"] == "joint-period-report-4.12.0"
+            assert report["version"] == "joint-period-report-4.32.0"
             periods[period] = {"id": report["report_id"], "sha256": sha(report["markdown"].encode())}
         at = datetime.fromisoformat(SESSION_CUTOFF)
         svc = TrainingService(repo)
@@ -410,7 +410,7 @@ def _replay_old(browser, source, baseline, folder, output):
                     open_report(page, base, old_report)
                     with closing(Repository(database)) as repo:
                         signed = load_report(repo, old_report["id"])
-                    assert signed["version"] == "joint-period-report-4.12.0"
+                    assert signed["version"] == "joint-period-report-4.32.0"
                     assert "muscle_judgments" not in signed
                     actual = _download(page, signed)
                     assert actual["sha256"] == old_report["sha256"]

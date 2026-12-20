@@ -6,6 +6,7 @@ from test_sleep_episode_selection import sleep_repo
 
 from healthzip.analytics.v13 import analyze
 from healthzip.db.repository import Repository
+from tests.synthetic_arrival import fixture_sql
 
 
 def draft_app(tmp_path, *, days=30, period=None):
@@ -52,7 +53,7 @@ def test_automatic_cross_minute_and_revision_refresh_preserve_declared_night_and
     repo = Repository(tmp_path / "synthetic-sleep-selection.sqlite3")
     last_revision = repo.one("SELECT MAX(revision_id) AS n FROM source_revision")["n"]
     repo.conn.execute("UPDATE health_sample SET end_utc='2026-11-17T07:00:00Z' WHERE source_name='Synthetic Watch A' AND end_utc LIKE '2026-11-17%'")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-18T12:02:00Z' WHERE revision_id>?", (last_revision,))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-18T12:02:00Z' WHERE revision_id>?", (last_revision,))
     repo.conn.commit()
     repo.close()
     app.session_state["test_clock"] = "2026-11-18T12:09:05+00:00"

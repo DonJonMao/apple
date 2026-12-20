@@ -8,6 +8,7 @@ from unittest.mock import patch
 from healthzip.db.repository import Repository
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
+from tests.synthetic_arrival import fixture_sql
 
 EXERCISE = "psa.ex.smith_incline_press"
 CONDITION = {"equipment_instance_id": "synthetic-smith", "load_basis": "plates_per_side_kg",
@@ -28,7 +29,7 @@ def health_point(repo, record_id, day, value, *, kind="resting_heart_rate_bpm", 
         "source_name": source, "device": "synthetic-watch", "source_version": "synthetic-v1",
         "start_utc": at.isoformat(), "end_utc": at.isoformat(),
         "metadata_json": json.dumps(metadata or {"protocol_id": "synthetic-morning"}), "record_status": "active"}
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_product_acceptance')",
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_product_acceptance')",
         (record_id, at.isoformat(), json.dumps(row)))
 
 

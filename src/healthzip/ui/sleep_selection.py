@@ -32,7 +32,7 @@ def render_sleep_selection(repo, analysis):
                          if item["status"] == "confirmed"]
         if confirmations:
             with st.expander("已保存的逐晚主睡眠确认"):
-                st.dataframe([{"归属日期": item["attribution_date"], "确认保存时间": item["saved_at"],
+                st.dataframe([{"归属日期": item["attribution_date"], "确认保存时间": item["published_at"],
                     "片段起点": item["declaration"]["start"], "片段终点": item["declaration"]["end"]}
                     for item in confirmations], hide_index=True)
                 night = st.selectbox("需要撤回确认的夜晚", [item["attribution_date"] for item in confirmations],

@@ -13,6 +13,7 @@ from healthzip.workflows.actions import (
     save_feedback,
     select_action,
 )
+from tests.synthetic_arrival import fixture_sql, publication_at
 
 START = "2026-09-01T00:00:00Z"
 END = "2026-09-08T00:00:00Z"
@@ -36,7 +37,7 @@ def estimate(repo, identity, at, value, *, support=None, algorithm="fixture-meth
                "normalized_unit": "m", "raw_value": str(value), "raw_unit": "m",
                "source_name": "Synthetic handset", "device": "Synthetic mobile", "source_version": "1",
                "start_utc": at, "end_utc": at, "record_status": "active", "metadata_json": json.dumps(meta)}
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                       "VALUES('health_sample',?,?,?,'synthetic')", (identity, available or at, json.dumps(payload)))
     repo.conn.commit()
 
@@ -45,8 +46,9 @@ def choose(repo):
     question = analyze_questions(repo, window_start=START, window_end=END, cutoff_time=END,
                                  timezone_name="UTC", question_ids=["W7"])[0]
     primary = {"kind": "metric", "metric": "six_minute_walk_m"}
-    identity = select_action(repo, question, question["steps"][0], STOP,
-                             selected_at=SELECTED, planned_start=SELECTED, primary=primary)
+    with publication_at(SELECTED):
+        identity = select_action(repo, question, question["steps"][0], STOP,
+                                 selected_at=SELECTED, planned_start=SELECTED, primary=primary)
     return identity, question
 
 
@@ -104,8 +106,9 @@ def test_ceiling_and_actual_execution_relation_are_retained(tmp_path):
         identity, _ = choose(repo)
         estimate(repo, 2, "2026-09-16T09:00:00Z", 500, algorithm="Apple-6MWD-2021", definition=APPLE_DEFINITION,
                  support=("2026-09-10T00:00:00Z", "2026-09-14T00:00:00Z"))
-        save_feedback(repo, identity, "stopped", "synthetic", None, event_id="actual",
-                      actual_start="2026-09-12T00:00:00Z", actual_end="2026-09-15T00:00:00Z", recorded_at=STOP)
+        with publication_at(STOP):
+            save_feedback(repo, identity, "stopped", "synthetic", None, event_id="actual",
+                          actual_start="2026-09-12T00:00:00Z", actual_end="2026-09-15T00:00:00Z", recorded_at=STOP)
         review = followup(repo, identity, cutoff_time=STOP)["review"]
         point = review["primary_observations"][0]["current"]["estimate_observations"][0]
         assert point["planned_support_relation"] == "within_window"
@@ -129,14 +132,16 @@ def test_old_estimate_definition_is_not_silently_reinterpreted_and_new_action_is
         repo.conn.commit()
         old_result = {"action_id": identity, "baseline": question, "cutoff_time": SELECTED,
                       "review": {"summary": "原冻结历史口径，测试保留"}}
-        save_feedback(repo, identity, "unknown", "historical", old_result, event_id="old", recorded_at=SELECTED)
+        with publication_at(SELECTED):
+            save_feedback(repo, identity, "unknown", "historical", old_result, event_id="old", recorded_at=SELECTED)
         before = repo.one("SELECT result_json FROM review_action_event WHERE event_id='old'")[0]
         review = followup(repo, identity, cutoff_time=STOP)["review"]
         assert review["status"] == "legacy_observation_unit"
         assert review["primary_observations"] == []
         assert review["saved_feedback_result"] == old_result
-        newer = select_action(repo, question, question["steps"][0], STOP, selected_at=SELECTED,
-                              primary={"kind": "metric", "metric": "six_minute_walk_m"}, supersedes_action_id=identity)
+        with publication_at(SELECTED):
+            newer = select_action(repo, question, question["steps"][0], STOP, selected_at=SELECTED,
+                                  primary={"kind": "metric", "metric": "six_minute_walk_m"}, supersedes_action_id=identity)
         assert newer != identity
         new_definition = json.loads(repo.one("SELECT definition_json FROM review_action WHERE action_id=?", (newer,))[0])
         assert new_definition["supersedes_action_id"] == identity

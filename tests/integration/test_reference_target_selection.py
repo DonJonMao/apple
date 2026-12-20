@@ -12,6 +12,7 @@ from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-11-20T12:00:00+00:00"
 
@@ -51,7 +52,7 @@ def populated(repo, folder, *, basis="external_total_kg", unit="kg", load=60):
     assert import_apple_zip(path, repo).status == "completed"
     # Test-only controlled import visibility; the product still reads the actual
     # immutable revision payload through Repository/samples_as_of.
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-18T08:30:00+00:00' WHERE table_name='health_sample'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-18T08:30:00+00:00' WHERE table_name='health_sample'")
     repo.conn.commit()
     masses = [dict(row) for row in repo.rows("SELECT id,source_name,end_utc FROM health_sample ORDER BY id")]
     return saved, masses
@@ -168,7 +169,7 @@ def test_selected_reference_must_still_be_visible_and_protocol_eligible(tmp_path
         if change == "late":
             # A session snapshot also contains its sets; make the whole second
             # session unavailable instead of hiding only individual set events.
-            repo.conn.execute("UPDATE training_event SET recorded_at='2026-11-21T10:00:00Z' WHERE recorded_at >= '2026-11-18'")
+            fixture_sql(repo.conn, "UPDATE training_event SET recorded_at='2026-11-21T10:00:00Z' WHERE recorded_at >= '2026-11-18'")
             repo.conn.commit()
         elif change == "deleted":
             with patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or "2026-11-19T10:00:00+00:00")):
@@ -251,13 +252,13 @@ def test_requested_mass_cannot_bypass_cutoff_revision_or_unit_validation(tmp_pat
         chosen = selection(base, saved[1], mass[1])
         identifier = mass[1]["id"]
         if change == "late":
-            repo.conn.execute("UPDATE source_revision SET available_at='2026-11-21T10:00:00Z' WHERE table_name='health_sample' AND record_id=?", (identifier,))
+            fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-21T10:00:00Z' WHERE table_name='health_sample' AND record_id=?", (identifier,))
         else:
             if change == "future":
                 repo.conn.execute("UPDATE health_sample SET end_utc='2026-11-21T08:00:00Z',start_utc='2026-11-21T08:00:00Z' WHERE id=?", (identifier,))
             else:
                 repo.conn.execute("UPDATE health_sample SET raw_unit='unknown',normalized_unit='kg' WHERE id=?", (identifier,))
-            repo.conn.execute("UPDATE source_revision SET available_at='2026-11-19T10:00:00Z' WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision WHERE table_name='health_sample' AND record_id=?)", (identifier,))
+            fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-19T10:00:00Z' WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision WHERE table_name='health_sample' AND record_id=?)", (identifier,))
         repo.conn.commit()
         output = analyze(repo, cutoff_time=CUTOFF, timezone_name="UTC", use_cache=False,
                          context={"reference_selection": chosen, "strength_numerator": 99999, "body_mass_kg": 80})
@@ -273,7 +274,7 @@ def test_body_mass_day_is_compared_in_the_selected_analysis_timezone(tmp_path):
     try:
         saved, mass = populated(repo, tmp_path)
         repo.conn.execute("UPDATE health_sample SET end_utc='2026-11-17T23:30:00Z',start_utc='2026-11-17T23:30:00Z' WHERE id=?", (mass[0]["id"],))
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-18T08:30:00Z' WHERE table_name='health_sample'")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-18T08:30:00Z' WHERE table_name='health_sample'")
         repo.conn.commit()
         base = analyze(repo, cutoff_time=CUTOFF, timezone_name="UTC", use_cache=False)
         chosen = selection(base, saved[1], mass[0])

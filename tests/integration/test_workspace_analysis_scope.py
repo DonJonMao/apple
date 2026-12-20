@@ -6,6 +6,7 @@ from healthzip.analytics.v13 import analyze, metric_card
 from healthzip.analytics.workspaces import analyze_workspace
 from healthzip.db.repository import Repository
 from healthzip.training.service import TrainingService
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-11-18T12:00:00+00:00"
 LATER = "2026-11-20T12:00:00+00:00"
@@ -31,7 +32,7 @@ def synthetic_repo(tmp_path, monkeypatch):
             "metadata_json": '{"protocol_id":"synthetic-v1"}', "utc_offset_minutes": 480,
             "created_at": available})
         identifier = repo.one("SELECT id FROM health_sample WHERE fingerprint=?", (name,))[0]
-        repo.conn.execute("UPDATE source_revision SET available_at=? "
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? "
                           "WHERE table_name='health_sample' AND record_id=?", (available, identifier))
         ids[name] = f"health_sample:{identifier}"
         return identifier
@@ -55,7 +56,7 @@ def synthetic_repo(tmp_path, monkeypatch):
     add("at-cutoff", "resting_heart_rate_bpm", 200, "bpm", end=CUTOFF,
         available="2026-11-18T11:00:00+00:00")
     repo.conn.execute("UPDATE health_sample SET normalized_value=75,raw_value='75' WHERE id=?", (rhr,))
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-19T02:00:00+00:00' "
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-19T02:00:00+00:00' "
                       "WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision "
                       "WHERE table_name='health_sample' AND record_id=?)", (rhr,))
     repo.conn.commit()
@@ -156,7 +157,7 @@ def test_late_correction_preserves_prior_cutoff_and_new_view_updates(synthetic_r
     # A visible correction changes revision identity even for an explicit key.
     identifier = int(ids["rhr-b"].split(":")[1])
     repo.conn.execute("UPDATE health_sample SET normalized_value=67,raw_value='67' WHERE id=?", (identifier,))
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-18T02:00:00+00:00' "
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-18T02:00:00+00:00' "
                       "WHERE revision_id=(SELECT MAX(revision_id) FROM source_revision "
                       "WHERE table_name='health_sample' AND record_id=?)", (identifier,))
     repo.conn.commit()

@@ -10,6 +10,7 @@ import json
 from decimal import Decimal, DecimalException, localcontext
 
 from healthzip.db.apple_history import _entries
+from healthzip.db.source_writes import update_apple_workout
 from healthzip.normalize import (
     normalize_value,
     parse_apple_datetime,
@@ -104,10 +105,7 @@ def link_ids(conn, row, incoming, batch):
     if compatible(prior, current):
         merged = tuple(a or b for a, b in zip(prior, current))
         if prior != merged:
-            conn.execute(
-                "UPDATE workout SET apple_identity_json=? WHERE id=?",
-                (json.dumps({"ids": merged, "batch": batch}), row["id"]),
-            )
+            update_apple_workout(conn, row["id"], apple_identity_json=json.dumps({"ids": merged, "batch": batch}))
 
 
 def _raw_dimensions(row):
@@ -185,17 +183,9 @@ def _selected(state, name):
 def _persist(conn, row, state):
     distance = parse_number(_selected(state, "distance").get("normalized"))
     duration = parse_number(_selected(state, "duration").get("normalized"))
-    conn.execute(
-        """UPDATE workout SET apple_fields_json=?,duration_seconds=?,distance_value=?,distance_unit=?
-                    WHERE id=? AND record_status='active' AND source_kind='apple_zip'""",
-        (
-            json.dumps(state, ensure_ascii=False),
-            duration,
-            distance,
-            "m" if distance is not None else None,
-            row["id"],
-        ),
-    )
+    update_apple_workout(conn, row["id"], apple_fields_json=json.dumps(state, ensure_ascii=False),
+                         duration_seconds=duration, distance_value=distance,
+                         distance_unit="m" if distance is not None else None)
 
 
 def observe_fields(conn, row, arrival, batch, statistics, *, legacy=False):

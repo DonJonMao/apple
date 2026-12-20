@@ -11,6 +11,11 @@ VERSION = "user-declared-sleep-selection-1.4.0"
 METRICS = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SLEEP-STAGE", "STATE-SLEEP-TIMING")
 
 
+def confirmation_time(confirmation):
+    """Effective visibility. Older signed receipts only recorded the click."""
+    return confirmation.get("published_at", confirmation.get("saved_at"))
+
+
 def _observations(records, window):
     rows, _ = select_as_of([row for row in records if row.get("canonical_type") == "sleep_stage"], window, overlap=True)
     return [row for row in rows if stage(row) in ASLEEP | {"awake"}]
@@ -180,6 +185,7 @@ def saved_main_sleep_episodes(repo, records, window, episodes):
             "available_at": max((row["available_at"] for row in source_rows), key=instant),
             "source_conflicts": [], "conflicts": [], "statistics_version": VERSION}
         output.append({**episode, "user_confirmation": {**declaration,
-            "saved_at": confirmation["saved_at"], "analysis_run_id": confirmation["analysis_run_id"],
+            "saved_at": confirmation["saved_at"], "published_at": confirmation["published_at"],
+            "analysis_run_id": confirmation["analysis_run_id"],
             "selection_id": confirmation["selection_id"], "selection_version": confirmation["version"]}})
     return sorted(output, key=lambda item: (instant(item["event_end"]), str(item["protocol"]))), audits

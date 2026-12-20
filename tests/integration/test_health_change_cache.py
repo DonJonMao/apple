@@ -7,6 +7,7 @@ from healthzip.analytics.cache import cached, clear, revision_identity
 from healthzip.db.repository import Repository
 from healthzip.knowledge import KnowledgeWorkbench
 from healthzip.knowledge.revisions import prepare_retrieval_revisions
+from tests.synthetic_arrival import fixture_sql
 
 
 def test_full_analysis_cache_ignores_audit_io_but_not_reviewed_input_changes(tmp_path):
@@ -110,7 +111,7 @@ def test_future_record_endpoint_cannot_be_reported_as_latest_observation(tmp_pat
         payload = {"id": 1, "canonical_type": "heart_rate_bpm", "normalized_value": 80,
             "normalized_unit": "bpm", "start_utc": "2026-11-18T10:00:00Z",
             "end_utc": "2026-11-19T10:00:00Z", "source_name": "Synthetic"}
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                           "VALUES('health_sample',1,'2026-11-18T10:00:00Z',?,'synthetic')", (json.dumps(payload),))
         repo.conn.commit()
         view = analyze_workspace(repo, "心率", cutoff_time="2026-11-18T12:00:00Z")

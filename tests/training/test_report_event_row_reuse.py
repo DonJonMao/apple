@@ -11,6 +11,7 @@ from healthzip.db.repository import Repository
 from healthzip.training import service as module
 from healthzip.training.history_candidates import register_history_functions
 from healthzip.training.service import TrainingService, report_event_reads
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2030-01-01T00:00:00+00:00"
 NARROW = {"window_start": "2020-01-01T00:00:00Z", "window_end": "2020-01-04T00:00:00Z"}
@@ -153,7 +154,7 @@ def test_modes_users_and_workspaces_do_not_share_differently_shaped_snapshots(sv
 
 
 def test_microsecond_visibility_and_membership_survive_cross_window_reuse(svc):
-    svc.conn.execute("UPDATE training_event SET recorded_at='2020-01-02T00:00:00.000001+00:00'")
+    fixture_sql(svc.conn, "UPDATE training_event SET recorded_at='2020-01-02T00:00:00.000001+00:00'")
     svc.conn.commit()
     late = "2020-01-02T00:00:00.000001+00:00"
     early = "2020-01-02T00:00:00+00:00"

@@ -8,6 +8,7 @@ from healthzip.db.repository import Repository
 from healthzip.sync_server import HealthZipHTTPServer
 from healthzip.training import TrainingService
 from healthzip.training.offline import apply_event_batch, browser_bootstrap, recorder_html
+from healthzip.training.offline_basis import observe_deferred
 
 
 def events():
@@ -83,6 +84,7 @@ def test_offline_conflict_retains_server_fact_and_blocks_dependent_events(tmp_pa
     repo = Repository(tmp_path / "offline.sqlite3")
     apply_event_batch(repo, events())
     svc = TrainingService(repo)
+    seen = observe_deferred(svc, "edit_set", {"set_id": "client-set-a"})
     svc.edit_set("client-set-a", {"reps": 9}, base_revision=1)
     result = apply_event_batch(
         repo,
@@ -90,7 +92,7 @@ def test_offline_conflict_retains_server_fact_and_blocks_dependent_events(tmp_pa
             {
                 "event_id": "other-device",
                 "operation": "edit_set",
-                "arguments": {"set_id": "client-set-a", "changes": {"reps": 8}, "base_revision": 1},
+                "arguments": {"set_id": "client-set-a", "changes": {"reps": 8}, "base_revision": 1, "expected_basis": seen},
             },
             {
                 "event_id": "dependent",
@@ -108,7 +110,8 @@ def test_offline_conflict_retains_server_fact_and_blocks_dependent_events(tmp_pa
             {
                 "event_id": "user-resolution",
                 "operation": "resolve_conflict",
-                "arguments": {"conflict_id": conflict, "choice": "apply_proposed"},
+                "arguments": {"conflict_id": conflict, "choice": "apply_proposed",
+                              "expected_basis": {"decision": result["results"][0]["decision_basis"]}},
             }
         ],
     )

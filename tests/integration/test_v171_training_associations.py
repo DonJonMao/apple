@@ -17,6 +17,7 @@ from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import read_multi_period
 from healthzip.workflows.report_reading import _current_report_explanations
 from tests.final_sleep_zip_fixture import complete_training
+from tests.synthetic_arrival import fixture_sql
 
 START = "2026-11-16T00:00:00+08:00"
 CUTOFF = "2026-11-23T00:00:00+08:00"
@@ -48,7 +49,7 @@ def insert(repo, measurements=(), workouts=(), *, available=START):
                                   source_name="association fixture", source_kind="canonical_json")
     assert response.status == "completed", response.errors
     # Synthetic source arrivals let this test exercise lookback and late corrections.
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id>?", (available, last))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id>?", (available, last))
     repo.conn.commit()
 
 

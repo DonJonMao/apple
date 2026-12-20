@@ -18,6 +18,7 @@ from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_catalog import trajectory_detail, trajectory_page
 from tests.integration.test_multi_period_boundaries import clock, revision
 from tests.product_refresh_fixture import CONDITION, EXERCISE
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-11-07T20:00:00+08:00"
 LATER = "2026-11-09T20:00:00+08:00"
@@ -64,7 +65,7 @@ def seed(repo, knowledge):
         "start_utc": f"{RUN_DAY}T23:50:00+08:00", "end_utc": "2026-11-04T00:20:00+08:00",
         "source_name": "合成复审跑表", "device": "Synthetic device", "metadata_json": '{"HKIndoorWorkout":"0"}'})
     assert inserted
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
                       ("2026-11-04T09:00:00+08:00", workout_id))
     repo.conn.commit()
 

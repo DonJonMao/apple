@@ -13,6 +13,7 @@ from healthzip.science.state import observed_sleep_episodes
 from healthzip.training.service import TrainingService
 from healthzip.workflows.multi_period import build_multi_period
 from tests.sleep_strength_fixture import CUTOFF, START, import_sleep, make_sleep_strength
+from tests.synthetic_arrival import fixture_sql
 
 
 def calculate(path, fields, *, start=START, cutoff=CUTOFF):
@@ -137,7 +138,7 @@ def test_late_arrival_allowed_in_later_review_marked_unknown_at_training(tmp_pat
     fields = make_sleep_strength(path)
     with closing(Repository(path)) as repo:
         row = repo.one("SELECT id FROM health_sample WHERE source_record_id LIKE '%sleep-2026-11-17'")
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-18T09:00:00+08:00' WHERE table_name='health_sample' AND record_id=?", (row["id"],))
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-18T09:00:00+08:00' WHERE table_name='health_sample' AND record_id=?", (row["id"],))
         repo.conn.commit()
     metric = calculate(path, fields)
     late = next(r for r in first(metric)["rows"] if r["date"] == "2026-11-17")

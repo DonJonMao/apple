@@ -15,6 +15,7 @@ from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_catalog import trajectory_detail, trajectory_page
 from tests.integration.test_multi_period_boundaries import clock
 from tests.product_refresh_fixture import CONDITION, EXERCISE
+from tests.synthetic_arrival import fixture_sql
 from tests.training import phase5_report_fixture as phase5
 
 START = "2026-11-01T00:00:00+00:00"
@@ -43,7 +44,7 @@ def workout(workspace, day, *, modality="Running", duration=1800, distance=5, un
         "metadata_json": json.dumps({"HKIndoorWorkout": "0"} if metadata is None else metadata),
     })
     assert inserted
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
                       (available, identifier))
     repo.conn.commit()
     return identifier
@@ -104,7 +105,7 @@ def test_source_revision_duplicate_and_non_temporal_child_excluded(workspace):
     repo.insert_workout_stat(identifier, {"raw_type": "HKQuantityTypeIdentifierDistanceWalkingRunning",
                                           "sum_value": 4000, "unit": "m"})
     repo.conn.execute("UPDATE workout SET distance_value=4,distance_unit='km' WHERE id=?", (identifier,))
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-22T00:00:00+00:00' WHERE revision_id="
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-22T00:00:00+00:00' WHERE revision_id="
                       "(SELECT MAX(revision_id) FROM source_revision WHERE table_name='workout' AND record_id=?)",
                       (identifier,))
     repo.conn.commit()
@@ -234,7 +235,7 @@ def test_audit_r1_reports_read_workout_endpoints_and_distinguish_activity_days(w
                     trajectory_detail(repo, report["report_id"], track["series_id"], record_ref=f"workout:{missing}")
 
     repo.conn.execute("UPDATE workout SET distance_value=6,distance_unit='km' WHERE id=?", (run,))
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-22T00:00:00+00:00' WHERE revision_id="
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-22T00:00:00+00:00' WHERE revision_id="
                       "(SELECT MAX(revision_id) FROM source_revision WHERE table_name='workout' AND record_id=?)", (run,))
     repo.conn.commit()
     newer = day(17, cutoff_time=LATER)

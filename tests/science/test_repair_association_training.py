@@ -14,6 +14,7 @@ from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
 from healthzip.workflows import WorkflowRequest, run_workflow
 from healthzip.workflows.longitudinal import ordinary_review
+from tests.synthetic_arrival import fixture_sql
 
 
 def association_inputs(coefficient, *, source="独立设备甲", n=132, seed=91241, time_trend=False):
@@ -194,7 +195,7 @@ def test_t05_question_period_medians_equal_detail_and_batch_identity(tmp_path):
                "normalized_value": value, "normalized_unit": "count/min", "unit": "count/min", "raw_value": str(value), "raw_unit": "count/min",
                "start_utc": at, "end_utc": at, "source_name": "Independent median source", "source_version": "1", "device": "test-watch",
                "raw_type": "HKQuantityTypeIdentifierRestingHeartRate", "metadata_json": json.dumps({"protocol_id": "seated"})}
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_acceptance')",
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_acceptance')",
                           (i, at, json.dumps(row)))
     repo.conn.commit()
     args = {"window_start": "2024-08-04T00:00:00+08:00", "window_end": "2024-08-07T00:00:00+08:00", "cutoff_time": "2024-08-07T00:00:00+08:00"}

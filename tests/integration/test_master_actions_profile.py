@@ -8,6 +8,7 @@ from healthzip.db.repository import Repository
 from healthzip.ui.basic_profile import latest_measurements
 from healthzip.ui.preferences import load_preferences, save_preferences
 from healthzip.workflows.actions import followup, list_actions, save_feedback, select_action
+from tests.synthetic_arrival import publication_at
 
 
 def question():
@@ -54,8 +55,9 @@ def test_action_retry_concurrent_choice_preserves_frozen_baseline(tmp_path):
 def test_followup_uses_saved_duration_sources_and_time_order(tmp_path, monkeypatch):
     repo = Repository(tmp_path / "actions.sqlite3")
     original = question()
-    identity = select_action(repo, original, original["steps"][0], "2026-10-16T12:00:00+08:00",
-                             source_filter=["watch A"], selected_at="2026-10-09T12:00:00+08:00")
+    with publication_at("2026-10-09T12:00:00+08:00"):
+        identity = select_action(repo, original, original["steps"][0], "2026-10-16T12:00:00+08:00",
+                                 source_filter=["watch A"], selected_at="2026-10-09T12:00:00+08:00")
     calls = []
 
     def analyze(_repo, **kwargs):
@@ -63,7 +65,9 @@ def test_followup_uses_saved_duration_sources_and_time_order(tmp_path, monkeypat
         return [{"analysis_version": "updated"}]
 
     monkeypatch.setattr("healthzip.analytics.body_metrics.analyze_questions", analyze)
-    assert followup(repo, identity, cutoff_time="2026-10-08T00:00:00Z")["status"] == "awaiting_observations"
+    with pytest.raises(ValueError, match="截止时不可见"):
+        followup(repo, identity, cutoff_time="2026-10-08T00:00:00Z")
+    assert followup(repo, identity, cutoff_time="2026-10-09T04:00:00Z")["status"] == "awaiting_observations"
     assert not calls
     partial = followup(repo, identity, cutoff_time="2026-10-11T00:00:00Z")
     assert partial["status"] == "partial" and not partial["method_matches"]

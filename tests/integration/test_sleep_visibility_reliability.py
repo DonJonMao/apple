@@ -7,6 +7,7 @@ import pytest
 from artifacts.decision_425.periods import build as f
 from healthzip.importers.incremental import import_json_payload
 from healthzip.workflows.period_report import load_report
+from tests.synthetic_arrival import fixture_sql
 
 
 @pytest.mark.parametrize(("arrival", "known", "total"), [
@@ -29,7 +30,7 @@ def test_sleep_visibility_clocks(tmp_path, monkeypatch, arrival, known, total):
             result = import_json_payload({"samples": [nap]}, repo, source_name="synthetic-sleep-exporter",
                                          source_kind="canonical")
             assert result.new == 1
-            repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id>?", (arrival, revision))
+            fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id>?", (arrival, revision))
             repo.conn.commit()
         f.make(repo, [dict(day=day, hour=18, entries=[(f.B, [n])]) for day, n in [(3, 10), (7, 9)]])
         doc, summary = f.issue(repo, f.MONTH_CUTOFF)

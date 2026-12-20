@@ -18,6 +18,7 @@ from healthzip.training.semantics import TrainingError, timestamp
 from healthzip.training.service import TrainingService, report_event_reads
 from tests.integration.test_v171_phase2_performance import TARGET, TARGET_B, WINDOW, selection
 from tests.integration.test_v171_phase2_performance import temporal_workbench as temporal_workbench
+from tests.synthetic_arrival import fixture_sql
 
 
 def move(monkeypatch, at):
@@ -129,7 +130,7 @@ def test_same_event_id_revision_is_visible_without_a_new_session_cache(temporal_
 def test_scope_user_workspace_and_microsecond_cutoff_remain_independent(temporal_workbench, tmp_path):
     service, make, _ = temporal_workbench
     recorded = make("2026-11-02", 8)
-    service.conn.execute("UPDATE training_event SET recorded_at='2026-11-02T02:00:00.000001+00:00'")
+    fixture_sql(service.conn, "UPDATE training_event SET recorded_at='2026-11-02T02:00:00.000001+00:00'")
     service.conn.commit()
     early, late = "2026-11-02T02:00:00+00:00", "2026-11-02T02:00:00.000001+00:00"
     foreign = TrainingService(service.repo, user_id="synthetic-foreign")

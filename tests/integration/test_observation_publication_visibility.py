@@ -12,6 +12,7 @@ from healthzip.training.service import TrainingService
 from healthzip.workflows.period_report import create_report
 from tests.monthly_report_v3_fixture import plan_items, seed_monthly_v3
 from tests.muscle_judgment_fixture import CHEST, training_clock
+from tests.synthetic_arrival import publication_at
 
 SESSION_START = "2026-12-02T23:50:00+08:00"
 PRETRAINING_CUTOFF = "2026-12-03T00:00:00+08:00"
@@ -37,29 +38,36 @@ def _signed_report(repo, seeded, monkeypatch, *, signed_at, legacy):
 
 
 @pytest.mark.parametrize("legacy", [False, True])
-@pytest.mark.parametrize("signed_at,visible", [
-    ("2026-12-02T15:49:59.999999+00:00", True),
-    ("2026-12-02T15:50:00+00:00", False),
-    ("2026-12-02T15:59:59.999999+00:00", False),
-    ("2026-12-02T16:00:00+00:00", False),
-    ("2026-12-02T16:00:00.000001+00:00", False),
-    (LATE_SIGNATURE, False),
+@pytest.mark.parametrize("signed_at,published_at,visible", [
+    ("2026-12-02T15:49:59.999999+00:00", "2026-12-02T15:49:59.999999+00:00", True),
+    # The signature is prepared just before the session, but not yet committed.
+    ("2026-12-02T15:49:59.999999+00:00", SESSION_START, False),
+    ("2026-12-02T15:49:59.999999+00:00", LATE_SIGNATURE, False),
+    ("2026-12-02T15:50:00+00:00", None, False),
+    ("2026-12-02T15:59:59.999999+00:00", None, False),
+    ("2026-12-02T16:00:00+00:00", None, False),
+    ("2026-12-02T16:00:00.000001+00:00", None, False),
+    (LATE_SIGNATURE, None, False),
 ])
-def test_formal_pretraining_checks_report_publication_time(tmp_path, monkeypatch, legacy, signed_at, visible):
+def test_formal_pretraining_checks_report_publication_time(tmp_path, monkeypatch, legacy, signed_at, published_at, visible):
     with closing(Repository(tmp_path / "pretraining-publication.db")) as repo:
         # The standard monthly fixture opens its plan on Nov 30. Open a fresh
         # session here so the earlier publication can actually precede it.
         seeded = seed_monthly_v3(repo, with_plan=False)
         before_start = instant(signed_at) < instant(SESSION_START)
         if before_start:
-            identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=signed_at, legacy=legacy)
+            with publication_at(published_at):
+                identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=signed_at, legacy=legacy)
         with training_clock(SESSION_START):
             service = TrainingService(repo)
             template = service.create_template("合成胸部计划", plan_items(), template_goals={"muscle_target_ids": [CHEST]})
             current = service.start_session(template_id=template["id"], started_at=SESSION_START)
         if not before_start:
             identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=signed_at, legacy=legacy)
-        assert (instant(frozen["created_at"]) < instant(current["started_at"])) is visible
+        issued = repo.one("""SELECT p.published_at FROM report_publication m JOIN fact_publication p USING(sequence)
+            WHERE m.report_id=?""", (identity,))
+        assert instant(issued[0]) == instant(published_at or signed_at)
+        assert (instant(issued[0]) < instant(current["started_at"])) is visible
         monkeypatch.setattr(session_review, "timestamp",
             lambda value=None: timestamp(value) if value is not None else PRETRAINING_CUTOFF)
         with training_clock(PRETRAINING_CUTOFF):

@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
+from .sleep_selection import confirmation_time
+
 VERSION = "muscle-judgment-facts-1.11.0"
 BACKGROUND_DAYS = 42
 MAX_TRACKS = 12
@@ -130,7 +132,7 @@ def _sleep_index(result):
                           and _known_protocol(claim["protocol"], require_device=True)
                           and claim["record_refs"] and claim["revisions"])
                 claim.update(complete=row.get("sleep_episode_complete"), known_before_training=known,
-                             confirmed_before_training=confirmed, confirmed_at=declaration.get("saved_at"),
+                             confirmed_before_training=confirmed, confirmed_at=confirmation_time(declaration),
                              confirmation_id=declaration.get("id"), started_at=row.get("sleep_start"),
                              training_started_at=row["training_started_at"],
                              review_eligible=bool(usable))

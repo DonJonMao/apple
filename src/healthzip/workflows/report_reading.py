@@ -2,6 +2,7 @@
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 
+from healthzip.analytics.sleep_selection import confirmation_time
 from healthzip.science.contracts import canonical_hash, instant
 
 
@@ -1454,7 +1455,7 @@ def sleep_confirmation_label(row, timezone_name):
         return "未保存人工确认；主睡眠身份见原来源"
     timing = ("训练前确认" if row.get("sleep_confirmation_known_before_training") is True else
         "事后确认" if row.get("sleep_confirmation_known_before_training") is False else "确认先后未知")
-    return timing + "；保存于 " + local_timestamp(declaration.get("saved_at"), timezone_name)
+    return timing + "；保存于 " + local_timestamp(confirmation_time(declaration), timezone_name)
 
 
 def sleep_declaration_label(audit, timezone_name):
@@ -1462,7 +1463,7 @@ def sleep_declaration_label(audit, timezone_name):
     from healthzip.analytics.display_format import local_timestamp
 
     prefix = str(audit.get("attribution_date") or "该晚") + " 主睡眠选择："
-    at = local_timestamp(audit.get("saved_at"), timezone_name)
+    at = local_timestamp(confirmation_time(audit), timezone_name)
     if audit.get("status") == "withdrawn":
         return prefix + "已撤回（保存于 " + at + "），本次未沿用该人工声明。"
     if audit.get("accepted") is True:

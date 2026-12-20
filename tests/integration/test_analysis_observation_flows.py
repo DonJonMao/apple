@@ -8,6 +8,7 @@ import pytest
 from healthzip.db.repository import Repository
 from healthzip.workflows import WorkflowRequest, load_analysis, run_workflow
 from healthzip.workflows.calendar import completed_periods
+from tests.synthetic_arrival import fixture_sql
 
 PAGE = runpy.run_path(str(Path(__file__).with_name("test_analysis_workflow_page.py")))
 CUTOFF = "2026-11-17T00:00:00+00:00"
@@ -36,7 +37,7 @@ def batch(repo):
 
 def visible(repo):
     # Explicit synthetic ingestion time; never applied to a real private DB.
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-16T23:00:00+00:00'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-16T23:00:00+00:00'")
     repo.conn.commit()
 
 

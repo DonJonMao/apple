@@ -11,6 +11,7 @@ from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import read_multi_period, read_muscle_judgment
 from tests.monthly_report_v3_fixture import seed_monthly_v3
 from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE
+from tests.synthetic_arrival import fixture_sql
 
 
 @pytest.mark.parametrize("case", ["M01", "M08"])
@@ -55,7 +56,7 @@ def test_unpaired_respiratory_import_preserves_complete_target_facts_and_actions
         revisions = repo.rows("SELECT revision_id,payload_json FROM source_revision WHERE revision_id>?",
                               (previous_revision,))
         assert len(revisions) == 1
-        repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id=?",
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id=?",
                           ("2026-11-29T12:05:00+08:00", revisions[0]["revision_id"]))
         repo.conn.commit()
         sample = repo.one("SELECT * FROM health_sample WHERE canonical_type='respiratory_rate_bpm'")

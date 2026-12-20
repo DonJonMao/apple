@@ -6,6 +6,7 @@ import json
 from collections import Counter, defaultdict
 from uuid import UUID
 
+from healthzip.db.source_writes import apply_weight_status
 from healthzip.normalize import parse_apple_datetime, quantity_value, stable_fingerprint
 
 
@@ -135,11 +136,9 @@ def insert_apple_weight(repo, batch_id, data):
     try:
         inserted = repo.insert_sample(batch_id, {**data, "record_status": "pending_review"})
         if inserted:
-            repo.conn.executemany(
-                "UPDATE health_sample SET record_status='pending_review' "
-                "WHERE id=? AND record_status='active'",
-                [(peer["id"],) for peer in peers],
-            )
+            apply_weight_status(repo.conn, (
+                ("pending_review", peer["fingerprint"]) for peer in peers if peer["record_status"] == "active"
+            ), pending=False)
     except BaseException:
         repo.conn.execute("ROLLBACK TO apple_measurement")
         raise
@@ -208,13 +207,10 @@ def resolve_weight(repo, token, choice):
                         VALUES(?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'))""",
             (token, json.dumps(members), choice),
         )
-        conn.executemany(
-            "UPDATE health_sample SET record_status=? WHERE fingerprint=? AND record_status='pending_review'",
-            [
-                ("active" if choice in ("independent", member) else "superseded", member)
-                for member in members
-            ],
-        )
+        apply_weight_status(conn, (
+            ("active" if choice in ("independent", member) else "superseded", member)
+            for member in members
+        ), pending=True)
 
 
 def _child_identity(table, child):

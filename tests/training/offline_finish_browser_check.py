@@ -385,6 +385,21 @@ def run(c, case):
     if not offline:
         c.sync(p)
     c.results["before"] = observed(c)
+    original = local(p)
+    seen = original["sessions"][0]
+    move = seen["exercises"][0]
+    if offline:
+        predecessors = original["outbox"]
+        def after(operation, key, value):
+            return {"after": next(e["event_id"] for e in predecessors
+                                  if e["operation"] == operation and e["arguments"][key] == value)}
+
+        basis = {"record": after("edit_set", "set_id", move["sets"][0]["uuid"]),
+                 "exercise": after("add_exercise", "session_exercise_id", move["id"]),
+                 "origin": after("start_session", "session_id", seen["uuid"])}
+    else:
+        basis = {"record": move["sets"][0]["offline_basis"], "exercise": move["offline_basis"],
+                 "origin": seen["offline_origin"]}
     assert offline == (c.results["before"] is None)
     c.ctx.set_offline(True)
     if case == "new":
@@ -486,7 +501,8 @@ def run(c, case):
     assert events[-1]["operation"] == "end_session"
     assert len(edits) == int(bool(changed)) + int(case in ("multi", "new"))
     if changed:
-        assert edits[0] == dict(changes=changed, base_revision=2, set_id=result["sets"][0]["uuid"])
+        assert edits[0] == dict(changes=changed, base_revision=2, set_id=result["sets"][0]["uuid"],
+                                expected_basis=basis)
     if case == "multi":
         assert edits[1]["changes"] == {"rir": 0}
     if case == "new":

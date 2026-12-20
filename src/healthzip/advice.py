@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 from healthzip.analytics.v13 import snapshot
+from healthzip.db.transactions import atomic_write
 from healthzip.science import evaluate
 from healthzip.science.contracts import canonical_hash, finite, instant
 from healthzip.science.semantics import analysis_task, flatten_record
@@ -89,7 +90,11 @@ def migrate_advice(conn):
 def profile(repo, user_id="local", *, cutoff_time=None):
     # Compare parsed instants, including microseconds and offsets, rather than
     # allowing a later profile revision to change a historical decision.
-    rows = repo.conn.execute("SELECT * FROM advice_profile_revision WHERE user_id=? ORDER BY revision DESC", (user_id,))
+    from healthzip.db.publication import profile_visibility
+
+    visible, args = profile_visibility(repo.conn, cutoff_time) if cutoff_time else ("1", ())
+    rows = repo.conn.execute(f"SELECT * FROM advice_profile_revision WHERE user_id=? AND {visible} "
+                             "ORDER BY revision DESC", (user_id, *args))
     cutoff = instant(cutoff_time) if cutoff_time else None
     row = next((r for r in rows if cutoff is None or instant(r["recorded_at"]) <= cutoff), None)
     if not row:
@@ -98,6 +103,7 @@ def profile(repo, user_id="local", *, cutoff_time=None):
             "provenance": json.loads(row["provenance_json"]), "recorded_at": row["recorded_at"]}
 
 
+@atomic_write
 def save_profile(repo, fields, *, user_id="local"):
     if set(fields) - PROFILE_FIELDS:
         raise ValueError("用户适用信息包含未支持字段")
@@ -111,7 +117,6 @@ def save_profile(repo, fields, *, user_id="local"):
     repo.conn.execute("INSERT INTO advice_profile_revision(user_id,fields_json,provenance_json,recorded_at) VALUES(?,?,?,?)",
                       (user_id, json.dumps(fields, ensure_ascii=False), json.dumps(provenance, ensure_ascii=False), now))
     repo.conn.execute("UPDATE schema_meta SET value=CAST(value AS INTEGER)+1 WHERE key='advice_profile_version'")
-    repo.conn.commit()
     return profile(repo, user_id)
 
 

@@ -12,6 +12,7 @@ from healthzip.training.service import TrainingService
 from healthzip.workflows import WorkflowRequest, load_run, run_workflow
 from healthzip.workflows.calendar import completed_periods
 from healthzip.workflows.reports import markdown, review_analysis
+from tests.synthetic_arrival import fixture_sql
 
 HELPERS = runpy.run_path(str(Path(__file__).with_name("test_analysis_w1_flow.py")))
 
@@ -62,7 +63,7 @@ def add_background(repo, svc, ids):
                 "metadata_json": json.dumps({"protocol_id": "synthetic-fixed"}), "created_at": end.isoformat()})
             # Synthetic ingestion clock, not a new field injected into an observation.
             sample_id = repo.one("SELECT id FROM health_sample WHERE fingerprint=?", (key,))[0]
-            repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=?",
+            fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=?",
                               ((end+timedelta(minutes=1)).isoformat(), sample_id))
     repo.conn.commit()
 

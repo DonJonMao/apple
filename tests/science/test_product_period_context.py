@@ -14,6 +14,7 @@ from healthzip.analytics.body_questions import sleep_sdnn_associations
 from healthzip.db.repository import Repository
 from healthzip.science.contracts import canonical_hash, instant
 from tests.science.test_repair_association_training import association_inputs
+from tests.synthetic_arrival import fixture_sql
 
 
 def write_pairs(repo, *, n=90, source="独立设备甲"):
@@ -38,7 +39,7 @@ def write_pairs(repo, *, n=90, source="独立设备甲"):
                                              "sampling_mode": "active"}),
                 "record_status": "active",
             }
-            repo.conn.execute(
+            fixture_sql(repo.conn,
                 "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                 "VALUES('health_sample',?,?,?,'synthetic')", (identity, end, json.dumps(row)))
     repo.conn.commit()
@@ -173,7 +174,7 @@ def test_same_cutoff_unchanged_when_later_records_become_available(tmp_path):
         # A late correction at the same event date is invisible at the old cutoff.
         row = json.loads(repo.one("SELECT payload_json FROM source_revision WHERE record_id='150'")[0])
         row["normalized_value"] = 999
-        repo.conn.execute(
+        fixture_sql(repo.conn,
             "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
             "VALUES('health_sample','150','2024-04-22T00:00:00+08:00',?,'synthetic')", (json.dumps(row),))
         repo.conn.commit()

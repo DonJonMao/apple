@@ -5,6 +5,7 @@ from healthzip.analytics.body_metrics import analyze_body_metric
 from healthzip.db.repository import Repository
 from healthzip.importers.incremental import import_json_payload
 from healthzip.workflows.multi_period import build_multi_period
+from tests.synthetic_arrival import fixture_sql
 
 CUTOFF = "2026-11-22T23:00:00+08:00"
 
@@ -22,7 +23,7 @@ def test_report_retains_workout_heart_samples_and_explicit_context_without_relab
             "end": "2026-11-20T19:00:00+08:00"}]}
         imported = import_json_payload(payload, repo, source_name="synthetic-workout-exporter", source_kind="canonical")
         assert imported.status == "completed" and imported.invalid == 0
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-20T21:00:00+08:00'")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-20T21:00:00+08:00'")
         repo.conn.commit()
         detail = analyze_body_metric(repo, "workout_heart_rate_bpm", window_start="2026-11-01T00:00:00+08:00",
             window_end=CUTOFF, cutoff_time=CUTOFF)
@@ -40,7 +41,7 @@ def test_report_retains_workout_heart_samples_and_explicit_context_without_relab
         assert not next(o for o in observed if o["value"] == 120)["workout_ids"]
         # A later-visible Workout is not available to the earlier report; an
         # explicit source activity context remains valid on its own.
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-23T09:00:00+08:00' WHERE table_name='workout'")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-23T09:00:00+08:00' WHERE table_name='workout'")
         repo.conn.commit()
         earlier = build_multi_period(repo, {"cutoff_time": CUTOFF, "timezone": "Asia/Shanghai"}, period="month")
         early_workout = next(s for s in earlier["body"] if s["metric"] == "workout_heart_rate_bpm")

@@ -198,7 +198,7 @@ def test_distinct_measurement_waits_for_current_explicit_decision(
     db, name, old, new, column, normalized
 ):
     run(db, uid=UID, **{name: old})
-    prior = db.one("SELECT max(available_at) FROM source_revision")[0]
+    prior = db.one("SELECT published_at FROM fact_publication WHERE input_change=1 ORDER BY sequence DESC LIMIT 1")[0]
     run(db, uid=UID, version="2", **{name: new})
     (item,) = rows(db)
     from healthzip.db.apple_workouts import resolve_measurement
@@ -281,7 +281,7 @@ def test_whole_conflict_and_temporal_resolution(db, together):
         run(db, header=None, stats=[A, B, PART])
     else:
         run(db, header=None, stats=[A, PART])
-        old = db.one("SELECT max(available_at) FROM source_revision")[0]
+        old = db.one("SELECT published_at FROM fact_publication WHERE input_change=1 ORDER BY sequence DESC LIMIT 1")[0]
         run(db, header=None, stats=[B])
         assert active(db, old) == [320] and rows(db, old)[0]["energy_kcal"] == 320
     (item,) = rows(db)
@@ -289,7 +289,7 @@ def test_whole_conflict_and_temporal_resolution(db, together):
     assert {v["kcal"] for v in review["variants"]} == {320, 350}
     assert item["energy_kcal"] is None and active(db) == []
     assert rows(db, read_only=True)[0]["energy_review"]["token"] is None
-    pending = db.one("SELECT max(available_at) FROM source_revision")[0]
+    pending = db.one("SELECT published_at FROM fact_publication WHERE input_change=1 ORDER BY sequence DESC LIMIT 1")[0]
     assert not question(db)
     selected = next(v["key"] for v in review["variants"] if v["kcal"] == 350)
     args = (item["id"], review["token"], selected)
@@ -433,7 +433,7 @@ def test_distance_disagreement_does_not_publish_a_child_or_change_old_totals(db)
         return [s["current"]["recorded_total"] for s in field["value"]["streams"]]
 
     send("4.8")
-    old = db.one("SELECT max(available_at) FROM source_revision")[0]
+    old = db.one("SELECT published_at FROM fact_publication WHERE input_change=1 ORDER BY sequence DESC LIMIT 1")[0]
     assert distance() == [4800]
     send("5")
     assert distance() == [] and distance(old) == [4800]

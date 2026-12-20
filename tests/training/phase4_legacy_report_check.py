@@ -17,6 +17,7 @@ from healthzip.workflows.calendar_facts import read_report_day
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_catalog import trajectory_detail, trajectory_page
 from healthzip.workflows.report_objects import audit_bundle
+from tests.synthetic_arrival import fixture_sql
 
 PROVIDER = "synthetic-provider-id"
 
@@ -52,7 +53,7 @@ def seed(workspace, database, knowledge):
             "source_name": "合成跑表", "source_version": "1", "device": "合成设备", "source_record_id": PROVIDER,
         })
         assert inserted
-        repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
                           (f"{running_date}T09:40:00+00:00", identity))
         repo.conn.commit()
         reports = {key: create_report(repo, analysis, period="day", report_date=day, knowledge_root=knowledge)

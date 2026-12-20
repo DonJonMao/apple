@@ -19,6 +19,7 @@ from healthzip.training.service import TrainingService
 from healthzip.workflows.calendar_facts import read_report_day
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_catalog import trajectory_page
+from tests.synthetic_arrival import fixture_sql
 
 SOURCE = "合成跨日跑表"
 BODY_SOURCE = "合成静息心率来源"
@@ -35,7 +36,7 @@ def workout(repo, batch, activity, start, end, visible, distance, source):
         "metadata_json": '{"HKIndoorWorkout":"0"}',
     })
     assert inserted
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='workout' AND record_id=?",
                       (visible, identifier))
     return f"workout:{identifier}"
 
@@ -69,7 +70,7 @@ def fixture(workspace):
             "unit_status": "canonical", "start_utc": observed, "end_utc": observed, "created_at": observed,
             "local_date": observed[:10], "source_name": BODY_SOURCE, "device": "合成手表"})
         health_pk = repo.one("SELECT id FROM health_sample WHERE fingerprint='synthetic-reaudit-rhr'")[0]
-        repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=?",
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=?",
                           (observed, health_pk))
         repo.conn.commit()
 

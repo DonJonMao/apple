@@ -25,6 +25,7 @@ from healthzip.workflows.report_objects import (
     save_object,
 )
 from tests.integration.test_review_candidate_flow import synthetic_authority
+from tests.synthetic_arrival import fixture_sql
 
 TZ = "Asia/Shanghai"
 CUTOFF = "2026-07-06T12:00:00+08:00"
@@ -184,7 +185,7 @@ def test_phase4_b2_partial_exposure_late_actual_and_measurement_preserve_origina
            "normalized_unit": "count/min", "raw_value": "66", "raw_unit": "count/min",
            "source_name": "合成设备", "device": "fixture", "start_utc": measurement_at,
            "end_utc": measurement_at, "record_status": "active"}
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                       "VALUES('health_sample',505,?,?,'synthetic')", (now[0].isoformat(), json.dumps(raw)))
     repo.conn.commit()
     later = create_report(repo, {"cutoff_time": "2026-06-04T12:00:00+08:00", "timezone": TZ}, **args)

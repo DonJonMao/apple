@@ -4,6 +4,7 @@ import pytest
 
 from healthzip.db.repository import Repository
 from healthzip.training.offline import apply_event_batch, browser_bootstrap, recorder_html
+from healthzip.training.offline_basis import observe_deferred
 from healthzip.training.service import TrainingService
 
 
@@ -42,6 +43,7 @@ def test_offline_template_keeps_own_snapshot_after_same_version_rename(tmp_path,
             "arguments": {
                 "session_id": "offline-session",
                 "template_id": old["id"],
+                "expected_basis": {"template": bootstrap["templates"][0]["offline_basis"]},
                 "template_version": old["version"],
                 "populate_template": False,
                 "client_plan_slots": slots,
@@ -100,6 +102,7 @@ def test_offline_plan_slot_rejects_changed_definition_identity(tmp_path, tamper)
         "condition": {}, "populate_sets": False,
     }
     arguments[tamper] = "psa.ex.plank" if tamper == "exercise_id" else 2
+    arguments["expected_basis"] = observe_deferred(svc, "add_exercise", arguments)
     receipt = apply_event_batch(repo, [{
         "event_id": "changed-definition", "operation": "add_exercise", "arguments": arguments,
     }])

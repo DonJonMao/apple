@@ -13,6 +13,7 @@ from healthzip.ui.training_bridge import build_snapshot
 from tests.integration.test_current_training_flow import finish, fixture
 from tests.product_refresh_fixture import CONDITION, EXERCISE
 from tests.sleep_strength_fixture import import_sleep
+from tests.synthetic_arrival import fixture_sql
 
 
 def test_first_selection_of_b_after_a_keeps_session_and_exercise_phases_separate(tmp_path, monkeypatch):
@@ -66,7 +67,7 @@ def test_1755_issued_advice_excludes_1758_arrival_and_later_versions_use_issue_c
             "end": "2026-11-17T17:54:00+08:00", "sourceName": "合成手表", "device": "synthetic-watch"}]},
             repo, source_name="synthetic-clock-import", source_kind="canonical")
         assert imported.status == "completed" and imported.invalid == 0
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-17T17:58:00+08:00' WHERE table_name='health_sample'")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-17T17:58:00+08:00' WHERE table_name='health_sample'")
         repo.conn.commit()
         clock[0] = datetime.fromisoformat("2026-11-17T17:55:00+08:00")
         before = current_advice(repo, instance["id"], knowledge_root=tmp_path / "missing")

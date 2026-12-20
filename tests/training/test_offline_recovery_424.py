@@ -6,6 +6,7 @@ import pytest
 from healthzip.db.repository import Repository
 from healthzip.training import TrainingService
 from healthzip.training.offline import apply_event_batch, browser_bootstrap
+from healthzip.training.offline_basis import observe_deferred
 from healthzip.training.semantics import TrainingError
 
 
@@ -38,6 +39,7 @@ def test_decision_receipt_and_restart(svc,choice,expected):
         svc.start_session(started_at=f"2026-12-{index+1:02d}T17:00:00+08:00")
     assert session["session_uuid"] not in [s["session_uuid"] for s in browser_bootstrap(svc.repo)["sessions"]]
     request=event("decision","resolve_conflict",choice=choice,conflict_id=bad["conflict_id"],expected_revision=2)
+    request["arguments"]["expected_basis"]=observe_deferred(svc,"resolve_conflict",request["arguments"])
     answer=apply_event_batch(svc.repo,[request])["results"][0]
     assert answer["status"]=="applied"
     accepted=answer["result"]
@@ -82,6 +84,7 @@ def test_old_end_and_sparse_nested_feedback(svc):
         svc.end_session(s["id"],event_id="old-client",feedback={"notes":"旧页面重复结束"},base_revision=2)
     change=event("update","update_session",session_id=s["id"],base_revision=2,
                  changes={"feedback":{"notes":"补记","survey":{"fatigue":0}}})
+    change["arguments"]["expected_basis"]=observe_deferred(svc,"update_session",change["arguments"])
     applied=apply_event_batch(svc.repo,[change])["results"][0]["result"]
     for key in ("started_at","ended_at","duration_seconds","duration_protocol","session_rpe","session_rpe_scale",
                 "session_rpe_collected_at","session_status","notes"):

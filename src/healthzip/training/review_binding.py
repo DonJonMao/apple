@@ -5,8 +5,16 @@ import sqlite3
 from contextlib import closing
 from datetime import timedelta
 
+from healthzip.db.publication import (
+    context_publication_time,
+    retirement_publication_time,
+    sleep_publication_time,
+    source_publication_time,
+    training_publication_time,
+)
 from healthzip.science.contracts import canonical_hash, instant
 
+from .history import visible_at
 from .semantics import TrainingError
 
 BINDING_VERSION = "pretraining-review-binding-1.0.0"
@@ -41,25 +49,28 @@ def receipt(status, *, boundary=None, candidates=(), reasons=(), source_receipt=
 def _context_rows(svc, context_id, at):
     if not context_id:
         return ()
-    owner = svc.conn.execute("SELECT recorded_at FROM workflow_context_revision WHERE context_id=? AND user_id=?",
+    confirmed = context_publication_time(svc.conn)
+    retired = retirement_publication_time(svc.conn)
+    owner = svc.conn.execute(f"SELECT {confirmed} FROM workflow_context_revision WHERE context_id=? AND user_id=?",
                              (context_id, svc.user_id)).fetchone()
-    if not owner or instant(owner[0]) > at:
+    if not owner or owner[0] is None or instant(owner[0]) > at:
         return None
     return tuple(row["event_id"] for row in svc.conn.execute(
-        "SELECT event_id,recorded_at FROM workflow_context_event WHERE context_id=? ORDER BY recorded_at,event_id",
-        (context_id,)) if instant(row["recorded_at"]) <= at)
+        f"SELECT event_id,{retired} AS available FROM workflow_context_event WHERE context_id=? ORDER BY recorded_at,event_id",
+        (context_id,)) if row["available"] and instant(row["available"]) <= at)
 
 
 def _mapping_change(svc, first, last, catalog_ids, completed_from):
     # Historical exposures use all completed work in the selected window;
     # reviews of planned exercises also affect the prospective facts.
+    published = training_publication_time(svc.conn)
     events = svc.conn.execute(
-        "SELECT recorded_at,after_json FROM training_event WHERE user_id=? AND entity_type='anatomy_mapping' "
+        f"SELECT {published} AS available,after_json FROM training_event WHERE user_id=? AND entity_type='anatomy_mapping' "
         "AND status='applied' AND action IN ('review_anatomy_mapping','revoke_anatomy_mapping') "
-        "AND julianday(recorded_at)>=julianday(?)-0.001/86400 AND julianday(recorded_at)<=julianday(?)+0.001/86400",
+        "AND julianday(available)>=julianday(?)-0.001/86400 AND julianday(available)<=julianday(?)+0.001/86400",
         (svc.user_id, first.isoformat(), last.isoformat()),
     )
-    changed = {item.get("exercise_id") for row in events if first < instant(row["recorded_at"]) <= last
+    changed = {item.get("exercise_id") for row in events if first < instant(row["available"]) <= last
                if (item := json.loads(row["after_json"]).get("mapping"))}
     return bool(changed & (catalog_ids | completed_from))
 
@@ -72,12 +83,13 @@ def _has_source_changes(svc, first, last, window_days, timezone_name, *, include
     # Sleep pairing also uses an earlier personal reference window. Date and
     # availability predicates keep future and late-imported events out.
     floor = first - timedelta(days=max(28, window_days + 30))
+    published = source_publication_time(svc.conn)
     elapsed = svc.conn.execute(
-        "SELECT table_name,available_at,json_extract(payload_json,'$.observed_at') AS observation_at, "
+        f"SELECT table_name,{published} AS available,json_extract(payload_json,'$.observed_at') AS observation_at, "
         "json_extract(payload_json,'$.canonical_type') AS canonical_type, "
         "COALESCE(json_extract(payload_json,'$.start_utc'),json_extract(payload_json,'$.end_utc'),"
         "json_extract(payload_json,'$.measured_at')) AS began FROM source_revision "
-        "WHERE julianday(available_at)>=julianday(?)-0.001/86400 AND julianday(available_at)<=julianday(?)+0.001/86400 "
+        "WHERE julianday(available)>=julianday(?)-0.001/86400 AND julianday(available)<=julianday(?)+0.001/86400 "
         "AND (table_name='subjective_log' OR (table_name IN ('health_sample','body_measurement') "
         "AND json_extract(payload_json,'$.canonical_type') IN ('sleep_stage','resting_heart_rate_bpm',"
         f"'hrv_sdnn_ms','body_mass_kg',?) AND {EVENT_END_SQL}>=julianday(?)-0.001/86400))",
@@ -87,14 +99,15 @@ def _has_source_changes(svc, first, last, window_days, timezone_name, *, include
         began = row["observation_at"] if row["table_name"] == "subjective_log" else row["began"]
         needed_since = floor if row["canonical_type"] == "sleep_stage" else first - timedelta(days=28)
         if (began and instant(began) <= last and (row["table_name"] == "subjective_log" or instant(began) >= needed_since)
-                and first < instant(row["available_at"]) <= last):
+                and first < instant(row["available"]) <= last):
             return True
     zone = ZoneInfo(timezone_name)
-    return any(first < instant(row["saved_at"]) <= last
+    sleep_time = sleep_publication_time(svc.conn)
+    return any(first < instant(row["available"]) <= last
                and floor.astimezone(zone).date().isoformat() <= row["attribution_date"] <= last.astimezone(zone).date().isoformat()
-               for row in svc.conn.execute("SELECT saved_at,attribution_date FROM sleep_main_selection WHERE timezone=? "
-                                           "AND julianday(saved_at)>=julianday(?)-0.001/86400 "
-                                           "AND julianday(saved_at)<=julianday(?)+0.001/86400",
+               for row in svc.conn.execute(f"SELECT {sleep_time} AS available,attribution_date FROM sleep_main_selection WHERE timezone=? "
+                                           "AND julianday(available)>=julianday(?)-0.001/86400 "
+                                           "AND julianday(available)<=julianday(?)+0.001/86400",
                                            (timezone_name, first.isoformat(), last.isoformat())))
 
 
@@ -102,24 +115,26 @@ def _training_changes(svc, session_id, first, last, window_days, catalog_ids, *,
     from .daily_decisions import limited_skip
     from .schema import EVENT_SESSION_SQL
 
+    published = training_publication_time(svc.conn)
+    resolved = training_publication_time(svc.conn, "resolution")
     activity = (
-        "SELECT entity_type,recorded_at,before_json,after_json,status FROM training_event "
+        f"SELECT entity_type,{published} AS available,before_json,after_json,status FROM training_event "
         "WHERE user_id=? AND entity_type IN ('set','session','session_exercise') AND (" + EVENT_SESSION_SQL + ") IS NOT ? "
-        "AND julianday(recorded_at)>=julianday(?)-0.001/86400 AND julianday(recorded_at)<=julianday(?)+0.001/86400"
+        "AND julianday(available)>=julianday(?)-0.001/86400 AND julianday(available)<=julianday(?)+0.001/86400"
     )
     conflict_resolutions = (
-        "SELECT original.entity_type,resolution.recorded_at,original.before_json,original.after_json,resolution.status "
+        f"SELECT original.entity_type,{resolved} AS available,original.before_json,original.after_json,resolution.status "
         "FROM training_conflict AS conflict JOIN training_event AS resolution ON resolution.event_id=conflict.resolved_by_event_id "
         "JOIN (SELECT *, (" + EVENT_SESSION_SQL + ") AS original_session_id FROM training_event) AS original "
         "ON original.event_id=conflict.event_id WHERE conflict.user_id=? AND original.original_session_id IS NOT ? "
-        "AND resolution.entity_type='conflict' AND julianday(resolution.recorded_at)>=julianday(?)-0.001/86400 "
-        "AND julianday(resolution.recorded_at)<=julianday(?)+0.001/86400"
+        "AND resolution.entity_type='conflict' AND julianday(available)>=julianday(?)-0.001/86400 "
+        "AND julianday(available)<=julianday(?)+0.001/86400"
     )
     window = svc.user_id, session_id, first.isoformat(), last.isoformat()
     rows = svc.conn.execute(activity + " UNION ALL " + conflict_resolutions, (*window, *window))
     earliest = first - timedelta(days=window_days)
     for event in rows:
-        if not first < instant(event["recorded_at"]) <= last or event["status"] not in {"applied", "conflicted"}:
+        if not first < instant(event["available"]) <= last or event["status"] not in {"applied", "conflicted"}:
             continue
         for key in ("before_json", "after_json"):
             snapshot = json.loads(event[key] or "{}")
@@ -168,8 +183,8 @@ def dependency_reasons(svc, session, events, review, at):
         ending = svc.session_as_of(sid, cutoff_time=at.isoformat(), _events=events)
     except TrainingError:
         return ["plan_at_actual_boundary_unverified"]
-    before_events = [event for event in events if instant(event["recorded_at"]) <= first]
-    after_events = [event for event in events if instant(event["recorded_at"]) <= at]
+    before_events = [event for event in events if visible_at(event, first)]
+    after_events = [event for event in events if visible_at(event, at)]
     original_plan, actual_plan = _plan_source(before_events), _plan_source(after_events)
     authority = (review.get("dependencies") or {}).get("authority") or {}
     reasons = []
@@ -215,10 +230,13 @@ def dependency_reasons(svc, session, events, review, at):
         reasons.append("target_attribution_changed_before_boundary")
     # Cheap clocks establish that no work changed in ordinary live recording.
     # Changed clocks request dated replay rather than rejecting an old review.
-    conflict = svc.conn.execute("SELECT 1 FROM training_conflict c LEFT JOIN training_event resolution "
+    created = training_publication_time(svc.conn, "original")
+    resolved = training_publication_time(svc.conn, "resolution")
+    conflict = svc.conn.execute("SELECT 1 FROM training_conflict c JOIN training_event original "
+                                "ON original.event_id=c.event_id LEFT JOIN training_event resolution "
                                 "ON resolution.event_id=c.resolved_by_event_id WHERE c.user_id=? AND "
-                                "(julianday(c.created_at)>=julianday(?)-0.001/86400 "
-                                "OR julianday(resolution.recorded_at)>=julianday(?)-0.001/86400) LIMIT 1",
+                                f"(julianday({created})>=julianday(?)-0.001/86400 "
+                                f"OR julianday({resolved})>=julianday(?)-0.001/86400) LIMIT 1",
                                 (svc.user_id, first.isoformat(), first.isoformat())).fetchone()
     if (_history_revision(svc, sid) != saved.get("other_training_revision") or conflict) and _training_changes(
             svc, sid, first, at, days, catalog_ids, include_skip_limits=authority.get("include_skip_limits", False)):
@@ -272,7 +290,7 @@ def evaluate(svc, session, boundary, issue_rows, *, source_receipt=None, source_
             reasons = ["review_was_not_current_when_issued"]
         elif visible is None:
             reasons = ["review_issue_times_unverified"]
-        elif visible > when:
+        elif visible > when or instant(item["published_at"]) > when:
             reasons = ["issued_after_actual_boundary"]
         elif source_order is not None and item["event_order"] >= source_order:
             reasons = ["issue_not_visible_to_close_event"]

@@ -7,6 +7,7 @@ import pytest
 from artifacts.decision_425.periods import build as f
 from healthzip.importers.incremental import import_json_payload
 from healthzip.workflows.month_body_facts import validate_body
+from tests.synthetic_arrival import fixture_sql
 
 
 def _pulse(repo, day, value, suffix=""):
@@ -16,7 +17,7 @@ def _pulse(repo, day, value, suffix=""):
                   device="watch" + suffix, sourceVersion="1", protocol_id="morning")
     revision = repo.one("SELECT coalesce(max(revision_id), 0) FROM source_revision")[0]
     assert import_json_payload({"samples": [sample]}, repo, source_name="synthetic", source_kind="canonical").new == 1
-    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE revision_id>?", (stamp, revision))
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE revision_id>?", (stamp, revision))
     repo.conn.commit()
 
 

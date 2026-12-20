@@ -331,10 +331,12 @@ def test_persisted_revocation_and_concurrent_revision_keep_frozen_report(local, 
     repo, svc, governance = local
     mapping = candidate()
     recorded = governance.propose(mapping, event_id="phase1-propose-once")
+    proposed = datetime.now(timezone.utc).isoformat()
     assert governance.propose(mapping, event_id="phase1-propose-once")["replayed"]
     approval = approve(governance, mapping, evidence)
     assert approval["revision"] == 2
-    assert governance.get(mapping, cutoff_time=recorded["mapping"]["available_at"])["revision"] == 1
+    assert governance.get(mapping, cutoff_time=recorded["mapping"]["available_at"]) is None
+    assert governance.get(mapping, cutoff_time=proposed)["revision"] == 1
     condition = observation_condition(svc)
     session = svc.start_session("Synthetic frozen mapping")
     instance = svc.add_exercise(session["id"], EXERCISE, condition, reviewed_anatomy_snapshot=mapping)

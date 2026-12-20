@@ -26,6 +26,7 @@ from healthzip.training.session_review import load_review
 from healthzip.workflows.calendar_facts import read_report_day
 from healthzip.workflows.period_report import create_report
 from tests.sleep_strength_fixture import import_sleep
+from tests.synthetic_arrival import fixture_sql
 
 CHEST = "muscle.pectoralis_major"
 BACK = "muscle.latissimus_dorsi"
@@ -88,7 +89,7 @@ def seed(folder, now, *, mixed):
                 "normalized_unit": "count/min", "raw_value": str(value), "raw_unit": "count/min",
                 "source_name": "合成记录源", "device": device, "source_version": "synthetic-v1",
                 "protocol_id": "synthetic-rhr", "start_utc": at_time, "end_utc": at_time, "record_status": "active"}
-            repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+            fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                               "VALUES('health_sample',?,?,?,'synthetic')", (raw["id"], at_time, json.dumps(raw)))
         repo.conn.commit()
         target = {"load_value": 60, "load_unit": "kg", "load_basis": "external_total_kg", "reps_min": 8, "reps_max": 8}

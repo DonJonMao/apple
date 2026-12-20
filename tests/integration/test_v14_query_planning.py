@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from healthzip.analytics.v13 import analyze
 from healthzip.db.repository import Repository
 from healthzip.db.temporal_schema import samples_as_of
+from tests.synthetic_arrival import fixture_sql
 
 
 def _sample(repo, identity, when, value=60):
@@ -49,15 +50,15 @@ def test_f13_outside_history_is_not_deserialized_for_default_analysis(tmp_path):
 def test_f13_window_filter_cannot_revive_moved_or_deleted_revision(tmp_path):
     repo = _repo(tmp_path)
     _sample(repo, "moving", "2026-11-01T12:00:00+00:00")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-02T00:00:00Z'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-02T00:00:00Z'")
     repo.conn.execute("UPDATE health_sample SET start_utc='2025-01-01T12:00:00Z',end_utc='2025-01-01T12:00:00Z'")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-04T00:00:00Z' WHERE revision_id=2")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-04T00:00:00Z' WHERE revision_id=2")
     window = {"window_start": "2026-11-01T00:00:00Z", "window_end": "2026-11-03T00:00:00Z"}
     original = samples_as_of(repo, "2026-11-03T00:00:00Z", **window)
     assert len(original) == 1 and original[0]["normalized_value"] == 60
     assert samples_as_of(repo, "2026-11-05T00:00:00Z", **window) == []
     repo.conn.execute("UPDATE health_sample SET start_utc='2026-11-01T12:00:00Z',end_utc='2026-11-01T12:00:00Z',record_status='deleted'")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-06T00:00:00Z' WHERE revision_id=3")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-06T00:00:00Z' WHERE revision_id=3")
     assert samples_as_of(repo, "2026-11-07T00:00:00Z", **window) == []
     assert samples_as_of(repo, "2026-11-03T00:00:00Z", **window)[0]["record_status"] == "active"
     repo.close()
@@ -67,7 +68,7 @@ def test_f13_interval_overlap_and_points_keep_half_open_bounds(tmp_path):
     repo = _repo(tmp_path)
     for identity, when in (("start", "2026-11-01T00:00:00Z"), ("end", "2026-11-02T00:00:00Z")):
         _sample(repo, identity, when)
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-02T01:00:00Z'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-02T01:00:00Z'")
     rows = samples_as_of(repo, "2026-11-03T00:00:00Z", window_start="2026-11-01T00:00:00Z", window_end="2026-11-02T00:00:00Z")
     assert [r["fingerprint"] for r in rows] == ["start"]
     repo.close()
@@ -170,9 +171,9 @@ def test_apple_child_metadata_and_normalization_version_survive_import(tmp_path)
 def test_index_padding_never_relaxes_exact_microsecond_cutoff_or_window(tmp_path):
     repo = _repo(tmp_path)
     _sample(repo, "micro", "2026-11-01T12:00:00.000001Z")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-02T00:00:00.000001Z'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-02T00:00:00.000001Z'")
     repo.conn.execute("UPDATE health_sample SET normalized_value=80,raw_value='80'")
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-02T00:00:00.000002Z' WHERE revision_id=2")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-02T00:00:00.000002Z' WHERE revision_id=2")
     bounds = {"window_start": "2026-11-01T12:00:00.000000Z", "window_end": "2026-11-01T12:00:00.000002Z"}
     assert samples_as_of(repo, "2026-11-02T00:00:00.000001Z", **bounds)[0]["normalized_value"] == 60
     assert samples_as_of(repo, "2026-11-02T00:00:00.000002Z", **bounds)[0]["normalized_value"] == 80

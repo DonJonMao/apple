@@ -13,6 +13,7 @@ from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
 from healthzip.workflows.actions import save_feedback, select_action
 from tests.master_science_fixture import CUTOFF, RANGE_START, create_master_science_fixture
+from tests.synthetic_arrival import fixture_sql, publication_at
 
 START = "2026-11-01T00:00:00+08:00"
 SELECTED = "2026-11-15T00:00:00+08:00"
@@ -32,7 +33,7 @@ def add_record(repo, table, identity, at, **values):
                    metadata_json=json.dumps({"protocol_id": "fixed"}))
     else:
         row.update(observed_at=at, day=at[:10])
-    repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES(?,?,?,?,'synthetic_acceptance')",
+    fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES(?,?,?,?,'synthetic_acceptance')",
                       (table, identity, at, json.dumps(row)))
     repo.conn.commit()
 
@@ -132,12 +133,13 @@ def test_w4_empty_repo_and_profile_action_feedback_cache_asof(tmp_path, monkeypa
     assert empty["goal_context"]["title"] == "尚未选择目标" and not empty["action_reviews"]
     add_training(repo)
     save_profile(repo, {"training_goal": "strength"})
-    repo.conn.execute("UPDATE advice_profile_revision SET recorded_at=?", (START,))
+    fixture_sql(repo.conn, "UPDATE advice_profile_revision SET recorded_at=?", (START,))
     repo.conn.commit()
     baseline = ask(repo, "W4", window_end=SELECTED, cutoff_time=SELECTED)
     # An already saved action can predate the independent guidance identity.
     baseline.pop("guidance_version")
-    identity = select_action(repo, baseline, baseline["steps"][0], "2026-11-30T00:00:00+08:00", selected_at=SELECTED)
+    with publication_at(SELECTED):
+        identity = select_action(repo, baseline, baseline["steps"][0], "2026-11-30T00:00:00+08:00", selected_at=SELECTED)
     monkeypatch.setattr("healthzip.workflows.actions.followup", lambda *_a, **_k: pytest.fail("recursive followup"))
     frozen_json = repo.one("SELECT baseline_json FROM review_action WHERE action_id=?", (identity,))[0]
     first = ask(repo, "W4", timezone_name="UTC")
@@ -152,20 +154,20 @@ def test_w4_empty_repo_and_profile_action_feedback_cache_asof(tmp_path, monkeypa
     assert (strength["first_value"], strength["value"], strength["difference"]) == (8, 10, 2)
     assert review["status"] == "partial_window"
     save_feedback(repo, identity, "executed", "已按实际计划执行", None, event_id="feedback")
-    repo.conn.execute("UPDATE review_action_event SET recorded_at='2026-11-21T12:00:00+08:00'")
+    fixture_sql(repo.conn, "UPDATE review_action_event SET recorded_at='2026-11-21T12:00:00+08:00'")
     repo.conn.commit()
     second = ask(repo, "W4", timezone_name="UTC")
     assert second["fact_id"] != first["fact_id"]
     assert second["action_reviews"][0]["execution_label"] == "已执行"
     historical = ask(repo, "W4", cutoff_time="2026-11-21T00:00:00+08:00")
     save_feedback(repo, identity, "stopped", "未来反馈", None, event_id="future")
-    repo.conn.execute("UPDATE review_action_event SET recorded_at='2026-11-23T12:00:00+08:00' WHERE event_id='future'")
+    fixture_sql(repo.conn, "UPDATE review_action_event SET recorded_at='2026-11-23T12:00:00+08:00' WHERE event_id='future'")
     save_profile(repo, {"training_goal": "hypertrophy"})
-    repo.conn.execute("UPDATE advice_profile_revision SET recorded_at='2026-11-23T12:00:00+08:00' WHERE revision=(SELECT max(revision) FROM advice_profile_revision)")
+    fixture_sql(repo.conn, "UPDATE advice_profile_revision SET recorded_at='2026-11-23T12:00:00+08:00' WHERE revision=(SELECT max(revision) FROM advice_profile_revision)")
     repo.conn.commit()
     assert ask(repo, "W4", cutoff_time="2026-11-21T00:00:00+08:00") == historical
     assert ask(repo, "W4", timezone_name="UTC") == second
-    repo.conn.execute("UPDATE advice_profile_revision SET recorded_at='2026-11-21T12:00:00+08:00' WHERE revision=(SELECT max(revision) FROM advice_profile_revision)")
+    fixture_sql(repo.conn, "UPDATE advice_profile_revision SET recorded_at='2026-11-21T12:00:00+08:00' WHERE revision=(SELECT max(revision) FROM advice_profile_revision)")
     repo.conn.commit()
     assert ask(repo, "W4")["goal_context"]["goal"] == "hypertrophy"
     assert repo.one("SELECT baseline_json FROM review_action WHERE action_id=?", (identity,))[0] == frozen_json
@@ -201,8 +203,9 @@ def test_w4_legacy_action_next_step_keeps_original_definition_and_feedback(tmp_p
                canonical_type="six_minute_walk_m", normalized_value=420, normalized_unit="m",
                raw_value="420", raw_unit="m")
     baseline = ask(repo, "W3", window_end=SELECTED, cutoff_time=SELECTED)
-    identity = select_action(repo, baseline, baseline["steps"][0], "2026-11-30T00:00:00+08:00",
-                             selected_at=SELECTED, primary={"kind": "metric", "metric": "six_minute_walk_m"})
+    with publication_at(SELECTED):
+        identity = select_action(repo, baseline, baseline["steps"][0], "2026-11-30T00:00:00+08:00",
+                                 selected_at=SELECTED, primary={"kind": "metric", "metric": "six_minute_walk_m"})
     definition = json.loads(repo.one("SELECT definition_json FROM review_action WHERE action_id=?", (identity,))[0])
     if legacy == "definition_missing":
         saved_definition = None
@@ -215,7 +218,8 @@ def test_w4_legacy_action_next_step_keeps_original_definition_and_feedback(tmp_p
     repo.conn.commit()
     frozen_result = {"action_id": identity, "baseline": baseline, "cutoff_time": SELECTED,
                      "review": {"summary": "合成旧冻结复评保持原文"}}
-    save_feedback(repo, identity, "partial", "合成旧反馈", frozen_result, event_id="old-feedback", recorded_at=SELECTED)
+    with publication_at(SELECTED):
+        save_feedback(repo, identity, "partial", "合成旧反馈", frozen_result, event_id="old-feedback", recorded_at=SELECTED)
     old_action = tuple(repo.one("SELECT * FROM review_action WHERE action_id=?", (identity,)))
     old_feedback = tuple(repo.one("SELECT * FROM review_action_event WHERE event_id='old-feedback'"))
     result = ask(repo, "W4")
@@ -252,7 +256,7 @@ def test_w2_next_step_uses_only_visible_training_sleep_and_fatigue(tmp_path, tra
                "source_name": "合成睡眠设备", "device": "synthetic-sleep", "source_version": "1",
                "raw_type": "HKCategoryTypeIdentifierSleepAnalysis",
                "category_value": "HKCategoryValueSleepAnalysisAsleepUnspecified", "metadata_json": "{}"}
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
                           "VALUES('health_sample',2,?,?,'synthetic_acceptance')", (ended, json.dumps(row)))
         repo.conn.commit()
     if fatigue is not None:
@@ -260,7 +264,7 @@ def test_w2_next_step_uses_only_visible_training_sleep_and_fatigue(tmp_path, tra
             fatigue, "2026-11-20T20:00:00+08:00")
         add_record(repo, "subjective_log", 1, at, fatigue=0 if fatigue == 0 else 7)
         if fatigue == "late_visible":
-            repo.conn.execute("UPDATE source_revision SET available_at='2026-11-23T20:00:00+08:00' "
+            fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-23T20:00:00+08:00' "
                               "WHERE table_name='subjective_log'")
             repo.conn.commit()
     source_before = [tuple(row) for row in repo.rows("SELECT * FROM source_revision ORDER BY revision_id")]
@@ -311,7 +315,8 @@ def test_action_dynamic_metric_dependency_and_source_identity(tmp_path):
     oxygen(1, "2026-11-10T08:00:00+08:00", 0.97)
     baseline = ask(repo, "W6", window_end=SELECTED, cutoff_time=SELECTED, source_filter=["合成测试设备"])
     assert any(r.get("metric") == "oxygen_saturation_fraction" for r in baseline["rows"])
-    select_action(repo, baseline, baseline["steps"][0], "2026-11-30T00:00:00+08:00", selected_at=SELECTED)
+    with publication_at(SELECTED):
+        select_action(repo, baseline, baseline["steps"][0], "2026-11-30T00:00:00+08:00", selected_at=SELECTED)
     prior = ask(repo, "W4")
     oxygen(2, "2026-11-20T08:00:00+08:00", 0.98)
     current = ask(repo, "W4")

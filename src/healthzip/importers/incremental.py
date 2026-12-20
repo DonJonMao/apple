@@ -9,12 +9,22 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Optional, Union
 
+from healthzip.db import sync_receipts
+from healthzip.db.publication import PublicationPending
 from healthzip.db.repository import Repository
+from healthzip.importers.sync_order import (
+    GUIDANCE,
+    Change,
+    Decision,
+    Delivery,
+    decide,
+    validate_event,
+)
 from healthzip.normalize import (
     TYPE_MAP,
     normalize_value,
@@ -59,6 +69,7 @@ class IncrementalResult:
     deleted: int = 0
     invalid: int = 0
     errors: list[str] = field(default_factory=list)
+    conflicts: list[dict] = field(default_factory=list)
     date_min: Optional[str] = None
     date_max: Optional[str] = None
 
@@ -75,6 +86,7 @@ class IncrementalResult:
             "deleted": self.deleted,
             "invalid": self.invalid,
             "errors": self.errors,
+            "conflicts": self.conflicts,
             "date_min": self.date_min,
             "date_max": self.date_max,
         }
@@ -336,29 +348,19 @@ def _upstream_id(item):
                  if item.get(k) is not None and str(item[k]).strip()), None)
 
 
-def _version_decision(repo, key, version, record_digest):
-    """Order explicitly versioned changes. A device sourceVersion is not a revision."""
-    if version is not None and (type(version) is not int or not 0 <= version < 2**63):
-        return "invalid_sync_version"
-    last = repo.one("SELECT sync_version,record_digest FROM ingest_event "
-                    "WHERE entity_key=? AND status='processed' AND sync_version IS NOT NULL "
-                    "ORDER BY sync_version DESC LIMIT 1", (key,))
-    if last is None:
-        return None
-    if version is None:
-        return "missing_sync_version"
-    if version < last[0]:
-        return "stale"
-    if version == last[0]:
-        return "duplicate" if last[1] == record_digest else "same_version_conflict"
-    return None
-
-
 def _decode(source_kind, namespace, kind, item):
-    record = item[-1] if kind == "metric" else item
+    # Keep transport identity out of the measured content, especially the
+    # workout's raw metadata. Never mutate a caller's input.
+    record = dict(item[-1] if kind == "metric" else item)
+    event_error = validate_event(record)
+    identity = record.pop("sync_event_id", None)
+    previous = record.pop("sync_previous_event_id", None)
+    item = (*item[:-1], record) if kind == "metric" else record
     deleting = kind == "deleted"
     table = "workout" if (record.get("kind") if deleting else kind) == "workout" else "health_sample"
     upstream = _upstream_id(record)
+    if identity and not upstream and not event_error:
+        event_error = "missing_sync_entity_id"
     if deleting:
         error = None if upstream else "missing_deletion_id"
         if record.get("kind", "sample") not in {"workout", "sample", "health_sample"}:
@@ -379,46 +381,28 @@ def _decode(source_kind, namespace, kind, item):
     record_id = (data or {}).get("source_record_id")
     key = stable_fingerprint([source_kind, namespace, table, record_id or (data or {}).get("logical_key")])
     content = stable_fingerprint(["deleted" if deleting else "active", (data or {}).get("fingerprint")])
-    return (kind, data, error, table, upstream, version, key, content)
+    return Change(kind, data, error or event_error, table, upstream, version, key, content,
+                  identity, previous)
 
 
-def _file_replays(repo, source_id, location, changes, legacy_path=None):
-    """Match accepted, unversioned changes within the same file unit.
-
-    A JSON file or one JSONL line can be retried after other files have
-    changed or deleted an entity. Compare its own last accepted sequence,
-    not today's active value. A newly appended line has a different location.
-    The lookup and receipts are in the same writer transaction as the facts.
-    """
-    sequences = {}
-    for _, _, error, _, _, version, key, content in changes:
-        if not error and version is None:
-            sequences.setdefault(key, []).append(content)
-    if not sequences:
-        return set()
-
-    # Fetch receipts once per unit. Looking up the whole prior batch for
-    # every measurement would make retrying a large export quadratic.
-    previous = {}
-    for batch, key, digest, origin, status in repo.conn.execute(
-        """SELECT e.batch_id,e.entity_key,e.record_digest,b.source_ref,b.status
-           FROM import_batch b JOIN ingest_event e ON e.batch_id=b.id
-           WHERE b.source_ref IN (?,?) AND e.source_id=?
-             AND e.status='processed' AND e.sync_version IS NULL
-           ORDER BY e.id DESC""", (location, legacy_path, source_id)
-    ):
-        if key not in sequences:
-            continue
-        if origin == legacy_path and status != "partial_failed" and digest not in sequences[key]:
-            continue
-        prior_batch, contents = previous.setdefault(key, (batch, []))
-        if prior_batch == batch:
-            contents.append(digest)
-    return {key for key, (_, contents) in previous.items() if sequences[key] == contents[::-1]}
+def _summary(entry):
+    if not entry:
+        return "无当前记录"
+    values = dict(entry)
+    if values.get("activity_type"):
+        kind = values["activity_type"]
+        value, unit = values.get("energy_value"), values.get("energy_unit")
+    else:
+        kind = values.get("canonical_type") or values.get("raw_type")
+        value = values.get("raw_value") or values.get("category_value")
+        unit = values.get("raw_unit")
+    amount = "未提供" if value is None else f"{value} {unit or ''}".strip()
+    return f"{values.get('start_utc') or '时间未知'} · {kind} · {amount}"
 
 
-def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, replayed):
-    kind, data, error, table, upstream, version, key, content = change
+def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, delivery):
+    kind, data, error, table = change.kind, change.data, change.error, change.table
+    key, content = change.key, change.content
     record_id = (data or {}).get("source_record_id")
     if not error and key in ambiguous:
         # Keep all conflicting candidates out of current facts. Repeated scans
@@ -430,24 +414,34 @@ def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, rep
         else:
             repo.insert_sample(result.batch_id, candidate)
         error = "ambiguous_sync_identity"
-    decision = error or _version_decision(repo, key, version, content)
-    if not decision and version is None and key in replayed:
-        decision = "duplicate"
-    event = dict(source_id=source_id, batch_id=result.batch_id, upstream_id=record_id or upstream,
+    decision = Decision(error) if error else decide(repo, source_id, source_kind, change, delivery)
+    reason = decision.reason
+    event = dict(source_id=source_id, batch_id=result.batch_id, upstream_id=record_id or change.upstream,
                  payload_hash=digest, entity_key=key, record_digest=content)
-    if decision in {"duplicate", "stale"}:
-        outcome = decision
-    elif decision:
+    if reason in {"duplicate", "stale"}:
+        outcome = reason
+    elif reason:
         result.invalid += 1
         if len(result.errors) < 20:
-            result.errors.append(decision)
-        repo.record_ingest_event(**event, event_kind=kind, status="invalid", error=decision)
+            result.errors.append(reason)
+        if len(result.conflicts) < 20 and reason in GUIDANCE:
+            result.conflicts.append({
+                "guidance": GUIDANCE[reason],
+                "reason": reason, "record": result.records_seen, "kind": kind,
+                "upstream_id": change.upstream, "event_id": change.event_id,
+                "current_event_id": decision.current, "previous_event_id": change.previous,
+                "confirm_change": decision.confirmation,
+            })
+            if decision.confirmation and delivery.local_file:
+                current = repo.active_incremental(table, source_kind, source_id, record_id,
+                                                  data.get("logical_key"))
+                result.conflicts[-1].update(
+                    current=_summary(current), incoming="删除" if kind == "deleted" else _summary(data)
+                )
+        repo.record_ingest_event(**event, event_kind=kind, status="invalid", error=reason)
         return
     elif kind == "deleted":
-        existing = repo.active_incremental(table, source_kind, source_id, record_id)
-        if existing:
-            repo.conn.execute(f"UPDATE {table} SET record_status='deleted' WHERE id=?", (existing["id"],))
-        outcome = "deleted" if existing else "duplicate"
+        outcome = sync_receipts.delete_current(repo, source_id, source_kind, table, record_id)
     else:
         data["_sync_source_id"] = source_id
         insert = repo.insert_incremental_workout if kind == "workout" else repo.insert_incremental_sample
@@ -456,7 +450,11 @@ def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, rep
     if data.get("local_date"):
         result.date_min = min(result.date_min or data["local_date"], data["local_date"])
         result.date_max = max(result.date_max or data["local_date"], data["local_date"])
-    repo.record_ingest_event(**event, event_kind=outcome, status="processed", sync_version=version)
+    receipt = repo.record_ingest_event(**event, event_kind=outcome, status="processed",
+                                       sync_version=change.version)
+    first_tombstone = kind == "deleted" and not decision.current
+    if decision.accept and (change.event_id or outcome != "duplicate" or first_tombstone):
+        sync_receipts.remember(repo, source_id, receipt, decision.accept, decision.current)
 
 
 def import_json_payload(
@@ -467,12 +465,12 @@ def import_json_payload(
     source_kind: str = "health_auto_export",
     source_ref: Optional[str] = None,
     raw_bytes: Optional[bytes] = None,
-    _file_location: Optional[str] = None,
-    _legacy_path: Optional[str] = None,
+    _delivery: Optional[Delivery] = None,
 ) -> IncrementalResult:
     """Import one exporter payload with new/duplicate/update/delete counts."""
     if not isinstance(payload, dict):
         raise ValueError("incremental payload must be a JSON object")
+    delivery = _delivery or Delivery(source_ref, ordered=False)
     raw = raw_bytes or json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
     digest = _payload_hash(raw)
     source = repo.get_or_create_sync_source(source_name, source_kind)
@@ -482,7 +480,7 @@ def import_json_payload(
         file_size=len(raw),
         xml_member_path="",
         source_kind=source_kind,
-        source_ref=_file_location or source_ref or source_name,
+        source_ref=delivery.location or source_name,
     )
     result = IncrementalResult(batch_id, source_name)
     try:
@@ -490,15 +488,22 @@ def import_json_payload(
         with repo.transaction(immediate=True):
             changes = [_decode(source_kind, source_name, kind, item) for kind, item in _iter_payload(payload)]
             anonymous, ambiguous = {}, set()
-            for _, _, error, _, upstream, _, key, content in changes:
-                if not error and not upstream and anonymous.setdefault(key, content) != content:
-                    ambiguous.add(key)
+            events, collisions = {}, set()
+            for c in changes:
+                if c.error:
+                    continue
+                if not c.upstream and anonymous.setdefault(c.key, c.content) != c.content:
+                    ambiguous.add(c.key)
+                if c.event_id:
+                    signature = (c.key, c.content, c.previous)
+                    if events.setdefault(c.event_id, signature) != signature:
+                        collisions.add(c.event_id)
             source_id = int(source["id"])
-            replayed = (_file_replays(repo, source_id, _file_location, changes, _legacy_path)
-                        if _file_location else set())
             for change in changes:
                 result.records_seen += 1
-                _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, replayed)
+                if not change.error and change.event_id in collisions:
+                    change = replace(change, error="sync_event_conflict")
+                _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, delivery)
             result.status = "partial_failed" if result.invalid else "completed"
             repo.finish_batch(
                 batch_id,
@@ -512,7 +517,7 @@ def import_json_payload(
                 date_min=result.date_min,
                 date_max=result.date_max,
                 source_kind=source_kind,
-                source_ref=_file_location or source_ref or source_name,
+                source_ref=delivery.location or source_name,
                 records_new=result.new,
                 records_duplicate=result.duplicate,
                 records_updated=result.updated,
@@ -522,6 +527,9 @@ def import_json_payload(
             )
             repo.update_sync_source_status(int(source["id"]), success=not result.invalid,
                                            error=", ".join(result.errors) or None)
+    except PublicationPending:
+        # The event and its batch receipt already committed.
+        raise
     except Exception:
         with repo.transaction(immediate=True):
             repo.update_sync_source_status(int(source["id"]), success=False, error="incremental import failed")
@@ -536,6 +544,8 @@ def import_json_file(
     *,
     source_name: str,
     source_kind: str = "health_auto_export",
+    ordered: bool = False,
+    confirm_change: Optional[str] = None,
 ) -> IncrementalResult:
     file_path = Path(path).expanduser().resolve()
     raw = file_path.read_bytes()
@@ -555,25 +565,36 @@ def import_json_file(
     try:
         result = import_json_payload(
             json.loads(raw.decode("utf-8")), repo, source_name=source_name, source_kind=source_kind,
-            source_ref=str(file_path), raw_bytes=raw, _file_location=str(file_path),
+            source_ref=str(file_path), raw_bytes=raw,
+            _delivery=Delivery(str(file_path), ordered, confirmation=confirm_change, local_file=True),
         )
     except Exception as exc:
         repo.upsert_sync_file(int(source["id"]), str(file_path),
                               dict(state, last_offset=0, status="error", last_error=str(exc)[:300]))
         raise
+    for conflict in result.conflicts:
+        conflict["file"] = file_path.name
     repo.upsert_sync_file(int(source["id"]), str(file_path),
                           dict(state, last_offset=stat.st_size if not result.invalid else 0,
                                status=result.status, last_error=", ".join(result.errors) or None))
     return result
 
 
-def _checkpoint(handle, offset, source_kind):
-    """Bounded check of the consumed prefix. The protocol remains append-only."""
-    block = 16 * 1024
+def _consumed_prefix(handle, offset):
+    """Prove that every consumed byte survived before admitting an append."""
+    digest = hashlib.sha256()
     handle.seek(0)
-    first = handle.read(min(block, offset))
-    handle.seek(max(len(first), offset - block))
-    return stable_fingerprint([source_kind, _payload_hash(first + handle.read(offset - handle.tell()))])
+    while offset:
+        chunk = handle.read(min(offset, 1024 * 1024))
+        if not chunk:
+            raise ValueError("sync_prefix_changed")
+        digest.update(chunk)
+        offset -= len(chunk)
+    return digest
+
+
+def _checkpoint(digest, source_kind):
+    return stable_fingerprint(["jsonl-prefix-v2", source_kind, digest.hexdigest()])
 
 
 def import_jsonl_file(
@@ -583,6 +604,8 @@ def import_jsonl_file(
     source_name: str,
     source_kind: str = "health_auto_export_jsonl",
     rescan: bool = False,
+    ordered: bool = False,
+    confirm_change: Optional[str] = None,
 ) -> list[IncrementalResult]:
     """Read complete JSONL lines after the persisted offset.
 
@@ -597,12 +620,16 @@ def import_jsonl_file(
     results: list[IncrementalResult] = []
     status, error = "completed", None
     with file_path.open("rb") as handle:
+        prefix = _consumed_prefix(handle, offset if 0 < offset <= stat.st_size else 0)
+        verified = (0 < offset <= stat.st_size
+                    and state["content_hash"] == _checkpoint(prefix, source_kind))
         if state and (rescan or state["size_bytes"] > stat.st_size
                       or state["inode"] != stat.st_ino
                       or (state["size_bytes"] == stat.st_size and state["mtime_ns"] != stat.st_mtime_ns
                           and offset == stat.st_size)
-                      or (offset and state["content_hash"] != _checkpoint(handle, offset, source_kind))):
+                      or (offset and not verified)):
             offset = 0
+            prefix = hashlib.sha256()
         handle.seek(offset)
         while True:
             line_start = handle.tell()
@@ -623,15 +650,15 @@ def import_jsonl_file(
                     source_kind=source_kind,
                     source_ref=str(file_path),
                     raw_bytes=raw,
-                    _file_location=f"{file_path.as_uri()}#byte={line_start}",
-                    # Older receipts only identify the file. Consult them for
-                    # previously consumed lines or the pending partial line,
-                    # never for data newly appended at the end of the file.
-                    _legacy_path=str(file_path) if state and (
-                        line_start < state["last_offset"] or
-                        (line_start == state["last_offset"] and state["status"] == "partial_failed")
-                    ) else None,
+                    _delivery=Delivery(
+                        f"{file_path.as_uri()}#byte={line_start}", ordered,
+                        append=bool(verified and state["status"] == "completed"
+                                    and line_start >= state["last_offset"]),
+                        confirmation=confirm_change, local_file=True,
+                    ),
                 )
+                for conflict in result.conflicts:
+                    conflict.update(file=file_path.name, byte_offset=line_start)
                 results.append(result)
                 if result.invalid:
                     status, error = result.status, ", ".join(result.errors)
@@ -647,14 +674,17 @@ def import_jsonl_file(
                         "mtime_ns": stat.st_mtime_ns,
                         "format": "jsonl",
                         "last_offset": line_start,
-                        "content_hash": _checkpoint(handle, line_start, source_kind),
+                        "content_hash": _checkpoint(prefix, source_kind),
                         "status": "error",
                         "last_error": error,
                     },
                 )
                 raise
+            # Hash only the bytes actually consumed. A replacement racing
+            # this scan cannot become the trusted prefix of the next scan.
+            prefix.update(raw)
             offset = handle.tell()
-        checkpoint = _checkpoint(handle, offset, source_kind)
+        checkpoint = _checkpoint(prefix, source_kind)
     repo.upsert_sync_file(
         int(source["id"]),
         str(file_path),
@@ -678,20 +708,28 @@ def sync_folder(
     *,
     source_name: str = "phone_export",
     source_kind: str = "health_auto_export",
+    ordered: bool = False,
+    confirm_change: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Scan a local sync directory without deleting source files."""
+    """Scan without treating path order as source order.
+
+    Pass ordered=True only when the producer contract explicitly defines
+    lexical scan order and changed files as a single ordered feed.
+    """
     root = Path(directory).expanduser().resolve()
     if not root.is_dir():
         raise ValueError(f"sync directory does not exist: {root}")
     results: list[dict[str, Any]] = []
     errors: list[str] = []
     paths = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".json", ".jsonl"})
+    options = dict(source_name=source_name, source_kind=source_kind, ordered=ordered,
+                   confirm_change=confirm_change)
     for path in paths:
         try:
             if path.suffix.lower() == ".jsonl":
-                results.extend(r.as_dict() for r in import_jsonl_file(path, repo, source_name=source_name, source_kind=source_kind))
+                results.extend(r.as_dict() for r in import_jsonl_file(path, repo, **options))
             else:
-                results.append(import_json_file(path, repo, source_name=source_name, source_kind=source_kind).as_dict())
+                results.append(import_json_file(path, repo, **options).as_dict())
         except Exception as exc:
             errors.append(f"{path}: {str(exc)[:300]}")
     failed = errors or any(batch["status"] == "partial_failed" for batch in results)

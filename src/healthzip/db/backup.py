@@ -38,6 +38,19 @@ def _validate_snapshot(conn):
             training_event={"event_id", "entity_id", "action"},
             source_revision={"revision_id", "record_id", "available_at"},
         )
+    if revision >= 15:
+        from .publication import _LEDGERS, check_publication_schema
+
+        check_publication_schema(conn)
+        required["fact_publication"] = {"sequence", "input_change", "sealed", "published_at", "published_us"}
+        required["sync_event_receipt"] = {"source_id", "event_id", "previous_event_id", "ingest_event_id"}
+        for domain, (ledger, primary, _, _) in _LEDGERS.items():
+            required[domain + "_publication"] = {primary, "sequence"}
+            # The foreign key check above rules out orphan membership. PK
+            # uniqueness plus equal cardinality proves total coverage.
+            if conn.execute(f"SELECT (SELECT count(*) FROM {domain}_publication) "
+                            f"!= (SELECT count(*) FROM {ledger})").fetchone()[0]:
+                raise ValueError("missing_publication_membership:" + domain)
     for table, expected in required.items():
         if table not in tables or not expected <= {
             row[1] for row in conn.execute(f"PRAGMA table_info({table})")

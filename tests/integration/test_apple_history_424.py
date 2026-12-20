@@ -17,6 +17,7 @@ from healthzip.importers import apple_xml
 from healthzip.science.state import daily_values
 from healthzip.ui.body_pages import weight_summaries
 from healthzip.ui.settings_page import import_feedback
+from tests.synthetic_arrival import fixture_sql
 
 DAY = "2024-03-31"
 START = "2024-03-30T00:00:00+08:00"
@@ -174,7 +175,7 @@ def test_uncertain_versions_require_current_explicit_choice(repo, reverse, versi
     previous = 79 if reverse else 80
     assert home(repo)["days"][-1]["kg"] == previous
     # Simulate an earlier publication instant without sleeps or wall-clock assumptions.
-    repo.conn.execute("UPDATE source_revision SET available_at='2024-04-01T06:00:00Z'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2024-04-01T06:00:00Z'")
     repo.conn.commit()
     apple_xml.import_apple_zip(b, repo)
     assert home(repo, asof="2024-04-01T08:00:00Z")["days"][-1]["kg"] == previous

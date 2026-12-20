@@ -20,6 +20,7 @@ from tests.final_sleep_zip_fixture import (
     save_night,
     standard_zip,
 )
+from tests.synthetic_arrival import fixture_sql
 
 
 def populated(tmp_path, *, days=(17,), other_watch=False):
@@ -27,7 +28,7 @@ def populated(tmp_path, *, days=(17,), other_watch=False):
     archive = standard_zip(tmp_path / "standard.zip", days=days, other_watch=other_watch)
     assert import_apple_zip(archive, repo).status == "completed"
     # Synthetic arrival clock; original standard XML contains no private metadata.
-    repo.conn.execute("UPDATE source_revision SET available_at='2026-11-17T17:00:00+08:00'")
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-17T17:00:00+08:00'")
     repo.conn.commit()
     sessions = [complete_training(repo, day=day) for day in days]
     source = next(s["stream_id"] for s in analyze(repo, cutoff_time=SAVED, timezone_name=ZONE)["sleep_options"]["streams"]
@@ -167,7 +168,7 @@ def test_reselecting_same_night_changes_only_effective_source_and_revision_requi
         assert original is not None
         payload = json.loads(original["payload_json"])
         payload["end_utc"] = "2026-11-16T21:30:00+00:00"
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) "
             "VALUES('health_sample',?,?,?,'synthetic_correction')", (original["record_id"], "2026-11-17T18:14:00+08:00", json.dumps(payload)))
         repo.conn.commit()
         rows, value = main_rows(repo, cutoff="2026-11-17T18:15:00+08:00")
@@ -258,12 +259,33 @@ def test_delayed_earlier_save_cannot_replace_a_later_effective_confirmation(tmp_
     later = save_night(declaration_app(path, clock="2026-11-17T18:12:00+08:00"), source)
     # A second browser's older save finishes later; append order is not its
     # actual confirmation time, so it cannot displace the 18:12 declaration.
-    earlier = save_night(declaration_app(path, clock="2026-11-17T18:11:00+08:00"), source)
+    save_night(declaration_app(path, clock="2026-11-17T18:11:00+08:00",
+                               published_at="2026-11-17T18:12:30+08:00"), source)
     with closing(Repository(path)) as repo:
         current, = confirmations_as_of(repo, "2026-11-17T18:13:00+08:00", ZONE)
         assert current["declaration"]["id"] == later["id"]
-        historical, = confirmations_as_of(repo, "2026-11-17T18:11:30+08:00", ZONE)
-        assert historical["declaration"]["id"] == earlier["id"]
+        assert confirmations_as_of(repo, "2026-11-17T18:11:30+08:00", ZONE) == []
+        historical, = confirmations_as_of(repo, "2026-11-17T18:12:01+08:00", ZONE)
+        assert historical["declaration"]["id"] == later["id"]
+
+
+def test_pretraining_click_published_after_training_cannot_be_used_as_prior_knowledge(tmp_path):
+    repo, source, _ = populated(tmp_path)
+    path = repo.path
+    repo.close()
+    click = "2026-11-17T17:59:00+08:00"
+    save_night(declaration_app(path, clock=click, published_at=SAVED), source)
+    with closing(Repository(path)) as repo:
+        assert confirmations_as_of(repo, BEFORE, ZONE) == []
+        (row,), _ = main_rows(repo, cutoff=AFTER)
+        assert row["sleep_declaration"]["saved_at"] == click
+        assert row["sleep_declaration"]["published_at"] == SAVED
+        assert row["known_before_training"] is True
+        assert row["sleep_confirmation_known_before_training"] is False
+        assert row["review_only"] is True
+        report = create_report(repo, {"cutoff_time": AFTER, "timezone": ZONE},
+                               period="week", knowledge_root=tmp_path / "none")
+        assert "事后确认；保存于 2026-11-17 18:10" in report["markdown"]
 
 
 def test_confirmation_changes_report_clock_without_resigning_existing_training_advice(tmp_path):

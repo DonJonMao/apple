@@ -7,6 +7,7 @@ import pytest
 from healthzip.db.repository import Repository
 from healthzip.training import TrainingService
 from healthzip.training.offline import apply_event_batch
+from healthzip.training.offline_basis import observe_deferred
 from healthzip.training.semantics import TrainingError
 
 
@@ -98,7 +99,8 @@ def test_offline_undo_start_checks_children_and_empty_control(session):
                 dict(
                     event_id=key,
                     operation="undo_event",
-                    arguments=dict(original_event_id=s["event_id"], base_revision=1),
+                    arguments=dict(original_event_id=s["event_id"], base_revision=1,
+                                   expected_basis=observe_deferred(svc, "undo_event", {"original_event_id": s["event_id"]})),
                 )
             ],
         )["results"][0]
