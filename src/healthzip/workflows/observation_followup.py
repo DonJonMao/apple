@@ -74,7 +74,8 @@ def _compatible(index, case):
                 and instant(when) < instant(case["scope"]["cutoff_time"])
                 and observed_end and current_end and instant(observed_end) <= instant(current_end)
                 and (not index.get("available_at") or instant(index["available_at"]) <= instant(case["scope"]["cutoff_time"]))
-                and (case["scope"]["kind"] != "pretraining" or not index.get("report_created_at")
+                and (not index.get("report_created_at")
+                     or (index.get("late") and case["scope"]["kind"] != "pretraining")
                      or (instant(index["report_created_at"]) <= instant(case["scope"]["cutoff_time"])
                          and visible_before_session(case, index["report_created_at"])))
                 and index.get("timezone") == case["scope"].get("timezone")
@@ -84,9 +85,9 @@ def _compatible(index, case):
 
 
 def _candidate_rank(index):
-    # Equal business/cutoff identities keep the existing newest-row tie order.
-    # Publication time remains a separate pretraining visibility gate.
-    return instant(index.get("observed_end") or index["cutoff_time"]), instant(index["cutoff_time"])
+    # Retain a contemporary observation even when a backfill has a later horizon.
+    return (not (index.get("late") or index.get("context_only")), instant(index.get("observed_end") or index["cutoff_time"]),
+            instant(index["cutoff_time"]))
 
 
 def _earlier_copy(index, other):
@@ -146,6 +147,38 @@ def history_instant(value):
         return None
 
 
+def prior_issues(repo, cutoff_time, mode, user_id="local"):
+    """One publication-qualified list for selection, cache and commit checks."""
+    cutoff = instant(cutoff_time)
+    publication = report_publication_time(repo.conn, "r")
+    rows = repo.conn.execute(f"""SELECT r.report_id,r.created_at,{publication},m.sequence,p.published_at,
+        CASE WHEN json_valid(payload_json) THEN coalesce(json_extract(payload_json,'$.history.cutoff_time'),
+            json_extract(payload_json,'$.observation_index.entries[0].cutoff_time'),
+            json_extract(payload_json,'$.cutoff_time')) END,
+        CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.receipt_digest') END
+        FROM joint_period_report r LEFT JOIN report_publication m USING(report_id)
+        LEFT JOIN fact_publication p USING(sequence)
+        WHERE r.user_id=? AND CASE WHEN json_valid(payload_json)
+        THEN json_extract(payload_json,'$.period') IN ('week','month') ELSE 1 END ORDER BY r.rowid""",
+        (user_id,))
+    result = {}
+    for rid, created, effective, sequence, published, when, digest in rows:
+        horizon = history_instant(when)
+        if horizon and horizon >= cutoff:
+            continue
+        signed = history_instant(effective)
+        # A migrated header records preparation, not post-commit visibility.
+        unverified = not (sequence and published and signed)
+        if not unverified and signed > cutoff and mode == "strict":
+            continue
+        result[rid] = dict(created_at=created, published_at=published, sequence=sequence,
+                           cutoff_time=when, receipt_digest=digest,
+                           eligibility="unverified" if unverified else
+                           "late" if signed > cutoff else "visible")
+    revision = repo.one("SELECT value FROM schema_meta WHERE key='report_repair_revision'")
+    return {"mode": mode, "revision": revision[0] if revision else None, "issues": result}
+
+
 def _stored_entries(repo, row, user_id):
     # Validate the entire projected index before yielding even its first entry.
     # Selection still requires verified_history and the original frozen member.
@@ -183,7 +216,7 @@ def _damaged_horizon(repo, row, user_id):
             "report_created_at": row["published_at"]}
 
 
-def _report_candidates(repo, *, user_id="local"):
+def _report_candidates(repo, *, user_id="local", basis=None):
     from .report_integrity import check_receipt
 
     # Check the compact receipt *before* filtering its entries. A valid-shaped
@@ -203,7 +236,10 @@ def _report_candidates(repo, *, user_id="local"):
         ORDER BY sequence DESC""", (user_id,))
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
-            if row["published_at"] is None:
+            issue = (basis or {}).get("issues", {}).get(row["report_id"])
+            if basis is not None and issue is None:
+                continue
+            if row["published_at"] is None or (issue and issue["eligibility"] == "unverified"):
                 # A missing receipt is a gap. Silently skipping it would
                 # promote an older, potentially superseded question.
                 yield row["report_id"], _damaged_horizon(repo, row, user_id)
@@ -223,7 +259,8 @@ def _report_candidates(repo, *, user_id="local"):
             for entry in entries:
                 # Evidence can predate publication. Only a retrospective report
                 # may use an observation that had not yet been signed at cutoff.
-                yield row["report_id"], {**entry, "report_created_at": row["published_at"], "kind": row["period"]}
+                yield row["report_id"], {**entry, "report_created_at": row["published_at"], "kind": row["period"],
+                                         "late": bool(issue and issue["eligibility"] == "late")}
 
 
 def _published_questions(repo, identity, *, user_id, header=None):
@@ -431,7 +468,7 @@ def _prior_higher_record(earlier, current, latest):
                                           *fields)}
 
 
-def bind_observation_followups(repo, cases, *, selection=None, context_id=None, user_id="local"):
+def bind_observation_followups(repo, cases, *, selection=None, context_id=None, user_id="local", basis=None):
     from healthzip.analytics.report_observations import bind_action_plan
 
     if not cases:
@@ -454,6 +491,16 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     for number, case in enumerate(cases):
         by_target.setdefault(case["target_id"], []).append((number, case))
 
+    # A later reissue can share the period being reviewed. Prefer a question
+    # that really preceded work in this period when the other is only context.
+    last_work = {}
+    for number, case in enumerate(cases):
+        if case["scope"]["kind"] != "pretraining":
+            starts = case.get("_training_starts", {})
+            last_work[number] = max((instant(starts.get(str(p["session_id"])) or p.get("session_started_at") or p["occurred_at"])
+                                    for fact in case.get("descriptive_facts", ()) for p in fact.get("points", ())
+                                    if p.get("occurred_at") and p.get("session_id") is not None), default=None)
+
     def consider(kind, candidates):
         gaps = {}
         for identity, index in candidates:
@@ -469,10 +516,12 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                         continue
                     if scope["kind"] == "pretraining" and signed and not visible_before_session(case, signed):
                         continue
-                    rank = _candidate_rank(index) if cutoff else (instant(_observed_end(scope)), instant(scope["cutoff_time"]))
+                    rank = _candidate_rank(index) if cutoff else (True, instant(_observed_end(scope)), instant(scope["cutoff_time"]))
                     gaps[number] = max(rank, gaps.get(number, rank))
                 continue
+            source_index = index
             for number, case in by_target.get(index.get("target_id"), ()):
+                index = source_index
                 # A refresh, state edit or plan change is another reading of
                 # this session. It cannot itself supply a training baseline.
                 if kind == "pretraining" and index.get("session_uuid") == case.get("_session_uuid"):
@@ -483,11 +532,15 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 if not _compatible(index, case):
                     continue
                 if kind == "report":
+                    if (last_work.get(number) and index.get("report_created_at")
+                            and instant(index["report_created_at"]) >= last_work[number]):
+                        index = {**index, "context_only": True}
                     slots = publications.setdefault(number, {})
                     other = slots.get(index["kind"])
                     if other is None or _candidate_rank(index) > _candidate_rank(other[1]) or _earlier_copy(index, other[1]):
                         slots[index["kind"]] = identity, index
-                if number not in prior or _candidate_rank(index) > _candidate_rank(prior[number][2]):
+                if (number not in prior or _candidate_rank(index) > _candidate_rank(prior[number][2])
+                        or (kind == prior[number][0] == "report" and _earlier_copy(index, prior[number][2]))):
                     prior[number] = kind, identity, index
 
         for number, rank in gaps.items():
@@ -497,7 +550,10 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 prior.pop(number, None)
                 cases[number]["unverified_history"] = True
 
-    consider("report", _report_candidates(repo, user_id=user_id))
+    if basis is None:
+        cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
+        basis = prior_issues(repo, cutoff, "strict", user_id)
+    consider("report", _report_candidates(repo, user_id=user_id, basis=basis))
     if any(case["scope"]["kind"] == "pretraining" for case in cases):
         consider("pretraining", _session_candidates(repo, cases, user_id=user_id))
     for number, case in enumerate(cases):
@@ -697,9 +753,11 @@ def _update_action(action, previous, fact, known, case, index):
         # A newly visible old workout belongs in history, never among retests.
         # In a pretraining → next-session chain the first work set may begin
         # after its own session was opened, so use its actual occurrence.
-        starts = case.get("_training_starts", {}) if index.get("report_created_at") else {}
+        starts = case.get("_training_starts", {})
         additions = [p for p in new if instant(p["occurred_at"]) <= issued or
-                     ((start := starts.get(str(p["session_id"]))) and instant(start) <= issued)]
+                     (index.get("report_created_at") and
+                      (start := starts.get(str(p["session_id"])) or p.get("session_started_at"))
+                      and instant(start) <= issued)]
         if not new and scope["kind"] == "week":
             # An older, newly visible set cannot replace the signed anchor.
             additions = [p for p in points if p["id"] not in known and p.get("available_at")

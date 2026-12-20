@@ -118,8 +118,12 @@ def _report_for_request(repo, identity, signature, *, include_details):
 
 def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False,
                   display_count=None, report_date=None, report_month=None, week_start=None, request_id=None, judgment_request=None,
-                  preceding_fact_report_id=None, request_owner=None, request_scope=None):
+                  preceding_fact_report_id=None, request_owner=None, request_scope=None, mode="strict"):
     """Freeze a fresh version per explicit request; share its verified content."""
+    from .observation_followup import prior_issues
+
+    if mode not in {"strict", "retrospective"}:
+        raise ValueError("unknown_report_mode")
     if period not in {"day", "week", "month"}:
         raise ValueError("calendar_day_week_or_month_required")
     if period == "week":
@@ -174,6 +178,9 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     ownership = {k: v for k, v in (("request_owner", request_owner), ("request_scope", request_scope)) if v is not None}
     if ownership:
         inputs.append(ownership)
+    # Keep the original request digest for strict retries of pre-upgrade issues.
+    if mode != "strict":
+        inputs.append({"mode": mode})
     request_signature = canonical_hash(inputs)
     if identity:
         existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
@@ -195,8 +202,17 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     input_options = {"include_sleep_selection": True, "include_target_attribution": period != "day"}
     # Capture only after looking up an existing request. A retry reopens the
     # exact signed issue even when new data has since been published.
-    publication = publication_snapshot(repo, fields["cutoff_time"])
-    before = input_version(repo, context_id, **input_options)
+    def history_basis():
+        return prior_issues(repo, fields["cutoff_time"], mode) if period != "day" else {"mode": mode}
+
+    def workspace():
+        return dict(repo.conn.execute("SELECT key,value FROM schema_meta WHERE key IN "
+                                      "('workspace_uuid','activation_id')"))
+
+    with repo.transaction():
+        publication = publication_snapshot(repo, fields["cutoff_time"])
+        before = input_version(repo, context_id, **input_options)
+        basis, generation = history_basis(), workspace()
     common_before = {key: value for key, value in before.items() if key != ATTRIBUTION_VERSION_KEY}
     knowledge_before = _knowledge_identity(knowledge_root)
     from healthzip.ui.preferences import load_preferences
@@ -216,27 +232,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
            "knowledge": knowledge_before, "cycle_enabled": cycle_enabled,
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
            "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
-    def prior_issues():
-        from .observation_followup import history_instant
-
-        # A retrospectively signed question may appear after the facts were
-        # saved. Same-cutoff copies cannot be a prior observation.
-        cutoff = instant(fields["cutoff_time"])
-        rows = repo.conn.execute("""SELECT report_id, coalesce(json_extract(payload_json,'$.history.cutoff_time'),
-                   json_extract(payload_json,'$.observation_index.entries[0].cutoff_time'),
-                   json_extract(payload_json,'$.cutoff_time'))
-            FROM joint_period_report WHERE user_id='local' AND json_valid(payload_json)
-            AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid""")
-        revision = repo.one("SELECT value FROM schema_meta WHERE key='report_repair_revision'")
-        # Keep a damaged header in the cache identity. The observation reader
-        # excludes it from the evidence and surfaces the history notice.
-        prior = [rid for rid, when in rows if when and
-                 ((stamp := history_instant(when)) is None or stamp < cutoff)]
-        return canonical_hash([revision[0] if revision else None, prior])
-
-    key["publication"] = PUBLICATION_VERSION
-    if period != "day":
-        key["prior_issues"] = prior_issues()
+    key.update(publication=PUBLICATION_VERSION, prior_issues=basis, workspace=generation)
     # Compare the complete input authority before any optional transport.
     # Per-request identity and the explanation itself do not alter the facts.
     snapshot = canonical_hash({k: v for k, v in key.items() if k != "preceding_fact_report_id"})
@@ -254,7 +250,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         if latest != publication and not (for_judgment and only_training_kind_since(
                 repo.conn, publication, latest, ATTRIBUTION_EVENT_KIND)):
             return False
-        return ((period == "day" or prior_issues() == key["prior_issues"])
+        return (workspace() == generation and history_basis() == basis
                 and input_version(repo, context_id, **options) == (common_before if for_judgment else before)
                 and _knowledge_identity(knowledge_root) == knowledge_before and anatomy_review.revision() == mapping_revision
                 and bool(load_preferences(repo.path).get("cycle_enabled")) == cycle_enabled)
@@ -376,7 +372,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 payload, text, temporarily_unavailable = _assemble_for_freeze(
                     repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
                     report_date=report_date, report_month=report_month, week_start=week_start, preceding_fact_report_id=preceding_fact_report_id,
-                    judgment_request=judgment_request,
+                    judgment_request=judgment_request, basis=basis, generation=generation,
                     preceding_evidence=previous_fact.get("fact_evidence") if preceding_fact_report_id else None,
                     judgment_inputs_current=lambda: inputs_current(for_judgment=True), _freeze_owner=freeze_owner)
             published_id, result = publish(text=text, payload=payload)
@@ -445,7 +441,7 @@ def _assemble_for_freeze(*args, _freeze_owner, **kwargs):
 
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
               *, report_date=None, report_month=None, week_start=None, preceding_fact_report_id=None,
-              judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None, preceding_evidence=None):
+              judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None, preceding_evidence=None, basis=None, generation=None):
     # Independent of the cache key. Never stamp an already assembled payload
     # with a newer sequence at the time it happens to be saved.
     publication = publication_snapshot(repo, analysis["cutoff_time"])
@@ -521,6 +517,8 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         "workflow_run_ids": [], "historical_run_ids": [], "objective_comparisons": [],
         "period_identity": "local_calendar_multi_period_as_of", "input_revision": before,
         "knowledge_signature": knowledge_before[0], "knowledge_signature_algorithm": knowledge_before[1]}
+    if basis is not None:
+        payload.update(history_basis=basis, workspace=generation)
     if period != "day":
         period_window = multi_period["periods"][-1]
         coverage = period_window["training"]["actual_training_dates"]
@@ -568,7 +566,7 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
                                                              before.get(ATTRIBUTION_VERSION_KEY, "0"))
             payload["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
                 knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
-                selection=selected_context, case_is_current=attribution_current)
+                selection=selected_context, case_is_current=attribution_current, basis=basis)
         # The action-only projection is local. Never send it as a muscle case.
         from .report_reading import build_observation_summary
 
@@ -1444,6 +1442,12 @@ def render_report(repo, report, *, runs=None):
             + "时间范围完整不表示每天都有记录。"]
     if report.get("week_start"):
         lines[2:2] = [f"所选自然周 [{period_window['start']}, {period_window['end']}) · 资料可见截止 {report['cutoff_time']}"]
+    basis = report.get("history_basis") or {}
+    if basis.get("mode") == "retrospective":
+        lines.append(f"回顾模式。资料截止 {report['cutoff_time']}，补签前的实绩不算建议后的复测。")
+        for rid, item in basis.get("issues", {}).items():
+            if item["eligibility"] != "unverified":
+                lines.append(f"追溯资料 {rid}，原截止 {item['cutoff_time']}，签发于 {item['created_at']}，发布于 {item['published_at']}。")
     observation_summary = multi.get("observation_summary")
     if observation_summary:
         from .report_reading import observation_reference_lines, observation_summary_lines

@@ -33,7 +33,7 @@ def _owner(database, authority):
 
 
 def request_scope(timezone_name, period, context_id, display_count=None, report_date=None,
-                  report_month=None, plan_session_id=None, week_start=None):
+                  report_month=None, plan_session_id=None, week_start=None, mode="strict"):
     from healthzip.workflows.period_report import DAY_REPORT_VERSION, REPORT_VERSION
 
     if period == "week":
@@ -47,7 +47,7 @@ def request_scope(timezone_name, period, context_id, display_count=None, report_
             display_count = 8
     version = DAY_REPORT_VERSION if period == "day" else REPORT_VERSION
     return _digest((version, timezone_name, period, context_id, display_count, report_date, report_month,
-                    plan_session_id, week_start))
+                    plan_session_id, week_start, mode))
 
 
 def report_slot(database, authority, scope):
@@ -55,18 +55,18 @@ def report_slot(database, authority, scope):
 
 
 def recent_report_job(database, *, timezone_name, period, context_id, display_count=None, report_date=None,
-                      judgment_authority=None, report_month=None, plan_session_id=None, week_start=None):
+                      judgment_authority=None, report_month=None, plan_session_id=None, week_start=None, mode="strict"):
     """Recover the latest report task in this local workspace after a page reload."""
     if not Path(database).is_file():
         return None
-    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id, week_start)
+    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id, week_start, mode)
     with _LOCK:
         job = _RECENT.get((_owner(database, judgment_authority), scope))
         return dict(job) if job else None
 
 
 def submit_report(database, *, cutoff_time, timezone_name, period, context_id, revision, attempt=0,
-                  display_count=None, report_date=None, judgment_request=None, report_month=None, plan_session_id=None, week_start=None):
+                  display_count=None, report_date=None, judgment_request=None, report_month=None, plan_session_id=None, week_start=None, mode="strict"):
     if period == "day":
         judgment_request = None
     authority = judgment_request.identity() if judgment_request else None
@@ -77,8 +77,8 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
         from healthzip.workflows.multi_period import selected_monday
 
         week_start = selected_monday(cutoff_time, timezone_name, week_start).isoformat()
-    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id, week_start)
-    ownership = {"request_owner": owner, "request_scope": scope}
+    scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id, week_start, mode)
+    ownership = {"request_owner": owner, "request_scope": scope, "mode": mode}
     knowledge = knowledge_clock(".local/knowledge")
     key = "period-report:" + _digest({**ownership, "cutoff": cutoff_time,
         "revision": revision, "attempt": attempt, "knowledge": knowledge})

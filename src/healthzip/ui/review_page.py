@@ -317,6 +317,9 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
     compact = current[2] and (current[2]["status"] in {"pending", "ready"} or bool(current[2].get("fact_preview")))
     settings_key = "report_settings:" + str(repo.path.resolve()) + ":" + str((current[1] or {}).get("key", "select"))
     with (options or st).expander("报告设置", expanded=not compact, key=settings_key):
+        st.checkbox("用今天的资料回顾，另列补签依据", key="report_retrospective",
+                    on_change=_clear_report_job_location,
+                    help="默认按资料截止时已发布的报告跟进。回顾时补签以前的训练不算建议后的复测。")
         label = st.radio("复盘范围", ["本周", "本月"], horizontal=True, key="review_period",
                          on_change=_clear_report_job_location)
         period = "week" if label == "本周" else "month"
@@ -405,6 +408,10 @@ def _clear_report_job_location():
         st.query_params.pop(name, None)
 
 
+def _report_mode(period):
+    return "retrospective" if period != "day" and st.session_state.get("report_retrospective") else "strict"
+
+
 def _calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None,
                   report_month=None, plan_session_id=None, week_start=None):
     from healthzip.ui.health_explanation import muscle_judgment_request
@@ -415,7 +422,7 @@ def _calendar_job(repo, timezone_name, period, *, display_count=None, report_dat
     request_authorization = muscle_judgment_request() if period != "day" else None
     authority = request_authorization.identity() if request_authorization else None
     scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month,
-                          plan_session_id, week_start)
+                          plan_session_id, week_start, mode=_report_mode(period))
     slot = report_slot(database, authority, scope)
     request = st.query_params.get("report_job", "")
     job = st.session_state.get(slot)
@@ -437,7 +444,7 @@ def _calendar_job(repo, timezone_name, period, *, display_count=None, report_dat
     else:
         job = job or recent_report_job(database, timezone_name=timezone_name,
             period=period, context_id=context_id, display_count=display_count, report_date=report_date,
-            judgment_authority=authority, report_month=report_month, plan_session_id=plan_session_id, week_start=week_start)
+            judgment_authority=authority, mode=_report_mode(period), report_month=report_month, plan_session_id=plan_session_id, week_start=week_start)
     if not job:
         return slot, None, None
     st.session_state[slot] = {**job, "judgment_authority": authority, "request_scope": scope}
@@ -507,7 +514,7 @@ def _render_calendar_job(repo, timezone_name, period, *, display_count=None, rep
         attempt = job.get("attempt", 0)+1 if job else 0
         day_option = {"report_date": report_date} if report_date else {}
         judgment = muscle_judgment_request() if period != "day" else None
-        key = submit_report(database, cutoff_time=freeze_cutoff, timezone_name=timezone_name,
+        key = submit_report(database, cutoff_time=freeze_cutoff, mode=_report_mode(period), timezone_name=timezone_name,
                             period=period, context_id=context_id, revision=revision, attempt=attempt,
                             display_count=display_count, judgment_request=judgment,
                             report_month=report_month, plan_session_id=plan_session_id, week_start=week_start, **day_option)

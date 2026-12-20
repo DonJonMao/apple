@@ -429,7 +429,7 @@ def _record(p, display):
         "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rir_qualifier", "rest_seconds", "rest_recorded_method", "sleep",
         "physiology", "comparison_eligible", "limitations", "late_body", "retrospective_sleep", "mode", "phase", "source_event_id",
         "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display,
-        **{k: p[k] for k in ("previous_actual_ref", "previous_uncertain") if k in p}}
+        **{k: p[k] for k in ("previous_actual_ref", "previous_uncertain", "unclassified_sleep") if k in p}}
 
 
 def _history_evidence(groups, records, evidence):

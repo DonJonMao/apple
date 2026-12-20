@@ -23,10 +23,10 @@ def repo(tmp_path, monkeypatch):
         yield db
 
 
-def _issue(repo, start, cutoff, signed):
+def _issue(repo, start, cutoff, signed, mode="strict"):
     analysis = {"cutoff_time": f"2026-11-{cutoff}T12:00:00+08:00", "timezone": "Asia/Shanghai"}
     with report_clock(f"2026-11-{signed}T12:00:05+08:00"):
-        doc = create_report(repo, analysis, period="week", week_start=f"2026-11-{start:02}")
+        doc = create_report(repo, analysis, period="week", mode=mode, week_start=f"2026-11-{start:02}")
     opened = load_report(repo, doc["report_id"])
     assert opened["markdown"] == doc["markdown"]
     summary = read_multi_period(repo, opened, fields=("observation_summary",))["observation_summary"]
@@ -54,7 +54,10 @@ def test_training_before_first_signature_is_history_even_after_the_cutoff(repo, 
     _visit(repo, 11, 8)
     uid, _ = _visit(repo, 18, 9)
     original, _ = _issue(repo, 9, 16, signed)
-    report, action = _issue(repo, 16, 23, 26)
+    if signed >= 23:  # even on the 23rd publication follows cutoff by five seconds
+        _, strict = _issue(repo, 16, 23, 26)
+        assert "prior_observation" not in strict
+    report, action = _issue(repo, 16, 23, 26, mode="retrospective")
     assert action["prior_observation"]["signed_at"] == original["created_at"]
     assert action["status"] == "awaiting_observation" and "followup" not in action
     point, = action["historical_additions"]

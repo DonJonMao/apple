@@ -94,7 +94,16 @@ def test_retrospective_report_keeps_earlier_evidence_despite_later_publication(t
     with closing(Repository(tmp_path / "retrospective-publication.db")) as repo:
         seeded = seed_monthly_v3(repo)
         identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=LATE_SIGNATURE, legacy=legacy)
-        later = create_report(repo, {**seeded["analysis"], "cutoff_time": PRETRAINING_CUTOFF},
+        params = {**seeded["analysis"], "cutoff_time": PRETRAINING_CUTOFF}
+        args = dict(period="month", report_month="2026-12", knowledge_root=tmp_path / "no-knowledge")
+        strict = create_report(repo, params, **args, request_id="historic")
+        assert identity not in strict["history_basis"]["issues"]
+        assert all("prior_observation" not in action for action in
+                   strict["multi_period"]["observation_summary"]["actions"])
+        with pytest.raises(ValueError, match="different_inputs"):
+            create_report(repo, params, **args, request_id="historic", mode="retrospective")
+        assert create_report(repo, params, **args, request_id="historic") == strict
+        later = create_report(repo, params, mode="retrospective",
             period="month", report_month="2026-12", knowledge_root=tmp_path / "no-knowledge")
         actions = later["multi_period"]["observation_summary"]["actions"]
         assert actions

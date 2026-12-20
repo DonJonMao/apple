@@ -300,13 +300,13 @@ def _unavailable(case, reason):
 
 
 def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current, context_id=None, selection=None,
-                         case_is_current=None, user_id="local"):
+                         case_is_current=None, user_id="local", basis=None):
     """External work stays outside write transactions and uses one browser grant."""
     if not cases:
         return []
     from .observation_followup import bind_observation_followups
 
-    bind_observation_followups(repo, cases, selection=selection, context_id=context_id, user_id=user_id)
+    bind_observation_followups(repo, cases, selection=selection, context_id=context_id, user_id=user_id, basis=basis)
     if request is None or not request.allowed():
         reason = request.unavailable_reason() if request else "model_not_requested"
         return [_unavailable(case, reason) for case in cases]
