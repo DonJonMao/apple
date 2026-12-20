@@ -21,7 +21,7 @@ def test_all_delivery_orders_with_restart_and_repeat(tmp_path, formats):
         svc = TrainingService(root)
         sid = svc.start_session()["session_uuid"]
         move = svc.add_exercise(sid, "psa.ex.smith_incline_press", {})
-        uid = svc.add_set(move["id"], {"completion_state": "completed", "reps": 8})["set_uuid"]
+        uid = svc.add_set(move["id"], {"completion_state": "completed", "reps": 8, "pain_flag": False})["set_uuid"]
         svc.end_session(sid)
         for name, sequence in branches.items():
             with closing(Repository(tmp_path / f"{name}.db")) as copy:
