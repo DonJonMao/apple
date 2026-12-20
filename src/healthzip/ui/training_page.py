@@ -1250,7 +1250,7 @@ def _exchange(svc):
         )
         path = st.text_input("本机训练导入文件路径", key="training_import_path")
         if st.button("预览导入与字段", key="training_import_preview"):
-            result = _act(preview_import, path)
+            result = _act(preview_import, path, repo=svc.repo)
             if result:
                 st.session_state["training_import_preview_result"] = {
                     "path": path,
@@ -1264,12 +1264,7 @@ def _exchange(svc):
                 st.dataframe(result["sample_rows"], hide_index=True, use_container_width=True)
             if st.button("按此预览导入到本机", key="training_import_apply"):
 
-                def apply():
-                    if preview_import(path)["sha256"] != result["sha256"]:
-                        raise ValueError("文件已改变，请重新预览")
-                    return import_training(svc.repo, path)
-
-                imported = _act(apply)
+                imported = _act(import_training, svc.repo, path, preview=result)
                 if imported is not None:
                     st.write(imported)
         output = st.text_input(
@@ -1277,9 +1272,12 @@ def _exchange(svc):
         )
         format = st.selectbox("导出格式", ["json", "csv"], key="training_export_format")
         if st.button("导出全部训练", key="training_export_all"):
-            exported = _act(export_training, svc.repo, output, format=format)
+            summary = {}
+            exported = _act(export_training, svc.repo, output, format=format, summary=summary)
+            if summary.get("blocked"):
+                st.warning(f"以下场次未导出 {summary['blocked']}")
             if exported:
-                st.success(f"已导出到 {exported}")
+                st.success(f"可导出的场次已保存到 {exported}")
 
 
 def _legacy_history(svc):

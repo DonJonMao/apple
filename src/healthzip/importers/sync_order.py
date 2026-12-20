@@ -26,9 +26,21 @@ class Change:
 class Delivery:
     location: str | None
     ordered: bool
-    append: bool = False
     confirmation: str | None = None
-    local_file: bool = False
+    stream: str | None = None
+    filename: str | None = None
+    seen_paths: frozenset[str] = frozenset()
+
+    def follows(self, head):
+        if not self.ordered or not head.stream:
+            return False
+        if self.filename and self.filename == head.origin:
+            return True
+        if self.stream != head.stream:
+            return False
+        # The API has one ordered stream per (kind, source). A folder may
+        # advance across files only in the declared order within this scan.
+        return self.filename is None or head.origin in self.seen_paths
 
 
 @dataclass(frozen=True)
@@ -40,6 +52,8 @@ class Decision:
 
 
 def validate_event(record):
+    if "sync_version" in record and record["sync_version"] is None:
+        return "invalid_sync_version"
     if not ({"sync_event_id", "sync_previous_event_id"} & record.keys()):
         return None
     identity, previous = record.get("sync_event_id"), record.get("sync_previous_event_id")
@@ -54,13 +68,18 @@ def validate_event(record):
     return None
 
 
-def _version_decision(repo, change):
+def _version_decision(repo, change, delivery):
     version = change.version
     if version is not None and (type(version) is not int or not 0 <= version < 2**63):
         return Decision("invalid_sync_version")
-    last = repo.one("SELECT sync_version,record_digest FROM ingest_event "
-                    "WHERE entity_key=? AND status='processed' AND sync_version IS NOT NULL "
-                    "ORDER BY sync_version DESC LIMIT 1", (change.key,))
+    # A same-version review can itself change the selected head. Select its
+    # last mutation, ignoring later delivery attempts. A first tombstone has
+    # no physical effect and is represented by the first duplicate receipt.
+    last = repo.one("""SELECT sync_version,record_digest,id FROM ingest_event
+        WHERE entity_key=? AND status='processed' AND sync_version IS NOT NULL
+        AND event_kind NOT IN ('stale','kept')
+        ORDER BY sync_version DESC, CASE WHEN event_kind='duplicate' THEN id ELSE -id END
+        LIMIT 1""", (change.key,))
     if last is None:
         return None
     if version is None:
@@ -68,24 +87,33 @@ def _version_decision(repo, change):
     if version < last[0]:
         return Decision("stale")
     if version == last[0]:
-        return Decision("duplicate" if last[1] == change.content else "same_version_conflict")
+        if last[1] == change.content:
+            return Decision("duplicate")
+        current = f"version/{version}/{last[2]}"
+        return _review(repo, change, current, delivery, "same_version_conflict")
     return Decision()
 
 
-def _review(change, current, delivery):
-    token = stable_fingerprint(["confirm-sync", change.key, current, change.content, change.version])
-    if delivery.confirmation != token:
-        return Decision("unknown_sync_order", current, confirmation=token)
-    return None
+def _review(repo, change, current, delivery, reason="unknown_sync_order"):
+    token = stable_fingerprint(["sync-review-v2", repo.workspace_uuid, repo.activation_id,
+                                change.key, current, change.content, change.version])
+    if delivery.confirmation == "keep:" + token or repo.one(
+        """SELECT 1 FROM ingest_event WHERE entity_key=? AND event_kind='kept'
+           AND json_extract(review_json,'$.confirmation')=? LIMIT 1""", (change.key, token)
+    ):
+        return Decision("kept", current, confirmation=token)
+    if delivery.confirmation == token:
+        return Decision(current=current, confirmation=token)
+    return Decision(reason, current, confirmation=token)
 
 
 def decide(repo, source_id, source_kind, change, delivery):
-    versioned = _version_decision(repo, change)
+    versioned = _version_decision(repo, change, delivery)
     if versioned is not None:
         return versioned
     key, digest = change.key, change.content
     head = receipts.current(repo, source_id, key)
-    if head is None and (delivery.location or change.event_id):
+    if head is None and (delivery.location or change.event_id or change.version is not None):
         head = receipts.legacy_anchor(repo, source_id, source_kind, change.table, key, change.data)
     current = head.event_id if head else None
 
@@ -103,30 +131,29 @@ def decide(repo, source_id, source_kind, change, delivery):
     if head and head.explicit:
         return Decision("missing_sync_event", current)
     if change.version is not None:
-        # The first numeric version cannot establish that it follows a
-        # legacy fact received through a different channel.
-        if head and delivery.location and not delivery.ordered:
-            return _review(change, current, delivery) or Decision()
-        return Decision()
+        # A first number is not evidence of continuity with unversioned history.
+        return _review(repo, change, current, delivery) if head else Decision()
 
-    # Legacy synchronous API calls are submitted in order. Files and HTTP
-    # retries cannot claim that contract merely by reaching us later.
-    if head and delivery.location:
+    confirmation = None
+    if head:
         if digest == head.digest:
             return Decision("duplicate", current)
-        replay = receipts.seen(repo, source_id, key, digest, delivery.location)
-        ordered = delivery.ordered and (head.origin == delivery.location or not replay)
-        if not ordered and (not delivery.append or replay):
-            if replay or receipts.seen(repo, source_id, key, digest):
-                return Decision("duplicate", current)
-            pending = _review(change, current, delivery)
-            if pending:
-                return pending
+        # A crash may leave already committed lines before the saved cursor.
+        # An explicitly ordered append may revisit a value at a *new* offset.
+        is_retry = (delivery.filename and delivery.location != delivery.filename
+                    and receipts.seen(repo, source_id, key, digest, delivery.location))
+        if not delivery.follows(head) or is_retry:
+            replay = receipts.seen(repo, source_id, key, digest)
+            review = _review(repo, change, current, delivery, "duplicate" if replay else "unknown_sync_order")
+            if review.reason:
+                return review
+            confirmation = review.confirmation
     identity = receipts.LEGACY_PREFIX + stable_fingerprint([key, current, digest])
-    return Decision(current=current, accept=identity)
+    return Decision(current=current, accept=identity, confirmation=confirmation)
 
 
 GUIDANCE = {
+    "duplicate": "此内容曾经接收，重放未改变现值。如确需再次采用或恢复，请核对后使用核对码。",
     "unknown_sync_order": "请核对本机和传入内容。确需采用传入变更时，将核对码填入设置后重扫，或用 --confirm-change 指定该码。",
     "missing_sync_predecessor": "先导入所缺的前一事件，再重试本条。请保留原事件标识。",
     "sync_predecessor_conflict": "来源历史已分叉。请核对两边记录后用新事件提交，前一事件填写本机当前事件。",

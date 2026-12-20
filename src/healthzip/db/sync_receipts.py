@@ -31,6 +31,7 @@ class Head:
     event_id: str
     digest: str | None
     origin: str | None
+    stream: str | None = None
 
     @property
     def explicit(self):
@@ -53,7 +54,7 @@ def remember(repo, source_id, ingest_id, event_id, previous_event_id):
 def seen(repo, source_id, key, digest, origin=None):
     query = """SELECT 1 FROM ingest_event e JOIN import_batch b ON b.id=e.batch_id
                WHERE e.entity_key=? AND e.source_id=? AND e.status='processed'
-                 AND e.record_digest=?"""
+                 AND e.record_digest=? AND e.event_kind<>'kept'"""
     params = (key, source_id, digest)
     if origin is not None:
         query += " AND b.source_ref=?"
@@ -63,7 +64,7 @@ def seen(repo, source_id, key, digest, origin=None):
 
 def current(repo, source_id, key):
     # Ignore delivery-only receipts, especially old files re-read after deletion.
-    row = repo.one("""SELECT e.id,e.record_digest,r.event_id,b.source_ref
+    row = repo.one("""SELECT e.id,e.record_digest,r.event_id,b.file_name,e.stream_key
         FROM ingest_event e JOIN import_batch b ON b.id=e.batch_id
         LEFT JOIN sync_event_receipt r ON r.ingest_event_id=e.id
         WHERE e.entity_key=? AND e.source_id=? AND e.status='processed'
@@ -72,14 +73,14 @@ def current(repo, source_id, key):
     if row is None:
         # A pre-migration deletion that preceded its first observation was
         # reported as "duplicate". It still protects against late deliveries.
-        row = repo.one("""SELECT e.id,e.record_digest,NULL,b.source_ref
+        row = repo.one("""SELECT e.id,e.record_digest,NULL,b.file_name,e.stream_key
             FROM ingest_event e JOIN import_batch b ON b.id=e.batch_id
             WHERE e.entity_key=? AND e.source_id=? AND e.status='processed'
               AND e.event_kind='duplicate' AND e.record_digest=?
             ORDER BY e.id LIMIT 1""", (key, source_id, stable_fingerprint(["deleted", None])))
     if row is not None:
         identity = row[2] or LEGACY_PREFIX + stable_fingerprint([key, row[0], row[1]])
-        return Head(identity, row[1], row[3])
+        return Head(identity, row[1], row[3], row[4])
     return None
 
 

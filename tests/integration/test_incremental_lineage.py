@@ -48,7 +48,13 @@ def test_renamed_legacy_unit_cannot_revert_a_later_change(tmp_path, ext, workout
     write(first, payload(80, workout=workout))
     with closing(Repository(tmp_path / "db")) as repo:
         sync_folder(tmp_path, repo)
-        import_json_payload(payload(replacement, workout=workout), repo, source_name="phone_export")
+        # Crossing from a file to a direct call now requires an explicit handover.
+        change = payload(replacement, workout=workout)
+        pending = import_json_payload(change, repo, source_name="phone_export")
+        assert pending.errors == ["unknown_sync_order"]
+        approved = import_json_payload(change, repo, source_name="phone_export",
+                                       confirm_change=pending.conflicts[0]["confirm_change"])
+        assert approved.updated + approved.deleted == 1
         before = repo.one("SELECT count(*) FROM source_revision")[0]
     moved = first.rename(tmp_path / f"renamed.{ext}")
     # Repacking changes the whole payload and byte offset, not the observation.
@@ -265,7 +271,11 @@ def test_retry_does_not_convert_an_http_replay_into_an_ordered_local_command(tmp
 
         assert push(80, "first.json").new == 1
         assert push(90, "inbox.json").errors == ["unknown_sync_order"]
-        import_json_payload(payload(None), repo, source_name="phone")
+        pending = import_json_payload(payload(None), repo, source_name="phone")
+        assert pending.errors == ["unknown_sync_order"]
+        approved = import_json_payload(payload(None), repo, source_name="phone",
+                                       confirm_change=pending.conflicts[0]["confirm_change"])
+        assert approved.deleted == 1
         assert push(80, "another.json").duplicate == 1
         assert not active(repo)
 

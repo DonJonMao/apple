@@ -91,6 +91,9 @@ def test_jsonl_reads_only_complete_lines_and_resumes(tmp_path):
 
     path.write_text(first_line + json.dumps(_payload(61), ensure_ascii=False) + "\n", encoding="utf-8")
     results = import_jsonl_file(path, repo, source_name="jsonl")
+    assert results[0].errors == ["unknown_sync_order"]
+    assert repo.one("SELECT last_offset FROM sync_file")[0] == len(first_line.encode("utf-8"))
+    results = import_jsonl_file(path, repo, source_name="jsonl", ordered=True)
     assert sum(item.updated for item in results) == 1
     assert sum(item.duplicate for item in results) == 1
     assert repo.one(

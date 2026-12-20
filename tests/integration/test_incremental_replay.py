@@ -77,10 +77,13 @@ def test_rechecking_old_jsonl_does_not_resurrect_deleted_record(tmp_path, reason
                           source_kind="health_auto_export", rescan=reason == "rescan")
         assert active(repo) == []
         assert repo.one("SELECT COUNT(*) FROM source_revision")[0] == before
-        # An appended payload at a new position is a new event, even when byte identical.
+        # A different byte offset cannot prove that the source intended to restore.
         with first.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"samples": [sample(80)]}) + "\n")
-        sync_folder(tmp_path, repo)
+        replay = sync_folder(tmp_path, repo)
+        assert active(repo) == []
+        token = replay["batches"][-1]["conflicts"][0]["confirm_change"]
+        assert sync_folder(tmp_path, repo, confirm_change=token)["status"] == "completed"
         assert active(repo) == [("phone_export:x", 80)]
 
 
@@ -134,13 +137,21 @@ def test_jsonl_legacy_receipts_only_cover_previously_seen_lines(tmp_path):
         # Existing installations stored the path without the line position.
         with repo.transaction():
             repo.conn.execute("UPDATE import_batch SET source_ref=file_name")
-        import_json_payload({"deleted": [{"id": "x"}]}, repo, source_name="watch",
-                            source_kind="health_auto_export_jsonl")
+        change = {"deleted": [{"id": "x"}]}
+        source = dict(source_name="watch", source_kind="health_auto_export_jsonl")
+        pending = import_json_payload(change, repo, **source)
+        assert pending.invalid == 1
+        approved = import_json_payload(change, repo, **source, confirm_change=pending.conflicts[0]["confirm_change"])
+        assert approved.deleted == 1
         assert [r.duplicate for r in scan()] == [1, 1]
         assert active(repo) == []
         with first.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"samples": [sample(79)]}) + "\n")
-        assert scan()[-1].new == 1
+        repeated = scan()
+        assert not repeated[-1].new and active(repo) == []
+        confirmation = repeated[-1].conflicts[0]["confirm_change"]
+        restored = import_jsonl_file(first, repo, source_name="watch", confirm_change=confirmation)
+        assert sum(r.new for r in restored) == 1
         assert active(repo) == [("watch:x", 79)]
 
 

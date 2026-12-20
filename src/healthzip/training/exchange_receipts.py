@@ -83,6 +83,7 @@ class _Sources:
 
     histories: dict
     native: dict = field(default_factory=dict)
+    origin: dict = field(default_factory=dict)
 
     def edges(self, key, row):
         return self.histories.get(key, row.get("source_bases"))
@@ -135,7 +136,9 @@ class _Revision:
             self.event_id = self.sync["event_id"]
         # Pre-upgrade hashes did not bind event identity. They still suppress
         # duplicate snapshots, but cannot authorize a different replacement.
-        self.raw = {"record": row, "transport": name}
+        self.raw = {"record": row, "transport": name,
+                    "origin": {k: bases.origin.get(k) for k in ("workspace_uuid", "activation_id")},
+                    "upstream": bases.origin.get("receipts", {}).get(key)}
         self.state = self._state()
 
     def _state(self):
@@ -197,7 +200,7 @@ class _Revision:
                              if pending and self.previous else None if pending else self.digest),
             "decision": "pending" if pending else "applied",
         }
-        self.svc.conn.execute(
+        self.svc._require_one(self.svc.conn.execute(
             "INSERT INTO training_import_record(source_name,source_uuid,source_revision,"
             "payload_hash,local_uuid,local_revision,raw_json,imported_at) VALUES(?,?,?,?,?,?,?,?) "
             "ON CONFLICT(source_name,source_uuid) DO UPDATE SET source_revision=excluded.source_revision,"
@@ -206,7 +209,7 @@ class _Revision:
             (self.name, self.key, self.revision, self.digest, self.key,
              self.base if pending else current["revision"],
              json_text({**self.raw, "sync": progress}), timestamp()),
-        )
+        ))
 
 
 def _record_decision(svc, conflict, choice, current):
@@ -237,7 +240,7 @@ def _record_decision(svc, conflict, choice, current):
         raw["sync"]["applied_revision"] = row["source_revision"]
         raw["sync"]["applied_hash"] = row["payload_hash"]
         raw["sync"]["applied_tip"] = raw["sync"].get("tip")
-    svc.conn.execute(
+    svc._require_one(svc.conn.execute(
         "UPDATE training_import_record SET raw_json=?,local_revision=? WHERE source_name=? AND source_uuid=?",
         (json_text(raw), baseline, row["source_name"], key),
-    )
+    ))

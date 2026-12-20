@@ -173,11 +173,19 @@ def insert_apple_workout(repo, batch, data):
     if not repo.conn.in_transaction:
         repo.conn.begin_write()
     identity = workout_identity(data)
-    candidates = repo.rows(
-        """SELECT * FROM workout WHERE source_kind='apple_zip'
-                             AND logical_key=? AND record_status='active'""",
+    records = repo.rows(
+        """SELECT * FROM workout WHERE source_kind='apple_zip' AND logical_key=?""",
         (data["logical_key"],),
     )
+    # Repacked archives may carry a pre-upgrade fingerprint. Keep children
+    # attached to the rejected original rather than creating a new candidate.
+    for archived in records:
+        if (archived["record_status"] in ("superseded", "pending_review")
+                and archived["metadata_json"] == data["metadata_json"]
+                and archived["source_version"] == data["source_version"]
+                and workout_identity(archived) == identity):
+            return archived["id"], False, None
+    candidates = [r for r in records if r["record_status"] == "active"]
     matches = [c for c in candidates if identity == workout_identity(c)]
     if not matches:
         matches = [

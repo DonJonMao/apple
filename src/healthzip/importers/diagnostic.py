@@ -2,6 +2,8 @@
 
 
 def diagnose(conn):
+    from healthzip.db.apple_intervals import interval_groups
+
     duplicate, unresolved, no_owner = [], [], []
     for table in ("health_sample", "workout"):
         rows = conn.execute(f"""
@@ -18,9 +20,12 @@ def diagnose(conn):
     failed = [dict(batch_id=r[0], status=r[1], invalid=r[2]) for r in conn.execute(
         "SELECT id,status,records_invalid FROM import_batch WHERE source_kind<>'apple_zip' AND status<>'completed'"
     )]
+    intervals = interval_groups(conn.execute("""SELECT * FROM workout WHERE source_kind='apple_zip'
+            AND record_status IN ('active','pending_review') ORDER BY id"""))
     return {
         "confirmed": {"duplicate_active_identities": duplicate},
-        "needs_review": {"ambiguous_logical_keys": unresolved, "incomplete_batches": failed},
+        "needs_review": {"ambiguous_logical_keys": unresolved, "incomplete_batches": failed,
+                         "workout_intervals": [[r["id"] for r in group] for group in intervals]},
         "not_recoverable": {"missing_origin": no_owner,
                             "limits": "缺原始文件或上游版本时，无法仅凭当前值确认历史覆盖、删除或先后顺序。"},
     }

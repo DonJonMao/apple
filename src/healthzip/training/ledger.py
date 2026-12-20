@@ -624,7 +624,7 @@ class TrainingLedger:
                 raise TrainingError("找不到此冲突")
             if conflict.get("resolved_by_event_id"):
                 raise TrainingError("此冲突已解决，请重新核对电脑端的记录")
-            if choice not in {"keep_current", "apply_proposed", "merge_explicit"}:
+            if choice not in {"keep_current", "apply_proposed", "merge_explicit", "keep_both"}:
                 raise TrainingError("请明确选择冲突解决方式")
             kind, entity = conflict["entity_type"], conflict["entity_id"]
             # A pending row is a projection of exactly one immutable event.
@@ -639,6 +639,11 @@ class TrainingLedger:
             if (not event or _uuid(conflict["event_id"], "conflict") != conflict_id
                     or (conflict["current"] or {}).get("revision") != conflict["current_revision"]):
                 raise TrainingError("冲突与原始事件不一致，请重新核对")
+            if choice == "keep_both" and (
+                event["action"] != "import_session_revision"
+                or not conflict["proposed"].get("source_structure", {}).get("branch_review")
+            ):
+                raise TrainingError("仅分叉替换动作可以同时保留")
             if choice == "merge_explicit" and event["action"] not in {
                 "edit_set", "edit_legacy_set", "update_session", "update_set_target",
             }:
@@ -687,10 +692,12 @@ class TrainingLedger:
                 if event["action"] == "import_session_revision":
                     from .exchange import _apply_session_revision
 
-                    if (choice != "apply_proposed" or current["revision"] != conflict["current_revision"]
+                    if (choice not in {"apply_proposed", "keep_both"} or current["revision"] != conflict["current_revision"]
                             or self.child_digest(current["id"]) != selected["child_digest"]):
                         raise TrainingError("场次或子项已变化，请保留本地并重新核对")
-                    result = _apply_session_revision(self, entity, selected, child_id)
+                    result = _apply_session_revision(
+                        self, entity, selected, child_id, keep_both=choice == "keep_both",
+                    )
                 elif kind == "session" and event["action"] == "update_session":
                     result = self.update_session(
                         entity, selected, base_revision=current["revision"], event_id=child_id

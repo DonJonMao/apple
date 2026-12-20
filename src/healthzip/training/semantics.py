@@ -8,6 +8,37 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any, Optional
 
+ACTUAL_FIELDS = (
+    "completion_state",
+    "set_type",
+    "load_value",
+    "load_unit",
+    "reps",
+    "rir",
+    "rir_qualifier",
+    "rpe",
+    "rpe_scale",
+    "duration_s",
+    "distance_m",
+    "body_mass_kg",
+    "added_load_kg",
+    "assistance_value",
+    "stop_reason",
+    "started_at",
+    "ended_at",
+    "rest_recorded_s",
+    "rest_recorded_method",
+    "pain_flag",
+    "quality_note",
+    "quality_status",
+    "notes",
+    "relation_kind",
+    "relation_group_id",
+    "parent_set_uuid",
+    "reference_set",
+    "set_number",
+)
+
 LOAD_BASES = {
     "unknown",
     "external_total_kg",

@@ -45,6 +45,10 @@ def import_feedback(result, *, sync=False):
             breakdown += "同场运动的距离或时长有分歧。场次只计一次，请在运动记录中核对。"
         if energy.get("measurement_updated"):
             breakdown += "已保存同场运动的测量修订，场次未重复计算。"
+        if energy.get("interval_corrected"):
+            breakdown += "同一运动有时间修订，已按来源版本保留最新记录。"
+        if energy.get("interval_pending"):
+            breakdown += "同一标识有不同时间记录，核对前不汇总。请在导入与同步中核对对应记录。"
         if energy.get("pending"):
             breakdown += "导入时运动能量有分歧或单位、数值不明，核对前暂不汇总。请在「训练 → 运动记录」中选择对应日期核对。"
     if result.get("status") == "already_imported":
@@ -56,6 +60,8 @@ def import_feedback(result, *, sync=False):
 
     added, duplicate = total("new", "records_inserted"), total("duplicate", "records_deduplicated")
     updated, deleted = total("updated", "records_updated"), total("deleted")
+    if total("kept"):
+        breakdown += f"已按核对结果保留本机记录 {total('kept')} 条。"
     seen, skipped = total("records_seen"), total("records_skipped")
     issues = total("invalid", "errors_count") + len(result.get("errors") or [])
     failed = issues or result.get("status") in {"partial_failed", "failed"}
@@ -112,6 +118,10 @@ def import_summary(result, *, sync=False):
     getattr(st, style)(("增量同步 · " if sync else "Apple Health · ") + message)
     if not sync:
         return
+    if result.get("errors"):
+        st.warning("以下文件未读完，请核对错误行的字段、嵌套结构和完整性，然后重新扫描。")
+        for error in result["errors"][:20]:
+            st.text(error)
     for batch in result.get("batches", []):
         if not batch.get("conflicts"):
             continue
@@ -122,9 +132,12 @@ def import_summary(result, *, sync=False):
                 if "current" in conflict:
                     st.text(f"本机　{conflict['current']}\n传入　{conflict['incoming']}")
                 st.json({k: v for k, v in conflict.items()
-                         if k not in {"guidance", "confirm_change", "current", "incoming"} and v is not None})
+                         if k not in {"guidance", "confirm_change", "keep_current", "current", "incoming"} and v is not None})
                 if conflict["confirm_change"]:
+                    st.caption("采用传入变更")
                     st.code(conflict["confirm_change"], language=None)
+                    st.caption("保留本机记录并完成核对")
+                    st.code(conflict["keep_current"], language=None)
 
 
 def _open_pending_energy(day, target):
@@ -271,6 +284,7 @@ def render_settings():
                 _pending_energy_link(repo, zone_name)
             finally:
                 repo.close()
+    _review_intervals()
     with st.form("incremental_sync"):
         folder = st.text_input("手机增量同步目录（JSON/JSONL）", "")
         source = st.text_input("同步来源名称", "phone_export")
@@ -292,6 +306,36 @@ def render_settings():
                 repo.close()
     if results.get("sync"):
         import_summary(results["sync"], sync=True)
+
+
+def _review_intervals():
+    from contextlib import closing
+
+    from healthzip.db.apple_intervals import pending_intervals, resolve_interval
+
+    database = Path(st.session_state["database_path"])
+    if not database.is_file():
+        return
+    with closing(Repository(database, expected_activation=st.session_state.get("activation_id"))) as repo:
+        for review in pending_intervals(repo):
+            st.warning("同一运动标识的起止时间有分歧。请对照原件核对后选择计入的场次，其余版本保留供复核。")
+            labels = {}
+            for row in review["rows"]:
+                labels[row["id"]] = (
+                    f"记录 {row['id']} · {row['source_name'] or '来源未注明'} · {row['device'] or '设备未注明'}"
+                    f" · {row['start_utc']} 至 {row['end_utc']} · {row['activity_type']}"
+                    f" · {row['energy_value'] if row['energy_value'] is not None else '能量未定'} {row['energy_unit'] or ''}"
+                )
+            token = review["token"]
+            choice = st.radio("计入哪一场运动", list(labels), format_func=labels.get,
+                              index=None, key="interval:" + token)
+            if st.button("确认运动时间版本", disabled=choice is None, key="accept_interval:" + token):
+                try:
+                    resolve_interval(repo, token, choice)
+                except ValueError:
+                    st.warning("运动记录已变化，请刷新并重新核对。")
+                else:
+                    st.rerun()
 
 
 def _render_model_settings():

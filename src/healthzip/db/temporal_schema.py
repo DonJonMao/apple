@@ -198,6 +198,10 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
     # resolution below. Newer tombstones/date/type corrections still win.
     index = " INDEXED BY source_revision_type_window" if canonical_types else ""
     candidate = "SELECT DISTINCT record_id FROM source_revision" + index + " WHERE " + " AND ".join(clauses)
+    check_intervals = table == "workout" and not include_deleted
+    if check_intervals and start is not None:
+        candidate += """ UNION SELECT value FROM json_each(
+            (SELECT value FROM schema_meta WHERE key='legacy_interval_ids'))"""
     query_started = perf_counter()
     visible = source_publication_time(repo.conn)
     rows = repo.rows(f"SELECT revision_id,record_id,{visible} AS available_at,payload_json,temporal_provenance FROM source_revision "
@@ -206,6 +210,7 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
                      (table, *args, cutoff_time))
     query_finished = perf_counter()
     output = []
+    outside = []
     seen = set()
     for row in rows:
         if row["available_at"] is None or when(row["available_at"]) > cutoff or row["record_id"] in seen:
@@ -223,6 +228,8 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
                 continue
             first, last = when(event_start), when(event_end)
             if not (start <= last < end or (last > start and first < end)):
+                if check_intervals:
+                    outside.append(payload)
                 continue
         payload["available_at"] = row["available_at"]
         payload["temporal_provenance"] = row["temporal_provenance"]
@@ -233,6 +240,9 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
         timings["sqlite_query_ms"] = timings.get("sqlite_query_ms", 0) + (query_finished - query_started) * 1000
         timings["revision_decode_ms"] = timings.get("revision_decode_ms", 0) + (perf_counter() - query_finished) * 1000
         timings["candidate_revision_rows"] = timings.get("candidate_revision_rows", 0) + len(rows)
+    if check_intervals:
+        from .apple_intervals import confirmed_intervals
+        return confirmed_intervals(output, outside)
     return output
 
 

@@ -104,6 +104,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("training-import", help="预览或导入v1.3训练JSON/CSV，保留未知及修订冲突")
     s.add_argument("path")
     s.add_argument("--preview", action="store_true")
+    s.add_argument("--confirm-preview", help="核对 --preview 列出的原组和当前工作区后填入核对码")
     s.add_argument("--source", default="training_file")
     s = sub.add_parser("training-export-all", help="导出v1.3训练交换文件")
     s.add_argument("output")
@@ -135,8 +136,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         _dump(inspect_zip(args.zip_path).as_dict())
         return 0
     if args.command == "training-import" and args.preview:
-        from healthzip.training.exchange import preview_import
-        _dump(preview_import(args.path))
+        from contextlib import closing
+
+        from healthzip.training.exchange import import_review_code, preview_import
+
+        target = args.db_path or (workspace.active() or {}).get("path")
+        if target:
+            with closing(Repository(target, read_only=True)) as reader:
+                preview = preview_import(args.path, repo=reader)
+                _dump({**preview, "confirm_preview": import_review_code(preview)})
+        else:
+            _dump(preview_import(args.path))
         return 0
     state = workspace.active()
     if not state and not args.db_path:
@@ -177,20 +187,30 @@ def main(argv: Optional[List[str]] = None) -> int:
             else:
                 _dump(result)
         elif args.command == "training-import":
-            from healthzip.training.exchange import import_training
-            _dump(import_training(repo, args.path, source_name=args.source))
+            from healthzip.training.exchange import (
+                import_review_code,
+                import_training,
+                preview_import,
+            )
+
+            reviewed = None
+            if args.confirm_preview:
+                reviewed = preview_import(args.path, repo=repo)
+                if import_review_code(reviewed) != args.confirm_preview:
+                    raise ValueError("导入核对码已失效，请重新预览")
+            _dump(import_training(repo, args.path, source_name=args.source, preview=reviewed))
         elif args.command == "training-export-all":
             from healthzip.training.exchange import export_training
-            print(export_training(repo, args.output, session_ids=args.session, format=args.format))
+            summary = {}
+            path = export_training(repo, args.output, session_ids=args.session, format=args.format, summary=summary)
+            if summary["blocked"]:
+                _dump({"output": str(path), **summary})
+            else:
+                print(path)
         elif args.command == "training-export":
-            from pathlib import Path
+            from healthzip.training.exchange import export_training
 
-            from healthzip.training.service import TrainingService
-            result = TrainingService(repo).export_session(args.session_id)
-            out = Path(args.output)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str))
-            print(out)
+            print(export_training(repo, args.output, session_ids=[args.session_id], format="json", single=True))
         elif args.command == "import-apple":
             _dump(
                 import_apple_zip(

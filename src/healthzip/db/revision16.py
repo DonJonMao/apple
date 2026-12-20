@@ -18,6 +18,15 @@ def condition_version(conn, row, source):
 
 
 def migrate(conn):
+    from .apple_intervals import interval_groups
+
+    # Keep the small set of pre-upgrade overlaps discoverable even when
+    # a corrected timestamp moves the other version outside the query.
+    groups = interval_groups(conn.execute("""SELECT * FROM workout
+        WHERE source_kind='apple_zip' AND record_status='active'"""))
+    if groups:
+        conn.execute("INSERT OR IGNORE INTO schema_meta(key,value) VALUES('legacy_interval_ids',?)",
+                     (json.dumps([r["id"] for group in groups for r in group]),))
     for key in ("workspace_uuid", "activation_id"):
         conn.execute("INSERT OR IGNORE INTO schema_meta(key,value) VALUES(?,?)", (key, str(uuid4())))
     for table, fields in (

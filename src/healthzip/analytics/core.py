@@ -181,6 +181,8 @@ def workout_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
         dict(r)
         for r in repo.rows("SELECT * FROM workout WHERE record_status='active' ORDER BY local_date")
     ]
+    from healthzip.db.apple_intervals import confirmed_intervals
+    rows = confirmed_intervals(rows)
     by_week: dict[str, dict[str, Any]] = {}
     for r in rows:
         try:

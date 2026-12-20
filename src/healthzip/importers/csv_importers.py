@@ -39,7 +39,11 @@ def _bool(value: Optional[str]) -> int:
 
 
 def import_strength_csv(path: Union[str, Path], repo: Repository) -> dict[str, Any]:
-    rows, fields = _read(path)
+    return import_strength_rows(*_read(path), repo)
+
+
+def import_strength_rows(rows, fields, repo: Repository) -> dict[str, Any]:
+    """Apply the same legacy CSV snapshot that was parsed and reviewed."""
     _required(fields, {"reps"})
     if not ({"date", "datetime"} & set(fields)):
         raise CSVImportError("missing date or datetime column")

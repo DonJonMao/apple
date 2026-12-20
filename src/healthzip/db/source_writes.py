@@ -53,3 +53,21 @@ def update_apple_workout(conn, workout_id, **fields):
     )
     if changed.rowcount != 1:
         raise ValueError("stale_apple_workout")
+
+
+def set_apple_interval_status(conn, row, status):
+    """Keep a Workout and its own child observations in the same visibility class."""
+    old = row["record_status"]
+    if old == status:
+        return
+    if (not conn.in_transaction or old not in {"active", "pending_review"}
+            or status not in {"active", "pending_review", "superseded"}):
+        raise ValueError("invalid_workout_interval_transition")
+    changed = conn.execute("""UPDATE workout SET record_status=?
+        WHERE id=? AND fingerprint=? AND source_kind='apple_zip' AND record_status=?""",
+        (status, row["id"], row["fingerprint"], old))
+    if changed.rowcount != 1:
+        raise ValueError("stale_workout_interval")
+    for table in ("workout_statistic", "workout_event"):
+        conn.execute(f"UPDATE {table} SET record_status=? WHERE workout_id=? AND record_status=?",
+                     (status, row["id"], old))

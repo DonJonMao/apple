@@ -11,7 +11,8 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from healthzip.db.apple_measurements import reviews, statistic_decision
+from healthzip.db.apple_intervals import confirmed_intervals
+from healthzip.db.apple_measurements import reviews, statistic_decision, trusted_id
 from healthzip.db.apple_workouts import eligible_energy_statistic, energy_review
 from healthzip.normalize import normalize_value, parse_number
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
@@ -130,7 +131,8 @@ def workout_inventory(repo, timezone_name="Asia/Shanghai"):
                           "sum_value": item["sum_value"], "unit": item["statistic_unit"]})
     workspace = repo.path.resolve()
     output, undated = [], 0
-    for workout, stats in grouped.values():
+    for workout in confirmed_intervals([w for w, _ in grouped.values()]):
+        stats = grouped[workout["id"]][1]
         start = _instant(workout["start_utc"])
         if start is None:
             undated += 1
@@ -398,6 +400,11 @@ def _completed_workouts(revisions, window, *, source_filter, modalities=None):
     completed = []
     for (modality, _, _), rows in sorted(candidates.items()):
         selected = [row for row in rows if row.get("source_name") in source_filter] if source_filter else rows
+        if len(rows) > 1 and len({(r.get("source_name"), r.get("device")) for r in rows}) == 1:
+            ids = [trusted_id(r) if r.get("source_kind") == "apple_zip" else None for r in rows]
+            if all(ids) and len(set(ids)) == len(rows):
+                completed.extend((modality, [row], False) for row in selected)
+                continue
         if selected:
             completed.append((modality, selected, len(rows) > 1))
     return completed, exclusions

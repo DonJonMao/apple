@@ -70,6 +70,8 @@ OWNERS = {
     },
     "db/source_writes.py": {
         ("apply_weight_status", "UPDATE", "health_sample"),
+        ("set_apple_interval_status", "UPDATE", "workout"),
+        ("set_apple_interval_status", "UPDATE", "?"),
         ("retire_incremental", "UPDATE", "?"),
         ("update_apple_workout", "UPDATE", "workout"),
     },

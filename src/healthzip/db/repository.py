@@ -586,10 +586,12 @@ class Repository:
         entity_key: Optional[str] = None,
         sync_version: Optional[int] = None,
         record_digest: Optional[str] = None,
+        stream_key: Optional[str] = None,
+        review_json: Optional[str] = None,
     ) -> int:
         cur = self.conn.execute(
-            "INSERT INTO ingest_event(source_id,batch_id,upstream_id,event_kind,payload_hash,received_at,status,error,entity_key,sync_version,record_digest) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO ingest_event(source_id,batch_id,upstream_id,event_kind,payload_hash,received_at,status,error,entity_key,sync_version,record_digest,stream_key,review_json) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 source_id,
                 batch_id,
@@ -602,6 +604,8 @@ class Repository:
                 entity_key,
                 sync_version,
                 record_digest,
+                stream_key,
+                review_json,
             ),
         )
         return int(cur.lastrowid)
@@ -636,7 +640,8 @@ class Repository:
 
     def insert_workout_stat(self, workout_id: int, data: dict[str, Any]) -> None:
         self.conn.execute(
-            "INSERT INTO workout_statistic(workout_id,raw_type,statistic_start,statistic_end,average_value,minimum_value,maximum_value,sum_value,unit,metadata_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO workout_statistic(workout_id,raw_type,statistic_start,statistic_end,average_value,minimum_value,maximum_value,sum_value,unit,metadata_json,record_status) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,(SELECT record_status FROM workout WHERE id=?))",
             (
                 workout_id,
                 data.get("raw_type"),
@@ -648,18 +653,21 @@ class Repository:
                 data.get("sum"),
                 data.get("unit"),
                 _json(data.get("metadata", {})),
+                workout_id,
             ),
         )
 
     def insert_workout_event(self, workout_id: int, data: dict[str, Any]) -> None:
         self.conn.execute(
-            "INSERT INTO workout_event(workout_id,event_type,event_date,duration_seconds,metadata_json) VALUES(?,?,?,?,?)",
+            "INSERT INTO workout_event(workout_id,event_type,event_date,duration_seconds,metadata_json,record_status) "
+            "VALUES(?,?,?,?,?,(SELECT record_status FROM workout WHERE id=?))",
             (
                 workout_id,
                 data.get("type"),
                 data.get("date"),
                 data.get("duration"),
                 _json(data.get("metadata", {})),
+                workout_id,
             ),
         )
 

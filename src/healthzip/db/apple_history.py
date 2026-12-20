@@ -248,7 +248,7 @@ def append_children(repo, workout_id, workout):
         existing = Counter(
             _child_identity(table, row)
             for row in repo.rows(
-                f"SELECT * FROM {table} WHERE workout_id=? AND record_status='active'",
+                f"SELECT * FROM {table} WHERE workout_id=? AND record_status IN ('active','pending_review','superseded')",
                 (workout_id,),
             )
         )

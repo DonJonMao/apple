@@ -1,21 +1,20 @@
 """Versioned private training exchange, preview, idempotence and source revisions.
 
-JSON preserves the complete canonical snapshots and source audit trail. CSV has
-human-editable actual-value columns and explicit JSON columns for condition and
-plan snapshots. Legacy CSV follows the original importer, retaining unknown load
-semantics rather than guessing from a display name.
+Resolve a complete, versioned session in one writer transaction. The two
+encodings share the same candidate graph, provenance and destination checks.
 """
 
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
+import warnings
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from .exchange_history import source_bases
+from .exchange_codec import FORMAT, LEGACY, VERSION, publish, read_document, seal
+from .exchange_history import digest, source_bases
 from .exchange_receipts import (
     _id,
     _import_record,
@@ -25,39 +24,8 @@ from .exchange_receipts import (
     record_legacy,
 )
 from .ontology import validate_scoped_goals
-from .semantics import TrainingError, json_text, timestamp
+from .semantics import ACTUAL_FIELDS, TrainingError, json_text, timestamp
 from .service import TrainingService
-
-ACTUAL_FIELDS = (
-    "completion_state",
-    "set_type",
-    "load_value",
-    "load_unit",
-    "reps",
-    "rir",
-    "rir_qualifier",
-    "rpe",
-    "rpe_scale",
-    "duration_s",
-    "distance_m",
-    "body_mass_kg",
-    "added_load_kg",
-    "assistance_value",
-    "stop_reason",
-    "started_at",
-    "ended_at",
-    "rest_recorded_s",
-    "rest_recorded_method",
-    "pain_flag",
-    "quality_note",
-    "quality_status",
-    "notes",
-    "relation_kind",
-    "relation_group_id",
-    "parent_set_uuid",
-    "reference_set",
-    "set_number",
-)
 
 
 def _payload(row):
@@ -83,20 +51,23 @@ def _export_snapshot(svc, session_ids):
         else [svc.get_session(x["id"]) for x in svc.list_sessions(include_deleted=True)]
     )
     events = svc.audit_events()
+    starts = {x["entity_id"]: x for x in events if x["action"] == "start_session"}
     definitions, equipment = {}, {}
-    canonical, legacy = [], []
+    canonical, legacy, blocked = [], [], []
     for session in chosen:
+        try:
+            svc._check_session_conflicts(session)
+            if session.get("session_uuid"):
+                _validate_structure(session, _Sources({}))
+        except TrainingError as exc:
+            blocked.append({"session_uuid": session.get("session_uuid") or str(session["id"]),
+                            "reason": str(exc),
+                            "affected": [r["set_uuid"] for r in session["sets"] if r.get("conflicted")]})
+            continue
         if not session.get("session_uuid"):
             legacy.append({"session": session, "sets": session["sets"]})
             continue
-        event = next(
-            (
-                x
-                for x in events
-                if x["action"] == "start_session" and x["entity_id"] == session["session_uuid"]
-            ),
-            None,
-        )
+        event = starts.get(session["session_uuid"])
         original = (event or {}).get("after") or {}
         frozen = original.get("plan_snapshot") or {}
         session["plan_slots"] = frozen.get("client_plan_slots") or [
@@ -115,12 +86,17 @@ def _export_snapshot(svc, session_ids):
             if machine:
                 equipment[machine] = svc.get_equipment(machine)
         canonical.append(session)
-    identities = {str(x["session_uuid"]) for x in canonical}
-    identities.update(row["set_uuid"] for s in canonical for row in s["sets"])
-    identities.update(i["id"] for s in canonical for i in s["exercises"])
-    return {
-        "schema_version": "1.3.0",
-        "format": "healthzip.training.bundle",
+    identities = {kind: set() for kind in ("session", "set", "session_exercise")}
+    for session in canonical:
+        identities["session"].add(session["session_uuid"])
+        identities["set"].update(r["set_uuid"] for r in session["sets"])
+        identities["session_exercise"].update(i["id"] for i in session["exercises"])
+    if blocked and not canonical and not legacy:
+        raise TrainingError(f"以下训练因冲突或结构不完整无法导出，请核对或使用完整备份 {blocked}")
+    bundle = {
+        "schema_version": VERSION,
+        "format": FORMAT,
+        "blocked": blocked,
         "exported_at": timestamp(),
         "contains_private_training_data": True,
         "exercise_definitions": list(definitions.values()),
@@ -135,89 +111,43 @@ def _export_snapshot(svc, session_ids):
         ]
         if not session_ids
         else [],
-        "source_events": [x for x in events if x["entity_id"] in identities],
+        "source_events": [x for x in events if x["entity_id"] in identities.get(x["entity_type"], ())],
     }
+    bases = _source_bases(svc, bundle["source_events"])
+    for session in canonical:
+        session["exchange_origin"] = {
+            "workspace_uuid": svc.repo.workspace_uuid,
+            "activation_id": svc.repo.activation_id,
+            "receipts": {key: json.loads(r["raw_json"]).get("sync") for key in _keys(session)
+                         if (r := _import_record(svc, key))},
+        }
+    # A superseded note is not a proof of deletion. A digest chain suffices
+    # for any session with a tombstone. Its full audit stays in the backup.
+    hidden = {key for s in canonical if s["deleted_at"] or any(r["deleted_at"] for r in s["sets"])
+              for key in [s["session_uuid"], *(r["set_uuid"] for r in s["sets"]),
+                          *(i["id"] for i in s["exercises"])]}
+    bundle["source_events"] = [e for e in bundle["source_events"] if e["entity_id"] not in hidden]
+    return seal(bundle, bases)
 
 
-def export_training(repo, path, *, session_ids=None, format=None) -> Path:
+def export_training(repo, path, *, session_ids=None, format=None, summary=None, single=False) -> Path:
     path = Path(path)
     fmt = format or path.suffix.lstrip(".").lower()
-    bundle = export_bundle(repo, session_ids)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if fmt == "json":
-        path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    elif fmt == "csv":
-        # CSV has no audit trail. Carry only per-revision fingerprints of
-        # superseded values, never the historical notes or deleted actuals.
-        bases = _source_bases(TrainingService(repo), bundle["source_events"])
-        fields = [
-            "schema_version",
-            "session_json",
-            "instance_json",
-            "exercise_definition_json",
-            "equipment_json",
-            "set_uuid",
-            "source_revision",
-            "available_at",
-            "planned_json",
-            "deleted_at",
-            "reference_declared_at",
-            "source_bases_json",
-            *ACTUAL_FIELDS,
-        ]
-        defs = {
-            (x["exercise_id"], x["definition_version"]): x for x in bundle["exercise_definitions"]
-        }
-        machines = {x["id"]: x for x in bundle["equipment"]}
-        with path.open("w", encoding="utf-8-sig", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields)
-            writer.writeheader()
-            for session in bundle["sessions"]:
-                meta = {
-                    k: v for k, v in session.items() if k not in {"sets", "exercises", "rest_timer"}
-                }
-                meta["source_bases"] = bases.get("session:" + session["session_uuid"], {})
-                if not session["exercises"]:
-                    writer.writerow({"schema_version": "1.3.0", "session_json": json_text(meta)})
-                for instance in session["exercises"]:
-                    ins = {k: v for k, v in instance.items() if k not in {"sets", "exercise"}}
-                    ins["source_bases"] = bases.get("exercise:" + instance["id"], {})
-                    definition = defs[(instance["catalog_id"], instance["definition_version"])]
-                    machine = machines.get(instance["condition"].get("equipment_instance_id"))
-                    for row in instance["sets"] or [{}]:
-                        writer.writerow(
-                            {
-                                "schema_version": "1.3.0",
-                                "session_json": json_text(meta),
-                                "instance_json": json_text(ins),
-                                "exercise_definition_json": json_text(definition),
-                                "equipment_json": json_text(machine),
-                                "set_uuid": row.get("set_uuid"),
-                                "source_revision": row.get("revision"),
-                                "source_bases_json": json_text(bases.get(row.get("set_uuid"), {})),
-                                "available_at": row.get("available_at"),
-                                "planned_json": json_text(row.get("planned") or {}),
-                                "deleted_at": row.get("deleted_at"),
-                                "reference_declared_at": row.get("reference_declared_at"),
-                                **{key: row.get(key) for key in ACTUAL_FIELDS},
-                            }
-                        )
-        if bundle["legacy_sessions"] or bundle["legacy_unassigned_sets"]:
-            # A sidecar retains legacy rows that have no v1.3 instance mapping.
-            path.with_suffix(path.suffix + ".legacy.json").write_text(
-                json.dumps(
-                    {**bundle, "sessions": [], "source_events": []}, ensure_ascii=False, indent=2
-                )
-                + "\n"
-            )
-    else:
-        raise TrainingError("支持 json 或 csv 导出")
-    return path
+    if single and (not session_ids or len(session_ids) != 1):
+        raise TrainingError("单场导出必须选择一场训练")
+    bundle = (TrainingService(repo).export_session(session_ids[0]) if single
+              else export_bundle(repo, session_ids))
+    if summary is not None:
+        summary.update(blocked=bundle["blocked"],
+                       exported=[s["session_uuid"] for s in bundle["sessions"]])
+    elif bundle["blocked"]:
+        warnings.warn(f"以下训练未导出，请先核对冲突 {bundle['blocked']}", stacklevel=2)
+    return publish(repo.path, path, fmt, bundle)
 
 
 def _read(path):
     try:
-        data = _read_document(path)
+        data = read_document(path)
         for key in (
             "sessions",
             "equipment",
@@ -241,6 +171,8 @@ def _read(path):
             if not isinstance(item.get("session"), dict) or item["session"].get("session_uuid") is not None:
                 raise TrainingError("旧格式场次不能作为有版本的训练导入")
             check_legacy(item.get("sets", []))
+        disputed = {event.get("entity_id") for event in data.get("source_events", [])
+                    if data.get("schema_version") == LEGACY and event.get("status") == "conflicted"}
         for session in data.get("sessions", []):
             if (not isinstance(session.get("session_uuid"), str) or not session["session_uuid"]
                     or not isinstance(session.get("exercises", []), list)):
@@ -253,9 +185,14 @@ def _read(path):
                     for row in instance.get("sets", [])
                 ):
                     raise TrainingError("训练组缺少稳定 UUID")
+                if (instance.get("id") in disputed or session["session_uuid"] in disputed
+                        or any(row["set_uuid"] in disputed or row.get("conflicted")
+                               for row in instance.get("sets", []))):
+                    session["_invalid"] = "来源含有未能核实的冲突，请在原库核对后重新导出"
         return data
     except (
         KeyError,
+        UnicodeError,
         TypeError,
         AttributeError,
         IndexError,
@@ -265,91 +202,22 @@ def _read(path):
         raise TrainingError("训练文件字段或结构无效: " + str(exc)) from exc
 
 
-def _read_document(path):
-    path = Path(path)
-    if path.suffix.lower() == ".json":
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-        if data.get("schema_version") != "1.3.0":
-            raise TrainingError("不支持此训练交换 schema_version")
-        if data.get("format") == "healthzip.training.bundle":
-            return data
-        if "session" in data:  # compatibility with the original v1.3 single-session export
-            session = data["session"]
-            return {
-                "schema_version": "1.3.0",
-                "sessions": [session],
-                "exercise_definitions": [i["exercise"] for i in session.get("exercises", [])],
-                "equipment": data.get("equipment", []),
-                "legacy_sessions": [],
-                "source_events": data.get("events", []),
-            }
-        raise TrainingError("不是 HealthZIP 训练交换文件")
-    if path.suffix.lower() != ".csv":
-        raise TrainingError("请选择 JSON 或 CSV 文件")
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream)
-        if not reader.fieldnames or "schema_version" not in reader.fieldnames:
-            return {"legacy_csv": True, "rows": list(reader), "columns": reader.fieldnames or []}
-        sessions, definitions, machines = {}, {}, {}
-        for index, record in enumerate(reader, 2):
-            if record["schema_version"] != "1.3.0":
-                raise TrainingError(f"第{index}行版本不受支持")
-            meta = json.loads(record["session_json"])
-            # Keep incompatible parent snapshots separate so the importer
-            # can reject the ambiguous session without discarding other sessions.
-            session = sessions.setdefault(json_text(meta), {**meta, "exercises": [], "sets": []})
-            if not record["instance_json"]:
-                continue
-            instance = json.loads(record["instance_json"])
-            definition = json.loads(record["exercise_definition_json"])
-            machine = json.loads(record["equipment_json"] or "null")
-            definitions[(definition["exercise_id"], definition["definition_version"])] = definition
-            if machine:
-                machines[machine["id"]] = machine
-            current = next((x for x in session["exercises"] if x["id"] == instance["id"]), None)
-            if current is None:
-                current = {**instance, "exercise": definition, "sets": []}
-                session["exercises"].append(current)
-            elif any(current.get(k) != v for k, v in instance.items()) or current["exercise"] != definition:
-                raise TrainingError("同一动作实例在文件内有多个版本，请核对后再导入")
-            if not record["set_uuid"]:
-                continue
-            actual = {key: record.get(key) or None for key in ACTUAL_FIELDS}
-            for key in ("reference_set", "pain_flag"):
-                if actual[key] is not None:
-                    text = str(actual[key]).lower()
-                    if text not in {"true", "false", "1", "0"}:
-                        raise TrainingError(f"第{index}行 {key} 必须明确布尔或空")
-                    actual[key] = text in {"true", "1"}
-            row = {
-                **actual,
-                "set_uuid": record["set_uuid"],
-                "revision": int(record["source_revision"]) if record.get("source_revision") else None,
-                "source_bases": json.loads(record.get("source_bases_json") or "{}"),
-                "available_at": record.get("available_at") or None,
-                "planned": json.loads(record["planned_json"] or "{}"),
-                "condition": instance["condition"],
-                "deleted_at": record.get("deleted_at") or None,
-                "reference_declared_at": record.get("reference_declared_at") or None,
-            }
-            current["sets"].append(row)
-            session["sets"].append(row)
-        return {
-            "schema_version": "1.3.0",
-            "sessions": list(sessions.values()),
-            "exercise_definitions": list(definitions.values()),
-            "equipment": list(machines.values()),
-            "legacy_sessions": [],
-            "source_events": [],
-        }
+def _display_basis(row):
+    if row.get("_implicit_condition"):
+        return "旧 CSV 缺逐组口径，须核对来源凭据"
+    return _payload(row)["condition"].get("load_basis") or "unknown"
 
 
-def preview_import(path) -> dict:
+def preview_import(path, *, repo=None) -> dict:
     data = _read(path)
-    file_hash = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    file_hash = data["_sha256"]
+    for session in data.get("sessions", []):
+        if session.get("_invalid"):
+            raise TrainingError(session["_invalid"])
     if data.get("legacy_csv"):
         return {
             "format": "legacy_csv",
+            "target": _target(repo) if repo else None,
             "sha256": file_hash,
             "rows": len(data["rows"]),
             "columns": data["columns"],
@@ -363,16 +231,24 @@ def preview_import(path) -> dict:
         for i in s.get("exercises", [])
         for row in i.get("sets", [])
     ]
+    plan = []
+    if repo is not None:
+        svc = TrainingService(repo, initialize=False)
+        with repo.transaction():
+            plan = [_plan(svc, session) for session in data.get("sessions", [])]
     return {
-        "format": "healthzip.training.bundle",
-        "schema_version": "1.3.0",
+        "format": FORMAT,
+        "schema_version": data["schema_version"],
+        "plan": plan,
+        "target": _target(repo) if repo else None,
+        "blocked": data.get("blocked", []),
         "sha256": file_hash,
         "sample_rows": [
             {
                 "set_uuid": r.get("set_uuid"),
                 "load_value": r.get("load_value"),
                 "load_unit": r.get("load_unit"),
-                "load_basis": _payload(r)["condition"].get("load_basis", "unknown"),
+                "load_basis": _display_basis(r),
                 "reps": r.get("reps"),
                 "completion_state": r.get("completion_state"),
             }
@@ -383,7 +259,7 @@ def preview_import(path) -> dict:
         "legacy_sessions": len(data.get("legacy_sessions", [])),
         "legacy_unassigned_sets": len(data.get("legacy_unassigned_sets", [])),
         "load_bases": sorted(
-            {(_payload(r)["condition"].get("load_basis") or "unknown") for r in records}
+            {_display_basis(r) for r in records}
         ),
         "unknown_conditions": sum(
             not _payload(r)["condition"].get("condition_key") for r in records
@@ -391,10 +267,22 @@ def preview_import(path) -> dict:
         "identity_policy": "UUID + source revision, never name-only merge",
         "columns": list(ACTUAL_FIELDS),
         "limitations": [
+            *(["旧格式没有完整性证明，旧 CSV 还缺少裁决状态。请核对原库及各组口径后才确认。"
+               "旧 JSON 存在组与父项口径分歧时，将按预览中的原组快照分别定位，不换算重量。"]
+              if data["schema_version"] == LEGACY else []),
+            *(["来源凭据不完整，只能作为人工核对提议。"] if any(
+                s.get("_unverified") for s in data.get("sessions", [])
+            ) else []),
             "导入时刻是本机 available_at；源端时间及审计原文单独保留，不回填未来可用性。",
             "外部参考组声明保留原文；缺本机可验证预声明事件时不冒充已验证参考组。",
         ],
     }
+
+
+def import_review_code(preview):
+    if not preview.get("target"):
+        raise TrainingError("请先指定目标工作区并预览")
+    return digest(preview)
 
 
 def _catalog(svc, data):
@@ -622,9 +510,13 @@ def _import_set(svc, instance, row, name, events, result, bases, exercise_revisi
     if payload["condition"] != instance["condition"]:
         raise TrainingError("原组条件与动作实例不同，请核对来源快照")
     cursor = _Revision(svc, name, uid, row, payload, bases)
+    if row.get("_implicit_condition") and not cursor.verified:
+        raise TrainingError(f"旧 CSV 未能证明组 {uid} 的实际口径，请使用配套 JSON 原件或核对完整备份")
     local = svc.conn.execute(
         "SELECT * FROM strength_set WHERE set_uuid=? AND user_id=?", (uid, svc.user_id)
     ).fetchone()
+    if local and not set(ACTUAL_FIELDS).issubset(row):
+        raise TrainingError("旧记录缺少原组字段，不能自动清空已有值，请提供完整原件")
     if local and local["session_exercise_id"] != instance["id"]:
         raise TrainingError("原组与目标动作实例不一致")
     if cursor.state in {"older", "retry", "pending"}:
@@ -727,7 +619,7 @@ def _divergent_children(svc, name, current, exported, bases):
     return sorted(divergent.union(local))
 
 
-def _apply_session_revision(svc, sid, payload, event_id):
+def _apply_session_revision(svc, sid, payload, event_id, *, keep_both=False):
     current = svc._session(sid)
     incoming = payload["fields"]
     if current.get("deleted_at") and not incoming["deleted_at"]:
@@ -740,6 +632,13 @@ def _apply_session_revision(svc, sid, payload, event_id):
             raise TrainingError("缺少整场删除事件，请核对历史记录")
         current = svc.undo_event(tombstone["event_id"], base_revision=current["revision"],
                                  event_id=_id(event_id, "restore"))
+    proposal = payload.get("source_structure")
+    if proposal:
+        # Both endpoints can move past the old window. Enclose the two
+        # versions while uncommitted, then close on the final child times.
+        _enclose(svc, current, incoming, event_id)
+        _apply_structure(svc, current, proposal, keep_both=keep_both)
+        current = svc._session(sid)
     values = _session_values(current)
     changes = {key: value for key, value in incoming.items()
                if key != "deleted_at" and values[key] != value}
@@ -752,11 +651,10 @@ def _apply_session_revision(svc, sid, payload, event_id):
             expected_children=payload.get("child_digest", svc.child_digest(current["id"])),
             event_id=_id(event_id, "delete"),
         )
-    if proposal := payload.get("source_structure"):
-        _apply_structure(svc, current, proposal)
+    if proposal:
         key = "session:" + sid
         cursor = _Revision(svc, proposal["source"], key, proposal["session"], incoming,
-                           _Sources(proposal["bases"]))
+                           _Sources(proposal["bases"], origin=proposal["session"].get("exchange_origin", {})))
         cursor.save(current)
     return current
 
@@ -841,9 +739,21 @@ def _validate_structure(exported, bases):
                     or key in seen or row.get("session_exercise_id", uid) != uid):
                 raise TrainingError("原组身份重复或与动作归属不一致，本场未导入")
             check_owner(key, row, uid)
+            if row.get("condition") != instance.get("condition") or (
+                "load_basis" in row and row["load_basis"] != row["condition"].get("load_basis")
+            ):
+                raise TrainingError(f"原组 {key} 条件与动作不符，请核对原始口径后重试")
             if right and not row.get("deleted_at"):
                 TrainingService._check_set_interval(row.get("started_at"), row.get("ended_at"), left, right)
             seen.add(key)
+    for uid, instance in instances.items():
+        if bool(instance.get("replaced_from_exercise_id")) != (uid in targets):
+            raise TrainingError("替换动作缺少唯一的前项，本场未导入")
+        if instance.get("deleted_at") and (
+            uid in targets or instance.get("replaced_by_instance_id")
+            or any(not row.get("deleted_at") for row in instance["sets"])
+        ):
+            raise TrainingError("已退出的动作仍有有效组或替换关系，本场未导入")
     # Each successor has at most one predecessor. Visit all paths from roots.
     visited = set()
     for uid in instances.keys() - targets:
@@ -878,11 +788,17 @@ def _review_structure(svc, session, exported, parent, bases, catalog, result):
         c.state != "older" and _exercise_values(incoming[uid]) != _exercise_values(local[uid])
     )]
     additions = [r for i in incoming.values() for r in i["sets"] if r["set_uuid"] not in rows]
-    if not changes and not additions:
+    structural = bool(changes or additions)
+    if not structural and len(rows) < 2 and parent.state == "retry":
         return False
-    if session.get("deleted_at"):
-        raise TrainingError("训练已删除，不能同时更改动作或新增组。本场未导入")
+    if structural and session.get("deleted_at") and parent.state in {"older", "retry"}:
+        raise TrainingError("训练已删除，旧文件不能修改隐藏的组，请核对来源")
     needs_review = not _inherits(parent, session)
+    # A source file may independently change several groups. If some would
+    # apply while others need a decision, freeze one graph before any write.
+    edits = set()
+    if parent.state in {"changed", "collision", "pending"}:
+        edits.add(needs_review)
     identities = [parent.tip]
     evidence = {parent.key: bases.edges(parent.key, exported)}
     for uid, cursor in cursors.items():
@@ -896,10 +812,15 @@ def _review_structure(svc, session, exported, parent, bases, catalog, result):
             payload = _row_payload(svc, row)
             item = _Revision(svc, parent.name, key, row, payload, bases)
             identities.append((key, item.tip))
-            needs_review |= not _inherits(item, rows.get(key))
+            review = not _inherits(item, rows.get(key))
             if key in rows and payload["deleted_at"]:
                 _, replacing = _compare_set(svc, rows[key], payload)
-                needs_review |= replacing
+                review |= replacing
+            needs_review |= review
+            if item.state in {"changed", "collision", "pending"}:
+                edits.add(review)
+    if not structural and len(edits) < 2:
+        return False
     if changes and (local.keys() - incoming.keys() or rows.keys() - evidence.keys()):
         needs_review = True
     if not needs_review:
@@ -920,6 +841,8 @@ def _review_structure(svc, session, exported, parent, bases, catalog, result):
         proposal = {"fields": _session_values(exported), "child_digest": session["child_digest"],
                     "source_structure": {"session": exported, "bases": evidence,
                                          "catalog": catalog, "source": parent.name}}
+        if review := _branch_review(session, exported):
+            proposal["source_structure"]["branch_review"] = review
         svc._mutate("import_session_revision", "session", sid, proposal, None,
                     before=lambda: {k: v for k, v in session.items() if k != "child_digest"},
                     base_revision=0, event_id=event_id)
@@ -930,17 +853,87 @@ def _review_structure(svc, session, exported, parent, bases, catalog, result):
     return True
 
 
-def _apply_structure(svc, current, proposal):
+def _branch_review(session, exported):
+    """Compare directed identity links, never names, order or repetitions."""
+    local = {i["id"]: i for i in session["exercises"]}
+    incoming = {i["id"]: i for i in exported["exercises"]}
+    retired = []
+    for uid in local.keys() & incoming.keys():
+        target = local[uid]["replaced_by_instance_id"]
+        while target and target not in incoming:
+            if target in retired or target not in local:
+                raise TrainingError("本机替换链不完整，请核对备份")
+            retired.append(target)
+            target = local[target]["replaced_by_instance_id"]
+    if not retired:
+        return None
+
+    def rows(moves, keys):
+        return [{field: r.get(field) for field in (
+            "set_uuid", "session_exercise_id", "load_value", "load_unit", "load_basis", "reps",
+            "revision", "deleted_at", "completion_state",
+        )} for key in sorted(keys) for r in moves[key]["sets"]]
+
+    return {"instances": sorted(retired), "retire": rows(local, retired),
+            "keep": rows(local, local.keys() - set(retired)),
+            "incoming": rows(incoming, incoming.keys() - local.keys())}
+
+
+def _settle_branch(svc, session, exported, *, keep_both):
+    """Detach the old branch explicitly, preserving the old versions and their evidence."""
+    review = _branch_review(session, exported)
+    if not review:
+        if keep_both:
+            raise TrainingError("替换关系已变化，请重新核对")
+        return
+    ids = review["instances"]
+    local = {i["id"]: i for i in session["exercises"]}
+    offset = max(i["position"] for i in [*local.values(), *exported["exercises"]]) + 1
+    children = {local[i]["replaced_by_instance_id"] for i in ids}
+    for index, uid in enumerate(ids):
+        item = local[uid]
+        changes = {"position": offset + index}
+        if not keep_both:
+            for row in item["sets"]:
+                if not row["deleted_at"]:
+                    current = svc.get_set(row["set_uuid"])
+                    svc.delete_set(row["set_uuid"], base_revision=current["revision"])
+            changes.update(deleted_at=timestamp(), replaced_by_instance_id=None,
+                           replacement_reason="已裁决退出本次替换，原组保留于删除历史")
+        if uid not in children or not keep_both:
+            changes["replaced_from_exercise_id"] = None
+        _change_instance(svc, item, changes)
+
+
+def _change_instance(svc, instance, changes, event_id=None):
+    uid = instance["id"]
+
+    def apply(old, eid, now):
+        if "deleted_at" in changes or "replaced_from_exercise_id" in changes:
+            svc._write_entity("session_exercise", old, changes)
+            return svc.get_session_exercise(uid)
+        return svc._apply_exercise_revision(old, **changes)
+
+    return svc._mutate(
+        "import_exercise_revision", "session_exercise", uid, changes, apply,
+        before=lambda: svc.get_session_exercise(uid), base_revision=instance["revision"],
+        event_id=event_id,
+    )
+
+
+def _apply_structure(svc, current, proposal, *, keep_both):
     """Apply only the graph frozen at review, under the validated parent and child revisions."""
     svc._check_session_conflicts(current)
     exported = proposal["session"]
-    bases = _Sources(proposal["bases"])
+    bases = _Sources(proposal["bases"], origin=proposal["session"].get("exchange_origin", {}))
     _validate_structure(exported, bases)
     _catalog(svc, proposal["catalog"])
     session = svc.get_session(current["session_uuid"])
+    _settle_branch(svc, session, exported, keep_both=keep_both)
     result = Counter()
     _import_children(svc, session, exported, proposal["source"], bases, {}, result,
                      reviewed=True)
+    _validate_structure(svc.get_session(current["session_uuid"]), _Sources({}))
     if result["conflicted"]:
         raise TrainingError("原组还存在其他改动，未覆盖实绩。请保留本机记录，核对来源后再导入")
 
@@ -959,7 +952,7 @@ def _import_children(svc, session, exported, name, bases, events, result, *, rev
                 raise TrainingError("所属训练已删除或动作缺少本机基线，本场未导入")
             # A replacement closes the old action. Load its actual sets first
             # while the session transaction is still invisible to other readers.
-            current = _import_instance(svc, session, {**instance, "replaced_by_instance_id": None},
+            current = _import_instance(svc, session, {**instance, "replaced_by_instance_id": None, "deleted_at": None},
                                        cursor.name)
         else:
             if local["session_id"] != session["id"]:
@@ -996,38 +989,122 @@ def _import_children(svc, session, exported, name, bases, events, result, *, rev
             if existing and not reviewed and not _inherits(cursor, baseline):
                 raise TrainingError("动作前态已变化，本场未导入")
             mutable = ("position", "replaced_by_instance_id", "replacement_reason")
+            if not existing and values["deleted_at"]:
+                mutable += ("deleted_at",)
             if any(v != current.get(k) for k, v in values.items() if k not in mutable):
                 raise TrainingError("不能追溯更换既有动作的条件、目录或计划。本场未导入")
             update = {k: values[k] for k in mutable}
-            uid = instance["id"]
-            changed = svc._mutate(
-                "import_exercise_revision", "session_exercise", uid, update,
-                lambda old, eid, now: svc._apply_exercise_revision(old, **update),
-                before=lambda: svc.get_session_exercise(uid), base_revision=current["revision"],
-                event_id=cursor.event_id,
-            )
+            changed = _change_instance(svc, current, update, cursor.event_id)
         cursor.save(changed)
 
 
-def _widens_window(current, incoming):
-    """Only an enclosing interval is safe to install before its corrected sets."""
-    if not all(row.get(k) for row in (current, incoming) for k in ("started_at", "ended_at")):
-        return False
+def _enclose(svc, current, incoming, event_id):
+    """Keep both the old rows and incoming rows valid until the final projection."""
+    expansion = {}
+    for field, direction in (("started_at", -1), ("ended_at", 1)):
+        if current.get(field) and incoming.get(field):
+            change = datetime.fromisoformat(incoming[field]) - datetime.fromisoformat(current[field])
+            if direction * change.total_seconds() > 0:
+                expansion[field] = incoming[field]
+    if not expansion:
+        return current
+    return svc.update_session(
+        current["session_uuid"], expansion, base_revision=current["revision"],
+        event_id=_id(event_id, "enclosing-window"),
+    )
 
-    def bounds(row):
-        return tuple(datetime.fromisoformat(timestamp(row[k])) for k in ("started_at", "ended_at"))
 
-    start, end = bounds(current)
-    left, right = bounds(incoming)
-    return left <= start <= end <= right and (left < start or end < right)
+def _keys(session):
+    yield "session:" + session["session_uuid"]
+    for instance in session["exercises"]:
+        yield "exercise:" + instance["id"]
+        yield from (r["set_uuid"] for r in instance["sets"])
 
 
-def import_training(repo, path, *, source_name="training_file") -> dict:
+def _condition_recovery(exported):
+    """Plan deterministic, separate positions, never convert the historical loads."""
+    return [{
+        "set_uuid": row["set_uuid"], "original_instance": instance["id"],
+        "stored_condition": row["condition"], "parent_condition": instance["condition"],
+        "separate_instance": _id("measurement", exported["session_uuid"], instance["id"], row["condition"]),
+    } for instance in exported["exercises"] for row in instance["sets"]
+        if row.get("condition") and row["condition"] != instance.get("condition")]
+
+
+def _separate_conditions(exported, histories):
+    recovery = {item["set_uuid"]: item for item in _condition_recovery(exported)}
+    extras = {}
+    position = max(i["position"] for i in exported["exercises"]) + 1
+    for instance in exported["exercises"]:
+        for row in list(instance["sets"]):
+            uid = row["set_uuid"]
+            if uid not in recovery:
+                continue
+            identity = recovery[uid]["separate_instance"]
+            definition = instance["catalog_id"], instance["definition_version"]
+            condition = row["condition"]
+            if (condition["exercise_id"], condition["definition_version"]) != definition:
+                raise TrainingError(f"组 {uid} 与原动作定义不一致，请先核对完整备份")
+            action = extras.setdefault(identity, {
+                **instance, "id": identity, "sets": [], "revision": 1,
+                "condition": condition, "condition_json": json_text(condition),
+                "position": position + len(extras), "replaced_from_exercise_id": None,
+                "replaced_by_instance_id": None, "replacement_reason": None,
+            })
+            row["legacy_recovery"] = {**recovery[uid], "source_bases": histories.pop(uid, None)}
+            row["session_exercise_id"] = identity
+            row.pop("source_bases", None)
+            instance["sets"].remove(row)
+            action["sets"].append(row)
+            for slot in exported.get("plan_slots", []):
+                if slot["set_uuid"] == uid:
+                    slot["session_exercise_id"] = identity
+    exported["exercises"].extend(extras.values())
+
+
+def _target(repo):
+    return digest([str(repo.path.resolve()), repo.workspace_uuid, repo.activation_id])
+
+
+def _plan(svc, exported):
+    sid = exported["session_uuid"]
+    existing = svc.conn.execute(
+        "SELECT id FROM strength_session WHERE session_uuid=? AND user_id=?", (sid, svc.user_id),
+    ).fetchone()
+    current = None if not existing else svc.get_session(sid)
+    keys = set(_keys(exported))
+    if current:
+        keys.update(_keys(current))
+    affected = {v.removeprefix("session:").removeprefix("exercise:") for v in keys}
+    conflicts = [c["id"] for c in svc.list_conflicts() if c["entity_id"] in affected]
+    if current:
+        current.pop("rest_timer", None)
+    baseline = {
+        "target": _target(svc.repo), "current": current,
+        "conflicts": conflicts,
+        "heads": [dict(receipt) for key in sorted(keys) if (receipt := _import_record(svc, key))],
+    }
+    return {"session_uuid": sid, "basis": digest(baseline), "conflicts": conflicts,
+            "revision": current and current["revision"], "incoming": exported.get("revision"),
+            "deleting": bool(exported.get("deleted_at")),
+            "condition_recovery": _condition_recovery(exported),
+            "changes": [{"set_uuid": r["set_uuid"], "revision": r.get("revision"),
+                         "deleting": bool(r.get("deleted_at")), "reps": r.get("reps"),
+                         "load_value": r.get("load_value"), "load_unit": r.get("load_unit"),
+                         "load_basis": _display_basis(r)}
+                        for i in exported["exercises"] for r in i["sets"]],
+            "branches": current and _branch_review(current, exported)}
+
+
+def import_training(repo, path, *, source_name="training_file", preview=None) -> dict:
     data = _read(path)
+    if preview is not None and (preview["sha256"] != data["_sha256"] or preview.get("target") != _target(repo)):
+        raise TrainingError("文件已改变，请重新预览")
     if data.get("legacy_csv"):
-        from healthzip.importers.csv_importers import import_strength_csv
+        from healthzip.importers.csv_importers import import_strength_rows
 
-        return {"format": "legacy_csv", **import_strength_csv(path, repo), "load_basis": "unknown"}
+        return {"format": "legacy_csv", **import_strength_rows(data["rows"], data["columns"], repo),
+                "load_basis": "unknown"}
     svc = TrainingService(repo)
     result = {
         "new": 0,
@@ -1044,8 +1121,13 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
     events_by_entity = {}
     for event in data.get("source_events", []):
         events_by_entity.setdefault(event.get("entity_id"), []).append(event)
-    histories = _source_bases(svc, data.get("source_events", []))
+    histories = _source_bases(svc, data.get("source_events", [])) if data["schema_version"] == LEGACY else {}
     sessions = data.get("sessions", [])
+    plans = {p["session_uuid"]: p for p in (preview or {}).get("plan", [])}
+    if preview is not None:
+        with repo.transaction():
+            if any(_plan(svc, session) != plans.get(session["session_uuid"]) for session in sessions):
+                raise TrainingError("主库、原组或冲突发生了变化，请重新预览")
     if not sessions:
         # A catalogue-only bundle has no session transaction to own these rows.
         with svc._transaction():
@@ -1058,9 +1140,24 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
         try:
             with svc._transaction():
                 identity = exported["session_uuid"]
+                if exported.get("_invalid"):
+                    raise TrainingError(exported["_invalid"])
+                if preview is not None and _plan(svc, exported) != plans[identity]:
+                    raise TrainingError("原组或冲突发生了变化，请重新预览")
                 if occurrences[identity] != 1:
                     raise TrainingError("同一文件包含同一场次的多份快照，未导入该场，请核对来源")
-                bases = _Sources(histories)
+                if data["schema_version"] == LEGACY:
+                    if _condition_recovery(exported):
+                        if preview is None:
+                            raise TrainingError("旧组口径与动作不同，请先预览并核对逐组分开定位的方案")
+                        _separate_conditions(exported, histories)
+                    if any(r.get("_implicit_condition") for i in exported["exercises"] for r in i["sets"]):
+                        if preview is None and (exported.get("deleted_at") or any(
+                            r.get("revision") != 1 or r.get("deleted_at")
+                            for i in exported["exercises"] for r in i["sets"]
+                        )):
+                            raise TrainingError("旧 CSV 缺少未决信息，请先预览并核对该场全部修订")
+                bases = _Sources(histories, origin=exported.get("exchange_origin", {}))
                 _validate_structure(exported, bases)
                 required = {(i["catalog_id"], i["definition_version"]) for i in exported["exercises"]}
                 equipment = {i["condition"].get("equipment_instance_id") for i in exported["exercises"]}
@@ -1073,6 +1170,8 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
                     "SELECT id FROM strength_session WHERE session_uuid=? AND user_id=?",
                     (identity, svc.user_id),
                 ).fetchone()
+                if not existing and exported.get("_unverified"):
+                    raise TrainingError("来源证明已损坏，请核对原件后重新导出")
                 if existing:
                     session = svc.get_session(identity)
                     if not _import_record(svc, "session:" + identity):
@@ -1141,9 +1240,10 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
                     _catalog(svc, catalog)
                 # Expand before accepting a backfill. Contract only after its
                 # sets move inside. Both directions use the same transaction.
-                parent_first = session.get("deleted_at") or (
-                    existing and parent.state == "changed" and _widens_window(session, fields)
-                )
+                parent_first = session.get("deleted_at")
+                if existing and not parent_first and parent.state == "changed" and _inherits(parent, session):
+                    session = _enclose(svc, session, fields, parent.event_id)
+                    parent.base = session["revision"]
                 if parent_first:
                     if not _import_parent(svc, parent, exported, existing, result, bases):
                         if parent.state in {"older", "retry"}:
@@ -1153,6 +1253,7 @@ def import_training(repo, path, *, source_name="training_file") -> dict:
                 _import_children(svc, session, exported, source_name, bases, events_by_entity, result)
                 if not parent_first:
                     _import_parent(svc, parent, exported, existing, result, bases)
+                _validate_structure(svc.get_session(identity), _Sources({}))
         except (TrainingError, ValueError, KeyError, TypeError, AttributeError) as exc:
             result.update(before_counts)
             result["invalid"] += 1

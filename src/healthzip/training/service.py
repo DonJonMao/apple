@@ -37,6 +37,7 @@ from .schema import (
     migrate_training,
 )
 from .semantics import (
+    ACTUAL_FIELDS,
     LOAD_BASES,
     MEASUREMENT_MODES,
     TrainingError,
@@ -66,38 +67,7 @@ SESSION_SCALES = {**SCALES, "Foster_modified_CR10": (0, 10)}
 # migration, including additions that retain the public training schema version.
 TRAINING_INITIALIZATION_VERSION = "training-service-init-v2"
 TRAINING_INITIALIZATION_KEY = "training_service_initialization"
-_ACTUAL_FIELDS = {
-    "completion_state",
-    "set_type",
-    "load_value",
-    "load_unit",
-    "reps",
-    "rir",
-    "rpe",
-    "rir_qualifier",
-    "rpe_scale",
-    "duration_s",
-    "distance_m",
-    "body_mass_kg",
-    "added_load_kg",
-    "assistance_value",
-    "stop_reason",
-    "started_at",
-    "ended_at",
-    "pain_flag",
-    "quality_note",
-    "quality_status",
-    "notes",
-    "source_method",
-    "source_record_id",
-    "relation_kind",
-    "relation_group_id",
-    "parent_set_uuid",
-    "reference_set",
-    "set_number",
-    "rest_recorded_s",
-    "rest_recorded_method",
-}
+_ACTUAL_FIELDS = {*ACTUAL_FIELDS, "source_method", "source_record_id"}
 
 
 def _merge_feedback(previous, patch):

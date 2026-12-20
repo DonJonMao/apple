@@ -12,6 +12,7 @@ from lxml import etree
 
 from healthzip.config import ImportLimits
 from healthzip.db.apple_history import append_children, insert_apple_weight
+from healthzip.db.apple_intervals import IntervalIndex
 from healthzip.db.apple_measurements import dimensions
 from healthzip.db.apple_workouts import insert_apple_workout, workout_identity
 from healthzip.db.repository import Repository
@@ -333,7 +334,7 @@ def _iter_export(
                     metadata["MetadataEntry"] = metadata_entries
                     data["metadata_json"] = json.dumps(metadata, ensure_ascii=False, sort_keys=True)
                 data["fingerprint"] = stable_fingerprint(
-                    ["apple_workout", workout_identity(data), attrs.get("totalEnergyBurned"), data["energy_unit"]]
+                    ["apple_workout_v3", workout_identity(data), data["metadata_json"], data["source_version"]]
                 )
                 data["statistics"] = stats
                 data["events"] = events
@@ -436,6 +437,7 @@ def _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file):
         # Keep the still-unknown type inventory so a future parser upgrade can
         # reprocess just those types from the same explicitly supplied ZIP.
         result.unknown_type_counts = {k: v for k, v in previously_unknown.items() if k not in only_types}
+    intervals = None
     with ZipFile(path) as zf, zf.open(inspection.xml_member_path) as stream:
         for kind, data in _iter_export(stream, result, include_cycle, only_types, backfill_tags):
             try:
@@ -452,9 +454,13 @@ def _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file):
                     else:
                         inserted = repo.insert_sample(batch_id, data)
                 elif kind == "workout":
+                    if intervals is None:
+                        intervals = IntervalIndex(repo.conn)
                     with repo.transaction():
+                        related = intervals.candidates(data)
                         workout_id, inserted, energy_change = insert_apple_workout(repo, batch_id, data)
                         added = append_children(repo, workout_id, data) if workout_id else {}
+                        energy_change = intervals.reconcile(repo, related, workout_id) or energy_change
                     if energy_change:
                         energy = counts.setdefault("workout_energy", {"backfilled": 0, "pending": 0})
                         energy[energy_change] = energy.get(energy_change, 0) + 1
