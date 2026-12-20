@@ -83,6 +83,8 @@ def test_real_template_region_free_record_next_training_and_joint_reports(tmp_pa
     monkeypatch.setattr(st, "download_button", capture)
     UI["install"](monkeypatch)
     app = HELP["open_app"](repo.path)
+    from tests.synthetic_arrival import reopen_active
+    repo, svc = reopen_active(repo)
     go(app, "力量")
     UI["send"](app, "catalog", {"regions": ["chest"]})
     assert not app.exception

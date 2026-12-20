@@ -108,6 +108,8 @@ def test_real_app_training_automatically_shows_options_and_free_actual(tmp_path,
     UI["install"](monkeypatch)
     # Real root app, not a wrapper rendering just the new fragment.
     app = HELP["open_app"](repo.path)
+    from tests.synthetic_arrival import reopen_active
+    repo, svc = reopen_active(repo)
     go(app, "力量")
     assert not app.exception, [e.message for e in app.exception]
     UI["send"](app, "session", {"session_id": instance["session_id"]})
@@ -136,6 +138,8 @@ def test_real_page_saves_actuals_during_evidence_failure_and_recovers(tmp_path, 
     designated = svc.get_set(target["id"])["reference_selection"]
     assert not designated  # Daily recording never nominates a research reference.
     app = HELP["open_app"](repo.path)
+    from tests.synthetic_arrival import reopen_active
+    repo, svc = reopen_active(repo)
 
     def unavailable(*args, **kwargs):
         raise OSError("Synthetic temporary source service failure")

@@ -137,7 +137,7 @@ class _Revision:
         # Pre-upgrade hashes did not bind event identity. They still suppress
         # duplicate snapshots, but cannot authorize a different replacement.
         self.raw = {"record": row, "transport": name,
-                    "origin": {k: bases.origin.get(k) for k in ("workspace_uuid", "activation_id")},
+                    "origin": {k: bases.origin.get(k) for k in ("workspace_uuid", "activation_id", "legacy_checked")},
                     "upstream": bases.origin.get("receipts", {}).get(key)}
         self.state = self._state()
 
@@ -151,7 +151,10 @@ class _Revision:
         if conflict:
             return "retry" if conflict[0] else "pending"
         same = self.previous["payload_hash"] == self.digest
-        if ((self.revision == self.seen and same)
+        # A relay can have fewer local revisions than its source. Equal
+        # content is a no-op, never authority to rebind the accepted head.
+        earlier = self.verified and self.seen is not None and self.revision < self.seen
+        if ((same and (self.revision == self.seen or earlier))
                 or (self.revision == self.applied and self.sync.get("applied_hash") == self.digest)):
             return "retry"
         if self.tip in self.covered:

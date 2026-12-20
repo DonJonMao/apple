@@ -137,7 +137,8 @@ def record(svc, target, kind, start):
         clock[0] += timedelta(minutes=1)
         row = svc.add_set(instance["id"], action)
         if kind == "untimed":
-            row = svc.edit_set(row["set_uuid"], {"started_at": None, "ended_at": None}, base_revision=row["revision"])
+            from tests.synthetic_arrival import old_untimed
+            row = old_untimed(svc, row)
         clock[0] += timedelta(minutes=1)
         svc.end_session(session["id"])
         return row

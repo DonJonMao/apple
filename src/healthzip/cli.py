@@ -40,7 +40,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--db-path", help="SQLite 路径")
     sub = p.add_subparsers(dest="command", required=True)
-    for action in ("workspace-init", "workspace-activate"):
+    for action in ("workspace-init", "workspace-activate", "workspace-recover"):
         parser = sub.add_parser(action)
         parser.add_argument("path")
         parser.add_argument("--timezone", default="Asia/Shanghai")
@@ -105,6 +105,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("path")
     s.add_argument("--preview", action="store_true")
     s.add_argument("--confirm-preview", help="核对 --preview 列出的原组和当前工作区后填入核对码")
+    s.add_argument("--verified-legacy-source", action="store_true",
+                   help="已核实旧 CSV 原库无未决冲突且各组口径一致，须配合 --confirm-preview")
     s.add_argument("--source", default="training_file")
     s = sub.add_parser("training-export-all", help="导出v1.3训练交换文件")
     s.add_argument("output")
@@ -121,8 +123,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "workspace-inspect":
         _dump(workspace.inspect(args.path))
         return 0
-    if args.command in {"workspace-init", "workspace-activate"}:
-        _dump(workspace.activate(args.path, args.timezone, expected=(workspace.active() or {}).get("activation_id"),
+    if args.command in {"workspace-init", "workspace-activate", "workspace-recover"}:
+        recover = args.command == "workspace-recover"
+        expected = None if recover else (workspace.active() or {}).get("activation_id")
+        _dump(workspace.activate(args.path, args.timezone, expected=expected, recover=recover,
                                  create=args.command == "workspace-init"))
         return 0
     if args.command in {"backup", "restore"}:
@@ -198,7 +202,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 reviewed = preview_import(args.path, repo=repo)
                 if import_review_code(reviewed) != args.confirm_preview:
                     raise ValueError("导入核对码已失效，请重新预览")
-            _dump(import_training(repo, args.path, source_name=args.source, preview=reviewed))
+            _dump(import_training(repo, args.path, source_name=args.source, preview=reviewed,
+                                  verified_legacy_source=args.verified_legacy_source))
         elif args.command == "training-export-all":
             from healthzip.training.exchange import export_training
             summary = {}

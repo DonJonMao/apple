@@ -164,6 +164,8 @@ def test_real_app_old_history_and_new_action_need_no_reference_or_plan(tmp_path,
     repo, svc, instance, rows, previous, _ = ordinary_setup(tmp_path, monkeypatch, age=age, history=history, planned=False)
     UI["install"](monkeypatch)
     app = HELP["open_app"](repo.path)
+    from tests.synthetic_arrival import reopen_active
+    repo, svc = reopen_active(repo)
     go(app, "力量")
     assert not app.exception and not app.error
     assert UI["send"](app, "session", {"session_id": instance["session_id"]})["status"] == "saved"

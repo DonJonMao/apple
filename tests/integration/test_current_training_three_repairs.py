@@ -242,6 +242,8 @@ def test_real_app_ordinary_plan_update_and_deleted_history(tmp_path, monkeypatch
     svc.end_session(instance["session_id"])
     UI["install"](monkeypatch)
     app = FLOW["HELP"]["open_app"](repo.path)
+    from tests.synthetic_arrival import reopen_active
+    repo, svc = reopen_active(repo)
     go(app, "力量")
     started = UI["send"](app, "start_session", {"template_id": template["id"]})
     assert started["status"] == "saved"

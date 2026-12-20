@@ -8,6 +8,11 @@ _SYSTEM = {"id", "user_id", "revision", "available_at", "rest_actual_s", "rest_d
 _CHANGED = "此操作涉及的记录后来又有修改，已保留现值。请核对版本后单独修订"
 
 
+def changed_fields(before, after, columns):
+    return {k: before[k] for k in columns - _SYSTEM
+            if k in before and k in after and before[k] != after[k]}
+
+
 def inverse_fields(conn, event, current, columns, now):
     """Only reverse columns this event changed. Check intervening edits, including ABA."""
     before = json.loads(event["before_json"] or "null")
@@ -23,17 +28,26 @@ def inverse_fields(conn, event, current, columns, now):
         return {"deleted_at": now}
     if before.get("id") != current["id"]:
         raise TrainingError(_CHANGED)
-    changes = {
-        k: before[k]
-        for k in columns - _SYSTEM
-        if k in before and k in after and before[k] != after[k]
-    }
+    changes = changed_fields(before, after, columns)
     if not changes:
         raise TrainingError("此版本没有可单独撤销的字段，请核对原操作")
     if any(current[k] != after[k] for k in changes):
         raise TrainingError(_CHANGED)
     revision = after["revision"]
     if revision == current["revision"]:
+        return changes
+    # The old delete remains reversible after a reviewed ownership split.
+    # Its tombstone, raw values and measured condition must all still agree.
+    if (event["action"] == "delete_set" and current["revision"] == revision + 1
+            and set(changes) == {"deleted_at"} and current["deleted_at"]
+            and changed_fields(after, current, columns) == {
+                "session_exercise_id": after.get("session_exercise_id")
+            } and conn.execute(
+                "SELECT 1 FROM training_effect f JOIN training_event e USING(event_id) "
+                "WHERE f.kind='set' AND f.identity=? AND f.revision=? AND f.user_id=? "
+                "AND e.action='repair_condition_owner' AND e.status='applied'",
+                (event["entity_id"], current["revision"], event["user_id"]),
+            ).fetchone()):
         return changes
 
     # Only ordinary, independent corrections can be applied across revisions.

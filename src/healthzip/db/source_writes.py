@@ -71,3 +71,25 @@ def set_apple_interval_status(conn, row, status):
     for table in ("workout_statistic", "workout_event"):
         conn.execute(f"UPDATE {table} SET record_status=? WHERE workout_id=? AND record_status=?",
                      (status, row["id"], old))
+
+
+def retire_statistic_revisions(conn, workout_id, ids):
+    """Children do not change the archived parent or other measurements."""
+    if ids:
+        changed = conn.executemany("""UPDATE workout_statistic SET record_status='superseded'
+            WHERE workout_id=? AND id=? AND record_status='active'""", [(workout_id, i) for i in ids])
+        if changed.rowcount != len(ids):
+            raise ValueError("stale_workout_statistic")
+
+
+def observe_legacy_statistic(conn, row, source):
+    """Append today's source proof to a matching child without replacing the old revision."""
+    import json
+
+    evidence = json.loads(row["metadata_json"] or "{}")
+    evidence["$healthzip_observation"] = source
+    updated = conn.execute("""UPDATE workout_statistic SET metadata_json=?
+        WHERE workout_id=? AND id=? AND metadata_json IS ?""",
+        (json.dumps(evidence, ensure_ascii=False), row["workout_id"], row["id"], row["metadata_json"]))
+    if updated.rowcount != 1:
+        raise ValueError("stale_workout_statistic")

@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import json
-from collections import Counter, defaultdict
+from collections import defaultdict
 from uuid import UUID
 
-from healthzip.db.source_writes import apply_weight_status
+from healthzip.db.source_writes import (
+    apply_weight_status,
+    observe_legacy_statistic,
+    retire_statistic_revisions,
+)
 from healthzip.normalize import parse_apple_datetime, quantity_value, stable_fingerprint
 
 
@@ -213,7 +217,7 @@ def resolve_weight(repo, token, choice):
         ), pending=True)
 
 
-def _child_identity(table, child):
+def _child_identity(table, child, *, numbered=True):
     def moment(raw):
         return parse_apple_datetime(raw)[0] or raw
 
@@ -222,6 +226,8 @@ def _child_identity(table, child):
     except (ValueError, TypeError):
         meta = child["metadata_json"]
     if table == "workout_statistic":
+        if isinstance(meta, dict) and (source := meta.pop("$healthzip_observation", None)) and numbered:
+            meta["$healthzip_observation"] = source["version"]
         parts = [
             child["raw_type"],
             moment(child["statistic_start"]),
@@ -239,20 +245,40 @@ def _child_identity(table, child):
     return stable_fingerprint([parts, semantic_metadata(meta)])
 
 
-def append_children(repo, workout_id, workout):
+def sync_number(value):
+    if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 19:
+        number = int(value)
+        if number < 2**63:
+            return number
+    return None
+
+
+def append_children(repo, workout_id, workout, batch_id):
     """Write the multiset difference. A repeated parent may have *new* events."""
+    from healthzip.db.apple_measurements import ACTIVE_ENERGY, trusted_id
+
+    version = _entries(workout).get("HKMetadataKeySyncVersion")
+    numbered = trusted_id(workout) and (workout["device"] or "").strip() and sync_number(version) is not None
+    linked = False
     added = {"statistics": 0, "events": 0}
     for table, field in (("workout_statistic", "statistics"), ("workout_event", "events")):
         if not workout.get(field):
             continue
-        existing = Counter(
-            _child_identity(table, row)
-            for row in repo.rows(
-                f"SELECT * FROM {table} WHERE workout_id=? AND record_status IN ('active','pending_review','superseded')",
-                (workout_id,),
-            )
-        )
+        existing = defaultdict(list)
+        for row in repo.rows(
+            f"SELECT * FROM {table} WHERE workout_id=? AND record_status IN ('active','pending_review','superseded')",
+            (workout_id,),
+        ):
+            existing[_child_identity(table, row, numbered=numbered)].append(row)
         for item in workout[field]:
+            # Whole-workout energy has its own explicit user selection.
+            # Non-energy statistics have no header decision. Keep their
+            # source version even for a parent with no measurements.
+            source = None
+            if (numbered and field == "statistics" and item.get("raw_type")
+                    and item["raw_type"] != ACTIVE_ENERGY and item.get("start") and item.get("end")):
+                source = {"version": version, "batch": batch_id}
+                item = dict(item, metadata={**item.get("metadata", {}), "$healthzip_observation": source})
             row = {"metadata_json": json.dumps(item.get("metadata", {}))}
             if table == "workout_statistic":
                 row.update(
@@ -275,10 +301,30 @@ def append_children(repo, workout_id, workout):
                 insert = repo.insert_workout_event
             identity = _child_identity(table, row)
             if existing[identity]:
-                existing[identity] -= 1
+                existing[identity].pop()
+            elif source and (legacy := existing[_child_identity(table, row, numbered=False)]):
+                # A newly supplied, exactly matching original can identify
+                # an older observation. Never infer it from a parent alone.
+                observe_legacy_statistic(repo.conn, legacy.pop(), source)
+                linked = True
             else:
                 insert(workout_id, item)
                 added[field] += 1
+    if numbered and (linked or added["statistics"]):
+        # Only competing statistics on identical endpoints can supersede
+        # one another. Preserve duplicates within each original multiset.
+        versions = defaultdict(list)
+        for stat in repo.rows("""SELECT * FROM workout_statistic WHERE workout_id=? AND record_status='active'""",
+                              (workout_id,)):
+            source = json.loads(stat["metadata_json"] or "{}").get("$healthzip_observation")
+            if isinstance(source, dict) and (number := sync_number(source.get("version"))) is not None:
+                start = parse_apple_datetime(stat["statistic_start"])[0]
+                end = parse_apple_datetime(stat["statistic_end"])[0]
+                if start and end:
+                    versions[stat["raw_type"], start, end].append((number, stat["id"]))
+        for measurements in versions.values():
+            latest = max(measurements)[0]
+            retire_statistic_revisions(repo.conn, workout_id, [i for v, i in measurements if v < latest])
     return added
 
 

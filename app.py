@@ -18,7 +18,8 @@ from healthzip.ui.theme import apply_theme, render_footer, render_header
 st.set_page_config(page_title="HealthZIP · 健康与训练", layout="wide", initial_sidebar_state="collapsed")
 apply_theme()
 try:
-    selected = workspace.active()
+    with workspace.lock(workspace.selector().with_suffix(".lock")):
+        selected = workspace.active()
     if not selected:
         options = workspace.candidates()
         if len(options) > 1:
@@ -41,7 +42,7 @@ try:
         st.session_state.setdefault("analysis_timezone", "Asia/Shanghai")
 except (workspace.WorkspaceError, sqlite3.Error, OSError, ValueError) as exc:
     st.error(str(exc))
-    st.caption("已暂停写入。请保留旧库和未发队列。中断切换可用命令行 workspace-resume 继续或退回。")
+    st.caption("已暂停写入。请保留旧库和未发队列。中断切换可用 workspace-resume 继续或退回。选择器损坏或主库丢失时，先核对副本，再用 workspace-recover 明确启用已有库。")
     st.stop()
 st.session_state.setdefault("analysis_window_days", 30)
 initialize_navigation()

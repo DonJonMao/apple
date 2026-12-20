@@ -208,7 +208,8 @@ def test_unranked_actual_with_pain_cannot_be_bypassed_by_dated_better_history(tm
     parent, _, unknown_rows = add_past_actuals(svc, instance["condition"], monkeypatch, failed=True)
     for old in unknown_rows:
         row = svc.get_set(old["id"])
-        svc.edit_set(row["id"], {"started_at": None, "ended_at": None}, base_revision=row["revision"])
+        from tests.synthetic_arrival import old_untimed
+        old_untimed(svc, row)
     svc.update_session(parent["id"], {"started_at": None}, base_revision=svc.get_session(parent["id"])["revision"])
     advice = current_advice(repo, instance["id"])
     assert advice["daily_history"]["status"] == "history_time_ambiguous"

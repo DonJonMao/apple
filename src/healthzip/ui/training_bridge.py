@@ -581,8 +581,13 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
             session_review = _session_review_reading(repo, session, state)
         except (ValueError, KeyError, OSError, sqlite3.Error):
             session_review = {"status": "unavailable", "review": None}
+    # Draft text can survive reactivating the same physical file. Commands
+    # and server state remain strictly bound to the current activation.
+    state_file = (repo.conn.binding.state or {}).get("file") if repo.conn.binding else None
+    draft_key = f"{repo.workspace_uuid}\0{state_file}\0{svc.user_id}"
     return {
         "db_scope": _scope(repo, svc.user_id), "user_id": svc.user_id,
+        "draft_scope": hashlib.sha256(draft_key.encode()).hexdigest()[:24] if state_file else None,
         "timezone": timezone_name, "timezone_name": timezone_name, "now": now.isoformat(),
         "today": today, "month": month, "selected_date": state["selected_date"],
         "calendar": state.get("calendar", []),
@@ -683,6 +688,11 @@ def handle_command(repo, command, state):
             "stack_level": "配重刻度", "level": "器械刻度"}.items():
             message = message.replace(raw, friendly)
         receipt = {"id": identity, "action": action, "status": "error", "message": message + "；输入已保留"}
+    except sqlite3.IntegrityError:
+        # A constraint failure before the business commit rolls the whole
+        # command back. Post-commit confirmation raises PublicationPending.
+        receipt = {"id": identity, "action": action, "status": "error",
+                   "message": "此次保存已回滚，输入已保留，请按原编号重试"}
     except (OSError, RuntimeError, sqlite3.Error):
         if action in {"advice", "history", "calendar", "session", "catalog"}:
             receipt = {"id": identity, "action": action, "status": "error",

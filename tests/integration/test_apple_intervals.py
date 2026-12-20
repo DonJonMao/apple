@@ -2,6 +2,7 @@
 import json
 from contextlib import closing
 from datetime import date, datetime, timedelta
+from itertools import permutations
 from xml.etree.ElementTree import Element, SubElement, tostring
 from zipfile import ZipFile
 
@@ -23,7 +24,7 @@ WINDOW = dict(window_start="2025-03-01T00:00:00+08:00", window_end="2025-04-02T0
               cutoff_time=NOW)
 
 
-def upload(repo, version, minutes, energy, *, source="Runner", key="stable", start="23:15"):
+def upload(repo, version, minutes, energy, *, source="Runner", key="stable", start="23:15", uuid=None, heart=None):
     tree = Element("HealthData")
     SubElement(tree, "ExportDate", value=str(repo.one("SELECT count(*) FROM import_batch")[0] + 1))
     first = datetime.fromisoformat(f"{DAY}T{start}:00+08:00")
@@ -34,11 +35,17 @@ def upload(repo, version, minutes, energy, *, source="Runner", key="stable", sta
                          device="watch", sourceName=source, totalDistance="5", totalDistanceUnit="km",
                          duration=str(minutes), durationUnit="min", totalEnergyBurned=str(energy),
                          totalEnergyBurnedUnit="kcal", **dates)
-    SubElement(workout, "MetadataEntry", key="HKMetadataKeySyncIdentifier", value=key)
+    if uuid:
+        workout.set("uuid", uuid)
+    if key:
+        SubElement(workout, "MetadataEntry", key="HKMetadataKeySyncIdentifier", value=key)
     if version is not None:
         SubElement(workout, "MetadataEntry", key="HKMetadataKeySyncVersion", value=str(version))
     SubElement(workout, "WorkoutStatistics", type="HKQuantityTypeIdentifierActiveEnergyBurned",
                sum=str(energy - 5), unit="kcal", **dates)
+    if heart:
+        SubElement(workout, "WorkoutStatistics", type="HKQuantityTypeIdentifierHeartRate",
+                   unit="count/min", average=str(heart), **dates)
     SubElement(workout, "WorkoutEvent", date=dates["endDate"], type="stop")
     archive = repo.path.with_suffix(".zip")
     with ZipFile(archive, "w") as output:
@@ -166,9 +173,12 @@ def test_settings_displays_and_confirms_pending_interval(tmp_path):
     with closing(Repository(db)) as repo:
         upload(repo, 1, 50, 450)
         upload(repo, None, 40, 350)
+    from healthzip.db.workspace import activate
+    selected = activate(db)
     app = AppTest.from_string(f"""
 import streamlit as st
 from healthzip.ui.settings_page import render_settings
+st.session_state.setdefault('activation_id', {selected["activation_id"]!r})
 st.session_state.setdefault('database_path', {str(db)!r})
 st.session_state.setdefault('settings_section','导入与同步')
 render_settings()
@@ -182,3 +192,84 @@ render_settings()
     assert not app.exception and not any("起止时间有分歧" in w.value for w in app.warning)
     with closing(Repository(db)) as repo:
         assert totals(repo)["energy_kcal"] == 350
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("secondary", [None, "different"])
+def test_shared_uuid_does_not_disappear_when_export_has_two_ids(tmp_path, reverse, secondary):
+    db = tmp_path / "track.db"
+    uid = "12ea6002-a794-40aa-ae94-7eb0384fb709"
+    older, newer = (1, 50, 450, "primary"), (2, 40, 350, secondary)
+    for version, minutes, energy, label in ([newer, older] if reverse else [older, newer]):
+        with closing(Repository(db)) as repo:
+            upload(repo, version, minutes, energy, key=label, uuid=uid)
+    with closing(Repository(db)) as repo:
+        result = totals(repo)
+        if secondary is None:
+            assert (result["workout_count"], result["duration_seconds"], result["energy_kcal"]) == (1, 2400, 350)
+        else:
+            from healthzip.db.apple_intervals import pending_intervals
+            assert result["workout_count"] == 0
+            group, = pending_intervals(repo)
+            assert len(group["rows"]) == 2
+
+
+def test_alternating_workout_identifiers_retain_common_source_proof(tmp_path):
+    db = tmp_path / "identifiers.db"
+    uid = "12ea6002-a794-40aa-ae94-7eb0384fb709"
+    for version, uuid, name in [(1, uid, "same"), (2, uid, None), (3, None, "same"), (4, uid, None)]:
+        with closing(Repository(db)) as repo:
+            upload(repo, version, 50 - version, 450 - version, key=name, uuid=uuid)
+            result = totals(repo)
+            assert (result["workout_count"], result["energy_kcal"]) == (1, 450 - version)
+
+
+
+@pytest.mark.parametrize("order", list(permutations((1, 2, 3))))
+def test_measurement_only_revision_retains_its_window_in_all_orders(tmp_path, order):
+    from healthzip.analytics.body_metrics import analyze_body_metric
+
+    db = tmp_path / "children.db"
+    latest, first_cutoff = 0, None
+    start = datetime.fromisoformat(f"{DAY}T13:15:00+08:00")
+    ends = {v: start + timedelta(minutes=m) for v, m in [(1, 50), (2, 40), (3, 50), (4, 50)]}
+
+    def expect(repo, cutoff, v):
+        parent, = samples_as_of(repo, cutoff, "workout")
+        assert datetime.fromisoformat(parent["end_utc"]) == ends[v]
+        stats = samples_as_of(repo, cutoff, "workout_statistic")
+        assert {s["workout_id"] for s in stats} == {parent["id"]}
+        assert sorted((s["unit"], s["sum_value"] or s["average_value"]) for s in stats) == [
+            ("count/min", 110 + v), ("km", 4 + v)]
+        distances = analyze_body_metric(repo, "distance_walking_running_m", **dict(WINDOW, cutoff_time=cutoff))
+        assert [s["current"]["recorded_total"] for s in distances["value"]["streams"]] == [(4 + v) * 1000]
+        print(json.dumps(dict(order=order, cutoff=cutoff, version=v, parent=parent["id"], stats=stats), default=str))
+
+    for n, v in enumerate([*order, 3, 1, 2, 4, 1, 3]):
+        # There are no header measurements. The two statistics belong to
+        # the exact version of this observation, even when endpoints recur.
+        latest = max(latest, v)
+        tree = Element("HealthData")
+        SubElement(tree, "ExportDate", value=str(n))
+        stamps = dict(startDate=start.strftime("%Y-%m-%d %H:%M:%S %z"),
+                      endDate=ends[v].strftime("%Y-%m-%d %H:%M:%S %z"))
+        workout = SubElement(tree, "Workout", sourceName="Runner", device="watch",
+                             workoutActivityType="HKWorkoutActivityTypeRunning", **stamps)
+        SubElement(workout, "MetadataEntry", key="HKMetadataKeySyncIdentifier", value="event")
+        SubElement(workout, "MetadataEntry", key="HKMetadataKeySyncVersion", value=str(v))
+        SubElement(workout, "WorkoutStatistics", type="HKQuantityTypeIdentifierHeartRate",
+                   unit="count/min", average=str(110 + v), **stamps)
+        SubElement(workout, "WorkoutStatistics", type="HKQuantityTypeIdentifierDistanceWalkingRunning",
+                   unit="km", sum=str(4 + v), **stamps)
+        archive = db.with_suffix(".zip")
+        with ZipFile(archive, "w") as out:
+            out.writestr("apple_health_export/export.xml", tostring(tree))
+        with closing(Repository(db)) as repo:
+            result = import_apple_zip(archive, repo)
+            assert result.status == "completed"
+            first_cutoff = first_cutoff or repo.one("SELECT max(published_at) FROM fact_publication")[0]
+            expect(repo, NOW, latest)
+            expect(repo, first_cutoff, order[0])
+    with closing(Repository(db)) as repo:
+        assert repo.one("SELECT count(*) FROM workout_statistic")[0] == 8
+        assert not repo.rows("PRAGMA foreign_key_check")

@@ -59,3 +59,41 @@ def remove_fixture_effects(conn, event=None):
         conn.execute("DELETE FROM training_effect WHERE ? IS NULL OR event_id=?", (event, event))
     finally:
         conn.execute(guard)
+
+
+def old_untimed(svc, row):
+    """Exercise the guard first, then model an existing pre-upgrade gap.
+
+    The actual revision 14/15 generators also exercise this in reliability.upgrade.
+    Only the historical fixture creation suppresses the newly introduced validator.
+    """
+    from unittest.mock import patch
+
+    import pytest
+
+    from healthzip.training import TrainingError
+
+    def clear():
+        return svc.edit_set(row["set_uuid"], {"started_at": None, "ended_at": None},
+                            base_revision=row["revision"])
+
+    with pytest.raises(TrainingError, match="时间"):
+        clear()
+    assert svc.get_set(row["id"])["revision"] == row["revision"]
+    with patch.object(svc, "_execution_time", return_value=None):
+        return clear()
+
+
+def reopen_active(repo):
+    """An AppTest selecting its database has retired the fixture's original connection."""
+    import pytest
+
+    from healthzip.db.repository import Repository
+    from healthzip.db.workspace import WorkspaceError
+    from healthzip.training import TrainingService
+
+    with pytest.raises(WorkspaceError), repo.transaction(immediate=True):
+        raise AssertionError("the previous writer must have been retired")
+    repo.close()
+    db = Repository(repo.path)
+    return db, TrainingService(db)

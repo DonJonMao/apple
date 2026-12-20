@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import statistics
 import tempfile
 import time
@@ -252,7 +253,7 @@ def main():
         database.parent.mkdir()
         create_fixture(database)
         with isolated_app(root, folder) as base, sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = playwright.chromium.launch(executable_path=os.getenv("CHROME"), headless=True, args=["--no-sandbox"])
             context = browser.new_context(
                 viewport={"width": 390, "height": 844},
                 record_video_dir=str(out / "video"),

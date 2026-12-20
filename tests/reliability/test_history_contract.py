@@ -130,3 +130,16 @@ def test_replacement_requires_both_ends(completed):
         svc.add_exercise(sid, "psa.ex.smith_incline_press", CONDITION,
                          replaced_from_exercise_id=ex)
     assert not svc.get_session_exercise(ex)["replaced_by_instance_id"]
+
+
+@pytest.mark.parametrize("decision", [False, True])
+def test_reaffirmation_does_not_advertise_undo(completed, decision):
+    svc, _, _, row = completed
+    result = svc.edit_set(row["id"], {"reps": row["reps"]}, base_revision=0 if decision else row["revision"])
+    if decision:
+        result = svc.resolve_conflict(result["conflict_id"], choice="apply_proposed")
+    assert result["undo_target"] is None
+    child, = result["applied_event_ids"]
+    with pytest.raises(TrainingError, match="没有可单独撤销"):
+        svc.undo_event(child, base_revision=result["revision"])
+    assert svc.get_set(row["id"])["revision"] == row["revision"] + 1

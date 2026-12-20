@@ -48,11 +48,18 @@ def _read(path):
         value = json.loads(path.read_text())
         if not isinstance(value, dict) or value.get("state") not in {"active", "switching"}:
             raise ValueError
+        if (not isinstance(value["path"], str) or not Path(value["path"]).is_absolute()
+                or not isinstance(value["activation_id"], str) or not value["activation_id"]
+                or type(value["generation"]) is not int or value["generation"] < 1):
+            raise ValueError
+        ZoneInfo(value["timezone"])
         if value["state"] == "active":
-            for key in ("path", "workspace_uuid", "activation_id", "file", "generation", "timezone", "watermark"):
-                if not value.get(key):
-                    raise ValueError
-            ZoneInfo(value["timezone"])
+            if (not isinstance(value["workspace_uuid"], str) or not value["workspace_uuid"]
+                    or not isinstance(value["file"], list) or len(value["file"]) != 2):
+                raise ValueError
+            _check_marker(value["watermark"])
+        elif value["source"] is not None:
+            _check_marker(value["source"]["watermark"])
         return value
     except FileNotFoundError:
         return None
@@ -88,10 +95,33 @@ def candidates():
     return sorted(p for p in paths if p.is_file())
 
 
+def _check_marker(marker):
+    if (not isinstance(marker, list) or len(marker) not in (2, 3)
+            or type(marker[0]) is not int or marker[0] < 0
+            or (marker[0] and not isinstance(marker[1], str))
+            or (not marker[0] and marker != [0, None])
+            or (len(marker) == 3 and (not isinstance(marker[2], str) or len(marker[2]) != 32))):
+        raise ValueError("invalid_publication_watermark")
+
+
 def _watermark(conn):
-    row = conn.execute("SELECT sequence,published_at FROM fact_publication "
+    # Old snapshots have only a sequence and time. Never mint an ID for them.
+    token = ("publication_id" if any(r[1] == "publication_id" for r in conn.execute(
+        "PRAGMA table_info(fact_publication)")) else "NULL")
+    row = conn.execute(f"SELECT sequence,published_at,{token} FROM fact_publication "
                        "WHERE published_us IS NOT NULL ORDER BY sequence DESC LIMIT 1").fetchone()
-    return list(row) if row else [0, None]
+    if not row:
+        return [0, None]
+    return list(row if row[2] else row[:2])
+
+
+def _verify_marker(conn, marker):
+    sequence, published, *token = marker
+    if sequence and not conn.execute(
+        "SELECT 1 FROM fact_publication WHERE sequence=? AND published_at=? AND publication_id IS ?",
+        (sequence, published, token[0] if token else None),
+    ).fetchone():
+        raise WorkspaceError("发布水位倒退或分叉，已暂停写入")
 
 
 def _verify(conn, state):
@@ -100,11 +130,7 @@ def _verify(conn, state):
     if (meta.get("repository_migration_revision") != "16"
             or any(meta.get(k) != state[k] for k in ("workspace_uuid", "activation_id"))):
         raise WorkspaceError("主库身份或修订变化，请重新核对")
-    sequence, published = state["watermark"]
-    if sequence and not conn.execute(
-        "SELECT 1 FROM fact_publication WHERE sequence=? AND published_at=?", (sequence, published)
-    ).fetchone():
-        raise WorkspaceError("发布水位倒退或分叉，已暂停写入")
+    _verify_marker(conn, state["watermark"])
 
 
 class Binding:
@@ -131,6 +157,13 @@ class Binding:
             self.check(current)
             _verify(conn, current)
 
+    def reconcile(self, conn):
+        # SQLite confirmation may have committed just before process exit.
+        # Verify the existing prefix again under both locks before advancing it.
+        if self.state and _watermark(conn) != self.state["watermark"]:
+            with self.hold():
+                self.confirmed(conn)
+
     def confirmed(self, conn):
         if self.state:
             with lock(self.selector.with_suffix(".watermark"), exclusive=True):
@@ -147,13 +180,17 @@ def inspect(path):
         conn.execute("BEGIN")
         meta = dict(conn.execute("SELECT key,value FROM schema_meta"))
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        columns = {r[1] for r in conn.execute("PRAGMA table_info(strength_session)")}
+        latest = None
+        if "session_date" in columns:
+            sql = "SELECT max(session_date) FROM strength_session"
+            latest = conn.execute(sql + (" WHERE deleted_at IS NULL" if "deleted_at" in columns else "")).fetchone()[0]
         return {
             "path": str(target), "file": _file(target),
             "workspace_uuid": meta.get("workspace_uuid"), "activation_id": meta.get("activation_id"),
             "revision": int(meta.get("repository_migration_revision", 0)),
             "watermark": _watermark(conn) if "fact_publication" in tables else [0, None],
-            "latest": conn.execute("SELECT max(session_date) FROM strength_session "
-                                   "WHERE deleted_at IS NULL").fetchone()[0],
+            "latest": latest,
             "counts": {t: conn.execute(f"SELECT count(*) FROM {t}" + (
                 " WHERE resolved_by_event_id IS NULL" if t == "training_conflict" else ""
             )).fetchone()[0] for t in ("strength_set", "training_conflict", "training_event",
@@ -161,26 +198,52 @@ def inspect(path):
         }
 
 
-def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, resume=None):
+def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, resume=None, recover=False):
     """Switch under the exclusive lock. A surviving prepare record always blocks writers."""
     from .backup import backup_database
 
     ZoneInfo(timezone)
     pointer = selector()
     with lock(pointer.with_suffix(".lock"), exclusive=True):
-        old = _read(pointer)
+        if recover:
+            try:
+                active()
+            except WorkspaceError:
+                if pointer.is_file():
+                    # Keep the unreadable pointer for audit, including any interrupted plan.
+                    saved = pointer.with_name(f"selector-{uuid4()}.bak")
+                    with saved.open("xb") as output:
+                        output.write(pointer.read_bytes())
+                        output.flush()
+                        os.fsync(output.fileno())
+                old = None
+            else:
+                raise WorkspaceError("当前选择器可读，请使用正常启用流程")
+        else:
+            old = _read(pointer)
         if resume:
             if not old or old["state"] != "switching" or resume not in ("continue", "back"):
                 raise WorkspaceError("没有可继续的切换")
             if resume == "continue":
                 return _finish(old)
-            old = old["previous"]
+            plan, old = old, old["previous"]
             if not old:
                 raise WorkspaceError("首次启用没有前一个主库")
-            path, timezone = old["path"], old["timezone"]
+            path, timezone = Path(old["path"]), old["timezone"]
+            if not path.is_file() or _file(path) != old["file"]:
+                raise WorkspaceError("退回副本已变化，请先核对备份")
+            with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as conn:
+                # A restart on the same path may already have committed its new ID.
+                current = old
+                if str(path) == plan["path"] and inspect(path)["activation_id"] == plan["activation_id"]:
+                    current = plan
+                _verify(conn, {**old, "activation_id": current["activation_id"]})
         elif old and (old["state"] != "active" or old["activation_id"] != expected):
             raise WorkspaceError("请先核对当前工作区及启用代次")
         target = Path(path).expanduser().resolve()
+        if create and (target.exists() or any(Path(str(target)+suffix).exists()
+                                               for suffix in ("-wal", "-shm", "-journal"))):
+            raise WorkspaceError("新建路径已有数据库或日志，请核对已有库")
         if not target.is_file() and not create:
             raise WorkspaceError("未找到工作区，请先核对路径或明确新建")
         switch = str(uuid4())
@@ -192,7 +255,7 @@ def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, res
             backup_database(target, pointer.parent / f"upgrade-{switch}.sqlite3")
         plan = {"state": "switching", "previous": old, "preserved": previous_copy,
                 "path": str(target), "timezone": timezone, "source": info,
-                "activation_id": switch, "generation": (old or {}).get("generation", 0) + 1}
+                "activation_id": switch, "generation": (old or {}).get("generation", int(recover)) + 1}
         _save(pointer, plan)
         pointer.with_suffix(".bound").touch(mode=0o600)
         return _finish(plan)
@@ -206,11 +269,17 @@ def _finish(plan):
     source = plan["source"]
     if source and (not target.is_file() or _file(target) != source["file"]):
         raise WorkspaceError("待启用副本已改变")
+    if not source and target.exists() and inspect(target)["activation_id"] != plan["activation_id"]:
+        raise WorkspaceError("新建路径出现另一份数据库，请核对后重新选择")
     with closing(Repository(target, _switch=plan)) as repo:
         with repo.transaction(immediate=True):
             _validate_snapshot(repo.conn)
-            if source and source["workspace_uuid"] not in (None, repo.workspace_uuid):
-                raise WorkspaceError("副本谱系不一致")
+            if source:
+                _verify_marker(repo.conn, source["watermark"])
+                if (source["workspace_uuid"] not in (None, repo.workspace_uuid)
+                        or source["activation_id"] not in (None, repo.activation_id)
+                        and repo.activation_id != plan["activation_id"]):
+                    raise WorkspaceError("副本谱系或启用代次不一致")
             repo.conn.executemany("INSERT OR REPLACE INTO schema_meta VALUES(?,?)", [
                 ("activation_id", plan["activation_id"]), ("selector", str(selector())),
                 ("activation_source", json.dumps(source)),

@@ -237,7 +237,7 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
             if path == "/v1/training/events":
                 result = apply_event_batch(
                     repo, payload.get("events"), device_id=payload.get("device_id", "browser-local"),
-                    protocol=payload.get("protocol", 1), workspace_uuid=payload.get("workspace_uuid"),
+                    protocol=payload.get("protocol", 1), transport=True, workspace_uuid=payload.get("workspace_uuid"),
                     activation_id=payload.get("activation_id"),
                 )
                 self._respond(200, result)

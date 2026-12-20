@@ -217,7 +217,7 @@ def test_import_receipts_are_workspace_scoped_and_failure_replaces_old_success(i
     assert any("未完成" in row.value for row in app.warning)
     second = isolated_workspace.parent / "synthetic-second.sqlite3"
     next(item for item in app.text_input if item.label == "SQLite 路径").set_value(str(second))
-    next(item for item in app.button if item.label == "保存工作区设置").click().run()
+    next(item for item in app.button if item.label == "新建并启用工作区").click().run()
     assert_page_ok(app)
     assert not app.warning
     assert not any("本次导入" in row.value for row in app.success)

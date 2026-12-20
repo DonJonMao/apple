@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 from contextlib import closing
 from pathlib import Path
@@ -30,7 +31,7 @@ def main():
                 item = svc.add_exercise(session["id"], "psa.ex.barbell_bench_press", {})
                 svc.add_set(item["id"], {})
         with isolated_app(ROOT, folder) as base, sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROME"), headless=True, args=["--no-sandbox"])
             page = browser.new_page(viewport={"width": 390, "height": 430})
             page.goto(base + "/?workspace=strength")
             check = RedesignCheck(page, database, OUT)

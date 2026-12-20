@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import tempfile
 from contextlib import closing
 from pathlib import Path
@@ -33,7 +34,7 @@ def main():
             svc.add_alias("psa.ex.barbell_bench_press", "合成别名")
             svc.favorite("psa.ex.barbell_bench_press")
         with isolated_app(ROOT, folder) as base, sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROME"), headless=True, args=["--no-sandbox"])
             page = browser.new_page(viewport={"width": 390, "height": 844})
             page.add_init_script("window.__catalogCommands=0;window.addEventListener('message',e=>{if(e.data?.type==='streamlit:setComponentValue')window.__catalogCommands++})")
             page.goto(base + "/?workspace=strength")

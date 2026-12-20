@@ -56,9 +56,8 @@ def test_active_attempt_rechecks_the_row_and_the_frozen_option(service, mode):
             ),
         )
         if mode == "untimed":
-            row = recorder.edit_set(
-                row["set_uuid"], dict(started_at=None, ended_at=None), base_revision=row["revision"]
-            )
+            from tests.synthetic_arrival import old_untimed
+            row = old_untimed(recorder, row)
     state = review_state(service.repo, target["session_id"])
     if mode == "normal":
         assert state["status"] == "ready"
@@ -127,9 +126,8 @@ def test_reassessment_needs_separate_qualified_work_for_the_planned_task(service
     else:
         stop = nonwork(service, target, at)
     if case == "missing_time":
-        stop = service.edit_set(
-            stop["set_uuid"], {"started_at": None, "ended_at": None}, base_revision=stop["revision"]
-        )
+        from tests.synthetic_arrival import old_untimed
+        stop = old_untimed(service, stop)
     later = at + timedelta(hours=2)
     if case in ("same_session", "other_slot"):
         with training_clock(later):

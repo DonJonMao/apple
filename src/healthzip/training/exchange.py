@@ -159,6 +159,9 @@ def _read(path):
             values = data.get(key, [])
             if not isinstance(values, list) or any(not isinstance(row, dict) for row in values):
                 raise TrainingError(f"{key} 必须是对象列表")
+        if data.get("schema_version") == LEGACY and Path(path).suffix.lower() == ".csv":
+            data["requires_legacy_review"] = True
+
         def check_legacy(rows):
             if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
                 raise TrainingError("旧格式训练组必须是对象列表")
@@ -240,6 +243,7 @@ def preview_import(path, *, repo=None) -> dict:
         "format": FORMAT,
         "schema_version": data["schema_version"],
         "plan": plan,
+        "requires_legacy_review": data.get("requires_legacy_review", False),
         "target": _target(repo) if repo else None,
         "blocked": data.get("blocked", []),
         "sha256": file_hash,
@@ -1025,7 +1029,8 @@ def _condition_recovery(exported):
     """Plan deterministic, separate positions, never convert the historical loads."""
     return [{
         "set_uuid": row["set_uuid"], "original_instance": instance["id"],
-        "stored_condition": row["condition"], "parent_condition": instance["condition"],
+        "revision": row["revision"], "load_value": row.get("load_value"), "load_unit": row.get("load_unit"),
+        "deleted": bool(row.get("deleted_at")), "stored_condition": row["condition"], "parent_condition": instance["condition"],
         "separate_instance": _id("measurement", exported["session_uuid"], instance["id"], row["condition"]),
     } for instance in exported["exercises"] for row in instance["sets"]
         if row.get("condition") and row["condition"] != instance.get("condition")]
@@ -1060,6 +1065,48 @@ def _separate_conditions(exported, histories):
                 if slot["set_uuid"] == uid:
                     slot["session_exercise_id"] = identity
     exported["exercises"].extend(extras.values())
+    return extras
+
+
+def condition_review(svc, session):
+    """Show the same split on an upgraded desktop and on a legacy file."""
+    repairs = _condition_recovery(session)
+    if not repairs:
+        return None
+    return {"session_uuid": session["session_uuid"], "target": _target(svc.repo),
+            "revision": session["revision"], "children": session["child_digest"], "repairs": repairs}
+
+
+def repair_condition_owners(svc, review):
+    """Confirm a measured condition, retaining the prior owner and both original snapshots."""
+    sid = review["session_uuid"]
+
+    def apply(_, eid, now):
+        session = svc.get_session(sid)
+        if session.get("deleted_at") or condition_review(svc, session) != review:
+            raise TrainingError("训练已删除或原组发生变化，请核对后重新确认")
+        svc._check_session_conflicts(session)
+        for uid, instance in _separate_conditions(session, {}).items():
+            destination = _import_instance(svc, session, instance, eid)
+            if destination["condition"] != instance["condition"]:
+                raise TrainingError("原组条件与当前动作定义不符，已取消修复")
+            for row in instance["sets"]:
+                key = row["set_uuid"]
+
+                def move(old, event, recorded, target=uid):
+                    svc._write_entity("set", old, {"session_exercise_id": target})
+                    return svc.get_set(old["set_uuid"])
+
+                changed = svc._mutate("repair_condition_owner", "set", key, row["legacy_recovery"], move,
+                    before=lambda key=key: svc.get_set(key), event_id=_id(eid, key),
+                    base_revision=row["revision"], occurred_at=row.get("ended_at") or row.get("started_at"))
+                if changed["status"] != "saved":
+                    raise TrainingError("原组已变化，请重新核对")
+        _validate_structure(svc.get_session(sid), _Sources({}))
+        return {"session_uuid": sid, "repaired": [x["set_uuid"] for x in review["repairs"]]}
+
+    return svc._mutate("review_conditions", "condition_review", sid, review, apply,
+                       event_id=_id("review_conditions", review), invalidates=False)
 
 
 def _target(repo):
@@ -1096,7 +1143,8 @@ def _plan(svc, exported):
             "branches": current and _branch_review(current, exported)}
 
 
-def import_training(repo, path, *, source_name="training_file", preview=None) -> dict:
+def import_training(repo, path, *, source_name="training_file", preview=None,
+                    verified_legacy_source=False) -> dict:
     data = _read(path)
     if preview is not None and (preview["sha256"] != data["_sha256"] or preview.get("target") != _target(repo)):
         raise TrainingError("文件已改变，请重新预览")
@@ -1151,12 +1199,10 @@ def import_training(repo, path, *, source_name="training_file", preview=None) ->
                         if preview is None:
                             raise TrainingError("旧组口径与动作不同，请先预览并核对逐组分开定位的方案")
                         _separate_conditions(exported, histories)
-                    if any(r.get("_implicit_condition") for i in exported["exercises"] for r in i["sets"]):
-                        if preview is None and (exported.get("deleted_at") or any(
-                            r.get("revision") != 1 or r.get("deleted_at")
-                            for i in exported["exercises"] for r in i["sets"]
-                        )):
-                            raise TrainingError("旧 CSV 缺少未决信息，请先预览并核对该场全部修订")
+                    if data.get("requires_legacy_review"):
+                        if preview is None or verified_legacy_source is not True:
+                            raise TrainingError("旧 CSV 没有裁决状态，请预览并单独确认已核实原库无未决冲突")
+                        exported["exchange_origin"] = {"legacy_checked": data["_sha256"]}
                 bases = _Sources(histories, origin=exported.get("exchange_origin", {}))
                 _validate_structure(exported, bases)
                 required = {(i["catalog_id"], i["definition_version"]) for i in exported["exercises"]}

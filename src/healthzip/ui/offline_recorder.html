@@ -559,7 +559,7 @@ function render(){
  const root=document.getElementById('active');root.replaceChildren();
  const s=current();
  if(!s){root.append(el('p','选择模板或直接开始临时训练。'));renderSync();return}
- root.append(el('h2',s.name),el('p',s.started_at.slice(0,16).replace('T',' ')+' · '+statuses[s.status]+' · '+s.exercises.flatMap(x=>x.sets).filter(x=>!x.deleted&&x.actual.completion_state==='completed').length+' 组本机完成'));
+ root.append(el('h2',s.name),el('p',s.started_at.slice(0,16).replace('T',' ')+' · '+statuses[s.status]+' · '+s.exercises.flatMap(x=>x.sets).filter(x=>!x.deleted&&!x.disputed&&x.actual.completion_state==='completed').length+' 组本机完成'));
  if(!closed(s))root.append(el('p',deliveryStatus(s),{class:'notice',role:'status'}));
  if(reviewing===s.uuid&&!closed(s)){
   const pending=pendingEdits(s);
@@ -753,7 +753,7 @@ function renderInstance(root,s,instance){
   if(set.disputed)box.append(el('p','电脑端有未核对修改，以下数值不能当作确定实绩。',{class:'draft-note'}));
   if(set.deleted){
    box.append(el('p','已删除'));
-   if(!finished&&set.delete_event_id&&!isLocked(s))button(box,'撤销删除',()=>{
+   if(!finished&&!set.disputed&&set.delete_event_id&&!isLocked(s))button(box,'撤销删除',()=>{
     enqueue('undo_event',{original_event_id:set.delete_event_id,base_revision:set.revision});
     set.revision++;set.deleted=false;persist();render();
    });
@@ -785,8 +785,8 @@ function renderInstance(root,s,instance){
    stop_reason:choose(box,'停止原因',choices.stop_reason,draft.stop_reason||'unknown'),
    quality_status:choose(box,'动作质量',choices.quality_status,draft.quality_status||'')
   };
-  for(const input of Object.values(inputs))input.disabled=finished;
-  if(finished)continue;
+  for(const input of Object.values(inputs))input.disabled=finished||set.disputed;
+  if(finished||set.disputed)continue;
   const hint=el('div',null,{class:'draft-note'});
   box.append(hint);
   function showChanges(){

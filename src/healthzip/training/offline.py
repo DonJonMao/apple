@@ -325,7 +325,7 @@ def inspect_training(repo, query):
 
 
 def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", protocol=1,
-                      workspace_uuid=None, activation_id=None) -> dict:
+                      workspace_uuid=None, activation_id=None, transport=False) -> dict:
     if not isinstance(events, list) or len(events) > 100:
         raise TrainingError("每批最多100个训练事件")
     if not isinstance(device_id, str) or not device_id or len(device_id) > 100:
@@ -377,6 +377,12 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
                 stored = proof and json.loads(proof[0])["digest"] == _signature(svc, event)
                 receipt.update(status="publication_pending" if stored else "blocked",
                                error="记录已保存，正在确认，请勿重复录入" if stored else "上次发布待确认，本次未执行")
+            except sqlite3.DatabaseError:
+                # Keep the single-operation, unbound v1 service exception contract.
+                # HTTP callers receive a per-item receipt even on a partial batch.
+                if unbound and len(events) == 1 and not transport:
+                    raise
+                receipt.update(status="unknown", error="结果待核实，请按原编号重试")
             except (sqlite3.Error, OSError, RuntimeError, ValueError, KeyError, TypeError, OverflowError):
                 receipt.update(status="unknown", error="结果待核实，请按原编号重试")
             processed.append(receipt)

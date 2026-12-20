@@ -18,6 +18,7 @@ from tests.integration.test_muscle_judgment_issuance import (
 )
 from tests.integration.test_muscle_judgment_issuance import seeded as seeded
 from tests.monthly_report_v3_fixture import append_monthly_v3_followup, seed_monthly_v3
+from tests.muscle_judgment_fixture import report_clock
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -58,7 +59,8 @@ def test_cached_history_rechecks_parent_and_member(tmp_path, monkeypatch, damage
     monkeypatch.chdir(tmp_path)
     with closing(Repository(tmp_path / "ledger.db")) as repo:
         seed = seed_monthly_v3(repo)
-        first = create_report(repo, seed["analysis"], period="month", report_month="2026-11")
+        with report_clock(seed["analysis"]["cutoff_time"]):
+            first = create_report(repo, seed["analysis"], period="month", report_month="2026-11")
         rid = first["report_id"]
         assert not list(_report_notices(repo, load_report(repo, rid)))
         append_monthly_v3_followup(repo, bench=10)

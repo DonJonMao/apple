@@ -138,3 +138,59 @@ def test_month_single_session_positions_stay_together(repo):
     group = next(c for c in summary["brief_claims"] if "依次" in c["text"])
     assert len(set(group["series_ids"])) == 4 and group["evidence"]
     assert summary["coverage"]["recorded_work_sets"] == 4
+
+
+def test_late_partial_reissue_cannot_hide_earlier_scheduled_retests(tmp_path):
+    from tests.reliability.body_book import Book, at, key
+    from tests.reliability.body_publication import november, october
+    from tests.reliability.body_trial import Clock, controlled, reopen_reports, sign
+
+    with controlled(tmp_path) as reopen:
+        book = Book()
+        original = october(reopen, book)
+        november(reopen, book)
+        Clock.advance(at(11, 25))
+        with reopen() as repo:
+            # Covers the first visit only, published after all four visits.
+            partial = sign(repo, "partial", at(11, 5))
+        Clock.advance(at(11, 29))
+        with reopen() as repo:
+            current = sign(repo, "current", at(11, 28))
+        actions = current["multi_period"]["observation_summary"]["actions"]
+        assert len(actions) == 3
+        for action in actions:
+            assert action["prior_observation"]["source_id"] == original["report_id"]
+            assert action["status"] == "observed_rise"
+            actuals = {p["id"] for p in action["followup"]["points"]}
+            assert {key(at(11, d), action["set_position"]) for d in (2, 9, 16, 23)} <= actuals
+        reopen_reports(reopen, [original, partial, current])
+
+
+def test_same_closed_month_revision_is_not_another_retest_of_the_previous_month(tmp_path):
+    from tests.reliability.body_book import Book, at, key
+    from tests.reliability.body_publication import november, october
+    from tests.reliability.body_trial import Clock, controlled, reopen_reports, sign
+
+    with controlled(tmp_path) as reopen:
+        book = Book()
+        original = october(reopen, book)
+        november(reopen, book)
+        Clock.advance(at(12, 1, 2))
+        with reopen() as repo:
+            first = sign(repo, "first", at(12, 1, 1))
+        edited = key(at(11, 23), 2)
+        Clock.advance(at(12, 2))
+        with reopen() as repo:
+            TrainingService(repo).edit_set(edited, {"reps": 9}, base_revision=1)
+        Clock.advance(at(12, 3))
+        with reopen() as repo:
+            revised = sign(repo, "revision", at(12, 3, 1))
+        actions = revised["multi_period"]["observation_summary"]["actions"]
+        assert len(actions) == 3
+        for action in actions:
+            assert action["prior_observation"]["source_id"] == first["report_id"]
+            assert not action.get("new_actuals") and not action.get("followup")
+        change = next(a["baseline_revision_change"] for a in actions if a["set_position"] == 2)
+        assert change["previous"]["id"] == change["current"]["id"] == edited
+        assert (change["previous"]["value"], change["current"]["value"]) == (15, 9)
+        reopen_reports(reopen, [original, first, revised])

@@ -31,12 +31,14 @@ def migrate(conn):
         conn.execute("INSERT OR IGNORE INTO schema_meta(key,value) VALUES(?,?)", (key, str(uuid4())))
     for table, fields in (
         ("ingest_event", ["stream_key", "review_json"]),
-        ("fact_publication", ["observed_at"]),
+        ("fact_publication", ["observed_at", "publication_id"]),
     ):
         existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
         for field in fields:
             if field not in existing:
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {field} TEXT")
+    conn.execute("""CREATE INDEX IF NOT EXISTS observed_publication
+        ON fact_publication(sequence) WHERE observed_at IS NOT NULL""")
     conn.execute("""CREATE TABLE IF NOT EXISTS training_condition(
         version_id TEXT PRIMARY KEY NOT NULL,user_id TEXT NOT NULL,instance_id TEXT NOT NULL,
         catalog_id TEXT,definition_version INTEGER,snapshot TEXT NOT NULL,
@@ -94,7 +96,7 @@ def verify(conn):
             tuple(expected))}:
         raise ValueError("incomplete_revision_16")
     conn.execute("SELECT stream_key,review_json FROM ingest_event LIMIT 0")
-    conn.execute("SELECT observed_at FROM fact_publication LIMIT 0")
+    conn.execute("SELECT observed_at,publication_id FROM fact_publication LIMIT 0")
     meta = dict(conn.execute("SELECT key,value FROM schema_meta WHERE key IN "
                              "('workspace_uuid','activation_id','selector')"))
     if not meta.get("workspace_uuid") or not meta.get("activation_id"):

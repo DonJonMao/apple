@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 from contextlib import closing
@@ -60,6 +61,11 @@ def run(check, modes, base):
     for name, mode, basis, actual in modes:
         check.choose("合成" + name, "custom.edge." + mode + "." + basis)
         item = check.active()["exercises"][-1]
+        # The free picker defers conditions. A previous session cannot confirm today's basis.
+        assert item["condition"]["load_basis"] == "unknown"
+        check.click("free-open", item["id"])
+        check.testid("condition-form-" + item["id"]).locator('[data-condition="load_basis"]').select_option(basis)
+        check.click("free-submit", item["id"])
         row = item["sets"][0]["set_uuid"]
         field = {"repetitions": "reps", "duration": "duration_s", "distance": "distance_m"}[mode]
         assert check.row(row).locator('[data-field="' + field + '"]').count() == 1
@@ -196,7 +202,8 @@ def workspace_roundtrip(check, localrow, session_id):
     check.page.get_by_text("导入与同步", exact=True).first.click()
     other = check.database.parent / "other-synthetic.sqlite3"
     check.page.get_by_label("SQLite 路径", exact=True).fill(str(other))
-    check.page.get_by_role("button", name="保存工作区设置", exact=True).click()
+    check.page.get_by_role("button", name="新建并启用工作区", exact=True).click()
+    check.page.get_by_text("工作区与时区已保存", exact=False).wait_for()
     settle(check.page)
     check.page.get_by_role("radio", name="训练", exact=True).locator("xpath=ancestor::label[1]").click()
     settle(check.page)
@@ -209,6 +216,7 @@ def workspace_roundtrip(check, localrow, session_id):
     check.page.get_by_text("导入与同步", exact=True).first.click()
     check.page.get_by_label("SQLite 路径", exact=True).fill(str(check.database))
     check.page.get_by_role("button", name="保存工作区设置", exact=True).click()
+    check.page.get_by_text("工作区与时区已保存", exact=False).wait_for()
     settle(check.page)
     check.page.get_by_role("radio", name="训练", exact=True).locator("xpath=ancestor::label[1]").click()
     settle(check.page)
@@ -258,7 +266,7 @@ def main():
         db.parent.mkdir()
         modes = fixture(db)
         with isolated_app(ROOT, folder) as base, sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROME"), headless=True, args=["--no-sandbox"])
             context = browser.new_context(viewport={"width": 390, "height": 844})
             page = context.new_page()
             page.add_init_script(TRANSPORT_CONTROL)

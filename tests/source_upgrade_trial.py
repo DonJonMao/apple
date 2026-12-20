@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import runpy
 import sqlite3
 import subprocess
 import sys
@@ -32,7 +33,7 @@ fixtures = runpy.run_path(sys.argv[1])
 with closing(Repository(Path(sys.argv[2]))) as repo:
     assert repo.one("SELECT value FROM schema_meta WHERE key='repository_migration_revision'")[0] == '15'
     for version, minutes, energy in [(1, 50, 450), (2, 40, 350)]:
-        fixtures['upload'](repo, version, minutes, energy)
+        fixtures['upload'](repo, version, minutes, energy, heart=110 + version)
     assert fixtures['totals'](repo)['workout_count'] == 2
 """
     path = Path(__file__).resolve().parent / "integration/test_apple_intervals.py"
@@ -58,8 +59,19 @@ with closing(Repository(Path(sys.argv[2]))) as repo:
     with closing(Repository(db)) as repo:
         cutoff = "2099-01-01T00:00:00Z"
         actual, = samples_as_of(repo, cutoff, "workout")
-        child, = samples_as_of(repo, cutoff, "workout_statistic")
-        assert actual["duration_seconds"] == 2400 and child["sum_value"] == 345
+        statistics = samples_as_of(repo, cutoff, "workout_statistic")
+        assert actual["duration_seconds"] == 2400 and len(statistics) == 2
+        assert {s["sum_value"] or s["average_value"] for s in statistics} == {345, 112}
+        stamp = repo.one("SELECT max(published_at) FROM fact_publication")[0]
+        upload = runpy.run_path(str(path))["upload"]
+        for v, pulse in [(2, 112), (3, 113), (2, 112)]:
+            receipt = upload(repo, v, 40, 350, heart=pulse)
+            assert receipt.category_counts["new_children"]["statistics"] == int(v == 3)
+        current = samples_as_of(repo, cutoff, "workout_statistic")
+        assert len(current) == 2 and {s["sum_value"] or s["average_value"] for s in current} == {345, 113}
+        assert statistics == samples_as_of(repo, stamp, "workout_statistic")
+        assert repo.one("SELECT count(*) FROM workout_statistic")[0] == 5
+        print(json.dumps(dict(previous=statistics, current=current), default=str))
         assert not list(pending_intervals(repo))
         print(json.dumps(dict(before=evidence, diagnostic=overlaps, after=checksum(repo.conn),
                               chosen=chosen, duration=actual["duration_seconds"], energy=actual["energy_value"])))

@@ -159,6 +159,8 @@ def test_real_report_buttons_after_retirement(tmp_path, monkeypatch, entry, reti
 
     monkeypatch.setattr(st, "download_button", capture)
     app = HELP["open_app"](repo.path)
+    from tests.synthetic_arrival import reopen_active
+    repo, _ = reopen_active(repo)
     app.selectbox(key="workflow_population").select("adults")
     app.button(key="workflow_run").click().run()
     assert not app.exception

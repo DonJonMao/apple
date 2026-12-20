@@ -43,8 +43,33 @@
   let returnView = 'workbench', lastHeight = 0, clockOffset = 0, catalogLoadedAt = 0;
   const st = (type, extra={}) => window.parent.postMessage({isStreamlitMessage:true,type,...extra},'*');
   const storeKey = () => `healthzip.strength.v1:${scope}`;
-  function persist(){if(!scope)return;try{const data=JSON.stringify({...ui,pending});sessionStorage.setItem(storeKey(),data);localStorage.setItem(storeKey(),data);}catch(_){notice={kind:'error',text:'浏览器未能保存本地输入，请先保存草稿后再离开。'};}}
-  function load(){try{const data=JSON.parse(sessionStorage.getItem(storeKey())||localStorage.getItem(storeKey())||'null');if(data){pending=data.pending||null;delete data.pending;ui={...ui,...data,drafts:data.drafts||{}};}}catch(_){notice={kind:'error',text:'本地恢复不可用，数据库中已保存的记录仍然保留。'};}}
+  function persist(){if(!scope)return;try{const data=JSON.stringify({...ui,pending,draft_scope:snap.draft_scope});sessionStorage.setItem(storeKey(),data);localStorage.setItem(storeKey(),data);return true;}catch(_){notice={kind:'error',text:'浏览器未能保存本地输入，请先保存草稿后再离开。'};}}
+  function load(){
+    try{
+      const read=key=>sessionStorage.getItem(key)||localStorage.getItem(key);
+      const data=JSON.parse(read(storeKey())||'null');
+      if(data){pending=data.pending||null;delete data.pending;ui={...ui,...data,drafts:data.drafts||{}};}
+      if(!snap.draft_scope)return;
+      const index='healthzip.strength.last:'+snap.draft_scope,previous=read(index);
+      if(!data&&previous&&previous!==storeKey()){
+        // Never retarget commands, decisions or confirmations across activations.
+        const old=JSON.parse(read(previous)||'null');
+        if(old?.draft_scope!==snap.draft_scope)throw Error('draft identity mismatch');
+        for(const [id,d] of Object.entries(old?.drafts||{})){
+          if(d.dirty)ui.drafts[id]={values:d.values,dirty:true,base_revision:d.base_revision};
+        }
+        if(Object.keys(ui.drafts).length&&old.formSessionKey){
+          ui.view=old.view==='detail'?'detail':'workbench';
+          ui.session_id=old.formSessionKey;
+          notice={kind:'ok',text:'已恢复原库未保存的输入，请核对后再提交。'};
+        }
+        ui.unverified=old?.pending?.command||old?.unverified;
+        if(!persist())return;
+      }
+      sessionStorage.setItem(index,storeKey());
+      localStorage.setItem(index,storeKey());
+    }catch(_){notice={kind:'error',text:'本地恢复不可用，数据库中已保存的记录仍然保留。'};}
+  }
   function resize(){const h=Math.max(120,Math.ceil(app.getBoundingClientRect().height)+4);if(Math.abs(h-lastHeight)>1){lastHeight=h;st('streamlit:setFrameHeight',{height:h});}}
   const current = () => snap.session;
   const sid = () => current()?.id;
@@ -232,6 +257,7 @@
     let html='';
     if(pending?.command.action){const stale=pending.message||Date.now()-pending.started>10000;html+=`<div class="notice pending" role="status">${I('clock')}<span>${stale?esc(pending.message||'还未收到回执，输入保留在本机。可使用同一请求重试。'):pending.command.action==='catalog'?'正在搜索动作…':pending.command.action==='add_exercises'?'正在添加动作，成功后返回训练…':pending.command.action==='session_review'?'正在准备回顾…':'正在保存本次操作；其他组可继续填写…'}</span>${stale?button('retry','重试','quiet'):''}</div>`;}
     if(notice)html+=`<div class="notice ${notice.kind==='error'?'error':''}" role="${notice.kind==='error'?'alert':'status'}"><span>${esc(notice.text)}</span>${button('dismiss',I('close'),'icon','aria-label="关闭提示"')}</div>`;
+    if(ui.unverified)html+=`<details class="notice"><summary>上次启用时有操作未确认，未自动重发。请先核对原组。</summary><pre>${esc(JSON.stringify(ui.unverified,null,2))}</pre></details>`;
     if(ui.failedCommand&&!ui.lastError?.conflicted)html+=`<div class="notice">${button('retry-failed','重试这项操作','secondary')}</div>`;
     if(ui.undo)html+=`<div class="notice"><span>记录已删除。</span>${button('undo',`${I('undo')}撤销删除`,'quiet')}</div>`;
     return html;

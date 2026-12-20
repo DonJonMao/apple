@@ -1262,9 +1262,16 @@ def _exchange(svc):
             st.write({k: v for k, v in result.items() if k != "sample_rows"})
             if result.get("sample_rows"):
                 st.dataframe(result["sample_rows"], hide_index=True, use_container_width=True)
-            if st.button("按此预览导入到本机", key="training_import_apply"):
+            verified = False
+            if result.get("requires_legacy_review"):
+                from healthzip.training.exchange import import_review_code
 
-                imported = _act(import_training, svc.repo, path, preview=result)
+                verified = st.checkbox("已在原库逐组核实口径一致、没有未决冲突",
+                                       key="legacy_origin_" + import_review_code(result))
+            if st.button("按此预览导入到本机", key="training_import_apply",
+                         disabled=bool(result.get("requires_legacy_review") and not verified)):
+                imported = _act(import_training, svc.repo, path, preview=result,
+                                verified_legacy_source=verified)
                 if imported is not None:
                     st.write(imported)
         output = st.text_input(
@@ -1435,6 +1442,22 @@ def _history(svc):
         ],
         use_container_width=True,
     )
+    from healthzip.training.exchange import condition_review, repair_condition_owners
+
+    review = condition_review(svc, detail)
+    if review:
+        st.warning("原组口径与动作设置有分歧，核对前不用于练前比较。分开定位会保留原值、编号及删除状态。")
+        for row in review["repairs"]:
+            recorded = LOAD_LABELS.get(row["stored_condition"]["load_basis"])
+            parent = LOAD_LABELS.get(row["parent_condition"]["load_basis"])
+            st.write(f"组 {row['set_uuid']} · {row['load_value']} {row['load_unit']} · 原组 {recorded} · 动作 {parent}")
+        with st.expander("查看原组和动作的完整条件"):
+            st.json(review["repairs"])
+        if not detail.get("deleted_at") and st.button(
+            "按原组口径分开定位", key=f"split_{selected}_{review['revision']}_{review['children']}"
+        ):
+            if _act(repair_condition_owners, svc, review):
+                st.rerun()
     template_name = st.text_input("另存为模板名称")
     if st.button("按本次目标另存模板"):
         _act(svc.save_session_as_template, selected, template_name)
@@ -1477,8 +1500,8 @@ def _session_events(svc, detail):
     # Drive the entity index with this session's IDs rather than scanning the user's audit log.
     events = svc.conn.execute(
         "WITH scope(kind, uid) AS (SELECT 'session', ? UNION ALL SELECT 'set', value FROM json_each(?)) "
-        "SELECT e.event_id,e.recorded_at,e.entity_type,e.entity_id,e.action,e.status "
-        "FROM scope CROSS JOIN training_event e "
+        "SELECT e.event_id,e.recorded_at,e.entity_type,e.entity_id,e.action,e.status,"
+        "json_type(e.result_json,'$.undo_target') AS undo_type FROM scope CROSS JOIN training_event e "
         "WHERE e.user_id=? AND e.entity_type=scope.kind AND e.entity_id=scope.uid "
         "ORDER BY e.rowid DESC",
         (identity, json.dumps(list(rows)), svc.user_id),
@@ -1494,6 +1517,7 @@ def _session_events(svc, detail):
     labels = {
         "start_session": "开始训练", "update_session": "更新训练", "delete_session": "删除训练",
         "add_set": "添加组", "edit_set": "更正组", "delete_set": "删除组",
+        "repair_condition_owner": "按原组口径分开定位",
         "undo_event": "撤销操作", "derive_rest": "重算实休", "update_set_target": "更正目标",
     }
     for event in events[offset:offset + page_size]:
@@ -1505,7 +1529,7 @@ def _session_events(svc, detail):
         applied = event["status"] == "applied"
         status = "已生效" if applied else "冲突"
         st.caption(f"{event['recorded_at']} · {scope} · {action} · {status}")
-        if not applied or event["action"] == "derive_rest":
+        if not applied or event["action"] == "derive_rest" or event["undo_type"] == "null":
             continue
         if detail.get("deleted_at") and event["entity_type"] == "set":
             continue
@@ -1534,7 +1558,7 @@ def _conflicts(svc):
             continue
         current = preview["authoritative"] or {}
         key = f"{identity}_{current.get('revision')}"
-        basis_key = "seen_" + key
+        basis_key = f"seen_{svc.repo.activation_id}_{identity}"
         seen = st.session_state.get(basis_key)
         st.session_state[basis_key] = preview["decision_basis"]
         st.warning("有冲突的修改，当前事实尚未被覆盖。")
@@ -1547,6 +1571,8 @@ def _conflicts(svc):
             st.write("提交的更改", preview["proposed"])
         if preview["affected_children"]:
             st.write("受影响的组", preview["affected_children"])
+        if seen and seen != preview["decision_basis"]:
+            st.warning("记录或待处理提议已改变，请核对最新内容后重新确认。")
         choice = st.selectbox(
             "选择保留的版本", preview["allowed_decisions"],
             format_func=lambda x: {
@@ -1557,9 +1583,7 @@ def _conflicts(svc):
             key="conflict_choice_" + key,
         )
         if st.button("确认解决冲突", key="conflict_resolve_" + key):
-            if seen != preview["decision_basis"]:
-                st.warning("记录或待处理提议已改变，请核对最新内容后重新确认。")
-            elif _act(svc.resolve_conflict, identity, choice=choice, expected_revision=current.get("revision"),
+            if seen == preview["decision_basis"] and _act(svc.resolve_conflict, identity, choice=choice, expected_revision=current.get("revision"),
                       decision_basis=seen):
                 st.rerun()
     with st.expander("离线事件与重试"):

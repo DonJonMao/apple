@@ -8,6 +8,7 @@ from healthzip.db.repository import Repository
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import read_multi_period
 from tests.monthly_report_v3_fixture import BENCH, CASES, seed_monthly_v3
+from tests.muscle_judgment_fixture import report_clock
 from tests.unit.test_report_observations import rows
 
 
@@ -134,11 +135,17 @@ def test_signed_prior_question_invalidates_future_month_cache_and_explanation(tm
             return create_report(repo, next_month, period="month", report_month="2026-12",
                                  knowledge_root=repo.path.parent / "missing", **options)
 
-        first = december()
-        previous = issue(repo, analysis)
+        historic = december()
+        first = december(mode="retrospective")
+        with report_clock("2026-12-04T00:00:00+08:00"):
+            previous = issue(repo, analysis)
+        strict = december()
+        assert strict["input_snapshot"] == historic["input_snapshot"]
+        assert previous["report_id"] not in strict["history_basis"]["issues"]
+        assert all("prior_observation" not in a for a in strict["multi_period"]["observation_summary"]["actions"])
         with pytest.raises(ValueError, match="preceding_fact_report_"):
-            december(preceding_fact_report_id=first["report_id"])
-        updated = december()
+            december(mode="retrospective", preceding_fact_report_id=first["report_id"])
+        updated = december(mode="retrospective")
         actions = updated["multi_period"]["observation_summary"]["actions"]
         action = next(a for a in actions if a["exercise_id"] == BENCH)
         assert action["prior_observation"]["source_id"] == previous["report_id"]

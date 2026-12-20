@@ -14,7 +14,6 @@ from . import revision16, workspace
 from .publication import PublicationConnection, check_publication_schema, migrate_publications
 from .source_writes import retire_incremental
 from .sync_receipts import ensure_sync_schema
-from .training_events import append_event
 from .transactions import atomic_write, connection_transaction
 
 SCHEMA = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
@@ -86,6 +85,8 @@ class Repository:
                 self.conn.execute("PRAGMA journal_mode=WAL")
             if current:
                 self.conn.recover_publications()
+                if binding:
+                    binding.reconcile(self.conn)
                 return
             self.conn.execute("BEGIN IMMEDIATE")
             # A concurrent opener may have completed the migration while this
@@ -93,6 +94,11 @@ class Repository:
             if not self._schema_is_current():
                 self._migrate_schema()
                 revision16.migrate(self.conn)
+                if _switch and _switch["source"] is None:
+                    # First durable commit of a newly created database proves
+                    # which interrupted activation is allowed to finish it.
+                    self.conn.execute("UPDATE schema_meta SET value=? WHERE key='activation_id'",
+                                      (_switch["activation_id"],))
                 revision16.verify(self.conn)
                 if self.conn.execute("PRAGMA foreign_key_check").fetchone():
                     raise ValueError("migration_foreign_key_failed")
@@ -957,22 +963,19 @@ class Repository:
                     ],
                 ]
             )
-        with self.transaction():
-            session_id, session_inserted = self.create_strength_session(
-                **session_data, commit=False
-            )
-            inserted = 0
-            set_ids: list[int] = []
-            for item in normalized_sets:
-                set_id, was_inserted = self.insert_strength_set(session_id, item, commit=False)
-                set_ids.append(set_id)
-                inserted += int(was_inserted)
-        return {
-            "session_id": session_id,
-            "session_inserted": session_inserted,
-            "sets_inserted": inserted,
-            "set_ids": set_ids,
-        }
+        with self.transaction(immediate=True):
+            session_id, session_inserted = self.create_strength_session(**session_data, commit=False)
+            sets = [self.insert_strength_set(session_id, item, commit=False) for item in normalized_sets]
+            inserted = [key for key, new in sets if new]
+            result = {"session_id": session_id, "session_inserted": session_inserted,
+                      "sets_inserted": len(inserted), "set_ids": [key for key, _ in sets]}
+            if session_inserted or inserted:
+                from healthzip.training import TrainingService
+
+                payload = {"session": session_data, "sets": normalized_sets}
+                TrainingService(self, initialize=False).record_legacy_creation(
+                    result, inserted, payload, stable_fingerprint(payload))
+            return result
 
     def append_strength_set(
         self,
@@ -1026,17 +1029,11 @@ class Repository:
                 "set_id": set_id, "set_inserted": inserted, "set_number": item["set_number"],
                 "client_event_id": client_event_id,
             }
-            if request_key:
-                now = datetime.now(timezone.utc).isoformat()
-                cursor = append_event(
-                    self.conn, event_id=request_key, user_id="local", device_id="legacy_quick",
-                    kind="set", identity=str(set_id), action="append_legacy_set", base_revision=None,
-                    digest=payload_hash, payload=_json(payload), occurred=now, recorded=now, status="applied",
-                    before=None, after=_json(dict(self.one("SELECT * FROM strength_set WHERE id=?", (set_id,)))),
-                    result=_json(result),
-                )
-                if cursor.rowcount != 1:
-                    raise ValueError("legacy_receipt_not_written")
+            if request_key or inserted or session_inserted:
+                from healthzip.training import TrainingService
+
+                TrainingService(self, initialize=False).record_legacy_creation(
+                    result, [set_id] if inserted else [], payload, payload_hash, request_key)
         return result
 
     def list_strength_sessions(self, limit: int = 30) -> list[sqlite3.Row]:

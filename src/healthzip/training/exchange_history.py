@@ -122,6 +122,8 @@ def source_bases(events, *, session_payload, exercise_payload, set_payload):
         elif kind == "set" and after.get("set_uuid") == uid:
             # The outer import operation wraps the actual edit/delete events.
             if action != "import_set_revision" and (not before or before.get("set_uuid") == uid):
+                if action == "repair_condition_owner" and uid in index:
+                    index[uid]["owner"] = after["session_exercise_id"]
                 record(uid, eid, before, after, set_payload)
 
     for event in events:

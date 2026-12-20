@@ -47,3 +47,38 @@
 training_effect 用复合外键把组的具体修订绑定到条件，与事件共用发布凭据。老行只有迁移快照，
 没有伪造的旧事件。legacy_identity 分离旧指纹和新入口 UUID。旧版发布时刻未知仍为未知。
 ingest_event 两个可空列留存来源流与核对依据。fact_publication 增加实际采样时刻，单调边界另存。
+
+若选择器损坏，先保留选择器目录与所有候选库，停止旧进程，核对文件身份、历史水位和缺口，
+再用 `healthzip workspace-recover DB --timezone Asia/Tokyo` 明确恢复选择。
+`workspace-init` 只新建，已有库用 `workspace-activate`。新发布逐次持有独立标识，
+旧发布缺少的标识和真实确认时间不补造。时钟回拨应先排查真实时间，再按原请求查证。
+
+## 兼容与复现
+
+- 旧快捷保留指纹和原始日期，新增更正沿用同一身份。无时间的历史记录不猜具体时刻。
+  旧混合口径、缺少争议凭据的旧 CSV 和撤销恢复见 [训练交换](training_exchange_integrity.md)。
+- 旧来源、重放与人工裁决见 [来源次序](source_order_16.md)。运动子测量以自身证据比较版本，
+  不把父运动后来的修订倒填给旧测量。重新提供原件时保留重新观察的时刻。
+- 旧报告按签发编号读取。新请求默认严格限制前期依据的可见时刻，显式回顾可展示后补背景。
+  缺少可验证发布时间的旧依据不能用来断言训练发生在建议之后。相同截止的重印不代表新的跟进。
+- 旧手机先保存本地队列和请求编号，再配对原主或确认恢复差额。失去浏览器存储且从未发出的内容
+  无法由电脑补回。复核主库代次、删除预览和前驱后再处理冲突，避免用新编号重输未确认请求。
+
+在隔离 HOME 与临时目录执行。R14、R15 在下列命令中指修订 14、15 的源码根目录。
+OUT 为新目录，运行前创建 OUT 与 OUT/upgrade。各版本均使用合成输入。
+
+```bash
+export PYTHONPATH="$PWD/src:$PWD:$PWD/tools:$PWD/tests/training"
+python -m tests.reliability.trial "$OUT/fixed"
+python -m tests.reliability.calendar_run "$OUT/calendar"
+python -m tests.reliability.upgrade "$OUT/upgrade" "$R14" "$R15"
+python -m tests.reliability.condition_upgrade "$OUT/condition" "$R14" "$R15"
+python -m tests.reliability.recovery "$OUT/faults"
+python -m tests.reliability.body_publication "$R14"
+for case in calendar boundaries delayed; do python -m tests.reliability.body_trial "$case"; done
+python tests/source_upgrade_trial.py "$R15"
+python tests/training/mobile_matrix.py --output "$OUT/mobile" --legacy-root "$R15"
+```
+
+盲测先在外部固定候选提交、树和参考模型摘要，再记录独立抽取的不同种子。
+以新目录和十个十进制种子作为 trial 的位置参数，保留每步意图与观测。

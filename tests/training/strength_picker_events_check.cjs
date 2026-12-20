@@ -14,7 +14,7 @@ function exercise(id, catalogId, setId) {
     exercise: { name: catalogId, recording_mode: 'repetitions' }, condition: {},
     sets: [{ set_uuid: setId, revision: 1, completion_state: 'draft' }] };
 }
-function harness() {
+function harness(draft_scope) {
   const appEvents = {}, windowEvents = {}, storage = new Map(), messages = [], timers = new Map();
   let sequence = 0;
   const scroll = { scrollTop: 0 };
@@ -37,7 +37,7 @@ function harness() {
     Intl, Date, CSS: { escape: value => value },
   });
   let snapshot = {
-    db_scope: 'synthetic-picker', timezone_name: 'Asia/Shanghai',
+    db_scope: 'synthetic-picker', draft_scope, timezone_name: 'Asia/Shanghai',
     now: '2026-11-20T09:00:00+08:00', today: '2026-11-20', month: '2026-11',
     calendar: [], regions: [], equipment_types: [],
     session: { id: 'session-1', session_uuid: 'session-1', revision: 1,
@@ -59,7 +59,7 @@ function harness() {
   function input(field, value, set = 'original-set') {
     appEvents.input({ target: { dataset: { set, field }, value } });
   }
-  const state = () => JSON.parse(storage.get('healthzip.strength.v1:synthetic-picker'));
+  const state = () => JSON.parse(storage.get('healthzip.strength.v1:'+snapshot.db_scope));
   const commands = () => messages.filter(m => m.type === 'streamlit:setComponentValue').map(m => m.value);
   function acknowledge(action, data = {}, status = 'saved') {
     const command = commands().at(-1);
@@ -692,4 +692,26 @@ test('a pending receipt survives repeated clicks and retry uses the exact same r
   }
   h.acknowledge('save_set',{set_uuid:'original-set',revision:2});
   assert.equal(h.state().pending,null);
+});
+
+test('reactivating a physical file only recovers input, never a pending command', () => {
+  const h = harness('file-1');
+  fillDraft(h);
+  h.click('complete-set', 'original-set');
+  const command = h.commands().at(-1);
+  assert.equal(command.action, 'save_set');
+  h.snapshot.db_scope = 'activation-2';
+  h.snapshot.draft_scope = 'file-2';
+  h.render();
+  assert.equal(h.state().drafts['session-1:original-set']?.dirty, undefined);
+  assert.equal(h.state().pending, null);
+  h.snapshot.db_scope = 'activation-3';
+  h.snapshot.draft_scope = 'file-1';
+  h.render();
+  assertDraft(h);
+  assert.equal(h.state().pending, null);
+  assert.equal(h.state().unverified.id, command.id);
+  assert.equal(h.state().unverified.db_scope, 'synthetic-picker');
+  assert.match(h.html(), /未自动重发/);
+  assert.equal(h.commands().length, 1);
 });

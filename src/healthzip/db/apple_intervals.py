@@ -3,23 +3,48 @@
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+from dataclasses import dataclass, field
 
-from healthzip.db.apple_history import _entries
-from healthzip.db.apple_measurements import fields, trusted_id
+from healthzip.db.apple_history import _entries, sync_number
+from healthzip.db.apple_measurements import fields, link_ids, trusted_id
 from healthzip.db.source_writes import set_apple_interval_status
 from healthzip.normalize import stable_fingerprint
 
 
-def _identity(row):
+def _aliases(row):
     if "source_kind" not in row.keys() or row["source_kind"] != "apple_zip":
-        return None
+        return
     uuid, sync = trusted_id(row) or (
         row["source_record_id"], _entries(row).get("HKMetadataKeySyncIdentifier")
     )
-    if uuid or sync:
-        return (row["source_name"], row["device"], row["activity_type"],
-                "sync" if sync else "uuid", sync or uuid)
+    for kind, value in (("uuid", uuid), ("sync", sync)):
+        if value:
+            yield row["source_name"], row["device"], row["activity_type"], kind, value
+
+
+@dataclass(eq=False)
+class _Group:
+    aliases: set = field(default_factory=set)
+    ids: set = field(default_factory=set)
+
+
+def _track(index, row, uid):
+    """Share one membership set across every alias, including bridges between older exports."""
+    group = None
+    for key in _aliases(row):
+        if group is None:
+            group = index.get(key) or _Group()
+        elif key in index and index[key] is not group:
+            other = index[key]
+            group.aliases.update(other.aliases)
+            group.ids.update(other.ids)
+            for alias in other.aliases:
+                index[alias] = group
+        group.aliases.add(key)
+        index[key] = group
+    if group:
+        group.ids.add(uid)
+        return group.ids
     return None
 
 
@@ -27,21 +52,26 @@ def _version(row):
     # A measurement review on an unchanged interval may already have seen
     # a version newer than the header's original observation.
     versions = [_entries(row).get("HKMetadataKeySyncVersion")]
+    if "apple_identity_json" in row.keys():
+        identity = json.loads(row["apple_identity_json"] or "{}")
+        versions.extend(item["value"] for item in identity.get("versions", []))
     if "apple_fields_json" in row.keys():
         for group in [*fields(row).values(), json.loads(row["apple_energy_json"] or "{}")]:
             for variant in group.get("variants", []):
                 versions.extend(v.get("version") for v in [variant, *variant.get("observations", [])])
-    if any(not isinstance(v, str) or not v.isascii() or not v.isdecimal() or len(v) > 19
-           or int(v) >= 2**63 for v in versions):
-        return None
-    return max(map(int, versions))
+    numbers = list(map(sync_number, versions))
+    return None if None in numbers else max(numbers)
 
 
 def _winner(rows):
     if any(not trusted_id(r) or not (r["device"] or "").strip() or r["start_utc"] >= r["end_utc"]
            for r in rows):
         return None
-    if len({trusted_id(r) for r in rows}) > 1:
+    # An omitted secondary identifier is compatible, a contradictory one
+    # requires review. Every chosen revision must share an actual identifier.
+    columns = list(zip(*(trusted_id(r) for r in rows)))
+    if (any(len(set(c) - {None}) > 1 for c in columns)
+            or not any(all(c) for c in columns)):
         return None
     versions = [_version(row) for row in rows]
     if None in versions or versions.count(max(versions)) != 1:
@@ -64,31 +94,38 @@ class IntervalIndex:
     """One transaction-local ID index. Do not hold XML or candidate payloads."""
 
     def __init__(self, conn):
-        self.by_source = defaultdict(set)
+        self.by_source = {}
         for row in conn.execute("""SELECT * FROM workout WHERE source_kind='apple_zip'
                 AND record_status IN ('active','pending_review')"""):
-            if key := _identity(row):
-                self.by_source[key].add(row["id"])
+            _track(self.by_source, row, row["id"])
 
-    def candidates(self, data):
-        key = _identity(data)
-        return self.by_source[key] if key else None
-
-    @staticmethod
-    def reconcile(repo, ids, workout_id):
-        if ids is None or not workout_id:
+    def reconcile(self, repo, data, workout_id, inserted):
+        if not workout_id:
             return None
-        if not ids or ids == {workout_id}:
-            ids.add(workout_id)
+        if not inserted:
+            # A duplicate may have linked another ID, or may belong to an
+            # already retired row. Only current candidates can join a group.
+            data = repo.one("""SELECT * FROM workout WHERE id=?
+                AND record_status IN ('active','pending_review')""", (workout_id,))
+            if not data:
+                return None
+        ids = _track(self.by_source, data, workout_id)
+        if not ids or len(ids) == 1:
             return None
         rows = repo.rows("""SELECT * FROM workout WHERE id IN (SELECT value FROM json_each(?))
-            AND record_status IN ('active','pending_review')""", (json.dumps(list(ids | {workout_id})),))
+            AND record_status IN ('active','pending_review')""", (json.dumps(list(ids)),))
         result = None
         if _conflict(rows):
             winner = _winner(rows)
             _project(repo.conn, rows, winner)
             if winner:
-                rows = [r for r in rows if r["id"] == winner]
+                chosen = next(r for r in rows if r["id"] == winner)
+                if not all(trusted_id(chosen)):
+                    for other in rows:
+                        if all(trusted_id(other)):
+                            link_ids(repo.conn, chosen, other, other["import_batch_id"])
+                            break
+                rows = [chosen]
             result = "interval_pending" if winner is None else "interval_corrected"
         ids.clear()
         ids.update(r["id"] for r in rows)
@@ -97,11 +134,13 @@ class IntervalIndex:
 
 def interval_groups(rows):
     """Also identify pre-upgrade overlaps without rewriting their original receipts."""
-    groups = defaultdict(list)
+    index, by_id = {}, {}
     for row in rows:
-        if key := _identity(row):
-            groups[key].append(row)
-    return [group for group in groups.values() if _conflict(group)]
+        if _track(index, row, row["id"]):
+            by_id[row["id"]] = row
+    groups = dict.fromkeys(index.values())
+    cohorts = ([by_id[uid] for uid in sorted(g.ids)] for g in groups if len(g.ids) > 1)
+    return [group for group in cohorts if _conflict(group)]
 
 
 def confirmed_intervals(rows, outside=()):

@@ -532,9 +532,18 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 if not _compatible(index, case):
                     continue
                 if kind == "report":
-                    if (last_work.get(number) and index.get("report_created_at")
-                            and instant(index["report_created_at"]) >= last_work[number]):
-                        index = {**index, "context_only": True}
+                    if last_work.get(number) and index.get("report_created_at"):
+                        # An in-period receipt can carry corrections. Strict
+                        # revisions of a closed period also compare against
+                        # its previous receipt. In a retrospective reading,
+                        # keep the contemporary question ahead of later prints.
+                        work = last_work[number]
+                        issued_at = instant(index["report_created_at"])
+                        horizon = instant(index.get("observed_end") or index["cutoff_time"])
+                        end = instant(_observed_end(case["scope"]))
+                        revision = basis["mode"] == "strict" and horizon == end
+                        if issued_at >= work and (horizon <= work or (issued_at >= end and not revision)):
+                            index = {**index, "context_only": True}
                     slots = publications.setdefault(number, {})
                     other = slots.get(index["kind"])
                     if other is None or _candidate_rank(index) > _candidate_rank(other[1]) or _earlier_copy(index, other[1]):

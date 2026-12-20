@@ -128,7 +128,9 @@ def _confirm(conn, *, writer_held=False):
             conn.execute("BEGIN IMMEDIATE")
         conn.observed = None
         now, us = _publication_time(conn)
-        conn.execute("UPDATE fact_publication SET sealed=1,published_at=?,published_us=?,observed_at=? "
+        # A time and sequence can coincide on two restored branches.
+        conn.execute("UPDATE fact_publication SET sealed=1,published_at=?,published_us=?,observed_at=?,"
+                     "publication_id=lower(hex(randomblob(16))) "
                      "WHERE published_us IS NULL", (now, us, conn.observed))
         if conn.execute("SELECT 1 FROM fact_publication WHERE published_us IS NULL LIMIT 1").fetchone():
             raise sqlite3.IntegrityError("publication_confirmation_incomplete")
@@ -274,7 +276,9 @@ def check_publication_schema(conn):
 def _check_clock(conn):
     if conn.binding:
         conn.binding.verify(conn)
-    if getattr(conn, "_has_observed_clock", None) is None:
+    # A long-lived revision-15 reader can observe a later schema upgrade.
+    # Only cache the positive capability, never the absence of the field.
+    if not getattr(conn, "_has_observed_clock", False):
         conn._has_observed_clock = any(r[1] == "observed_at" for r in conn.execute(
             "PRAGMA table_info(fact_publication)"))
     if conn._has_observed_clock:

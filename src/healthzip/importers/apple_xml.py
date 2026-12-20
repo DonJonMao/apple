@@ -457,10 +457,9 @@ def _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file):
                     if intervals is None:
                         intervals = IntervalIndex(repo.conn)
                     with repo.transaction():
-                        related = intervals.candidates(data)
                         workout_id, inserted, energy_change = insert_apple_workout(repo, batch_id, data)
-                        added = append_children(repo, workout_id, data) if workout_id else {}
-                        energy_change = intervals.reconcile(repo, related, workout_id) or energy_change
+                        added = append_children(repo, workout_id, data, batch_id) if workout_id else {}
+                        energy_change = intervals.reconcile(repo, data, workout_id, inserted) or energy_change
                     if energy_change:
                         energy = counts.setdefault("workout_energy", {"backfilled": 0, "pending": 0})
                         energy[energy_change] = energy.get(energy_change, 0) + 1

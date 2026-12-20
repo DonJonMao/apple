@@ -17,6 +17,7 @@ from tests.monthly_report_v3_fixture import (
     seed_monthly_v3,
     training_clock,
 )
+from tests.muscle_judgment_fixture import report_clock
 from tests.weekly_419_fixture import SEQUENCES, seed_week_419
 from tests.weekly_fixture import seed_week
 from tools.weekly_replay import issue
@@ -126,8 +127,12 @@ def test_history_needs_a_signed_unresolved_question_to_be_called_a_followup(tmp_
         assert "上次关注" not in before["brief"]["finding"]
         assert "历史" in before["brief"]["finding"] and "上斜" in before["brief"]["finding"]
         assert "不等于" in before["brief"]["finding"]
-        source = issue(repo, dict(inputs, cutoff_time="2026-11-29T20:00:00+08:00"))
-        after = issue(repo, inputs)["multi_period"]["observation_summary"]
+        with report_clock("2026-12-07T10:00:00+08:00"):
+            source = issue(repo, dict(inputs, cutoff_time="2026-11-29T20:00:00+08:00"))
+        strict = issue(repo, inputs)["multi_period"]["observation_summary"]
+        assert "上次关注" not in strict["brief"]["finding"]
+        assert all("prior_observation" not in action for action in strict["actions"])
+        after = issue(repo, inputs, mode="retrospective")["multi_period"]["observation_summary"]
         assert "上次关注" in after["brief"]["finding"] and "上斜" in after["brief"]["finding"]
         assert all(action["prior_observation"]["source_id"] == source["report_id"]
                    and action["status"] == "awaiting_observation" for action in after["actions"])
@@ -253,8 +258,9 @@ def test_week_crosses_new_year_without_making_a_second_session_this_week(tmp_pat
             TrainingService(repo).create_equipment(name, kind, equipment_id=name)
         for day, n in (("2026-12-21", 10), ("2026-12-26", 9), ("2027-01-01", 8)):
             _actual_session(repo, day, {BENCH: n}, (BENCH,))
-        s = issue(repo, {"cutoff_time": "2027-01-03T22:00:00+08:00",
-                         "timezone": "Asia/Shanghai"})["multi_period"]["observation_summary"]
+        cutoff = "2027-01-03T22:00:00+08:00"
+        with report_clock(cutoff):
+            s = issue(repo, {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"})["multi_period"]["observation_summary"]
         assert s["coverage"]["sessions"] == 1
         assert "2026-12-26" in s["brief"]["finding"] and "2027-01-01" in s["brief"]["finding"]
         assert "上周 2026-12-21" in s["brief"]["finding"] and "跨周连续 2 次" in s["brief"]["finding"]

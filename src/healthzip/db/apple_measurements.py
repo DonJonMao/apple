@@ -104,8 +104,20 @@ def link_ids(conn, row, incoming, batch):
     prior, current = trusted_id(row), trusted_id(incoming)
     if compatible(prior, current):
         merged = tuple(a or b for a, b in zip(prior, current))
+        saved = json.loads(row["apple_identity_json"] or "{}")
+        linked = dict(saved)
         if prior != merged:
-            update_apple_workout(conn, row["id"], apple_identity_json=json.dumps({"ids": merged, "batch": batch}))
+            linked["batch"] = batch
+        if row["logical_key"] == incoming["logical_key"]:
+            # Version evidence belongs to this interval, independently of
+            # calories, duration, distance or the presence of child data.
+            key = "HKMetadataKeySyncVersion"
+            version = _entries(incoming).get(key)
+            versions = saved.get("versions", [])
+            if version != _entries(row).get(key) and all(v["value"] != version for v in versions):
+                linked["versions"] = [*versions, {"value": version, "batch": batch}]
+        if linked != saved:
+            update_apple_workout(conn, row["id"], apple_identity_json=json.dumps(dict(linked, ids=merged)))
 
 
 def _raw_dimensions(row):

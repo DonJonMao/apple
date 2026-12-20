@@ -220,17 +220,19 @@ def render_settings():
             from healthzip.ui.knowledge_page import render_knowledge
             render_knowledge()
         return
-    st.caption("保存工作区设置将启用所选副本或新建指定库。原库自动保全，未发送的手机草稿请单独导出。")
+    st.caption("保存工作区设置会启用已有副本。新建须选择空路径。原库自动保全，未发送的手机草稿请单独导出。")
     if Path(st.session_state["database_path"]).is_file():
         st.json(selection.inspect(st.session_state["database_path"]), expanded=False)
     with st.form("workspace_settings"):
         database = st.text_input("SQLite 路径", st.session_state.get("database_path", str(DEFAULT_DB_PATH)))
         zone = st.text_input("分析时区", st.session_state.get("analysis_timezone", "Asia/Shanghai"))
-        if st.form_submit_button("保存工作区设置", type="primary"):
+        existing = st.form_submit_button("保存工作区设置", type="primary")
+        create = st.form_submit_button("新建并启用工作区")
+        if existing or create:
             try:
                 ZoneInfo(zone)
                 state = selection.activate(database, zone, expected=st.session_state.get("activation_id"),
-                                           create=not Path(database).exists())
+                                           create=create)
             except (ZoneInfoNotFoundError, ValueError, OSError, sqlite3.Error, selection.WorkspaceError) as exc:
                 st.error(f"设置未保存：{exc}")
             else:
@@ -242,6 +244,9 @@ def render_settings():
                 st.session_state["database_path"] = state["path"]
                 st.session_state["analysis_timezone"] = zone
                 st.success("工作区与时区已保存；浏览器训练草稿按工作区隔离。")
+    if not st.session_state.get("activation_id"):
+        st.info("请先启用已有库或新建工作区。")
+        return
     st.write("导入与同步")
     scope = str(Path(st.session_state["database_path"]).resolve())
     results = st.session_state.setdefault("workspace_import_results", {}).setdefault(scope, {})

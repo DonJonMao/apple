@@ -112,8 +112,23 @@ class TrainingLedger:
         identity = str(old.get(keys[0]) or old["id"])
         version = old["revision"]
         fields = set(changes)
+        # The sole owner change permitted is an explicitly reviewed split.
+        # Compare against the old owner in the UPDATE just like any other CAS.
+        moving = (kind == "set" and scope.action == "repair_condition_owner"
+                  and fields == {"session_exercise_id"})
+        if moving:
+            new = self.get_session_exercise(changes["session_exercise_id"])
+            prior = self.get_session_exercise(old["session_exercise_id"])
+            if (new["id"] != scope.payload.get("separate_instance")
+                    or prior["id"] != scope.payload.get("original_instance")
+                    or new["session_id"] != old["session_id"] or prior["session_id"] != old["session_id"]
+                    or scope.payload.get("set_uuid") != old["set_uuid"] or new["deleted_at"]
+                    or new["condition"] != old["condition"] or new["condition"] == prior["condition"]
+                    or scope.payload.get("stored_condition") != old["condition"]
+                    or scope.payload.get("parent_condition") != prior["condition"]):
+                raise TrainingError("原组口径、动作或场次不符，未改变原组归属")
         if (old["user_id"] != self.user_id or type(version) is not int
-                or not 0 <= version < 2**63 - 1 or fields.intersection(keys)
+                or not 0 <= version < 2**63 - 1 or (fields.intersection(keys) and not moving)
                 or fields & _PROTECTED or not fields <= old.keys()
                 or not all(k.isidentifier() for k in fields)):
             raise TrainingError("训练记录的身份、版本或字段不符")
@@ -126,7 +141,7 @@ class TrainingLedger:
             advance = True
         elif (observed and scope.action == "revise_legacy_session" and kind == "set"
               and not old["set_uuid"] and old["session_id"] == scope.before["id"]
-              and fields <= {"set_date", "deleted_at"}):
+              and fields <= {"set_date", "started_at", "deleted_at"}):
             advance = True
         elif child and scope.action == "reorder_exercises" and kind == "session_exercise" and fields == {"position"}:
             advance = True
@@ -149,7 +164,6 @@ class TrainingLedger:
             values["revision"] = version + 1
             if kind != "session_exercise":
                 values["available_at"] = scope.recorded
-        if advance:
             scope.updates[kind, old["id"]] = (version, {k: [old[k], v] for k, v in values.items()
                                                        if old[k] != v})
         where = (*keys, "user_id", "revision", "deleted_at")
@@ -197,6 +211,33 @@ class TrainingLedger:
                  self.user_id, effect.get("instance_id"), effect.get("condition_version_id"), delta),
             ))
 
+    def record_legacy_creation(self, result, inserted, payload, digest, request_key=None):
+        """Keep the historical quick request hash and index each newly inserted fact once."""
+        if not self.conn.in_transaction:
+            raise TrainingError("快捷录入须与回执同时保存")
+        sid, set_id = result["session_id"], result.get("set_id")
+        key, stamp = request_key or str(uuid4()), self._timestamp()
+        action = "append_legacy_set" if set_id else "save_legacy_session"
+        scope = _WriteScope(action, "set" if set_id else "session", str(set_id or sid),
+                            key, payload, None, stamp)
+        if result["session_inserted"]:
+            scope.inserted.add(("session", sid, str(sid)))
+        for uid in inserted:
+            scope.inserted.add(("set", uid, str(uid)))
+        owned = list(self._effects(scope))
+        after = dict(self.repo.one("SELECT * FROM strength_session WHERE id=?", (sid,)))
+        after["sets"] = [dict(self.repo.one("SELECT * FROM strength_set WHERE id=?", (uid,)))
+                         for uid in inserted]
+        result.update(request_event_id=key, workspace_uuid=self.repo.workspace_uuid,
+                      activation_id=self.repo.activation_id, effects=[e for e, _ in owned],
+                      applied_event_ids=[key] if owned else [], undo_target=None)
+        self._require_one(append_event(
+            self.conn, event_id=key, user_id=self.user_id, device_id="legacy_quick" if set_id else self.device_id,
+            kind=scope.kind, identity=scope.identity, action=action, base_revision=None, digest=digest,
+            payload=json_text(payload), occurred=stamp, recorded=stamp, status="applied", before=None,
+            after=json_text(after["sets"][0] if set_id else after), result=json_text(result)))
+        self._record_effects(owned)
+
     def revise_legacy_session(self, sid, changes, *, restoring=None, event_id=None):
         """Keep old physical IDs and fingerprints. All edits go through the same CAS."""
         if set(changes) - {"session_date", "started_at", "name", "notes", "deleted_at"}:
@@ -226,6 +267,8 @@ class TrainingLedger:
                 child = {}
                 if "session_date" in values and values["session_date"] != current["session_date"]:
                     child["set_date"] = values["session_date"]
+                    if row.get("started_at") == row.get("set_date"):
+                        child["started_at"] = values["session_date"]
                 if "deleted_at" in values and row["deleted_at"] == restoring:
                     child["deleted_at"] = values["deleted_at"]
                 if child:
@@ -435,6 +478,7 @@ class TrainingLedger:
                         )
                         result = {**result, **self.get_set(result["id"])}
                     owned = list(self._effects(self._scope))
+                    primary_change = self._scope.updates.get((kind, (current or {}).get("id")))
                     children = self._scope.children
                 finally:
                     self._scope = previous
@@ -460,7 +504,11 @@ class TrainingLedger:
                 "edit_set", "add_set", "delete_set", "undo_event", "update_session",
                 "start_session", "delete_session", "edit_legacy_set", "restore_set",
             } and status == "applied" and owned:
-                undo = event_id
+                from .undo import changed_fields
+
+                fields = set(primary_change[1]) if primary_change else set()
+                if current is None or changed_fields(current, result, fields):
+                    undo = event_id
             result = {**result, "request_event_id": event_id, "effects": effects,
                       "applied_event_ids": list(dict.fromkeys(e["event_id"] for e in effects)),
                       "undo_target": undo, "workspace_uuid": self.repo.workspace_uuid,

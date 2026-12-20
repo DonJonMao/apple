@@ -203,27 +203,12 @@ def _work_attempts(rows, current, cutoff, planned):
             "latest_work_completions": [r for key in sorted(completed) for r in completed[key]]}
 
 
-def _replay(events):
-    """Keep raw states omitted by scientific timestamp eligibility filters."""
-    sessions, instances, rows = {}, {}, {}
-    for event in events:
-        value = event.get("after")
-        if event.get("status") != "applied" or not isinstance(value, dict):
-            continue
-        kind = event.get("entity_type")
-        if kind == "session":
-            sessions[value["id"]] = value
-            for item in value.get("exercises", []):
-                instances[item["id"]] = item
-            for child in value.get("sets", []):
-                rows.setdefault(child["set_uuid"], child)
-        elif kind == "session_exercise":
-            instances[value["id"]] = value
-            for child in value.get("sets", []):
-                rows[child["set_uuid"]] = child
-        elif kind == "set" and value.get("set_uuid"):
-            rows[value["set_uuid"]] = value
-    return sessions, instances, rows
+def _lifetime(service, cutoff, events, *, sources=False):
+    """Return even unplaceable facts without treating legacy inventory as UUID history."""
+    inventory = {}
+    placed = service.history_as_of(cutoff_time=cutoff, include_incomplete=True, include_deleted=True,
+                                   include_source_events=sources, _events=events, _inventory=inventory)
+    return inventory["sessions"], inventory["instances"], inventory["sets"], placed
 
 
 def select_daily_history(service, instance, *, cutoff_time, history=None):
@@ -237,11 +222,7 @@ def select_daily_history(service, instance, *, cutoff_time, history=None):
     cutoff_time = timestamp(cutoff_time)
     cutoff = instant(cutoff_time)
     events = service.events_as_of(cutoff_time=cutoff_time)
-    sessions, instances, raw = _replay(events)
-    # Canonical replay supplies conflict state and session tombstones. Raw replay
-    # additionally retains missing-time observations as facts with an explicit limit.
-    replayed = service.history_as_of(cutoff_time=cutoff_time, include_incomplete=True,
-                                    include_deleted=True, _events=events)
+    sessions, instances, raw, replayed = _lifetime(service, cutoff_time, events)
     for row in replayed:
         raw[row["set_uuid"]] = row
     for row in history or []:
@@ -377,9 +358,7 @@ def select_daily_history(service, instance, *, cutoff_time, history=None):
 def session_review_history_facts(service, *, cutoff_time):
     """Read the lifetime history once for every action in a session review."""
     events = service.events_as_of(cutoff_time=cutoff_time, _replay_only=True)
-    sessions, instances, raw = _replay(events)
-    history = service.history_as_of(cutoff_time=cutoff_time, include_incomplete=True,
-                                    include_deleted=True, include_source_events=True, _events=events)
+    sessions, instances, raw, history = _lifetime(service, cutoff_time, events, sources=True)
     # Canonical replay cannot place observations with no actual or parent time.
     # Their presence rules out a first-record label and a unique latest basis.
     from .daily_decisions import limited_skip

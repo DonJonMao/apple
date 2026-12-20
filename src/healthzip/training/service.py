@@ -910,14 +910,12 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             if row.get("deleted_at") or row["catalog_id"] != target["catalog_id"]:
                 raise TrainingError("不能复制已删除或不同动作的记录")
             self._set_parent(row)
+            if any(r.get("conflicted") for r in self._current_sets(exercise_id=row["session_exercise_id"])
+                   if r["set_uuid"] == row["set_uuid"]):
+                raise TrainingError("原组存在修订冲突或口径分歧，请先核对原组")
             if (type(source_revision) is not int or source_revision != row["revision"]
                     or base_revision != target["revision"]):
                 raise TrainingError("来源组或本次动作已更新，未生成草稿。请重新打开记录核对")
-            if self.conn.execute(
-                "SELECT 1 FROM training_conflict WHERE user_id=? AND entity_type='set' "
-                "AND entity_id=? AND resolved_by_event_id IS NULL", (self.user_id, row["set_uuid"])
-            ).fetchone():
-                raise TrainingError("原组存在修订冲突，请先核对原组")
             proposal = self.copy_proposal(row, target)
             if proposal["changes"] and confirm_conditions is not True:
                 raise TrainingError("、".join(proposal["changes"]) + "发生变化，请核对新的草稿含义")
@@ -950,6 +948,9 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             source = self.get_session(source_session_id)
             if source.get("deleted_at"):
                 raise TrainingError("来源训练已删除，请先撤销删除")
+            self._check_session_conflicts(source)
+            if source["disputed_sets"]:
+                raise TrainingError("来源训练有口径分歧，请先在历史中核对原组")
             if "source_revision" in payload and (source_revision != source["revision"]
                     or expected_children != source["child_digest"]):
                 raise TrainingError("来源训练或原组已变化，未复制。请重新核对来源训练")
@@ -1228,7 +1229,9 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         clause, key = (("session_id", session_id) if session_id is not None
                        else ("session_exercise_id", exercise_id))
         rows = [_decode(r) for r in self.conn.execute(
-            "SELECT s.*, EXISTS(SELECT 1 FROM training_conflict c WHERE c.user_id=s.user_id "
+            "SELECT s.*, EXISTS(SELECT 1 FROM training_session_exercise x WHERE x.id=s.session_exercise_id "
+            "AND x.user_id=s.user_id AND x.condition_json!=s.condition_json) OR "
+            "EXISTS(SELECT 1 FROM training_conflict c WHERE c.user_id=s.user_id "
             "AND c.entity_type='set' AND c.entity_id=s.set_uuid AND c.resolved_by_event_id IS NULL) "
             f"AS conflicted FROM strength_set s WHERE {clause}=? AND user_id=? ORDER BY set_number,id",
             (key, self.user_id),
@@ -1507,7 +1510,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 and (prior or {}).get("completion_state") not in {"completed", "aborted"}):
             fields["ended_at"] = now
         endpoints = fields.get("started_at"), fields.get("ended_at")
-        if prior and (prior.get("started_at") or prior.get("ended_at")) and not any(endpoints):
+        if (state in {"completed", "aborted"} and prior
+                and (prior.get("started_at") or prior.get("ended_at")) and not any(endpoints)):
             raise TrainingError("不能清空唯一的执行时间，请保留或更正实际时刻")
         if prior and prior["completion_state"] == state:
             if not prior.get("deleted_at") and all(

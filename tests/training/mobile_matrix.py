@@ -25,7 +25,6 @@ from playwright.sync_api import expect, sync_playwright
 
 from healthzip.db.backup import backup_database, restore_database
 from healthzip.db.repository import Repository
-from healthzip.db.workspace import activate
 from healthzip.sync_server import HealthZipHTTPServer
 from healthzip.training import TrainingService
 from healthzip.training.offline import recorder_html
@@ -217,6 +216,8 @@ def old_session(db, root):
 
 
 def takeover(db, root):
+    from healthzip.db.workspace import activate
+
     first = activate(db, create=True)
     baseline(db)
     forwarded = db.with_name("candidate.db")
@@ -444,6 +445,8 @@ def legacy(browser, db, root, file, old):
 
 def takeover_ui(browser, db, root, file):
     """Force an actual publisher lock timeout, then switch behind both phones."""
+    from healthzip.db.workspace import activate
+
     log = root / "switch-ui.jsonl"
     active = activate(db, create=True)
     baseline(db)

@@ -68,7 +68,7 @@ def summarize(session):
     session["completed_sets"] = sum(r.get("completion_state") == "completed" for r in live)
     session["disputed_sets"] = sum(bool(r.get("conflicted")) for r in live)
     session["pending_time_sets"] = sum(
-        (r.get("completion_state") in {"completed", "aborted"}
+        (r.get("completion_state") in {"completed", "aborted", "in_progress"}
          and not (r.get("started_at") or r.get("ended_at")))
         or (r.get("completion_state") == "in_progress" and session.get("session_status") in {"completed", "aborted"})
         for r in live)
@@ -91,7 +91,10 @@ def _disputes(events, cutoff, user_id):
     return set(pending.values())
 
 
-def _disputed(row, session, conflicts):
+def _disputed(row, session, conflicts, instances):
+    parent = instances.get(row.get("session_exercise_id"))
+    if parent and row.get("condition_json") and parent.get("condition_json") != row["condition_json"]:
+        return True
     return bool(conflicts and (
         ("set", row.get("set_uuid")) in conflicts
         or ("session_exercise", row.get("session_exercise_id")) in conflicts
@@ -163,6 +166,10 @@ class TrainingHistory:
                     continue
                 if not candidate["required"]:
                     first, last = datetime.fromisoformat(candidate["support_start"]), datetime.fromisoformat(candidate["support_end"])
+                    # Day-precision legacy receipts are read by the legacy
+                    # projection, never promoted to midnight in an arbitrary zone.
+                    if first.utcoffset() is None or last.utcoffset() is None:
+                        continue
                     if not any(start <= last < end or (last > start and first < end) for start, end in parsed_windows):
                         continue
                 session_ids.add(candidate["session_id"])
@@ -206,7 +213,7 @@ class TrainingHistory:
             # not need request/before payloads or complete equipment metadata.
             fields = ("id", "set_uuid", "session_id", "revision", "set_number", "exercise_name",
                       "ended_at", "started_at", "completion_state",
-                      "set_type", "session_exercise_id", "deleted_at", "session_status", "sets")
+                      "set_type", "session_exercise_id", "condition_json", "deleted_at", "session_status", "sets")
             projection = ",".join(f"'{name}'," + (
                 "coalesce(json_extract(after_json,'$.sets'),json('[]'))" if name == "sets"
                 else f"json_extract(after_json,'$.{name}')") for name in fields)
@@ -256,29 +263,9 @@ class TrainingHistory:
         return self.history_as_of(cutoff_time=cutoff_time, window_start=window_start,
                                   window_end=window_end, _events=events)
 
-    def history_as_of(
-        self,
-        *,
-        cutoff_time: str,
-        condition_key=None,
-        include_incomplete: bool = False,
-        include_deleted: bool = False,
-        include_source_events: bool = False,
-        window_start=None,
-        window_end=None,
-        _events=None,
-    ) -> list[dict]:
-        """Replay only facts and revisions available by the decision cutoff.
-
-        Planned/draft/aborted records remain available when requested for metric
-        denominators. Session tombstones hide all child facts until an undo event;
-        future corrections, deletion, and conflicts never rewrite prior snapshots.
-        """
-        cutoff = datetime.fromisoformat(timestamp(cutoff_time))
-        window = self._query_window(window_start, window_end)
-        events = self.events_as_of(cutoff_time=cutoff_time, window_start=window_start,
-                                  window_end=window_end, _replay_only=True) if _events is None else _events
-        state, sessions = {}, {}
+    def _replay_state(self, events, cutoff, include_source_events):
+        """Rebuild the same parent, action and set versions for every projection."""
+        state, sessions, instances = {}, {}, {}
         conflicts = _disputes(events, cutoff, self.user_id)
 
         def save_observation(row, event):
@@ -300,10 +287,12 @@ class TrainingHistory:
                 continue
             if event["entity_type"] == "session" and row.get("id"):
                 sessions[row["id"]] = row
+                instances.update((i["id"], i) for i in row.get("exercises", []))
                 for child in row.get("sets", []):
                     if child.get("set_uuid") and child["set_uuid"] not in state:
                         save_observation(child, event)
             elif event["entity_type"] == "session_exercise":
+                instances[row["id"]] = row
                 for child in row.get("sets", []):
                     if child.get("set_uuid"):
                         save_observation(child, event)
@@ -324,6 +313,34 @@ class TrainingHistory:
                     state[row["set_uuid"]] = {**row, "rest_actual_s": seconds,
                                               "rest_derivation": derivation,
                                               "rest_derivation_json": json_text(derivation)}
+        return state, sessions, instances, conflicts
+
+    def history_as_of(
+        self,
+        *,
+        cutoff_time: str,
+        condition_key=None,
+        include_incomplete: bool = False,
+        include_deleted: bool = False,
+        include_source_events: bool = False,
+        window_start=None,
+        window_end=None,
+        _events=None,
+        _inventory=None,
+    ) -> list[dict]:
+        """Replay only facts and revisions available by the decision cutoff.
+
+        Planned/draft/aborted records remain available when requested for metric
+        denominators. Session tombstones hide all child facts until an undo event;
+        future corrections, deletion, and conflicts never rewrite prior snapshots.
+        """
+        cutoff = datetime.fromisoformat(timestamp(cutoff_time))
+        window = self._query_window(window_start, window_end)
+        events = self.events_as_of(cutoff_time=cutoff_time, window_start=window_start,
+                                  window_end=window_end, _replay_only=True) if _events is None else _events
+        state, sessions, instances, conflicts = self._replay_state(events, cutoff, include_source_events)
+        if _inventory is not None:
+            _inventory.update(sessions=sessions, instances=instances, sets=state)
         result = []
         for row in state.values():
             session = sessions.get(row["session_id"], {})
@@ -347,7 +364,7 @@ class TrainingHistory:
                     "session_deleted_at": session_deleted,
                     "session_status": session.get("session_status"),
                     "session_started_at": session.get("started_at"),
-                    "conflicted": _disputed(row, session, conflicts),
+                    "conflicted": _disputed(row, session, conflicts, instances),
                 }
             )
         return sorted(
@@ -449,7 +466,7 @@ class TrainingHistory:
         for row in known_sets.values():
             clean = dict(row)
             clean.pop("conflicted", None)
-            if _disputed(row, session, conflicts):
+            if _disputed(row, session, conflicts, instances):
                 clean["conflicted"] = True
             sets.append(clean)
         sets.sort(key=lambda r: (r.get("set_number") or 0, r["id"]))

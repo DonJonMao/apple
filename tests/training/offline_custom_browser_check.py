@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import tempfile
 import threading
 from contextlib import closing
@@ -53,7 +54,7 @@ def main():
         base = f"http://127.0.0.1:{server.server_address[1]}"
         try:
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+                browser = playwright.chromium.launch(executable_path=os.getenv("CHROME"), headless=True, args=["--no-sandbox"])
                 context = browser.new_context(accept_downloads=True)
                 context.route("http**/*", lambda route: route.continue_()
                               if route.request.url.startswith(base + "/") else route.abort())
@@ -121,6 +122,7 @@ def main():
                     saved_ids.append(identity)
                     events.extend(page.evaluate("state.outbox"))
                     page.reload()
+                    page.wait_for_function("!!state&&!!releaseWriter")
                     local = page.evaluate("id=>state.catalog.find(x=>x.exercise_id===id)", identity)
                     assert set(local["display_regions"]) == set(case["regions"])
                     assert set(local["movement_patterns"]) == set(case["patterns"])
@@ -131,6 +133,7 @@ def main():
                     page.locator("#connect").click()
                     page.wait_for_function("document.querySelector('#notice').textContent.includes('已缓存在这台设备')")
                     page.reload()
+                    page.wait_for_function("!!state&&!!releaseWriter")
                     assert page.evaluate("id=>state.catalog.some(x=>x.exercise_id===id)", identity)
                     assert not page.evaluate("id=>state.catalog_public_ids.includes(id)", identity)
                     page.locator("#active details").first.evaluate("element=>element.open=true")
@@ -178,6 +181,7 @@ def main():
                 page.locator("#connect").click()
                 page.wait_for_function("document.querySelector('#notice').textContent.includes('已缓存在这台设备')")
                 page.reload()
+                page.wait_for_function("!!state&&!!releaseWriter")
                 assert all(page.evaluate("id=>state.catalog.some(x=>x.exercise_id===id)", identity)
                            for identity in saved_ids)
                 page.locator("#connection").evaluate("element=>element.open=true")
