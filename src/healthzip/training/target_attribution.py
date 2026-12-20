@@ -131,7 +131,7 @@ def correct_target_attribution(service, set_id, from_target_id, to_target_id, *,
 
     action = "confirm_set_target_attribution" if first_assignment else "correct_set_target_attribution"
     return service._mutate(action, EVENT_KIND, identity, payload, apply,
-                           event_id=event_id, before=before, invalidates=False)
+                           event_id=event_id, before=before, invalidates=False, verify_fields=True)
 
 
 def target_attribution_dependency(service, at, goals, *, window_days=42):

@@ -173,7 +173,8 @@ def test_correction_deletion_undo_reselect_without_rewriting_frozen_history(serv
     _, current = session(service, "2026-01-11")
     frozen_cutoff = cutoff()
     original = select_daily_history(service, current, cutoff_time=frozen_cutoff)
-    deletion = service.delete_session(newer_parent["id"], base_revision=service.get_session(newer_parent["id"])["revision"], event_id="synthetic-delete-latest")
+    deletion = service.delete_session(newer_parent["id"], base_revision=service.get_session(newer_parent["id"])["revision"], event_id="synthetic-delete-latest",
+                                      expected_children=service.get_session(newer_parent["id"])["child_digest"])
     fallback = history(service, current)
     assert fallback["latest_session"]["id"] == parent["id"]
     assert fallback["selection"]["deleted_history"][0]["session_id"] == newer_parent["id"]

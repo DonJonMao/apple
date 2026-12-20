@@ -91,7 +91,7 @@ def create_fixture(database: Path) -> dict:
         deleted = svc.delete_session(
             deleted_session["id"], base_revision=deleted_session["revision"],
             event_id="synthetic-calendar-deleted",
-        )
+                                     expected_children=svc.get_session(deleted_session["id"])["child_digest"])
         # Mixed weights, incomplete RIR and quality facts stay as separate rows.
         older_at = now - timedelta(days=4)
         recent_at = now - timedelta(days=2)

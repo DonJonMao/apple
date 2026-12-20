@@ -97,6 +97,29 @@ def _session_key(svc, args, by_exercise, by_set):
     return key
 
 
+def apply_deferred(svc, operation, arguments, *, created=()):
+    """Both persistent queues have the same rules for delayed commands."""
+    if operation not in OPERATIONS:
+        raise TrainingError("此操作不能离线执行")
+    if operation == "delete_session" and not arguments.get("expected_children"):
+        raise TrainingError("删除请求缺少本场组版本，请刷新后重新确认")
+    if operation == "add_set" and arguments.get("allow_completed_session"):
+        raise TrainingError("离线页不能向已结束训练追加组，请复制到新训练")
+    if operation == "add_set" and type(arguments.get("expected_exercise_revision")) is not int:
+        # An older client can only replay an exact receipt (checked by the
+        # ledger), or reference the original exercise created in this batch.
+        if "expected_exercise_revision" in arguments or (
+            arguments.get("session_exercise_id") not in created and not svc.conn.execute(
+                "SELECT 1 FROM training_event WHERE user_id=? AND event_id=? AND action='add_set'",
+                (svc.user_id, arguments.get("event_id")),
+            ).fetchone()
+        ):
+            raise TrainingError("缺少动作版本，请保留输入并重新核对重量口径")
+    if operation in {"end_session", "undo_event"} and type(arguments.get("base_revision")) is not int:
+        raise TrainingError("缺少已核对的修订，请刷新后重新确认")
+    return getattr(svc, operation)(**arguments)
+
+
 def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -> dict:
     if not isinstance(events, list) or len(events) > 100:
         raise TrainingError("每批最多100个训练事件")
@@ -105,6 +128,7 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -
     svc = TrainingService(repo, device_id=device_id)
     results = []
     blocked, by_exercise, by_set = set(), {}, {}
+    created = set()
     for event in events:
         if not isinstance(event, dict):
             raise TrainingError("事件必须是对象")
@@ -129,11 +153,9 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local") -
             continue
         receipt = {"event_id": identity}
         try:
-            if operation == "delete_session" and not arguments.get("expected_children"):
-                raise TrainingError("删除请求缺少本场组版本，请刷新后重新确认")
-            if operation == "add_set" and arguments.get("allow_completed_session"):
-                raise TrainingError("离线页不能向已结束训练追加组，请复制到新训练")
-            result = getattr(svc, operation)(**{**arguments, "event_id": identity})
+            result = apply_deferred(svc, operation, {**arguments, "event_id": identity}, created=created)
+            if operation == "add_exercise" and result.get("status") == "saved":
+                created.add(result["id"])
             state = "conflicted" if result.get("status") == "conflicted" else "applied"
             receipt.update(status=state, result=result)
         except (TrainingError, ValueError, TypeError, KeyError) as exc:

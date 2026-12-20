@@ -115,7 +115,8 @@ def test_delayed_correction_needs_actual_endpoint_and_live_parent(service, entry
         if parent == "completed":
             service.end_session(session["id"])
         else:
-            service.delete_session(session["id"], base_revision=session["revision"])
+            service.delete_session(session["id"], base_revision=session["revision"],
+                                   expected_children=service.get_session(session["id"])["child_digest"])
         clock[0] = datetime.fromisoformat("2026-12-05T12:00:00+08:00")
         actual = "2026-11-30T23:59:00+08:00"
         for stamp in [None, clock[0].isoformat(), actual]:

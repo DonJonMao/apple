@@ -434,7 +434,8 @@ def test_session_tombstone_time_replay_and_incomplete_denominator(service):
     history = service.history_as_of(cutoff_time=before_delete, include_incomplete=True)
     assert {row["completion_state"] for row in history} == {"completed", "aborted", "draft"}
     assert len(service.history_as_of(cutoff_time=before_delete)) == 1
-    deletion = service.delete_session(session["id"], base_revision=1)
+    deletion = service.delete_session(session["id"], base_revision=1,
+                                      expected_children=service.get_session(session["id"])["child_digest"])
     now = datetime.now(timezone.utc).isoformat()
     assert service.history_as_of(cutoff_time=now, include_incomplete=True) == []
     assert len(service.history_as_of(cutoff_time=before_delete)) == 1
@@ -516,7 +517,7 @@ def test_targets_condition_and_reference_are_frozen_before_outcome(service):
         service.update_condition(
             instance["id"], instance["condition"], base_revision=updated["revision"]
         )
-    later = service.add_set(instance["id"], actual())
+    later = service.add_set(instance["id"], actual(), expected_exercise_revision=updated["revision"])
     with pytest.raises(TrainingError, match="参考组必须"):
         service.edit_set(later["id"], {"reference_set": True}, base_revision=later["revision"])
     assert service.get_session(session["id"])["completed_sets"] == 2
@@ -654,7 +655,7 @@ def test_persisted_outbox_stops_dependent_events_until_conflict_resolved(service
     )
     service.queue_event(
         "add_set",
-        {"session_exercise_id": instance["id"], "actual": actual()},
+        {"session_exercise_id": instance["id"], "actual": actual(), "expected_exercise_revision": instance["revision"]},
         event_id="outbox-dependent",
     )
     first = service.replay_outbox()

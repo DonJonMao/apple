@@ -107,7 +107,8 @@ def test_scoped_replay_preserves_conflicts_session_tombstone_and_undo(service, s
     resolved_cutoff = datetime.now(timezone.utc).isoformat()
     assert not history(cutoff_time=resolved_cutoff, **bounds())[0]["conflicted"]
     same_full_history(resolved_cutoff)
-    deleted = service.delete_session(session["id"], base_revision=service.get_session(session["id"])["revision"])
+    deleted = service.delete_session(session["id"], base_revision=service.get_session(session["id"])["revision"],
+                                     expected_children=service.get_session(session["id"])["child_digest"])
     assert history(cutoff_time=datetime.now(timezone.utc).isoformat(), **bounds()) == []
     same_full_history(datetime.now(timezone.utc).isoformat())
     assert history(cutoff_time=conflicting_cutoff, **bounds())[0]["conflicted"]

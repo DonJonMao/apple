@@ -166,7 +166,8 @@ def test_conflict_delete_undo_and_distinct_cutoffs_match_independent_replays(tem
         resolved_cutoff = "2026-11-03T23:00:00+00:00"
         move(monkeypatch, "2026-11-04T02:00:00+00:00")
         deleted = service.delete_session(recorded["session_id"],
-                                          base_revision=service.get_session(recorded["session_id"])["revision"])
+                                          base_revision=service.get_session(recorded["session_id"])["revision"],
+                                         expected_children=service.get_session(recorded["session_id"])["child_digest"])
         with pytest.raises(TrainingError):
             service.session_as_of(recorded["session_id"], cutoff_time="2026-11-04T23:00:00+00:00",
                                    _share_report_readonly=True)

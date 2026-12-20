@@ -96,7 +96,8 @@ def test_session_delete_restore_redelete_with_children(ledger, fmt, edited):
         import_training(repo, export(0, fmt))
         if edited:
             dst.edit_set(uid, {"reps": 11}, base_revision=1)
-        deletion = src.delete_session(sid, base_revision=src.get_session(sid)["revision"])
+        deletion = src.delete_session(sid, base_revision=src.get_session(sid)["revision"],
+                                      expected_children=src.get_session(sid)["child_digest"])
         tombstone = export(1, fmt)
         result = import_training(repo, tombstone)
         assert result["invalid"] == result["deleted"] == 0
@@ -114,7 +115,8 @@ def test_session_delete_restore_redelete_with_children(ledger, fmt, edited):
         assert dst.count_sessions() == 1
         assert [r["reps"] for r in dst.history_as_of(cutoff_time="2099-01-01T00:00:00Z")] == [11 if edited else 8]
         assert not import_training(repo, tombstone)["sessions_deleted"]
-        src.delete_session(sid, base_revision=src.get_session(sid)["revision"])
+        src.delete_session(sid, base_revision=src.get_session(sid)["revision"],
+                                      expected_children=src.get_session(sid)["child_digest"])
         again = import_training(repo, export(3, fmt))
         assert again["sessions_deleted"] == int(not edited)
         assert again["conflicted"] == int(edited)
@@ -154,7 +156,8 @@ def test_diagnostic_readonly_and_untracked_local_children(ledger):
     with closing(Repository(path)) as repo:
         dst = TrainingService(repo)
         import_training(repo, export(1))
-        deleted = src.delete_session(sid, base_revision=src.get_session(sid)["revision"])
+        deleted = src.delete_session(sid, base_revision=src.get_session(sid)["revision"],
+                                      expected_children=src.get_session(sid)["child_digest"])
         dst.edit_set(uid, {"reps": 12}, base_revision=1)
         assert import_training(repo, export(2))["conflicted"] == 1
         conflict, = dst.list_conflicts()
@@ -197,7 +200,8 @@ def test_recomputed_neighbour_is_not_an_independent_source_edit(tmp_path, order,
         assert second["invalid"] == 0 and second["conflicted"] == int(edited), second
         assert dst.get_set("row1")["rest_actual_s"] == 120
         assert dst.get_set("row1")["reps"] == (10 if edited else 8)
-        src.delete_session(sid, base_revision=closed["revision"])
+        src.delete_session(sid, base_revision=closed["revision"],
+                           expected_children=src.get_session(sid)["child_digest"])
         final = import_training(target, export_training(source, tmp_path / "deletion.csv"))
         assert final["invalid"] == 0 and final["sessions_deleted"] == int(not edited), final
         assert dst.count_sessions() == int(edited)

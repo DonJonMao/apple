@@ -205,7 +205,8 @@ def test_strength_real_completed_draft_delete_and_undo(repo, monkeypatch):
     assert initial["facts"][0]["source_record_ids"] == [f"strength_set:{completed['set_uuid']}"]
     clock["now"] = "2026-11-18T14:00:00+00:00"
     session = service.get_session(session["id"])
-    service.delete_session(session["id"], base_revision=session["revision"], event_id="synthetic-delete")
+    service.delete_session(session["id"], base_revision=session["revision"], event_id="synthetic-delete",
+                           expected_children=service.get_session(session["id"])["child_digest"])
     assert view(repo, "力量")["facts"] == []
     clock["now"] = "2026-11-19T09:00:00+00:00"
     deleted = service.get_session(session["id"])

@@ -92,7 +92,8 @@ def test_more_than_one_batch_of_invalid_candidates_never_truncates_history(histo
     _, _, first = add(0)
     for day in range(1, 80):
         session, _, _ = add(day)
-        service.delete_session(session["id"], base_revision=service.get_session(session["id"])["revision"])
+        service.delete_session(session["id"], base_revision=service.get_session(session["id"])["revision"],
+                               expected_children=service.get_session(session["id"])["child_digest"])
     _, current, _ = add(81, completed=False)
     assert_choice(service, current, at(82), first["set_uuid"])
 
@@ -132,7 +133,8 @@ def test_parent_or_set_deletion_and_undo_do_not_rewrite_past(history, kind):
     before = at(3)
     at(4)
     target = latest if kind == "set" else service.get_session(session["id"])
-    removed = getattr(service, "delete_" + kind)(target["id"], base_revision=target["revision"])
+    scope = {"expected_children": target["child_digest"]} if kind == "session" else {}
+    removed = getattr(service, "delete_" + kind)(target["id"], base_revision=target["revision"], **scope)
     during = at(5)
     at(6)
     target = getattr(service, "get_" + kind)(target["id"])

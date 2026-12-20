@@ -219,7 +219,8 @@ def test_calendar_all_month_timezone_boundaries_deletion_and_external_change(wor
     assert len(calendar_sessions(svc, "2026-01", "Asia/Shanghai")) == 2
     state["month"] = "2025-12"
     assert len(build_snapshot(repo, state)["calendar"]) == 56
-    deleted = svc.delete_session(inside["id"], base_revision=inside["revision"])
+    deleted = svc.delete_session(inside["id"], base_revision=inside["revision"],
+                                 expected_children=svc.get_session(inside["id"])["child_digest"])
     assert len(build_snapshot(repo, state)["calendar"]) == 55
     svc.undo_event(deleted["event_id"], base_revision=deleted["revision"])
     assert len(build_snapshot(repo, state)["calendar"]) == 56

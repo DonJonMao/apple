@@ -54,7 +54,8 @@ def test_session_conflict_cannot_be_bypassed_by_the_next_export(forks, action):
         assert not dst.list_conflicts()
         assert not send(fork)["conflicted"]
     if action == "delete":
-        fork.delete_session(sid, base_revision=fork.get_session(sid)["revision"])
+        fork.delete_session(sid, base_revision=fork.get_session(sid)["revision"],
+                            expected_children=fork.get_session(sid)["child_digest"])
     else:
         _change_session(fork, sid, name="B 端更名")
     for _ in range(2):
@@ -113,7 +114,8 @@ def test_skipped_versions_of_a_single_source_still_apply_once(forks):
         assert _read(dst, uid) == (9, 1, "A")
         assert dst.get_session(sid)["notes"] == "确认"
         assert dst.get_session(sid)["name"] == "上肢"
-    src.delete_session(sid, base_revision=src.get_session(sid)["revision"])
+    src.delete_session(sid, base_revision=src.get_session(sid)["revision"],
+                       expected_children=src.get_session(sid)["child_digest"])
     assert send(src)["sessions_deleted"] == 1
     assert not send(src)["sessions_deleted"] and dst.count_sessions() == 0
 

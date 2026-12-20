@@ -33,7 +33,8 @@ def copies(tmp_path):
 
 
 def _delete(source, sid):
-    return source.delete_session(sid, base_revision=source.get_session(sid)["revision"])
+    return source.delete_session(sid, base_revision=source.get_session(sid)["revision"],
+                                 expected_children=source.get_session(sid)["child_digest"])
 
 
 def _ledger(target, uid):
@@ -189,3 +190,22 @@ def test_single_set_tombstone_does_not_overwrite_a_different_base(copies, fmt, f
     assert receipt["conflicted"] == int(forked)
     assert dst.get_set(uid)["reps"] == 11
     assert _reps(dst) == ([11] if forked else [])
+
+
+@pytest.mark.parametrize("fmt", ["csv", "json"])
+def test_child_conflict_after_delete_proposal_prevents_hiding_the_group(copies, fmt):
+    _, fork, dst, sid, uid, send = copies
+    _delete(fork, sid)
+    assert send(fork, fmt)["conflicted"] == 1
+    (parent,) = dst.list_conflicts()
+    before = dst.get_session(sid)
+    child = dst.edit_set(uid, {"reps": 6, "pain_flag": True}, base_revision=0)
+    assert child["status"] == "conflicted"
+    assert dst.get_session(sid)["child_digest"] == before["child_digest"]
+    with pytest.raises(TrainingError):
+        dst.resolve_conflict(parent["id"], choice="apply_proposed")
+    assert _reps(dst) == [11]
+    assert {c["id"] for c in dst.list_conflicts()} == {parent["id"], child["conflict_id"]}
+    dst.resolve_conflict(child["conflict_id"], choice="keep_current")
+    dst.resolve_conflict(parent["id"], choice="apply_proposed")
+    assert not _reps(dst) and not dst.list_conflicts()

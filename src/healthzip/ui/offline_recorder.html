@@ -292,8 +292,17 @@ function labelExercise(x){return x.name||x.name_zh||x.exercise_id}
 const bases=[['unknown','未知口径'],['external_total_kg','含杆总重'],['plates_per_side_kg','单边片重'],['per_dumbbell_kg','每只哑铃'],['dumbbells_total_kg','两只哑铃合计'],['single_implement_kg','单件器具'],['machine_setting','器械刻度'],['bodyweight_no_external','自重，无额外负重'],['added_load_kg','额外负重'],['assistance_setting','助力设置'],['band_configuration','弹力带配置']];
 function refreshSelections(){const t=document.getElementById('template');t.replaceChildren(el('option','临时训练，不使用模板',{value:''}));for(const x of state.templates)t.append(el('option',x.name+' · v'+x.version,{value:x.id}));const r=document.getElementById('resume');r.replaceChildren();for(const x of state.sessions.slice().reverse())r.append(el('option',x.name+' · '+x.started_at.slice(0,16)+' · '+(statuses[x.status]||x.status),{value:x.uuid}));if(state.active)r.value=state.active}
 function current(){return state.sessions.find(s=>s.uuid===state.active)}
-function addInstance(s,exercise,condition,targets={},version=null,assignedId=null,slots=[]){const instance={id:assignedId||uuid(),exercise,condition,targets,sets:[]};s.exercises.push(instance);enqueue('add_exercise',{session_id:s.uuid,exercise_id:exercise.exercise_id,session_exercise_id:instance.id,condition,targets,populate_sets:false,definition_version:version||exercise.definition_version||1});for(const [i,target] of (targets.sets||[]).entries())addDraft(instance,{},target,slots[i]?.set_uuid);return instance}
-function addDraft(instance,suggestion={},planned={},assignedId=null){const set={uuid:assignedId||uuid(),revision:1,planned,actual:{completion_state:'draft',load_unit:'kg',...suggestion},deleted:false};set.actual.completion_state='draft';instance.sets.push(set);enqueue('add_set',{session_exercise_id:instance.id,set_id:set.uuid,actual:set.actual,planned});return set}
+function addInstance(s,exercise,condition,targets={},version=null,assignedId=null,slots=[]){const instance={id:assignedId||uuid(),revision:1,exercise,condition,targets,sets:[]};s.exercises.push(instance);enqueue('add_exercise',{session_id:s.uuid,exercise_id:exercise.exercise_id,session_exercise_id:instance.id,condition,targets,populate_sets:false,definition_version:version||exercise.definition_version||1});for(const [i,target] of (targets.sets||[]).entries())addDraft(instance,{},target,slots[i]?.set_uuid);return instance}
+function addDraft(instance,suggestion={},planned={},assignedId=null){
+ // The instance revision identifies the conditions the user saw, independent of the catalog version.
+ if(!Number.isSafeInteger(instance.revision)||instance.revision<1)
+  throw Error('本机缺少动作版本。请先核对待发记录，重新连接并缓存目录后再添加组。');
+ const set={uuid:assignedId||uuid(),revision:1,planned,actual:{load_unit:'kg',...suggestion,completion_state:'draft'},deleted:false};
+ instance.sets.push(set);
+ enqueue('add_set',{session_exercise_id:instance.id,expected_exercise_revision:instance.revision,
+  set_id:set.uuid,actual:set.actual,planned});
+ return set;
+}
 function start(){
  const template=state.templates.find(x=>x.id===document.getElementById('template').value);
  // Validate every cached definition before changing the active session.
@@ -785,8 +794,11 @@ function proposed(c){
  return row;
 }
 function discardRejectedSet(event,s){
+ if(syncing||event.delivery!=='failed'||!state.outbox.includes(event))throw Error('请先核对最新的同步回执。');
  const key=event.arguments.set_id;
- const dependents=state.outbox.filter(e=>e.arguments.set_id===key);
+ const direct=state.outbox.filter(e=>scope(e)===s.uuid&&e.arguments.set_id===key);
+ const ids=new Set(direct.map(e=>e.event_id));
+ const dependents=state.outbox.filter(e=>ids.has(e.event_id)||ids.has(e.arguments.original_event_id));
  if(dependents.some(e=>e!==event&&e.delivery))throw Error('请先核对这组其他事件的回执。');
  if(!confirm('只撤销未能添加的这一组及其 '+(dependents.length-1)+' 项未发送修改？电脑端原记录保持不变。'))return;
  for(const x of s.exercises)x.sets=x.sets.filter(r=>r.uuid!==key);
@@ -841,7 +853,15 @@ function renderSync(){
    box.append(el('p','电脑可能已保存。重连后按原内容和原编号重试，不会重复添加。'));
   }else{
    box.append(el('p',e.error||'请核对原记录。'));
-   if(s&&e.operation==='add_set'&&findSet(s,e.arguments.set_id))button(box,'撤销被拒绝的添加组',()=>discardRejectedSet(e,s));
+   if(s&&e.operation==='add_set'&&findSet(s,e.arguments.set_id)){
+    const x=s.exercises.find(x=>x.id===e.arguments.session_exercise_id),row=findSet(s,e.arguments.set_id);
+    if(x)box.append(el('p',labelExercise(x.exercise)+' · '+(bases.find(([key])=>key===x.condition.load_basis)?.[1]||'未知口径')));
+    box.append(el('p','本机保留 '+describe(row.actual)));
+    for(const [field,value] of differences(row))box.append(el('p',explain(row,field,value)));
+    box.append(el('p','可先导出备份。撤销本组后，同步其余记录，再连接并核对动作条件后重录。'));
+    button(box,'导出含本组的备份',exportBackup);
+    button(box,'撤销被拒绝的添加组',()=>discardRejectedSet(e,s));
+   }
   }
   failures.append(box);
  }
@@ -859,17 +879,19 @@ function sessionFields(server){
 }
 function importSession(server){
  return {uuid:server.session_uuid,...sessionFields(server),exercises:(server.exercises||[]).map(x=>({
-  id:x.id,exercise:x.exercise,condition:x.condition,targets:x.planned,sets:x.sets.map(importedSet)
+  id:x.id,revision:x.revision,exercise:x.exercise,condition:x.condition,targets:x.planned,sets:x.sets.map(importedSet)
  }))};
 }
 function cacheSession(server){
  if(!server.session_uuid)return;
  const fresh=importSession(server),s=sessionOf(server);
  if(!s){state.sessions.push(fresh);return}
- if(state.outbox.some(e=>scope(e)===s.uuid)||isLocked(s))return;
+ // Unsubmitted edits also belong to the original revision and load basis.
+ if(state.outbox.some(e=>scope(e)===s.uuid)||isLocked(s)||Object.keys(s.feedback_draft||{}).length
+    ||s.exercises.some(x=>x.sets.some(row=>differences(row).length)))return false;
  for(const x of fresh.exercises)for(const row of x.sets){
   const previous=findSet(s,row.uuid);
-  if(previous)Object.assign(row,{local_draft:previous.local_draft,delete_event_id:previous.delete_event_id});
+  if(previous)row.delete_event_id=previous.delete_event_id;
  }
  Object.assign(s,fresh);
 }
@@ -887,8 +909,11 @@ async function connect(){
  state.catalog=[...data.catalog,...state.catalog.filter(x=>pendingIds.has(x.exercise_id)&&!serverIds.has(x.exercise_id))];
  state.catalog_snapshot_id=data.catalog_snapshot_id;state.catalog_public_ids=data.catalog_public_ids||[];
  state.catalog_definitions=data.catalog_definitions||[];state.templates=data.templates;state.equipment=data.equipment;
- for(const s of data.sessions)cacheSession(s);
- persist();render();say('目录、模板和最近训练已缓存在这台设备。可断网继续记录。');
+ let retained=0;
+ for(const s of data.sessions)if(cacheSession(s)===false)retained++;
+ persist();render();
+ say(retained?'目录和模板已缓存。'+retained+' 场训练保留本机输入和原版本，请核对并同步后重新连接。'
+  :'目录、模板和最近训练已缓存在这台设备。可断网继续记录。');
 }
 function removeEvent(event){state.outbox=state.outbox.filter(e=>e!==event)}
 function reviewSuccessor(e,s,keep){

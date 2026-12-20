@@ -258,7 +258,8 @@ def test_latest_delete_restore_new_selection_and_original_frozen_advice_survive(
     parent, _, newer_rows = add_past_actuals(svc, instance["condition"], monkeypatch)
     newer = current_advice(repo, instance["id"])
     assert newer["daily_history"]["latest_session"]["id"] == parent["id"]
-    deletion = svc.delete_session(parent["id"], base_revision=svc.get_session(parent["id"])["revision"], event_id="synthetic-daily-history-delete")
+    deletion = svc.delete_session(parent["id"], base_revision=svc.get_session(parent["id"])["revision"], event_id="synthetic-daily-history-delete",
+                                  expected_children=svc.get_session(parent["id"])["child_digest"])
     fallback = current_advice(repo, instance["id"])
     assert fallback["daily_history"]["latest_session"]["id"] == previous["id"]
     assert fallback["daily_decisions"]["input_record_ids"] == [r["set_uuid"] for r in rows]
@@ -280,7 +281,8 @@ def test_ended_parent_never_returns_pending_advice_with_or_without_cache_and_res
     original = current_advice(repo, instance["id"]) if cached else None
     parent = svc.get_session(instance["session_id"])
     if state == "deleted":
-        ended = svc.delete_session(parent["id"], base_revision=parent["revision"], event_id="synthetic-daily-end")
+        ended = svc.delete_session(parent["id"], base_revision=parent["revision"], event_id="synthetic-daily-end",
+                                   expected_children=svc.get_session(parent["id"])["child_digest"])
     else:
         ended = svc.update_session(parent["id"], {"session_status": state, "ended_at": datetime.now(timezone.utc).isoformat()},
             base_revision=parent["revision"], event_id="synthetic-daily-end")
@@ -323,7 +325,8 @@ def test_interleaving_after_history_selection_refuses_mixed_version_and_keeps_ac
         elif mutation == "end":
             writer.end_session(instance["session_id"])
         elif mutation == "delete_history":
-            writer.delete_session(previous["id"], base_revision=writer.get_session(previous["id"])["revision"])
+            writer.delete_session(previous["id"], base_revision=writer.get_session(previous["id"])["revision"],
+                                  expected_children=writer.get_session(previous["id"])["child_digest"])
         elif mutation == "settings":
             save_equipment_loads(writer_repo, instance["id"], [50, 55, 62], load_unit="kg")
         else:

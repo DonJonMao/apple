@@ -63,7 +63,8 @@ def instance(w, *, mapping=None, session=None, condition=None):
 
 
 def add(w, action, **changes):
-    return w.service.add_set(action["id"], {"completion_state": "completed", "reps": 8, **changes})
+    return w.service.add_set(action["id"], {"completion_state": "completed", "reps": 8, **changes},
+                             expected_exercise_revision=action["revision"])
 
 
 def facts(w, **kwargs):

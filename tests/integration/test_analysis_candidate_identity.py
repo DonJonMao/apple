@@ -71,7 +71,8 @@ def test_deleted_session_limits_current_use_preserving_snapshot(tmp_path, monkey
     from healthzip.advice import current_use_status
     repo, svc, instance, original = HELPERS["_clean_candidate"](tmp_path, monkeypatch)
     session = svc.get_session(instance["session_id"])
-    svc.delete_session(session["id"], base_revision=session["revision"])
+    svc.delete_session(session["id"], base_revision=session["revision"],
+                       expected_children=svc.get_session(session["id"])["child_digest"])
     state = current_use_status(repo, original)
     assert state["status"] == "review_required"
     assert "selected_task_no_longer_available" in state["reason_codes"]

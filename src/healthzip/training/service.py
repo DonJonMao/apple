@@ -291,6 +291,7 @@ class TrainingService:
         occurred_at=None,
         invalidates=True,
         force_conflict=False,
+        verify_fields=False,
     ) -> dict:
         event_id = event_id or str(uuid4())
         request = {
@@ -311,6 +312,13 @@ class TrainingService:
                 result = json.loads(saved["result_json"])
                 return {**result, "replayed": True}
             current = before() if before else None
+            # Read-modify-write needs a real observed revision. Only inverses and
+            # multi-entity field checks validate their read set inside apply().
+            if base_revision is not None:
+                if type(base_revision) is not int or not 0 <= base_revision < 2**63:
+                    raise TrainingError("修订必须为非负整数，请重新核对记录")
+            elif current is not None and not verify_fields:
+                raise TrainingError("缺少已核对的修订，请保留输入并刷新后确认")
             recorded = timestamp()
             occurred = timestamp(occurred_at) if occurred_at else recorded
             if force_conflict or (base_revision is not None and (
@@ -1134,7 +1142,8 @@ class TrainingService:
             proposal = self.copy_proposal(row, target)
             if proposal["changes"] and confirm_conditions is not True:
                 raise TrainingError("、".join(proposal["changes"]) + "发生变化，请核对新的草稿含义")
-            return self.add_set(instance_id, proposal["actual"], planned, event_id=_uuid(eid, "draft"))
+            return self.add_set(instance_id, proposal["actual"], planned, event_id=_uuid(eid, "draft"),
+                                expected_exercise_revision=base_revision)
 
         return self._mutate("copy_set_draft", "copy", source_set_id, request, apply,
                             event_id=event_id, invalidates=False)
@@ -1815,6 +1824,7 @@ class TrainingService:
         event_id=None,
         set_id=None,
         allow_completed_session=False,
+        expected_exercise_revision=None,
     ) -> dict:
         event_id = event_id or str(uuid4())
         identity = set_id or _uuid(event_id, "set")
@@ -1825,8 +1835,16 @@ class TrainingService:
             "allow_completed_session": allow_completed_session,
         }
 
+        # Preserve hashes of old receipts. A missing version can only denote
+        # the original, never-revised exercise, never the latest version.
+        if expected_exercise_revision is not None:
+            payload["expected_exercise_revision"] = expected_exercise_revision
+
         def apply(old, eid, now):
             exercise = self.get_session_exercise(session_exercise_id)
+            expected = 1 if expected_exercise_revision is None else expected_exercise_revision
+            if type(expected) is not int or expected != exercise["revision"]:
+                raise TrainingError("动作条件已变化或未确认，请保留输入并核对重量口径后再添加组")
             session = self._session(exercise["session_id"])
             if exercise.get("deleted_at"):
                 raise TrainingError("动作已删除，请核对原训练")
@@ -2045,6 +2063,7 @@ class TrainingService:
             event_id=event_id,
             base_revision=base_revision,
             before=lambda: fetch(identity),
+            verify_fields=True,
         )
 
     def last_values(self, session_exercise_id: str, *, cutoff_time=None) -> dict:
@@ -2229,7 +2248,20 @@ class TrainingService:
 
     def _check_delete_scope(self, current, expected):
         if not expected or expected != self.child_digest(current["id"]):
-            raise TrainingError("此训练的组或动作已变化，未删除任何记录。请核对最新组数后重新确认")
+            raise TrainingError("缺少快照或此训练的组或动作已变化，未删除任何记录。请核对最新组数后重新确认")
+        # A pending proposal need not change any row revision. Never hide it
+        # behind a session tombstone, including one created by undo or import.
+        if self.conn.execute(
+            "SELECT 1 FROM training_conflict c WHERE user_id=? AND resolved_by_event_id IS NULL AND ("
+            "(entity_type='session' AND entity_id=?) OR "
+            "(entity_type='session_exercise' AND entity_id IN "
+            "(SELECT id FROM training_session_exercise WHERE session_id=? AND user_id=c.user_id)) OR "
+            "(entity_type='set' AND entity_id IN "
+            "(SELECT COALESCE(set_uuid,CAST(id AS TEXT)) FROM strength_set "
+            "WHERE session_id=? AND user_id=c.user_id))) LIMIT 1",
+            (self.user_id, current["session_uuid"] or str(current["id"]), current["id"], current["id"]),
+        ).fetchone():
+            raise TrainingError("此训练还有未解决的冲突，请先核对冲突再确认整场删除")
 
     def delete_session(self, session_id, *, base_revision: int, expected_children=None, event_id=None) -> dict:
         current = self._session(session_id)
@@ -2238,8 +2270,7 @@ class TrainingService:
         def apply(old, eid, now):
             if old.get("deleted_at"):
                 raise TrainingError("此训练已经删除，请核对历史")
-            if expected_children is not None:
-                self._check_delete_scope(old, expected_children)
+            self._check_delete_scope(old, expected_children)
             self.conn.execute(
                 "UPDATE strength_session SET deleted_at=?,revision=revision+1,available_at=? WHERE id=?",
                 (now, now, old["id"]),
@@ -2480,9 +2511,9 @@ class TrainingService:
                 continue
             try:
                 arguments = json.loads(row["arguments_json"])
-                if row["operation"] == "delete_session" and not arguments.get("expected_children"):
-                    raise TrainingError("旧删除请求缺少本场快照，请重新核对")
-                result = getattr(self, row["operation"])(**arguments)
+                from .offline import apply_deferred
+
+                result = apply_deferred(self, row["operation"], arguments)
                 state = "conflicted" if result.get("status") == "conflicted" else "applied"
                 with self._transaction():
                     self.conn.execute(
@@ -2492,7 +2523,7 @@ class TrainingService:
                 results.append({"event_id": row["event_id"], "status": state, "result": result})
                 if state == "conflicted":
                     break
-            except (TrainingError, ValueError, KeyError) as exc:
+            except (TrainingError, ValueError, KeyError, TypeError) as exc:
                 with self._transaction():
                     self.conn.execute(
                         "UPDATE training_outbox SET status='failed',attempts=attempts+1,last_error=? WHERE event_id=?",
@@ -2547,8 +2578,16 @@ class TrainingService:
                 current = self._session(entity)
             else:
                 current = conflict["current"]
-            if expected_revision is not None and (current or {}).get("revision") != expected_revision:
+            if expected_revision is not None and (
+                type(expected_revision) is not int or (current or {}).get("revision") != expected_revision
+            ):
                 raise TrainingError("电脑端又有更新，请核对最新值后重新选择")
+            # Claim just this decision under the write lock. Nested operations
+            # must still see every other pending proposal. Failure rolls it back.
+            self.conn.execute(
+                "UPDATE training_conflict SET resolved_by_event_id=? WHERE id=?",
+                (identity, conflict_id),
+            )
             result = current or {}
             if choice != "keep_current":
                 selected = changes if choice == "merge_explicit" else conflict["proposed"]
@@ -2623,10 +2662,6 @@ class TrainingService:
                 from .exchange import _record_decision
 
                 _record_decision(self, conflict, choice, result)
-            self.conn.execute(
-                "UPDATE training_conflict SET resolved_by_event_id=? WHERE id=?",
-                (identity, conflict_id),
-            )
             return {**result, "resolution": choice, "conflict_id": conflict_id}
 
         return self._mutate(

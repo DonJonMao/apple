@@ -67,7 +67,8 @@ def test_overlapping_edits_even_if_the_value_returns_cannot_be_undone_blindly(se
 def test_inverse_delete_requires_original_scope(session, source):
     svc, start = session
     if source == "restore":
-        deleted = svc.delete_session(start["id"], base_revision=1)
+        deleted = svc.delete_session(start["id"], base_revision=1,
+                                     expected_children=svc.get_session(start["id"])["child_digest"])
         restored = svc.undo_event(deleted["event_id"], base_revision=2)
     row = record(svc, start)
     if source == "add":

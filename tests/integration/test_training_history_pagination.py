@@ -25,7 +25,8 @@ def test_paged_session_inventory_preserves_all_ids_and_filters(tmp_path):
     repo, svc, old, current = populated(tmp_path / "synthetic-pages.sqlite3")
     other = TrainingService(repo, user_id="synthetic-other")
     other.start_session("Other user")
-    removed = svc.delete_session(old[0], base_revision=svc.get_session(old[0])["revision"])
+    removed = svc.delete_session(old[0], base_revision=svc.get_session(old[0])["revision"],
+                                 expected_children=svc.get_session(old[0])["child_digest"])
     assert removed["event_id"]
     assert svc.count_sessions() == 53
     assert svc.count_sessions(include_deleted=True) == 54

@@ -87,7 +87,7 @@ def test_first_work_specialist_cannot_skip_unplanned_first_but_daily_uses_both_a
     svc.update_condition(instance["id"], physical, base_revision=instance["revision"])
     instance = svc.get_session_exercise(instance["id"])
     first = instance["sets"][0]
-    second = svc.add_set(instance["id"], planned=TARGET)
+    second = svc.add_set(instance["id"], planned=TARGET, expected_exercise_revision=instance["revision"])
     assert first["planned"] == {} and second["planned"] == TARGET
     with pytest.raises(ValueError, match="协议"):
         svc.edit_set(second["id"], {"reference_set": True}, base_revision=second["revision"])

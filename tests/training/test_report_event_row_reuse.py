@@ -176,7 +176,8 @@ def test_conflict_resolution_delete_and_undo_keep_the_same_historical_replays(sv
         resolved_at = datetime.now(timezone.utc).isoformat()
         resolved = svc.history_as_of(cutoff_time=resolved_at, **WIDE)
         assert not any(item.get("conflicted") for item in resolved)
-        deleted = svc.delete_session(row["session_id"], base_revision=svc.get_session(row["session_id"])["revision"])
+        deleted = svc.delete_session(row["session_id"], base_revision=svc.get_session(row["session_id"])["revision"],
+                                     expected_children=svc.get_session(row["session_id"])["child_digest"])
         deleted_at = datetime.now(timezone.utc).isoformat()
         hidden = svc.history_as_of(cutoff_time=deleted_at, **WIDE)
         assert all(item["session_id"] != row["session_id"] for item in hidden)

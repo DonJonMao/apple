@@ -106,7 +106,8 @@ def test_second_connection_changes_before_freeze_are_rejected(tmp_path, monkeypa
                         targets={"sets": [row["planned"]]}, base_revision=selected["revision"])
             elif mutation == "delete_session":
                 session = writer.get_session(instance["session_id"])
-                writer.delete_session(session["id"], base_revision=session["revision"])
+                writer.delete_session(session["id"], base_revision=session["revision"],
+                                  expected_children=writer.get_session(session["id"])["child_digest"])
             else:
                 save_equipment_loads(other, instance["id"], [30, 35, 40], load_unit="kg")
         return result
@@ -137,7 +138,8 @@ def test_cache_hit_checks_interleaved_session_deletion(tmp_path, monkeypatch):
         if not fired:
             fired = True
             session = writer.get_session(instance["session_id"])
-            writer.delete_session(session["id"], base_revision=session["revision"])
+            writer.delete_session(session["id"], base_revision=session["revision"],
+                                  expected_children=writer.get_session(session["id"])["child_digest"])
         return value
 
     monkeypatch.setattr(current, "knowledge_signature", interleave)
@@ -208,7 +210,8 @@ def test_parent_deletion_cutoff_and_undo(tmp_path, monkeypatch, cached):
     before_cut = datetime.now(timezone.utc).isoformat()
     before = objective_comparison(repo, instance["id"]) if cached else None
     session = svc.get_session(instance["session_id"])
-    deleted = svc.delete_session(session["id"], base_revision=session["revision"])
+    deleted = svc.delete_session(session["id"], base_revision=session["revision"],
+                                 expected_children=svc.get_session(session["id"])["child_digest"])
     after_cut = datetime.now(timezone.utc).isoformat()
     removed = objective_comparison(repo, instance["id"])
     assert removed["rows"][0]["status"] == "record_removed"
@@ -274,7 +277,8 @@ def test_real_app_ordinary_plan_update_and_deleted_history(tmp_path, monkeypatch
     previous_reports = [create_report(repo, analyze(repo), period=p, include_details=True) for p in ("week", "month")]
     old_comparison = objective_comparison(repo, selected["id"])
     session = svc.get_session(session["id"])
-    svc.delete_session(session["id"], base_revision=session["revision"])
+    svc.delete_session(session["id"], base_revision=session["revision"],
+                                 expected_children=svc.get_session(session["id"])["child_digest"])
     UI["management"](app, "历史记录与撤销")
     app.selectbox(key="training_history_session").set_value(session["id"]).run()
     assert not app.exception and not app.error

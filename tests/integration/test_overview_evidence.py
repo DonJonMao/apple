@@ -100,7 +100,8 @@ def test_deleting_a_contributor_invalidates_original_card(training):
     with training_clock("2026-10-23T13:00:00+08:00"):
         service = TrainingService(repo)
         active = service.get_session(repo.one("SELECT id FROM strength_session WHERE name='当次场'")[0])
-        service.delete_session(active["id"], base_revision=active["revision"])
+        service.delete_session(active["id"], base_revision=active["revision"],
+                               expected_children=service.get_session(active["id"])["child_digest"])
     app.run()
     assert not app.error and not app.exception
     assert not any((b.key or "").startswith("card_session:") for b in app.button)
