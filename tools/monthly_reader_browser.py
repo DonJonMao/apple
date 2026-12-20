@@ -12,9 +12,10 @@ import os
 import sys
 import tempfile
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 from playwright.sync_api import expect, sync_playwright
@@ -72,8 +73,11 @@ def seed(database, case):
                     import_sleep(repo, datetime.fromisoformat(day + "T18:00:00+08:00"), minutes,
                                  source="v3 合成主睡眠手表", namespace="v3-synthetic-sleep-exporter")
             if case in {"F01", "F05"}:
-                create_report(repo, initial["analysis"], period="month", report_month=month,
-                              knowledge_root=database.parent / "missing-library")
+                # Also support archived checkouts without the report_clock fixture.
+                with patch("healthzip.workflows.period_report.datetime", wraps=datetime) as clock:
+                    clock.now.return_value = datetime.fromisoformat(CUTOFF).astimezone(timezone.utc)
+                    create_report(repo, initial["analysis"], period="month", report_month=month,
+                                  knowledge_root=database.parent / "missing-library")
                 if case == "F05":
                     baseline = initial["sessions"]["2026-11-25"]["records"][BENCH]
                     with training_clock("2026-12-01T12:00:00+08:00"):

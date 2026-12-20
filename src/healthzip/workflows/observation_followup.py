@@ -84,6 +84,14 @@ def _candidate_rank(index):
     return instant(index.get("observed_end") or index["cutoff_time"]), instant(index["cutoff_time"])
 
 
+def _earlier_copy(index, other):
+    # An unchanged, content-addressed member at exactly the same horizon can
+    # be printed more than once. Its first publication owns the question.
+    return bool(index.get("details_ref") and index["details_ref"] == other.get("details_ref")
+                and _candidate_rank(index) == _candidate_rank(other)
+                and instant(index["report_created_at"]) < instant(other["report_created_at"]))
+
+
 def _legacy_report_indexes(repo, identity, *, user_id="local"):
     """Project only header eligibility fields, resolving old references in SQL.
 
@@ -152,20 +160,54 @@ def _stored_entries(repo, row, user_id):
     return entries
 
 
+def _damaged_horizon(repo, row, user_id):
+    """Bound the gap using the independently addressed reading, never as evidence."""
+    from .report_objects import read_object
+
+    cutoff = history_instant(row["history_cutoff"]) or history_instant(row["created_at"])
+    end = None
+    if isinstance(row["reading_ref"], str) and row["reading_ref"].startswith("r3:"):
+        try:
+            header = read_object(repo, {"$frozen_object": row["reading_ref"]}, user_id=user_id)
+            window = header["multi_period"]["window"]
+            cutoff = history_instant(window["cutoff_time"]) or cutoff
+            end = history_instant(window["end"])
+        except (KeyError, TypeError, ValueError):
+            pass
+    return {"invalid_index": True, "cutoff_time": cutoff, "observed_end": min(end, cutoff) if end and cutoff else cutoff,
+            "report_created_at": row["created_at"]}
+
+
 def _report_candidates(repo, *, user_id="local"):
-    cursor = repo.conn.execute("SELECT report_id,created_at,json_extract(payload_json,'$.period') AS period, "
-        "json_type(payload_json,'$.observation_index') AS index_type, "
-        "json_extract(payload_json,'$.history.cutoff_time') AS history_cutoff, "
-        "json_extract(payload_json,'$.observation_index') AS observation_index "
-        "FROM joint_period_report WHERE user_id=? AND json_valid(payload_json) "
-        "AND json_extract(payload_json,'$.period') IN ('week','month') ORDER BY rowid DESC", (user_id,))
+    from .report_integrity import check_receipt
+
+    # Check the compact receipt *before* filtering its entries. A valid-shaped
+    # empty or retargeted index must not hide a newer, unverifiable question.
+    cursor = repo.conn.execute("""SELECT report_id,created_at,json_extract(payload_json,'$.period') AS period,
+        json_type(payload_json,'$.observation_index') AS index_type,
+        json_extract(payload_json,'$.history.cutoff_time') AS history_cutoff,
+        json_extract(payload_json,'$.observation_index') AS observation_index,
+        json_extract(payload_json,'$.reading_ref') AS reading_ref,
+        CASE WHEN json_type(payload_json,'$.receipt_digest') IS NOT NULL
+             OR json_extract(payload_json,'$.reading_ref') LIKE 'r3:%' THEN payload_json END AS receipt
+        FROM (SELECT rowid AS sequence, report_id, created_at,
+                     CASE WHEN json_valid(payload_json) THEN payload_json END AS payload_json
+              FROM joint_period_report WHERE user_id=?)
+        WHERE payload_json IS NULL OR json_extract(payload_json,'$.period') IN ('week','month')
+        ORDER BY sequence DESC""", (user_id,))
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
-            entries = _stored_entries(repo, row, user_id)
+            try:
+                if row["receipt"]:
+                    check_receipt(json.loads(row["receipt"]), row["report_id"], row["created_at"])
+                entries = _stored_entries(repo, row, user_id) if row["period"] else None
+                if entries is not None:
+                    entries = list(entries)
+            except (ValueError, TypeError, KeyError):
+                entries = None
             if entries is None or (row["history_cutoff"] is not None
                                    and history_instant(row["history_cutoff"]) is None):
-                yield row["report_id"], {"invalid_index": True, "cutoff_time": row["history_cutoff"],
-                                         "report_created_at": row["created_at"]}
+                yield row["report_id"], _damaged_horizon(repo, row, user_id)
                 continue
             for entry in entries:
                 # Evidence can predate publication. Only a retrospective report
@@ -400,25 +442,24 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
         by_target.setdefault(case["target_id"], []).append((number, case))
 
     def consider(kind, candidates):
-        blocked = set()
+        gaps = {}
         for identity, index in candidates:
             if index.get("invalid_index"):
-                # Rows arrive newest first. A broken index may hide a newer
-                # question for any target. Do not silently resume an older one.
-                end = history_instant(index["cutoff_time"])
+                # Use exactly the same business-time order as intact candidates.
+                # Physical insertion order cannot tell which gap supersedes a reissue.
+                cutoff = index["cutoff_time"]
                 signed = history_instant(index["report_created_at"])
                 for number, case in enumerate(cases):
-                    if end and end >= instant(case["scope"]["cutoff_time"]):
+                    scope = case["scope"]
+                    if cutoff and (cutoff >= instant(scope["cutoff_time"])
+                                   or index["observed_end"] > instant(_observed_end(scope))):
                         continue
-                    if case["scope"]["kind"] == "pretraining" and signed and not visible_before_session(case, signed):
+                    if scope["kind"] == "pretraining" and signed and not visible_before_session(case, signed):
                         continue
-                    blocked.add(number)
-                    if number not in prior:
-                        case["unverified_history"] = True
+                    rank = _candidate_rank(index) if cutoff else (instant(_observed_end(scope)), instant(scope["cutoff_time"]))
+                    gaps[number] = max(rank, gaps.get(number, rank))
                 continue
             for number, case in by_target.get(index.get("target_id"), ()):
-                if number in blocked:
-                    continue
                 # A refresh, state edit or plan change is another reading of
                 # this session. It cannot itself supply a training baseline.
                 if kind == "pretraining" and index.get("session_uuid") == case.get("_session_uuid"):
@@ -431,10 +472,17 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 if kind == "report":
                     slots = publications.setdefault(number, {})
                     other = slots.get(index["kind"])
-                    if other is None or _candidate_rank(index) > _candidate_rank(other[1]):
+                    if other is None or _candidate_rank(index) > _candidate_rank(other[1]) or _earlier_copy(index, other[1]):
                         slots[index["kind"]] = identity, index
                 if number not in prior or _candidate_rank(index) > _candidate_rank(prior[number][2]):
                     prior[number] = kind, identity, index
+
+        for number, rank in gaps.items():
+            slots = publications.get(number, {})
+            publications[number] = {period: slot for period, slot in slots.items() if _candidate_rank(slot[1]) > rank}
+            if number not in prior or _candidate_rank(prior[number][2]) <= rank:
+                prior.pop(number, None)
+                cases[number]["unverified_history"] = True
 
     consider("report", _report_candidates(repo, user_id=user_id))
     if any(case["scope"]["kind"] == "pretraining" for case in cases):
@@ -620,10 +668,17 @@ def _update_action(action, previous, fact, known, case, index):
     issued = instant(prior["issued_at"]) if prior.get("issued_at") else None
     if (scope["kind"] != "pretraining" and index.get("observed_end")
             and instant(index["observed_end"]) < instant(_observed_end(scope))):
-        issued = instant(prior["cutoff_time"])
-        publication = index.get("report_created_at")
-        if publication and issued < instant(publication) <= instant(scope["cutoff_time"]):
-            issued = instant(publication)
+        # Reprinting a still-open question preserves its first signature.
+        # A changed anchor/revision starts a different question. A signature
+        # after the current cutoff can supply context, never a prior retest.
+        question = prior.get("origin") or {}
+        if not _same_fields(question.get("baseline") or {}, baseline, ("id", "revision")):
+            question = {}
+        publication = question.get("issued_at") or index.get("report_created_at")
+        issued = history_instant(publication)
+        if issued is None:
+            issued = instant(scope["cutoff_time"])
+        else:
             prior["issued_at"] = publication
     if issued:
         # A newly visible old workout belongs in history, never among retests.
@@ -840,7 +895,7 @@ def followup_reading(action):
         if receipt := previous_result(action):
             return prefix + receipt + "。"
         if action.get("historical_additions"):
-            return prefix + "签发前的补录仅作历史。另核对实际先后和条件，不作跟进判断。"
+            return prefix + "签发前的训练仅作历史。另核对实际先后和条件，不作跟进判断。"
         if action.get("interrupted"):
             return prefix + "中途更换过条件，不跨段判升降。回到原条件后另行观察。"
         if action.get("stopped_refs"):

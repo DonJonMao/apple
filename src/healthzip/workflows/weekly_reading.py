@@ -706,7 +706,7 @@ def _action_reading(relevant, changed, focus, actions, plan_date, refs):
         elif fact.get("descriptive_only"):
             changes = plan.get("followup_condition_changes", ())
             if plan.get("historical_additions"):
-                constraints["等有新实绩再核对，补录不算新一场"].append(fact)
+                constraints["等有新实绩再核对，签发前的训练仅作历史"].append(fact)
             elif changes and (plan.get("followup") or {}).get("history"):
                 constraints["，" + next_check(plan)].append(fact)
             elif "rest_seconds" in changes:

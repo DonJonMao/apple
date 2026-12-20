@@ -7,12 +7,13 @@ from healthzip.db.repository import Repository
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import read_muscle_judgment
 from tests.monthly_report_v3_fixture import append_monthly_v3_followup, seed_monthly_v3
-from tests.muscle_judgment_fixture import BENCH, INCLINE
+from tests.muscle_judgment_fixture import BENCH, INCLINE, report_clock
 
 
 def generate(repo, seeded, **kwargs):
-    return create_report(repo, seeded["analysis"], period="month", report_month="2026-11",
-                         knowledge_root=repo.path.parent / "no-knowledge", **kwargs)
+    with report_clock(seeded["analysis"]["cutoff_time"]):
+        return create_report(repo, seeded["analysis"], period="month", report_month="2026-11",
+                             knowledge_root=repo.path.parent / "no-knowledge", **kwargs)
 
 
 def test_complete_month_summarizes_two_pushes_and_uses_two_october_references(tmp_path):

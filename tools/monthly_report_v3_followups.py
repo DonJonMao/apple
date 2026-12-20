@@ -27,7 +27,7 @@ from tests.monthly_report_v3_fixture import (
     plan_items,
     seed_monthly_v3,
 )
-from tests.muscle_judgment_fixture import BENCH, CHEST, FLY, INCLINE, training_clock
+from tests.muscle_judgment_fixture import BENCH, CHEST, FLY, INCLINE, report_clock, training_clock
 from tools.monthly_report_v3_acceptance import source_tree_digest
 
 CASES = (
@@ -72,8 +72,10 @@ def report_identity(report):
 
 
 def report(repo, seeded, month, cutoff, request_id):
-    return create_report(repo, {**seeded["analysis"], "cutoff_time": cutoff}, period="month", report_month=month,
-                         knowledge_root=repo.path.parent / "no-knowledge", request_id=request_id)
+    # Synthetic reports in this matrix were issued at their declared cutoffs.
+    with report_clock(cutoff):
+        return create_report(repo, {**seeded["analysis"], "cutoff_time": cutoff}, period="month", report_month=month,
+                             knowledge_root=repo.path.parent / "no-knowledge", request_id=request_id)
 
 
 def originals(entry):

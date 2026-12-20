@@ -34,6 +34,16 @@ EQUIPMENT = {
 }
 
 
+def report_clock(at):
+    """Set a synthetic publication instant independently of the training and cutoff clocks."""
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(at).astimezone(tz)
+
+    return patch("healthzip.workflows.period_report.datetime", Clock)
+
+
 @contextmanager
 def training_clock(at):
     clock = [datetime.fromisoformat(at) if isinstance(at, str) else at]

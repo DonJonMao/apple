@@ -11,6 +11,7 @@ from healthzip.analytics.cache import clear
 from healthzip.db.repository import Repository
 from healthzip.workflows.period_report import create_report, load_report
 from healthzip.workflows.report_objects import read_multi_period
+from tests.muscle_judgment_fixture import report_clock
 from tests.weekly_fixture import PREVIOUS, seed_week
 
 
@@ -28,7 +29,9 @@ def probe(repo, case):
     inputs = seed_week(repo, {"order": "W05", "load": "load"}.get(case, "W02"))
     first = issue(repo, inputs)
     other = inputs if case == "copy" else dict(inputs, cutoff_time=PREVIOUS)
-    issue(repo, other, "month" if case == "month" else "week")
+    # Simulate an earlier issue becoming visible after the first cache fill.
+    with report_clock(other["cutoff_time"]):
+        issue(repo, other, "month" if case == "month" else "week")
     hot = issue(repo, inputs)
     try:
         issue(repo, inputs, preceding_fact_report_id=first["report_id"])

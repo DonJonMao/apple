@@ -172,10 +172,16 @@ def read_manifest(repo, report_id, user_id="local"):
                 or saved.get("content_signature") != expected):
             raise ValueError("frozen_report_signature_mismatch")
         if current:
-            validation = saved.get("validation") or {}
-            if (not isinstance(validation, dict) or validation.get("version") != PUBLICATION_VERSION
-                    or validation.get("snapshot") != saved.get("input_snapshot")
-                    or saved.get("receipt_digest") != canonical_hash(
-                        {key: value for key, value in saved.items() if key != "receipt_digest"})):
-                raise ValueError("frozen_report_receipt_mismatch")
+            check_receipt(saved, report_id, created_at)
     return saved, markdown
+
+
+def check_receipt(saved, report_id, created_at):
+    """Verify the lightweight manifest without opening its Markdown or trajectories."""
+    validation = saved.get("validation") or {}
+    if (saved.get("report_id") != report_id or created_at != saved.get("created_at")
+            or not isinstance(validation, dict) or validation.get("version") != PUBLICATION_VERSION
+            or validation.get("snapshot") != saved.get("input_snapshot")
+            or saved.get("receipt_digest") != canonical_hash(
+                {key: value for key, value in saved.items() if key != "receipt_digest"})):
+        raise ValueError("frozen_report_receipt_mismatch")

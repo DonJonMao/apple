@@ -60,6 +60,9 @@ def backfill_note(action, *, monthly):
     zone = ZoneInfo(prior.get("timezone") or "UTC")
     issued = prior.get("issued_at")
     additions = action.get("historical_additions") or ()
+    if additions and (not issued or any(not p.get("available_at") or instant(p["available_at"]) <= instant(issued)
+                                        for p in additions)):
+        return "未确认训练晚于建议签发，仅作历史"
     if issued and len(additions) == 1 and additions[0].get("phase") == "in_period":
         point = additions[0]
         when = instant(issued).astimezone(zone)

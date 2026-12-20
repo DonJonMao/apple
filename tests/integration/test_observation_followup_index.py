@@ -17,7 +17,7 @@ from healthzip.workflows.observation_followup import (
 )
 from healthzip.workflows.period_report import create_report
 from tests.monthly_report_v3_fixture import append_monthly_v3_followup, seed_monthly_v3
-from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, training_clock
+from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, report_clock, training_clock
 
 
 def _report(repo, seeded, *, month="2026-11", cutoff=None, sources=None):
@@ -26,8 +26,9 @@ def _report(repo, seeded, *, month="2026-11", cutoff=None, sources=None):
         analysis["cutoff_time"] = cutoff
     if sources is not None:
         analysis["selection_context"]["source_filter"] = sources
-    return create_report(repo, analysis, period="month", report_month=month,
-                         knowledge_root=repo.path.parent / "no-knowledge")
+    with report_clock(analysis["cutoff_time"]):
+        return create_report(repo, analysis, period="month", report_month=month,
+                             knowledge_root=repo.path.parent / "no-knowledge")
 
 
 def _insert(repo, identity, payload):

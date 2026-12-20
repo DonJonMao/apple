@@ -13,12 +13,13 @@ from tests.monthly_report_v3_fixture import (
     plan_items,
     seed_monthly_v3,
 )
-from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, training_clock
+from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, report_clock, training_clock
 
 
 def _report(repo, seeded, month, cutoff):
-    return create_report(repo, {**seeded["analysis"], "cutoff_time": cutoff}, period="month", report_month=month,
-                         knowledge_root=repo.path.parent / "no-knowledge")
+    with report_clock(cutoff):
+        return create_report(repo, {**seeded["analysis"], "cutoff_time": cutoff}, period="month", report_month=month,
+                             knowledge_root=repo.path.parent / "no-knowledge")
 
 
 def _actions(report):
