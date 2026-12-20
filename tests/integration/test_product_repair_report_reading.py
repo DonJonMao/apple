@@ -108,6 +108,8 @@ def test_real_saved_rir_zero_exact_bound_and_missing_survive_every_projection(tm
         compact = load_report(repo, report["report_id"])
         assert rir_label(next(s for s in compact["multi_period"]["strength"] if s["position"] == 3)["points"][0]) == "≥4"
         before = report["markdown"]
+        from tests.synthetic_arrival import remove_fixture_effects
+        remove_fixture_effects(repo.conn)
         repo.conn.execute("DELETE FROM training_event")
         repo.conn.commit()
         assert load_report(repo, report["report_id"])["markdown"] == before

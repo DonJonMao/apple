@@ -16,11 +16,12 @@ from datetime import date, datetime, timezone
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
+from healthzip.db.publication import PublicationPending
 from healthzip.training.catalog_media import local_media, media_for
 from healthzip.training.catalog_terms import EQUIPMENT_LABELS
 from healthzip.training.daily_history import select_daily_history
 from healthzip.training.ontology import muscle_target_registry, outcome_domain_registry
-from healthzip.training.semantics import TrainingError, timestamp
+from healthzip.training.semantics import TrainingError, json_text, timestamp
 from healthzip.training.service import TrainingService
 from healthzip.training.workbench import _add_exercises as _add_exercises
 from healthzip.training.workbench import execute_command
@@ -42,7 +43,7 @@ LOAD_LABELS = {
 
 def _scope(repo, user_id):
     # Opaque local identity for browser recovery; paths never enter the component.
-    return hashlib.sha256(f"{repo.path.resolve()}\0{user_id}".encode()).hexdigest()[:24]
+    return hashlib.sha256(f"{repo.workspace_uuid}\0{repo.activation_id}\0{user_id}".encode()).hexdigest()[:24]
 
 
 @lru_cache(maxsize=128)
@@ -123,7 +124,20 @@ def _catalog_item(svc, item, *, include_media=True):
 
 
 def _session(svc, identity):
-    session = svc.get_session(identity)
+    from healthzip.training.offline_basis import decision_state
+
+    with svc.repo.transaction():
+        session = svc.get_session(identity)
+        for item in session["exercises"]:
+            for row in item["sets"]:
+                if row.get("conflicted"):
+                    row["decisions"] = {
+                        key: decision_state(svc, key)["decision_basis"]
+                        for (key,) in svc.conn.execute(
+                            "SELECT id FROM training_conflict WHERE user_id=? AND entity_type='set' "
+                            "AND entity_id=? AND resolved_by_event_id IS NULL", (svc.user_id, row["set_uuid"])
+                        )
+                    }
     equipment = {entry["id"]: entry["label"] for entry in svc.list_equipment()} if any(
         item["condition"].get("equipment_instance_id") for item in session["exercises"]) else {}
     adoptions = {}
@@ -592,6 +606,8 @@ def handle_command(repo, command, state):
         return {"status": "error", "message": "缺少稳定请求身份"}
     svc = TrainingService(repo)
     try:
+        if command.get("db_scope", _scope(repo, svc.user_id)) != _scope(repo, svc.user_id):
+            raise TrainingError("这条操作属于旧工作区，请回到原页面核对")
         if action == "calendar":
             month = str(p.get("month", state.get("month", "")))
             date.fromisoformat(month + "-01")
@@ -649,6 +665,14 @@ def handle_command(repo, command, state):
             state["receipt"] = receipt
             return receipt
         receipt = {"id": identity, "action": action, "status": "saved", "data": data}
+    except PublicationPending:
+        saved = repo.conn.execute(
+            "SELECT 1 FROM training_event WHERE event_id=? AND user_id=? AND action='workbench_command' "
+            "AND payload_json=?", (identity, svc.user_id, json_text({"action": action, "payload": p})),
+        ).fetchone()
+        receipt = {"id": identity, "action": action,
+                   "status": "publication_pending" if saved else "blocked",
+                   "message": "记录已保存，正在确认，请勿重复录入" if saved else "上次操作待确认，本次未执行，请按原请求重试"}
     except TrainingError as exc:
         if action == "apply_session_review_option":
             svc.record_option_refusal(p, identity, str(exc))
@@ -659,7 +683,14 @@ def handle_command(repo, command, state):
             "stack_level": "配重刻度", "level": "器械刻度"}.items():
             message = message.replace(raw, friendly)
         receipt = {"id": identity, "action": action, "status": "error", "message": message + "；输入已保留"}
-    except (ValueError, KeyError, TypeError, OSError, RuntimeError, sqlite3.Error):
+    except (OSError, RuntimeError, sqlite3.Error):
+        if action in {"advice", "history", "calendar", "session", "catalog"}:
+            receipt = {"id": identity, "action": action, "status": "error",
+                       "message": "暂时无法读取，请重试，仍可正常保存实际训练"}
+        else:
+            receipt = {"id": identity, "action": action, "status": "unknown",
+                       "message": "暂时无法确认操作结果，请按原编号重试，保留当前输入"}
+    except (ValueError, KeyError, TypeError):
         # Do not expose SQL, UUIDs, filesystem paths or knowledge internals in
         # the normal product flow. Input values remain on the client for retry.
         receipt = {"id": identity, "action": action, "status": "error",

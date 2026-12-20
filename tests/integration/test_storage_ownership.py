@@ -101,6 +101,7 @@ OWNERS = {
         ("record_legacy", "INSERT", "training_import_record"),
         ("save", "INSERT", "training_import_record"),
     },
+    "training/offline.py": {("_receive", "INSERT", "training_outbox")},
     "training/ledger.py": {
         ("_invalidate", "DELETE", "?"),
         ("_invalidate", "INSERT", "training_invalidation"),

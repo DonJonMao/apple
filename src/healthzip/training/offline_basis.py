@@ -20,11 +20,12 @@ def _digest(value):
 # Joined children and presentation fields aren't part of a single entity's
 # revision. Destructive aggregate operations bind children separately.
 _TRANSIENT = {
-    "effects", "applied_event_ids", "request_event_id", "undo_target", "workspace_uuid",
-    "activation_id", "disputed_sets", "pending_time_sets",
     "status", "event_id", "replayed", "conflicted", "sets", "completed_sets",
     "child_digest", "exercises", "rest_timer", "catalog_active", "exercise",
     "current_version", "offline_basis", "offline_origin", "offline_children",
+    "effects", "undo_target", "applied_event_ids", "request_event_id", "publication",
+    "workspace_uuid", "activation_id", "decision", "reference_available", "reference_scope",
+    "active_sets", "disputed_sets", "pending_time_sets", "current", "resolution", "conflict_id",
 }
 _IDENTITIES = {"session": "session_uuid", "session_exercise": "id", "set": "set_uuid",
                "template": "id", "equipment": "id"}
@@ -40,7 +41,7 @@ def _stamp(svc, kind, row, *, receipt=False):
         # A new template version does not revoke a specifically pinned one.
         event = row["created_at"]
     elif receipt:
-        event = row["event_id"]
+        event = row["undo_target"] if row.get("resolution") and row.get("undo_target") else row["event_id"]
     else:
         identity = row.get(_IDENTITIES[kind]) or row["id"]
         latest = svc.conn.execute(
@@ -73,6 +74,8 @@ def with_basis(svc, kind, row, *, receipt=False):
 
 
 def session_with_basis(svc, session):
+    from .reference import locked_scopes, scope
+
     result = with_basis(svc, "session", session)
     result["sets"] = [with_basis(svc, "set", r) for r in session["sets"]]
     by_id = {r["id"]: r for r in result["sets"]}
@@ -80,6 +83,10 @@ def session_with_basis(svc, session):
         {**with_basis(svc, "session_exercise", x), "sets": [by_id[r["id"]] for r in x["sets"]]}
         for x in session["exercises"]
     ]
+    locked = locked_scopes(svc, session)
+    for move in result["exercises"]:
+        move["reference_scope"] = scope(move)
+        move["reference_available"] = scope(move) not in locked
     result["offline_children"] = _digest([
         [x["offline_basis"] for x in result["exercises"]],
         [r["offline_basis"] for r in result["sets"]],
@@ -92,7 +99,7 @@ def receipt_basis(svc, result):
         return result
     event = svc.conn.execute(
         "SELECT entity_type FROM training_event WHERE user_id=? AND event_id=?",
-        (svc.user_id, result["event_id"]),
+        (svc.user_id, result.get("undo_target") if result.get("resolution") else result["event_id"]),
     ).fetchone()
     kind = event[0] if event else None
     if kind in _IDENTITIES:
@@ -101,24 +108,67 @@ def receipt_basis(svc, result):
 
 
 def decision_state(svc, conflict_id):
-    """Current fact and exact proposal, even outside the last 30 sessions."""
+    """Build one preview of the real action, including the evidence needed to accept it."""
     row = svc.conn.execute(
         "SELECT c.*,e.action FROM training_conflict c JOIN training_event e "
         "ON c.user_id=e.user_id AND c.event_id=e.event_id WHERE c.user_id=? AND c.id=?",
         (svc.user_id, conflict_id),
     ).fetchone()
-    if not row or row["entity_type"] not in {"set", "session"}:
+    if not row:
         return {}
-    kind = row["entity_type"]
-    read = svc.get_set if kind == "set" else svc._session
-    current = with_basis(svc, kind, read(row["entity_id"]))
+    kind, action, entity = row["entity_type"], row["action"], row["entity_id"]
+    proposed = json.loads(row["proposed_json"])
+    read = {"set": svc.get_set, "session": svc._session}.get(kind)
+    current = with_basis(svc, kind, read(entity)) if read else json.loads(row["current_json"])
+    children = []
+    dependencies = {}
+    if kind == "session":
+        session = session_with_basis(svc, svc.get_session(entity))
+        dependencies["children"] = session["offline_children"]
+        dependencies["disputes"] = [r[0] for r in svc.conn.execute(
+            "SELECT c.id FROM training_conflict c JOIN strength_set s ON c.entity_id=s.set_uuid "
+            "AND c.user_id=s.user_id WHERE c.entity_type='set' AND s.session_id=? AND s.user_id=? "
+            "AND c.resolved_by_event_id IS NULL ORDER BY c.id", (current["id"], svc.user_id),
+        )]
+        children = [item["set_uuid"] for item in session["sets"]]
+    elif kind == "set":
+        dependencies = observe_deferred(svc, "edit_set", {"set_id": entity})
+        parent = svc._session(current["session_id"])
+        dependencies["parent"] = _stamp(svc, "session", parent)
+    pending = [r[0] for r in svc.conn.execute(
+        "SELECT id FROM training_conflict WHERE user_id=? AND entity_type=? AND entity_id=? "
+        "AND resolved_by_event_id IS NULL ORDER BY id", (svc.user_id, kind, entity),
+    )]
+    if current is not None:
+        current["conflicted"] = bool(pending)
+    candidate = dict(current or {})
+    choices = ["keep_current"]
+    if action in {"edit_set", "edit_legacy_set", "update_session", "delete_set",
+                  "update_set_target", "import_session_revision", "import_set_revision", "undo_event"}:
+        if not (kind == "set" and current.get("deleted_at") and action in {
+            "edit_set", "edit_legacy_set", "update_set_target", "delete_set",
+        }):
+            choices.append("apply_proposed")
+    if action == "delete_set":
+        candidate["deleted"] = True
+    elif action in {"edit_set", "edit_legacy_set", "update_session"}:
+        candidate.update(proposed)
+        if isinstance(proposed.get("feedback"), dict):
+            from .service import _merge_feedback
+
+            candidate["feedback"] = _merge_feedback(current.get("feedback"), proposed["feedback"])
+    elif (proposed.get("source_structure") or {}).get("branch_review"):
+        choices.append("keep_both")
     return {
+        "conflict_id": conflict_id, "action": action, "entity_type": kind, "entity_id": entity,
         "authoritative": current, "resolved": row["resolved_by_event_id"] is not None,
-        "proposed": json.loads(row["proposed_json"]),
+        "proposed": proposed, "candidate": candidate, "allowed_decisions": choices,
+        "affected_children": children, "pending_conflicts": pending,
+        "differences": {k: [current.get(k), v] for k, v in candidate.items() if current.get(k) != v},
         "proposal_basis": _digest([row[k] for k in (
             "event_id", "action", "entity_type", "entity_id", "proposed_json",
         )]),
-        "decision_basis": _digest([dict(row), current["offline_basis"]]),
+        "decision_basis": _digest([dict(row), current, dependencies, pending]),
     }
 
 
@@ -244,9 +294,22 @@ def _queued_basis(svc, operation, args):
     return observe_deferred(svc, operation, args)
 
 
+class MissingPredecessor(TrainingError):
+    """A delivery gap can be repaired without changing the original request."""
+
+
+def mobile_receipt(svc, identity):
+    row = svc.conn.execute(
+        "SELECT result_json FROM training_event WHERE event_id=? AND user_id=? AND device_id=? "
+        "AND status='applied'", (identity, svc.user_id, svc.device_id),
+    ).fetchone()
+    if row:
+        return receipt_basis(svc, json.loads(row[0]))
+    raise MissingPredecessor("前一条离线记录尚未确认，请核对原始队列")
+
+
 def _bind_predecessors(svc, expected, batch):
-    # Only successful earlier commands from this batch or this durable FIFO
-    # may supply a missing receipt. Never read an arbitrary event by its ID.
+    # A predecessor must be applied for this user and device, even after restart.
     bound = dict(expected)
     for key, ref in expected.items():
         if not isinstance(ref, dict) or "after" not in ref:
@@ -258,7 +321,7 @@ def _bind_predecessors(svc, expected, batch):
             ).fetchone()
             result = json.loads(row[1]) if row and ref.get("request") == _digest(json.loads(row[0])) else None
         else:
-            result = batch["receipts"].get(ref["after"])
+            result = mobile_receipt(svc, ref["after"])
         if not result:
             raise TrainingError("前一条离线记录尚未确认，请核对原始队列")
         bound[key] = result["offline_origin" if key == "origin" else "offline_basis"]
@@ -308,6 +371,18 @@ def validate_observation(svc, operation, args, expected, created):
             return
     if not isinstance(expected, dict):
         raise TrainingError("旧请求缺少原记录依据，请保留本机输入，重新连接并核对后重录")
+    expected = dict(expected)
+    if operation == "end_session" and "inventory" in expected:
+        # A phone can finish offline before knowing its own assigned revisions.
+        # Bind each local reference to its actual receipt, never to the current row.
+        inventory = expected.pop("inventory")
+        if not isinstance(inventory, dict):
+            raise TrainingError("缺少本场组版本")
+        session = session_with_basis(svc, svc.get_session(args["session_id"]))
+        known = {"x:" + x["id"]: x["offline_basis"] for x in session["exercises"]}
+        known.update({"r:" + r["set_uuid"]: r["offline_basis"] for r in session["sets"]})
+        if _bind_predecessors(svc, inventory, created) != known:
+            raise TrainingError("场内动作或记录已变化，请重新核对再结束")
     expected = _bind_predecessors(svc, expected, created)
     if expected == current:
         return

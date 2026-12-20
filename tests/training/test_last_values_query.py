@@ -169,6 +169,8 @@ def test_nested_completed_snapshots_nominate_candidates_without_independent_set_
     service, at, add, _ = history
     session, instance, row = add(1)
     # Synthetic audit graph exercises both replay-supported nested snapshot forms.
+    from tests.synthetic_arrival import remove_fixture_effects
+    remove_fixture_effects(service.conn, row["event_id"])
     service.conn.execute("DELETE FROM training_event WHERE entity_type='set' AND entity_id=?", (row["set_uuid"],))
     service.conn.commit()
     at(2)
@@ -219,6 +221,8 @@ def test_projection_tracks_update_delete_and_transaction_rollback(history):
     after.update(started_at=future, ended_at=future)
     service.conn.execute("UPDATE training_event SET after_json=? WHERE event_id=?", (json.dumps(after), row["event_id"]))
     assert_choice(service, current, at(4), None)
+    from tests.synthetic_arrival import remove_fixture_effects
+    remove_fixture_effects(service.conn, row["event_id"])
     service.conn.execute("DELETE FROM training_event WHERE event_id=?", (row["event_id"],))
     assert service.conn.execute("SELECT COUNT(*) FROM training_event_set_candidate WHERE event_id=?", (row["event_id"],)).fetchone()[0] == 0
 

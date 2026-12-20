@@ -150,8 +150,14 @@ def _resolve_set_conflict(svc, payload, current, event_id, changes=None):
     ).fetchone()
     if not found:
         raise TrainingError("冲突与本组不符，请核对原组")
+    from .offline_basis import decision_state
+
+    basis = payload.get("decision_basis")
+    if basis is not None and decision_state(svc, identity)["decision_basis"] != basis:
+        return _review_required(current, identity)
     return svc.resolve_conflict(identity, choice="keep_current" if changes is None else "merge_explicit",
-                                changes=changes, expected_revision=revision, event_id=event_id)
+                                changes=changes, expected_revision=revision, event_id=event_id,
+                                decision_basis=basis)
 
 
 def _save_set(svc, payload, event_id, received):

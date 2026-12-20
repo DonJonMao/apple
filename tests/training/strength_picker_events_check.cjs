@@ -666,3 +666,30 @@ test('finish opened before an unsolicited close can still request a current revi
   assert.match(h.html(),/核对最新训练信息/);
   assert.match(h.html(),/mine/);
 });
+
+test('a pending receipt survives repeated clicks and retry uses the exact same request', () => {
+  const h=harness();
+  fillDraft(h);
+  h.click('complete-set','original-set');
+  const first=h.commands().at(-1);
+  assert.equal(first.action,'save_set');
+  for(const [status,message] of [
+    ['publication_pending','记录已保存，正在确认，请勿重复录入'],
+    ['blocked','上次操作待确认，本次未执行'],
+    ['unknown','暂时无法确认操作结果，请按原编号重试'],
+  ]){
+    h.render({id:first.id,action:first.action,status,message});
+    assert.ok(h.html().includes(message));
+    assert.match(h.html(),/data-action="retry"/);
+    assertDraft(h);
+    const count=h.commands().length;
+    h.click('complete-set','original-set');
+    assert.equal(h.commands().length,count);
+    h.click('retry');
+    const retry=h.commands().at(-1);
+    assert.equal(first.id,retry.id);
+    assert.deepEqual(first.payload,retry.payload);
+  }
+  h.acknowledge('save_set',{set_uuid:'original-set',revision:2});
+  assert.equal(h.state().pending,null);
+});

@@ -77,7 +77,7 @@
   function elapsed(start,end){if(!start)return '时长未知';const n=(end?new Date(end).getTime():Date.now()+clockOffset)-new Date(start).getTime();if(!Number.isFinite(n)||n<0)return '时长未知';const s=Math.floor(n/1000);return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
   function begin(action,payload={},options={}){
     if(pending){notice={kind:'pending',text:'正在等待上一项操作的回执。'};render();return false;}
-    notice=null;const command={id:uid(),action,payload};pending={command,started:Date.now(),options};persist();st('streamlit:setComponentValue',{value:{...command,delivery:Date.now()}});render();return true;
+    notice=null;const command={id:uid(),action,payload,db_scope:scope};pending={command,started:Date.now(),options};persist();st('streamlit:setComponentValue',{value:{...command,delivery:Date.now()}});render();return true;
   }
   function retry(){if(pending){pending.started=Date.now();persist();st('streamlit:setComponentValue',{value:{...pending.command,delivery:Date.now()}});render();}}
   function activateSessionForms(session, reset=false){
@@ -90,6 +90,9 @@
   }
   function finishReceipt(r){
     if(!pending||r?.id!==pending.command.id)return;
+    if(['publication_pending','blocked','unknown'].includes(r.status)){
+      pending.message=r.message;persist();return;
+    }
     const p=pending,ok=['ok','success','applied','saved'].includes(r.status)||r.success===true;
     if(ok){
       if(p.command.action==='catalog')catalogLoadedAt=Date.now();
@@ -227,7 +230,7 @@
   }
   function banners(){
     let html='';
-    if(pending?.command.action){const stale=Date.now()-pending.started>10000;html+=`<div class="notice pending" role="status">${I('clock')}<span>${stale?'还未收到回执，输入保留在本机。可使用同一请求重试。':pending.command.action==='catalog'?'正在搜索动作…':pending.command.action==='add_exercises'?'正在添加动作，成功后返回训练…':pending.command.action==='session_review'?'正在准备回顾…':'正在保存本次操作；其他组可继续填写…'}</span>${stale?button('retry','重试','quiet'):''}</div>`;}
+    if(pending?.command.action){const stale=pending.message||Date.now()-pending.started>10000;html+=`<div class="notice pending" role="status">${I('clock')}<span>${stale?esc(pending.message||'还未收到回执，输入保留在本机。可使用同一请求重试。'):pending.command.action==='catalog'?'正在搜索动作…':pending.command.action==='add_exercises'?'正在添加动作，成功后返回训练…':pending.command.action==='session_review'?'正在准备回顾…':'正在保存本次操作；其他组可继续填写…'}</span>${stale?button('retry','重试','quiet'):''}</div>`;}
     if(notice)html+=`<div class="notice ${notice.kind==='error'?'error':''}" role="${notice.kind==='error'?'alert':'status'}"><span>${esc(notice.text)}</span>${button('dismiss',I('close'),'icon','aria-label="关闭提示"')}</div>`;
     if(ui.failedCommand&&!ui.lastError?.conflicted)html+=`<div class="notice">${button('retry-failed','重试这项操作','secondary')}</div>`;
     if(ui.undo)html+=`<div class="notice"><span>记录已删除。</span>${button('undo',`${I('undo')}撤销删除`,'quiet')}</div>`;
@@ -1863,7 +1866,7 @@
     delete changes.ended_at;
     begin('save_set',{set_id:id,base_revision:d.base_revision,changes,complete,correction,
       ...(complete&&correction&&actualEnd?{ended_at:actualEnd}:{}),
-      ...(d.conflictId?{conflict_id:d.conflictId,instance_id:inst.id}:{}),
+      ...(d.conflictId?{conflict_id:d.conflictId,instance_id:inst.id,decision_basis:d.decisionBasis}:{}),
       ...(complete&&!correction?{ended_at:clickedAt()}:{})});
   }
   app.addEventListener('input',event=>{
@@ -1995,11 +1998,11 @@
       const d=draft(row),conflictId=ui.setConflicts?.[id]?.conflictId;
       if(a==='keep-current'){
         begin('keep_current_set',{set_id:id,instance_id:row.session_exercise_id,
-          base_revision:reviewed.revision,conflict_id:conflictId},{reviewed:{...d.values}});
+          base_revision:reviewed.revision,conflict_id:conflictId,decision_basis:reviewed.server.decisions?.[conflictId]},{reviewed:{...d.values}});
         return;
       }
       d.base_revision=reviewed.revision;
-      d.conflictId=conflictId;
+      d.conflictId=conflictId;d.decisionBasis=reviewed.server.decisions?.[conflictId];
       d.dirty=true;
       if(row.completion_state==='completed')ui.editing[id]=true;
       delete ui.conflictReview[id];

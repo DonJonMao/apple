@@ -5,6 +5,8 @@ from __future__ import annotations
 import hmac
 import json
 import secrets
+import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -14,7 +16,12 @@ from urllib.parse import urlparse
 from healthzip.db.repository import Repository
 from healthzip.importers.incremental import import_json_payload
 from healthzip.strength_log import save_strength_log
-from healthzip.training.offline import apply_event_batch, browser_bootstrap, recorder_html
+from healthzip.training.offline import (
+    apply_event_batch,
+    browser_bootstrap,
+    inspect_training,
+    recorder_html,
+)
 
 
 def _token(headers: Any) -> str:
@@ -90,10 +97,19 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
+    def _repository(self):
+        try:
+            return Repository(self.server.db_path, expected_activation=self.server.activation_id)
+        except (RuntimeError, ValueError, OSError, sqlite3.Error):
+            self._respond(409, {"error": "主库已切换或暂不可用，请核对目标并保留原请求", "processed": 0})
+            return None
+
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
         if path == "/training/offline":
-            repo = Repository(self.server.db_path, expected_activation=self.server.activation_id)
+            repo = self._repository()
+            if repo is None:
+                return
             try:
                 body = recorder_html(repo)
             finally:
@@ -119,7 +135,9 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
                 return
             from healthzip.training.catalog_media import local_media
 
-            repo = Repository(self.server.db_path, expected_activation=self.server.activation_id)
+            repo = self._repository()
+            if repo is None:
+                return
             try:
                 location, mime = local_media(repo.conn, path.rsplit("/", 1)[-1])
                 body = location.read_bytes()
@@ -138,7 +156,9 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
             if not self._authorized() or not self._training_origin_allowed():
                 self._respond(401, {"error": "unauthorized"})
                 return
-            repo = Repository(self.server.db_path, expected_activation=self.server.activation_id)
+            repo = self._repository()
+            if repo is None:
+                return
             try:
                 result = browser_bootstrap(repo)
                 if path.endswith("/catalog"):
@@ -179,10 +199,11 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
             "/v1/ingest/health-auto-export",
             "/v1/ingest/strength",
             "/v1/training/events",
+            "/v1/training/inspect",
         }:
             self._respond(404, {"error": "not_found"})
             return
-        if path == "/v1/training/events" and not self._training_origin_allowed():
+        if path.startswith("/v1/training/") and not self._training_origin_allowed():
             self._respond(403, {"error": "origin_not_allowed"})
             return
         length_text = self.headers.get("Content-Length", "")
@@ -200,17 +221,24 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError("JSON body must be an object")
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-            self._respond(400, {"error": "invalid_json", "message": str(exc)[:300]})
+            self._respond(400, {"error": "invalid_json", "message": str(exc)[:300], "processed": 0})
             return
 
         source_name = (
             self.headers.get("X-HealthZip-Source", "phone_export").strip() or "phone_export"
         )
-        repo = Repository(self.server.db_path, expected_activation=self.server.activation_id)
+        repo = self._repository()
+        if repo is None:
+            return
         try:
+            if path == "/v1/training/inspect":
+                self._respond(200, inspect_training(repo, payload))
+                return
             if path == "/v1/training/events":
                 result = apply_event_batch(
-                    repo, payload.get("events"), device_id=payload.get("device_id", "browser-local")
+                    repo, payload.get("events"), device_id=payload.get("device_id", "browser-local"),
+                    protocol=payload.get("protocol", 1), workspace_uuid=payload.get("workspace_uuid"),
+                    activation_id=payload.get("activation_id"),
                 )
                 self._respond(200, result)
                 return
@@ -237,8 +265,8 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
                 raw_bytes=raw,
             )
             self._respond(200, {"inbox": str(inbox), **result.as_dict()})
-        except (ValueError, KeyError) as exc:
-            self._respond(400, {"error": "invalid_payload", "message": str(exc)[:300]})
+        except (ValueError, KeyError, TypeError, OverflowError) as exc:
+            self._respond(400, {"error": "invalid_payload", "message": str(exc)[:300], "processed": 0})
         except Exception as exc:  # pragma: no cover - defensive server boundary
             self._respond(500, {"error": "ingest_failed", "message": str(exc)[:300]})
         finally:
@@ -256,9 +284,8 @@ class HealthZipHTTPServer(ThreadingHTTPServer):
         token: str,
         max_body_bytes: int,
     ) -> None:
-        from contextlib import closing
-        with closing(Repository(db_path)) as target:
-            self.activation_id = target.activation_id
+        with closing(Repository(db_path)) as repo:
+            self.activation_id = repo.activation_id
         super().__init__(server_address, _HealthZipHandler)
         self.db_path = db_path
         self.token = token

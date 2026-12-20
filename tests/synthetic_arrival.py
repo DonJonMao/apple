@@ -49,3 +49,13 @@ def publication_at(at):
     from healthzip.training.history_candidates import _instant_microseconds
 
     return patch("healthzip.db.publication._publication_time", return_value=(at, _instant_microseconds(at)))
+
+
+def remove_fixture_effects(conn, event=None):
+    """Build a pre-revision-16 fixture before simulating event loss."""
+    guard = conn.execute("SELECT sql FROM sqlite_master WHERE name='immutable_training_effect_DELETE'").fetchone()[0]
+    conn.execute("DROP TRIGGER immutable_training_effect_DELETE")
+    try:
+        conn.execute("DELETE FROM training_effect WHERE ? IS NULL OR event_id=?", (event, event))
+    finally:
+        conn.execute(guard)

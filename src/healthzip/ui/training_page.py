@@ -11,6 +11,7 @@ from uuid import uuid4
 
 import streamlit as st
 
+from healthzip.db.publication import PublicationPending
 from healthzip.db.repository import Repository
 from healthzip.training.semantics import LOAD_BASES, numeric
 from healthzip.training.service import TrainingService
@@ -78,6 +79,9 @@ def _act(function, *args, **kwargs):
             st.error("记录已被另一处修改；请在冲突处理中选择保留的版本。")
             return None
         return result
+    except PublicationPending as exc:
+        st.warning(str(exc))
+        return None
     except (ValueError, KeyError, OSError) as exc:
         st.error(str(exc))
         return None
@@ -1522,39 +1526,43 @@ def _session_events(svc, detail):
 
 
 def _conflicts(svc):
-    conflicts = [
-        dict(x)
-        for x in svc.conn.execute(
-            "SELECT c.*, e.action FROM training_conflict c LEFT JOIN training_event e "
-            "ON e.user_id=c.user_id AND e.event_id=c.event_id "
-            "WHERE c.user_id=? AND c.resolved_by_event_id IS NULL",
-            (svc.user_id,),
-        )
-    ]
-    for conflict in conflicts:
-        st.warning("有冲突的修改；当前事实尚未被覆盖。")
-        key = conflict["id"]
-        revision = None
-        if conflict["action"] == "delete_set":
-            current = svc.get_set(conflict["entity_id"])
-            revision = current["revision"]
-            key = f"{key}_{revision}"
-            st.write("当前版本", current)
-            st.warning(f"提交的操作会删除{current['exercise_name']}第 {current['set_number']} 组。")
+    from healthzip.training.offline_basis import decision_state
+
+    for conflict in svc.list_conflicts():
+        identity = conflict["id"]
+        with svc.repo.transaction():
+            preview = decision_state(svc, identity)
+        if not preview or preview["resolved"]:
+            continue
+        current = preview["authoritative"] or {}
+        key = f"{identity}_{current.get('revision')}"
+        basis_key = "seen_" + key
+        seen = st.session_state.get(basis_key)
+        st.session_state[basis_key] = preview["decision_basis"]
+        st.warning("有冲突的修改，当前事实尚未被覆盖。")
+        st.write("当前版本", current)
+        remove = preview["action"] == "delete_set"
+        if remove:
+            st.warning(f"采纳将删除电脑端当前的 {current['exercise_name']} 第 {current['set_number']} 组，"
+                       f"{current.get('load_value')} {current.get('load_unit')} × {current.get('reps')} 次。")
         else:
-            st.write("当前版本", json.loads(conflict["current_json"]))
-            st.write("提交的更改", json.loads(conflict["proposed_json"]))
+            st.write("提交的更改", preview["proposed"])
+        if preview["affected_children"]:
+            st.write("受影响的组", preview["affected_children"])
         choice = st.selectbox(
-            "选择保留的版本",
-            ["keep_current", "apply_proposed"],
+            "选择保留的版本", preview["allowed_decisions"],
             format_func=lambda x: {
                 "keep_current": "保留当前事实",
-                "apply_proposed": "应用提交的更改",
+                "apply_proposed": "确认删除当前组" if remove else "应用提交的更改",
+                "keep_both": "同时保留两条，分开定位",
             }[x],
             key="conflict_choice_" + key,
         )
         if st.button("确认解决冲突", key="conflict_resolve_" + key):
-            if _act(svc.resolve_conflict, conflict["id"], choice=choice, expected_revision=revision):
+            if seen != preview["decision_basis"]:
+                st.warning("记录或待处理提议已改变，请核对最新内容后重新确认。")
+            elif _act(svc.resolve_conflict, identity, choice=choice, expected_revision=current.get("revision"),
+                      decision_basis=seen):
                 st.rerun()
     with st.expander("离线事件与重试"):
         st.write(svc.list_outbox())
