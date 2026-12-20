@@ -69,8 +69,12 @@ def set_apple_interval_status(conn, row, status):
     if changed.rowcount != 1:
         raise ValueError("stale_workout_interval")
     for table in ("workout_statistic", "workout_event"):
-        conn.execute(f"UPDATE {table} SET record_status=? WHERE workout_id=? AND record_status=?",
-                     (status, row["id"], old))
+        selection = "WHERE workout_id=? AND record_status=?"
+        expected = conn.execute(f"SELECT count(*) FROM {table} {selection}", (row["id"], old)).fetchone()[0]
+        if expected:
+            changed = conn.execute(f"UPDATE {table} SET record_status=? {selection}", (status, row["id"], old))
+            if changed.rowcount != expected:
+                raise ValueError("stale_workout_interval")
 
 
 def retire_statistic_revisions(conn, workout_id, ids):

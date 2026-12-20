@@ -273,3 +273,25 @@ def test_measurement_only_revision_retains_its_window_in_all_orders(tmp_path, or
     with closing(Repository(db)) as repo:
         assert repo.one("SELECT count(*) FROM workout_statistic")[0] == 8
         assert not repo.rows("PRAGMA foreign_key_check")
+
+
+@pytest.mark.parametrize("table", ["workout_statistic", "workout_event"])
+def test_child_update_miss_rolls_back_whole_interval_choice(tmp_path, table):
+    from healthzip.db.apple_intervals import pending_intervals, resolve_interval
+
+    with closing(Repository(tmp_path / "activity.db")) as repo:
+        upload(repo, None, 50, 450)
+        upload(repo, None, 40, 350)
+        review, = pending_intervals(repo)
+        target = review["rows"][-1]["id"]
+        repo.conn.execute(f"""CREATE TEMP TRIGGER miss BEFORE UPDATE ON {table}
+            WHEN NEW.record_status='active' BEGIN SELECT RAISE(IGNORE); END""")
+        with pytest.raises(ValueError, match="stale_workout_interval"):
+            resolve_interval(repo, review["token"], target)
+        assert list(pending_intervals(repo)) == [review]
+        assert totals(repo)["workout_count"] == 0
+        repo.conn.execute("DROP TRIGGER miss")
+        resolve_interval(repo, review["token"], target)
+        assert totals(repo)["energy_kcal"] == 350
+        for children in ("workout_statistic", "workout_event"):
+            assert [r["workout_id"] for r in samples_as_of(repo, NOW, children)] == [target]

@@ -53,6 +53,13 @@ def exercise(root, browser, out, accept, width):
 
         def record(case):
             assert not page.get_by_test_id("stException").count()
+            if case in ("preview", "stale"):
+                # Streamlit mounts its JSON component after the surrounding text.
+                page.wait_for_function(
+                    """n=>{const [active,candidate]=document.body.innerText.split('提交的更改');
+                    return active?.includes('"reps":'+n)&&candidate?.includes('"reps":10')}""",
+                    arg=9 if case == "preview" else 12,
+                )
             page.screenshot(path=out / (case + ".png"), full_page=True)
             visible = page.locator("body").inner_text()
             emit(log, step=case, visible=visible)
@@ -85,6 +92,7 @@ def exercise(root, browser, out, accept, width):
             click()
             page.locator(f".st-key-conflict_resolve_{conflict}_3").wait_for()
             expect(select).to_have_value("保留当前事实")
+            expect(page.get_by_text("请核对最新内容后重新确认", exact=False)).to_be_visible()
             record("stale")
             with closing(Repository(db)) as repo:
                 svc = TrainingService(repo)
