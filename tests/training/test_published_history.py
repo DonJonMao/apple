@@ -55,7 +55,9 @@ def test_open_bundle_is_not_published_by_nested_savepoints_or_shared_replay(pair
         observed, = reader.history_as_of(cutoff_time=latest, include_source_events=True)
         assert observed["reps"] == 6
         assert row["available_at"] <= cutoff < observed["available_at"] == observed["source_training_event_at"]
-        assert reader.session_as_of(session["id"], cutoff_time=latest)["sets"][0]["available_at"] == observed["available_at"]
+        replay = reader.session_as_of(session["id"], cutoff_time=latest)
+        assert replay["sets"][0]["available_at"] == observed["available_at"]
+        assert replay["recorded_available_at"] == session["available_at"] <= cutoff < replay["available_at"]
         later = reader.events_as_of(cutoff_time=latest, **BOUNDS)
         assert later and all(event["published_at"] > cutoff for event in later)
         for events in (None, later):

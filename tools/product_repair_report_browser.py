@@ -23,6 +23,7 @@ from healthzip.workflows.period_report import REPORT_SECTIONS, REPORT_VERSION, l
 from tests.product_refresh_fixture import make_trajectory, training_session  # noqa: E402
 from tests.product_repair_body_fixture import condition_records  # noqa: E402
 from tests.science.test_product_period_context import write_pairs  # noqa: E402
+from tests.synthetic_arrival import fixture_sql  # noqa: E402
 from tools.product_repair_report import make_clue  # noqa: E402
 
 
@@ -187,7 +188,7 @@ def run_case(browser, name, period, knowledge, output):
                         record_id = int(expected_refs[0].rsplit(":", 1)[1])
                         raw = json.loads(repo.one("SELECT payload_json FROM source_revision WHERE table_name='health_sample' AND record_id=?", (record_id,))[0])
                         raw.update(normalized_value=999, raw_value="999")
-                        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_later_reading_probe')",
+                        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_later_reading_probe')",
                             (record_id, "2026-11-30T00:00:00+08:00", json.dumps(raw)))
                         repo.conn.commit()
             # Opening history is a distinct UI path and reuses the exact frozen body.

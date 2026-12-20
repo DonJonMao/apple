@@ -12,18 +12,23 @@ from healthzip.db.repository import Repository
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
 from healthzip.workflows.period_report import create_report, load_report
-from tests.product_refresh_fixture import CONDITION, EXERCISE, make_trajectory
 
 
 def make_clue(path):
+    from tests.product_refresh_fixture import CONDITION, EXERCISE
+    from tests.synthetic_arrival import publication_at
+
     with closing(Repository(path)) as repo:
         svc = TrainingService(repo)
-        svc.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
-        svc.create_equipment("合成拉索", "cable", equipment_id="synthetic-cable")
+        initial = "2026-11-01T00:00:00+08:00"
+        with publication_at(initial), patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or initial)):
+            svc.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
+            svc.create_equipment("合成拉索", "cable", equipment_id="synthetic-cable")
         condition = {**CONDITION, "equipment_instance_id": "synthetic-cable", "load_basis": "machine_setting"}
         for day, count, reps in ((7, 2, 10), (14, 4, 8), (21, 6, 10), (28, 8, 8)):
             at = datetime.fromisoformat(f"2026-11-{day:02d}T17:00:00+08:00")
-            with patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or (at + timedelta(hours=1)).isoformat())):
+            recorded = (at + timedelta(hours=1)).isoformat()
+            with publication_at(recorded), patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or recorded)):
                 session = svc.start_session("合成联合观察", started_at=at.isoformat())
                 for exercise, cond, n, value in ((EXERCISE, CONDITION, count, 10), ("psa.ex.cable_chest_fly", condition, 1, reps)):
                     instance = svc.add_exercise(session["id"], exercise, cond)
@@ -37,6 +42,8 @@ def make_clue(path):
 
 
 def run(stage, workspace, output, knowledge):
+    from tests.product_refresh_fixture import make_trajectory
+
     workspace.mkdir(parents=True, exist_ok=True)
     output.mkdir(parents=True, exist_ok=True)
     manifest_path = workspace / "manifest.json"
@@ -77,6 +84,9 @@ def run(stage, workspace, output, knowledge):
 
 
 if __name__ == "__main__":
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", choices=("before", "after"))
     parser.add_argument("--workspace", type=Path, required=True)

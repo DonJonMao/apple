@@ -25,6 +25,7 @@ from strength_workbench_browser_check import isolated_app, product_source_hashes
 from healthzip.db.repository import Repository  # noqa: E402
 from healthzip.workflows.period_report import load_report  # noqa: E402
 from healthzip.workflows.report_objects import reconstruct_report  # noqa: E402
+from tests.synthetic_arrival import fixture_sql  # noqa: E402
 
 WIDTHS = (320, 375, 390, 430, 768, 1440)
 
@@ -143,7 +144,7 @@ def add_second_source(path):
             continue
         row.update(id=item['record_id'] + 100000, source_name='合成第二手表', device='second-synthetic-watch',
                    normalized_value=78.3755, raw_value='78.3755')
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_delivery_source_switch')",
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_delivery_source_switch')",
                           (row['id'], item['available_at'], json.dumps(row)))
         count += 1
     repo.conn.commit()

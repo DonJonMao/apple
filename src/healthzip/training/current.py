@@ -16,6 +16,13 @@ from zoneinfo import ZoneInfo
 
 from healthzip.advice import build_advice_context, profile
 from healthzip.analytics.v13 import snapshot
+from healthzip.db.publication import (
+    current_advice_publication_time,
+    ensure_publications_ready,
+    equipment_publication_time,
+    equipment_setting_publication_time,
+)
+from healthzip.db.transactions import atomic_write
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.science.engine import evaluate_subset
 from healthzip.state_log import action_binding
@@ -102,6 +109,7 @@ def _knowledge_signature_uncached(root):
     return digest.hexdigest()
 
 
+@atomic_write
 def save_equipment_loads(repo, instance_id, loads, *, load_unit=None):
     """Persist a user's actual settings for this physical condition, not a rule."""
     svc = TrainingService(repo)
@@ -117,23 +125,56 @@ def save_equipment_loads(repo, instance_id, loads, *, load_unit=None):
     payload = {"available_loads": sorted(set(values)), "load_unit": load_unit,
                "load_basis": instance["condition"].get("load_basis"),
                "condition": instance["condition"], "provenance": "user_confirmed_equipment_settings"}
-    if equipment_loads(repo, instance) == payload:
+    previous = _latest_setting(repo, instance, svc.user_id, datetime.now(timezone.utc), for_write=True)
+    if previous and json.loads(previous["payload_json"]) == payload:
         return payload
     created = datetime.now(timezone.utc).isoformat()
     identity = canonical_hash([condition, payload, created])
     repo.conn.execute("INSERT INTO training_advice_equipment VALUES(?,?,?,?,?)",
         (identity, svc.user_id, condition, json.dumps(payload, ensure_ascii=False), created))
-    repo.conn.commit()
     return payload
 
 
-def equipment_loads(repo, instance):
-    row = repo.conn.execute("SELECT payload_json FROM training_advice_equipment WHERE user_id='local' AND condition_hash=? "
-                           "ORDER BY created_at DESC LIMIT 1", (canonical_hash(instance["condition"]),)).fetchone()
+def _latest_setting(repo, instance, user_id, cutoff, *, for_write=False):
+    """Use publication order, retaining declaration time for a shared commit.
+
+    Migrated settings have no commit clock. Their declaration instant and
+    stable identity preserve the prior as-of ordering, even after an import
+    with inverted physical row order. A writer alone can see its own edits.
+    """
+    arrival = equipment_setting_publication_time(repo.conn)
+    rows = repo.conn.execute(
+        f"SELECT setting_id,payload_json,created_at,{arrival} AS available_at FROM training_advice_equipment "
+        "WHERE user_id=? AND condition_hash=?", (user_id, canonical_hash(instance["condition"])))
+    latest = rank = None
+    for row in rows:
+        pending = row["available_at"] is None
+        if pending and not for_write:
+            continue
+        if pending and not repo.conn.execute(
+            "SELECT 1 FROM equipment_setting_publication JOIN fact_publication USING(sequence) "
+            "WHERE setting_id=? AND sealed=0", (row["setting_id"],)).fetchone():
+            raise ValueError("equipment_setting_publication_missing")
+        declared = instant(row["created_at"])
+        visible = declared if pending else instant(row["available_at"])
+        if not pending and visible > cutoff:
+            continue
+        key = (pending, visible, declared, row["setting_id"])
+        if rank is None or key > rank:
+            rank, latest = key, row
+    return latest
+
+
+def equipment_loads(repo, instance, *, cutoff_time=None):
+    cutoff = instant(cutoff_time) if cutoff_time else datetime.now(timezone.utc)
+    row = _latest_setting(repo, instance, "local", cutoff)
     if row:
-        return json.loads(row[0])
+        return json.loads(row["payload_json"])
     identity = instance["condition"].get("equipment_instance_id")
-    equipment = TrainingService(repo).get_equipment(identity) if identity else {}
+    if cutoff_time:
+        equipment, _ = _equipment_record(repo, identity, "local", instant(cutoff_time))
+    else:
+        equipment = TrainingService(repo).get_equipment(identity) if identity else {}
     config = equipment.get("configuration", {})
     known = config.get("step_basis") == instance["condition"].get("load_basis") and bool(config.get("step_source"))
     return {"available_loads": config.get("available_loads", []) if known else [],
@@ -144,36 +185,42 @@ def equipment_loads(repo, instance):
 
 def equipment_settings_signature(repo, user_id="local"):
     """The confirmed step inventory has its own receipts, outside data_version."""
+    ensure_publications_ready(repo.conn)
     return canonical_hash([tuple(row) for row in repo.conn.execute(
         "SELECT setting_id,condition_hash,payload_json,created_at FROM training_advice_equipment "
         "WHERE user_id=? ORDER BY rowid", (user_id,))])
 
 
+def _equipment_record(repo, identity, user_id, cutoff):
+    arrival = equipment_publication_time(repo.conn)
+    row = repo.conn.execute(
+        f"SELECT *,{arrival} AS available_at FROM equipment_instance WHERE user_id=? AND id=?",
+        (user_id, identity)).fetchone()
+    if not row or not row["available_at"] or instant(row["available_at"]) > cutoff:
+        return {}, None
+    equipment = dict(row)
+    equipment["configuration"] = json.loads(equipment.pop("configuration_json"))
+    available_at = equipment.pop("available_at")
+    return equipment, available_at
+
+
 def _equipment_as_of(repo, instance, cutoff, user_id):
     condition = instance["condition"]
     identity = condition.get("equipment_instance_id")
-    equipment = repo.conn.execute(
-        "SELECT * FROM equipment_instance WHERE user_id=? AND id=?", (user_id, identity),
-    ).fetchone()
-    visible = equipment is not None and instant(equipment["created_at"]) <= cutoff
+    equipment, available_at = _equipment_record(repo, identity, user_id, cutoff)
     settings = {"available_loads": [], "load_unit": None, "provenance": None, "equipment_id": identity,
-                "load_basis": condition.get("load_basis"), "equipment": None, "availability_receipt": None}
-    if not visible:
+                "load_basis": condition.get("load_basis"), "equipment": equipment or None, "availability_receipt": None}
+    if not equipment:
         return settings
-    equipment = dict(equipment)
-    config = json.loads(equipment.pop("configuration_json"))
-    settings["equipment"] = {**equipment, "configuration": config}
-    confirmed = [row for row in repo.conn.execute(
-        "SELECT setting_id,payload_json,created_at FROM training_advice_equipment WHERE user_id=? AND condition_hash=? "
-        "ORDER BY rowid", (user_id, canonical_hash(condition))) if instant(row["created_at"]) <= cutoff]
-    if confirmed:
-        latest = max(confirmed, key=lambda row: (instant(row["created_at"]), row["setting_id"]))
+    config = equipment["configuration"]
+    latest = _latest_setting(repo, instance, user_id, cutoff)
+    if latest:
         return {**settings, **json.loads(latest["payload_json"]),
-                "availability_receipt": {"setting_id": latest["setting_id"], "available_at": latest["created_at"]}}
+                "availability_receipt": {"setting_id": latest["setting_id"], "available_at": latest["available_at"]}}
     if config.get("step_basis") == condition.get("load_basis") and config.get("step_source"):
         settings.update(available_loads=config.get("available_loads", []), load_unit=config.get("step_unit"),
                         provenance=config["step_source"],
-                        availability_receipt={"equipment_id": identity, "available_at": equipment["created_at"]})
+                        availability_receipt={"equipment_id": identity, "available_at": available_at})
     return settings
 
 
@@ -331,9 +378,12 @@ def evaluate_action_review(repo, session, instance, *, prepared, goals=None):
     return {**result, "action_signature": canonical_hash(result)}
 
 
-def _session_state(session):
-    return {k: session.get(k) for k in ("id", "session_uuid", "revision", "session_status",
+def _session_state(session, *, persisted=False):
+    state = {k: session.get(k) for k in ("id", "session_uuid", "revision", "session_status",
         "deleted_at", "started_at", "ended_at", "available_at")}
+    if persisted and "recorded_available_at" in session:
+        state["available_at"] = session["recorded_available_at"]
+    return state
 
 
 def _instance_state(instance):
@@ -373,7 +423,7 @@ def _validate_freeze(repo, svc, advice, revision, context_id, settings, knowledg
     context = advice["context"]
     if (input_version(repo, context_id) != revision
             or _instance_state(instance) != _instance_state(advice["instance"])
-            or _session_state(session) != _session_state(advice["session"])
+            or _session_state(session) != _session_state(advice["session"], persisted=True)
             or session.get("session_status") not in {"draft", "in_progress", "paused"}
             or session.get("deleted_at") or instance.get("deleted_at") or instance.get("replaced_by_instance_id")
             or equipment_loads(repo, instance) != settings
@@ -381,6 +431,16 @@ def _validate_freeze(repo, svc, advice, revision, context_id, settings, knowledg
             != progression_domain_refusal(context, as_of=datetime.now(timezone.utc).isoformat())
             or knowledge_signature(knowledge_root) != knowledge):
         raise ValueError("concurrent_current_advice_inputs_changed_retry_required")
+
+
+def _saved_advice(repo, instance_id, signature):
+    arrival = current_advice_publication_time(repo.conn)
+    row = repo.conn.execute(
+        f"SELECT payload_json,{arrival} AS available_at FROM current_training_advice WHERE user_id='local' "
+        "AND session_exercise_id=? AND input_hash=?", (instance_id, signature)).fetchone()
+    if row and row["available_at"] is None:
+        raise ValueError("current_advice_publication_missing")
+    return json.loads(row["payload_json"]) if row else None
 
 
 def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseline_days=28,
@@ -447,7 +507,7 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
             current_observations[observed["set_uuid"]] = observed
     advice["context"]["current_session_observations"] = list(current_observations.values())
     advice["context"]["current_session_record_ids"] = list(current_observations)
-    settings = equipment_loads(repo, instance)
+    settings = equipment_loads(repo, instance, cutoff_time=cutoff)
     records, _ = snapshot(repo, cutoff, window_start=(instant(cutoff)-timedelta(days=baseline_days)).isoformat(),
         window_end=cutoff, canonical_types=["sleep_stage", "resting_heart_rate_bpm", "hrv_sdnn_ms", "body_mass_kg"])
     background = [r for r in records if r.get("record_kind") != "strength_set"]
@@ -484,10 +544,9 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         # observations exist; record IDs alone cannot validate moving windows.
         "body_window_cutoff": cutoff if background else None,
         "date": instant(cutoff).astimezone(ZoneInfo(timezone_name)).date().isoformat(), "knowledge": knowledge})
-    row = repo.conn.execute("SELECT payload_json FROM current_training_advice WHERE user_id='local' "
-                           "AND session_exercise_id=? AND input_hash=?", (instance_id, signature)).fetchone()
-    if row:
-        repo.conn.execute("BEGIN IMMEDIATE")
+    saved = _saved_advice(repo, instance_id, signature)
+    if saved:
+        repo.conn.begin_write()
         try:
             if workbench_before_start:
                 require_review_open(svc, identity["session_id"])
@@ -496,7 +555,6 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         except BaseException:
             repo.conn.rollback()
             raise
-        saved = json.loads(row[0])
         _link_report(repo, saved["advice_id"], source_report_id)
         return saved
     review = run_workflow(repo, WorkflowRequest("W1", cutoff_time=cutoff, timezone=timezone_name,
@@ -578,7 +636,7 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         "unknown": [] if groups else ["尚无未开始的目标组；仍可自由记录，事实展示不要求模板或计划。"]}
     payload["daily_decisions"].update(body_context=payload["body"], recent_related_training=recent_training,
         current_targets=advice["effective_targets"], body_action_policy="facts_and_rule_applicability_only_no_state_to_load_mapping")
-    repo.conn.execute("BEGIN IMMEDIATE")
+    repo.conn.begin_write()
     try:
         if workbench_before_start:
             require_review_open(svc, identity["session_id"])
@@ -589,9 +647,36 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
     except BaseException:
         repo.conn.rollback()
         raise
-    _link_report(repo, payload["advice_id"], source_report_id)
-    return json.loads(repo.conn.execute("SELECT payload_json FROM current_training_advice WHERE advice_id=?",
-                                       (payload["advice_id"],)).fetchone()[0])
+    saved = _saved_advice(repo, instance_id, signature)
+    if saved is None:
+        raise ValueError("current_advice_receipt_missing")
+    _link_report(repo, saved["advice_id"], source_report_id)
+    return saved
+
+
+def _advice_versions(repo, instance_id, cutoff_time, *, include_payload=False):
+    """Immutable advice and its actual publication are distinct clocks.
+
+    Cached and fresh comparisons both recheck the same visibility predicate.
+    The original issue timestamp still determines ties among eligible versions.
+    """
+    arrival = current_advice_publication_time(repo.conn)
+    cutoff = instant(cutoff_time) if cutoff_time else datetime.now(timezone.utc)
+    payload = ",payload_json" if include_payload else ""
+    rows = repo.conn.execute(
+        f"SELECT advice_id,created_at,{arrival} AS available_at{payload} FROM current_training_advice "
+        "WHERE user_id='local' AND session_exercise_id=? ORDER BY created_at,advice_id", (instance_id,))
+    stamps, versions = [], []
+    for row in rows:
+        if not row["available_at"] or instant(row["available_at"]) > cutoff:
+            continue
+        stamps.append((row["advice_id"], row["available_at"]))
+        if include_payload:
+            item = json.loads(row["payload_json"])
+            if (item["advice_id"], item["created_at"]) != (row["advice_id"], row["created_at"]):
+                raise ValueError("current_advice_receipt_mismatch")
+            versions.append({**item, "available_at": row["available_at"]})
+    return stamps, versions
 
 
 def objective_comparison(repo, instance_id, *, cutoff_time=None):
@@ -618,25 +703,25 @@ def objective_comparison(repo, instance_id, *, cutoff_time=None):
     else:
         instance = svc.get_session_exercise(instance_id)
         session = svc.get_session(instance["session_id"])
-    versions = [json.loads(r[0]) for r in repo.conn.execute(
-        "SELECT payload_json FROM current_training_advice WHERE user_id='local' AND session_exercise_id=? ORDER BY created_at,advice_id",
-        (instance_id,))]
-    if cutoff_time:
-        versions = [v for v in versions if instant(v["created_at"]) <= instant(cutoff_time)]
+    stamps, versions = _advice_versions(repo, instance_id, cutoff_time, include_payload=True)
     session_state = _session_state(session)
-    signature = canonical_hash([VERSION, cutoff_time, instance, session_state, [v["advice_id"] for v in versions]])
+    signature = canonical_hash([VERSION, cutoff_time, instance, session_state, stamps])
+
+    def verify_inputs():
+        if revision != input_version(repo, None) or _advice_versions(repo, instance_id, cutoff_time)[0] != stamps:
+            raise ValueError("concurrent_objective_comparison_retry_required")
+
     previous = repo.conn.execute("SELECT payload_json FROM training_objective_comparison WHERE user_id='local' "
         "AND session_exercise_id=? AND input_hash=?", (instance_id, signature)).fetchone()
     if previous:
-        if revision != input_version(repo, None):
-            raise ValueError("concurrent_objective_comparison_retry_required")
+        verify_inputs()
         return json.loads(previous[0])
     rows = []
     for actual in instance["sets"]:
         matches = [v for v in versions if any(g["set_uuid"] == actual["set_uuid"] for g in v["groups"])
                    and v["condition"] == instance["condition"] and v["session_id"] == instance["session_id"]]
         begun = actual.get("started_at")
-        visible = [v for v in matches if begun and instant(v["created_at"]) <= instant(begun)]
+        visible = [v for v in matches if begun and instant(v["available_at"]) <= instant(begun)]
         if visible:
             last = max(instant(v["created_at"]) for v in visible)
             visible = [v for v in visible if instant(v["created_at"]) == last]
@@ -703,13 +788,9 @@ def objective_comparison(repo, instance_id, *, cutoff_time=None):
                 for s in p["sets"] if s["id"] in ids]}}
     result["metrics"] = evaluate_subset(("STR-01", "STR-02", "STR-03", "STR-09", "STR-10"), actuals,
         cutoff_time=cut, window_start=start, window_end=cut, context=context)
-    repo.conn.execute("BEGIN IMMEDIATE")
+    repo.conn.begin_write()
     try:
-        current_ids = [r[0] for r in repo.conn.execute("SELECT advice_id,created_at FROM current_training_advice "
-            "WHERE user_id='local' AND session_exercise_id=? ORDER BY created_at,advice_id", (instance_id,))
-            if not cutoff_time or instant(r[1]) <= instant(cutoff_time)]
-        if revision != input_version(repo, None) or current_ids != [v["advice_id"] for v in versions]:
-            raise ValueError("concurrent_objective_comparison_retry_required")
+        verify_inputs()
         repo.conn.execute("INSERT OR IGNORE INTO training_objective_comparison VALUES(?,?,?,?,?,?)",
             (result["comparison_id"], "local", instance_id, signature, result["created_at"], json.dumps(result, ensure_ascii=False)))
         repo.conn.commit()

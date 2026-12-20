@@ -12,11 +12,14 @@ def make_catalog(path):
     expected = {"strength": {}, "body": {}}
     with closing(Repository(path)) as repo:
         service = TrainingService(repo)
-        service.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
+        catalog_at = "2026-11-01T12:00:00+08:00"
+        with clock(catalog_at):
+            service.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
         for index in range(1, 18):
             name = f"轨迹动作{index:02d}"
-            exercise = service.create_exercise(name, "repetitions", "smith", "plates_per_side_kg",
-                exercise_id=f"custom.catalog.{index:02d}")
+            with clock(catalog_at):
+                exercise = service.create_exercise(name, "repetitions", "smith", "plates_per_side_kg",
+                    exercise_id=f"custom.catalog.{index:02d}")
             rows = []
             for day in (3, 17):
                 at = datetime.fromisoformat(f"2026-11-{day:02d}T18:00:00+08:00")
@@ -40,6 +43,8 @@ def make_catalog(path):
                 points.append({"date": f"2026-11-{day:02d}", "value": value,
                     "record_ref": f"health_sample:{identity}"})
             expected["body"][source] = points
-        repo.conn.commit()
+            # Finish this source import before starting another synthetic
+            # session. A nested training service cannot commit our outer SQL.
+            repo.conn.commit()
     return {"cutoff_time": "2026-11-22T23:00:00+08:00", "timezone": "Asia/Shanghai",
             "expected": expected}

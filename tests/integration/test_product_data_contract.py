@@ -86,18 +86,33 @@ def test_domain_revision_invalidates_old_type_and_restoration(repo, change):
     assert values(heart(repo)) == [62]
 
 
-def test_other_import_process_invalidates_committed_domain(repo):
+@pytest.mark.parametrize("writer", ["application", "raw"])
+def test_other_import_process_invalidates_committed_domain(repo, writer):
+    from healthzip.db.publication import PublicationPending
+    from tests.synthetic_arrival import publication_at
+
     revision(repo, 1)
     assert values(heart(repo)) == [60]
     # Separate interpreter and SQLite connection, using existing ledger triggers.
     code = """import sqlite3,sys,json
-conn=sqlite3.connect(sys.argv[1])
+from healthzip.db.repository import Repository
+from tests.synthetic_arrival import publication_at
+conn=sqlite3.connect(sys.argv[1]) if sys.argv[2]=="raw" else Repository(sys.argv[1]).conn
 row=conn.execute('SELECT payload_json FROM source_revision LIMIT 1').fetchone()
 value=json.loads(row[0]); value['normalized_value']=71; value['raw_value']='71'
 conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',1,'2026-11-19T13:00:00Z',?,'synthetic')",(json.dumps(value),))
-conn.commit();conn.close()
+with publication_at("2026-11-19T14:00:00Z"):
+    conn.commit()
+conn.close()
 """
-    subprocess.run([sys.executable, "-c", code, str(repo.path)], check=True)
+    subprocess.run([sys.executable, "-c", code, str(repo.path), writer], check=True)
+    if writer == "raw":
+        with pytest.raises(PublicationPending):
+            heart(repo)
+        with publication_at("2026-11-19T15:00:00Z"):
+            Repository(repo.path).close()
+    earlier = analyze_workspace(repo, "心率", cutoff_time="2026-11-19T13:30:00Z", period="month")
+    assert values(earlier) == [60]
     assert values(heart(repo)) == [71]
 
 

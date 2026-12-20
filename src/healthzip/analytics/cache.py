@@ -9,6 +9,7 @@ from threading import Event, RLock
 from time import monotonic
 
 from healthzip.copying import isolated_copy
+from healthzip.db.publication import ensure_publications_ready
 
 _RESULTS = OrderedDict()
 _LOCK = RLock()
@@ -33,6 +34,9 @@ def revision_identity(repo, knowledge_root=".local/knowledge", *, dependencies=N
     else:
         metadata = dict(repo.conn.execute("SELECT key,value FROM schema_meta"))
         metadata.setdefault("training_data_version", "0")
+    # Read after the revision tokens. An interrupted publisher can already
+    # have invalidated them while its facts are still waiting for recovery.
+    ensure_publications_ready(repo.conn)
     root = Path(knowledge_root).resolve()
     authority = None
     if dependencies is None:

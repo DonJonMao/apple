@@ -78,7 +78,7 @@ def prepare_fixture(db):
         repo.conn.commit()
         service = TrainingService(repo)
         complete_sessions = []
-        with patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else "2026-11-01T00:00:00+08:00"):
+        with publication_at("2026-11-01T00:00:00+08:00"), patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else "2026-11-01T00:00:00+08:00"):
             equipment = service.create_equipment("合成固定推胸器", "machine")
             exercise = service.create_exercise("合成同条件推胸", "repetitions", "machine", "plates_per_side_kg",
                                                exercise_id="custom.master-workflow-press")

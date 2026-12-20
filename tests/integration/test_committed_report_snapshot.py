@@ -2,6 +2,7 @@
 
 import json
 from contextlib import closing
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -131,6 +132,29 @@ def test_reconstructed_content_cannot_claim_a_different_publication(tmp_path):
         repo.conn.commit()
         with pytest.raises(ValueError, match="frozen_report_signature_mismatch"):
             load_report(repo, doc["report_id"])
+
+
+def test_offline_replay_requires_both_signed_projections_and_an_unchanged_receipt(tmp_path):
+    day = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
+    with closing(Repository(tmp_path / "synthetic.db")) as repo:
+        doc = _issue(repo, "day", day, _now(), "issue", include_details=True)
+        original = json.loads(json.dumps(audit_bundle(repo, doc["report_id"]), sort_keys=True))
+    assert reconstruct_report(original) == doc
+    for mutation in ("reading", "both_and_receipt", "missing_reading", "inline"):
+        bundle = deepcopy(original)
+        manifest = bundle["report_manifest"]
+        objects = bundle["content_objects"]
+        if mutation == "inline":
+            del manifest["storage_format"]
+        elif mutation == "missing_reading":
+            del objects[manifest["reading_ref"]]
+        else:
+            objects[manifest["reading_ref"]]["publication_snapshot"]["sequence"] += 1
+            if mutation == "both_and_receipt":
+                objects[manifest["content_ref"]]["publication_snapshot"]["sequence"] += 1
+                manifest["validation"]["publication_snapshot"]["sequence"] += 1
+        with pytest.raises(ValueError, match="frozen_report_(publication|receipt)_"):
+            reconstruct_report(bundle)
 
 
 @pytest.mark.parametrize("hot", [False, True])

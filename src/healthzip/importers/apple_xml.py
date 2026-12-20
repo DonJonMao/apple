@@ -461,10 +461,7 @@ def _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file):
                     for child_kind, num in added.items():
                         counts["new_children"][child_kind] += num
                 elif existing and "ActivitySummary" in backfill_tags:
-                    repo.conn.execute("""UPDATE activity_summary SET metadata_json=?
-                                      WHERE summary_date=? AND metadata_json='{}' AND import_batch_id IN
-                                      (SELECT id FROM import_batch WHERE file_sha256=? AND status='completed')""",
-                                      (data["metadata_json"], data["date"], inspection.sha256))
+                    repo.backfill_activity_metadata(inspection.sha256, data["date"], data["metadata_json"])
                     inserted = False
                 else:
                     repo.insert_activity_summary(batch_id, data)

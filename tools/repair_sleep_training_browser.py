@@ -22,6 +22,7 @@ from healthzip.db.repository import Repository  # noqa: E402
 from healthzip.importers.incremental import import_json_payload  # noqa: E402
 from healthzip.workflows.period_report import load_report  # noqa: E402
 from tests.repair_sleep_strength_fixture import make_goal_fixture  # noqa: E402
+from tests.synthetic_arrival import fixture_sql  # noqa: E402
 
 
 def wrapper(folder, clock, *, period="week", training=False):
@@ -41,7 +42,8 @@ def wrapper(folder, clock, *, period="week", training=False):
             "import healthzip.training.service as service\n"
             f"service.timestamp=lambda value=None: real_timestamp(value) if value else Path({str(clock)!r}).read_text()\n")
     source += f"st.session_state.setdefault('review_period',{'本周' if period == 'week' else '本月'!r})\n"
-    source += f"runpy.run_path({str(ROOT / 'app.py')!r},run_name='__main__')\n"
+    source += f"import sys\nsys.path.insert(0, {str(ROOT)!r})\nfrom tests.synthetic_arrival import publication_at\n"
+    source += f"with publication_at(Path({str(clock)!r}).read_text()):\n runpy.run_path({str(ROOT / 'app.py')!r},run_name='__main__')\n"
     (root / "app.py").write_text(source)
     return root
 
@@ -116,12 +118,14 @@ def training(browser, output, temp_root):
     clock = folder / "clock.txt"
     clock.write_text("2026-11-22T17:55:00+08:00")
     with closing(Repository(database)) as repo:
+        previous = repo.one("SELECT COALESCE(MAX(revision_id),0) FROM source_revision")[0]
         imported = import_json_payload({"samples": [{"id": "synthetic-late-rhr", "type": "HKQuantityTypeIdentifierRestingHeartRate",
             "value": 61, "unit": "count/min", "start": "2026-11-22T17:54:00+08:00", "end": "2026-11-22T17:54:00+08:00",
             "sourceName": "合成签发手表", "device": "synthetic-watch"}]}, repo,
             source_name="synthetic-browser-clock", source_kind="canonical")
         assert imported.status == "completed" and imported.invalid == 0
-        repo.conn.execute("UPDATE source_revision SET available_at='2026-11-22T17:58:00+08:00' WHERE table_name='health_sample' AND available_at>'2026-12-01'")
+        fixture_sql(repo.conn, "UPDATE source_revision SET available_at='2026-11-22T17:58:00+08:00' "
+                    "WHERE table_name='health_sample' AND revision_id>?", (previous,))
         repo.conn.commit()
     with isolated_app(wrapper(folder, clock, training=True), folder) as base:
         context = browser.new_context(viewport={"width": 390, "height": 844})

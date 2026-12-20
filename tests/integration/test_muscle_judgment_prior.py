@@ -10,6 +10,7 @@ from healthzip.workflows import report_objects
 from healthzip.workflows.muscle_judgment import _prior_judgments
 from healthzip.workflows.muscle_judgment_reading import comparison_reading
 from tests.muscle_judgment_fixture import BACK, CHEST, ZONE, training_clock
+from tests.synthetic_arrival import publication_at
 
 EARLIER = "2026-11-23T19:00:00+08:00"
 ISSUED = "2026-11-23T20:00:00+08:00"
@@ -26,7 +27,7 @@ def _entry(*, target=CHEST, kind="week", cutoff=EARLIER, comparison_scope=COMPAR
                                                "goal_revision": goal_revision}]}}
 
 
-def _save_report(repo, identity, entry, *, issued=ISSUED, user="local"):
+def _save_report(repo, identity, entry, *, issued=ISSUED, user="local", published=None):
     if user == "local":
         details = report_objects.save_object(repo, "muscle-judgment", entry)
         reading = report_objects.save_object(repo, "report-reading-view", {
@@ -38,6 +39,8 @@ def _save_report(repo, identity, entry, *, issued=ISSUED, user="local"):
               "cutoff_time": entry["scope"]["cutoff_time"], **storage}
     repo.conn.execute("INSERT INTO joint_period_report VALUES (?,?,?,?,?)",
                       (identity, user, issued, json.dumps(header), f"# Frozen {identity}\n"))
+    with publication_at(published or issued):
+        repo.conn.commit()
 
 
 def _save_review(repo, identity, entry, *, issued=ISSUED, user="local"):
@@ -130,6 +133,18 @@ def test_prior_supports_frozen_content_without_reading_projection(tmp_path):
                   "version": "joint-period-report-4.13.0", "report_id": "old-chest", "period": "month"}
         repo.conn.execute("INSERT INTO joint_period_report VALUES (?,?,?,?,?)",
                           ("old-chest", "local", ISSUED, json.dumps(legacy), "# Original frozen bytes\n"))
+        with publication_at(ISSUED):
+            repo.conn.commit()
         previous, _ = _prior_judgments(repo, [_entry(kind="pretraining", cutoff=LATER)], COMPARISON_SCOPE,
                                       legacy_scope="legacy-path-digest")
         assert previous[CHEST][1] == "old-chest"
+
+
+def test_prior_uses_confirmed_publication_when_signature_precedes_cutoff(tmp_path):
+    with closing(Repository(tmp_path / "training.sqlite3")) as repo:
+        published = "2026-12-04T17:00:00.000001+08:00"
+        _save_report(repo, "delayed", _entry(), issued=ISSUED, published=published)
+        cases = [_entry(kind="month", cutoff=LATER)]
+        assert _prior_judgments(repo, cases, COMPARISON_SCOPE) == ({}, {CHEST: {"status": "not_visible"}})
+        previous, boundaries = _prior_judgments(repo, [_entry(kind="month", cutoff=published)], COMPARISON_SCOPE)
+        assert not boundaries and previous[CHEST][1] == "delayed"

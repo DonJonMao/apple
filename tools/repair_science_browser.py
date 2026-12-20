@@ -21,6 +21,7 @@ from strength_workbench_browser_check import isolated_app, product_source_hashes
 from healthzip.db.repository import Repository  # noqa: E402
 from healthzip.training.semantics import timestamp  # noqa: E402
 from healthzip.training.service import TrainingService  # noqa: E402
+from tests.synthetic_arrival import fixture_sql, publication_at  # noqa: E402
 
 
 def fixture(path):
@@ -36,17 +37,19 @@ def fixture(path):
             row['value'] = 80 - float(row.get('normalized_value', row.get('value', row.get('raw_value'))))
             row['normalized_value'] = row['value']
             row['raw_value'] = str(row['value'])
-        repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_acceptance')",
+        fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_acceptance')",
                           (row['id'], item['available_at'], json.dumps(row, ensure_ascii=False)))
     repo.conn.commit()
     service = TrainingService(repo)
-    rack = service.create_equipment('三次普通记录专用架', 'barbell')
-    exercise = service.create_exercise('合成普通三次记录', 'repetitions', 'barbell', 'external_total_kg', exercise_id='custom.repair.ordinary')
+    initial = '2026-11-01T00:00:00+08:00'
+    with publication_at(initial), patch('healthzip.training.service.timestamp', lambda value=None: timestamp(value or initial)):
+        rack = service.create_equipment('三次普通记录专用架', 'barbell')
+        exercise = service.create_exercise('合成普通三次记录', 'repetitions', 'barbell', 'external_total_kg', exercise_id='custom.repair.ordinary')
     condition = {'equipment_instance_id': rack['id'], 'load_basis': 'external_total_kg', 'load_basis_confirmed': True,
                  'side': 'bilateral', 'repetition_semantics': 'full_repetitions', 'rom_protocol': 'full', 'settings': {}, 'settings_confirmed': True}
     for day, reps in ((4, 10), (11, 11), (19, 12)):
         at = f'2026-11-{day:02d}T17:00:00+08:00'
-        with patch('healthzip.training.service.timestamp', side_effect=lambda value=None: timestamp(value) if value else at):
+        with publication_at(at), patch('healthzip.training.service.timestamp', side_effect=lambda value=None: timestamp(value) if value else at):
             session = service.start_session('合成普通进展验收', started_at=at)
             instance = service.add_exercise(session['id'], exercise['exercise_id'], condition)
             service.add_set(instance['id'], actual={'completion_state': 'completed', 'set_type': 'work', 'load_value': 30,

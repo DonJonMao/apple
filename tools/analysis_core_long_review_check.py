@@ -32,6 +32,7 @@ def definitions_hash(root):
 
 def check(root):
     import healthzip.training.service as training
+    from tests.synthetic_arrival import fixture_sql, training_time
     original_stamp = training.timestamp
     with tempfile.TemporaryDirectory(prefix="healthzip-long-review-") as temporary:
         path = Path(temporary)
@@ -66,10 +67,10 @@ def check(root):
                         "source_name": "Synthetic watch", "device": "Synthetic device", "source_version": "1",
                         "metadata_json": json.dumps({"protocol_id": "synthetic-fixed"}), "created_at": end.isoformat()})
                     sample_id = repo.one("SELECT id FROM health_sample WHERE fingerprint=?", (key,))[0]
-                    repo.conn.execute("UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=?",
+                    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=? WHERE table_name='health_sample' AND record_id=?",
                                       ((end+timedelta(minutes=1)).isoformat(), sample_id))
                 repo.conn.commit()
-                with patch.object(training, "timestamp", lambda value=None: original_stamp(value) if value else clock.isoformat()):
+                with patch("healthzip.db.publication._publication_time", training_time), patch.object(training, "timestamp", lambda value=None: original_stamp(value) if value else clock.isoformat()):
                     session = svc.start_session("Synthetic historical training")
                     instance = svc.add_exercise(session["id"], "psa.ex.barbell_bench_press", condition)
                     row = svc.add_set(instance["id"], {"reference_set": True}, planned={"reps_min": 8, "reps_max": 12, "rir": 2})
@@ -141,4 +142,7 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     main()

@@ -186,3 +186,47 @@ def test_profile_and_context_share_the_callers_publication_and_rollback(tmp_path
         assert context_as_of(other, identity, before_withdrawal, "prospective")["values"] == {"population": "adults"}
         with pytest.raises(ValueError, match="withdrawn"):
             context_as_of(other, identity, now(), "prospective")
+
+
+def test_next_writer_can_confirm_predecessor_even_if_its_own_work_rolls_back(tmp_path, monkeypatch):
+    """Force a second writer into the gap before the first writer can confirm."""
+    path = tmp_path / "between-commits.db"
+    with closing(Repository(path)) as first, closing(Repository(path)) as second:
+        confirm = publication._confirm
+        receipts = []
+
+        def interleave(conn, **options):
+            if conn is first.conn:
+                assert not conn.in_transaction
+                assert second.one("SELECT count(*) FROM fact_publication WHERE published_us IS NULL")[0] == 1
+                with pytest.raises(InterruptedError), second.transaction(immediate=True):
+                    assert values(second, FUTURE) == [81]
+                    receipts.append(second.one("SELECT published_at FROM fact_publication")[0])
+                    record(second, 88, "will-not-survive")
+                    raise InterruptedError()
+                assert values(second, FUTURE) == [81]
+            return confirm(conn, **options)
+
+        monkeypatch.setattr(publication, "_confirm", interleave)
+        record(first, 81)
+        assert values(first, FUTURE) == [81]
+        assert receipts == [first.one("SELECT published_at FROM fact_publication")[0]]
+        assert first.one("SELECT count(*) FROM fact_publication")[0] == 1
+
+
+def test_training_only_delta_cannot_hide_other_facts_in_same_commit(tmp_path):
+    from healthzip.db.publication import only_training_kind_since
+    with closing(Repository(tmp_path / "mixed-delta.db")) as repo:
+        service = TrainingService(repo)
+        before = publication_snapshot(repo, FUTURE)
+        service.start_session(event_id="first")
+        after = publication_snapshot(repo, FUTURE)
+        assert only_training_kind_since(repo.conn, before, after, "session")
+        assert not only_training_kind_since(repo.conn, before, after, "muscle_target_attribution")
+        with repo.transaction(immediate=True):
+            service.start_session(event_id="second")
+            record(repo, 80)
+        latest = publication_snapshot(repo, FUTURE)
+        assert not only_training_kind_since(repo.conn, before, latest, "session")
+        assert not only_training_kind_since(repo.conn, after, latest, "session")
+        assert not only_training_kind_since(repo.conn, latest, after, "session")

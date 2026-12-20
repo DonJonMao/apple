@@ -34,6 +34,8 @@ class DemoDatetime(datetime):
 
 
 def build_demo(directory: Path) -> dict:
+    from tests.synthetic_arrival import training_time
+
     directory.mkdir(parents=True, exist_ok=True)
     clock = {"now": "2026-11-09T07:00:00+00:00"}
     sequence = count()
@@ -45,6 +47,7 @@ def build_demo(directory: Path) -> dict:
         clock["now"] = value
 
     with TemporaryDirectory(prefix="healthzip-synthetic-demo-") as temporary, \
+            patch("healthzip.db.publication._publication_time", training_time), \
             patch("healthzip.training.service.timestamp", demo_time), \
             patch("healthzip.training.service.uuid4", lambda: uuid5(NAMESPACE_URL, f"demo-v13:{next(sequence)}")), \
             patch("healthzip.science.contracts.datetime", DemoDatetime):
@@ -76,7 +79,7 @@ def build_demo(directory: Path) -> dict:
         phase("2026-11-09T08:03:00+00:00")
         actual_first = service.edit_set(nominated["set_uuid"], {
             "completion_state": "completed", "load_value": "30", "load_unit": "kg", "reps": 10,
-            "rir": 2, "stop_reason": "plan_target", "quality_status": "acceptable",
+            "rir": 2, "pain_flag": False, "stop_reason": "plan_target", "quality_status": "acceptable",
             "started_at": "2026-11-09T08:02:00+00:00", "ended_at": clock["now"],
         }, base_revision=nominated["revision"], event_id="demo-complete-1")
         phase("2026-11-09T08:45:00+00:00")
@@ -166,7 +169,7 @@ def build_demo(directory: Path) -> dict:
 复现：`PYTHONPATH=src python tools/demo_v13.py --output artifacts/demo`
 
 1. 从空临时数据库建立胸部模板，选择上斜史密斯，明确每侧片重、双侧对称、30°靠背、ROM及同次双侧重复。有效杆重保持未知。
-2. 模板开始后为草稿，完成组数是 0；先指定参考组，再记录每侧 30 kg × 10 次、RIR 2、动作质量可接受、达到计划后停止。
+2. 模板开始后为草稿，完成组数是 0；先指定参考组，再记录每侧 30 kg × 10 次、RIR 2、合成样本明确记录无不适、动作质量可接受、达到计划后停止。
 3. 下次带入上次重量和次数后仍为草稿，完成组数仍是 0；RIR 和停止原因重新填写。
 4. STR-25 核对物理档位 32.5 kg，但 `next_load=null`，原因是缺少已审核且适用的数值进阶理论。冻结原始依据、计划、规则版本和缺项。
 5. 合成用户自主选择每侧 32.5 kg × 8 次、RIR 2；双侧片重变化为 **+5 kg**。杆重未知，因此总负荷及总负荷变化百分比未知；该记录不证明力量下降或建议有效。
@@ -189,4 +192,7 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     main()

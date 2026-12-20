@@ -171,7 +171,7 @@ def _confident_identity(row):
 
 def insert_apple_workout(repo, batch, data):
     if not repo.conn.in_transaction:
-        repo.conn.execute("BEGIN IMMEDIATE")
+        repo.conn.begin_write()
     identity = workout_identity(data)
     candidates = repo.rows(
         """SELECT * FROM workout WHERE source_kind='apple_zip'

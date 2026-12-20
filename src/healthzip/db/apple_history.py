@@ -110,7 +110,7 @@ def _weight_identity(row):
 def insert_apple_weight(repo, batch_id, data):
     key = _review_key(data)
     if not repo.conn.in_transaction:
-        repo.conn.execute("BEGIN IMMEDIATE")
+        repo.conn.begin_write()
     rows = repo.rows(
         """SELECT * FROM health_sample WHERE source_kind='apple_zip'
            AND canonical_type='body_mass_kg' AND logical_key=?""",

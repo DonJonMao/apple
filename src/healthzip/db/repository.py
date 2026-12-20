@@ -623,6 +623,17 @@ class Repository:
             ),
         )
 
+    def backfill_activity_metadata(self, file_sha256: str, date: str, metadata: str) -> None:
+        """Only complete a missing field in the same previously imported export."""
+        if not self.conn.in_transaction:
+            raise ValueError("activity_backfill_requires_import_transaction")
+        self.conn.execute(
+            """UPDATE activity_summary SET metadata_json=?
+               WHERE summary_date=? AND metadata_json='{}' AND import_batch_id IN
+               (SELECT id FROM import_batch WHERE file_sha256=? AND status='completed')""",
+            (metadata, date, file_sha256),
+        )
+
     def insert_activity_summary(self, batch_id: int, data: dict[str, Any]) -> None:
         self.conn.execute(
             "INSERT OR IGNORE INTO activity_summary(import_batch_id,summary_date,active_energy,active_energy_goal,exercise_minutes,exercise_minutes_goal,stand_hours,stand_hours_goal,metadata_json) VALUES(?,?,?,?,?,?,?,?,?)",

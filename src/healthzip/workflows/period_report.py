@@ -13,12 +13,13 @@ except ImportError:  # The command-line core still works without UI extras.
 
 from healthzip.analytics.cache import cached
 from healthzip.analytics.v13 import persist
-from healthzip.db.publication import publication_snapshot
+from healthzip.db.publication import only_training_kind_since, publication_snapshot
 from healthzip.knowledge.revisions import knowledge_authority_clock
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.training.anatomy import AnatomyReview
 from healthzip.training.current import knowledge_signature
 from healthzip.training.service import TrainingService
+from healthzip.training.target_attribution import EVENT_KIND as ATTRIBUTION_EVENT_KIND
 from healthzip.training.target_attribution import VERSION_KEY as ATTRIBUTION_VERSION_KEY
 from healthzip.training.target_attribution import target_attribution_corrections
 
@@ -249,8 +250,11 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
 
     def inputs_current(*, for_judgment=False):
         options = {**input_options, "include_target_attribution": period != "day" and not for_judgment}
-        return (publication_snapshot(repo, fields["cutoff_time"]) == publication
-                and (period == "day" or prior_issues() == key["prior_issues"])
+        latest = publication_snapshot(repo, fields["cutoff_time"])
+        if latest != publication and not (for_judgment and only_training_kind_since(
+                repo.conn, publication, latest, ATTRIBUTION_EVENT_KIND)):
+            return False
+        return ((period == "day" or prior_issues() == key["prior_issues"])
                 and input_version(repo, context_id, **options) == (common_before if for_judgment else before)
                 and _knowledge_identity(knowledge_root) == knowledge_before and anatomy_review.revision() == mapping_revision
                 and bool(load_preferences(repo.path).get("cycle_enabled")) == cycle_enabled)
@@ -310,7 +314,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             check_cache(repo, verified, snapshot, cache_binding, version, publication)
         payload_json, text, signature, with_judgment, ids = verified
         notify("保存冻结版本")
-        repo.conn.execute("BEGIN IMMEDIATE")
+        repo.conn.begin_write(recover=False)
         try:
             if identity:
                 existing = _report_for_request(repo, identity, request_signature, include_details=include_details)

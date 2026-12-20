@@ -46,6 +46,7 @@ from tests.muscle_judgment_fixture import (
 )
 from tests.muscle_judgment_knowledge_fixture import ENDPOINT, seed_muscle_judgment_knowledge
 from tests.muscle_judgment_model_fixture import controlled_response
+from tests.synthetic_arrival import publication_at
 
 _SIGNED_AT = ContextVar("test_report_signed_at", default=None)
 
@@ -217,10 +218,14 @@ def test_withdrawn_original_is_explained_without_forwarding_as_evidence(seeded, 
     _, previous = _make_report(seeded, runtime, period="month", identity="before-work-withdrawal")
     identity = next(point["id"] for point in previous["personal_refs"].values()
                     if point.get("date") == "2026-11-23" and point.get("exercise_id") == BENCH)
-    with closing(Repository(database)) as repo, training_clock("2026-12-01T08:00:00+08:00"):
+    recorded = "2026-12-01T08:00:00+08:00"
+    published = "2026-12-01T08:01:00+08:00"
+    with closing(Repository(database)) as repo, training_clock(recorded):
         service = TrainingService(repo)
         original = service.get_set(identity)
-        removed = service.delete_set(identity, base_revision=original["revision"])
+        with publication_at(published):
+            removed = service.delete_set(identity, base_revision=original["revision"])
+        assert removed["available_at"] == recorded
     assert len(sent) == 1
 
     _, capture = _new_review(seeded, monkeypatch, runtime)
@@ -232,7 +237,8 @@ def test_withdrawn_original_is_explained_without_forwarding_as_evidence(seeded, 
     assert sent[-1]["case"]["prior_judgment"]["withdrawn_inputs"] == 1
     assert identity not in json.dumps(sent[-1])
     assert result["prior_record_withdrawals"] == [{"set_uuid": identity, "event_id": removed["event_id"],
-        "recorded_at": removed["available_at"], "set_revision": removed["revision"], "change_kind": "withdrawn"}]
+        "recorded_at": recorded, "published_at": published, "set_revision": removed["revision"],
+        "change_kind": "withdrawn"}]
 
 
 def test_late_same_window_actuals_and_corrections_respect_signed_cutoffs(seeded, monkeypatch):

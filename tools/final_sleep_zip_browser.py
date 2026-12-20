@@ -29,6 +29,7 @@ from healthzip.training.service import TrainingService  # noqa: E402
 from healthzip.workflows.period_report import load_report  # noqa: E402
 from tests.final_sleep_zip_fixture import AFTER, BEFORE, SAVED, complete_training, standard_zip  # noqa: E402
 from tests.product_refresh_fixture import CONDITION, EXERCISE  # noqa: E402
+from tests.synthetic_arrival import publication_at  # noqa: E402
 
 
 def source_hashes():
@@ -45,10 +46,11 @@ def issued_advice(repo):
             return value.astimezone(tz) if tz else value.replace(tzinfo=None)
 
     service = TrainingService(repo)
-    with patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else "2026-11-17T17:54:00+08:00"):
+    issued = "2026-11-17T17:54:00+08:00"
+    with publication_at(issued), patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or issued)):
         session = service.start_session("冻结建议对照", started_at="2026-11-17T17:54:00+08:00")
         instance = service.add_exercise(session["id"], EXERCISE, CONDITION)
-    with patch("healthzip.training.current.datetime", IssueClock):
+    with publication_at("2026-11-17T17:55:00+08:00"), patch("healthzip.training.current.datetime", IssueClock):
         advice = current_advice(repo, instance["id"], knowledge_root=repo.path.parent / "no-knowledge")
     return advice["advice_id"], repo.one("SELECT payload_json FROM current_training_advice WHERE advice_id=?", (advice["advice_id"],))[0].encode()
 
@@ -78,7 +80,8 @@ def wrapper(folder, database, clock):
         " self.conn.create_function('strftime',-1,sqlite_clock)\n"
         "Repository.__init__=timed_init\n")
     source += f"st.session_state['database_path']={str(database)!r}\n"
-    source += f"runpy.run_path({str(ROOT / 'app.py')!r},run_name='__main__')\n"
+    source += f"import sys\nsys.path.insert(0, {str(ROOT)!r})\nfrom tests.synthetic_arrival import publication_at\n"
+    source += f"with publication_at(Path({str(clock)!r}).read_text()):\n runpy.run_path({str(ROOT / 'app.py')!r},run_name='__main__')\n"
     path.write_text(source)
     return path
 
@@ -148,7 +151,11 @@ def run(browser, output, temp_root):
     database = runtime / "healthzip.sqlite3"
     archive = standard_zip(runtime / "standard.zip")
     with closing(Repository(database)) as repo:
-        session, actual = complete_training(repo)
+        initial = "2026-11-17T17:40:00+08:00"
+        with publication_at(initial), patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or initial)):
+            TrainingService(repo).create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
+        with publication_at("2026-11-17T18:04:00+08:00"):
+            session, actual = complete_training(repo)
     clock = runtime / "clock.txt"
     clock.write_text("2026-11-17T17:50:00+08:00")
     receipts = []

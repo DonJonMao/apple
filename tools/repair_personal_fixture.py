@@ -17,6 +17,8 @@ CUTOFF = '2026-11-22T00:00:00+08:00'
 
 
 def create(path):
+    from tests.synthetic_arrival import fixture_sql, publication_at
+
     if path.exists():
         raise ValueError('new_unused_synthetic_path_required')
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -53,12 +55,12 @@ def create(path):
             add('heart_rate_bpm',round(75+rng.uniform(-10,20),2),date+timedelta(hours=hour))
     # The synthetic generator, not an import/production migration, declares
     # each original observation available at its event end.
-    repo.conn.execute("UPDATE source_revision SET available_at=json_extract(payload_json,'$.end_utc'),"
+    fixture_sql(repo.conn, "UPDATE source_revision SET available_at=json_extract(payload_json,'$.end_utc'),"
                       "temporal_provenance='synthetic_acceptance' WHERE table_name='health_sample'")
     repo.conn.commit()
     svc = TrainingService(repo)
     sessions, sets, training_months, training_dates = 0,0,Counter(),[]
-    with patch('healthzip.training.service.timestamp',side_effect=lambda value=None: timestamp(value) if value else first.isoformat()):
+    with publication_at(first.isoformat()), patch('healthzip.training.service.timestamp',side_effect=lambda value=None: timestamp(value) if value else first.isoformat()):
         equipment = svc.create_equipment('Synthetic stable rack','barbell',equipment_id='synthetic-personal-rack')
     for day in range(730):
         date = first+timedelta(days=day)
@@ -66,7 +68,7 @@ def create(path):
             continue
         at = date+timedelta(hours=18)
         recorded = (at+timedelta(hours=1)).isoformat()
-        with patch('healthzip.training.service.timestamp',side_effect=lambda value=None: timestamp(value) if value else recorded):
+        with publication_at(recorded), patch('healthzip.training.service.timestamp',side_effect=lambda value=None: timestamp(value) if value else recorded):
             session = svc.start_session('Synthetic twice-weekly training',started_at=at.isoformat())
             for exercise in ('psa.ex.barbell_bench_press','psa.ex.barbell_back_squat'):
                 condition = {'equipment_instance_id':equipment['id'],'load_basis':'external_total_kg',
@@ -100,6 +102,9 @@ def create(path):
 
 
 if __name__ == '__main__':
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args()

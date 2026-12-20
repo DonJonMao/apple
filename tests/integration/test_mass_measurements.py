@@ -93,14 +93,17 @@ def test_same_device_keeps_its_label_across_selected_periods(tmp_path):
 
 
 def test_legacy_normalized_body_mass_does_not_authorize_unverified_units(tmp_path):
-    from datetime import datetime, timezone
+    from datetime import date, datetime, timezone
 
     from healthzip.analytics.core import weight_analysis
     from tests.unit.test_v13_legacy_regressions import sample
 
     with closing(Repository(tmp_path / "legacy.db")) as repo:
+        # The legacy helper copies day.date() as local_date. Keep all rows
+        # on a single day inside weight_analysis's host-calendar window.
+        day = datetime.combine(date.today(), datetime.min.time(), tzinfo=timezone.utc)
         for value in (83, 0, -17, 94, 97):
-            sample(repo, "body_mass_kg", value, datetime.now(timezone.utc))
+            sample(repo, "body_mass_kg", value, day)
         repo.conn.execute("UPDATE health_sample SET unit_status='unit_unverified' WHERE id=4")
         repo.conn.execute("UPDATE health_sample SET raw_unit='unknown',raw_value='97' WHERE id=5")
         result = weight_analysis(repo)

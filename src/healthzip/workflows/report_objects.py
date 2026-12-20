@@ -18,11 +18,12 @@ from .report_integrity import (
     check_analysis,
     check_frozen_publication,
     check_object,
+    check_receipt,
     object_kind,
     read_manifest,
 )
 from .report_versions import READING_VERSION as OBSERVATION_VIEW_VERSION
-from .report_versions import reading_version
+from .report_versions import REPORT_VERSION, reading_version
 
 LEGACY_FORMAT = "frozen-report-references-1"
 FORMAT = "frozen-report-references-2"
@@ -692,6 +693,13 @@ def read_question(repo, preview):
     return question
 
 
+def _check_audit_projections(manifest, objects):
+    """A portable audit contains both frozen projections of the same issue."""
+    check_frozen_publication(manifest, objects.get(manifest.get("content_ref")))
+    if manifest.get("reading_ref"):
+        check_frozen_publication(manifest, objects.get(manifest["reading_ref"]))
+
+
 def audit_bundle(repo, report_id):
     """Self-contained manifest and unique objects, resolved only from frozen bytes."""
     header, markdown = read_manifest(repo, report_id)
@@ -726,10 +734,8 @@ def audit_bundle(repo, report_id):
         collect(reference)
         if manifest.get("reading_ref"):
             collect({"$frozen_object": manifest["reading_ref"]})
+        _check_audit_projections(manifest, objects)
         content = objects[manifest["content_ref"]]
-        check_frozen_publication(manifest, content)
-        if manifest.get("reading_ref"):
-            check_frozen_publication(manifest, objects[manifest["reading_ref"]])
         current = content["current_ref"]["id"]
         frozen = repo.one("SELECT result_json FROM analysis_run WHERE run_id=?", (current,))
         if frozen is None:
@@ -806,10 +812,19 @@ def report_metadata(manifest):
 def reconstruct_report(bundle):
     """Rebuild the public report offline, without the original database or web."""
     manifest = bundle["report_manifest"]
+    if manifest.get("version") == REPORT_VERSION:
+        # A new issue cannot be downgraded to an inline legacy document.
+        # The canonical receipt survives a sorted JSON export. Markdown is a
+        # separate database column, added to the header only for transport.
+        if manifest.get("storage_format") != FORMAT or not manifest.get("reading_ref"):
+            raise ValueError("frozen_report_publication_mismatch")
+        saved = {key: value for key, value in manifest.items() if key != "markdown"}
+        check_receipt(saved, saved.get("report_id"), saved.get("created_at"))
     if manifest.get("storage_format") not in {FORMAT, LEGACY_FORMAT}:
+        check_frozen_publication(manifest, manifest)
         return dict(manifest)
+    _check_audit_projections(manifest, bundle["content_objects"])
     content = _resolve_bundle_objects(bundle, bundle["content_objects"][manifest["content_ref"]])
-    check_frozen_publication(manifest, content)
     reference = content.pop("current_ref")
     content["current"] = bundle["analysis_objects"][reference["id"]]
     return {**content, **report_metadata(manifest)}

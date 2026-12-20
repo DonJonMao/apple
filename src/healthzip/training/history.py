@@ -360,7 +360,10 @@ class TrainingHistory:
                 continue
             row = event.get("after")
             if isinstance(row, dict) and row.get("id"):
-                sessions[row["id"]] = _published_revision(row, event, sessions.get(row["id"]))
+                # Freeze checks compare the stored revision to the live row. Never
+                # substitute that earlier storage clock for report visibility.
+                source = {**row, "recorded_available_at": row.get("available_at")}
+                sessions[row["id"]] = _published_revision(source, event, sessions.get(row["id"]))
         return [
             row
             for row in sessions.values()

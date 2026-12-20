@@ -22,6 +22,8 @@ LATER = "2026-09-17T12:00:00+00:00"
 
 def prepare(db):
     from healthzip.db.repository import Repository
+    from tests.synthetic_arrival import fixture_sql
+
     with closing(Repository(db)) as repo:
         for identity, (day, value) in enumerate(((1, 57), (2, 58), (3, 89), (10, 62), (11, 64), (12, 63)), 1):
             at = f"2026-09-{day:02d}T08:00:00Z"
@@ -30,7 +32,7 @@ def prepare(db):
                 "source_name": "合成行动手表", "device": "Synthetic action device", "source_version": "fixture-1",
                 "start_utc": at, "end_utc": at, "local_date": at[:10], "record_status": "active",
                 "metadata_json": json.dumps({"protocol_id": "synthetic-morning", "posture": "seated"})}
-            repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_browser')",
+            fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,temporal_provenance) VALUES('health_sample',?,?,?,'synthetic_browser')",
                 (identity, at, json.dumps(payload)))
         repo.conn.commit()
     return {"health_records": 6, "dates": ["2026-09-01", "2026-09-02", "2026-09-03", "2026-09-10", "2026-09-11", "2026-09-12"],
@@ -83,7 +85,11 @@ for key in ("HEALTHZIP_AI_API_KEY", "HEALTHZIP_AI_BASE_URL"):
 st.session_state.setdefault("body_period", "自定义")
 st.session_state.setdefault("analysis_window_days", 7)
 st.session_state.setdefault("analysis_timezone", "UTC")
-runpy.run_path(APP, run_name="__main__")
+import sys
+sys.path.insert(0, str(Path(APP).parent))
+from tests.synthetic_arrival import publication_at
+with publication_at(Path(CLOCK).read_text()):
+    runpy.run_path(APP, run_name="__main__")
 '''.replace("CLOCK", repr(str(clock))).replace("APP", repr(str(ROOT / "app.py"))))
         with isolated_app(wrapper, folder) as base, sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True, args=["--no-sandbox"])

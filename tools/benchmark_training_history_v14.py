@@ -109,6 +109,18 @@ def reset_derived_query_objects(repo):
     return [name for name in removed if name in present]
 
 
+def synthetic_commit(clock):
+    # The benchmark can also load a historical checkout with no publication ledger.
+    from contextlib import nullcontext
+    from importlib.util import find_spec
+
+    if find_spec("healthzip.db.publication") is None:
+        return nullcontext()
+    from tests.synthetic_arrival import publication_at
+
+    return publication_at(clock)
+
+
 def service_session(service, condition, prefix, clock):
     """Ten actual service mutations, including six revisions of the same set."""
     import healthzip.training.service as training
@@ -116,7 +128,7 @@ def service_session(service, condition, prefix, clock):
     original_timestamp = training.timestamp
     recorded = datetime.fromisoformat(clock)
     started = (recorded - timedelta(hours=2)).isoformat()
-    with patch.object(training, "timestamp", lambda value=None: (
+    with synthetic_commit(clock), patch.object(training, "timestamp", lambda value=None: (
             original_timestamp(value) if value is not None else clock)):
         session = service.start_session("Synthetic event-history benchmark", started_at=started,
             session_id=prefix + "-session", event_id=prefix + "-start")
@@ -140,16 +152,27 @@ def fixture(repo, historical_events, cutoff):
 
     assert historical_events > 0 and historical_events % 10 == 0
     service = TrainingService(repo)
-    equipment = service.create_equipment("Synthetic benchmark barbell", "barbell",
-        equipment_id="synthetic-benchmark-equipment", event_id="synthetic-benchmark-equipment-event")
+    import healthzip.training.service as training
+
+    with synthetic_commit(HISTORICAL_CLOCK), patch.object(training, "timestamp", return_value=HISTORICAL_CLOCK):
+        equipment = service.create_equipment("Synthetic benchmark barbell", "barbell",
+            equipment_id="synthetic-benchmark-equipment", event_id="synthetic-benchmark-equipment-event")
     condition = {"equipment_instance_id": equipment["id"], "load_basis": "external_total_kg",
         "load_basis_confirmed": True, "settings_confirmed": True, "settings": {}, "side": "both",
         "repetition_semantics": "simultaneous", "rom_protocol": "user_confirmed_full"}
     service_session(service, condition, "synthetic-prototype", HISTORICAL_CLOCK)
     prototypes = {table: [dict(row) for row in repo.conn.execute(f"SELECT * FROM {table}")]
                   for table in TABLES}
+    # Retain the legacy ten-mutation cohort for scale comparisons. A modern
+    # service also emits a review receipt tied to the *specific* session UUID.
+    # Never copy that receipt into a different historical session. Keep the
+    # live service's own receipt for the current cohort and verify its count.
+    review_count = sum(row["action"] == "close_session_pretraining_review"
+                       for row in prototypes["training_event"])
+    assert review_count in (0, 1)
     prototypes["training_event"] = [row for row in prototypes["training_event"]
-                                   if row["entity_type"] != "equipment"]
+                                   if row["entity_type"] != "equipment"
+                                   and row["action"] != "close_session_pretraining_review"]
     assert len(prototypes["training_event"]) == 10
     assert len(prototypes["strength_set"]) == len(prototypes["strength_session"]) == 1
     # Seed old invalidations as already recomputed; retain every audit row. The
@@ -252,7 +275,8 @@ def fixture(repo, historical_events, cutoff):
                     batches[table].append(rendered(template, table, group, ordinal))
         for table, batch in batches.items():
             repo.conn.executemany(insert_sql[table], batch)
-        repo.conn.commit()
+        with synthetic_commit(HISTORICAL_CLOCK):
+            repo.conn.commit()
     seeding_seconds = time.perf_counter() - started
     repo.conn.execute("UPDATE schema_meta SET value=? WHERE key='training_data_version'", (str(historical_events),))
     repo.conn.commit()
@@ -260,7 +284,7 @@ def fixture(repo, historical_events, cutoff):
     current = service_session(service, condition, "synthetic-current", current_clock)
     repo.conn.commit()
     counts = {table: count_rows(repo, table) for table in TABLES}
-    assert counts["training_event"] == historical_events + 11  # one equipment plus ten current events
+    assert counts["training_event"] == historical_events + 11 + review_count
     assert counts["strength_set"] == counts["strength_session"] == group_count + 1
     assert not repo.conn.execute("PRAGMA foreign_key_check").fetchall()
     return {"counts": counts, "fixture_seeding_seconds": seeding_seconds,
@@ -486,7 +510,7 @@ def worker(count, code_root, cutoff=None, reuse_database=None):
         training_p95 = max(item["seconds"] for item in cached_pages if item["page"] == "力量")
         progress("worker_completed")
         return {"historical_training_events": count, "historical_sessions": seeded["historical_sessions"],
-            "setup_events": 1, "current_events_before_ui": 10, "fixture_origin": fixture_origin,
+            "setup_events": 1, "current_events_before_ui": baseline_counts["training_event"] - count - 1, "fixture_origin": fixture_origin,
             "fixture_preparation_seconds": preparation_seconds, "fixture_seeding_seconds": seeded["fixture_seeding_seconds"],
             "seeding_scope": "bulk SQL clones of ten real service mutations, or a complete retained synthetic copy; not UI/import throughput",
             "original_table_counts_before_ui": baseline_counts, "final_table_counts_after_ui": final_counts,
@@ -570,4 +594,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     main()

@@ -508,7 +508,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             if not config.get("step_source") or config.get("step_basis") not in LOAD_BASES:
                 raise TrainingError("可用档位须记录物理口径和确认来源")
 
-        def apply(old, eid, now):
+        def _insert_equipment(old, eid, now):
             self.conn.execute(
                 "INSERT INTO equipment_instance(id,user_id,label,equipment_type,configuration_json,revision,created_at) VALUES(?,?,?,?,?,1,?)",
                 (identity, self.user_id, label.strip(), equipment_type, json_text(config), now),
@@ -520,7 +520,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "equipment",
             identity,
             {"label": label, "equipment_type": equipment_type, "configuration": config},
-            apply,
+            _insert_equipment,
             event_id=event_id,
             invalidates=False,
         )

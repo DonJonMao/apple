@@ -8,7 +8,7 @@ from unittest.mock import patch
 from healthzip.db.repository import Repository
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
-from tests.synthetic_arrival import fixture_sql
+from tests.synthetic_arrival import fixture_sql, publication_at
 
 EXERCISE = "psa.ex.smith_incline_press"
 CONDITION = {"equipment_instance_id": "synthetic-smith", "load_basis": "plates_per_side_kg",
@@ -35,7 +35,7 @@ def health_point(repo, record_id, day, value, *, kind="resting_heart_rate_bpm", 
 
 def training_session(service, at, reps, *, load=30, rir=2, extra_sets=True, condition=None):
     recorded = (at + timedelta(hours=1)).isoformat()
-    with patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else recorded):
+    with patch("healthzip.training.service.timestamp", side_effect=lambda value=None: timestamp(value) if value else recorded), publication_at(recorded):
         session = service.start_session("胸 A", started_at=at.isoformat())
         instance = service.add_exercise(session["id"], EXERCISE, CONDITION if condition is None else condition)
         sets = []
@@ -75,7 +75,9 @@ def make_trajectory(path, values=None, *, period="week", body_values=None, missi
         heart = body_values[i] if body_values else 59 + i
         for d in range(3):
             health_point(repo, 1 + i * 10 + d, at - timedelta(days=d), heart)
-    repo.conn.commit()
+        # Finish this period's manual observations before the next simulated
+        # training clock. Do not leave all later sessions in today's outer commit.
+        repo.conn.commit()
     repo.close()
     return {"cutoff_time": cutoff.isoformat(), "timezone": "Asia/Shanghai", "period": period,
         "data": "synthetic_only", "sessions": sessions, "training_dates": dates}

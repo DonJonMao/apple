@@ -18,6 +18,9 @@ from healthzip.workflows.observation_followup import (
 from healthzip.workflows.period_report import create_report
 from tests.monthly_report_v3_fixture import append_monthly_v3_followup, seed_monthly_v3
 from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, report_clock, training_clock
+from tests.synthetic_arrival import publication_at
+
+HISTORY_ISSUED = "2026-12-02T00:00:00+08:00"
 
 
 def _report(repo, seeded, *, month="2026-11", cutoff=None, sources=None):
@@ -33,7 +36,7 @@ def _report(repo, seeded, *, month="2026-11", cutoff=None, sources=None):
 
 def _insert(repo, identity, payload):
     repo.conn.execute("INSERT INTO joint_period_report VALUES(?,?,?,?,?)",
-        (identity, "local", "2026-12-02T00:00:00+08:00", json.dumps(payload), "合成冻结历史"))
+        (identity, "local", HISTORY_ISSUED, json.dumps(payload), "合成冻结历史"))
 
 
 @pytest.mark.parametrize("legacy", [False, True])
@@ -79,7 +82,8 @@ def test_thirteen_unrelated_reports_do_not_hide_latest_compatible_observation(tm
                 other["context_fingerprint"] = canonical_hash(_context({"source_filter": ["另一来源"]}))
             _insert(repo, "incompatible-" + reason, {"period": "month",
                 "observation_index": {"version": INDEX_VERSION, "entries": [other]}})
-        repo.conn.commit()
+        with publication_at(HISTORY_ISSUED):
+            repo.conn.commit()
         append_monthly_v3_followup(repo, bench=10)
         reads = []
         real = report_objects.read_muscle_judgment

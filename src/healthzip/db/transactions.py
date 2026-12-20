@@ -10,7 +10,10 @@ def connection_transaction(conn: sqlite3.Connection, *, immediate: bool = False)
     """Own the transaction from entry or isolate just this call in a savepoint."""
     if not conn.in_transaction:
         try:
-            conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
+            if immediate and hasattr(conn, "begin_write"):
+                conn.begin_write()
+            else:
+                conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
             yield conn
             conn.commit()
         except BaseException:

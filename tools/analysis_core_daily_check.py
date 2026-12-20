@@ -47,10 +47,11 @@ def condition(service):
 
 def historical_sets(service, physical, days):
     import healthzip.training.service as training
+    from tests.synthetic_arrival import training_time
 
     original = training.timestamp
     clock = datetime.now(timezone.utc) - timedelta(days=days)
-    with patch.object(training, "timestamp", lambda value=None: original(value) if value else clock.isoformat()):
+    with patch("healthzip.db.publication._publication_time", training_time), patch.object(training, "timestamp", lambda value=None: original(value) if value else clock.isoformat()):
         session = service.start_session("Synthetic ordinary multiset history")
         exercise = service.add_exercise(session["id"], "psa.ex.barbell_bench_press", physical)
         rows = []
@@ -203,4 +204,7 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     main()

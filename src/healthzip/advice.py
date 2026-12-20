@@ -620,7 +620,7 @@ def freeze_candidate(repo, svc, session, instance, effective, selected, availabl
     # service runs under this lock; knowledge lookup above is local-only.
     if repo.conn.in_transaction:
         raise ValueError("请先保存当前编辑，再核对候选依据。")
-    repo.conn.execute("BEGIN IMMEDIATE")
+    repo.conn.begin_write()
     try:
         existing = _existing_request(repo, svc, request_hash)
         if existing:

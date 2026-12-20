@@ -23,6 +23,7 @@ from strength_workbench_browser_check import isolated_app  # noqa: E402
 
 from healthzip.db.repository import Repository  # noqa: E402
 from healthzip.workflows.period_report import load_report  # noqa: E402
+from tests.synthetic_arrival import fixture_sql  # noqa: E402
 
 CUTOFF = "2026-11-22T00:00:00+08:00"
 
@@ -39,7 +40,7 @@ def fixture(path):
                    "raw_unit": "count/min", "normalized_unit": "count/min", "source_name": "合成协议手表",
                    "device": "synthetic-watch", "source_version": None, "start_utc": at, "end_utc": at,
                    "metadata_json": json.dumps({"protocol_id": protocol}), "record_status": "active"}
-            repo.conn.execute("INSERT INTO source_revision(table_name,record_id,available_at,payload_json,"
+            fixture_sql(repo.conn, "INSERT INTO source_revision(table_name,record_id,available_at,payload_json,"
                 "temporal_provenance) VALUES('health_sample',?,?,?,'synthetic')", (row["id"], at, json.dumps(row)))
     repo.conn.commit()
     repo.close()

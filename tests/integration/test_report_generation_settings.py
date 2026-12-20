@@ -67,12 +67,13 @@ def report_app(tmp_path, monkeypatch):
     calls, polls = [], []
     original = period_report.create_report
     original_poll = report_jobs.poll_report
-    hold, release = Event(), Event()
+    hold, release, entered = Event(), Event(), Event()
 
     def create(repo, analysis, **kwargs):
         calls.append({"month": kwargs.get("report_month"), "period": kwargs["period"],
                       "display_count": kwargs.get("display_count"), "request_id": kwargs["request_id"],
                       "selection_context": dict(analysis.get("selection_context") or {})})
+        entered.set()
         if hold.is_set():
             assert release.wait(10), "Controlled worker release was not signalled"
         return original(repo, analysis, **kwargs)
@@ -95,7 +96,7 @@ with closing(Repository({str(database)!r})) as repo:
     app.run()
     assert not app.exception
     try:
-        yield app, database, fixture, calls, polls, hold, release
+        yield app, database, fixture, calls, polls, hold, release, entered
     finally:
         release.set()
 
@@ -103,13 +104,16 @@ with closing(Repository({str(database)!r})) as repo:
 def test_initial_pending_ready_and_regenerate_use_one_existing_job_result(report_app, monkeypatch):
     from healthzip.workflows import period_report
 
-    app, database, _, calls, polls, hold, release = report_app
+    app, database, _, calls, polls, hold, release, entered = report_app
     assert _settings(app).proto.expanded and not calls
     assert app.date_input(key="review_report_month").value == date(2026, 11, 1)
     hold.set()
     app.button(key="generate_period_report").click().run()
     assert not app.exception and not _settings(app).proto.expanded
     assert app.button(key="generate_period_report").disabled
+    # A disabled button confirms submission. The worker may still be opening
+    # its independent connection. Synchronize before counting its invocations.
+    assert entered.wait(10), "Submitted report never entered the worker"
     assert len(calls) == 1
     release.set()
     first = _ready(app)
@@ -137,7 +141,7 @@ def test_initial_pending_ready_and_regenerate_use_one_existing_job_result(report
 
 @pytest.mark.parametrize("changed", ["month", "plan", "comparison", "period"])
 def test_settings_changes_do_not_reconnect_the_previous_job_url(report_app, changed):
-    app, _, fixture, calls, _, _, _ = report_app
+    app, _, fixture, calls, _, _, _, _ = report_app
     app.button(key="generate_period_report").click().run()
     first = _ready(app)
     original_request = app.query_params["report_job"]

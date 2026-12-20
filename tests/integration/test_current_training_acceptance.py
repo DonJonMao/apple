@@ -320,6 +320,7 @@ def test_multiple_actions_missing_record_and_replacement_keep_identity(tmp_path,
 
 def test_tied_advice_versions_keep_ambiguity_and_do_not_choose_closest_load(tmp_path, monkeypatch):
     import healthzip.training.current as module
+    from healthzip.db import publication
 
     repo, svc, instance, target, _ = FLOW["fixture"](tmp_path, monkeypatch)
     fixed = datetime.now(timezone.utc)
@@ -331,6 +332,10 @@ def test_tied_advice_versions_keep_ambiguity_and_do_not_choose_closest_load(tmp_
 
     with monkeypatch.context() as patch:
         patch.setattr(module, "datetime", Clock)
+        # Both synthetic advice versions and the setting between them are
+        # explicitly visible at this same simulated instant.
+        at = fixed.isoformat()
+        patch.setattr(publication, "_publication_time", lambda conn: (at, publication._instant_microseconds(at)))
         first = current_advice(repo, instance["id"])
         save_equipment_loads(repo, instance["id"], [30, 38, 42], load_unit="kg")
         second = current_advice(repo, instance["id"])

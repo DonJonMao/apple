@@ -198,9 +198,11 @@ def test_audit_actual_file_restores_each_workflow_without_database_or_current_re
         # Seed the previously supported report representation with real,
         # explicitly requested legacy runs. New default reports never create
         # these dependencies; both old storage and new audits must still work.
-        legacy_payload = {key: deepcopy(value) for key, value in current_report.items()
-            if key not in {"multi_period", "report_id", "created_at", "content_signature",
-                           "freeze_request_id", "report_id_signature_algorithm", "markdown"}}
+        # Keep this historical schema fixed as new envelope fields are added.
+        # In particular 3.0.2 never had a post-commit publication receipt.
+        legacy_payload = {key: deepcopy(current_report[key]) for key in (
+            "period", "cutoff_time", "current", "analysis_run_id", "questions",
+            "historical_run_ids", "objective_comparisons", "declaration", "knowledge_signature")}
         legacy_payload.update(version="joint-period-report-3.0.2",
                               workflow_run_ids=[run["run_id"] for run in runs])
         legacy_id = "synthetic-existing-workflow-report"
@@ -209,6 +211,7 @@ def test_audit_actual_file_restores_each_workflow_without_database_or_current_re
             (legacy_id, "local", CUTOFF, json.dumps(manifest), "原有普通训练历史报告（合成冻结正文）"))
         repo.conn.commit()
         report = load_report(repo, legacy_id, include_details=True)
+        assert not {"publication_snapshot", "validation", "input_snapshot", "receipt_digest"} & report.keys()
         assert load_report(repo, current_report["report_id"], include_details=True) == current_report
         bundle = audit_bundle(repo, report["report_id"])
         assert bundle["format"] == "healthzip-frozen-audit-3"
@@ -227,6 +230,12 @@ def test_audit_actual_file_restores_each_workflow_without_database_or_current_re
     path.rename(tmp_path / "original-database-not-at-its-former-path.sqlite3")
     from_file = json.loads(export.read_text())
     assert reconstruct_report(from_file) == report
+    # Copying a modern sequence into a legacy body cannot upgrade it.
+    mixed_publication = deepcopy(from_file)
+    content = mixed_publication["content_objects"][mixed_publication["report_manifest"]["content_ref"]]
+    content["publication_snapshot"] = current_report["publication_snapshot"]
+    with pytest.raises(ValueError, match="frozen_report_publication_mismatch"):
+        reconstruct_report(mixed_publication)
     assert {identity: reconstruct_workflow(from_file, identity) for identity in expected} == expected
     # A legacy inline run may coexist in the same self-contained bundle.
     legacy_id = next(iter(expected))

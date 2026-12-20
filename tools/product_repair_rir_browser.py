@@ -23,6 +23,7 @@ from healthzip.training.service import TrainingService  # noqa: E402
 from healthzip.workflows.period_report import create_report, load_report  # noqa: E402
 from healthzip.workflows.report_reading import rir_label  # noqa: E402
 from tests.product_refresh_fixture import CONDITION, EXERCISE  # noqa: E402
+from tests.synthetic_arrival import publication_at  # noqa: E402
 from tools.product_repair_report_browser import hashes, point_click, settled  # noqa: E402
 
 CUTOFF = "2026-11-29T23:00:00+08:00"
@@ -32,10 +33,13 @@ def fixture(database):
     sessions = []
     with closing(Repository(database)) as repo:
         svc = TrainingService(repo)
-        svc.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
+        initial = "2026-11-01T00:00:00+08:00"
+        with publication_at(initial), patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or initial)):
+            svc.create_equipment("合成史密斯", "smith", equipment_id="synthetic-smith")
         for day in (21, 28):
             at = datetime.fromisoformat(f"2026-11-{day}T17:00:00+08:00")
-            with patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or (at + timedelta(hours=1)).isoformat())):
+            recorded = (at + timedelta(hours=1)).isoformat()
+            with publication_at(recorded), patch("healthzip.training.service.timestamp", lambda value=None: timestamp(value or recorded)):
                 session = svc.start_session("合成RIR正常输入", started_at=at.isoformat())
                 instance = svc.add_exercise(session["id"], EXERCISE, CONDITION)
                 rows = []
@@ -69,7 +73,10 @@ def run(output, chromium):
         " importlib.import_module(module).datetime=FixedClock\n"
         "import healthzip.training.service as service\nfrom healthzip.training.semantics import timestamp as semantic_timestamp\n"
         "service.timestamp=lambda value=None: semantic_timestamp(value or '2026-11-29T22:30:00+08:00')\n"
-        f"runpy.run_path({str(ROOT / 'app.py')!r},run_name='__main__')\n")
+        f"import sys\nsys.path.insert(0, {str(ROOT)!r})\n"
+        "from tests.synthetic_arrival import publication_at\n"
+        "with publication_at(service.timestamp()):\n"
+        f" runpy.run_path({str(ROOT / 'app.py')!r},run_name='__main__')\n")
     receipt = {"synthetic_only": True, "workspace": str(folder), "source_before": hashes(), "checks": [], "saved": [], "errors": []}
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, executable_path=chromium, args=["--no-sandbox"])

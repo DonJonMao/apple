@@ -274,6 +274,35 @@ def test_latest_delete_restore_new_selection_and_original_frozen_advice_survive(
     repo.close()
 
 
+@pytest.mark.parametrize("cached", [False, True])
+def test_freeze_compares_stored_session_arrival_without_replacing_publication(tmp_path, monkeypatch, cached):
+    repo, svc, instance, _, _, _ = PAGE["ordinary_setup"](tmp_path, monkeypatch)
+    try:
+        sid = instance["session_id"]
+        stored_at = svc.get_session(sid)["available_at"]
+        replay = svc.session_as_of(sid, cutoff_time=datetime.now(timezone.utc).isoformat())
+        assert stored_at == replay["recorded_available_at"] < replay["available_at"]
+        original = current_advice(repo, instance["id"]) if cached else None
+        read = TrainingService.get_session
+
+        def changed_storage_clock(service, *args, **kwargs):
+            row = read(service, *args, **kwargs)
+            # Even a timestamp-only divergence under the same revision must
+            # refuse issuance, including when the altered clock equals publication.
+            return {**row, "available_at": replay["available_at"]} if row["id"] == sid else row
+
+        with monkeypatch.context() as patch:
+            patch.setattr(TrainingService, "get_session", changed_storage_clock)
+            with pytest.raises(ValueError, match="concurrent_current_advice"):
+                current_advice(repo, instance["id"])
+        assert repo.one("SELECT COUNT(*) FROM current_training_advice")[0] == int(cached)
+        advice = current_advice(repo, instance["id"])
+        if original:
+            assert advice["advice_id"] == original["advice_id"]
+    finally:
+        repo.close()
+
+
 @pytest.mark.parametrize("state", ["completed", "aborted", "deleted"])
 @pytest.mark.parametrize("cached", [False, True])
 def test_ended_parent_never_returns_pending_advice_with_or_without_cache_and_restores(tmp_path, monkeypatch, state, cached):

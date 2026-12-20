@@ -45,6 +45,9 @@ _LEDGERS = {
     "retirement": ("workflow_context_event", "event_id", "TEXT", "recorded_at"),
     "profile": ("advice_profile_revision", "revision", "INTEGER", "recorded_at"),
     "recommendation": ("training_recommendation", "candidate_id", "TEXT", "created_at"),
+    "current_advice": ("current_training_advice", "advice_id", "TEXT", "created_at"),
+    "equipment_setting": ("training_advice_equipment", "setting_id", "TEXT", "created_at"),
+    "equipment": ("equipment_instance", "id", "TEXT", "created_at"),
 }
 
 
@@ -117,10 +120,11 @@ def _publication_time(conn):
     return now, us
 
 
-def _confirm(conn):
+def _confirm(conn, *, writer_held=False):
     """Acquire the writer before sampling time, including during recovery."""
     try:
-        conn.execute("BEGIN IMMEDIATE")
+        if not writer_held:
+            conn.execute("BEGIN IMMEDIATE")
         now, us = _publication_time(conn)
         conn.execute("UPDATE fact_publication SET sealed=1,published_at=?,published_us=? "
                      "WHERE published_us IS NULL", (now, us))
@@ -136,6 +140,30 @@ class PublicationConnection(sqlite3.Connection):
     """Own the physical commit, including connection context managers."""
 
     publication_ready = False
+
+    def begin_write(self, *, recover=True):
+        """Acquire a fresh writer without pinning a half-published predecessor.
+
+        Another writer may win the lock between a business commit and its
+        acknowledgement. Now only the new writer can confirm that prefix.
+        Do so *before* starting its own work. Reacquire and recheck since
+        a third writer may have won the lock during the handoff.
+        """
+        while True:
+            self.execute("BEGIN IMMEDIATE")
+            try:
+                if not self.publication_ready or not self.execute(
+                    "SELECT 1 FROM fact_publication WHERE published_us IS NULL LIMIT 1"
+                ).fetchone():
+                    return
+                if not recover:
+                    # Issuing an already computed report cannot advance its
+                    # own inputs, even when the predecessor can be recovered.
+                    raise PublicationPending("签发期间有数据尚未确认，暂不能签发。请重新打开工作区。")
+                _confirm(self, writer_held=True)
+            except BaseException:
+                self.rollback()
+                raise
 
     def recover_publications(self):
         if self.in_transaction:
@@ -186,10 +214,15 @@ def _installed(conn):
     return bool(conn.execute("SELECT 1 FROM sqlite_master WHERE name='fact_publication'").fetchone())
 
 
-def _enabled(conn):
+def ensure_publications_ready(conn):
+    """Reject a pending prefix before using cached or uncached results."""
     if not _installed(conn):
         return False
-    sql = "SELECT 1 FROM fact_publication WHERE published_us IS NULL AND sealed=1 LIMIT 1"
+    # An unsealed receipt outside our transaction means a raw connection
+    # committed without going through PublicationConnection.commit().
+    # Never turn that state into a cached empty result at the new revision.
+    sql = ("SELECT 1 FROM fact_publication WHERE published_us IS NULL"
+           + (" AND sealed=1" if conn.in_transaction else "") + " LIMIT 1")
     if conn.execute(sql).fetchone():
         # Give an active publisher the chance to finish without taking its
         # writer lock. Never wait inside a pinned snapshot or retry a write.
@@ -209,18 +242,41 @@ def publication_snapshot(repo, cutoff_time):
     # The two fields are evaluated on the same SQLite read snapshot. A
     # partially published prefix cannot be frozen, even by its own writer.
     seq, pending = conn.execute("""SELECT
-        (SELECT sequence FROM fact_publication WHERE input_change=1 AND published_us<=?
-         ORDER BY published_us DESC, sequence DESC LIMIT 1),
+        (SELECT max(sequence) FROM fact_publication WHERE input_change=1 AND published_us<=?),
         EXISTS(SELECT 1 FROM fact_publication WHERE published_us IS NULL)""", (us,)).fetchone()
     if pending:
         raise PublicationPending("有未完成发布的记录，暂不能签发。请完成写入或重新打开工作区。")
     return {"version": 1, "sequence": seq or 0}
 
 
+def only_training_kind_since(conn, before, after, kind):
+    """Prove a publication delta consists exclusively of one training kind.
+
+    The only consumer is an intermediate per-target computation. It still
+    checks each affected target separately. Unknown or mixed inputs are
+    never reusable. A frozen issue always requires an exact sequence.
+    """
+    low, high = before["sequence"], after["sequence"]
+    if low >= high or before["version"] != after["version"]:
+        return False
+    other = " OR ".join(
+        f"EXISTS(SELECT 1 FROM {domain}_publication m WHERE m.sequence=p.sequence)"
+        for domain in _LEDGERS if domain not in {"report", "training"})
+    count, mixed = conn.execute(f"""
+        SELECT count(*),max(
+            NOT EXISTS (SELECT 1 FROM training_publication m WHERE m.sequence=p.sequence)
+            OR EXISTS (SELECT 1 FROM training_publication m LEFT JOIN training_event e USING(event_id)
+                       WHERE m.sequence=p.sequence AND (e.entity_type IS NOT ? OR e.status IS NOT 'applied'))
+            OR {other})
+        FROM fact_publication p WHERE p.sequence>? AND p.sequence<=? AND input_change=1
+    """, (kind, low, high)).fetchone()
+    return bool(count) and not mixed
+
+
 def _visibility(conn, domain, cutoff_time, alias):
     if not alias.isidentifier():
         raise ValueError("invalid_publication_alias")
-    if not _enabled(conn):
+    if not ensure_publications_ready(conn):
         return "1", ()
     key = _LEDGERS[domain][1]
     # The ledger filter on event/availability time is independently required.
@@ -234,7 +290,7 @@ def _effective_time(conn, domain, alias):
         raise ValueError("invalid_publication_alias")
     _, key, _, clock = _LEDGERS[domain]
     original = f"{alias}.{clock}"
-    if not _enabled(conn):
+    if not ensure_publications_ready(conn):
         return original
     # Preserve the original spelling for historical rows and later declarations.
     return (f"(SELECT CASE WHEN m.sequence IS NULL THEN {original} WHEN p.published_us IS NULL THEN NULL "
@@ -284,6 +340,18 @@ def profile_visibility(conn, cutoff_time):
 
 def recommendation_publication_time(conn, alias="training_recommendation"):
     return _effective_time(conn, "recommendation", alias)
+
+
+def current_advice_publication_time(conn):
+    return _effective_time(conn, "current_advice", "current_training_advice")
+
+
+def equipment_setting_publication_time(conn):
+    return _effective_time(conn, "equipment_setting", "training_advice_equipment")
+
+
+def equipment_publication_time(conn):
+    return _effective_time(conn, "equipment", "equipment_instance")
 
 
 def report_publication_time(conn, alias="joint_period_report"):

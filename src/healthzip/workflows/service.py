@@ -381,7 +381,7 @@ def _run_workflow(repo, request: WorkflowRequest, *, knowledge_root, parent_run_
         "limitations": ["观察、描述、来源解释和行动权限分别核对。", "缺预测/因果方法不抹去已记录事实。"]}
     if repo.conn.in_transaction:
         raise ValueError("save_pending_edits_before_workflow")
-    repo.conn.execute("BEGIN IMMEDIATE")
+    repo.conn.begin_write()
     try:
         if input_version(repo, request.context_id) != input_revision:
             # No retrieval/external service under this lock. Only when clocks
