@@ -6,6 +6,7 @@ import json
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from functools import wraps
 from pathlib import Path
 from typing import Any, Iterable, Optional, Union
 from uuid import uuid4
@@ -50,6 +51,20 @@ def connection_transaction(conn: sqlite3.Connection, *, immediate: bool = False)
             conn.execute(f"ROLLBACK TO SAVEPOINT {token}")
             conn.execute(f"RELEASE SAVEPOINT {token}")
         raise
+
+
+def _atomic_write(method):
+    """Commit only work owned here. Nested public calls use a savepoint."""
+    @wraps(method)
+    def write(repo, *args, **kwargs):
+        if not kwargs.get("commit", True):
+            if not repo.conn.in_transaction:
+                raise ValueError("commit=False requires a caller-owned transaction")
+            return method(repo, *args, **kwargs)
+        with repo.transaction(immediate=True):
+            return method(repo, *args, **kwargs)
+
+    return write
 
 
 class Repository:
@@ -237,6 +252,7 @@ class Repository:
     def transaction(self, *, immediate: bool = False):
         return connection_transaction(self.conn, immediate=immediate)
 
+    @_atomic_write
     def create_batch(
         self,
         *,
@@ -262,7 +278,6 @@ class Repository:
                 received_at or datetime.now(timezone.utc).isoformat(),
             ),
         )
-        self.conn.commit()
         return int(cur.lastrowid)
 
     def existing_completed_batch(self, file_sha256: str) -> Optional[sqlite3.Row]:
@@ -271,6 +286,7 @@ class Repository:
             (file_sha256,),
         ).fetchone()
 
+    @_atomic_write
     def finish_batch(self, batch_id: int, *, commit=True, **fields: Any) -> None:
         allowed = {
             "exported_at",
@@ -299,8 +315,6 @@ class Repository:
             return
         sql = ", ".join(f"{k}=?" for k in fields)
         self.conn.execute(f"UPDATE import_batch SET {sql} WHERE id=?", (*fields.values(), batch_id))
-        if commit:
-            self.conn.commit()
 
     def insert_sample(self, batch_id: int, data: dict[str, Any]) -> bool:
         data = dict(data)
@@ -468,6 +482,7 @@ class Repository:
     def insert_incremental_workout(self, batch_id: int, data: dict[str, Any]) -> str:
         return self._insert_incremental("workout", batch_id, data)
 
+    @_atomic_write
     def get_or_create_sync_source(
         self, name: str, kind: str, config: Optional[dict[str, Any]] = None
     ) -> sqlite3.Row:
@@ -481,7 +496,6 @@ class Repository:
             "UPDATE sync_source SET kind=?,config_json=?,updated_at=? WHERE name=?",
             (kind, _json(config or {}), now, name),
         )
-        self.conn.commit()
         row = self.one("SELECT * FROM sync_source WHERE name=?", (name,))
         if row is None:
             raise RuntimeError(f"sync source was not created: {name}")
@@ -490,6 +504,7 @@ class Repository:
     def get_sync_file(self, source_id: int, path: str) -> Optional[sqlite3.Row]:
         return self.one("SELECT * FROM sync_file WHERE source_id=? AND path=?", (source_id, path))
 
+    @_atomic_write
     def upsert_sync_file(self, source_id: int, path: str, fields: dict[str, Any]) -> sqlite3.Row:
         now = datetime.now(timezone.utc).isoformat()
         current = self.get_sync_file(source_id, path)
@@ -534,7 +549,6 @@ class Repository:
                     f"UPDATE sync_file SET {sql} WHERE source_id=? AND path=?",
                     (*updates.values(), source_id, path),
                 )
-        self.conn.commit()
         row = self.get_sync_file(source_id, path)
         if row is None:
             raise RuntimeError(f"sync file was not created: {path}")
@@ -585,6 +599,7 @@ class Repository:
             ],
         }
 
+    @_atomic_write
     def update_sync_source_status(
         self, source_id: int, *, success: bool, error: Optional[str] = None, cursor: Optional[str] = None
     ) -> None:
@@ -661,9 +676,6 @@ class Repository:
             ),
         )
 
-    def insert_many_commit(self) -> None:
-        self.conn.commit()
-
     def rows(self, sql: str, args: tuple[Any, ...] = ()) -> list[sqlite3.Row]:
         return list(self.conn.execute(sql, args).fetchall())
 
@@ -684,19 +696,38 @@ class Repository:
             raise ValueError(table)
         return int(self.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
 
+    @_atomic_write
     def insert_external(self, table: str, data: dict[str, Any], columns: Iterable[str]) -> bool:
+        # CSV adapters may insert standalone legacy sets only. Sessions,
+        # actions, revisions and linked sets belong to the training service.
+        if table not in {"strength_set", "nutrition_day", "body_measurement", "subjective_log"}:
+            raise ValueError("unsupported_external_table")
         cols = list(columns)
+        if table == "strength_set" and any(
+            data.get(key) is not None for key in ("session_id", "set_uuid", "session_exercise_id")
+        ):
+            raise ValueError("legacy CSV cannot attach or identify a training set")
         values = [data.get(c) for c in cols]
         cur = self.conn.execute(
             f"INSERT OR IGNORE INTO {table}({','.join(cols)}) VALUES ({','.join('?' for _ in cols)})",
             values,
         )
-        self.conn.commit()
         return cur.rowcount == 1
 
     # The methods below are deliberately separate from ``insert_external``.  A
     # manually logged strength session is a parent record with several child
     # sets, so the complete write must be atomic and idempotent.
+    def _legacy_session(self, session_id: int):
+        """A legacy row has no event identity. Never edit a versioned aggregate here."""
+        row = self.one(
+            "SELECT session_date,session_uuid,user_id FROM strength_session WHERE id=?",
+            (int(session_id),),
+        )
+        if row is not None and (row["session_uuid"] is not None or row["user_id"] != "local"):
+            raise ValueError("此训练已启用修订记录，请通过训练工作台修改")
+        return row
+
+    @_atomic_write
     def create_strength_session(
         self,
         *,
@@ -729,10 +760,10 @@ class Repository:
         ).fetchone()
         if row is None:
             raise RuntimeError("strength session was not created")
-        if commit:
-            self.conn.commit()
+        self._legacy_session(row[0])
         return int(row[0]), self.conn.total_changes > before
 
+    @_atomic_write
     def insert_strength_set(
         self,
         session_id: int,
@@ -741,6 +772,9 @@ class Repository:
         fingerprint: Optional[str] = None,
         commit: bool = True,
     ) -> tuple[int, bool]:
+        if self._legacy_session(session_id) is None:
+            raise ValueError("训练记录不存在")
+
         def _float_or_none(value: Any) -> Optional[float]:
             return None if value is None or value == "" else float(value)
 
@@ -792,12 +826,12 @@ class Repository:
             values,
         )
         row = self.conn.execute(
-            "SELECT id FROM strength_set WHERE fingerprint=?", (fingerprint,)
+            "SELECT id,session_id,set_uuid FROM strength_set WHERE fingerprint=?", (fingerprint,)
         ).fetchone()
         if row is None:
             raise RuntimeError("strength set was not created")
-        if commit:
-            self.conn.commit()
+        if row["session_id"] != int(session_id) or row["set_uuid"] is not None:
+            raise ValueError("此组已属于其他训练或已启用修订记录")
         return int(row[0]), self.conn.total_changes > before
 
     def save_strength_session(
@@ -940,6 +974,7 @@ class Repository:
             (int(session_id),),
         )
 
+    @_atomic_write
     def update_strength_session(
         self, session_id: int, *, session_date: str, started_at: str, name: str, notes: str
     ) -> None:
@@ -949,7 +984,7 @@ class Repository:
             date.fromisoformat(str(session_date))
         except ValueError as exc:
             raise ValueError("训练日期必须是 YYYY-MM-DD") from exc
-        old = self.one("SELECT session_date FROM strength_session WHERE id=?", (int(session_id),))
+        old = self._legacy_session(session_id)
         if old is None:
             raise ValueError("训练记录不存在")
         self.conn.execute(
@@ -963,11 +998,12 @@ class Repository:
                 "UPDATE strength_set SET set_date=? WHERE session_id=?",
                 (session_date, int(session_id)),
             )
-        self.conn.commit()
 
     def delete_strength_session(self, session_id: int) -> int:
         """Delete a manually logged session and its sets atomically."""
-        with self.transaction():
+        with self.transaction(immediate=True):
+            if self._legacy_session(session_id) is None:
+                return 0
             self.conn.execute("DELETE FROM strength_set WHERE session_id=?", (int(session_id),))
             cur = self.conn.execute("DELETE FROM strength_session WHERE id=?", (int(session_id),))
         return int(cur.rowcount)

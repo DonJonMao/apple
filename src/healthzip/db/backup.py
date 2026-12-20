@@ -2,17 +2,53 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
+from contextlib import closing
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from .repository import CURRENT_SCHEMA_VERSION, REPOSITORY_MIGRATION_REVISION
+
+
+def _validate_snapshot(conn):
+    """Check the actual copy, without initializing or upgrading the database."""
+    if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+        raise ValueError("backup_integrity_failed")
+    if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+        raise ValueError("backup_foreign_key_failed")
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if not {"schema_meta", "import_batch", "health_sample", "workout"} <= tables:
+        raise ValueError("not_a_healthzip_database")
+    metadata = dict(conn.execute("SELECT key,value FROM schema_meta"))
+    version = int(metadata.get("schema_version", 0))
+    revision = int(metadata.get("repository_migration_revision", 0))
+    if not 1 <= version <= CURRENT_SCHEMA_VERSION or not 0 <= revision <= REPOSITORY_MIGRATION_REVISION:
+        raise ValueError("unsupported_backup_version")
+    # Older HealthZIP snapshots are migrated only on a later writable open.
+    required = {
+        "import_batch": {"id", "file_sha256", "imported_at", "status"},
+        "health_sample": {"id", "fingerprint", "import_batch_id", "raw_type"},
+        "workout": {"id", "fingerprint", "import_batch_id", "activity_type"},
+    }
+    if version >= 3:
+        required.update(
+            strength_session={"id", "session_uuid", "revision"},
+            strength_set={"id", "session_id", "set_uuid", "revision"},
+            training_event={"event_id", "entity_id", "action"},
+            source_revision={"revision_id", "record_id", "available_at"},
+        )
+    for table, expected in required.items():
+        if table not in tables or not expected <= {
+            row[1] for row in conn.execute(f"PRAGMA table_info({table})")
+        }:
+            raise ValueError(f"incomplete_backup_table:{table}")
 
 
 def backup_database(source, destination):
-    """Copy committed SQLite state; accept a path or the existing Repository.
-
-    Reserve the destination atomically. Never replace an existing backup, even
-    when another process creates it between validation and opening the file.
-    """
-    path = Path(destination).expanduser().resolve()
+    """Copy committed state and publish the complete file without overwriting."""
+    dest = Path(destination).expanduser()
+    path = dest.parent.resolve() / dest.name
     connection = getattr(source, "conn", None)
     own_connection = connection is None
     if own_connection:
@@ -23,19 +59,21 @@ def backup_database(source, destination):
     elif connection.in_transaction:
         raise ValueError("Complete the current transaction before making a backup")
     try:
-        if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-            raise ValueError("source_integrity_failed")
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb"):
-            pass
-        try:
-            with sqlite3.connect(str(path)) as target:
+        # A private directory isolates SQLite sidecars. A crash can leave
+        # staging data here, but never a partial file at the requested name.
+        with TemporaryDirectory(dir=path.parent, prefix=".healthzip-") as folder:
+            staged = Path(folder) / "snapshot.sqlite3"
+            with closing(sqlite3.connect(staged)) as target:
                 connection.backup(target)
-                if target.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                    raise ValueError("backup_integrity_failed")
-        except BaseException:
-            path.unlink(missing_ok=True)
-            raise
+                _validate_snapshot(target)
+            staged.chmod(0o600)
+            # Reusing a basename with a stale journal can change the restored
+            # contents when it is first opened. link() also rejects races.
+            for suffix in ("-wal", "-shm", "-journal"):
+                if os.path.lexists(str(path) + suffix):
+                    raise FileExistsError(path)
+            os.link(staged, path)
         return path
     finally:
         if own_connection:
@@ -43,5 +81,5 @@ def backup_database(source, destination):
 
 
 def restore_database(backup, destination):
-    """Restore to a new path; never replace a potentially running database."""
+    """Restore to a new path, preserving the exact stored schema version."""
     return backup_database(backup, destination)
