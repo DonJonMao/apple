@@ -190,24 +190,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             _dump(import_measurements_csv(args.csv_path, repo))
         elif args.command == "import-subjective":
             _dump(import_subjective_csv(args.csv_path, repo))
-        elif args.command == "import-json":
-            _dump(
-                import_json_file(
-                    args.json_path,
-                    repo,
-                    source_name=args.source,
-                    source_kind=args.source_kind,
-                ).as_dict()
-            )
-        elif args.command == "sync-folder":
-            _dump(
-                sync_folder(
-                    args.directory,
-                    repo,
-                    source_name=args.source,
-                    source_kind=args.source_kind,
-                )
-            )
+        elif args.command in {"import-json", "sync-folder"}:
+            source = {"source_name": args.source, "source_kind": args.source_kind}
+            if args.command == "import-json":
+                result = import_json_file(args.json_path, repo, **source).as_dict()
+            else:
+                result = sync_folder(args.directory, repo, **source)
+            _dump(result)
+            return 0 if result["status"] in {"completed", "unchanged"} else 1
         elif args.command == "sync-status":
             _dump(repo.sync_status())
         return 0

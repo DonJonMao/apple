@@ -103,6 +103,20 @@ def _item_date(item: dict[str, Any]) -> Optional[str]:
     return item.get("date") or item.get("startDate") or item.get("start")
 
 
+def _interval(start, end):
+    """Only a dated, ordered observation can replace an existing fact."""
+    if not isinstance(start, str) or not isinstance(end, str):
+        return None
+    try:
+        first, local, offset, date = parse_apple_datetime(start)
+        last = parse_apple_datetime(end)[0]
+    except (OverflowError, ValueError):
+        return None
+    if first is None or last is None or datetime.fromisoformat(last) < datetime.fromisoformat(first):
+        return None
+    return first, last, local, offset, date
+
+
 def _metric_value(metric_name: str, item: dict[str, Any]) -> tuple[Any, str]:
     """Return value and aggregation marker.
 
@@ -139,11 +153,14 @@ def _sample_from_metric(
     if aggregation == "summary" and canonical in {"heart_rate_bpm", "hrv_sdnn_ms", "hrv_rmssd_ms"}:
         return None, "aggregate_not_raw"
     start_text = _item_date(item)
-    end_text = item.get("endDate") or item.get("end") or start_text
-    start_utc, local_dt, offset, local_date = parse_apple_datetime(start_text)
-    end_utc, _, _, _ = parse_apple_datetime(end_text)
-    if start_text and start_utc is None:
+    # Point measurements need no end. Sleep is an interval, not a point.
+    end_text = item.get("endDate", item.get("end"))
+    if end_text is None and raw_type != "HKCategoryTypeIdentifierSleepAnalysis":
+        end_text = start_text
+    interval = _interval(start_text, end_text)
+    if interval is None:
         return None, "invalid_timestamp"
+    start_utc, end_utc, local_dt, offset, local_date = interval
     normalized, normalized_unit, unit_status = normalize_value(raw_type, value, units)
     category = item.get("categoryValue")
     if raw_type.startswith("HKCategory") and category is None:
@@ -222,10 +239,10 @@ def _workout_from_item(
 ) -> tuple[Optional[dict[str, Any]], Optional[str]]:
     start_text = item.get("start") or item.get("startDate")
     end_text = item.get("end") or item.get("endDate")
-    start_utc, _, _, local_date = parse_apple_datetime(start_text)
-    end_utc, _, _, _ = parse_apple_datetime(end_text)
-    if start_text and start_utc is None:
+    interval = _interval(start_text, end_text)
+    if interval is None:
         return None, "invalid_timestamp"
+    start_utc, end_utc, _, _, local_date = interval
     activity = item.get("name") or item.get("activityType") or item.get("workoutActivityType")
     if not activity:
         return None, "missing_workout_type"
@@ -365,7 +382,42 @@ def _decode(source_kind, namespace, kind, item):
     return (kind, data, error, table, upstream, version, key, content)
 
 
-def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous):
+def _file_replays(repo, source_id, location, changes, legacy_path=None):
+    """Match accepted, unversioned changes within the same file unit.
+
+    A JSON file or one JSONL line can be retried after other files have
+    changed or deleted an entity. Compare its own last accepted sequence,
+    not today's active value. A newly appended line has a different location.
+    The lookup and receipts are in the same writer transaction as the facts.
+    """
+    sequences = {}
+    for _, _, error, _, _, version, key, content in changes:
+        if not error and version is None:
+            sequences.setdefault(key, []).append(content)
+    if not sequences:
+        return set()
+
+    # Fetch receipts once per unit. Looking up the whole prior batch for
+    # every measurement would make retrying a large export quadratic.
+    previous = {}
+    for batch, key, digest, origin, status in repo.conn.execute(
+        """SELECT e.batch_id,e.entity_key,e.record_digest,b.source_ref,b.status
+           FROM import_batch b JOIN ingest_event e ON e.batch_id=b.id
+           WHERE b.source_ref IN (?,?) AND e.source_id=?
+             AND e.status='processed' AND e.sync_version IS NULL
+           ORDER BY e.id DESC""", (location, legacy_path, source_id)
+    ):
+        if key not in sequences:
+            continue
+        if origin == legacy_path and status != "partial_failed" and digest not in sequences[key]:
+            continue
+        prior_batch, contents = previous.setdefault(key, (batch, []))
+        if prior_batch == batch:
+            contents.append(digest)
+    return {key for key, (_, contents) in previous.items() if sequences[key] == contents[::-1]}
+
+
+def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, replayed):
     kind, data, error, table, upstream, version, key, content = change
     record_id = (data or {}).get("source_record_id")
     if not error and key in ambiguous:
@@ -379,6 +431,8 @@ def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous):
             repo.insert_sample(result.batch_id, candidate)
         error = "ambiguous_sync_identity"
     decision = error or _version_decision(repo, key, version, content)
+    if not decision and version is None and key in replayed:
+        decision = "duplicate"
     event = dict(source_id=source_id, batch_id=result.batch_id, upstream_id=record_id or upstream,
                  payload_hash=digest, entity_key=key, record_digest=content)
     if decision in {"duplicate", "stale"}:
@@ -413,6 +467,8 @@ def import_json_payload(
     source_kind: str = "health_auto_export",
     source_ref: Optional[str] = None,
     raw_bytes: Optional[bytes] = None,
+    _file_location: Optional[str] = None,
+    _legacy_path: Optional[str] = None,
 ) -> IncrementalResult:
     """Import one exporter payload with new/duplicate/update/delete counts."""
     if not isinstance(payload, dict):
@@ -426,7 +482,7 @@ def import_json_payload(
         file_size=len(raw),
         xml_member_path="",
         source_kind=source_kind,
-        source_ref=source_ref or source_name,
+        source_ref=_file_location or source_ref or source_name,
     )
     result = IncrementalResult(batch_id, source_name)
     try:
@@ -437,9 +493,12 @@ def import_json_payload(
             for _, _, error, _, upstream, _, key, content in changes:
                 if not error and not upstream and anonymous.setdefault(key, content) != content:
                     ambiguous.add(key)
+            source_id = int(source["id"])
+            replayed = (_file_replays(repo, source_id, _file_location, changes, _legacy_path)
+                        if _file_location else set())
             for change in changes:
                 result.records_seen += 1
-                _ingest(repo, result, int(source["id"]), source_kind, change, digest, ambiguous)
+                _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, replayed)
             result.status = "partial_failed" if result.invalid else "completed"
             repo.finish_batch(
                 batch_id,
@@ -453,7 +512,7 @@ def import_json_payload(
                 date_min=result.date_min,
                 date_max=result.date_max,
                 source_kind=source_kind,
-                source_ref=source_ref or source_name,
+                source_ref=_file_location or source_ref or source_name,
                 records_new=result.new,
                 records_duplicate=result.duplicate,
                 records_updated=result.updated,
@@ -464,8 +523,9 @@ def import_json_payload(
             repo.update_sync_source_status(int(source["id"]), success=not result.invalid,
                                            error=", ".join(result.errors) or None)
     except Exception:
-        repo.update_sync_source_status(int(source["id"]), success=False, error="incremental import failed")
-        repo.finish_batch(batch_id, status="partial_failed")
+        with repo.transaction(immediate=True):
+            repo.update_sync_source_status(int(source["id"]), success=False, error="incremental import failed")
+            repo.finish_batch(batch_id, status="partial_failed", commit=False)
         raise
     return result
 
@@ -477,7 +537,7 @@ def import_json_file(
     source_name: str,
     source_kind: str = "health_auto_export",
 ) -> IncrementalResult:
-    file_path = Path(path)
+    file_path = Path(path).expanduser().resolve()
     raw = file_path.read_bytes()
     digest = _payload_hash(raw)
     source = repo.get_or_create_sync_source(source_name, source_kind)
@@ -495,7 +555,7 @@ def import_json_file(
     try:
         result = import_json_payload(
             json.loads(raw.decode("utf-8")), repo, source_name=source_name, source_kind=source_kind,
-            source_ref=str(file_path), raw_bytes=raw,
+            source_ref=str(file_path), raw_bytes=raw, _file_location=str(file_path),
         )
     except Exception as exc:
         repo.upsert_sync_file(int(source["id"]), str(file_path),
@@ -529,7 +589,7 @@ def import_jsonl_file(
     A final unterminated line is left for the next scan, which prevents a
     partially copied phone file from being marked as consumed.
     """
-    file_path = Path(path)
+    file_path = Path(path).expanduser().resolve()
     source = repo.get_or_create_sync_source(source_name, source_kind)
     stat = file_path.stat()
     state = repo.get_sync_file(int(source["id"]), str(file_path))
@@ -563,6 +623,14 @@ def import_jsonl_file(
                     source_kind=source_kind,
                     source_ref=str(file_path),
                     raw_bytes=raw,
+                    _file_location=f"{file_path.as_uri()}#byte={line_start}",
+                    # Older receipts only identify the file. Consult them for
+                    # previously consumed lines or the pending partial line,
+                    # never for data newly appended at the end of the file.
+                    _legacy_path=str(file_path) if state and (
+                        line_start < state["last_offset"] or
+                        (line_start == state["last_offset"] and state["status"] == "partial_failed")
+                    ) else None,
                 )
                 results.append(result)
                 if result.invalid:
@@ -626,7 +694,9 @@ def sync_folder(
                 results.append(import_json_file(path, repo, source_name=source_name, source_kind=source_kind).as_dict())
         except Exception as exc:
             errors.append(f"{path}: {str(exc)[:300]}")
-    return {"directory": str(root), "files_seen": len(paths), "batches": results, "errors": errors}
+    failed = errors or any(batch["status"] == "partial_failed" for batch in results)
+    return {"directory": str(root), "files_seen": len(paths), "batches": results, "errors": errors,
+            "status": "partial_failed" if failed else "completed"}
 
 
 __all__ = [
