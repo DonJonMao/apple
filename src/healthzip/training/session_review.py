@@ -8,7 +8,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from healthzip.db.publication import training_publication_time, training_visibility
+from healthzip.db.publication import (
+    check_training_receipt,
+    training_publication_time,
+    training_visibility,
+)
 from healthzip.science.contracts import canonical_hash, instant
 
 from .schema import EVENT_SESSION_SQL
@@ -693,6 +697,7 @@ def _issue_review(repo, request, build, judgment_request, *, deferred=None):
     issue_id = _event_id(svc, _ISSUE, request["request_id"])
     existing = _saved(svc, issue_id, action=_ISSUE)
     if existing:
+        check_training_receipt(svc.conn, issue_id)
         return _receipt(svc, existing, replayed=True)
     if judgment_request and judgment_request.identity() != request.get("judgment_request"):
         judgment_request = None

@@ -81,13 +81,18 @@ def clock_trials(folder):
         svc = TrainingService(db)
         for i, when in enumerate((start, start, start-timedelta(milliseconds=8), future, now())):
             with patch.object(publication, "_clock", return_value=when.isoformat()):
-                svc.start_session(str(i), event_id=str(i))
+                try:
+                    svc.start_session(str(i), event_id=str(i))
+                except publication.PublicationPending as exc:
+                    assert i == 4 and "发布时间待核" in str(exc)
+                else:
+                    assert i != 4
             if i < 3:
                 assert publication.publication_snapshot(db, now().isoformat())["sequence"] == i+1
         times = [tuple(row) for row in db.rows("SELECT observed_at,published_us FROM fact_publication ORDER BY sequence")]
         assert times[0][0] == times[1][0] and times[2][0] < times[0][0]
-        assert times[4][0] < times[3][0] and times[4][1] == times[3][1] + 1
-        assert times[0][1] + 2 == times[1][1] + 1 == times[2][1]
+        assert times[4][0] < times[3][0] and times[4][1] is None
+        assert times[0][1] + 1 == times[1][1] < times[2][1]
         try:
             publication.publication_snapshot(db, now().isoformat())
         except publication.PublicationPending as exc:
@@ -102,8 +107,13 @@ def clock_trials(folder):
                 return (future + timedelta(seconds=5)).astimezone(tz)
 
         with patch.object(publication, "datetime", Later):
+            db.conn.recover_publications()
+            assert publication.publication_snapshot(db, future.isoformat())["sequence"] == 4
             assert publication.publication_snapshot(db, Later.now(timezone.utc).isoformat())["sequence"] == 5
-        assert times == [tuple(row) for row in db.rows("SELECT observed_at,published_us FROM fact_publication ORDER BY sequence")]
+        after = [tuple(row) for row in db.rows("SELECT observed_at,published_us FROM fact_publication ORDER BY sequence")]
+        assert times[:4] == after[:4] and times[4][0] == after[4][0]
+        assert after[4][1] == publication._instant_microseconds(Later.now(timezone.utc)) > times[3][1]
+        emit(recovered=after)
 
 
 def disk(folder):

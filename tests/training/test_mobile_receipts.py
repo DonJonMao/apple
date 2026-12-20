@@ -224,3 +224,35 @@ def test_six_connections_same_request_and_independent_identical_click(tmp_path):
         assert other["status"] == "error" and db.count("strength_session") == 1
         assert handle_command(db, {**command, "id": "other"}, {})["status"] == "saved"
         assert db.count("strength_session") == 2
+
+
+def test_pending_clock_retries_never_confirm_an_unpublished_event(service):
+    from datetime import datetime, timedelta
+    from unittest.mock import patch
+
+    from healthzip.db import publication
+    from healthzip.training.offline import inspect_training
+
+    class Slow(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.now(tz) - timedelta(days=1)
+
+    db = service.repo
+    command = {"id": "desktop", "action": "start_session", "payload": {"name": "workbench"}}
+    packet = event("mobile", "start_session", session_id="mobile", expected_basis={})
+    query = {"event_id": "mobile", "device_id": "phone", "packet": packet}
+    with patch.object(publication, "datetime", Slow):
+        for _ in range(2):
+            desktop = handle_command(db, command, {})
+            mobile = send(service, packet)
+            inspected = inspect_training(db, query)
+            assert desktop["status"] == mobile["status"] == inspected["status"] == "publication_pending"
+            assert "发布时间待核" in desktop["message"] and "发布时间待核" in mobile["error"]
+            assert inspected["verified"] and mobile["publication"] == inspected["publication"] == "pending"
+            assert db.count("strength_session") == 3
+    db.conn.recover_publications()
+    assert handle_command(db, command, {})["replayed"]
+    assert send(service, packet)["result"]["replayed"]
+    assert inspect_training(db, query)["status"] == "applied"
+    assert db.count("strength_session") == 3

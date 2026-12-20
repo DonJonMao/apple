@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Optional
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
-from healthzip.db.publication import training_publication_time
+from healthzip.db.publication import check_training_receipt, training_publication_time
 from healthzip.db.revision16 import condition_version, legacy_identity
 from healthzip.db.training_events import append_event
 
@@ -410,6 +410,7 @@ class TrainingLedger:
                             or current["id"] != original.get("id")
                             or current.get(f"{kind}_uuid") != original.get(f"{kind}_uuid")):
                         raise TrainingError("该请求原来指向另一条记录，请重新核对")
+                check_training_receipt(self.conn, event_id)
                 result = json.loads(saved["result_json"])
                 return {**result, "replayed": True}
             if self.conn.execute("SELECT 1 FROM training_outbox WHERE event_id=? "

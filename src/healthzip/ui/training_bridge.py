@@ -670,14 +670,14 @@ def handle_command(repo, command, state):
             state["receipt"] = receipt
             return receipt
         receipt = {"id": identity, "action": action, "status": "saved", "data": data}
-    except PublicationPending:
+    except PublicationPending as exc:
         saved = repo.conn.execute(
             "SELECT 1 FROM training_event WHERE event_id=? AND user_id=? AND action='workbench_command' "
             "AND payload_json=?", (identity, svc.user_id, json_text({"action": action, "payload": p})),
         ).fetchone()
         receipt = {"id": identity, "action": action,
                    "status": "publication_pending" if saved else "blocked",
-                   "message": "记录已保存，正在确认，请勿重复录入" if saved else "上次操作待确认，本次未执行，请按原请求重试"}
+                   "message": ("记录已保存，正在确认，请勿重复录入。" + str(exc)) if saved else "上次操作待确认，本次未执行，请按原请求重试"}
     except TrainingError as exc:
         if action == "apply_session_review_option":
             svc.record_option_refusal(p, identity, str(exc))

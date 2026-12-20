@@ -7,6 +7,7 @@ import json
 from datetime import datetime
 
 from healthzip.db.publication import (
+    check_training_receipt,
     recommendation_publication_time,
     recommendation_visibility,
     training_publication_time,
@@ -197,6 +198,7 @@ class TrainingRecommendations:
                     "AND status='applied' ORDER BY rowid DESC LIMIT 1",
                     (self.user_id, candidate_id)).fetchone()
                 if latest and json.loads(latest["payload_json"]) == payload:
+                    check_training_receipt(self.conn, latest["event_id"])
                     return {**json.loads(latest["result_json"]), "replayed": True}
                 event_id = _uuid(candidate_id, json_text({"previous": latest["event_id"] if latest else None, "payload": payload}))
             return self._mutate(

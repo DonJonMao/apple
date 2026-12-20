@@ -84,16 +84,60 @@ def test_rollback_does_not_destroy_clock_evidence(tmp_path):
         future = datetime.now(timezone.utc) + timedelta(days=1)
         with patch.object(publication, "_clock", return_value=future.isoformat()):
             svc.start_session("fast")
-        svc.start_session("corrected")
+        with pytest.raises(publication.PublicationPending, match="发布时间待核"):
+            svc.start_session("corrected")
         now = datetime.now(timezone.utc).isoformat()
         assert repo.count("strength_session") == 2
         rows = repo.rows("SELECT published_at,observed_at FROM fact_publication ORDER BY sequence")
-        assert rows[0][0] == future.isoformat() < rows[1][0]
+        assert rows[0][0] == future.isoformat() and rows[1][0] is None
         assert rows[1][1] <= now
         with pytest.raises(publication.PublicationPending, match="发布时间待核"):
             publication.publication_snapshot(repo, now)
         with pytest.raises(publication.PublicationPending):
             svc.history_as_of(cutoff_time=now)
+
+
+def test_clock_recovery_never_backdates_into_a_frozen_cutoff(tmp_path):
+    from healthzip.training import semantics
+
+    class Behind(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.now(tz) - timedelta(days=1)
+
+    path = tmp_path / "desktop"
+    first = workspace.activate(path, create=True)
+    with closing(Repository(path)) as db:
+        svc = TrainingService(db)
+        svc.start_session("before")
+        frozen = datetime.now(timezone.utc).isoformat()
+        assert publication.publication_snapshot(db, frozen)["sequence"] == 1
+        with patch.object(publication, "datetime", Behind), patch.object(semantics, "datetime", Behind):
+            for event in ("late", "later"):
+                with pytest.raises(publication.PublicationPending, match="发布时间待核"):
+                    svc.start_session(event, event_id=event)
+            assert db.count("strength_session") == 3
+            assert workspace.active()["watermark"][0] == 3
+        with pytest.raises(publication.PublicationPending, match="发布时间待核"):
+            svc.sessions_as_of(cutoff_time=frozen)
+        proof = list(map(tuple, db.rows("SELECT publication_id,observed_at FROM fact_publication ORDER BY sequence")))
+        assert len(set(k for k, _ in proof)) == 3 and all(k and stamp for k, stamp in proof)
+        assert proof[1][1] < proof[2][1] < proof[0][1]
+    restored = restore_database(backup_database(path, tmp_path / "copy"), tmp_path / "restored")
+    for target in (path, restored):
+        if target == restored:
+            workspace.activate(target, expected=first["activation_id"])
+        with closing(Repository(target)) as db:
+            now = datetime.now(timezone.utc).isoformat()
+            assert list(map(tuple, db.rows(
+                "SELECT publication_id,observed_at FROM fact_publication ORDER BY sequence"))) == proof
+            assert publication.publication_snapshot(db, frozen)["sequence"] == 1
+            assert publication.publication_snapshot(db, now)["sequence"] == 3
+            svc = TrainingService(db)
+            assert [r["name"] for r in svc.sessions_as_of(cutoff_time=frozen)] == ["before"]
+            assert {r["name"] for r in svc.sessions_as_of(cutoff_time=now)} == {"before", "late", "later"}
+            assert svc.start_session("late", event_id="late")["replayed"]
+            assert db.count("strength_session") == 3
 
 
 def test_workspace_watermark_rewind(tmp_path):

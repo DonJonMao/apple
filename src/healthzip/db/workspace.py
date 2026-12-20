@@ -108,8 +108,11 @@ def _watermark(conn):
     # Old snapshots have only a sequence and time. Never mint an ID for them.
     token = ("publication_id" if any(r[1] == "publication_id" for r in conn.execute(
         "PRAGMA table_info(fact_publication)")) else "NULL")
-    row = conn.execute(f"SELECT sequence,published_at,{token} FROM fact_publication "
-                       "WHERE published_us IS NOT NULL ORDER BY sequence DESC LIMIT 1").fetchone()
+    # A clock hold already has durable facts and an identity. Guard against
+    # losing that prefix even before a reliable publication time is available.
+    stamp = "coalesce(published_at,'pending:'||observed_at)" if token != "NULL" else "published_at"
+    row = conn.execute(f"SELECT sequence,{stamp},{token} FROM fact_publication "
+                       f"WHERE {stamp} IS NOT NULL ORDER BY sequence DESC LIMIT 1").fetchone()
     if not row:
         return [0, None]
     return list(row if row[2] else row[:2])
@@ -118,8 +121,9 @@ def _watermark(conn):
 def _verify_marker(conn, marker):
     sequence, published, *token = marker
     if sequence and not conn.execute(
-        "SELECT 1 FROM fact_publication WHERE sequence=? AND published_at=? AND publication_id IS ?",
-        (sequence, published, token[0] if token else None),
+        "SELECT 1 FROM fact_publication WHERE sequence=? AND (published_at=? OR 'pending:'||observed_at=?) "
+        "AND publication_id IS ?",
+        (sequence, published, published, token[0] if token else None),
     ).fetchone():
         raise WorkspaceError("发布水位倒退或分叉，已暂停写入")
 

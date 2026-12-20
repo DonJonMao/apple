@@ -7,7 +7,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from healthzip.db.publication import PublicationPending
+from healthzip.db.publication import PublicationPending, check_training_receipt
 
 from .offline_basis import (
     MissingPredecessor,
@@ -319,6 +319,10 @@ def inspect_training(repo, query):
             (svc.user_id, identity),
         ).fetchone()
         if applied:
+            try:
+                check_training_receipt(repo.conn, identity)
+            except PublicationPending as exc:
+                return dict(receipt, status="publication_pending", publication="pending", error=str(exc))
             receipt.update(status=applied["status"], result=receipt_basis(svc, json.loads(applied["result_json"])))
             _view(svc, receipt, {})
         return receipt
@@ -368,7 +372,7 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
                         created["session"].add(result["session_uuid"])
                 with repo.transaction():
                     _view(svc, receipt, args)
-            except PublicationPending:
+            except PublicationPending as exc:
                 proof = svc.conn.execute(
                     "SELECT o.arguments_json FROM training_event e JOIN training_outbox o "
                     "ON o.event_id=e.event_id AND o.user_id=e.user_id WHERE o.status='mobile_received' "
@@ -376,7 +380,7 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
                 ).fetchone()
                 stored = proof and json.loads(proof[0])["digest"] == _signature(svc, event)
                 receipt.update(status="publication_pending" if stored else "blocked",
-                               error="记录已保存，正在确认，请勿重复录入" if stored else "上次发布待确认，本次未执行")
+                               error=("记录已保存，正在确认，请勿重复录入。" + str(exc)) if stored else "上次发布待确认，本次未执行")
             except sqlite3.DatabaseError:
                 # Keep the single-operation, unbound v1 service exception contract.
                 # HTTP callers receive a per-item receipt even on a partial batch.

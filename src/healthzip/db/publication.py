@@ -32,6 +32,7 @@ def _instant_microseconds(value):
 REPORT_WRITE_CHANGES = 3
 # Seal the pending transaction, then durably acknowledge it.
 REPORT_COMMIT_CHANGES = 2
+CLOCK_TOLERANCE_US = 1_000_000
 
 # Use stable primary keys, not mutable position or SQLite's reusable rowid.
 _LEDGERS = {
@@ -111,8 +112,15 @@ def _publication_time(conn):
     now = _clock()
     conn.observed = now
     us = _instant_microseconds(now)
-    last = conn.execute("SELECT published_at,published_us FROM fact_publication "
+    last = conn.execute("SELECT published_at,published_us,observed_at FROM fact_publication "
                         "WHERE published_us IS NOT NULL ORDER BY published_us DESC LIMIT 1").fetchone()
+    if last and us < last[1] and (last[2] != now or last[1] - us > CLOCK_TOLERANCE_US):
+        # Retain the first observation. Recheck UTC under the same writer lock.
+        # A sequence number cannot place a later commit inside an earlier cutoff.
+        now = datetime.now(timezone.utc).isoformat()
+        us = _instant_microseconds(now)
+        if us < last[1]:
+            return None, None
     if last and last[1] >= us:
         # Two close commits or a regressing device clock must not move the
         # visibility boundary of an already observed publication backwards.
@@ -129,14 +137,19 @@ def _confirm(conn, *, writer_held=False):
         conn.observed = None
         now, us = _publication_time(conn)
         # A time and sequence can coincide on two restored branches.
-        conn.execute("UPDATE fact_publication SET sealed=1,published_at=?,published_us=?,observed_at=?,"
-                     "publication_id=lower(hex(randomblob(16))) "
-                     "WHERE published_us IS NULL", (now, us, conn.observed))
-        if conn.execute("SELECT 1 FROM fact_publication WHERE published_us IS NULL LIMIT 1").fetchone():
+        conn.execute("UPDATE fact_publication SET sealed=1,published_at=?,published_us=?,"
+                     "observed_at=coalesce(observed_at,?),"
+                     "publication_id=coalesce(publication_id,lower(hex(randomblob(16)))) "
+                     "WHERE published_us IS NULL AND (? IS NOT NULL OR observed_at IS NULL)",
+                     (now, us, conn.observed, us))
+        if conn.execute("SELECT 1 FROM fact_publication WHERE published_us IS NULL "
+                        "AND (? IS NOT NULL OR observed_at IS NULL OR publication_id IS NULL) LIMIT 1",
+                        (us,)).fetchone():
             raise sqlite3.IntegrityError("publication_confirmation_incomplete")
         sqlite3.Connection.commit(conn)
         if conn.binding:
             conn.binding.confirmed(conn)
+        return us is not None
     except BaseException as exc:
         conn.rollback()
         raise PublicationPending("记录已提交，可见时间尚未确认。请重新打开工作区核对，勿重复提交。") from exc
@@ -199,18 +212,20 @@ class PublicationConnection(sqlite3.Connection):
         Do so *before* starting its own work. Reacquire and recheck since
         a third writer may have won the lock during the handoff.
         """
+        held = False
         while True:
             self.execute("BEGIN IMMEDIATE")
             try:
                 if not self.publication_ready or not self.execute(
-                    "SELECT 1 FROM fact_publication WHERE published_us IS NULL LIMIT 1"
+                    "SELECT 1 FROM fact_publication WHERE published_us IS NULL "
+                    "AND (?=0 OR observed_at IS NULL) LIMIT 1", (held,)
                 ).fetchone():
                     return
                 if not recover:
                     # Issuing an already computed report cannot advance its
                     # own inputs, even when the predecessor can be recovered.
                     raise PublicationPending("签发期间有数据尚未确认，暂不能签发。请重新打开工作区。")
-                _confirm(self, writer_held=True)
+                held = not _confirm(self, writer_held=True)
                 self._release()
             except BaseException:
                 self.rollback()
@@ -245,8 +260,8 @@ class PublicationConnection(sqlite3.Connection):
             if sealed.rowcount != 1:
                 raise sqlite3.IntegrityError("publication_seal_failed")
         super().commit()
-        if staged:
-            _confirm(self)
+        if staged and not _confirm(self):
+            raise PublicationPending(_CLOCK_NOTICE)
 
     def __enter__(self):
         # sqlite3's default context manager defers BEGIN until the first DML.
@@ -273,6 +288,21 @@ def check_publication_schema(conn):
         raise ValueError("incomplete_publication_schema:" + ",".join(sorted(expected - found)))
 
 
+_CLOCK_NOTICE = "已存入、发布时间待核。系统时钟回拨，请校时后重开工作区或查看原始记录。"
+
+
+def check_training_receipt(conn, event_id):
+    """A durable business result alone is insufficient to acknowledge a retry."""
+    if _installed(conn, check_clock=False):
+        pending = conn.execute(
+            "SELECT p.* FROM training_publication JOIN fact_publication p USING(sequence) "
+            "WHERE event_id=? AND sealed=1 AND published_us IS NULL", (event_id,),
+        ).fetchone()
+        if pending:
+            observed = "observed_at" in pending.keys() and pending["observed_at"]
+            raise PublicationPending(_CLOCK_NOTICE if observed else "已存入，正在确认发布时间。")
+
+
 def _check_clock(conn):
     if conn.binding:
         conn.binding.verify(conn)
@@ -284,18 +314,19 @@ def _check_clock(conn):
     if conn._has_observed_clock:
         last = conn.execute("SELECT published_us FROM fact_publication WHERE observed_at IS NOT NULL "
                             "ORDER BY sequence DESC LIMIT 1").fetchone()
-        if last and last[0] > _instant_microseconds(datetime.now(timezone.utc)) + 1_000_000:
-            raise PublicationPending("已存入、发布时间待核。系统时钟回拨，请校时后重试或查看原始记录。")
+        if last and (last[0] is None or last[0] > (
+                _instant_microseconds(datetime.now(timezone.utc)) + CLOCK_TOLERANCE_US)):
+            raise PublicationPending(_CLOCK_NOTICE)
 
 
-def _installed(conn):
+def _installed(conn, *, check_clock=True):
     if isinstance(conn, PublicationConnection):
         if not conn.publication_ready and conn.execute(
             "SELECT 1 FROM sqlite_master WHERE name='fact_publication'"
         ).fetchone():
             check_publication_schema(conn)
             conn.publication_ready = True
-        if conn.publication_ready:
+        if conn.publication_ready and check_clock:
             _check_clock(conn)
         return conn.publication_ready
     return bool(conn.execute("SELECT 1 FROM sqlite_master WHERE name='fact_publication'").fetchone())

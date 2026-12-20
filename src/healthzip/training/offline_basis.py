@@ -95,7 +95,7 @@ def session_with_basis(svc, session):
 
 
 def receipt_basis(svc, result):
-    if result["status"] != "saved":
+    if result.get("status") != "saved":
         return result
     event = svc.conn.execute(
         "SELECT entity_type FROM training_event WHERE user_id=? AND event_id=?",

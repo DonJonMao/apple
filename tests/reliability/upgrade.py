@@ -104,6 +104,7 @@ def upgrade(folder, root):
     from healthzip.db.repository import Repository
     from healthzip.db.workspace import inspect
     from healthzip.training import TrainingService
+    from healthzip.training.offline import inspect_training
     from healthzip.workflows.period_report import create_report, load_report
     from healthzip.workflows.report_objects import audit_bundle, reconstruct_report
     from tools.reliability_diagnostic import inspect_database
@@ -119,6 +120,9 @@ def upgrade(folder, root):
     restored = restore_database(backup_database(path, folder / "backup.db"), folder / "restore.db")
     interrupt_upgrade(path)
     with closing(Repository(path, read_only=True)) as old:
+        identities = [r[0] for r in old.rows("SELECT event_id FROM training_event ORDER BY rowid")]
+        for identity in identities:
+            assert inspect_training(old, {"event_id": identity})["status"] == "applied"
         cutoff = datetime.now(timezone.utc).isoformat()
         publication_snapshot(old, cutoff)
         children = []
@@ -131,6 +135,9 @@ def upgrade(folder, root):
         assert all(os.waitstatus_to_exitcode(os.waitpid(p, 0)[1]) == 0 for p in children)
         assert manifest(path) == before == manifest(restored)
         with closing(Repository(path)) as repo:
+            for identity in identities:
+                assert inspect_training(old, {"event_id": identity})["result"] == inspect_training(
+                    repo, {"event_id": identity})["result"]
             assert manifest(path) == before
             replayed = quick(repo)
             assert replayed["replayed"]
@@ -158,7 +165,13 @@ def upgrade(folder, root):
             future = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
             with patch.object(publication, "_clock", return_value=future):
                 svc.start_session("fast")
-            svc.start_session("corrected")
+            try:
+                svc.start_session("corrected")
+            except publication.PublicationPending as exc:
+                assert "发布时间待核" in str(exc)
+                assert repo.one("SELECT count(*) FROM strength_session WHERE name='corrected'")[0] == 1
+            else:
+                raise AssertionError("correction reported a publication before the clock recovered")
             for connection in (old, repo):
                 try:
                     publication_snapshot(connection, datetime.now(timezone.utc).isoformat())

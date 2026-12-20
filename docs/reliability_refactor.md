@@ -51,7 +51,10 @@ ingest_event 两个可空列留存来源流与核对依据。fact_publication �
 若选择器损坏，先保留选择器目录与所有候选库，停止旧进程，核对文件身份、历史水位和缺口，
 再用 `healthzip workspace-recover DB --timezone Asia/Tokyo` 明确恢复选择。
 `workspace-init` 只新建，已有库用 `workspace-activate`。新发布逐次持有独立标识，
-旧发布缺少的标识和真实确认时间不补造。时钟回拨应先排查真实时间，再按原请求查证。
+旧发布缺少的标识和真实确认时间不补造。时钟回拨后若复读 UTC 仍早于发布水位，
+保留首次观察、发布编号和业务记录，暂停严格历史判断。校时后重开电脑工作区，
+按原请求查证。确认只使用重新取得写锁后的时间，校时前的旧截止不会纳入这笔迟到记录。
+若先前时钟过快，需等可信时间追上原发布水位。不要为提前显示而改写历史。
 
 ## 兼容与复现
 
@@ -63,6 +66,9 @@ ingest_event 两个可空列留存来源流与核对依据。fact_publication �
   缺少可验证发布时间的旧依据不能用来断言训练发生在建议之后。相同截止的重印不代表新的跟进。
 - 旧手机先保存本地队列和请求编号，再配对原主或确认恢复差额。失去浏览器存储且从未发出的内容
   无法由电脑补回。复核主库代次、删除预览和前驱后再处理冲突，避免用新编号重输未确认请求。
+  重配时原队列与旧裁决存档，按恢复库实际回执重建冲突。缺少裁决时须重新选择，
+  原先选择保留电脑端的提议不会自动采纳。若旧版缺少依据，核对整场并保存原单。
+  恢复缺口须与原库或其他备份逐项核实，收起提示不会补写记录。
 
 在隔离 HOME 与临时目录执行。R14、R15 在下列命令中指修订 14、15 的源码根目录。
 OUT 为新目录，运行前创建 OUT 与 OUT/upgrade。各版本均使用合成输入。
@@ -78,6 +84,7 @@ python -m tests.reliability.body_publication "$R14"
 for case in calendar boundaries delayed; do python -m tests.reliability.body_trial "$case"; done
 python tests/source_upgrade_trial.py "$R15"
 python tests/training/mobile_matrix.py --output "$OUT/mobile" --legacy-root "$R15"
+python tests/training/mobile_recovery_browser.py --output "$OUT/recovery" --legacy-html "$OUT/mobile/legacy.html"
 ```
 
 盲测先在外部固定候选提交、树和参考模型摘要，再记录独立抽取的不同种子。

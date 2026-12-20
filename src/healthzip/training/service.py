@@ -16,6 +16,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from healthzip.copying import isolated_copy
+from healthzip.db.publication import check_training_receipt
 from healthzip.db.repository import connection_transaction
 
 from .history import TrainingHistory, child_signature, summarize
@@ -1995,6 +1996,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                     valid = valid and prior["base_revision"] == base_revision
                 if not valid:
                     raise TrainingError("event_id 已用于不同的结束训练请求")
+                check_training_receipt(self.conn, event_id)
                 return {**json.loads(prior["result_json"]), "replayed": True}
         changes = {
             "session_status": "completed",

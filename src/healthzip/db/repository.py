@@ -11,7 +11,12 @@ from typing import Any, Iterable, Optional, Union
 from healthzip.normalize import stable_fingerprint
 
 from . import revision16, workspace
-from .publication import PublicationConnection, check_publication_schema, migrate_publications
+from .publication import (
+    PublicationConnection,
+    check_publication_schema,
+    check_training_receipt,
+    migrate_publications,
+)
 from .source_writes import retire_incremental
 from .sync_receipts import ensure_sync_schema
 from .transactions import atomic_write, connection_transaction
@@ -1009,6 +1014,7 @@ class Repository:
                 if prior:
                     if prior["payload_hash"] != payload_hash:
                         raise ValueError("client_event_id was reused with different content")
+                    check_training_receipt(self.conn, request_key)
                     saved = json.loads(prior["result_json"])
                     return {**saved, "set_inserted": False, "session_inserted": False, "replayed": True}
             session_id, session_inserted = self.create_strength_session(
