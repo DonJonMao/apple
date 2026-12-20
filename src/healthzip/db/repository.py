@@ -10,6 +10,7 @@ from typing import Any, Iterable, Optional, Union
 
 from healthzip.normalize import stable_fingerprint
 
+from . import revision16, workspace
 from .publication import PublicationConnection, check_publication_schema, migrate_publications
 from .source_writes import retire_incremental
 from .sync_receipts import ensure_sync_schema
@@ -21,7 +22,7 @@ SCHEMA = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
 CURRENT_SCHEMA_VERSION = 5
 # Bump for any additive migration, including changes below schema version 5.
 # This marker is committed only after the complete migration succeeds.
-REPOSITORY_MIGRATION_REVISION = 15
+REPOSITORY_MIGRATION_REVISION = 16
 
 
 def _json(value: Any) -> str:
@@ -31,27 +32,55 @@ def _json(value: Any) -> str:
 
 
 class Repository:
-    def __init__(self, path: Union[str, Path], *, timeout: float = 30.0, read_only: bool = False):
-        self.path = Path(path)
+    def __init__(self, path: Union[str, Path], *, timeout: float = 30.0, read_only: bool = False,
+                 expected_activation=None, _switch=None):
+        self.path = Path(path).expanduser()
+        binding = None
+        if _switch is not None:
+            if (workspace._read(workspace.selector()) != _switch or _switch["state"] != "switching"
+                    or _switch["path"] != str(self.path.resolve())):
+                raise workspace.WorkspaceError("无效的启用请求")
+        elif not read_only:
+            binding = workspace.Binding(self.path, workspace.active())
         if not read_only:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        target = self.path.resolve().as_uri() + "?mode=ro" if read_only else str(self.path)
-        self.conn = sqlite3.connect(target, timeout=timeout, uri=read_only, factory=PublicationConnection)
+        existing = read_only or expected_activation or (binding and binding.state)
+        target = self.path.resolve().as_uri() + ("?mode=ro" if read_only else "?mode=rw") if existing else str(self.path)
+        self.conn = sqlite3.connect(target, timeout=timeout, uri=bool(existing), factory=PublicationConnection)
         self.conn.row_factory = sqlite3.Row
         try:
             from healthzip.training.history_candidates import register_history_functions
 
             self.conn.execute("PRAGMA foreign_keys=ON")
+            if not self.conn.execute("PRAGMA foreign_keys").fetchone()[0]:
+                raise RuntimeError("foreign_keys_disabled")
             register_history_functions(self.conn)
             current = self._schema_is_current()
             if current:
                 check_publication_schema(self.conn)
+                meta = revision16.verify(self.conn)
+                if binding and meta.get("selector") and not binding.state:
+                    raise workspace.WorkspaceError("受管副本尚未启用")
+                if binding:
+                    binding.verify(self.conn)
+                self.workspace_uuid, self.activation_id = meta["workspace_uuid"], meta["activation_id"]
+            elif binding and binding.state:
+                raise workspace.WorkspaceError("活动库修订不符，请核对副本")
+            if expected_activation and (not current or self.activation_id != expected_activation):
+                raise workspace.WorkspaceError("启用代次不符，请重新配对")
+            self.conn.binding = binding
             self.conn.publication_ready = current
             if read_only:
                 self.conn.execute("PRAGMA query_only=ON")
                 schema = self.one("SELECT value FROM schema_meta WHERE key='schema_version'")
                 if schema is None or int(schema[0]) != CURRENT_SCHEMA_VERSION:
                     raise ValueError("unsupported_read_only_schema")
+                if not current:
+                    revision = self.one("SELECT value FROM schema_meta WHERE key='repository_migration_revision'")
+                    if revision and int(revision[0]) >= 15:
+                        check_publication_schema(self.conn)
+                        self.conn.publication_ready = True
+                    self.workspace_uuid = self.activation_id = None
                 return
             if self.conn.execute("PRAGMA journal_mode").fetchone()[0].lower() != "wal":
                 self.conn.execute("PRAGMA journal_mode=WAL")
@@ -62,13 +91,18 @@ class Repository:
             # A concurrent opener may have completed the migration while this
             # connection waited for the writer. Recheck under the acquired lock.
             if not self._schema_is_current():
-                self._execute_schema(SCHEMA)
                 self._migrate_schema()
+                revision16.migrate(self.conn)
+                revision16.verify(self.conn)
+                if self.conn.execute("PRAGMA foreign_key_check").fetchone():
+                    raise ValueError("migration_foreign_key_failed")
                 self.conn.execute(
                     "INSERT OR REPLACE INTO schema_meta(key,value) VALUES('repository_migration_revision',?)",
                     (str(REPOSITORY_MIGRATION_REVISION),),
                 )
             check_publication_schema(self.conn)
+            meta = revision16.verify(self.conn)
+            self.workspace_uuid, self.activation_id = meta["workspace_uuid"], meta["activation_id"]
             self.conn.publication_ready = True
             self.conn.commit()
             self.conn.recover_publications()
@@ -113,16 +147,22 @@ class Repository:
         from healthzip.training.schema import migrate_training
         from healthzip.workflows.storage import migrate_workflows
 
+        if not self.conn.execute("SELECT 1 FROM sqlite_master WHERE name='schema_meta'").fetchone():
+            self._execute_schema(SCHEMA)
         existing = self.conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()
         if existing and int(existing[0]) > CURRENT_SCHEMA_VERSION:
             raise ValueError("database_schema_newer_than_application")
         prior = self.conn.execute("SELECT value FROM schema_meta WHERE key='repository_migration_revision'").fetchone()
+        if prior and prior[0] == "15" and existing and int(existing[0]) == CURRENT_SCHEMA_VERSION:
+            check_publication_schema(self.conn)
+            return
         if prior and prior[0] == "14" and existing and int(existing[0]) == CURRENT_SCHEMA_VERSION:
             # The prior release already completed all reconciliation. Do not
             # re-run Apple deduplication or alter any historical source rows.
             ensure_sync_schema(self.conn)
             migrate_publications(self.conn)
             return
+        self._execute_schema(SCHEMA)
         self._migrate_v2()
         migrate_training(self.conn)
         migrate_catalog(self.conn)

@@ -93,7 +93,7 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
         if path == "/training/offline":
-            repo = Repository(self.server.db_path)
+            repo = Repository(self.server.db_path, expected_activation=self.server.activation_id)
             try:
                 body = recorder_html(repo)
             finally:
@@ -119,7 +119,7 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
                 return
             from healthzip.training.catalog_media import local_media
 
-            repo = Repository(self.server.db_path)
+            repo = Repository(self.server.db_path, expected_activation=self.server.activation_id)
             try:
                 location, mime = local_media(repo.conn, path.rsplit("/", 1)[-1])
                 body = location.read_bytes()
@@ -138,7 +138,7 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
             if not self._authorized() or not self._training_origin_allowed():
                 self._respond(401, {"error": "unauthorized"})
                 return
-            repo = Repository(self.server.db_path)
+            repo = Repository(self.server.db_path, expected_activation=self.server.activation_id)
             try:
                 result = browser_bootstrap(repo)
                 if path.endswith("/catalog"):
@@ -206,7 +206,7 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
         source_name = (
             self.headers.get("X-HealthZip-Source", "phone_export").strip() or "phone_export"
         )
-        repo = Repository(self.server.db_path)
+        repo = Repository(self.server.db_path, expected_activation=self.server.activation_id)
         try:
             if path == "/v1/training/events":
                 result = apply_event_batch(
@@ -256,6 +256,9 @@ class HealthZipHTTPServer(ThreadingHTTPServer):
         token: str,
         max_body_bytes: int,
     ) -> None:
+        from contextlib import closing
+        with closing(Repository(db_path)) as target:
+            self.activation_id = target.activation_id
         super().__init__(server_address, _HealthZipHandler)
         self.db_path = db_path
         self.token = token

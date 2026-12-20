@@ -10,6 +10,7 @@ from typing import Any, List, Optional
 from healthzip.ai import explain_analysis
 from healthzip.analytics import all_analysis, persist_analysis
 from healthzip.config import DEFAULT_DB_PATH
+from healthzip.db import workspace
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.importers.apple_zip import inspect_zip
@@ -26,7 +27,7 @@ from healthzip.sync_server import serve
 
 
 def _repo(args: argparse.Namespace) -> Repository:
-    return Repository(args.db_path or DEFAULT_DB_PATH)
+    return Repository(args.db_path, expected_activation=args.activation)
 
 
 def _dump(data: Any) -> None:
@@ -37,8 +38,14 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="healthzip", description="本地 Apple Health ZIP 整理与分析工具"
     )
-    p.add_argument("--db-path", default=str(DEFAULT_DB_PATH), help="SQLite 路径")
+    p.add_argument("--db-path", help="SQLite 路径")
     sub = p.add_subparsers(dest="command", required=True)
+    for action in ("workspace-init", "workspace-activate"):
+        parser = sub.add_parser(action)
+        parser.add_argument("path")
+        parser.add_argument("--timezone", default="Asia/Shanghai")
+    sub.add_parser("workspace-resume").add_argument("direction", choices=["continue", "back"])
+    sub.add_parser("workspace-inspect").add_argument("path")
     s = sub.add_parser("inspect", help="仅检查 ZIP，不导入")
     s.add_argument("zip_path")
     s = sub.add_parser("import-apple", help="流式导入 Apple Health ZIP")
@@ -82,7 +89,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("analyze-v13", help="生成完整v1.3指标快照")
     s.add_argument("--window-days", type=int, default=30)
     s.add_argument("--cutoff-time")
-    s.add_argument("--timezone", default="Asia/Shanghai")
+    s.add_argument("--timezone")
     s.add_argument("--period", choices=["week", "month"], help="本地日历周/月；覆盖window-days")
     s.add_argument("--context-json", help="本地用户计划/研究协议JSON；不外发")
     s.add_argument("--output")
@@ -107,7 +114,19 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "workspace-resume":
+        _dump(workspace.activate(None, resume=args.direction))
+        return 0
+    if args.command == "workspace-inspect":
+        _dump(workspace.inspect(args.path))
+        return 0
+    if args.command in {"workspace-init", "workspace-activate"}:
+        _dump(workspace.activate(args.path, args.timezone, expected=(workspace.active() or {}).get("activation_id"),
+                                 create=args.command == "workspace-init"))
+        return 0
     if args.command in {"backup", "restore"}:
+        if args.command == "backup" and not args.db_path:
+            args.db_path = (workspace.active() or {}).get("path", DEFAULT_DB_PATH)
         from healthzip.db.backup import backup_database, restore_database
         func = backup_database if args.command == "backup" else restore_database
         print(func(args.db_path if args.command == "backup" else args.backup_path, args.output))
@@ -119,6 +138,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         from healthzip.training.exchange import preview_import
         _dump(preview_import(args.path))
         return 0
+    state = workspace.active()
+    if not state and not args.db_path:
+        candidates = workspace.candidates()
+        if len(candidates) != 1:
+            raise workspace.WorkspaceError("请先用 workspace-init 或 workspace-activate 明确选择主库")
+        state = workspace.activate(candidates[0])
+    args.db_path = args.db_path or state["path"]
+    args.activation = (state or {}).get("activation_id")
+    if args.command == "analyze-v13":
+        args.timezone = args.timezone or (state or {}).get("timezone", "Asia/Shanghai")
     if args.command == "serve":
         serve(
             args.db_path or DEFAULT_DB_PATH,
@@ -128,6 +157,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             max_body_bytes=max(1, args.max_body_mb) * 1024 * 1024,
         )
         return 0
+    if getattr(args, "output", None):
+        workspace.check_output(args.db_path, args.output)
     repo = _repo(args)
     try:
         if args.command == "analyze-v13":

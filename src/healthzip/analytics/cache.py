@@ -25,7 +25,8 @@ def revision_identity(repo, knowledge_root=".local/knowledge", *, dependencies=N
         # Trigger-maintained tokens are shared by every importing process. Include
         # every historical type of a revised record, so a type correction also
         # invalidates the page from which the record disappeared.
-        keys = {"schema_version", "repository_migration_revision", "temporal_query_projection"}
+        keys = {"schema_version", "repository_migration_revision", "temporal_query_projection",
+                "workspace_uuid", "activation_id"}
         for table, canonical in dependencies:
             keys.add("training_data_version" if table == "training" else f"source_domain:{table}:{canonical or '*'}")
         rows = dict(repo.conn.execute("SELECT key,value FROM schema_meta WHERE key IN ("

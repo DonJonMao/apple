@@ -24,9 +24,12 @@ def report_progress(key):
 
 def _owner(database, authority):
     """Bind a receipt to this local user, file instance, workspace and grant."""
+    from healthzip.db.workspace import active
+
+    generation = (active() or {}).get("activation_id")
     path = Path(database).resolve()
     stat = path.stat()
-    return _digest(("local", str(path), stat.st_dev, stat.st_ino, str(Path.cwd().resolve()), authority))
+    return _digest(("local", str(path), stat.st_dev, stat.st_ino, generation, str(Path.cwd().resolve()), authority))
 
 
 def request_scope(timezone_name, period, context_id, display_count=None, report_date=None,

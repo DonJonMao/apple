@@ -11,6 +11,7 @@ import streamlit as st
 
 from healthzip.ai.client import AIConfig
 from healthzip.config import DEFAULT_DB_PATH
+from healthzip.db import workspace as selection
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.importers.apple_zip import inspect_zip
@@ -181,7 +182,7 @@ def render_settings():
     section = st.radio("设置内容", ["基础资料", "导入与同步", "模型与资料库", "数据诊断"], horizontal=True, key="settings_section")
     if section == "基础资料":
         from healthzip.ui.basic_profile import render_basic_profile
-        repo = Repository(st.session_state["database_path"])
+        repo = Repository(st.session_state["database_path"], expected_activation=st.session_state.get("activation_id"))
         try:
             render_basic_profile(repo, st.session_state.get("analysis_timezone", "Asia/Shanghai"))
         finally:
@@ -194,7 +195,7 @@ def render_settings():
         return
     if section == "数据诊断":
         from healthzip.quality.coverage import inventory
-        repo = Repository(st.session_state["database_path"])
+        repo = Repository(st.session_state["database_path"], expected_activation=st.session_state.get("activation_id"))
         try:
             st.json(inventory(repo))
         finally:
@@ -206,20 +207,26 @@ def render_settings():
             from healthzip.ui.knowledge_page import render_knowledge
             render_knowledge()
         return
+    st.caption("保存工作区设置将启用所选副本或新建指定库。原库自动保全，未发送的手机草稿请单独导出。")
+    if Path(st.session_state["database_path"]).is_file():
+        st.json(selection.inspect(st.session_state["database_path"]), expanded=False)
     with st.form("workspace_settings"):
         database = st.text_input("SQLite 路径", st.session_state.get("database_path", str(DEFAULT_DB_PATH)))
         zone = st.text_input("分析时区", st.session_state.get("analysis_timezone", "Asia/Shanghai"))
         if st.form_submit_button("保存工作区设置", type="primary"):
             try:
                 ZoneInfo(zone)
-                with_repository = Repository(database)
-                with_repository.close()
-            except (ZoneInfoNotFoundError, ValueError, OSError, sqlite3.Error) as exc:
+                state = selection.activate(database, zone, expected=st.session_state.get("activation_id"),
+                                           create=not Path(database).exists())
+            except (ZoneInfoNotFoundError, ValueError, OSError, sqlite3.Error, selection.WorkspaceError) as exc:
                 st.error(f"设置未保存：{exc}")
             else:
                 from healthzip.ui.calendar_cards import clear_card
                 clear_card()
-                st.session_state["database_path"] = database
+                from healthzip.ui.health_explanation import set_network_consent
+                set_network_consent(False)
+                st.session_state["activation_id"] = state["activation_id"]
+                st.session_state["database_path"] = state["path"]
                 st.session_state["analysis_timezone"] = zone
                 st.success("工作区与时区已保存；浏览器训练草稿按工作区隔离。")
     st.write("导入与同步")
@@ -234,7 +241,7 @@ def render_settings():
     if submitted:
         results.pop("import", None)
         try:
-            repo = Repository(st.session_state["database_path"])
+            repo = Repository(st.session_state["database_path"], expected_activation=st.session_state.get("activation_id"))
             try:
                 with st.spinner("正在导入；保留原始来源与时间…"):
                     if uploaded_archive is not None:
@@ -257,7 +264,7 @@ def render_settings():
         import_summary(results["import"])
         if results["import"].get("status") != "failed":
             from healthzip.ui.weight_review import render_weight_review
-            repo = Repository(st.session_state["database_path"])
+            repo = Repository(st.session_state["database_path"], expected_activation=st.session_state.get("activation_id"))
             try:
                 zone_name = st.session_state.get("analysis_timezone", "Asia/Shanghai")
                 render_weight_review(repo, zone_name)
@@ -274,7 +281,7 @@ def render_settings():
         results.pop("sync", None)
         repo = None
         try:
-            repo = Repository(st.session_state["database_path"])
+            repo = Repository(st.session_state["database_path"], expected_activation=st.session_state.get("activation_id"))
             with st.spinner("正在检查增量文件…"):
                 results["sync"] = sync_folder(folder, repo, source_name=source or "phone_export",
                                               confirm_change=confirmation.strip() or None)

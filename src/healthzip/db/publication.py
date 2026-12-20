@@ -109,6 +109,7 @@ def _clock():
 
 def _publication_time(conn):
     now = _clock()
+    conn.observed = now
     us = _instant_microseconds(now)
     last = conn.execute("SELECT published_at,published_us FROM fact_publication "
                         "WHERE published_us IS NOT NULL ORDER BY published_us DESC LIMIT 1").fetchone()
@@ -125,12 +126,15 @@ def _confirm(conn, *, writer_held=False):
     try:
         if not writer_held:
             conn.execute("BEGIN IMMEDIATE")
+        conn.observed = None
         now, us = _publication_time(conn)
-        conn.execute("UPDATE fact_publication SET sealed=1,published_at=?,published_us=? "
-                     "WHERE published_us IS NULL", (now, us))
+        conn.execute("UPDATE fact_publication SET sealed=1,published_at=?,published_us=?,observed_at=? "
+                     "WHERE published_us IS NULL", (now, us, conn.observed))
         if conn.execute("SELECT 1 FROM fact_publication WHERE published_us IS NULL LIMIT 1").fetchone():
             raise sqlite3.IntegrityError("publication_confirmation_incomplete")
         sqlite3.Connection.commit(conn)
+        if conn.binding:
+            conn.binding.confirmed(conn)
     except BaseException as exc:
         conn.rollback()
         raise PublicationPending("记录已提交，可见时间尚未确认。请重新打开工作区核对，勿重复提交。") from exc
@@ -140,6 +144,50 @@ class PublicationConnection(sqlite3.Connection):
     """Own the physical commit, including connection context managers."""
 
     publication_ready = False
+    binding = None
+    _lock = None
+
+    def _release(self):
+        if self._lock:
+            guard, self._lock = self._lock, None
+            guard.__exit__(None, None, None)
+
+    def execute(self, sql, parameters=()):
+        # Includes explicit BEGINs and sqlite3's implicit DML transactions.
+        if self.binding and not self.in_transaction and self._lock is None and (
+                sql.lstrip().split(None, 1)[0].upper() in {"BEGIN", "INSERT", "REPLACE", "UPDATE", "DELETE"}):
+            guard = self.binding.hold()
+            guard.__enter__()
+            self._lock = guard
+            try:
+                if not sql.lstrip().upper().startswith("BEGIN"):
+                    super().execute("BEGIN IMMEDIATE")
+                    self.binding.verify(self)
+                else:
+                    result = super().execute(sql)
+                    self.binding.verify(self)
+                    return result
+            except BaseException:
+                self.rollback()
+                raise
+        return super().execute(sql, parameters)
+
+    def executemany(self, sql, parameters):
+        if self.binding and not self.in_transaction:
+            self.begin_write()
+        return super().executemany(sql, parameters)
+
+    def rollback(self):
+        try:
+            super().rollback()
+        finally:
+            self._release()
+
+    def close(self):
+        try:
+            super().close()
+        finally:
+            self._release()
 
     def begin_write(self, *, recover=True):
         """Acquire a fresh writer without pinning a half-published predecessor.
@@ -161,6 +209,7 @@ class PublicationConnection(sqlite3.Connection):
                     # own inputs, even when the predecessor can be recovered.
                     raise PublicationPending("签发期间有数据尚未确认，暂不能签发。请重新打开工作区。")
                 _confirm(self, writer_held=True)
+                self._release()
             except BaseException:
                 self.rollback()
                 raise
@@ -169,9 +218,23 @@ class PublicationConnection(sqlite3.Connection):
         if self.in_transaction:
             raise ValueError("publication_recovery_requires_committed_connection")
         if self.execute("SELECT 1 FROM fact_publication WHERE published_us IS NULL LIMIT 1").fetchone():
-            _confirm(self)
+            try:
+                _confirm(self)
+            finally:
+                self._release()
 
     def commit(self):
+        try:
+            if self.binding and self.in_transaction:
+                self.binding.verify(self)
+            self._commit()
+        except BaseException:
+            super().rollback()
+            raise
+        finally:
+            self._release()
+
+    def _commit(self):
         if not self.publication_ready or not self.in_transaction:
             return super().commit()
         staged = self.execute("SELECT 1 FROM fact_publication WHERE sealed=0").fetchone()
@@ -208,8 +271,28 @@ def check_publication_schema(conn):
         raise ValueError("incomplete_publication_schema:" + ",".join(sorted(expected - found)))
 
 
+def _check_clock(conn):
+    if conn.binding:
+        conn.binding.verify(conn)
+    if getattr(conn, "_has_observed_clock", None) is None:
+        conn._has_observed_clock = any(r[1] == "observed_at" for r in conn.execute(
+            "PRAGMA table_info(fact_publication)"))
+    if conn._has_observed_clock:
+        last = conn.execute("SELECT published_us FROM fact_publication WHERE observed_at IS NOT NULL "
+                            "ORDER BY sequence DESC LIMIT 1").fetchone()
+        if last and last[0] > _instant_microseconds(datetime.now(timezone.utc)) + 1_000_000:
+            raise PublicationPending("已存入、发布时间待核。系统时钟回拨，请校时后重试或查看原始记录。")
+
+
 def _installed(conn):
     if isinstance(conn, PublicationConnection):
+        if not conn.publication_ready and conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='fact_publication'"
+        ).fetchone():
+            check_publication_schema(conn)
+            conn.publication_ready = True
+        if conn.publication_ready:
+            _check_clock(conn)
         return conn.publication_ready
     return bool(conn.execute("SELECT 1 FROM sqlite_master WHERE name='fact_publication'").fetchone())
 

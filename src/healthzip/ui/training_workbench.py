@@ -37,11 +37,11 @@ _EXPLANATION_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="st
 _EXPLANATION_SLOTS = BoundedSemaphore(4)
 
 
-def _advice_worker(database, command, context):
+def _advice_worker(database, command, context, activation=None):
     from healthzip.ui.training_bridge import handle_command
 
     try:
-        with closing(Repository(database)) as repo:
+        with closing(Repository(database, expected_activation=activation)) as repo:
             receipt = handle_command(repo, command, context)
         return receipt, {key: context.get(key) for key in
             ("advice", "advice_dependencies", "advice_stale")}
@@ -83,27 +83,27 @@ def _start_advice(repo, command, state):
         context["timezone_name"] = context.get("timezone_name") or "Asia/Shanghai"
         context["workbench_before_start"] = True
         state["advice_job"] = {"started": time.monotonic(), "instance_id": target,
-            "future": _ADVICE_EXECUTOR.submit(_advice_worker, str(repo.path.resolve()), command, context)}
+            "future": _ADVICE_EXECUTOR.submit(_advice_worker, str(repo.path.resolve()), command, context, repo.activation_id)}
         state["advice_job_public"] = {"status": "running"}
         state.pop("advice", None)
     return {"id": command["id"], "action": "advice", "status": "saved", "data": {"queued": True}}
 
 
-def _explanation_worker(database, pending):
+def _explanation_worker(database, pending, activation=None):
     from healthzip.training.session_review import explain_live_review
 
     try:
-        with closing(Repository(database)) as repo:
+        with closing(Repository(database, expected_activation=activation)) as repo:
             return explain_live_review(repo, pending)
     finally:
         _EXPLANATION_SLOTS.release()
 
 
-def _review_worker(database, request, judgment_request=None):
+def _review_worker(database, request, judgment_request=None, activation=None):
     from healthzip.training.session_review import issue_live_review, issue_review
 
     try:
-        with closing(Repository(database)) as repo:
+        with closing(Repository(database, expected_activation=activation)) as repo:
             if not judgment_request:
                 return issue_review(repo, request)
             receipt, pending = issue_live_review(repo, request, judgment_request=judgment_request)
@@ -112,7 +112,7 @@ def _review_worker(database, request, judgment_request=None):
         if not _EXPLANATION_SLOTS.acquire(blocking=False):
             return {**receipt, "message": "可选解释服务繁忙，可先看本地记录。"}
         try:
-            worker = _EXPLANATION_EXECUTOR.submit(_explanation_worker, database, pending)
+            worker = _EXPLANATION_EXECUTOR.submit(_explanation_worker, database, pending, activation)
         except RuntimeError:
             _EXPLANATION_SLOTS.release()
             return {**receipt, "message": "可选解释服务已关闭，本地回顾已保留。"}
@@ -181,7 +181,7 @@ def _start_session_review(repo, command, state, session, review, *, refresh):
             context_id=state.get("context_id"), timezone_name=state.get("timezone_name") or "Asia/Shanghai",
             window_days=int(state.get("window_days") or 30), judgment_request=judgment)
         args = (str(repo.path.resolve()), request, judgment) if judgment else (str(repo.path.resolve()), request)
-        future = _REVIEW_EXECUTOR.submit(_review_worker, *args)
+        future = _REVIEW_EXECUTOR.submit(_review_worker, *args, activation=repo.activation_id)
     except (ValueError, KeyError, OSError, RuntimeError, sqlite3.Error):
         _REVIEW_SLOTS.release()
         message = "暂未生成训练前回顾。可重新核对本场，或继续记录。"
@@ -213,7 +213,7 @@ def _maybe_start_session_review(repo, state, snapshot):
 
 def _scope(repo):
     # An opaque per-database namespace, never the private filesystem path.
-    return hashlib.sha256(str(repo.path.resolve()).encode()).hexdigest()[:24]
+    return hashlib.sha256(f"{repo.path.resolve()}:{repo.workspace_uuid}:{repo.activation_id}".encode()).hexdigest()[:24]
 
 
 def open_recorded_session(repo, session_uuid):

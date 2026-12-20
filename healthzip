@@ -132,7 +132,9 @@ def _ensure_environment(*, install: bool = True) -> Path:
 
 
 def _cli(python: Path, config: Dict[str, Any], *args: str) -> List[str]:
-    return [str(python), "-m", "healthzip.cli", "--db-path", str(config["db_path"]), *args]
+    selected = Path.home() / ".healthzip" / "active.json"
+    path_args = [] if selected.exists() else ["--db-path", str(config["db_path"])]
+    return [str(python), "-m", "healthzip.cli", *path_args, *args]
 
 
 def setup() -> int:

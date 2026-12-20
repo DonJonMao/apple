@@ -5,6 +5,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(autouse=True)
+def private_home(tmp_path, monkeypatch):
+    """A managed workspace, including its lock and selector, belongs to one user."""
+    home = tmp_path / "private-home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+
+
 @pytest.fixture
 def fixture_zip():
     return ROOT / "fixtures" / "synthetic_apple_health_export.zip"

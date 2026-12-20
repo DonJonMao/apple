@@ -34,10 +34,15 @@ OWNERS = {
     },
     "db/publication.py": {
         ("_confirm", "UPDATE", "fact_publication"),
-        ("commit", "UPDATE", "fact_publication"),
+        ("_commit", "UPDATE", "fact_publication"),
         ("migrate_publications", "INSERT", "?"),
         ("migrate_publications", "INSERT", "fact_publication"),
         ("migrate_publications", "UPDATE", "fact_publication"),
+    },
+    "db/revision16.py": {
+        ("condition_version", "INSERT", "training_condition"),
+        ("migrate", "INSERT", "training_effect"),
+        ("legacy_identity", "INSERT", "legacy_identity"),
     },
     "db/repository.py": {
         ("backfill_activity_metadata", "UPDATE", "activity_summary"),

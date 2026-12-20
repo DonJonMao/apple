@@ -168,5 +168,8 @@ def render_report(
         "- 需要更多数据时只展示缺口，不生成强行结论。",
         "",
     ]
+    if repo is not None:
+        from healthzip.db.workspace import check_output
+        check_output(repo.path, output)
     output.write_text("\n".join(lines), encoding="utf-8")
     return output

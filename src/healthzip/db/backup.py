@@ -38,6 +38,12 @@ def _validate_snapshot(conn):
             training_event={"event_id", "entity_id", "action"},
             source_revision={"revision_id", "record_id", "available_at"},
         )
+    if revision >= 16:
+        from .revision16 import verify
+
+        verify(conn)
+        required["training_effect"] = {"kind", "identity", "revision", "event_id", "condition_version_id"}
+        required["training_condition"] = {"version_id", "user_id", "instance_id", "snapshot"}
     if revision >= 15:
         from .publication import _LEDGERS, check_publication_schema
 

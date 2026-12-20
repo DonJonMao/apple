@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import streamlit as st
 
 from healthzip.config import DEFAULT_DB_PATH
+from healthzip.db import workspace
 from healthzip.db.repository import Repository
 from healthzip.ui.navigation import PAGES, current_route, initialize_navigation
 from healthzip.ui.overview import render_overview
@@ -16,8 +17,32 @@ from healthzip.ui.theme import apply_theme, render_footer, render_header
 
 st.set_page_config(page_title="HealthZIP · 健康与训练", layout="wide", initial_sidebar_state="collapsed")
 apply_theme()
-st.session_state.setdefault("database_path", str(DEFAULT_DB_PATH))
-st.session_state.setdefault("analysis_timezone", "Asia/Shanghai")
+try:
+    selected = workspace.active()
+    if not selected:
+        options = workspace.candidates()
+        if len(options) > 1:
+            st.warning("发现多个工作区，请核对后选择。")
+            for candidate in options:
+                st.write(workspace.inspect(candidate))
+                if st.button(f"启用 {candidate}"):
+                    workspace.activate(candidate)
+                    st.rerun()
+            st.stop()
+        if options:
+            selected = workspace.activate(options[0])
+    if selected:
+        if st.session_state.setdefault("activation_id", selected["activation_id"]) != selected["activation_id"]:
+            raise workspace.WorkspaceError("此页属于先前工作区，请保留输入并重开。")
+        st.session_state["database_path"] = selected["path"]
+        st.session_state["analysis_timezone"] = selected["timezone"]
+    else:
+        st.session_state.setdefault("database_path", str(DEFAULT_DB_PATH))
+        st.session_state.setdefault("analysis_timezone", "Asia/Shanghai")
+except (workspace.WorkspaceError, sqlite3.Error, OSError, ValueError) as exc:
+    st.error(str(exc))
+    st.caption("已暂停写入。请保留旧库和未发队列。中断切换可用命令行 workspace-resume 继续或退回。")
+    st.stop()
 st.session_state.setdefault("analysis_window_days", 30)
 initialize_navigation()
 page = render_header(PAGES)
@@ -29,6 +54,16 @@ except (ZoneInfoNotFoundError, ValueError):
     if page != "设置":
         st.stop()
 
+if not selected and page != "设置" and not workspace.DEFAULT_DB_PATH.exists():
+    from pathlib import Path
+
+    if not Path(st.session_state["database_path"]).exists():
+        st.info("请先初始化本机工作区，或在设置的导入与同步中选择已有数据库。")
+        if st.button("初始化本机工作区"):
+            workspace.activate(DEFAULT_DB_PATH, create=True)
+            st.rerun()
+        st.stop()
+
 if page == "设置":
     from healthzip.ui.settings_page import render_settings
     render_settings()
@@ -36,7 +71,7 @@ else:
     started = perf_counter()
     repo = None
     try:
-        repo = Repository(st.session_state["database_path"])
+        repo = Repository(st.session_state["database_path"], expected_activation=st.session_state.get("activation_id"))
         if page == "总览":
             render_overview(repo, timezone_name=timezone_name)
         elif page == "训练":

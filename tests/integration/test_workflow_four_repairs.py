@@ -135,6 +135,13 @@ def test_real_report_page_can_review_training_created_after_cutoff(tmp_path, mon
     assert not app.exception and not app.error
     key = "workflow_run_" + str(repo.path.resolve()) + "_W4"
     old = load_run(repo, app.session_state[key])
+    # Workspace settings rotate the activation. A background writer must reconnect.
+    from healthzip.db.workspace import WorkspaceError
+    with pytest.raises(WorkspaceError):
+        add_current(svc, instance)
+    repo.close()
+    repo = Repository(repo.path)
+    svc = TrainingService(repo)
     current = add_current(svc, instance)
     app.run()
     app.selectbox(key="workflow_action_target").select(current["id"]).run()
@@ -248,6 +255,8 @@ def test_real_app_retired_selection_has_explicit_reconfirmation(tmp_path, monkey
     app.button(key="workflow_run").click().run()
     scope = str(repo.path.resolve())
     old = app.session_state["analysis_contexts"][scope]
+    repo.close()
+    repo = Repository(repo.path)
     if replacement:
         other = save_context(repo, {"population": "healthy_adults"}, replaces_context_id=old)
     else:

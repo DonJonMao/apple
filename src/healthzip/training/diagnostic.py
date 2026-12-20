@@ -23,6 +23,19 @@ def diagnose(conn):
             ),
         },
         "review": {
+            "unbound_legacy": records(
+                "SELECT id,fingerprint FROM strength_set WHERE set_uuid IS NULL"
+            ),
+            "missing_execution_time": records(
+                "SELECT id,set_uuid,revision,deleted_at FROM strength_set "
+                "WHERE completion_state IN ('completed','failed','aborted') "
+                "AND started_at IS NULL AND ended_at IS NULL"
+            ),
+            "divergent_conditions": records(
+                "SELECT s.set_uuid,s.revision,s.load_basis,e.id,e.condition_json,s.condition_json AS recorded "
+                "FROM strength_set s JOIN training_session_exercise e ON s.session_exercise_id=e.id "
+                "WHERE s.condition_json IS NOT e.condition_json OR s.user_id IS NOT e.user_id"
+            ),
             "hidden_children": records(
                 "SELECT s.session_uuid,r.set_uuid, r.revision, "
                 "julianday(r.available_at)>julianday(s.deleted_at) AS changed_after_deletion "

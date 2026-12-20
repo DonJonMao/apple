@@ -23,3 +23,27 @@
 三端脚本依赖的 load_report 需从 healthzip.workflows.period_report 导入。
 永久用例运行 `python -m pytest -q tests/reliability`。参考账本只依赖标准库，
 意图和期望由测试先构造，结果中的本机自增 ID 仅可用作查询索引。
+
+## 主库与修订 16
+
+选择器为当前系统用户的 `~/.healthzip/active.json`。初次使用可在页面初始化，或执行
+`healthzip workspace-init DB`。已有库先用 `healthzip workspace-inspect DB`
+与 `python tools/reliability_diagnostic.py DB` 查版本、发布时刻、未决项、场次及签发件。
+工作台和接收器停写后，执行 `healthzip --db-path DB backup PRE`、`healthzip restore PRE TRIAL`。
+恢复只产生新文件。在独立用户目录做迁移演练。核对后用
+`healthzip workspace-activate TRIAL --timezone Asia/Tokyo` 或在设置保存工作区来启用。
+工作台重开后需确认路径、时间及缺口，手机重新配对。保留旧设备待发原件和授权外的源文件，
+不要将其当作已在备份内。签发原件应逐 ID 和字节核对。外部用户目录不可由数据库备份恢复。
+
+切换之前在选择器目录保全可读的旧库和待升级目标。进程共享锁先于 SQLite 写锁，排他切换持久化
+准备记录，目标检查通过后赋新代次，最后替换选择器。中断后用 `healthzip workspace-resume continue`
+或 `healthzip workspace-resume back`，后者也重新分配代次。选择器或文件身份异常时须先保留现场。
+不能检测整个系统连同选择器一起被回滚，断网克隆库重新相遇按分叉人工核对。
+退回代码之前先在线备份升级后的全部库、另存新增记录和队列。只用旧程序打开 PRE 的恢复副本。
+以请求 ID、组 UUID、来源修订和签发件 ID 核对新增差额。旧程序无法表示的口径及待核内容须留在新库，
+可无损表达的记录经预览后单独导入，缺内容的摘要无法恢复原值，禁止调低修订号。
+
+修订 14 只补 15 的来源与发布表，然后和 15 一起做增量建表。training_condition 保存不可改的原条件，
+training_effect 用复合外键把组的具体修订绑定到条件，与事件共用发布凭据。老行只有迁移快照，
+没有伪造的旧事件。legacy_identity 分离旧指纹和新入口 UUID。旧版发布时刻未知仍为未知。
+ingest_event 两个可空列留存来源流与核对依据。fact_publication 增加实际采样时刻，单调边界另存。
