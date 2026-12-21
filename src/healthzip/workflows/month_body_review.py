@@ -6,6 +6,7 @@ from itertools import pairwise
 from healthzip.analytics.cross_target_report import _known_protocol
 from healthzip.analytics.report_observations import (
     exact_reserve,
+    exposure_eligible,
     load_label,
     shared_training_edges,
     sleep_coverage,
@@ -108,7 +109,7 @@ def sleep_gaps(points):
     """Do not infer an absent night when the actual barrier is eligibility or timing."""
     missing, later = [], []
     for p in points:
-        if p.get("sleep") or not p.get("comparison_eligible"):
+        if p.get("sleep") or not exposure_eligible(p):
             continue
         night = p.get("retrospective_sleep")
         if night and night["review_eligible"]:
@@ -370,7 +371,7 @@ def body_highlight(moving, candidates, focus, original, *, selection):
             if any("outcome_series_condition_or_protocol_unknown" in p.get("limitations", ()) for p in points):
                 return (f"{task_label(first)} 的执行协议尚未确认，保留实绩，无法作同条件的睡眠对照。",
                         [first["series_id"]])
-            if all(p.get("comparison_eligible") for p in points):
+            if all(exposure_eligible(p) for p in points):
                 dates = list(dict.fromkeys(day_label(p["date"]) for p in points))
                 when = "、".join(dates) if len(dates) <= 4 else f"本月 {len(dates)} 个训练日"
                 return f"{first['exercise']} {when} 都缺少可用的练前主睡眠。" + original, [first["series_id"]]

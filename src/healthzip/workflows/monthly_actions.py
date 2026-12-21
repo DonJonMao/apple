@@ -242,9 +242,25 @@ def _safety(alerts, points, text):
     return [dict(text=text, tracks=tracks, kind="safety")]
 
 
+def _work_point(record):
+    """Bind action and trajectory facts to the same task view used by the plot."""
+    if "eligibility" not in record:
+        return record
+    eligibility = record["eligibility"]
+    _require(
+        record["comparison_scope"] == "pre_training"
+        and record["comparison_eligible"] is eligibility["pre_training"] is False
+        and eligibility["reason"] == "repeated_session_instance"
+        and eligibility["reason"] in record["limitations"]
+        and not record["sleep"] and not record.get("retrospective_sleep"),
+        "exposure",
+    )
+    return {**record, "comparison_eligible": eligibility["work_set"], "comparison_scope": "work_set"}
+
+
 def _points(summary):
     return {
-        r["id"]: r
+        r["id"]: _work_point(r)
         for k in ("records", "reference_records", "stopped_sets")
         for r in summary.get(k, ())
     }

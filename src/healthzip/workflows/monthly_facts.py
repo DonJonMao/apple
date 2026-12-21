@@ -12,6 +12,7 @@ from healthzip.analytics.report_observations import exact_reserve, prior_work_un
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.science.semantics import flatten_record
 
+from .monthly_actions import _work_point
 from .report_attempts import restriction
 from .report_versions import GRAPH_VERSION, OBSERVATION_VERSION
 
@@ -48,7 +49,7 @@ def _source_id(row):
                 "exercise_position",
                 "prior_completed_work_sets",
             )
-        ]
+        ] + ([row["eligibility"]] if "eligibility" in row else [])
     )
 
 
@@ -118,6 +119,7 @@ class _Document:
                 require(p["id"] not in self.points, "overlap")
                 self.points[p["id"]] = p
         self.identities = {k: _source_id(v) for k, v in self.points.items()}
+        self.points = {k: _work_point(v) for k, v in self.points.items()}
         self.window = {
             k: summary["window"].get(k)
             for k in ("start", "end", "observed_end", "timezone", "cutoff_time")
@@ -700,6 +702,8 @@ class _Document:
                         "rir_interval",
                         "rir_qualifier",
                         "comparison_eligible",
+                        "comparison_scope",
+                        "eligibility",
                     )
                 ),
                 "mark",

@@ -1,5 +1,5 @@
 """Independent elapsed-week, within-week and nearest-actual comparisons."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import groupby
 from statistics import median
 
@@ -75,6 +75,7 @@ def bind_neighbors(rows, inventory, *, end=None):
     for track in tracks.values():
         track.sort(key=lambda p: instant(p["occurred_at"]))
         ambiguous = ambiguity(track)
+        visits = Counter(p["session_id"] for p in track)
         previous = []
         for _, members in groupby(track, key=lambda p: instant(p["occurred_at"])):
             group = list(members)
@@ -85,6 +86,9 @@ def bind_neighbors(rows, inventory, *, end=None):
                 if point["id"] in ambiguous:
                     point["comparison_eligible"] = False
                     point["limitations"] = sorted(set(point["limitations"]) | {ambiguous[point["id"]]})
+                elif visits[point["session_id"]] > 1:
+                    # Distinct tasks still share one pre-training exposure for this slot.
+                    point["exposure_exclusion"] = "repeated_session_instance"
                 point["previous_actual_ref"] = previous[0]["id"] if len(previous) == 1 else None
                 point["previous_actual_time"] = previous[0]["occurred_at"] if previous else None
                 if previous and point["id"] in interrupted:

@@ -15,6 +15,7 @@ from healthzip.analytics.display_format import (
 from healthzip.analytics.display_format import (
     rir_present as rir_present,
 )
+from healthzip.analytics.report_observations import comparison_fields
 from healthzip.analytics.sleep_selection import confirmation_time
 from healthzip.science.contracts import instant
 
@@ -422,7 +423,8 @@ def _record(p, display):
         "value", "unit", "load", "load_unit", "load_basis", "rir", "rir_interval", "rir_qualifier", "rest_seconds", "rest_recorded_method", "sleep",
         "physiology", "comparison_eligible", "limitations", "late_body", "retrospective_sleep", "mode", "phase", "source_event_id",
         "available_at", "condition", "quality", "pain_flag", "series_id")}, "display_exercise": display,
-        **{k: p[k] for k in ("previous_actual_ref", "previous_uncertain", "unclassified_sleep") if k in p}}
+        **{k: p[k] for k in ("previous_actual_ref", "previous_uncertain", "unclassified_sleep") if k in p},
+        **comparison_fields(p, scope="pre_training")}
 
 
 def _history_evidence(groups, records, evidence):
@@ -1200,7 +1202,8 @@ def observation_reference_lines(summary):
         status = restriction(p)
         lines.append(f"- {i} · {p['occurred_at']} · 原组 {p['id']} · 修订 {p['revision']} · {rest}"
                      + (f" · {status}" if status else "")
-                     + (" · 比较受限" if not p["comparison_eligible"] else ""))
+                     + (" · 同场重复，练前配对受限" if p.get("comparison_scope") == "pre_training"
+                        else " · 比较受限" if not p["comparison_eligible"] else ""))
         for obs in [*(p["sleep"] or []), *(p["physiology"] or [])]:
             refs = tuple(obs.get("record_refs") or [obs.get("record_ref")])
             sources.setdefault(refs, obs)

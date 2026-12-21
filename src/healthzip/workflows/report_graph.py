@@ -6,6 +6,7 @@ from os.path import commonprefix
 
 from healthzip.analytics.display_format import _parallel_values, outcome_unit_label, rir_label
 from healthzip.analytics.report_observations import (
+    comparison_fields,
     load_label,
     prior_work_unknown,
     sleep_coverage,
@@ -336,6 +337,7 @@ def _mark(point):
         )
     }
     row.update(
+        **comparison_fields(point, scope="work_set"),
         missing=missing_labels(point),
         side=(point.get("condition") or point).get("side"),
         equipment_instance_id=(point.get("condition") or point).get("equipment_instance_id"),

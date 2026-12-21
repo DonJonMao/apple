@@ -85,6 +85,24 @@ def ambiguity(points):
             for p in points if times[instant(p["occurred_at"])] > 1 or sessions[task(p)] > 1}
 
 
+def exposure_eligible(point):
+    """A repeat can retain its own physical series without gaining a sleep or body pair."""
+    return point.get("comparison_eligible", True) and not point.get("exposure_exclusion")
+
+
+def comparison_fields(point, *, scope):
+    """Keep the two signed views explicit wherever a task and exposure differ."""
+    if not (reason := point.get("exposure_exclusion")):
+        return {}
+    eligibility = {"work_set": point["comparison_eligible"],
+                   "pre_training": exposure_eligible(point), "reason": reason}
+    fields = {"eligibility": eligibility, "comparison_scope": scope,
+              "comparison_eligible": eligibility[scope]}
+    if scope == "pre_training":
+        fields["limitations"] = sorted({*point["limitations"], reason})
+    return fields
+
+
 def prior_work_unknown(*points):
     """Missing onset is not proof of equal prior work, even on two quick entries."""
     unknown = [p for p in points if "prior_completed_work_sets" in p and p["prior_completed_work_sets"] is None]
@@ -163,7 +181,7 @@ def _paired_changes(points, observations):
         if before["session_id"] == after["session_id"] or before["date"] == after["date"]:
             missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "same_day"})
             continue
-        if (not _connected(before, after) or not before.get("comparison_eligible", True) or not after.get("comparison_eligible", True)
+        if (not _connected(before, after) or not exposure_eligible(before) or not exposure_eligible(after)
                 or before["id"] in ambiguous or after["id"] in ambiguous
                 or before.get("value") is None or after.get("value") is None):
             missing.append({"from_ref": before["id"], "to_ref": after["id"], "reason": "conditions_not_eligible"})

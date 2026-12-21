@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from healthzip.science.contracts import Window, canonical_hash, finite, instant
 from healthzip.training.ontology import muscle_target_registry
 
+from .report_observations import exposure_eligible
 from .sleep_selection import confirmation_time
 
 VERSION = "muscle-judgment-facts-1.11.0"
@@ -207,7 +208,7 @@ def _apply_context(rows, sleep, context=(), body_revisions=None, body_series=())
     stream_days = {key: [day for day, _ in points] for key, points in streams.items()}
     physiology_cache, reference_cache, start_cache = {}, {}, {}
     for row in rows:
-        if row["comparison_eligible"]:
+        if exposure_eligible(row):
             key = row["id"], row["revision"]
             row["sleep"] = by_original.get(key)
             if row.get("phase") == "in_period" and key in review:
@@ -531,6 +532,8 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
             "planned_load", "planned_load_unit", "planned_load_basis", "interrupted_by_missing_slot",
             "retrospective_sleep", "unclassified_sleep", "planned_work_sets", "rest_planned", "rest_inferred",
             "stop_reason", "previous_actual_ref", "previous_actual_time", "previous_uncertain")
+    if any("exposure_exclusion" in row for row in rows):
+        fingerprint_fields += ("exposure_exclusion",)
     case = {"version": VERSION, "target_id": meta["target_id"], "target_label": meta["label_zh"], "scope": scope,
             "attribution": {"basis": sorted(bases),
                             "declarations": [unique[key] for key in sorted(unique)],
