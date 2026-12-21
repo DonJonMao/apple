@@ -1,6 +1,7 @@
 """Synthetic SQL and Streamlit coverage for the current Workout workspace."""
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -162,7 +163,7 @@ def test_unknown_activity_keeps_raw_metadata_and_inventory_reads_during_another_
 
 
 def _app(repo, timezone_name="Asia/Shanghai", *, start="2019-01-01T00:00:00+00:00",
-         cutoff="2035-01-01T00:00:00+00:00"):
+         cutoff="2035-01-01T00:00:00+00:00", end=None):
     from streamlit.testing.v1 import AppTest
 
     repo.conn.commit()
@@ -171,7 +172,8 @@ def _app(repo, timezone_name="Asia/Shanghai", *, start="2019-01-01T00:00:00+00:0
         "from healthzip.db.repository import Repository\n"
         "from healthzip.ui.workout_page import render_workouts\n"
         f"repo=Repository({str(repo.path)!r})\n"
-        f"render_workouts(repo, timezone_name={timezone_name!r}, window_start={start!r}, cutoff_time={cutoff!r})\n"
+        f"render_workouts(repo, timezone_name={timezone_name!r}, window_start={start!r}, "
+        f"window_end={end!r}, cutoff_time={cutoff!r})\n"
         "repo.close()", default_timeout=30,
     ).run()
 
@@ -217,3 +219,39 @@ def test_activity_window_uses_local_instant_boundaries_and_excludes_future(repo)
     details = next(item.value for item in app.dataframe if "运动类型" in item.value.columns)
     assert "2026-11-19" in details.iloc[0]["开始时间（本地）"]
     assert "2036" not in details.to_string()
+
+
+@pytest.mark.parametrize("zone,day", [
+    ("Asia/Shanghai", "2026-12-20"),
+    ("UTC", "2026-12-20"),
+    ("Asia/Kathmandu", "2026-11-09"),
+    ("America/New_York", "2026-03-08"),
+    ("America/New_York", "2026-11-01"),
+])
+def test_folded_workout_dates_only_include_days_touched_by_half_open_range(repo, zone, day):
+    local = datetime.fromisoformat(day).replace(tzinfo=ZoneInfo(zone))
+    first = local.astimezone(timezone.utc)
+    midnight = (local + timedelta(days=1)).astimezone(timezone.utc)
+    tick = timedelta(microseconds=1)
+    for name, when, minutes in [
+        ("before", first - tick, 1),
+        ("start", first, 2),
+        ("overnight", midnight - tick, 4),
+        ("next", midnight, 8),
+        ("later", midnight + tick, 16),
+    ]:
+        _workout(repo, name, when.isoformat(), duration=minutes * 60,
+                 end=(when + timedelta(minutes=minutes)).isoformat())
+    for end, count, minutes, last in [
+        (midnight + tick, 3, 14, (local.date() + timedelta(days=1)).isoformat()),
+        (midnight - tick, 1, 2, day),
+        (midnight, 2, 6, day),
+    ]:
+        app = _app(repo, zone, start=local.isoformat(), end=end.isoformat())
+        assert not app.exception
+        assert [m.value for m in app.metric[:2]] == [f"{count} 次", f"{minutes:.1f} 分钟"]
+        details, summary = [frame.value for frame in app.dataframe]
+        assert len(details) == count and details["记录时长（分钟）"].sum() == minutes
+        assert summary["运动次数"].tolist() == [count]
+        assert summary["记录时长（分钟）"].tolist() == [minutes]
+        assert summary["实际筛选日期"].tolist() == [f"{day} 至 {last}"]

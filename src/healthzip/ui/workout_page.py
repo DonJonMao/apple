@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 
 import streamlit as st
 
 from healthzip.analytics.workouts import _totals, scoped_workout_inventory, summarize_workouts
 from healthzip.db.apple_workouts import resolve_energy, resolve_measurement
+from healthzip.science.state import local_date_domain
 from healthzip.ui.body_pages import _cards, _empty, _window
 from healthzip.ui.calendar_cards import resolve_card, return_button
 
@@ -211,9 +211,8 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
         st.caption("时长使用原始记录，不根据起止时间补算。设备报告能量不等于真实代谢或全天总消耗（TEE）。")
         for limitation in scope.get("limitations", []):
             st.caption(limitation)
-        zone = ZoneInfo(timezone_name)
-        start = datetime.fromisoformat(scope["window_start"]).astimezone(zone).date()
-        end = datetime.fromisoformat(scope["window_end"]).astimezone(zone).date()
+        dates = local_date_domain(scope["window_start"], scope["window_end"], scope["timezone"])
+        start, end = date.fromisoformat(min(dates)), date.fromisoformat(max(dates))
         summary = summarize_workouts(rows, "week" if period == "week" else "month", start, end)
         st.dataframe([{"周期": item["period_label"],
                        "实际筛选日期": f"{item['selected_start']} 至 {item['selected_end']}",
