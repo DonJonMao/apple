@@ -26,11 +26,12 @@ from healthzip.science.state import (
     record_conditions,
     stream_key,
 )
+from healthzip.temporal import nights_from_facts
 
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
 from .v13 import metric_card
 
-SCOPE_VERSION = "body-workspace-scope-v3.3.0"
+SCOPE_VERSION = "body-workspace-scope-v3.4.0"
 _SPECS = {
     "心率": (("resting_heart_rate_bpm", "hrv_sdnn_ms", "heart_rate_bpm"), ("STATE-RHR", "STATE-SDNN")),
     "心率 / HRV": (("resting_heart_rate_bpm", "hrv_sdnn_ms", "heart_rate_bpm"), ("STATE-RHR", "STATE-SDNN")),
@@ -441,16 +442,8 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
                 output["heart"] = {"cards": [metric_card(metrics[identity]) for identity in metric_ids], **ordinary}
             elif workspace == "睡眠":
                 summary = metrics["REPORT-STATE-SUMMARY"]
-                output["sleep"] = {"card": metric_card(metrics["STATE-SLEEP-24H"]), "nights": [
-                    {"date": fact["date"], "sleep_hours": fact["value"] / 60,
-                     "series_id": fact.get("series_id"), "series_label": fact.get("series_label"),
-                     "source": fact.get("source_id"), "source_ids": fact.get("source_record_ids", []),
-                     "episode_complete": fact.get("episode_complete"), "episodes": fact.get("episodes", []),
-                     "observed_start": fact.get("event_start"), "observed_end": fact.get("event_end"),
-                     "n": fact.get("n"), "statistic_kind": fact.get("statistic_kind"),
-                     "algorithm_version": summary["algorithm_version"]}
-                    for fact in summary.get("daily_facts", [])
-                    if fact.get("series_id") == "observed_sleep_by_wake_date" and fact.get("value") is not None]}
+                output["sleep"] = {"card": metric_card(metrics["STATE-SLEEP-24H"]),
+                                   "nights": nights_from_facts(summary.get("daily_facts", []), summary["algorithm_version"])}
             elif "body_mass_kg" in canonical_types:
                 daily = metrics["BODY-MASS-DAILY"]
                 output["weight"] = {"card": metric_card(metrics["BODY-MASS-TREND"]), "daily": [

@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from healthzip.analysis_settings import baseline_length
 from healthzip.db.temporal_schema import current_source_rows, samples_as_of
 from healthzip.training.service import TrainingService
 
@@ -268,7 +269,7 @@ def analyze(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shang
         value["cache_policy"] = {"automatic_refresh_seconds": WORKSPACE_CACHE_SECONDS if not cutoff_time else None, "parameter_kind": "product_parameter",
                                  "revision_invalidated": True}
         return value
-    value = cached(repo, "canonical-current-training-1.8.0", arguments, compute,
+    value = cached(repo, "canonical-current-training-1.9.0", arguments, compute,
                    max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS) if use_cache and _strength_window is None else compute()
     if not include_training_longitudinal:
         return value
@@ -285,10 +286,10 @@ def analyze(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shang
             "data_hash": canonical_hash([value["data_hash"], profile["fact_id"]])}
 
 
-def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shanghai",
-            context=None, retrospective=False, period=None, window_start=None, window_end=None,
-            ordinary_task_metrics=None, _strength_window=None):
-    from healthzip.science import evaluate_all
+def analysis_window(window_days=30, *, cutoff_time=None, timezone_name="Asia/Shanghai",
+                    period=None, window_start=None, window_end=None):
+    """All rolling windows measure elapsed time. Calendar boundaries follow the workspace."""
+    from healthzip.science.contracts import Window, instant
 
     cutoff = datetime.fromisoformat(cutoff_time.replace("Z", "+00:00")) if cutoff_time else datetime.now(timezone.utc)
     if cutoff.tzinfo is None:
@@ -296,7 +297,6 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
     start = cutoff-timedelta(days=max(1, int(window_days)))
     end = cutoff
     if window_start is not None or window_end is not None:
-        from healthzip.science.contracts import instant
         if window_start is None or window_end is None or period:
             raise ValueError("explicit_window_requires_both_bounds_and_no_calendar_override")
         start, end = instant(window_start), instant(window_end)
@@ -312,6 +312,17 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
             end = start+timedelta(days=7)
         else:
             raise ValueError("unknown_calendar_period")
+    return Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
+
+
+def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shanghai",
+            context=None, retrospective=False, period=None, window_start=None, window_end=None,
+            ordinary_task_metrics=None, _strength_window=None):
+    from healthzip.science import evaluate_all
+
+    window = analysis_window(window_days, cutoff_time=cutoff_time, timezone_name=timezone_name,
+                             period=period, window_start=window_start, window_end=window_end)
+    start, end, cutoff = map(datetime.fromisoformat, (window.start, window.end, window.cutoff_time))
     # Calendar reports share the detail page's previous-period elapsed-time
     # comparison, while preserving an explicitly selected comparison interval.
     context = dict(context or {})
@@ -326,11 +337,10 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
         context["comparison_window"] = {"start": prior_start.isoformat(), "end": prior_end.isoformat()}
     # Sleep24h declares its separate elapsed-time lookback. The query also reads
     # completed personal-reference days before the requested evaluation window.
-    from healthzip.science.contracts import Window, select_as_of
+    from healthzip.science.contracts import select_as_of
     from healthzip.science.state import comparison_windows
-    window = Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
     comparison_bounds = comparison_windows(window,
-        previous=(context or {}).get("comparison_window"), baseline_days=(context or {}).get("baseline_days", 28))
+        previous=(context or {}).get("comparison_window"), baseline_days=baseline_length(context))
     query_start = min(start, cutoff - timedelta(hours=24),
                       *(datetime.fromisoformat(bound["start"]) for bound in comparison_bounds.values())) - timedelta(days=1)
     if context and context.get("baseline_window"):
@@ -437,7 +447,7 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
     return {"metrics": metrics, "joint_health_context": joint, "strength_tasks": list(strength_tasks.values()), "cutoff_time": cutoff.isoformat(), "window_start": start.isoformat(),
             "window_days": window_days, "reference_options": options, "reference_selection": selection_audit,
             "sleep_options": sleep_choices, "sleep_selection": sleep_audit,
-            "selection_context": {key: context[key] for key in ("reference_selection", "sleep_selection", "workflow_context_id", "source_filter") if context and key in context},
+            "selection_context": {key: context[key] for key in ("reference_selection", "sleep_selection", "workflow_context_id", "source_filter", "baseline_days", "baseline_window", "baseline_canonical_type") if context and key in context},
             "cutoff_mode": "explicit" if cutoff_time is not None else "auto",
             "window_end": end.isoformat(), "period": period, "timezone": timezone_name, "data_hash": data_hash,
             "data_version": inherited["data_version"], "algorithm_version": "healthzip-v1.8.0",

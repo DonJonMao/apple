@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Optional
 
+from healthzip.analysis_settings import baseline_length
 from healthzip.copying import isolated_copy as _clone_ordinary_reference_result
 from healthzip.normalize import TYPE_MAP, quantity_value
 
@@ -370,7 +371,7 @@ def evaluate(metric_id: str, records: Optional[list[dict]] = None, *, cutoff_tim
             value["mass_validity_version"] = "positive-mass-1"
     if metric_id in {"STATE-RHR", "STATE-SDNN", "REPORT-STATE-SUMMARY"}:
         options = {"previous": context.get("comparison_window"),
-                   "baseline_days": context.get("baseline_days", 28),
+                   "baseline_days": baseline_length(context),
                    "retrospective": context.get("retrospective", False)}
         value["comparison"] = (report_comparison(normalized, window, **options)
             if metric_id == "REPORT-STATE-SUMMARY" else physiology_comparison(

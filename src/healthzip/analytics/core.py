@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from healthzip.db.repository import Repository
 from healthzip.quality.coverage import readiness
 
-ALGORITHM_VERSION = "0.1.0"
+ALGORITHM_VERSION = "0.2.0"
 
 
 def _mad(values: list[float]) -> float:
@@ -131,105 +131,78 @@ def heart_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
     return {"cards": cards}
 
 
-def sleep_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
-    from healthzip.temporal import sleep_nights
+def sleep_analysis(repo: Repository, window_days: int = 30, *, timezone_name="Asia/Shanghai",
+                   cutoff_time=None) -> dict[str, Any]:
+    from healthzip.analytics.p1 import _observed_window
+    from healthzip.analytics.v13 import analysis_window
+    from healthzip.analytics.workspaces import analyze_workspace
 
-    end = date.today()
-    start = end - timedelta(days=max(1, int(window_days)) - 1)
-    values = sleep_nights(
-        [dict(r) for r in repo.rows("SELECT * FROM health_sample WHERE canonical_type='sleep_stage' "
-                                   "AND local_date BETWEEN ? AND ?",
-                                   ((start-timedelta(days=1)).isoformat(), (end+timedelta(days=1)).isoformat()))],
-        start.isoformat(), end.isoformat(),
-    )
-    status = (
-        "usable"
-        if len(values) >= 14
-        else ("provisional" if len(values) >= 3 else ("insufficient" if values else "not_imported"))
-    )
-    summary = (
-        f"已记录 {len(values)} 个夜晚，平均睡眠 {sum(x['sleep_hours'] for x in values) / len(values):.1f} 小时。"
-        if values
-        else "目前没有可用睡眠区间。"
-    )
+    window = analysis_window(window_days, cutoff_time=cutoff_time, timezone_name=timezone_name)
+    values = analyze_workspace(repo, "睡眠", window_days, timezone_name, window.cutoff_time,
+                               window_start=window.start, window_end=window.end)["sleep"]["nights"]
+    n = len({night["date"] for night in values})
+    streams = {night["source"] for night in values}
+    mean = sum(x["sleep_hours"] for x in values) / n if len(streams) == 1 else None
+    if mean is not None:
+        summary = f"已记录 {n} 个夜晚，平均睡眠 {mean:.1f} 小时。"
+        status = "usable" if n >= 14 else ("provisional" if n >= 3 else "insufficient")
+    elif values:
+        summary, status = f"已记录 {n} 个日期、{len(streams)} 个睡眠来源，分来源展示。", "partial"
+    else:
+        summary, status = "目前没有可用睡眠区间。", "not_imported"
     card = evidence_card(
-        "sleep_duration",
-        "睡眠时长与作息",
-        status,
-        summary,
-        window=(values[0]["date"] if values else None, values[-1]["date"] if values else None),
-        facts=[
-            {"metric": "sleep_nights", "value": len(values), "unit": "nights"},
-            {
-                "metric": "sleep_hours_mean",
-                "value": round(sum(x["sleep_hours"] for x in values) / len(values), 2)
-                if values
-                else None,
-                "unit": "h",
-            },
-        ],
-        limitations=["缺失夜晚不代表零睡眠。", "该模块不做临床睡眠诊断。"]
-        if values
-        else ["需要导入睡眠区间记录。"],
+        "sleep_duration", "睡眠时长与作息", status, summary,
+        facts=[{"metric": "sleep_nights", "value": n, "unit": "nights"},
+               {"metric": "sleep_hours_mean", "value": round(mean, 2) if mean is not None else None, "unit": "h"}],
+        limitations=["缺失夜晚不代表零睡眠。", "该模块不做临床睡眠诊断。"] if n else ["需要导入睡眠区间记录。"],
+        source_feature_ids=[ref for night in values for ref in night["source_ids"]],
         allowed_actions=["review_sleep_window", "continue_observation"],
     )
+    card["window"] = _observed_window(window)
     return {"card": card, "nights": values}
 
 
-def workout_analysis(repo: Repository, window_days: int = 30, *, _window=None) -> dict[str, Any]:
-    from healthzip.db.apple_intervals import visible_intervals
-    from healthzip.db.temporal_schema import samples_as_of
+def workout_analysis(repo: Repository, window_days: int = 30, *, timezone_name="Asia/Shanghai",
+                     cutoff_time=None, _window=None) -> dict[str, Any]:
+    from healthzip.analytics.p1 import _observed_window
+    from healthzip.analytics.v13 import analysis_window
+    from healthzip.analytics.workouts import calendar_workouts, duration_periods, duration_summary
 
-    if _window is None:
-        rows = visible_intervals([dict(r) for r in repo.rows("SELECT * FROM workout ORDER BY local_date")], repo.conn)
-    else:
-        from healthzip.analytics.workouts import completed_in_window
-        from healthzip.science.contracts import instant
-
-        rows = samples_as_of(repo, _window.cutoff_time, "workout",
-                             window_start=_window.start, window_end=_window.end)
-        rows = [r for r in rows if completed_in_window(
-            r, instant(_window.start), instant(_window.end), instant(_window.cutoff_time))]
-        for row in rows:
-            row["local_date"] = instant(row["start_utc"]).astimezone(ZoneInfo(_window.timezone)).date().isoformat()
-        rows.sort(key=lambda r: r["local_date"])
-    by_week: dict[str, dict[str, Any]] = {}
-    for r in rows:
-        try:
-            d = date.fromisoformat(r["local_date"])
-        except (ValueError, TypeError):
-            continue
-        monday = d - timedelta(days=d.weekday())
-        key = monday.isoformat()
-        item = by_week.setdefault(
-            key,
-            {"week": key, "sessions": 0, "duration_minutes": 0.0, "distance_m": 0.0, "types": {}},
-        )
-        item["sessions"] += 1
-        item["duration_minutes"] += float(r["duration_seconds"] or 0) / 60
-        item["distance_m"] += float(r["distance_value"] or 0)
-        item["types"][r["activity_type"]] = item["types"].get(r["activity_type"], 0) + 1
-    weeks = list(by_week.values())
+    window = _window or analysis_window(window_days, cutoff_time=cutoff_time, timezone_name=timezone_name)
+    inventory = calendar_workouts(repo, cutoff_time=window.cutoff_time,
+                                  window_start=window.start, window_end=window.end)
+    rows = [r for r in inventory if not r.get("count_exclusion_reason")]
+    pending = [r for r in inventory if r.get("count_exclusion_reason")]
+    days = duration_periods(rows, window.timezone, weekly=False)
+    weeks = duration_periods(rows, window.timezone, weekly=True)
+    total = duration_summary(rows)
     status = "usable" if len(weeks) >= 2 else ("provisional" if weeks else "not_imported")
+    summary = "目前没有训练会话记录。"
+    if rows:
+        minutes = total["duration_minutes"]
+        summary = f"已记录 {len(rows)} 次训练"
+        if total["missing_duration_count"]:
+            status = "partial"
+            summary += "，" + total["limitations"][0]
+            if minutes is not None:
+                summary += f"已知部分共 {minutes:.0f} 分钟。"
+        else:
+            summary += f"，共 {minutes:.0f} 分钟。"
+    if pending:
+        status = "partial"
+        summary = (summary if rows else "") + f"有 {len(pending)} 条运动记录待核，未计入。"
     card = evidence_card(
-        "workout_summary",
-        "训练频率与时长",
-        status,
-        f"已记录 {len(rows)} 次训练，共 {sum(x['duration_minutes'] for x in weeks):.0f} 分钟。"
-        if rows
-        else "目前没有训练会话记录。",
-        facts=[
-            {"metric": "workout_sessions", "value": len(rows), "unit": "sessions"},
-            {"metric": "weeks", "value": len(weeks), "unit": "weeks"},
-        ],
-        limitations=[
-            "不同运动类型不合并为无量纲健康分。",
-            "WorkoutStatistics 是摘要，不等于逐秒心率序列。",
-        ]
-        if rows
-        else ["需要导入 Workout 记录。"],
+        "workout_summary", "训练频率与时长", status, summary,
+        facts=[{"metric": "workout_sessions", "value": len(rows), "unit": "sessions"},
+               {"metric": "weeks", "value": len(weeks), "unit": "weeks"},
+               {"metric": "duration_minutes", "value": total["duration_minutes"], "unit": "min",
+                "n": total["known_duration_count"], "missing": total["missing_duration_count"]}],
+        source_feature_ids=total["source_ids"],
+        limitations=total["limitations"] + ["不同运动类型不合并为无量纲健康分。", "WorkoutStatistics 是摘要，不等于逐秒心率序列。"]
+        if rows or pending else ["需要导入 Workout 记录。"],
     )
-    return {"card": card, "weeks": weeks}
+    card["window"] = _observed_window(window)
+    return {"card": card, "weeks": weeks, "days": days, "pending": pending}
 
 
 def _theil_sen(points: list[tuple[int, float]]) -> Optional[float]:
@@ -311,44 +284,17 @@ def weight_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
     }
 
 
-def vo2_analysis(repo: Repository) -> dict[str, Any]:
-    rows = [
-        dict(r)
-        for r in repo.rows(
-            "SELECT local_date,normalized_value,source_name FROM health_sample WHERE canonical_type='vo2_max_ml_kg_min' AND normalized_value IS NOT NULL AND record_status='active' ORDER BY local_date"
-        )
-    ]
-    status = (
-        "usable"
-        if len(rows) >= 2
-        and (
-            date.fromisoformat(rows[-1]["local_date"]) - date.fromisoformat(rows[0]["local_date"])
-        ).days
-        >= 14
-        else ("provisional" if rows else "not_imported")
-    )
-    card = evidence_card(
-        "vo2_max_trend",
-        "有氧适能（Apple 估计值）",
-        status,
-        f"有 {len(rows)} 个估计点。" if rows else "目前没有 VO₂ max 估计记录。",
-        window=(rows[0]["local_date"] if rows else None, rows[-1]["local_date"] if rows else None),
-        facts=[
-            {
-                "metric": "vo2_max",
-                "value": rows[-1]["normalized_value"] if rows else None,
-                "unit": "mL/(kg·min)",
-                "n": len(rows),
-            }
-        ],
-        limitations=[
-            "这是 Apple 的估计值，不是气体分析仪实测。",
-            "不能把相对值变化简单归因于减重。",
-        ]
-        if rows
-        else ["需要符合条件的 Apple VO₂ max 估计点。"],
-    )
-    return {"card": card, "points": rows}
+def vo2_analysis(repo: Repository, window_days: int = 30, *, timezone_name="Asia/Shanghai",
+                 cutoff_time=None, _window=None) -> dict[str, Any]:
+    """Report individually sourced estimates in the same interval as the workspace."""
+    from healthzip.analytics.v13 import analysis_window
+    from healthzip.analytics.workspaces import _body_snapshot, _vo2_view
+    from healthzip.science.contracts import instant
+
+    window = _window or analysis_window(window_days, cutoff_time=cutoff_time, timezone_name=timezone_name)
+    first, last, cutoff = map(instant, (window.start, window.end, window.cutoff_time))
+    records, _ = _body_snapshot(repo, last, first, ("vo2_max_ml_kg_min",), visible_at=cutoff)
+    return _vo2_view(records, last, first, window.timezone, visible_at=cutoff)
 
 
 def strength_analysis(repo: Repository) -> dict[str, Any]:
@@ -434,7 +380,7 @@ def all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fal
     # The canonical analysis below must not initialize training after this
     # outer view has already frozen its input revision identity.
     TrainingService(repo)
-    return cached(repo, "complete_view-2", {"window_days": window_days, "include_periods": include_periods, "timezone": timezone_name, "context_id": context_id,
+    return cached(repo, "complete_view-3", {"window_days": window_days, "include_periods": include_periods, "timezone": timezone_name, "context_id": context_id,
                   "automatic_date": datetime.now(timezone.utc).astimezone(ZoneInfo(timezone_name)).date().isoformat()},
                   lambda: _all_analysis(repo, window_days, include_periods=include_periods, timezone_name=timezone_name, context_id=context_id),
                   max_age_seconds=WORKSPACE_CACHE_SECONDS)
@@ -464,7 +410,7 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
             "sleep": {},
             "workouts": workout_analysis(repo, window_days, _window=training["window"]),
             "weight": weight_analysis(repo, window_days),
-            "vo2": vo2_analysis(repo),
+            "vo2": vo2_analysis(repo, window_days, _window=training["window"]),
             "strength": {"groups": quality["series"], "series": quality["series"]},
             "nutrition": nutrition_analysis(repo),
             "cycle": cycle_analysis(repo),
@@ -498,12 +444,10 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
         output["workflow_reviews"] = review_analysis(repo, output["v13"])
         output["workflow_review_state"] = "computed_by_shared_core"
     metrics = output["v13"]["metrics"]
-    daily = metrics["REPORT-STATE-SUMMARY"].get("daily_facts", [])
-    output["sleep"]["nights"] = [{"date": x["date"], "sleep_hours": x["value"] / 60,
-        "series_id": x.get("series_id"), "series_label": x.get("series_label"),
-        "source": x.get("source_id"), "source_ids": x.get("source_record_ids", []),
-        "episode_complete": x.get("episode_complete"), "algorithm_version": metrics["REPORT-STATE-SUMMARY"]["algorithm_version"]}
-        for x in daily if x.get("series_id") == "observed_sleep_by_wake_date" and x.get("value") is not None]
+    from healthzip.temporal import nights_from_facts
+
+    summary = metrics["REPORT-STATE-SUMMARY"]
+    output["sleep"]["nights"] = nights_from_facts(summary.get("daily_facts", []), summary["algorithm_version"])
     output["weight"]["daily"] = [{"date": x["date"], "kg": x["value"], "source": source,
         "source_ids": x["source_ids"], "algorithm_version": metrics["BODY-MASS-DAILY"]["algorithm_version"]}
         for source, values in (metrics["BODY-MASS-DAILY"]["value"] or {}).items() for x in values]
@@ -581,7 +525,7 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
             day = row.get("date") or row.get("local_date")
             if not day or row.get(value_field) is None:
                 continue
-            source_ids = row.get("source_ids")
+            source_ids = row.get("metric_source_ids", {}).get(metric, row.get("source_ids"))
             if source_ids is None:
                 source_ids = [
                     f"strength_set:{source_id}" for source_id in (row.get("source_set_ids") or [])
@@ -590,21 +534,22 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
                     for source_id in (row.get("source_session_ids") or [])
                 ]
             source_ids = [str(source_id) for source_id in source_ids]
-            sample_count = row.get("sample_count")
-            if sample_count is None:
-                sample_count = len(row.get("source_set_ids") or row.get("source_ids") or []) or 1
+            if not source_ids:
+                continue
+            sample_count = row.get("sample_count", len(row.get("source_set_ids") or source_ids))
+            version = row.get("algorithm_version") or algorithm_version
             daily_rows.append(
                 (
-                    f"{key}_{day}_{algorithm_version}_{row.get('session_id', 'daily')}_{row.get('source', '')}",
+                    f"{key}_{day}_{version}_{row.get('session_id', 'daily')}_{row.get('source', '')}",
                     day,
                     metric,
                     row[value_field],
                     unit,
                     sample_count,
-                    quality_state,
+                    row.get("quality_state", quality_state),
                     day,
                     day,
-                    algorithm_version,
+                    version,
                     json.dumps(source_ids, ensure_ascii=False),
                     json.dumps(row.get("limitations") or [], ensure_ascii=False),
                     now,
@@ -613,13 +558,17 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
 
     save_daily(analysis.get("sleep", {}).get("nights", []), "sleep", "sleep_hours", "sleep_hours", "h")
     save_daily(analysis.get("weight", {}).get("daily", []), "weight", "body_mass", "kg", "kg")
-    save_daily(analysis.get("vo2", {}).get("points", []), "vo2", "vo2_max", "normalized_value", "mL/(kg·min)")
-    weeks = ({"date": week.get("week"), "duration_minutes": week.get("duration_minutes")}
-             for week in analysis.get("workouts", {}).get("weeks", []))
-    save_daily(weeks, "workout", "workout_duration", "duration_minutes", "min")
+    vo2 = analysis.get("vo2", {})
+    points = [{**point, "source_ids": [point["source_record_id"]], "source": point["source_record_id"]}
+              for point in vo2.get("points", []) if point.get("source_record_id")]
+    save_daily(points, "vo2", "vo2_max", "normalized_value", "mL/(kg·min)",
+               algorithm_version=vo2.get("metric", {}).get("algorithm_version", ALGORITHM_VERSION))
+    days = [{**day, "source_ids": day["duration_source_ids"]}
+            for day in analysis.get("workouts", {}).get("days", [])]
+    save_daily(days, "workout", "workout_duration", "duration_minutes", "min")
 
     body = analysis.get("body_state_strength", {}).get("card", {})
-    for metric, unit in (("sleep_hours", "h"), ("resting_heart_rate_bpm", "bpm"),
+    for metric, unit in (("resting_heart_rate_bpm", "bpm"),
                          ("hrv_sdnn_ms", "ms"), ("fatigue", "score"), ("soreness", "score")):
         save_daily(analysis.get("body_state", []), f"body_state_{metric}", metric, metric, unit,
                    algorithm_version=body.get("algorithm_version", p1.ALGORITHM_VERSION))

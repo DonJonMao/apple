@@ -7,7 +7,7 @@ energy or estimate true expenditure. Only current active records participate.
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -326,6 +326,7 @@ def _workout_observation(row, modality):
             "start_utc": row["start_utc"], "end_utc": row["end_utc"], "available_at": row["available_at"],
             "temporal_provenance": row["temporal_provenance"], "activity_type": row["activity_type"],
             "duration_seconds": duration, "raw_distance_value": raw_distance,
+            "pending_measurements": [r["field"] for r in reviews(row, None, read_only=True)],
             "raw_distance_unit": unit, "distance_m": distance,
             "pace": pace, "pace_unit": pace_unit, "speed_m_s": speed, "protocol": protocol,
             "quality": "partial" if reasons else "recorded", "reason_codes": reasons}
@@ -434,11 +435,15 @@ def build_activity_profiles(repo, *, cutoff_time, window_start, window_end, sour
             "exclusions": exclusions}
 
 
-def _totals(rows):
+def _duration_totals(rows):
     durations = [row["duration_seconds"] for row in rows if row["duration_seconds"] is not None]
-    energies = [row["energy_kcal"] for row in rows if row["energy_kcal"] is not None]
     return {"workout_count": len(rows), "duration_seconds": sum(durations) if durations else None,
-            "missing_duration_count": len(rows) - len(durations),
+            "missing_duration_count": len(rows) - len(durations)}
+
+
+def _totals(rows):
+    energies = [row["energy_kcal"] for row in rows if row["energy_kcal"] is not None]
+    return {**_duration_totals(rows),
             "energy_kcal": sum(energies) if energies else None,
             "missing_energy_count": len(rows) - len(energies),
             "suspected_duplicate_count": sum(row["suspected_duplicate"] for row in rows)}
@@ -475,3 +480,37 @@ def summarize_workouts(rows, period, start_date, end_date):
                         "partial_period": first < start_date or last > end_date, **_totals(group)})
     return {"rows": selected, "periods": periods, "totals": _totals(selected),
             "start_date": start_date, "end_date": end_date, "period": period}
+
+
+def duration_summary(rows):
+    totals = _duration_totals(rows)
+    seconds = totals["duration_seconds"]
+    missing = totals["missing_duration_count"]
+    pending = sum("duration" in r["pending_measurements"] for r in rows)
+    known = len(rows) - missing
+    limits = [f"时长不完整，已知 {known} 场、未知 {missing} 场（其中 {pending} 场待核）。"] if missing else []
+    return {"sessions": len(rows), "source_ids": [r["record_id"] for r in rows],
+            "source_revision_ids": [r["source_revision_id"] for r in rows],
+            "duration_source_ids": [r["record_id"] for r in rows if r["duration_seconds"] is not None],
+            "duration_minutes": seconds / 60 if seconds is not None else None,
+            "known_duration_count": known, "missing_duration_count": missing, "pending_duration_count": pending,
+            "quality_state": "partial" if missing else "provisional", "limitations": limits}
+
+
+def duration_periods(rows, timezone_name, *, weekly):
+    """Keep all original references and the actual duration contributors distinct."""
+    zone = ZoneInfo(timezone_name)
+    groups = defaultdict(list)
+    for row in rows:
+        day = instant(row["start_utc"]).astimezone(zone).date()
+        first, last = _period(day, "week")[:2] if weekly else (day, day)
+        groups[first, last].append(row)
+    result = []
+    for (first, last), group in sorted(groups.items()):
+        distances = [r["distance_m"] for r in group if r["distance_m"] is not None]
+        result.append({"week" if weekly else "date": str(first),
+                       "period_start": str(first), "period_end": str(last), "timezone": timezone_name,
+                       **duration_summary(group), "distance_m": sum(distances) if distances else None,
+                       "missing_distance_count": len(group) - len(distances),
+                       "types": dict(Counter(r["activity_type"] for r in group))})
+    return result

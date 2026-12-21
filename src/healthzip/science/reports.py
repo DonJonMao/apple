@@ -6,6 +6,8 @@ from collections import Counter, defaultdict
 from statistics import median, quantiles
 from zoneinfo import ZoneInfo
 
+from healthzip.analysis_settings import DEFAULT_BASELINE_DAYS
+
 from .contracts import Window, finite, instant, result, select_as_of
 from .energy import device_energy_days, energy_metric
 from .state import (
@@ -51,22 +53,8 @@ def _daily_metric_facts(rows, window, *, sleep_rows=None, comparison_only=False)
                               "event_end": max(r["_event_end"] for r in inputs),
                               "available_at": max(r.get("available_at", r["_event_end"]) or r["_event_end"] for r in inputs),
                               "source_record_ids": item["source_ids"]})
-    sleep = defaultdict(list)
-    for episode in observed_sleep_episodes(sleep_rows if sleep_rows is not None else rows, window):
-        sleep[(episode["source_id"], episode["date"])].append(episode)
-    for (key, day), episodes in sleep.items():
-        inputs = [identifier for episode in episodes for identifier in episode["source_record_ids"]]
-        intervals = [span for episode in episodes for span in episode["intervals"]]
-        daily.append({"metric_id": "sleep_observed_minutes_by_wake_date", "series_id": "observed_sleep_by_wake_date",
-            "series_label": "按观测事件结束日期汇总的睡眠（主睡眠／午睡未分类）", "date": day,
-            "value": sum(episode["value"] for episode in episodes), "unit": "min", "source_id": key,
-            "protocol_id": key, "protocol": episodes[0]["protocol"], "measurement_scale": "continuous",
-            "event_start": min(episode["event_start"] for episode in episodes),
-            "event_end": max(episode["event_end"] for episode in episodes),
-            "available_at": max((episode["available_at"] for episode in episodes if episode["available_at"]), default=None),
-            "support_local_dates": sorted(set().union(*(local_date_domain(span["start"], span["end"], window.timezone) for span in intervals))),
-            "source_record_ids": inputs, "source_ids": inputs, "n": sum(episode["n"] for episode in episodes),
-            "statistic_kind": "union_observed_sleep_minutes_by_event_end_date", "episodes": episodes, "episode_complete": False})
+    episodes = observed_sleep_episodes(sleep_rows if sleep_rows is not None else rows, window)
+    daily.extend(daily_sleep_facts(episodes, window))
     if comparison_only:
         return daily
     for row in rows:
@@ -81,6 +69,28 @@ def _daily_metric_facts(rows, window, *, sleep_rows=None, comparison_only=False)
     return daily
 
 
+def daily_sleep_facts(episodes, window):
+    """Aggregate connected observations only after assigning their wake dates."""
+    daily = []
+    sleep = defaultdict(list)
+    for episode in episodes:
+        sleep[(episode["source_id"], episode["date"])].append(episode)
+    for (key, day), episodes in sleep.items():
+        inputs = [identifier for episode in episodes for identifier in episode["source_record_ids"]]
+        intervals = [span for episode in episodes for span in episode["intervals"]]
+        daily.append({"metric_id": "sleep_observed_minutes_by_wake_date", "series_id": "observed_sleep_by_wake_date",
+            "series_label": "按观测事件结束日期汇总的睡眠（主睡眠／午睡未分类）", "date": day,
+            "value": sum(episode["value"] for episode in episodes), "unit": "min", "source_id": key,
+            "protocol_id": key, "protocol": episodes[0]["protocol"], "measurement_scale": "continuous",
+            "event_start": min(episode["event_start"] for episode in episodes),
+            "event_end": max(episode["event_end"] for episode in episodes),
+            "available_at": max((episode["available_at"] for episode in episodes if episode["available_at"]), default=None, key=instant),
+            "support_local_dates": sorted(set().union(*(local_date_domain(span["start"], span["end"], window.timezone) for span in intervals))),
+            "source_record_ids": inputs, "source_ids": inputs, "n": sum(episode["n"] for episode in episodes),
+            "statistic_kind": "union_observed_sleep_minutes_by_event_end_date", "episodes": episodes, "episode_complete": False})
+    return daily
+
+
 def visible_sleep_history(rows, window, *, retrospective=False):
     sleep = [row for row in rows if row.get("canonical_type") == "sleep_stage"]
     starts = [instant(row.get("event_start") or row.get("start_utc") or window.start) for row in sleep]
@@ -90,7 +100,7 @@ def visible_sleep_history(rows, window, *, retrospective=False):
     return selected
 
 
-def report_comparison(rows, window, *, previous=None, baseline_days=28, retrospective=False):
+def report_comparison(rows, window, *, previous=None, baseline_days=DEFAULT_BASELINE_DAYS, retrospective=False):
     bounds = comparison_windows(window, previous=previous, baseline_days=baseline_days)
     groups, units = defaultdict(dict), {}
     sleep = visible_sleep_history(rows, window, retrospective=retrospective)

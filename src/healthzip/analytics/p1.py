@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from healthzip.analytics.core import evidence_card
 from healthzip.temporal import instant, session_day, sleep_nights, visible
 
-ALGORITHM_VERSION = "p1-1.4.6"
+ALGORITHM_VERSION = "p1-1.4.7"
 DEFAULT_ZONE = "Asia/Shanghai"
 
 
@@ -262,6 +262,11 @@ def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None, timezo
             if row["record_kind"] not in ("health_sample", "subjective_log"):
                 continue
             at = instant(row["event_end"])
+            if row.get("canonical_type") == "sleep_stage":
+                # Join across the left boundary first. Only a completed
+                # episode can be assigned to the observed window.
+                records.append(row)
+                continue
             if not at or at >= last or (at < first and at.astimezone(zone).date() >= start):
                 continue
             target = records if row["record_kind"] == "health_sample" else subjective
@@ -294,10 +299,15 @@ def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None, timezo
         item = days[d.isoformat()]
         item.setdefault(typ, []).append(row["normalized_value"])
         item.setdefault("_protocols", set()).add((row.get("source_name"), row.get("device"), row.get("source_version")))
-        item.setdefault("source_ids", []).append(f"health_sample:{row['id']}")
-    for night in sleep_nights(records, lookback.isoformat() if lookback else None, end.isoformat() if end else None, cutoff_time, zone=zone):
-        days[night["date"]]["sleep_hours"] = night["sleep_hours"]
-        days[night["date"]].setdefault("source_ids", []).extend(night["source_ids"])
+        ref = f"health_sample:{row['id']}"
+        item.setdefault("source_ids", []).append(ref)
+        item.setdefault("metric_source_ids", {}).setdefault(typ, []).append(ref)
+    nights = sleep_nights(records, lookback.isoformat() if lookback else None, end.isoformat() if end else None,
+                          cutoff_time, zone=zone, observed=_window["window"] if _window is not None else None)
+    for night in nights:
+        item = days[night["date"]]
+        item.setdefault("_sleep", []).append({k: night[k] for k in ("source", "source_ids", "sleep_hours")})
+        item.setdefault("source_ids", []).extend(night["source_ids"])
     for row in subjective:
         d = _day(row.get("observed_at") or row.get("day"), timezone_name)
         if not d or (lookback and d < lookback) or (end and d > end):
@@ -307,18 +317,24 @@ def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None, timezo
         if cutoff_time and not visible(row, cutoff_time, event_key="observed_at"):
             continue
         item = days[d.isoformat()]
-        item.setdefault("source_ids", []).append(f"subjective_log:{row['id']}")
+        ref = f"subjective_log:{row['id']}"
+        item.setdefault("source_ids", []).append(ref)
         for k in ("energy_level", "fatigue", "soreness", "stress", "sleep_quality", "pain_level"):
             if row.get(k) is not None:
                 item[k] = row[k]
+                item.setdefault("metric_source_ids", {})[k] = [ref]
     output = []
     for day, raw in sorted(days.items()):
         item = {k: median(v) if isinstance(v, list) and k != "source_ids" else v for k, v in raw.items() if not k.startswith("_")}
         item["date"] = day
+        if sources := raw.get("_sleep"):
+            item["sleep_sources"] = sources
+            item["sleep_hours"] = sources[0]["sleep_hours"] if len(sources) == 1 else None
         item["protocol_status"] = "mixed_or_unknown" if len(raw.get("_protocols", set())) != 1 else "source_stream_only"
         prior = [x for x in output if 0 < (_day(day) - _day(x["date"])).days <= 28]
         for metric in ("sleep_hours", "fatigue", "soreness"):
-            baseline = [x[metric] for x in prior if x.get(metric) is not None]
+            baseline = [x[metric] for x in prior if x.get(metric) is not None and
+                        (metric != "sleep_hours" or (sources and x["sleep_sources"][0]["source"] == sources[0]["source"]))]
             if baseline and item.get(metric) is not None:
                 item[metric + "_baseline"] = median(baseline)
                 item[metric + "_deviation"] = item[metric] - median(baseline)

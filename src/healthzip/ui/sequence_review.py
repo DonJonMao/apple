@@ -1,8 +1,12 @@
 """Two-session exercise-order review, separate from the optional full analysis."""
 from __future__ import annotations
 
+from zoneinfo import ZoneInfo
+
 import streamlit as st
 
+from healthzip.science.contracts import instant
+from healthzip.temporal import session_day
 from healthzip.training.service import TrainingService
 from healthzip.ui.health_explanation import _digest, job_result, knowledge_clock, submit_job
 from healthzip.ui.training_bridge import LOAD_LABELS
@@ -63,14 +67,26 @@ def _render_result(result):
 def render_sequence_review(repo):
     st.markdown("**前置动作变化，后续表现是否不同**")
     svc = TrainingService(repo, initialize=False)
-    sessions = [row for row in svc.list_sessions(limit=200) if row.get("started_at")]
+    timezone_name = st.session_state.get("analysis_timezone", "Asia/Shanghai")
+    zone = ZoneInfo(timezone_name)
+    sessions = []
+    for row in svc.list_sessions():
+        if not row.get("session_uuid") or not row.get("started_at"):
+            continue
+        try:
+            sessions.append((instant(row["started_at"]), row))
+        except ValueError:
+            continue  # A calendar date alone cannot establish execution order.
+    sessions.sort(key=lambda pair: pair[0], reverse=True)
     if len(sessions) < 2:
         st.caption("至少需要两场有实际开始时间的训练，才能核对前后动作与表现变化。")
         return
-    labels = {row["session_uuid"]: f"{row['started_at'][:10]} · {row.get('name') or '训练'}" for row in sessions}
+    labels = {row["session_uuid"]: f"{session_day(row, zone)} · {row.get('name') or '训练'}"
+              for _, row in sessions}
     current_id = st.selectbox("本次训练", list(labels), format_func=labels.get, key="sequence_current")
     current = svc.get_session(current_id)
-    previous = [row for row in sessions if row["started_at"] < current["started_at"]]
+    start = instant(current["started_at"])
+    previous = [row for at, row in sessions if at < start]
     if not previous:
         st.caption("这场训练之前没有可比较的记录，请选择较晚的训练。")
         return
@@ -91,7 +107,6 @@ def render_sequence_review(repo):
     from healthzip.workflows.storage import report_context
     path = str(repo.path.resolve())
     version = revision_identity(repo, dependencies=[("training", None), ("health_sample", "sleep_stage")])
-    timezone_name = st.session_state.get("analysis_timezone", "Asia/Shanghai")
     context = st.session_state.get("analysis_contexts", {}).get(path)
     declaration = report_context(repo, context, None, "retrospective")
     identity = _digest([path, version, current_id, prior_id, preceding, target, include_evidence,
@@ -147,7 +162,6 @@ def render_exercise_progress(repo, catalog_id=None):
     """Read two selected actual instances from the same local exercise catalog."""
     from collections import Counter
     from datetime import datetime
-    from zoneinfo import ZoneInfo
 
     from healthzip.training.sequence_review import compare_work_sets
     from healthzip.ui.training_page import STOP_LABELS

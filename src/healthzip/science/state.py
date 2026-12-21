@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from statistics import median, quantiles, stdev
 from zoneinfo import ZoneInfo
 
+from healthzip.analysis_settings import DEFAULT_BASELINE_DAYS
 from healthzip.normalize import parse_apple_datetime, quantity_value
 
 from .contracts import Window, canonical_hash, finite, instant, result, select_as_of
@@ -17,7 +18,7 @@ ASLEEP = {"asleep", "asleepunspecified", "asleepcore", "asleepdeep", "asleeprem"
 
 
 PHYSIOLOGY_VERSION = "daily-physiology-2.0.0"
-SLEEP_VERSION = "sleep-connected-observations-2.1.0"
+SLEEP_VERSION = "sleep-connected-observations-2.2.0"
 
 
 def record_conditions(row):
@@ -118,8 +119,13 @@ def seconds(intervals: list[tuple]) -> float:
     return sum((end - start).total_seconds() for start, end in union(intervals))
 
 
+_SLEEP_STAGES = {"0": "inbed", "1": "asleepunspecified", "2": "awake", "3": "asleepcore",
+                 "4": "asleepdeep", "5": "asleeprem"}
+
+
 def stage(row: dict) -> str:
-    return str(row.get("stage", row.get("category_value", ""))).replace("HKCategoryValueSleepAnalysis", "").lower()
+    name = str(row.get("stage", row.get("category_value", ""))).replace("HKCategoryValueSleepAnalysis", "").lower()
+    return _SLEEP_STAGES.get(name, name)
 
 
 def sleep_intervals(rows: list[dict], start, end, context: dict, *, include_awake=False) -> tuple[list[dict], list[str]]:
@@ -367,7 +373,7 @@ def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
     return output
 
 
-def comparison_windows(window, *, previous=None, baseline_days=28):
+def comparison_windows(window, *, previous=None, baseline_days=DEFAULT_BASELINE_DAYS):
     """Viewing intervals, never medical minimum observation requirements."""
     zone = ZoneInfo(window.timezone)
     start, end = instant(window.start).astimezone(zone), min(instant(window.end), instant(window.cutoff_time)).astimezone(zone)
@@ -446,7 +452,7 @@ def comparison_from_daily(groups, bounds, cutoff_time, unit):
             "reference_policy": "complete_local_days_strictly_before_evaluation_window", "windows": bounds}
 
 
-def physiology_comparison(rows, canonical, window, *, previous=None, baseline_days=28, retrospective=False):
+def physiology_comparison(rows, canonical, window, *, previous=None, baseline_days=DEFAULT_BASELINE_DAYS, retrospective=False):
     bounds = comparison_windows(window, previous=previous, baseline_days=baseline_days)
     groups = defaultdict(dict)
     exclusions = {}

@@ -252,8 +252,12 @@ def _pulse(fact):
     if nights and not shared:
         if set(map(training_edge, nights)).isdisjoint(map(training_edge, pulse)):
             notes.append("两项记录来自不同训练对，无法判断是否共同变化。")
-        else:
+        elif len(set(map(training_edge, nights))) < len(nights):
+            notes.append("同一次对照有多条睡眠来源，无法合并判断。")
+        elif len(set(map(training_edge, pulse))) < len(pulse):
             notes.append("同一次对照有多条心率来源，无法合并判断。")
+        else:
+            notes.append("无法核对两端原组及其修订，未合并判断。")
     if shared:
         falling = [(s, p) for s, p in shared if s["outcome_after"] < s["outcome_before"]]
         shorter = [(s, p) for s, p in falling if s["body_after"] < s["body_before"]]

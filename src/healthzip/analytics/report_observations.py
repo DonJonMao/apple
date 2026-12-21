@@ -329,21 +329,26 @@ def sleep_coverage(item, *, monthly_brief=False):
 def training_edge(pair):
     """Directed original work sets and revisions, independent of the measured signal."""
     if "refs" in pair:
-        return tuple(zip(pair["refs"], pair["revisions"], strict=True))
-    return ((pair["from_ref"], pair.get("from_revision")), (pair["to_ref"], pair.get("to_revision")))
+        refs, revisions = pair["refs"], pair.get("revisions") or ()
+        if len(refs) != 2 or len(revisions) != 2:
+            return ()
+        return tuple(zip(refs, revisions, strict=True))
+    return ((pair.get("from_ref"), pair.get("from_revision")), (pair.get("to_ref"), pair.get("to_revision")))
 
 
 def shared_training_edges(sleep, pulse):
-    """Only one validated measurement per signal may describe a common transition."""
-    by_edge = defaultdict(list)
-    for measurement in pulse:
-        by_edge[training_edge(measurement)].append(measurement)
-    shared = []
-    for night in sleep:
-        edge = training_edge(night)
-        if len(by_edge[edge]) == 1 and all(ref and revision is not None for ref, revision in edge):
-            shared.append((night, by_edge[edge][0]))
-    return shared
+    """One measurement per signal on the same two directed, revision-bound originals."""
+    def unique(rows):
+        by_edge = {}
+        for measurement in rows:
+            edge = training_edge(measurement)
+            if (len(edge) == 2 and edge[0][0] != edge[1][0]
+                    and all(ref and revision is not None for ref, revision in edge)):
+                by_edge[edge] = measurement if edge not in by_edge else None
+        return by_edge
+
+    heart = unique(pulse)
+    return [(night, heart[edge]) for edge, night in unique(sleep).items() if night and heart.get(edge)]
 
 
 def has_joint_decline(body):

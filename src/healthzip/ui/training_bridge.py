@@ -510,10 +510,12 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
     if cached_catalog and (cached_catalog.get("data_version") != version
             or cached_catalog.get("catalog_version") != _catalog_version(svc)):
         state.pop("catalog", None)
-    if (state.get("calendar_dirty", True) or state.get("calendar_month") != month
+    scope = _scope(repo, svc.user_id)
+    calendar_scope = (scope, timezone_name, month)
+    if (state.get("calendar_dirty", True) or state.get("calendar_scope") != calendar_scope
             or state.get("calendar_version") != version):
         state["calendar"], state["calendar_version"] = _calendar_snapshot(svc, month, timezone_name)
-        state["calendar_month"] = month
+        state["calendar_scope"] = calendar_scope
         state["calendar_dirty"] = False
     if "regions" not in state or state.get("regions_catalog_version") != _catalog_version(svc):
         # Metadata only, without generating hundreds of media thumbnails/widgets.
@@ -554,7 +556,7 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
     state_file = (repo.conn.binding.state or {}).get("file") if repo.conn.binding else None
     draft_key = f"{repo.workspace_uuid}\0{state_file}\0{svc.user_id}"
     return {
-        "db_scope": _scope(repo, svc.user_id), "user_id": svc.user_id,
+        "db_scope": scope, "user_id": svc.user_id,
         "draft_scope": hashlib.sha256(draft_key.encode()).hexdigest()[:24] if state_file else None,
         "timezone": timezone_name, "timezone_name": timezone_name, "now": now.isoformat(),
         "today": today, "month": month, "selected_date": state["selected_date"],
