@@ -124,20 +124,34 @@ def test_lookup_distinguishes_first_late_and_incompatible_signatures(tmp_path):
             "本次适用的训练目标与前序不同，方向无法直接比较")
 
 
-def test_prior_supports_frozen_content_without_reading_projection(tmp_path):
+@pytest.mark.parametrize("period", ["week", "month"])
+def test_prior_supports_frozen_content_without_reading_projection(tmp_path, period):
     with closing(Repository(tmp_path / "training.sqlite3")) as repo:
         judgment = report_objects.save_object(repo, "muscle-judgment", _entry(comparison_scope="legacy-path-digest"))
         content = report_objects.save_object(repo, "frozen-report-references-1", {
             "muscle_judgments": [judgment], "multi_period": {"$frozen_object": "not-opened"}})
         legacy = {"storage_format": "frozen-report-references-1", "content_ref": content["$frozen_object"],
-                  "version": "joint-period-report-4.13.0", "report_id": "old-chest", "period": "month"}
+                  "version": "joint-period-report-4.13.0", "report_id": "old-chest", "period": period}
         repo.conn.execute("INSERT INTO joint_period_report VALUES (?,?,?,?,?)",
                           ("old-chest", "local", ISSUED, json.dumps(legacy), "# Original frozen bytes\n"))
         with publication_at(ISSUED):
             repo.conn.commit()
-        previous, _ = _prior_judgments(repo, [_entry(kind="pretraining", cutoff=LATER)], COMPARISON_SCOPE,
-                                      legacy_scope="legacy-path-digest")
-        assert previous[CHEST][1] == "old-chest"
+        # A readable legacy object does not attest a calendar month or its
+        # comparison options. The original weekly projection remains usable.
+        assert report_objects.read_object(repo, judgment)["target_id"] == CHEST
+        assert repo.one("SELECT markdown FROM joint_period_report WHERE report_id='old-chest'")[0] == "# Original frozen bytes\n"
+        current = [_entry(kind="pretraining", cutoff=LATER), _entry(target=BACK, cutoff=LATER)]
+        _save_report(repo, "other-target", _entry(target=BACK))
+        previous, gaps = _prior_judgments(repo, current, COMPARISON_SCOPE, legacy_scope="legacy-path-digest")
+        assert previous[BACK][1] == "other-target"
+        if period == "week":
+            assert previous[CHEST][1] == "old-chest"
+        else:
+            assert CHEST not in previous and gaps[CHEST] == {"status": "lookup_failed"}
+            _save_report(repo, "newer", _entry(cutoff="2026-11-27T18:00:00+08:00"),
+                         issued="2026-11-27T19:00:00+08:00")
+            previous, _ = _prior_judgments(repo, current, COMPARISON_SCOPE, legacy_scope="legacy-path-digest")
+            assert previous[CHEST][1] == "newer"
 
 
 def test_prior_uses_confirmed_publication_when_signature_precedes_cutoff(tmp_path):

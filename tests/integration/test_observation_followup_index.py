@@ -163,3 +163,28 @@ def test_observation_history_remains_independent_of_completed_model_preview_api(
         action, = case["observation_actions"]
         assert action["prior_observation"]["source_id"] == "earlier-observation"
         assert action["status"] == "observed_rise" and action["followup"]["before"] == 8
+
+
+@pytest.mark.parametrize("matching", [False, True])
+def test_unverified_month_cannot_hide_or_supply_an_unrelated_task(tmp_path, matching):
+    from healthzip.workflows.observation_followup import observation_entry_index
+
+    with closing(Repository(tmp_path / "gap.db")) as repo:
+        old = _observation_entry("completed")
+        _save_observation_review(repo, "first", old)
+        gap = observation_entry_index(old)
+        gap["cutoff_time"] = gap["observed_end"] = "2026-12-01T18:00:00+08:00"
+        if not matching:
+            gap["condition_keys"] = ["other-exercise"]
+        _insert(repo, "gap", {"period": "month", "observation_index": {"version": INDEX_VERSION, "entries": [gap]}})
+        with publication_at(HISTORY_ISSUED):
+            repo.conn.commit()
+        current = deepcopy(old)
+        current["scope"]["cutoff_time"] = "2026-12-03T18:00:00+08:00"
+        bind_observation_followups(repo, [current])
+        action, = current["observation_actions"]
+        if matching:
+            assert current["unverified_history"] and "prior_observation" not in action
+        else:
+            assert action["prior_observation"]["source_id"] == "first"
+            assert not current.get("unverified_history")

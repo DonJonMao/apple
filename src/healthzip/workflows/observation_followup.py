@@ -163,13 +163,13 @@ def prior_issues(repo, cutoff_time, mode, user_id="local"):
     return {"mode": mode, "revision": revision[0] if revision else None, "issues": result}
 
 
-def _stored_entries(repo, row, user_id):
+def _stored_entries(repo, row, user_id, *, scope_only):
     # Validate the entire projected index before yielding even its first entry.
     # Selection still requires verified_history and the original frozen member.
     if row["index_type"] not in (None, "null", "object"):
         return None
     index = json.loads(row["observation_index"] or "{}")
-    if index.get("version") != INDEX_VERSION:
+    if not scope_only and index.get("version") != INDEX_VERSION:
         return _legacy_report_indexes(repo, row["report_id"], user_id=user_id)
     entries = index.get("entries")
     if not isinstance(entries, list):
@@ -228,20 +228,19 @@ def _report_candidates(repo, *, user_id="local", basis=None):
             issue = basis["issues"].get(row["report_id"])
             if issue is None:
                 continue
-            if row["published_at"] is None or issue["eligibility"] == "unverified":
-                # A missing receipt is a gap. Silently skipping it would
-                # promote an older, potentially superseded question.
-                yield row["report_id"], _damaged_horizon(repo, row, user_id)
-                continue
+            # A legacy index can narrow a gap to its own conditions. It
+            # cannot confer eligibility or displace unrelated observations.
+            unverified = issue["eligibility"] == "unverified"
             try:
                 if row["receipt"]:
                     check_receipt(json.loads(row["receipt"]), row["report_id"], row["created_at"])
-                entries = _stored_entries(repo, row, user_id) if row["period"] else None
+                entries = (_stored_entries(repo, row, user_id, scope_only=unverified)
+                           if row["period"] and row["published_at"] else None)
                 if entries is not None:
                     entries = list(entries)
             except (ValueError, TypeError, KeyError):
                 entries = None
-            if entries is None or (row["history_cutoff"] is not None
+            if entries is None or (unverified and not entries) or (row["history_cutoff"] is not None
                                    and history_instant(row["history_cutoff"]) is None):
                 yield row["report_id"], _damaged_horizon(repo, row, user_id)
                 continue
@@ -249,7 +248,7 @@ def _report_candidates(repo, *, user_id="local", basis=None):
                 # Evidence can predate publication. Only a retrospective report
                 # may use an observation that had not yet been signed at cutoff.
                 yield row["report_id"], {**entry, "report_created_at": row["published_at"], "kind": row["period"],
-                                         "late": issue["eligibility"] == "late"}
+                                         "invalid_index": unverified, "late": issue["eligibility"] == "late"}
 
 
 def _published_questions(repo, identity, *, user_id, header=None):
@@ -505,7 +504,7 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
 
     def consider(kind, candidates):
         for identity, index in candidates:
-            if index.get("invalid_index"):
+            if index.get("invalid_index") and not index.get("target_id"):
                 # Use exactly the same business-time order as intact candidates.
                 # Physical insertion order cannot tell which gap supersedes a reissue.
                 cutoff = index["cutoff_time"]
@@ -538,6 +537,11 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                     task = number, key
                     index = source_index
                     if kind == "report":
+                        if index["invalid_index"] and not any(
+                            item.get("condition_key") == key for group in ("descriptive_facts", "observation_actions")
+                            for item in case.get(group, ())
+                        ):
+                            continue
                         work = last_work.get(task)
                         if work and index.get("report_created_at"):
                             issued_at = instant(index["report_created_at"])
@@ -547,7 +551,7 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                             if issued_at >= work and (horizon <= work or (issued_at >= end and not revision)):
                                 index = {**index, "context_only": True}
                         slots = publications.setdefault(task, {})
-                        if prefer(index, slots.get(index["kind"])):
+                        if not index["invalid_index"] and prefer(index, slots.get(index["kind"])):
                             slots[index["kind"]] = identity, index
                     incumbent = prior.get(task)
                     candidate = kind, identity, index
@@ -572,6 +576,8 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     members_read = {}
 
     def read_member(kind, identity, index):
+        if index.get("invalid_index"):
+            return None
         reference = kind, identity, index["target_id"]
         if reference not in members_read:
             try:

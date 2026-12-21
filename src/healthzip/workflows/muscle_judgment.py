@@ -126,9 +126,9 @@ def _report_judgment_previews(repo, cutoff, targets, user_id):
         kind = months.get(row["identity"])
         if kind == "custom":
             continue
-        if kind not in (None, "official", "partial"):
-            raise ValueError("frozen_report_history_unverified")
-        yield row
+        # A gap only displaces an older verdict for the same eligible
+        # target. Apply the normal publication, scope and horizon checks.
+        yield dict(row, unverified=kind not in (None, "official", "partial"))
 
 
 def _prior_detail(repo, row, entry, user_id):
@@ -136,6 +136,8 @@ def _prior_detail(repo, row, entry, user_id):
         from healthzip.training.session_review import read_judgment_member
 
         return read_judgment_member(repo, row["identity"], entry["target_id"], user_id=user_id)
+    if row["unverified"]:
+        return None
     from .report_integrity import verified_history
 
     header = verified_history(repo, row["identity"], user_id)

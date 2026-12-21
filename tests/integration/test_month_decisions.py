@@ -277,8 +277,8 @@ def test_legacy_custom_month_cannot_supply_model_comparison(seeded, monkeypatch)
                             "WHERE report_id=?", (rid,))
         assert prior_issues(db, NEXT, "strict")["issues"][rid]["eligibility"] == "unverified"
         assert dict(_report_candidates(db))[rid]["invalid_index"]
-        with pytest.raises(ValueError, match="history_unverified"):
-            list(muscle_judgment._report_judgment_previews(db, NEXT, [CHEST], "local"))
+        gap, = muscle_judgment._report_judgment_previews(db, NEXT, [CHEST], "local")
+        assert gap["unverified"] and gap["identity"] == rid
 
 
 def test_an_actual_workspace_switch_during_explanation_cannot_publish(seeded, tmp_path, monkeypatch):
