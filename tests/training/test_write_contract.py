@@ -110,3 +110,39 @@ def test_ui_never_writes_training_tables_or_inserts_children_directly():
                 assert not write.search(" ".join(node.value.split())), (path.name, node.lineno)
             if isinstance(node, ast.Attribute):
                 assert node.attr not in {"_insert_set", "_insert_exercise"}, (path.name, node.lineno)
+
+
+@pytest.mark.parametrize("where", ["actual", "planned"])
+def test_conversion_cannot_reinterpret_saved_values(opened, where):
+    svc, _, mid = opened
+    value = {"load_value": 60, "load_unit": "kg", **({"reps": 8} if where == "actual" else {"reps_min": 8})}
+    saved = svc.add_set(mid, **{where: value})
+    before = svc.get_session_exercise(mid)
+    with pytest.raises(TrainingError, match="另建动作"):
+        svc.update_condition(mid, {"load_basis": "plates_per_side_kg", "load_basis_confirmed": True},
+                             base_revision=1)
+    assert svc.get_session_exercise(mid) == before
+    assert svc.get_set(saved["id"])["load_basis"] == "external_total_kg"
+
+
+@pytest.mark.parametrize("extension", ["csv", "json"])
+def test_delete_empty_draft_then_change_basis_requires_restore_first(opened, tmp_path, extension):
+    from healthzip.training.exchange import export_training, import_training
+
+    svc, _, mid = opened
+    row = svc.add_set(mid, set_id="draft")
+    deleted = svc.delete_set(row["id"], base_revision=1)
+    side = {"load_basis": "plates_per_side_kg", "load_basis_confirmed": True}
+    with pytest.raises(TrainingError, match="撤销删除"):
+        svc.update_condition(mid, side, base_revision=1)
+    svc.undo_event(deleted["event_id"], base_revision=deleted["revision"])
+    changed = svc.update_condition(mid, side, base_revision=1)
+    assert changed["condition"] == changed["sets"][0]["condition"]
+    svc.edit_set("draft", {"completion_state": "completed", "reps": 8, "load_value": 20, "load_unit": "kg"},
+                 base_revision=changed["sets"][0]["revision"])
+    path = export_training(svc.repo, tmp_path / f"checked.{extension}")
+    with closing(Repository(tmp_path / "dest.db")) as db:
+        assert import_training(db, path)["new"] == 1
+        copied = TrainingService(db).get_set("draft")
+        assert copied["condition"] == changed["condition"]
+        assert copied["reps"] == 8 and float(copied["load_value"]) == 20

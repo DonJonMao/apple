@@ -150,3 +150,64 @@ def test_restored_session_plus_new_set_replays_and_stale_sibling_review(stores):
                        decision_basis=fresh["decision_basis"])
     assert not import_training(c.repo, restored)["conflicted"]
     assert facts(c) == {"first": 10, "sibling": 7} and not c.list_conflicts()
+
+
+@pytest.mark.parametrize("exclude", [None, "mine", "other"])
+@pytest.mark.parametrize("direct", [True, False])
+def test_parallel_second_sets_require_independent_confirmation(stores, exclude, direct):
+    a, b, c, send = stores
+    a.conn.backup(b.conn)
+    a.add_set("total", {**ACTUAL, "reps": 9, "ended_at": NEW}, set_id="mine")
+    b.add_set("total", {**ACTUAL, "reps": 5, "ended_at": NEW}, set_id="other")
+    dst = a if direct else c
+    if not direct:
+        assert import_training(dst.repo, send(a, "a"))["new"] == 2
+    path = send(b, "b")
+    assert preview_import(path, repo=dst.repo)["plan"][0]["parallel_sets"] == [
+        {"session_exercise_id": "total", "set_number": 2, "set_uuids": ["mine", "other"]}
+    ]
+    result = import_training(dst.repo, path)
+    assert result["new"] == 1 and result["conflicted"] == 2, result
+    assert not import_training(dst.repo, send(b, "retry", reverse=True))["new"]
+
+    def confirmed():
+        return {row["set_uuid"]: row["reps"] for row in dst.history_as_of(cutoff_time=CUTOFF)
+                if not row["conflicted"]}
+
+    assert facts(dst) == {"first": 8, "mine": 9, "other": 5}
+    assert confirmed() == {"first": 8}
+    records = {c["entity_id"]: c["id"] for c in dst.list_conflicts()}
+    assert set(records) == {"mine", "other"}
+    expected = {"first": 8}
+    for uid, reps in [("mine", 9), ("other", 5)]:
+        view = decision_state(dst, records[uid])
+        assert view["allowed_decisions"] == ["keep_current", "exclude_set"]
+        assert {row["set_uuid"] for row in view["related_changes"]} == {"mine", "other"}
+        result = dst.resolve_conflict(records[uid], choice="exclude_set" if uid == exclude else "keep_current",
+                                      decision_basis=view["decision_basis"])
+        if uid != exclude:
+            expected[uid] = reps
+        else:
+            assert result["undo_target"] and dst.get_set(uid)["deleted_at"]
+        assert confirmed() == expected
+    assert not dst.list_conflicts()
+    assert not import_training(dst.repo, path)["new"]
+    assert confirmed() == expected and not dst.list_conflicts()
+
+
+def test_last_snapshot_without_intermediate_session_delete_replays_once(stores):
+    a, b, c, send = stores
+    start = send(a, "start")
+    for target in (b, c):
+        assert import_training(target.repo, start)["new"] == 1
+    removed = a.delete_session("a", base_revision=1, expected_children=a.get_session("a")["child_digest"])
+    deleted = send(a, "deleted", reverse=True)
+    assert import_training(c.repo, deleted)["sessions_deleted"] == 1
+    a.undo_event(removed["event_id"], base_revision=2)
+    a.add_set("total", {**ACTUAL, "reps": 7, "ended_at": NEW}, set_id="added")
+    final = send(a, "final")
+    for target in (b, c):
+        receipt = import_training(target.repo, final)
+        assert receipt["new"] == 1 and not receipt["conflicted"] and not receipt["invalid"]
+        assert not import_training(target.repo, deleted)["sessions_deleted"]
+        assert facts(target) == {"first": 8, "added": 7} and not target.list_conflicts()

@@ -335,7 +335,11 @@ function observedBasis(operation,a,s=current(),end=state.outbox.length){
  return {record:observed(previous,target.offline_basis),exercise,origin};
 }
 function enqueue(operation,args){
- const prior=state.outbox.findLast(e=>scope(e)===state.active);
+ // New sets must retain insertion order, but an unrelated correction has no
+ // authority over their baseline. Already queued packets keep their original IDs.
+ const prior=state.outbox.findLast(e=>scope(e)===state.active&&(
+  !args.set_id||!['edit_set','delete_set','undo_event','resolve_conflict'].includes(e.operation)||
+  args.set_id===setKey(e)));
  const event={event_id:uuid(),operation,session_key:state.active,previous_event_id:prior?.event_id,
   arguments:JSON.parse(JSON.stringify({...args,expected_basis:observedBasis(operation,args)}))};
  state.outbox.push(event);
@@ -468,7 +472,7 @@ function saveDecision(row,patch,operation,args){
  }
 }
 function saveSet(instance,set,values,review=false){
- validateSet({...set.actual,...values},instance);
+ validateSet({...set.actual,...values},instance,set);
  if(set.review_before&&!confirm('电脑端已更新。原值 '+describe(set.review_before)+'，当前 '+describe(set.actual)+'。在当前记录上保存这些输入？'))return false;
  const changes=Object.fromEntries(Object.entries(values).filter(([key,v])=>!equivalent(v,baseValue(set,key),key)));
  if(!Object.keys(changes).length){say('本组未发生变化。');return false}
@@ -720,11 +724,14 @@ function readNumber(input,integer=false){
  if(input.validity.badInput)throw Error('请检查'+input.getAttribute('aria-label')+'的数字');
  return number(input.value,integer);
 }
-function isLocked(s){return state.conflicts.some(c=>sessionOf(c.current)?.uuid===s.uuid)}
-function validateSet(values,instance){
+function isLocked(s,row){
+ return state.conflicts.some(c=>sessionOf(c.current)?.uuid===s.uuid&&
+  (!row||!c.current?.set_uuid||c.current.set_uuid===row.uuid));
+}
+function validateSet(values,instance,row){
  const mode=instance.exercise.recording_mode,measure={repetitions:'reps',duration:'duration_s',distance:'distance_m'}[mode];
  if(closed(current()))throw Error('训练已结束，请复制到新训练。');
- if(isLocked(current()))throw Error('这场仍有冲突，请先核对同步状态。草稿已保留。');
+ if(isLocked(current(),row))throw Error('本组仍有冲突，请先核对同步状态。草稿已保留。');
  if(values.load_value!=null&&instance.condition.load_basis?.endsWith('_kg')&&!['kg','lb'].includes(values.load_unit))throw Error('重量口径请选择 kg 或 lb。');
  if(values.completion_state==='completed'&&!(values[measure]>0))throw Error('完成组须有正数完成量，失败可记录 0 并选择中止。');
 }
@@ -754,7 +761,7 @@ function renderInstance(root,s,instance){
   if(set.disputed)box.append(el('p','电脑端有未核对修改，以下数值不能当作确定实绩。',{class:'draft-note'}));
   if(set.deleted){
    box.append(el('p','已删除'));
-   if(!finished&&!set.disputed&&set.delete_event_id&&!isLocked(s))button(box,'撤销删除',()=>{
+   if(!finished&&!set.disputed&&set.delete_event_id&&!isLocked(s,set))button(box,'撤销删除',()=>{
     enqueue('undo_event',{original_event_id:set.delete_event_id,base_revision:set.revision});
     set.revision++;set.deleted=false;persist();render();
    });
@@ -889,6 +896,23 @@ function scope(event){
  return sessionOf(c?.current)?.uuid||state.sessions.find(s=>s.exercises.some(x=>
   x.id===a.session_exercise_id||x.sets.some(r=>r.uuid===a.set_id||a.original_event_id&&a.original_event_id===r.delete_event_id)))?.uuid;
 }
+function conflictChanges(box,c){
+ const labels={...fieldNames,pain_flag:'疼痛',quality_note:'动作质量备注',planned:'计划目标',deleted:'删除状态',
+  completion_state:'完成状态',feedback:'训练反馈',notes:'备注',started_at:'开始时间',ended_at:'结束时间',
+  rest_actual_s:'推算休息秒数',rest_derivation:'休息推算依据',session_status:'训练状态',warmup:'热身'};
+ function value(key,v){
+  if(v==null)return '未填';
+  if(['pain_flag','deleted','warmup','reference_set'].includes(key))return v?'是':'否';
+  if(key==='completion_state'||key==='session_status')return statuses[v]||String(v);
+  if(typeof v==='object')return JSON.stringify(v);
+  return displayValue(key,v);
+ }
+ if(c.preview_warning)box.append(el('p',c.preview_warning,{class:'error'}));
+ if(!c.differences)box.append(el('p','原始提议 '+JSON.stringify(c.proposed)));
+ for(const [key,[before,after]] of Object.entries(c.differences||{}))
+  box.append(el('p',(labels[key]||key)+' · '+value(key,before)+' → '+value(key,after)));
+ for(const item of c.related_changes||[])box.append(el('p','关联变更 '+JSON.stringify(item)));
+}
 function describe(row){
  if(row.session_uuid){
   return ['RPE '+(row.session_rpe??'未填'),row.duration_seconds==null?'未填时长':row.duration_seconds/60+' 分钟',row.feedback?.notes||'无文字反馈'].join(' · ');
@@ -909,7 +933,25 @@ function redirect(oldId,id,confirmed){
    if(ref?.after===oldId){if(confirmed)part[k]=confirmed;else ref.after=id}
  }
 }
-function head(e){return state.outbox.find(x=>scope(e)===scope(x))===e}
+function setKey(event){
+ if(event.operation==='undo_event')return event.review_set||state.sessions.find(s=>s.uuid===scope(event))?.exercises
+  .flatMap(x=>x.sets).find(r=>r.delete_event_id===event.arguments.original_event_id)?.uuid;
+ if(event.operation==='resolve_conflict')return state.conflicts.find(c=>c.conflict_id===event.arguments.conflict_id)?.current?.set_uuid;
+ return event.arguments.set_id;
+}
+function head(event){
+ const session=scope(event),row=setKey(event);
+ for(const e of state.outbox){
+  if(e===event)return true;
+  if(scope(e)!==session)continue;
+  // Only independent set operations may pass a disputed group. Session
+  // closure, structural edits and explicit predecessors retain FIFO order.
+  if(!row||event.previous_event_id===e.event_id||!setKey(e)||row===setKey(e)
+    ||!['edit_set','delete_set','undo_event'].includes(e.operation)
+    ||!['conflicted','review'].includes(e.delivery)&&!state.conflicts.some(c=>c.current?.set_uuid===setKey(e)))return false;
+ }
+ return false;
+}
 function withdraw(e,s){
  if(syncing||!head(e)||e.delivery!=='failed'||!e.current)return;
  const key=e.arguments.set_id,row=findSet(s,key);
@@ -949,28 +991,31 @@ function renderSync(){
  for(const c of state.conflicts){
   const box=el('article'),s=sessionOf(c.current),pending=state.outbox.some(e=>e.arguments.conflict_id===c.conflict_id);
   box.append(el('h3',(s?.name||'训练')+' · 核对'+(c.current?.session_uuid?'反馈':'本组记录')));
-  if(s)box.append(el('small',s.started_at.slice(0,16).replace('T',' ')+' · 后续修改暂停发送，其他训练仍可同步。'));
+  if(s)box.append(el('small',s.started_at.slice(0,16).replace('T',' ')+' · 相关修改与结束训练暂停发送，独立记录仍可同步。'));
   if(c.settled){
    box.append(el('p',c.error),el('p','电脑端已确认 '+describe(c.settled)));
    button(box,'按已确认的记录更新本机',()=>{
     state.outbox=state.outbox.filter(e=>e.event_id!==c.event_id);
     state.conflicts=state.conflicts.filter(x=>x!==c);
-    acceptRow(c.settled,true);persist();render();
+    acceptRow(c.settled,true,c.resolved_undo_target);
+    redirect(c.event_id,undefined,c.settled.offline_basis);
+    persist();render();
    });
    area.append(box);continue;
   }
-  if(!c.action||!c.candidate){
+  if(!c.action||(!c.candidate&&!c.preview_warning)){
    box.append(el('p','旧版冲突尚缺操作预览，请连接电脑重新核对。'));
    area.append(box);continue;
   }
+  conflictChanges(box,c);
   const deleting=c.action==='delete_set';
   const target=(c.current.exercise_name||'')+' 第 '+c.current.set_number+' 组';
   if(c.current.set_uuid)box.append(el('p',target+' · 电脑版本 '+c.current.revision));
   if(c.current.deleted_at&&!c.allowed_decisions.includes('apply_proposed'))
-   box.append(el('p','该组在电脑端已删除，不能直接改写。保留电脑端后，可在电脑端撤销删除再更正。原提议 '+describe(c.candidate)));
+   box.append(el('p','该组在电脑端已删除，不能直接改写。保留电脑端后，可在电脑端撤销删除再更正。原提议 '+JSON.stringify(c.proposed)));
   if(deleting)box.append(el('p','采纳将删除电脑端当前的 '+target+' · '+describe(c.current),{class:'error'}));
   for(const [choice,label] of [['keep_current','保留电脑端 '+describe(c.current)],
-    ['apply_proposed',deleting?'确认删除电脑端 '+target+' · '+describe(c.current):'采用本机 '+describe(c.candidate)]]){
+    ['apply_proposed',deleting?'确认删除电脑端 '+target+' · '+describe(c.current):'采用本机 '+(c.candidate?describe(c.candidate):'')]]){
    if(!c.allowed_decisions.includes(choice))continue;
    const control=button(box,label,()=>{
     if(syncing||state.outbox.some(e=>e.arguments.conflict_id===c.conflict_id))return;
@@ -1289,7 +1334,7 @@ function acceptReceipt(event,receipt){
    event.delivery='failed';event.error='接收器中的原始提案与本机不一致。请导出本机备份，切回原数据库核对。';
   }else if(decision&&c&&receipt.authoritative){
    archive(event,'stale');removeEvent(event);
-   if(receipt.resolved){c.settled=receipt.authoritative;c.error=receipt.error}
+   if(receipt.resolved){c.settled=receipt.authoritative;c.resolved_undo_target=receipt.resolved_undo_target;c.error=receipt.error}
    else Object.assign(c,preview(receipt),{error:receipt.error});
   }else{
    event.delivery='failed';event.error=receipt.error;event.current=receipt.current;
@@ -1302,7 +1347,7 @@ function acceptReceipt(event,receipt){
   return;
  }
  const result=receipt.result,row=receipt.authoritative||receipt.current||result;
- const undoTarget=result.revision===row.revision?receipt.undo_target:null;
+ const undoTarget=receipt.resolved_undo_target??(result.revision===row.revision?receipt.undo_target:null);
  if(decision||receipt.resolved){
   const conflictId=event.arguments.conflict_id||result.conflict_id;
   if(!row?.set_uuid&&!row?.session_uuid)throw Error('未收到确认记录，请更新电脑接收器后重试');
@@ -1311,7 +1356,7 @@ function acceptReceipt(event,receipt){
   state.outbox=state.outbox.filter(e=>e.event_id!==oldId);
   state.conflicts=state.conflicts.filter(x=>x.conflict_id!==conflictId);
   acceptRow(row,true,undoTarget);
-  redirect(oldId,event.event_id,row.offline_basis);
+  redirect(oldId,decision?event.event_id:undefined,row.offline_basis);
  }else{
   bindReceipt(event,result);removeEvent(event);
   if(['add_set','edit_set','delete_set','undo_event','start_session','update_session','end_session'].includes(event.operation))
@@ -1321,6 +1366,8 @@ function acceptReceipt(event,receipt){
 }
 function preview(receipt){
  return {current:receipt.authoritative,proposed:receipt.proposed,candidate:receipt.candidate,action:receipt.action,
+  differences:receipt.differences,preview_warning:receipt.preview_warning,related_changes:receipt.related_changes,
+  resolved_undo_target:receipt.resolved_undo_target,
   decision_basis:receipt.decision_basis,proposal_basis:receipt.proposal_basis,allowed_decisions:receipt.allowed_decisions};
 }
 function sync(){return withWriter(sendEvents)}
@@ -1332,14 +1379,15 @@ async function sendEvents(){
   configuration();
   if(!state.target&&!bindTarget(await request('/v1/training/bootstrap')))return;
   if(state.recovery)throw Error('电脑已换库，请先核对恢复记录。');
-  // Event order is FIFO within each session. A definite refusal in A must not strand B.
+  // Preserve each packet until a definite receipt. Only known independent changes can pass.
   while(true){
    const event=state.outbox.find(e=>{
     const key=scope(e);
     if(paused.has(key))return false;
-    if(['failed','held','conflicted','review'].includes(e.delivery)){paused.add(key);return false}
-    if(e.operation!=='resolve_conflict'&&state.conflicts.some(c=>sessionOf(c.current)?.uuid===key)){paused.add(key);return false}
-    return true;
+    if(['failed','held','conflicted','review'].includes(e.delivery))return false;
+    if(e.operation!=='resolve_conflict'&&state.conflicts.some(c=>sessionOf(c.current)?.uuid===key&&
+      (!setKey(e)||!c.current?.set_uuid||c.current.set_uuid===setKey(e))))return false;
+    return head(e);
    });
    if(!event)break;
    const key=scope(event);
@@ -1352,7 +1400,7 @@ async function sendEvents(){
     if(receipt?.event_id!==wire.event_id||!['applied','failed','conflicted','blocked','publication_pending','unknown'].includes(receipt.status))throw Error('接收器未返回匹配回执');
     checkWriter();
     acceptReceipt(event,receipt);
-    if(receipt.status!=='applied'&&!receipt.resolved)paused.add(key);
+    if(!['applied','conflicted'].includes(receipt.status)&&!receipt.resolved)paused.add(key);
     state.last_error=null;
    }catch(error){
     paused.add(key);state.last_error='写入结果未知。'+error.message;

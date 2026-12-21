@@ -612,6 +612,191 @@ def _reviewed_exposures(profiles, window):
             and (profile.get("direct_parent_set_ids") or profile.get("indirect_parent_set_ids"))]
 
 
+def common_context(strength, episodes, subjective, timezone_name, *, body=(), sessions=(),
+                   include_order_counterexamples=False):
+    """Each actual session's background is frozen once, with per-set references."""
+    from .display_format import action_key, rir_label, rir_present
+    from .training_performance import _rir_difference
+    zone = ZoneInfo(timezone_name)
+    sleep_by_day, fatigue_by_day, physiology_by_day = defaultdict(list), defaultdict(list), defaultdict(list)
+    for event in episodes:
+        sleep_by_day[event["date"]].append(event)
+    for row in subjective:
+        day = row.get("day")
+        if not day and row.get("observed_at"):
+            day = instant(row["observed_at"]).astimezone(zone).date().isoformat()
+        fatigue_by_day[day].append(row)
+    for series in body:
+        if series["metric"] not in {"resting_heart_rate_bpm", "hrv_sdnn_ms"}:
+            continue
+        for point in series["points"]:
+            for observation in point.get("observations", []):
+                physiology_by_day[point["date"]].append({**observation,
+                    "metric": series["metric"], "source_identity": series["source_identity"]})
+    session_rows = {s["id"]: s for s in sessions}
+    contexts, paired, unmatched, clues = {}, [], [], []
+
+    def known_before(observed_at, available_at, started):
+        if not observed_at or not available_at or not started:
+            return None
+        return instant(observed_at) <= instant(started) and instant(available_at) <= instant(started)
+
+    def session_context(point):
+        sid = point["session_id"]
+        if sid in contexts:
+            return contexts[sid]
+        session = session_rows.get(sid, {})
+        started = session.get("started_at") or point.get("training_started_at")
+        ended = session.get("ended_at")
+        day = instant(started).astimezone(zone).date().isoformat() if started else point["date"]
+        end_day = instant(ended).astimezone(zone).date().isoformat() if ended else day
+        source_events = defaultdict(list)
+        for event in sleep_by_day.get(day, []):
+            if started and instant(event["event_end"]) <= instant(started):
+                source_events[tuple(event["protocol"])].append({**event,
+                    "known_before_training": known_before(event["event_end"], event.get("available_at"), started)})
+        sleep = [{"source_identity": list(k), "events": v,
+            "classification": "observed_sleep_events_ended_before_training_not_confirmed_whole_night"}
+            for k, v in source_events.items()]
+        fatigue = [{"record_ref": r["id"], "value": r.get("fatigue"),
+            "observed_at": r.get("observed_at"), "available_at": r.get("available_at"),
+            "known_before_training": known_before(r.get("observed_at"), r.get("available_at"), started)}
+            for r in fatigue_by_day.get(day, [])]
+        physiology = []
+        for date in sorted({day, end_day}):
+            for obs in physiology_by_day.get(date, []):
+                at = obs.get("end") or obs.get("event_end")
+                physiology.append({**obs, "known_before_training": known_before(at, obs.get("available_at"), started),
+                    "timing": ("before_training" if at and started and instant(at) <= instant(started)
+                        else "after_training" if at and ended and instant(at) >= instant(ended)
+                        else "during_or_session_end_unknown")})
+        context = {"session_id": sid, "date": day, "training_started_at": started,
+            "training_ended_at": ended, "sleep": sleep, "physiology": physiology, "fatigue": fatigue}
+        contexts[sid] = context
+        if not sleep:
+            unmatched.append({"session_id": sid, "date": day,
+                "reason": "no_same_date_sleep_event_ended_before_known_training_start"})
+        return context
+
+    for series in strength:
+        for point in series["points"]:
+            ctx = session_context(point)
+            paired.append({"series_id": series["series_id"], "record_refs": point["record_refs"],
+                "date": point["date"], "session_id": point["session_id"], "session_context_ref": str(ctx["session_id"]),
+                "exercise_position": point.get("exercise_position"),
+                "prior_completed_work_sets": point.get("prior_completed_work_sets") if point.get("set_started_at") else None,
+                "prior_set_refs": point.get("prior_set_refs", []) if point.get("set_started_at") else []})
+        if series.get("measurement_mode", "repetitions") != "repetitions":
+            continue
+        contrasts = []
+        # Repeated instances within one visit cannot supply an endpoint.
+        # Keep a descriptive comparison of the two uniquely matched visits,
+        # without claiming they were adjacent actual attempts.
+        candidates = [(index, p) for index, p in enumerate(series["points"]) if series["condition_known"]
+                      and (p.get("comparison_eligible") or p.get("interrupted")
+                           or "ambiguous_time" in p.get("comparison_limitations", ()))]
+        for (i, a), (j, b) in zip(candidates, candidates[1:]):
+            if b.get("interrupted") or not all(p.get("comparison_eligible") and p.get("value") is not None for p in (a, b)):
+                continue
+            contrasts.append({"previous": a["record_refs"], "current": b["record_refs"],
+                **({"intervening_unpaired": True} if j > i + 1 else {}),
+                "session_id": b["session_id"], "previous_session_id": a["session_id"], "previous_date": a["date"], "date": b["date"],
+                "reps_change": b["value"] - a["value"],
+                "prior_work_sets_before": a.get("prior_completed_work_sets") if a.get("set_started_at") else None,
+                "prior_work_sets_now": b.get("prior_completed_work_sets") if b.get("set_started_at") else None,
+                "exercise_order_before": a.get("exercise_position"), "exercise_order_now": b.get("exercise_position"),
+                "rir_before": a["rir"], "rir_now": b["rir"],
+                "rir_before_label": rir_label(a), "rir_now_label": rir_label(b),
+                "rir_before_present": rir_present(a), "rir_now_present": rir_present(b),
+                "rir_change_bounds": dict(zip(("lower", "upper"), _rir_difference(a, b))),
+                "rir_comparison": "exact" if a["rir"] is not None and b["rir"] is not None else "bounded_cannot_compare_exactly" if rir_present(a) and rir_present(b) else "missing",
+                "prior_work_exercises_before": a.get("prior_work_exercises", []) if a.get("set_started_at") else [],
+                "prior_work_exercises_now": b.get("prior_work_exercises", []) if b.get("set_started_at") else []})
+        weak = [p for p in contrasts if p["reps_change"] < 0]
+        extra = [p for p in weak if p["prior_work_sets_before"] is not None
+                 and p["prior_work_sets_now"] is not None and p["prior_work_sets_now"] > p["prior_work_sets_before"]]
+        counter = [p for p in contrasts if p["reps_change"] >= 0 and p["prior_work_sets_before"] is not None
+                   and p["prior_work_sets_now"] is not None and p["prior_work_sets_now"] > p["prior_work_sets_before"]]
+        if weak or (include_order_counterexamples and contrasts):
+            clues.append({"series_id": series["series_id"], "action_key": action_key(series),
+                "fact_id": canonical_hash(["joint-observation-2", series["series_id"],
+                    [{key: value for key, value in pair.items() if key not in {"prior_work_exercises_before", "prior_work_exercises_now"}} for pair in contrasts]]),
+                "position": series["position"], "title": series["title"], "exercise": series["exercise"],
+                "contrasts": contrasts, "lower_count": len(weak), "contrast_count": len(contrasts),
+                "extra_prior_work_count": len(extra), "counterexample_count": len(counter),
+                "missing_rir_contrasts": sum(not p["rir_before_present"] or not p["rir_now_present"] for p in contrasts),
+                "support_dates": [p["date"] for p in extra], "counterexample_dates": [p["date"] for p in counter],
+                "summary": f"{series['exercise']}的 {len(contrasts)} 对同组位实记对照中，{len(weak)} 次次数较低；其中 {len(extra)} 次此前完成工作组更多，另有 {len(counter)} 次此前组数更多但次数未降低。记录线索不能确定原因。"})
+    lower_by_session = defaultdict(dict)
+    for clue in clues:
+        for contrast in clue["contrasts"]:
+            # Cross-order contrasts describe a change of context. They do
+            # not establish a same-task decline in the session summary.
+            if (contrast["reps_change"] < 0 and not contrast.get("intervening_unpaired")
+                    and contrast["exercise_order_before"] == contrast["exercise_order_now"]
+                    and contrast["prior_work_sets_before"] == contrast["prior_work_sets_now"]):
+                lower_by_session[contrast["session_id"]].setdefault(clue["exercise"], []).extend(contrast["current"])
+    patterns = [{"session_id": sid, "date": contexts[sid]["date"], "exercises": list(exercises),
+        "record_refs": [rid for ids in exercises.values() for rid in ids],
+        "scope": "multiple_exercises" if len(exercises) > 1 else "one_exercise",
+        "summary": f"{contexts[sid]['date']} 同一场中，{'、'.join(exercises)}的同负荷原组位次数低于各自上次；其他动作没有相同结论时不扩展为全身回落。"}
+        for sid, exercises in lower_by_session.items()]
+    grouped = defaultdict(list)
+    for clue in clues:
+        # Merge only the same actual session pairs and identical observed pattern.
+        signature = [(p["previous_session_id"], p["session_id"], p["reps_change"],
+            p["prior_work_sets_before"], p["prior_work_sets_now"], p["rir_before_label"], p["rir_now_label"]) for p in clue["contrasts"]]
+        # Prior counts include earlier groups within the same action: constant
+        # offsets do not change whether preceding work increased between sessions.
+        normalized = [(a, b, c, None if d is None or e is None else e-d, f, g) for a, b, c, d, e, f, g in signature]
+        if include_order_counterexamples:
+            normalized = [(value, pair["exercise_order_before"], pair["exercise_order_now"])
+                          for value, pair in zip(normalized, clue["contrasts"])]
+        if any(p.get("intervening_unpaired") for p in clue["contrasts"]):
+            normalized = [(value, p.get("intervening_unpaired", False))
+                          for value, p in zip(normalized, clue["contrasts"])]
+        grouped[(clue["action_key"], canonical_hash(normalized))].append(clue)
+    grouped_clues = []
+    for members in grouped.values():
+        members.sort(key=lambda clue: clue["position"])
+        first = members[0]
+        merged = {**first, "series_ids": [clue["series_id"] for clue in members],
+            "positions": [clue["position"] for clue in members],
+            "fact_id": canonical_hash(["joint-observation-group-2", sorted(clue["fact_id"] for clue in members)])}
+        # A group still counts actual adjacent session pairs, never set positions.
+        merged["contrasts"] = [{**pair,
+            "previous": [ref for member in members for ref in member["contrasts"][i]["previous"]],
+            "current": [ref for member in members for ref in member["contrasts"][i]["current"]]}
+            for i, pair in enumerate(first["contrasts"])]
+        positions = "、".join(str(clue["position"]) for clue in members)
+        prior_scope = "、".join(sorted({name for pair in first["contrasts"] for field in ("prior_work_exercises_before", "prior_work_exercises_now") for name in pair.get(field, [])})) or "动作范围未记录"
+        merged["prior_work_scope"] = prior_scope
+        pairing = ("可配对场次（中间有重复实例，不能连成走势）"
+                   if any(p.get("intervening_unpaired") for p in merged["contrasts"]) else "相邻实际场次")
+        merged["summary"] = (f"{first['exercise']}（同负荷原第 {positions} 组）的 {first['contrast_count']} 对{pairing}中，"
+            f"{first['lower_count']} 场这些组位均次数较低；其中 {first['extra_prior_work_count']} 场此前完成工作组更多，"
+            f"另有 {first['counterexample_count']} 场此前组数更多但次数未降低。"
+            f"此前工作组范围：{prior_scope}；统计该组开始前全场已完成的工作组，含本动作较早组。原组引用见明细；记录线索不能确定原因。")
+        grouped_clues.append(merged)
+    source_coverage = []
+    for metric, identity in sorted({(obs["metric"], tuple(obs["source_identity"])) for ctx in contexts.values() for obs in ctx["physiology"]}, key=str):
+        matched = [ctx for ctx in contexts.values() if any(o["metric"] == metric and tuple(o["source_identity"]) == identity for o in ctx["physiology"])]
+        source_coverage.append({"metric": metric, "source_identity": list(identity), "matched_sessions": len(matched),
+            "session_denominator": len(contexts), "dates": [ctx["date"] for ctx in matched],
+            "unmatched_sessions": len(contexts) - len(matched),
+            "known_before_training_samples": sum(o["known_before_training"] is True for ctx in matched
+                for o in ctx["physiology"] if o["metric"] == metric and tuple(o["source_identity"]) == identity)})
+    return {"pairs": paired, "sessions": {str(k): value for k, value in contexts.items()},
+        "unmatched": unmatched, "clues": clues, "grouped_clues": grouped_clues, "scope_patterns": patterns, "source_coverage": source_coverage,
+        "paired_sessions_with_sleep": sum(bool(ctx["sleep"]) for ctx in contexts.values()),
+        "observed_sessions": len(contexts), "pairing_rule": "actual_local_dates_event_timing_and_available_at_sources_separate",
+        "summary": [p["summary"] for p in patterns] + [c["summary"] for c in grouped_clues] or
+            ["当前共同记录有限，保留实际睡眠事件、生理采样、训练次序和已填疲劳；不足以解释表现变化的原因。"],
+        "limitations": ["疲劳是主观记录，不构成设备事件或周期推断。",
+            "同日共同出现、实际发生在练前和练前已可见分别标记；未配对不代表未睡眠。",
+            "RIR 缺失或不同不能确定努力相同；相邻对照未控制所有生活因素，不给个人疾病、损伤风险或原因排序。"]}
+
+
 def build_body_training_associations(repo, *, window_start, window_end, cutoff_time,
         timezone_name="Asia/Shanghai", source_filter=(), strength=(), sessions=(), action_profiles=(),
         reference_observations=(), activity_profiles=(), sleep_strength=None, muscle_exposures=(),
@@ -625,8 +810,6 @@ def build_body_training_associations(repo, *, window_start, window_end, cutoff_t
             window_end=window.end, cutoff_time=window.cutoff_time, timezone_name=timezone_name,
             source_filter=source_filter)
     if session_context is None and strength and sleep_strength:
-        from healthzip.workflows.multi_period import common_context
-
         session_context = common_context(strength, (sleep_strength.get("value") or {}).get("sleep_episodes", ()),
                                          (), timezone_name, sessions=sessions)
     sleep_outcomes = [row for row in outcomes if row["measurement_mode"] == "repetitions"

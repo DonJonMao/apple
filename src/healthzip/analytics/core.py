@@ -440,34 +440,46 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
         period_report,
         strength_quality,
     )
-
-    end = date.today()
-    start = end - timedelta(days=max(1, int(window_days)) - 1)
-    p1_strength = strength_quality(repo, start.isoformat(), end.isoformat())
-    p1_state = body_state(repo, start.isoformat(), end.isoformat())
-    p1_joined = body_state_strength(repo, start.isoformat(), end.isoformat())
-    output = {
-        "heart": heart_analysis(repo, window_days),
-        "sleep": sleep_analysis(repo, window_days),
-        "workouts": workout_analysis(repo, window_days),
-        "weight": weight_analysis(repo, window_days),
-        "vo2": vo2_analysis(repo),
-        "strength": {"card": p1_strength["card"], "groups": p1_strength["series"], "series": p1_strength["series"]},
-        "nutrition": nutrition_analysis(repo),
-        "cycle": cycle_analysis(repo),
-        "readiness": readiness(repo, window_days=window_days, as_of=end.isoformat()),
-        # Deterministic P1 outputs. ``week_report`` and ``month_report`` use
-        # the current date as their anchor and are intentionally separate from
-        # the user-selected trend window.
-        "strength_quality": p1_strength,
-        "body_state": p1_state,
-        "body_state_strength": p1_joined,
-        "week_report": period_report(repo, "week") if include_periods else {},
-        "month_report": period_report(repo, "month") if include_periods else {},
-    }
-
     from healthzip.analytics.v13 import analyze, metric_card
-    output["v13"] = analyze(repo, window_days, timezone_name=timezone_name, context={"workflow_context_id": context_id} if context_id else None)
+
+    # The WAL snapshot pins both the source revision and all compatibility
+    # projections. Release it before any workflow may persist its own run.
+    with repo.transaction():
+        training = {}
+        canonical = analyze(repo, window_days, timezone_name=timezone_name,
+            context={"workflow_context_id": context_id} if context_id else None, _strength_window=training)
+        cutoff = canonical["cutoff_time"]
+        end = datetime.fromisoformat(cutoff).astimezone(ZoneInfo(timezone_name)).date()
+        start = end - timedelta(days=max(1, int(window_days)) - 1)
+        bounds = (start.isoformat(), end.isoformat())
+        quality = strength_quality(repo, *bounds, _window=training)
+        states = body_state(repo, *bounds)
+        output = {
+            "heart": {},
+            "sleep": {},
+            "workouts": workout_analysis(repo, window_days),
+            "weight": weight_analysis(repo, window_days),
+            "vo2": vo2_analysis(repo),
+            "strength": {"groups": quality["series"], "series": quality["series"]},
+            "nutrition": nutrition_analysis(repo),
+            "cycle": cycle_analysis(repo),
+            "readiness": readiness(repo, window_days=window_days, as_of=end.isoformat()),
+            "strength_quality": quality,
+            "body_state": states,
+            "body_state_strength": body_state_strength(repo, *bounds, _quality=quality, _states=states),
+            "week_report": {},
+            "month_report": {},
+            "period_snapshots": {},
+            "v13": canonical,
+        }
+        if include_periods:
+            for period in ("week", "month"):
+                period_training = {}
+                output["period_snapshots"][period] = analyze(repo, cutoff_time=cutoff, period=period,
+                    timezone_name=timezone_name, _strength_window=period_training)
+                output[period + "_report"] = period_report(repo, period, anchor=end.isoformat(),
+                                                          _window=period_training)
+
     from healthzip.workflows.reports import review_analysis
     from healthzip.workflows.storage import current_context_problem
     context_problem = current_context_problem(repo, context_id)
@@ -481,9 +493,6 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
     else:
         output["workflow_reviews"] = review_analysis(repo, output["v13"])
         output["workflow_review_state"] = "computed_by_shared_core"
-    cutoff = output["v13"]["cutoff_time"]
-    output["period_snapshots"] = ({period: analyze(repo, cutoff_time=cutoff, period=period, timezone_name=timezone_name)
-                                  for period in ("week", "month")} if include_periods else {})
     metrics = output["v13"]["metrics"]
     daily = metrics["REPORT-STATE-SUMMARY"].get("daily_facts", [])
     output["sleep"]["nights"] = [{"date": x["date"], "sleep_hours": x["value"] / 60,
@@ -640,6 +649,7 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
             "strength_volume",
             "volume_kg",
             "kg·reps",
+            quality_state=analysis["strength_quality"].get("card", {}).get("status", "provisional"),
             algorithm_version=analysis.get("strength_quality", {}).get("card", {}).get("algorithm_version", "p1-1.4.5"),
         )
     # Traversal and JSON encoding above can be expensive for real exports.
@@ -648,6 +658,14 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
     had_transaction = repo.conn.in_transaction
     repo.conn.execute(f"SAVEPOINT {savepoint}")
     try:
+        # A writer can commit between analysis and publication. Preserve the
+        # frozen run, but never repopulate the live cache it just invalidated.
+        if analysis.get("v13"):
+            from healthzip.training.service import TrainingService
+
+            if analysis["v13"]["data_version"] != TrainingService(repo, initialize=False).data_version():
+                repo.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+                return
         repo.conn.executemany(
             "INSERT OR REPLACE INTO insight(id,title,status,window_start,window_end,summary,facts_json,limitations_json,allowed_actions_json,source_feature_ids_json,algorithm_version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
             insight_rows,

@@ -79,7 +79,7 @@ def test_independent_statement_membership_and_atomic_retry(sign, tmp_path, damag
                 {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"},
                 period="month",
                 report_month="2026-11",
-                request_id="semantic-retry",
+                request_id="semantic-retry", mode="retrospective",
                 knowledge_root=".local/knowledge",
             )
 
@@ -96,6 +96,7 @@ def test_independent_statement_membership_and_atomic_retry(sign, tmp_path, damag
         assert repo.one("SELECT count(*) FROM report_content_object")[0] == before
         assert repo.one("SELECT count(*) FROM joint_period_report")[0] == 1
         new = publish()
+        assert new["archive_kind"] == "custom"
         check(new["multi_period"]["observation_summary"])
         assert new["report_id"] != old_id and publish()["report_id"] == new["report_id"]
         assert repo.one("SELECT count(*) FROM joint_period_report")[0] == 2

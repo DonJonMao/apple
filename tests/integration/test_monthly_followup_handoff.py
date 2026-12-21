@@ -50,10 +50,10 @@ def _clock(at):
     return Clock
 
 
-def _report(repo, *, cutoff=CUTOFF, month="2026-11"):
+def _report(repo, *, cutoff=CUTOFF, month="2026-11", mode="strict"):
     analysis = {"cutoff_time": cutoff, "timezone": "Asia/Shanghai", "selection_context": {}}
     with patch("healthzip.workflows.period_report.datetime", _clock(cutoff)):
-        return create_report(repo, analysis, period="month", report_month=month, knowledge_root=".local/knowledge")
+        return create_report(repo, analysis, period="month", report_month=month, mode=mode, knowledge_root=".local/knowledge")
 
 
 def _action(report, exercise=BENCH):
@@ -455,7 +455,8 @@ def test_earlier_training_discovered_later_is_not_a_retest(tmp_path, monkeypatch
         original = _report(repo)
         assert _action(original)["baseline"]["id"] == actual["set_uuid"]
         late = _complete_late_november_bench(repo, session, draft)
-        revised = _report(repo, cutoff="2026-12-03T00:00:00+08:00")
+        assert _report(repo, cutoff="2026-12-03T00:00:00+08:00") == original
+        revised = _report(repo, cutoff="2026-12-03T00:00:00+08:00", mode="retrospective")
         action = _action(revised)
         assert action["status"] == "awaiting_observation" and "followup" not in action
         assert action["baseline"]["id"] == actual["set_uuid"]

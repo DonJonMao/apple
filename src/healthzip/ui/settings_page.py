@@ -193,6 +193,9 @@ def render_settings():
     st.subheader("设置")
     st.caption("管理当前数据工作区、导入来源和可选解释服务。")
     section = st.radio("设置内容", ["基础资料", "导入与同步", "模型与资料库", "数据诊断"], horizontal=True, key="settings_section")
+    if section in {"基础资料", "数据诊断"} and not st.session_state.get("activation_id"):
+        st.info("请先在“导入与同步”中启用已有库或新建工作区。")
+        return
     if section == "基础资料":
         from healthzip.ui.basic_profile import render_basic_profile
         repo = Repository(st.session_state["database_path"], expected_activation=st.session_state.get("activation_id"))
@@ -230,9 +233,8 @@ def render_settings():
         create = st.form_submit_button("新建并启用工作区")
         if existing or create:
             try:
-                ZoneInfo(zone)
                 state = selection.activate(database, zone, expected=st.session_state.get("activation_id"),
-                                           create=create)
+                                           create=create, settings=True)
             except (ZoneInfoNotFoundError, ValueError, OSError, sqlite3.Error, selection.WorkspaceError) as exc:
                 st.error(f"设置未保存：{exc}")
             else:
@@ -323,7 +325,9 @@ def _review_intervals():
         return
     with closing(Repository(database, expected_activation=st.session_state.get("activation_id"))) as repo:
         for review in pending_intervals(repo):
-            st.warning("同一运动标识的起止时间有分歧。请对照原件核对后选择计入的场次，其余版本保留供复核。")
+            reason = ("起止时间有分歧" if len({(r["start_utc"], r["end_utc"]) for r in review["rows"]}) > 1
+                      else "设备或测量记录有分歧")
+            st.warning(f"同一运动标识的{reason}。请对照原件核对后选择计入的场次，其余版本保留供复核。")
             labels = {}
             for row in review["rows"]:
                 labels[row["id"]] = (

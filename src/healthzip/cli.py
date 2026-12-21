@@ -152,19 +152,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             _dump(preview_import(args.path))
         return 0
-    state = workspace.active()
-    if not state and not args.db_path:
-        candidates = workspace.candidates()
-        if len(candidates) != 1:
-            raise workspace.WorkspaceError("请先用 workspace-init 或 workspace-activate 明确选择主库")
-        state = workspace.activate(candidates[0])
-    args.db_path = args.db_path or state["path"]
-    args.activation = (state or {}).get("activation_id")
+    state = workspace.open_target(args.db_path, create=args.db_path is not None)
+    args.db_path = state["path"]
+    args.activation = state["activation_id"]
     if args.command == "analyze-v13":
-        args.timezone = args.timezone or (state or {}).get("timezone", "Asia/Shanghai")
+        args.timezone = args.timezone or state["timezone"]
     if args.command == "serve":
         serve(
-            args.db_path or DEFAULT_DB_PATH,
+            args.db_path, expected_activation=args.activation,
             bind=args.bind,
             port=args.port,
             token=os.environ.get(args.token_env),

@@ -17,7 +17,7 @@ def condition_version(conn, row, source):
     return key
 
 
-def migrate(conn):
+def refresh_interval_ids(conn):
     from .apple_intervals import interval_groups
 
     # Keep the small set of pre-upgrade overlaps discoverable even when
@@ -25,8 +25,15 @@ def migrate(conn):
     groups = interval_groups(conn.execute("""SELECT * FROM workout
         WHERE source_kind='apple_zip' AND record_status='active'"""))
     if groups:
-        conn.execute("INSERT OR IGNORE INTO schema_meta(key,value) VALUES('legacy_interval_ids',?)",
-                     (json.dumps([r["id"] for group in groups for r in group]),))
+        prior = conn.execute("SELECT value FROM schema_meta WHERE key='legacy_interval_ids'").fetchone()
+        ids = set(json.loads(prior[0]) if prior else ())
+        ids.update(r["id"] for group in groups for r in group)
+        conn.execute("INSERT OR REPLACE INTO schema_meta(key,value) VALUES('legacy_interval_ids',?)",
+                     (json.dumps(sorted(ids)),))
+
+
+def migrate(conn):
+    refresh_interval_ids(conn)
     for key in ("workspace_uuid", "activation_id"):
         conn.execute("INSERT OR IGNORE INTO schema_meta(key,value) VALUES(?,?)", (key, str(uuid4())))
     for table, fields in (

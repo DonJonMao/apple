@@ -463,6 +463,8 @@ def save_content(repo, payload, *, commit=True):
     # serialize another copy in each report or in the content object.
     content = {key: value for key, value in payload.items() if key != "current"}
     content["current_ref"] = {"table": "analysis_run", "id": payload["analysis_run_id"]}
+    if "explanation_inputs" in payload:
+        content["explanation_inputs"] = save_object(repo, "month-explanation-inputs", payload["explanation_inputs"])
     judgments = payload.get("muscle_judgments", ())
     if judgments:
         content["muscle_judgments"] = [save_object(repo, "muscle-judgment", entry)
@@ -506,6 +508,8 @@ def save_content(repo, payload, *, commit=True):
                                                             for day, value in calendar["days"].items()}}
     identity = save_object(repo, FORMAT, content)["$frozen_object"]
     small = {k: v for k, v in payload.items() if k not in {"current", "questions", "objective_comparisons"}}
+    if "explanation_inputs" in content:
+        small["explanation_inputs"] = content["explanation_inputs"]
     if judgments:
         from .muscle_judgment_reading import headline
 
@@ -550,6 +554,7 @@ def save_content(repo, payload, *, commit=True):
             "reading_ref": reading,
             "observation_index": report_observation_index(judgments, content.get("muscle_judgments", ())),
             "version": payload["version"], "period": payload["period"],
+            **({"archive_kind": payload["archive_kind"]} if "archive_kind" in payload else {}),
             **({"report_date": payload["report_date"]} if payload.get("report_date") else {}),
             **({"week_start": payload["week_start"]} if payload.get("week_start") else {}),
             **({"report_month": payload["report_month"]} if payload.get("report_month") else {}),
@@ -569,6 +574,8 @@ def read_content(repo, manifest):
         return resolved[identity]
     if isinstance(content.get("multi_period"), dict) and "$frozen_object" in content["multi_period"]:
         content["multi_period"] = _read_multi_period(repo, content["multi_period"], fast_compatible=fast_compatible)
+    if "explanation_inputs" in content:
+        content["explanation_inputs"] = resolve(content["explanation_inputs"])
     if "muscle_judgments" in content:
         content["muscle_judgments"] = [resolve(entry) if "$frozen_object" in entry else entry
                                        for entry in content["muscle_judgments"]]

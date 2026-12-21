@@ -11,13 +11,288 @@ from healthzip.db.publication import (
     sleep_publication_time,
     source_publication_time,
     training_publication_time,
+    training_visibility,
 )
 from healthzip.science.contracts import canonical_hash, instant
 
 from .history import visible_at
+from .schema import EVENT_SESSION_SQL
 from .semantics import TrainingError
 
 BINDING_VERSION = "pretraining-review-binding-1.0.0"
+
+
+_EVENT_ID_VERSION = "session-pretraining-review-1.0.0"
+ACTIVE = {"draft", "in_progress", "paused"}
+_KIND = "session_pretraining_review"
+_ISSUE = "issue_session_pretraining_review"
+_BOUNDARY = "close_session_pretraining_review"
+
+
+def _active_actions(session):
+    return [action for action in session["exercises"]
+            if not action.get("deleted_at") and not action.get("replaced_by_instance_id")]
+
+
+def plan_revision(session):
+    """Effective plan identity, independent of actual group saves and timers."""
+    actions = [{"id": action["id"], "position": action["position"],
+                "catalog_id": action["catalog_id"], "definition_version": action["definition_version"],
+                "revision": action["revision"], "condition": action["condition"], "planned": action["planned"],
+                "targets": [{"set_uuid": row["set_uuid"], "set_number": row["set_number"], "set_type": row.get("set_type"),
+                             "planned": row["planned"]}
+                            for row in action["sets"] if not row.get("deleted_at") and row.get("planned")]}
+               for action in _active_actions(session)]
+    return canonical_hash({"session": {key: session.get(key) for key in (
+        "id", "session_uuid", "name", "notes", "template_id", "template_version", "plan_snapshot")},
+        "actions": actions})
+
+
+def _identity(session):
+    return session.get("session_uuid") or str(session["id"])
+
+
+def _event_id(svc, action, identity):
+    # A request, issue, or first-work boundary remains idempotent across schema upgrades.
+    return canonical_hash([_EVENT_ID_VERSION, svc.user_id, action, identity])
+
+
+def _saved(svc, event_id, *, action):
+    row = svc.conn.execute(
+        "SELECT result_json FROM training_event WHERE user_id=? AND event_id=? AND action=? "
+        "AND entity_type=? AND status='applied'", (svc.user_id, event_id, action, _KIND),
+    ).fetchone()
+    return json.loads(row[0]) if row else None
+
+
+def _actual_boundary(row):
+    if row.get("deleted_at") or row.get("set_type") != "work":
+        return None
+    if row.get("started_at") and row.get("completion_state") in {"in_progress", "aborted"}:
+        return "recorded_work_set_start"
+    if row.get("completion_state") == "completed":
+        return "first_recorded_completed_work_set"
+    return None
+
+
+def _legacy_event_boundary(svc, session, at):
+    # Reverted or removed observations still close an older session. There is
+    # no authority receipt for these events, so no old review can be attached.
+    for event in svc.events_as_of(cutoff_time=at, _session_ids=[session["id"]], _replay_only=True):
+        if event["status"] != "applied" or not event["after"]:
+            continue
+        after = event["after"]
+        rows = [after] if event["entity_type"] == "set" else after.get("sets", [])
+        work = next((row for row in rows if _actual_boundary(row)), None)
+        if work is not None or after.get("session_status") in {"completed", "aborted"}:
+            boundary = _boundary_source(svc, session, event, work=work)
+            if boundary:
+                return boundary
+    return None
+
+
+def _legacy_boundary(svc, session, at):
+    event = _legacy_event_boundary(svc, session, at)
+    if event:
+        return event
+    if (session.get("session_status") not in ACTIVE or session.get("deleted_at")
+            or not session.get("session_uuid") or any(_actual_boundary(row) for row in session["sets"])):
+        return {"kind": "legacy_start_visibility_unknown", "recorded_at": None, "review_id": None}
+    return None
+
+
+def _boundary_source(svc, session, event, *, work=None):
+    """The closure event, rather than today's mutable session, proves its time."""
+    raw = event["after"]
+    if event["entity_type"] == "set":
+        work = raw if _actual_boundary(raw) else None
+        if not work or work.get("session_id") != session["id"]:
+            return None
+    elif raw.get("id") != session["id"]:
+        return None
+    if work:
+        actual = work
+        reason = _actual_boundary(actual)
+    elif (event["entity_type"] == "session" and event["action"] == "update_session"
+          and raw.get("session_status") in {"completed", "aborted"}):
+        actual = raw
+        reason = "session_ended_without_work_boundary"
+    else:
+        return None
+    return {"kind": reason, "recorded_at": event["recorded_at"], "event_id": event["event_id"],
+            "session_id": session["id"], "session_uuid": _identity(session), "user_id": svc.user_id,
+            "set_uuid": work.get("set_uuid") if work else None,
+            "started_at": actual.get("started_at") if work else None,
+            "ended_at": actual.get("ended_at"), "session_status": raw.get("session_status") if not work else None,
+            "source_action": event["action"]}
+
+
+def _issued_at(svc, session, at):
+    visible, args = training_visibility(svc.conn, at.isoformat())
+    published = training_publication_time(svc.conn)
+    rows = svc.conn.execute(
+        f"SELECT rowid AS event_order,event_id,recorded_at,{published} AS published_at,result_json FROM training_event WHERE user_id=? "
+        "AND entity_type=? AND entity_id=? AND action=? AND status='applied' "
+        "AND json_type(result_json,'$.review')='object' "
+        f"AND julianday(recorded_at)<=julianday(?)+0.001/86400 AND {visible}",
+        (svc.user_id, _KIND, _identity(session), _ISSUE, at.isoformat(), *args),
+    )
+    return sorted((row for row in rows if instant(row["recorded_at"]) <= at),
+                  key=lambda row: (instant(row["recorded_at"]), row["event_order"]), reverse=True)
+
+
+def _binding(svc, session, at):
+    cutoff = instant(at)
+    event_id = _event_id(svc, _BOUNDARY, _identity(session))
+    visible, args = training_visibility(svc.conn, at)
+    saved_row = svc.conn.execute(
+        f"SELECT recorded_at,result_json,{visible} AS visible FROM training_event WHERE user_id=? AND event_id=? AND action=? "
+        "AND entity_type=? AND status='applied'", (*args, svc.user_id, event_id, _BOUNDARY, _KIND),
+    ).fetchone()
+    if saved_row and saved_row["visible"] and instant(saved_row["recorded_at"]) <= cutoff:
+        saved = json.loads(saved_row["result_json"])
+        interpretation = saved.get("binding") or {}
+        if interpretation.get("schema_version") == BINDING_VERSION:
+            return interpretation
+        raw = saved.get("boundary") or {}
+        source_receipt = {"event_id": event_id, "review_id": raw.get("review_id")}
+        source = svc.conn.execute(
+            "SELECT rowid AS event_order,event_id,action,entity_type,recorded_at,after_json FROM training_event "
+            f"WHERE user_id=? AND event_id=? AND status='applied' AND {visible}",
+            (svc.user_id, raw.get("event_id"), *args),
+        ).fetchone()
+        boundary = (_boundary_source(svc, session, {**dict(source), "after": json.loads(source["after_json"])})
+                    if source and source["after_json"] and instant(source["recorded_at"]) <= cutoff else None)
+        if not boundary:
+            return receipt("unverified", boundary={"kind": "legacy_start_visibility_unknown", **raw}, source_receipt=source_receipt,
+                           reasons=["closing_source_event_unverified"])
+        if boundary["kind"] == "session_ended_without_work_boundary":
+            existing = _legacy_event_boundary(svc, session, boundary["recorded_at"])
+            if existing and existing.get("set_uuid"):
+                boundary = existing
+                source = svc.conn.execute("SELECT rowid AS event_order FROM training_event WHERE user_id=? AND event_id=?",
+                                          (svc.user_id, existing["event_id"])).fetchone()
+        return evaluate(svc, session, boundary, _issued_at(svc, session, instant(boundary["recorded_at"])),
+                        source_receipt=source_receipt, source_order=source["event_order"])
+    if saved_row:
+        # The report cutoff does not yet see the closing receipt.
+        return receipt("open")
+    old = _legacy_boundary(svc, session, at)
+    if old:
+        return receipt("locked_without_review" if old.get("event_id") else "unverified", boundary=old,
+                       reasons=["closed_before_review_tracking" if old.get("event_id") else "closing_source_event_unverified"])
+    return receipt("open")
+
+
+def _history_revision(svc, session_id):
+    # Other sessions have their own invalidations. This session's execution
+    # feeds the narrower candidate applicability dependency below.
+    row = svc.conn.execute(
+        "SELECT i.id FROM training_invalidation i WHERE i.user_id=? AND EXISTS(SELECT 1 FROM training_event "
+        "WHERE training_event.event_id=i.event_id AND entity_type IN ('set','session','session_exercise') "
+        f"AND ({EVENT_SESSION_SQL}) IS NOT ?) ORDER BY i.id DESC LIMIT 1", (svc.user_id, session_id),
+    ).fetchone()
+    return row[0] if row else 0
+
+
+def _plan_source(events):
+    # A plan can be revised without touching the parent session's available_at.
+    # Group execution fields are excluded even when the row also has a plan.
+    for event in reversed(events):
+        if event["status"] != "applied":
+            continue
+        after = event.get("after") or {}
+        before = event.get("before") or {}
+        if (event["entity_type"] in {"session", "session_exercise"}
+                or event["entity_type"] == "set" and (
+                    event["action"] == "update_set_target"
+                    or event["action"] in {"add_set", "delete_set", "undo_event"}
+                    and after.get("planned")
+                    or event["action"] == "edit_set" and after.get("planned")
+                    and before.get("set_type") != after.get("set_type"))):
+            return {key: event[key] for key in ("event_id", "recorded_at")}
+    return None
+
+
+def _current_candidate_restrictions(svc, session_id, events, at, catalog_ids, *, legacy=False, include_skip_limits=True):
+    from healthzip.science.applicability import candidate_applicability
+
+    from .daily_decisions import session_review_conflicted_targets, session_review_observations
+
+    rows = svc.history_as_of(cutoff_time=at, include_incomplete=True, include_deleted=True, _events=events)
+    relevant = [row for row in rows if (row.get("catalog_id") or row.get("exercise_id")) in catalog_ids]
+    observations = {row["set_uuid"]: row for row in session_review_observations(
+        relevant, session_id, include_skip_limits=include_skip_limits)}
+    if legacy:
+        observations = {k: v for k, v in observations.items() if v.get("started_at") or v.get("ended_at")}
+    checks = candidate_applicability(None, list(observations.values()))["checks"]
+    # An explicitly benign observation leaves the same eligibility. Keep only
+    # restrictions and unknowns that can prevent numerical writeback.
+    restrictions = []
+    for check in checks:
+        identity = check["record_id"]
+        row = observations[identity]
+        conflict = bool(row.get("conflicted"))
+        # A stop remains a stop even when an earlier "target reached" is
+        # still on the row. Include its revision to invalidate stale advice.
+        stopped = not legacy and row.get("completion_state") in {"aborted", "failed"}
+        if check["applicable"] is not True or conflict or stopped:
+            restrictions.append([row.get("catalog_id") or row.get("exercise_id"), identity,
+                                 sorted(check["reason_codes"]), conflict])
+            if not legacy:
+                restrictions[-1].append(row.get("revision"))
+    return {"observations": sorted(restrictions),
+            "conflicted_targets": sorted(session_review_conflicted_targets(relevant, session_id))}
+
+
+def _attribution_fact(svc, actions, goals, at, window_days):
+    from .target_attribution import target_attribution_dependency
+
+    scopes = {}
+    plan = dict(goals)
+    for action in actions:
+        catalog_id = action["catalog_id"]
+        targets = set((plan.get(action["id"]) or {}).get("muscle_target_ids", ()))
+        if catalog_id not in scopes:
+            scopes[catalog_id] = targets
+        else:
+            original = scopes[catalog_id]
+            scopes[catalog_id] = original | targets if original and targets else set()
+    return target_attribution_dependency(svc, at, scopes, window_days=max(window_days, 42))
+
+
+def record_work_boundary(svc, *, kind, action, result, source_event_id, recorded_at):
+    """Close issue eligibility in the actual mutation's existing transaction."""
+    if kind == "set":
+        reason, session_id = _actual_boundary(result), result.get("session_id")
+    elif kind == "session" and action == "update_session" and result.get("session_status") in {"completed", "aborted"}:
+        reason, session_id = "session_ended_without_work_boundary", result.get("id")
+    else:
+        return
+    if not reason or not session_id:
+        return
+    session = svc._session(session_id)
+    identity = _identity(session)
+    event_id = _event_id(svc, _BOUNDARY, identity)
+    if _saved(svc, event_id, action=_BOUNDARY):
+        return
+    previous = _legacy_event_boundary(svc, session, recorded_at)
+    boundary = previous or _boundary_source(svc, session, {"after": result, "entity_type": kind, "action": action,
+                                                          "recorded_at": recorded_at, "event_id": source_event_id})
+    source_order = None
+    if previous:
+        row = svc.conn.execute("SELECT rowid FROM training_event WHERE user_id=? AND event_id=?",
+                               (svc.user_id, previous["event_id"])).fetchone()
+        source_order = row[0] if row else None
+    binding = evaluate(svc, session, boundary, _issued_at(svc, session, instant(boundary["recorded_at"])),
+                       source_receipt={"event_id": event_id}, source_order=source_order)
+
+    def apply(_, __, ___):
+        binding["original_review_id"] = binding["review_id"]
+        return {"boundary": binding["boundary"], "binding": binding}
+
+    svc._mutate(_BOUNDARY, _KIND, identity, {"event_id": source_event_id}, apply,
+                event_id=event_id, occurred_at=recorded_at, invalidates=False)
 
 
 def actual_boundary(boundary):
@@ -113,8 +388,6 @@ def _has_source_changes(svc, first, last, window_days, timezone_name, *, include
 
 def _training_changes(svc, session_id, first, last, window_days, catalog_ids, *, include_skip_limits=False):
     from .daily_decisions import limited_skip
-    from .schema import EVENT_SESSION_SQL
-
     published = training_publication_time(svc.conn)
     resolved = training_publication_time(svc.conn, "resolution")
     activity = (
@@ -167,14 +440,6 @@ def dependency_reasons(svc, session, events, review, at):
 
     from .current import _equipment_as_of
     from .ontology import resolve_review_goals
-    from .session_review import (
-        _active_actions,
-        _attribution_fact,
-        _current_candidate_restrictions,
-        _history_revision,
-        _plan_source,
-        plan_revision,
-    )
 
     first = instant(review["cutoff_time"])
     sid = session["id"]

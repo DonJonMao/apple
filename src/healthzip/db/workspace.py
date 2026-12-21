@@ -87,6 +87,30 @@ def active():
     return value
 
 
+def open_target(path=None, *, create=False):
+    """Resolve a product entry without silently redirecting an explicit path."""
+    target = Path(path).expanduser().resolve() if path is not None else None
+    with lock(selector().with_suffix(".lock")):
+        current = active()
+    if current is None:
+        if target is None:
+            options = candidates()
+            if len(options) != 1:
+                raise WorkspaceError("请先用 workspace-init 或 workspace-activate 明确选择主库")
+            target = options[0]
+        try:
+            return activate(target, create=create and not target.exists())
+        except WorkspaceError:
+            # A concurrent initializer may have committed our exact target.
+            with lock(selector().with_suffix(".lock")):
+                current = active()
+            if current is None:
+                raise
+    if target is not None and current["path"] != str(target):
+        raise WorkspaceError("指定路径与已启用主库不同。已保留原输入，请核对工作区")
+    return current
+
+
 def candidates():
     paths = {DEFAULT_DB_PATH.resolve()}
     config = DEFAULT_DB_PATH.parent / "healthzip.json"
@@ -128,10 +152,13 @@ def _verify_marker(conn, marker):
         raise WorkspaceError("发布水位倒退或分叉，已暂停写入")
 
 
-def _verify(conn, state):
+def _verify(conn, state, *, upgrading=False):
+    from .repository import REPOSITORY_MIGRATION_REVISION
+
     meta = dict(conn.execute("SELECT key,value FROM schema_meta WHERE key IN "
                              "('activation_id','workspace_uuid','repository_migration_revision')"))
-    if (meta.get("repository_migration_revision") != "16"
+    if (meta.get("repository_migration_revision") != str(REPOSITORY_MIGRATION_REVISION)
+            and not (upgrading and meta.get("repository_migration_revision") == "16")
             or any(meta.get(k) != state[k] for k in ("workspace_uuid", "activation_id"))):
         raise WorkspaceError("主库身份或修订变化，请重新核对")
     _verify_marker(conn, state["watermark"])
@@ -142,6 +169,7 @@ class Binding:
         self.path = str(path.resolve())
         self.state = state
         self.selector = selector()
+        self.upgrading = False
         self.check(state)
 
     def check(self, current):
@@ -159,7 +187,7 @@ class Binding:
         if self.state:
             current = active()
             self.check(current)
-            _verify(conn, current)
+            _verify(conn, current, upgrading=self.upgrading)
 
     def reconcile(self, conn):
         # SQLite confirmation may have committed just before process exit.
@@ -202,9 +230,10 @@ def inspect(path):
         }
 
 
-def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, resume=None, recover=False):
+def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, resume=None, recover=False, settings=False):
     """Switch under the exclusive lock. A surviving prepare record always blocks writers."""
     from .backup import backup_database
+    from .repository import REPOSITORY_MIGRATION_REVISION
 
     ZoneInfo(timezone)
     pointer = selector()
@@ -232,7 +261,13 @@ def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, res
                 return _finish(old)
             plan, old = old, old["previous"]
             if not old:
-                raise WorkspaceError("首次启用没有前一个主库")
+                # Never remove a database or journal on cancellation. Keep the
+                # entire interrupted plan, including its original path.
+                if plan["source"] is not None or plan["generation"] != 1:
+                    raise WorkspaceError("首次启用已有副本没有前一个主库，请核对后继续")
+                pointer.with_suffix(".bound").unlink(missing_ok=True)
+                pointer.replace(pointer.with_name(f"cancelled-{uuid4()}.json"))
+                return {"state": "cancelled", "path": plan["path"]}
             path, timezone = Path(old["path"]), old["timezone"]
             if not path.is_file() or _file(path) != old["file"]:
                 raise WorkspaceError("退回副本已变化，请先核对备份")
@@ -245,6 +280,16 @@ def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, res
         elif old and (old["state"] != "active" or old["activation_id"] != expected):
             raise WorkspaceError("请先核对当前工作区及启用代次")
         target = Path(path).expanduser().resolve()
+        if (old and not resume and not create and old["path"] == str(target)
+                and (settings or old["timezone"] != timezone) and target.is_file() and old["file"] == _file(target)):
+            # A display preference cannot invalidate an outstanding mobile queue.
+            with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as conn:
+                _verify(conn, old, upgrading=True)
+            if old["timezone"] == timezone:
+                return old
+            state = {**old, "timezone": timezone}
+            _save(pointer, state)
+            return state
         if create and (target.exists() or any(Path(str(target)+suffix).exists()
                                                for suffix in ("-wal", "-shm", "-journal"))):
             raise WorkspaceError("新建路径已有数据库或日志，请核对已有库")
@@ -255,7 +300,7 @@ def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, res
         if old and Path(old["path"]).is_file() and _file(Path(old["path"])) == old["file"]:
             previous_copy = str(backup_database(old["path"], pointer.parent / f"before-{switch}.sqlite3"))
         info = inspect(target) if target.is_file() else None
-        if info and info["revision"] < 16:
+        if info and info["revision"] < REPOSITORY_MIGRATION_REVISION:
             backup_database(target, pointer.parent / f"upgrade-{switch}.sqlite3")
         plan = {"state": "switching", "previous": old, "preserved": previous_copy,
                 "path": str(target), "timezone": timezone, "source": info,
@@ -273,8 +318,22 @@ def _finish(plan):
     source = plan["source"]
     if source and (not target.is_file() or _file(target) != source["file"]):
         raise WorkspaceError("待启用副本已改变")
-    if not source and target.exists() and inspect(target)["activation_id"] != plan["activation_id"]:
-        raise WorkspaceError("新建路径出现另一份数据库，请核对后重新选择")
+    if not source:
+        if not target.exists() and "created_file" not in plan:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as out:
+                f = os.fstat(out.fileno())
+                plan = {**plan, "created_file": [f.st_dev, f.st_ino]}
+                _save(selector(), plan)
+        if not target.is_file() or ("created_file" in plan and _file(target) != plan["created_file"]):
+            raise WorkspaceError("新建文件已变化，请保留现场并核对路径")
+        # SQLite rolls an interrupted first migration back to an empty schema.
+        # Only resume that empty file when we recorded its physical identity.
+        with closing(sqlite3.connect(target.as_uri() + "?mode=rw", uri=True)) as conn:
+            empty = not conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+        if not (empty and "created_file" in plan) and (
+                empty or inspect(target)["activation_id"] != plan["activation_id"]):
+            raise WorkspaceError("新建路径出现另一份数据库，请核对后重新选择")
     with closing(Repository(target, _switch=plan)) as repo:
         with repo.transaction(immediate=True):
             _validate_snapshot(repo.conn)
@@ -291,6 +350,7 @@ def _finish(plan):
     state = {**plan, "file": _file(target), "workspace_uuid": repo.workspace_uuid,
              "state": "active", "watermark": inspect(target)["watermark"]}
     state.pop("previous")
+    state.pop("created_file", None)
     _save(selector(), state)
     with closing(Repository(target, read_only=True)) as check:
         _verify(check.conn, active())

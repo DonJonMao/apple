@@ -228,6 +228,11 @@ def _bounded_context(context, window):
     return context, context_exclusions
 
 
+def _selection_key(rows, window, context, overlap=False):
+    return (tuple(id(row) for row in rows), window.start, window.end,
+            window.cutoff_time, bool(context.get("retrospective", False)), overlap)
+
+
 def evaluate(metric_id: str, records: Optional[list[dict]] = None, *, cutoff_time: str,
              window_start: str, window_end: str, context: Optional[dict] = None,
              _normalized: Optional[list[dict]] = None, _selection_cache=None, _context_bound=None) -> dict:
@@ -289,8 +294,7 @@ def evaluate(metric_id: str, records: Optional[list[dict]] = None, *, cutoff_tim
     # Only evaluate_all supplies this request-local cache for its one immutable
     # normalized snapshot. Equal record selections keep the same exclusions,
     # event boundaries, retrospective identity and source IDs.
-    selection_key = (tuple(id(row) for row in relevant), selection_window.start, selection_window.end,
-                     selection_window.cutoff_time, bool(context.get("retrospective", False)), overlap)
+    selection_key = _selection_key(relevant, selection_window, context, overlap)
     if _selection_cache is not None and selection_key in _selection_cache:
         selected, excluded = _selection_cache[selection_key]
     else:
@@ -377,7 +381,9 @@ def evaluate(metric_id: str, records: Optional[list[dict]] = None, *, cutoff_tim
         value["plan_status_provenance"] = plan_status_provenance
     if any(r["reason"] == "unresolved_record_conflict" for r in excluded):
         value["reason_codes"].append("unresolved_input_conflict_excluded")
-        value["data_status"] = "conflicted"
+        # Confirmed bookkeeping remains useful even when another set is disputed.
+        partial = metric_id in {"STR-01", "STR-04"} and value["valid_n"] > 0
+        value["data_status"] = "partial" if partial else "conflicted"
     validate_result(value, calibration=context.get("calibration"))
     return value
 
@@ -439,7 +445,8 @@ def _ordinary_reference_result(rows, window, context, bounded, templates):
 
 
 def evaluate_all(records: Optional[list[dict]] = None, *, cutoff_time: str, window_start: str,
-                 window_end: str, context: Optional[dict] = None, _normalized=None) -> dict[str, dict]:
+                 window_end: str, context: Optional[dict] = None, _normalized=None,
+                 _strength_selection=None) -> dict[str, dict]:
     # Repository analysis may reuse the normalization prepared for its own
     # reference inventory. Public callers still prepare their raw inputs here.
     normalized = _normalized if _normalized is not None else [flatten_record(r) for r in records or []]
@@ -454,7 +461,11 @@ def evaluate_all(records: Optional[list[dict]] = None, *, cutoff_time: str, wind
         except (ValueError, TypeError, ArithmeticError) as exc:
             return result(metric_id, window, None, data_status="not_applicable", valid_n=0, total_n=0,
                           reasons=["metric_execution_failed"], error={"kind": type(exc).__name__, "message": str(exc)})
-    selection_cache = {}
+    strength = [r for r in normalized if r.get("record_kind", "strength_set") == "strength_set"]
+    if _strength_selection is None:
+        _strength_selection = select_as_of(strength, window, retrospective=context.get("retrospective", False))
+    available, _ = _strength_selection
+    selection_cache = {_selection_key(strength, window, context): _strength_selection}
     try:
         bounded = _bounded_context(context, window)
     except (ValueError, TypeError, ArithmeticError):
@@ -463,8 +474,6 @@ def evaluate_all(records: Optional[list[dict]] = None, *, cutoff_time: str, wind
     output = {metric_id: safe_evaluate(metric_id, cutoff_time=cutoff_time, window_start=window_start,
                                   window_end=window_end, context=context, _normalized=normalized, _selection_cache=selection_cache, _context_bound=bounded)
               for metric_id in definitions()}
-    available, _ = select_as_of([r for r in normalized if r.get("record_kind", "strength_set") == "strength_set"],
-                                window, retrospective=context.get("retrospective", False))
     groups, identities = {}, {}
     for row in available:
         if not row.get("is_reference"):

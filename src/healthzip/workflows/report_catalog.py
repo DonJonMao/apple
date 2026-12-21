@@ -78,6 +78,86 @@ def _local_date(value, zone):
         return None
 
 
+def month_kind(analysis, display_count, mode):
+    """Only the default comparison and unfiltered facts can own a full month."""
+    context = analysis.get("selection_context") or {}
+    custom = (mode != "strict" or analysis.get("retrospective") or display_count not in (None, 6)
+              or analysis.get("source_filter") or any(context.get(k) for k in (
+                  "report_plan_session_id", "comparison_window", "source_filter",
+                  "sleep_selection", "reference_selection")))
+    return "custom" if custom else "official"
+
+
+def archived_month_id(repo, month, *, user_id="local"):
+    """Locate the exact original. Missing or ambiguous old membership is not permission to reissue."""
+    row = repo.one("SELECT report_id FROM month_archive WHERE user_id=? AND report_month=?",
+                   (user_id, month))
+    if row:
+        return row[0]
+    # A pre-upgrade preview can cover a partial month. It remains addressable
+    # by ID and does not own the complete month. Never rank old drafts by time.
+    rows = repo.rows("""SELECT report_id FROM joint_period_report
+        WHERE user_id=? AND CASE WHEN json_valid(payload_json) THEN
+            json_extract(payload_json,'$.period')='month'
+            AND json_extract(payload_json,'$.report_month')=?
+            AND coalesce(json_extract(payload_json,'$.archive_kind'),'') NOT IN ('custom','partial')
+            END""", (user_id, month))
+    legacy = []
+    for (identity,) in rows:
+        header = _report_header(repo, identity, user_id)
+        window = header.get("report_window") or {}
+        if header.get("archive_kind") == "official":
+            # Recheck in case a writer committed between the two SELECTs.
+            row = repo.one("SELECT report_id FROM month_archive WHERE user_id=? AND report_month=?",
+                           (user_id, month))
+            if row and row[0] == identity:
+                return identity
+            raise ValueError("frozen_report_archive_missing")
+        if window.get("complete") is False:
+            continue
+        multi = header.get("multi_period") or {}
+        if ((header.get("history_basis") or {}).get("mode") == "retrospective"
+                or multi.get("report_plan") or (multi.get("window") or {}).get("source_filter")
+                or multi.get("periods") and len(multi["periods"]) != 6):
+            continue
+        if (window.get("complete") is not True or not header.get("publication_snapshot")
+                or header.get("report_month") != month or not header.get("fact_evidence")):
+            raise ValueError("frozen_report_legacy_month_unverified")
+        legacy.append(identity)
+    if len(legacy) > 1:
+        raise ValueError("frozen_report_legacy_month_ambiguous")
+    return legacy[0] if legacy else None
+
+
+def month_request(repo, key, *, user_id="local"):
+    row = repo.one("SELECT report_id,receipt_json FROM month_request WHERE user_id=? AND request_key=?",
+                   (user_id, key))
+    if not row:
+        return None
+    entry = json.loads(row[1])
+    if (not isinstance(entry, dict) or entry.pop("digest", None) != canonical_hash(entry)
+            or entry.get("report_id") != row[0] or entry.get("user_id") != user_id
+            or entry.get("request_key") != key):
+        raise ValueError("frozen_report_month_receipt_mismatch")
+    return entry
+
+
+def month_explanations(repo, report, *, user_id="local"):
+    """A separate optional reading. Never put a new explanation into the original."""
+    from .report_objects import read_object
+
+    identities = repo.rows("""SELECT request_key FROM month_request WHERE user_id=? AND report_id=?
+        AND json_extract(receipt_json,'$.explanation') IS NOT NULL ORDER BY rowid DESC""",
+        (user_id, report["report_id"]))
+    for (key,) in identities:
+        entry = month_request(repo, key, user_id=user_id)
+        data = read_object(repo, entry["explanation"], user_id=user_id)
+        if (data["report_id"] != report["report_id"] or data["receipt_digest"] != report["receipt_digest"]
+                or data["request_key"] != key):
+            raise ValueError("frozen_report_explanation_mismatch")
+        yield data
+
+
 def report_history_page(repo, *, query="", date_from=None, date_to=None, timezone_name="Asia/Shanghai",
                         period=None, page=1, page_size=30, user_id="local"):
     """Filter every authorized frozen Markdown body before stable SQL pagination."""
@@ -103,11 +183,14 @@ def report_history_page(repo, *, query="", date_from=None, date_to=None, timezon
     result = _page(total, page, page_size)
     rows = repo.rows(f"SELECT report_id,created_at,{period_field} AS period,{day} AS report_date,{month_scope} AS report_month "
                      ",CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.history') END AS history "
+                     ",CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.archive_kind') END AS archive_kind "
                      f"FROM joint_period_report WHERE {where} ORDER BY created_at DESC,report_id DESC LIMIT ? OFFSET ?",
                      (*parameters, page_size, (result["page"] - 1) * page_size))
     items = []
     for row in rows:
         item = dict(row)
+        if not item.get("archive_kind"):
+            item.pop("archive_kind", None)
         history = item.pop("history")
         if history:
             item["history"] = json.loads(history)

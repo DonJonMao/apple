@@ -124,7 +124,7 @@ def event_training_context(events, sessions, sets, timezone_name, *, comparisons
     """A dated log is not assigned an onset time; real intervals keep their order."""
     zone = ZoneInfo(timezone_name)
     by_session = defaultdict(list)
-    from healthzip.workflows.longitudinal import with_work_positions
+    from .training_performance import with_work_positions
 
     incomplete_by_session = defaultdict(list)
     for record in incomplete_work:

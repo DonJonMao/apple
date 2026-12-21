@@ -3,7 +3,8 @@
 from healthzip.science.contracts import finite, instant
 from healthzip.science.semantics import flatten_record
 
-from .report_observations import load_label
+from .display_format import outcome_unit_label, rir_label
+from .report_observations import load_label, prior_work_unknown
 from .training_performance import ENDPOINTS
 
 CONDITIONS = {
@@ -20,6 +21,7 @@ CONDITIONS = {
     "exercise_position": "动作顺序",
     "measurement_mode": "测量方式",
     "variant_id": "动作变式",
+    "protocol": "协议",
     "effective_bar_mass_kg": "杆重",
     "assistance_method": "辅助方式",
     "implement_count": "器具数量",
@@ -56,10 +58,75 @@ def known_changes(left, right):
     return list(dict.fromkeys(changes))
 
 
+def comparison_evidence(before, after):
+    """Describe adjacent work sets before a reader shortens the explanation.
+
+    A strict week requires the full chain. Descriptive month segments keep
+    their separate rule for known recorded values with missing onset times.
+    """
+    points = (before, after)
+    barriers = []
+    if after.get("previous_uncertain") or after.get("previous_actual_ref") != before["id"]:
+        barriers.append("interrupted")
+    if any(before.get(k) != after.get(k) for k in
+           ("series_id", "condition", "load", "load_unit", "load_basis", "unit", "mode")):
+        barriers.append("conditions")
+    if not all(p.get("comparison_eligible") and p.get("revision") and p.get("session_exercise_id")
+               and p.get("set_position") and p.get("value") is not None for p in points):
+        barriers.append("eligibility")
+    if before.get("exercise_position") != after.get("exercise_position"):
+        barriers.append("order")
+    unknown = prior_work_unknown(*points)
+    if unknown or before.get("prior_completed_work_sets") != after.get("prior_completed_work_sets"):
+        barriers.append("prior_work")
+    missing = [missing_labels(p) for p in points]
+    for p, fields in zip(points, missing):
+        if "order" in barriers and p.get("exercise_position") is None:
+            fields.append("动作顺序")
+        if unknown and p.get("prior_completed_work_sets") is None:
+            fields.append("此前完成的工作组数")
+    return {
+        "endpoints": [[p["id"], p.get("revision")] for p in points],
+        "changes": known_changes(*points), "missing": missing, "barriers": barriers,
+        "prior_work_unknown": unknown,
+    }
+
+
+def restriction(point):
+    reasons = []
+    stop = point.get("stop_reason")
+    if point.get("pain_flag") or stop == "pain":
+        reasons.append("不适")
+    if point.get("quality") in {"restricted", "technique_limited", "invalid"} or stop in {
+        "technical_limit",
+        "technique_limited",
+    }:
+        reasons.append("动作质量受限")
+    return "、".join(reasons)
+
+
+def stop_status(point):
+    """An explicit stop reason and a separate limitation can both be present."""
+    reason = {
+        "fatigue": "疲劳",
+        "other": "其他原因",
+        "volitional_failure": "力竭",
+        "failure": "未能继续",
+        "planned_stop": "达到计划目标",
+        "target_rir_stop": "达到目标余力",
+    }.get(point["stop_reason"])
+    details = [text for text in (reason, restriction(point)) if text]
+    return "中止，" + ("、".join(details) or "原因未记录")
+
+
+def actual_label(p):
+    if p.get("value") is None:
+        return {"s": "时长", "m": "距离", "repetitions": "次数"}.get(p["unit"], "数值") + "未填"
+    return f"{p['value']:g} {outcome_unit_label(p['unit'])}".strip()
+
+
 def work_point(raw, zone):
     from healthzip.training.daily_history import daily_identity
-    from healthzip.workflows.report_attempts import actual_label, restriction, stop_status
-    from healthzip.workflows.report_reading import rir_label
 
     row = flatten_record(raw)
     mode = row.get("measurement_mode")

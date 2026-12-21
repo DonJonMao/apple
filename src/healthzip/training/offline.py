@@ -10,35 +10,18 @@ from pathlib import Path
 from healthzip.db.publication import PublicationPending, check_training_receipt
 
 from .offline_basis import (
+    OPERATIONS,
     MissingPredecessor,
     _bind_predecessors,
+    apply_deferred,
     decision_state,
+    independent_group,
     receipt_basis,
     session_with_basis,
-    validate_observation,
     with_basis,
 )
 from .semantics import TrainingError, json_text
 from .service import TrainingService
-
-OPERATIONS = {
-    "create_exercise",
-    "create_equipment",
-    "create_template",
-    "update_template",
-    "start_session",
-    "add_exercise",
-    "add_set",
-    "edit_set",
-    "delete_set",
-    "update_session",
-    "end_session",
-    "delete_session",
-    "undo_event",
-    "resolve_conflict",
-    "recommendation_feedback",
-    "reorder_exercises",
-}
 
 
 def browser_bootstrap(repo) -> dict:
@@ -119,37 +102,6 @@ def _session_key(svc, args, by_exercise, by_set):
     if set_id:
         by_set[set_id] = key
     return key
-
-
-def apply_deferred(svc, operation, arguments, *, created=None):
-    """Both persistent queues have the same rules for delayed commands."""
-    if operation not in OPERATIONS:
-        raise TrainingError("此操作不能离线执行")
-    if operation == "delete_session" and not arguments.get("expected_children"):
-        raise TrainingError("删除请求缺少本场组版本，请刷新后重新确认")
-    if operation == "add_set" and arguments.get("allow_completed_session"):
-        raise TrainingError("离线页不能向已结束训练追加组，请复制到新训练")
-    args = dict(arguments)
-    expected = args.pop("expected_basis", None)
-    with svc._transaction():
-        # Check the observation and mutate under one writer lock. On a
-        # retry the ledger verifies the original command, not current heads.
-        saved = svc.conn.execute(
-            "SELECT payload_json FROM training_event WHERE user_id=? AND event_id=?",
-            (svc.user_id, args.get("event_id")),
-        ).fetchone()
-        if not saved:
-            if operation == "add_set" and type(args.get("expected_exercise_revision")) is not int:
-                if ("expected_exercise_revision" in args
-                        or not created or args.get("session_exercise_id") not in created["exercise"]):
-                    raise TrainingError("缺少动作版本，请保留输入并重新核对重量口径")
-            if operation in {"end_session", "undo_event"} and type(args.get("base_revision")) is not int:
-                raise TrainingError("缺少已核对的修订，请刷新后重新确认")
-            validate_observation(svc, operation, args, expected, created)
-        if (operation == "resolve_conflict" and isinstance(expected, dict)
-                and (not saved or "decision_basis" in json.loads(saved[0]))):
-            args["decision_basis"] = expected.get("decision")
-        return receipt_basis(svc, getattr(svc, operation)(**args))
 
 
 def _target(repo):
@@ -353,13 +305,15 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
             raise TrainingError("主库已切换。请在新版离线页核对旧请求和目标工作区后再同步")
     svc = TrainingService(repo, device_id=device_id)
     receipts, processed = [], []
-    blocked, by_exercise, by_set = set(), {}, {}
-    created = {"session": set(), "exercise": set()}
+    blocked, by_exercise, by_set = {}, {}, {}
+    created = {"session": set(), "exercise": set(), "require_inventory": protocol == 2}
     for event in events:
         args, identity = event["arguments"], event["event_id"]
         key = _session_key(svc, args, by_exercise, by_set)
         receipt = {"event_id": identity}
-        if None in blocked or key in blocked or (key is None and blocked):
+        waiting = (None in blocked or (key is None and bool(blocked))
+                   or key in blocked and not independent_group(event["operation"], args, blocked[key]))
+        if waiting:
             receipt.update(status="blocked", error="等待前一项处理完成")
         else:
             try:
@@ -396,8 +350,12 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
                        publication={"publication_pending": "pending", "unknown": "unknown"}.get(
                            receipt["status"], "confirmed" if received else None))
         receipts.append(receipt)
-        if receipt["status"] != "applied":
-            blocked.add(key)
+        if receipt["status"] != "applied" and not receipt.get("resolved"):
+            # Unknown delivery and structural changes remain barriers. A known
+            # dispute only blocks the same group and aggregate operations.
+            group = (receipt.get("authoritative") or {}).get("set_uuid") if receipt["status"] == "conflicted" else None
+            if not waiting:
+                blocked.setdefault(key, set()).add(group)
     response = {**target, "results": receipts if protocol == 2 else processed,
                 "processed": len(processed), "submitted": len(events)}
     if protocol == 1:

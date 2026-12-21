@@ -101,7 +101,7 @@ with closing(Repository({str(database)!r})) as repo:
         release.set()
 
 
-def test_initial_pending_ready_and_regenerate_use_one_existing_job_result(report_app, monkeypatch):
+def test_initial_pending_ready_and_reopen_use_one_existing_job_result(report_app, monkeypatch):
     from healthzip.workflows import period_report
 
     app, database, _, calls, polls, hold, release, entered = report_app
@@ -119,7 +119,7 @@ def test_initial_pending_ready_and_regenerate_use_one_existing_job_result(report
     first = _ready(app)
     assert not _settings(app).proto.expanded
     assert not app.button(key="generate_period_report").disabled
-    assert app.button(key="generate_period_report").label == "生成 2026-11 月报"
+    assert app.button(key="generate_period_report").label == "打开 2026-11 原件"
     polls.clear()
 
     def no_reload(*args, **kwargs):
@@ -132,11 +132,12 @@ def test_initial_pending_ready_and_regenerate_use_one_existing_job_result(report
     assert _report_id(app) == first and len(calls) == 1 and len(polls) == 1
     app.button(key="generate_period_report").click().run()
     second = _ready(app)
-    assert second != first and len(calls) == 2
-    assert calls[0]["request_id"] != calls[1]["request_id"]
-    assert calls[0]["month"] == calls[1]["month"] == "2026-11"
+    assert second == first and len(calls) == 1
+    assert calls[0]["month"] == "2026-11"
+    assert app.query_params["report"] == first
     with closing(Repository(database)) as repo:
-        assert repo.one("SELECT count(*) FROM joint_period_report")[0] == 2
+        assert repo.one("SELECT count(*) FROM joint_period_report")[0] == 1
+        assert repo.one("SELECT report_id FROM month_archive")[0] == first
 
 
 @pytest.mark.parametrize("changed", ["month", "plan", "comparison", "period"])

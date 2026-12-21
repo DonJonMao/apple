@@ -325,10 +325,14 @@ _FIELDS = {
 }
 
 
+class _InvalidEnvelope(ValueError):
+    """The entire input object failed validation before any business write."""
+
+
 def _unique_fields(pairs):
     result = dict(pairs)
     if len(result) != len(pairs):
-        raise ValueError("duplicate_json_field")
+        raise _InvalidEnvelope("duplicate_json_field")
     return result
 
 
@@ -336,36 +340,36 @@ def _check_aliases(row, *groups):
     for names in groups:
         values = [row[n] for n in names if n in row]
         if any(v != values[0] for v in values[1:]):
-            raise ValueError("conflicting_incremental_aliases")
+            raise _InvalidEnvelope("conflicting_incremental_aliases")
 
 
 def _iter_payload(payload: dict[str, Any]) -> Iterator[tuple[str, Any]]:
     """Validate the complete envelope before any member is applied."""
     data = payload.get("data", payload)
     if not isinstance(data, dict) or "data" in data or (data is not payload and _FIELDS.keys() & payload.keys()):
-        raise ValueError("ambiguous_incremental_envelope")
+        raise _InvalidEnvelope("ambiguous_incremental_envelope")
     kinds = set()
     for name, kind in _FIELDS.items():
         if name not in data:
             continue
         if kind in kinds or not isinstance(data[name], list):
-            raise ValueError("ambiguous_incremental_collection")
+            raise _InvalidEnvelope("ambiguous_incremental_collection")
         kinds.add(kind)
         for row in data[name]:
             if not isinstance(row, dict):
                 yield "invalid", {}
                 continue
             if _FIELDS.keys() & row.keys():
-                raise ValueError("nested_incremental_collection")
+                raise _InvalidEnvelope("nested_incremental_collection")
             if kind == "metric" and not isinstance(row.get("data"), list):
-                raise ValueError("invalid_metric_series")
+                raise _InvalidEnvelope("invalid_metric_series")
             items = row["data"] if kind == "metric" else (row,)
             for item in items:
                 if not isinstance(item, dict):
                     yield "invalid", {}
                     continue
                 if _FIELDS.keys() & item.keys():
-                    raise ValueError("nested_incremental_collection")
+                    raise _InvalidEnvelope("nested_incremental_collection")
                 _check_aliases(item, ("id", "uuid", "source_record_id"), ("source", "sourceName"),
                                ("start", "startDate"), ("end", "endDate"))
                 if kind in ("sample", "metric"):
@@ -659,6 +663,16 @@ def _checkpoint(digest, source_kind):
     return stable_fingerprint(["jsonl-prefix-v2", source_kind, digest.hexdigest()])
 
 
+def _jsonl_object(raw):
+    try:
+        payload = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise _InvalidEnvelope(str(exc)) from exc
+    if not isinstance(payload, dict):
+        raise _InvalidEnvelope("JSONL line must be an object")
+    return payload
+
+
 def import_jsonl_file(
     path: Union[str, Path],
     repo: Repository,
@@ -705,11 +719,8 @@ def import_jsonl_file(
                 handle.seek(line_start)
                 break
             try:
-                payload = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields)
-                if not isinstance(payload, dict):
-                    raise ValueError("JSONL line must be an object")
                 result = import_json_payload(
-                    payload,
+                    _jsonl_object(raw),
                     repo,
                     source_name=source_name,
                     source_kind=source_kind,
@@ -719,10 +730,9 @@ def import_jsonl_file(
                 )
                 for conflict in result.conflicts:
                     conflict.update(file=file_path.name, byte_offset=line_start)
-                results.append(result)
-                if result.invalid:
-                    status, error = result.status, ", ".join(result.errors)
-                    break
+            except _InvalidEnvelope as exc:
+                result = IncrementalResult(None, source_name, status="partial_failed", invalid=1,
+                    errors=[f"invalid_jsonl_line_at_byte_{line_start}: {str(exc)[:200]}"])
             except Exception as exc:
                 error = str(exc)[:300]
                 repo.upsert_sync_file(
@@ -733,18 +743,25 @@ def import_jsonl_file(
                         "size_bytes": stat.st_size,
                         "mtime_ns": stat.st_mtime_ns,
                         "format": "jsonl",
-                        "last_offset": line_start,
+                        "last_offset": offset,
                         "content_hash": _checkpoint(prefix, source_kind),
                         "status": "error",
                         "last_error": error,
                     },
                 )
                 raise
-            # Hash only the bytes actually consumed. A replacement racing
-            # this scan cannot become the trusted prefix of the next scan.
-            prefix.update(raw)
-            offset = handle.tell()
+            results.append(result)
+            if result.invalid:
+                status, error = "partial_failed", error or ", ".join(result.errors)
+                # A broken prefix cannot authorize later unversioned replacements.
+                # Still import independent records and retry from the gap next time.
+                delivery = replace(delivery, ordered=False)
+            if status == "completed":
+                prefix.update(raw)
+                offset = handle.tell()
         checkpoint = _checkpoint(prefix, source_kind)
+    if error:
+        repo.update_sync_source_status(int(source["id"]), success=False, error=error)
     repo.upsert_sync_file(
         int(source["id"]),
         str(file_path),

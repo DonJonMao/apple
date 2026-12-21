@@ -24,7 +24,7 @@ WINDOW = dict(window_start="2025-03-01T00:00:00+08:00", window_end="2025-04-02T0
               cutoff_time=NOW)
 
 
-def upload(repo, version, minutes, energy, *, source="Runner", key="stable", start="23:15", uuid=None, heart=None):
+def upload(repo, version, minutes, energy, *, source="Runner", key="stable", start="23:15", uuid=None, heart=None, device="watch"):
     tree = Element("HealthData")
     SubElement(tree, "ExportDate", value=str(repo.one("SELECT count(*) FROM import_batch")[0] + 1))
     first = datetime.fromisoformat(f"{DAY}T{start}:00+08:00")
@@ -35,6 +35,10 @@ def upload(repo, version, minutes, energy, *, source="Runner", key="stable", sta
                          device="watch", sourceName=source, totalDistance="5", totalDistanceUnit="km",
                          duration=str(minutes), durationUnit="min", totalEnergyBurned=str(energy),
                          totalEnergyBurnedUnit="kcal", **dates)
+    if not device:
+        workout.attrib.pop("device")
+    else:
+        workout.set("device", device)
     if uuid:
         workout.set("uuid", uuid)
     if key:
@@ -295,3 +299,81 @@ def test_child_update_miss_rolls_back_whole_interval_choice(tmp_path, table):
         assert totals(repo)["energy_kcal"] == 350
         for children in ("workout_statistic", "workout_event"):
             assert [r["workout_id"] for r in samples_as_of(repo, NOW, children)] == [target]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("known_first", [False, True])
+@pytest.mark.parametrize("version,minutes,expected", [(1, 50, 3000), (2, 40, 2400), (1, 40, None)])
+def test_missing_device_in_one_copy_cannot_double_count_or_revive_old_interval(
+        tmp_path, reverse, known_first, version, minutes, expected):
+    from healthzip.analytics.workouts import scoped_workout_inventory
+    from healthzip.db.apple_intervals import pending_intervals
+
+    ordered = [(1, 50, "watch" if known_first else None), (version, minutes, None if known_first else "watch")]
+    if reverse:
+        ordered.reverse()
+    with closing(Repository(tmp_path / "missing-device.db")) as repo:
+        for i, (v, duration, device) in enumerate(ordered * 2):
+            upload(repo, v, duration, 9 * duration, device=device)
+            if i == 0:
+                before = repo.one("SELECT max(published_at) FROM fact_publication")[0]
+                continue
+            count = int(expected is not None)
+            total = totals(repo)
+            assert (total["workout_count"], total["duration_seconds"]) == (count, expected)
+            assert total["energy_kcal"] == (expected * 9 / 60 if count else None)
+            rows = scoped_workout_inventory(repo, **WINDOW)["rows"]
+            assert [r["duration_seconds"] for r in rows] == ([expected] if count else [])
+            for sources in ((), ("Runner",)):
+                events = calendar_workouts(repo, **WINDOW, source_filter=sources)
+                assert [r["duration_seconds"] for r in events] == ([expected] if count else [])
+                assert not any(r.get("count_exclusion_reason") for r in events)
+                coverage = build_activity_profiles(repo, **WINDOW, source_filter=sources)["coverage"]
+                assert coverage == {"eligible_workouts": count, "excluded_workouts": 0}
+            assert len(samples_as_of(repo, NOW, "workout_statistic")) == count
+            assert len(list(pending_intervals(repo))) == 1 - count
+            assert samples_as_of(repo, before, "workout")[0]["duration_seconds"] == ordered[0][1] * 60
+        assert repo.one("SELECT count(*) FROM workout")[0] == 2
+
+
+def test_revision16_missing_device_overlap_is_pending_across_month_boundary(tmp_path, monkeypatch):
+    from healthzip.db import apple_intervals
+
+    db = tmp_path / "before-upgrade.db"
+    aliases = apple_intervals._aliases
+
+    def old_aliases(row):
+        for key in aliases(row):
+            yield (*key, row["device"])
+
+    def receipts(repo):
+        return [tuple(r) for r in repo.rows("SELECT * FROM source_revision ORDER BY revision_id")]
+
+    with monkeypatch.context() as old, closing(Repository(db)) as repo:
+        old.setattr(apple_intervals, "_aliases", old_aliases)
+        upload(repo, 1, 50, 450)
+        upload(repo, 1, 40, 350, device=None)
+        assert totals(repo)["workout_count"] == 2
+        original = receipts(repo)
+        repo.conn.execute("UPDATE schema_meta SET value='16' WHERE key='repository_migration_revision'")
+        repo.conn.commit()
+    with closing(Repository(db)) as repo:
+        assert receipts(repo) == original
+        assert totals(repo)["workout_count"] == 0
+        assert not samples_as_of(repo, NOW, "workout", window_start="2025-04-01T00:00:00+08:00",
+                                 window_end=WINDOW["window_end"])
+        pending, = apple_intervals.pending_intervals(repo)
+        target = next(r["id"] for r in pending["rows"] if r["duration_seconds"] == 2400)
+        apple_intervals.resolve_interval(repo, pending["token"], target)
+        assert totals(repo)["duration_seconds"] == 2400
+        assert receipts(repo)[:len(original)] == original
+
+
+def test_simultaneous_distinct_identifiers_are_independent_with_one_device_missing(tmp_path):
+    with closing(Repository(tmp_path / "separate.db")) as repo:
+        upload(repo, 1, 40, 350)
+        upload(repo, 1, 40, 350, device=None, key="second")
+        assert totals(repo)["workout_count"] == 2
+        assert build_activity_profiles(repo, **WINDOW)["coverage"]["eligible_workouts"] == 2
+        calendar = calendar_workouts(repo, **WINDOW)
+        assert len(calendar) == 2 and not any(r.get("count_exclusion_reason") for r in calendar)

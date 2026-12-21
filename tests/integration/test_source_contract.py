@@ -265,3 +265,39 @@ def test_invalid_versions_do_not_claim_an_order(tmp_path, attrs):
     with closing(Repository(tmp_path / "test.db")) as repo:
         assert import_json_payload(payload(80, **attrs), repo, source_name="watch").invalid == 1
         assert repo.count("health_sample") == 0
+
+
+@pytest.mark.parametrize("broken", [b"{", b"\xff", b'{"samples":{}}', b'{"samples":[],"samples":[]}',
+                                    b'{"samples":[null]}'])
+def test_unreadable_line_keeps_checkpoint_and_processes_later_records(tmp_path, broken):
+    path = tmp_path / "records.jsonl"
+    first, fixed, later = (json.dumps(payload(n, key=k)).encode() + b"\n"
+                           for k, n in (("a", 71), ("b", 72), ("c", 73)))
+    path.write_bytes(first + broken + b"\n" + later)
+    with closing(Repository(tmp_path / "records.db")) as repo:
+        for _ in range(2):
+            result = sync_folder(tmp_path, repo)
+            assert result["status"] == "partial_failed"
+            assert sum(row["invalid"] for row in result["batches"]) == 1
+            assert repo.one("SELECT last_offset FROM sync_file")[0] == len(first)
+            assert active(repo) == [("phone_export:a", 71), ("phone_export:c", 73)]
+        path.write_bytes(first + fixed + later)
+        assert sync_folder(tmp_path, repo)["status"] == "completed"
+        assert repo.one("SELECT last_offset FROM sync_file")[0] == len(first + fixed + later)
+        assert active(repo) == [("phone_export:a", 71), ("phone_export:b", 72), ("phone_export:c", 73)]
+        assert repo.count("health_sample") == 3
+
+
+def test_storage_decoding_error_does_not_skip_a_valid_line(tmp_path, monkeypatch):
+    from healthzip.importers import incremental
+
+    def unavailable(*args, **kwargs):
+        raise json.JSONDecodeError("database state unreadable", "", 0)
+
+    monkeypatch.setattr(incremental, "import_json_payload", unavailable)
+    path = tmp_path / "source.jsonl"
+    path.write_text(json.dumps(payload(88)) + "\n")
+    with closing(Repository(tmp_path / "failed.db")) as repo:
+        with pytest.raises(json.JSONDecodeError, match="database state unreadable"):
+            import_jsonl_file(path, repo, source_name="source")
+        assert tuple(repo.one("SELECT status,last_offset FROM sync_file")) == ("error", 0)

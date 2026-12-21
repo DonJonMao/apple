@@ -4,23 +4,11 @@ from collections import defaultdict
 from zoneinfo import ZoneInfo
 
 from healthzip.analytics.training_performance import ENDPOINTS
+from healthzip.analytics.work_set_reading import actual_label, restriction, stop_status
 from healthzip.science.contracts import finite, instant
 from healthzip.science.semantics import flatten_record
 
 from .longitudinal import with_work_positions
-
-
-def restriction(point):
-    reasons = []
-    stop = point.get("stop_reason")
-    if point.get("pain_flag") or stop == "pain":
-        reasons.append("不适")
-    if point.get("quality") in {"restricted", "technique_limited", "invalid"} or stop in {
-        "technical_limit",
-        "technique_limited",
-    }:
-        reasons.append("动作质量受限")
-    return "、".join(reasons)
 
 
 def restriction_label(point, visit_date):
@@ -130,28 +118,6 @@ def stopped_sets(raw, window, *, service=None):
         yield point
 
 
-def stop_status(point):
-    """An explicit stop reason and a separate limitation can both be present."""
-    reason = {
-        "fatigue": "疲劳",
-        "other": "其他原因",
-        "volitional_failure": "力竭",
-        "failure": "未能继续",
-        "planned_stop": "达到计划目标",
-        "target_rir_stop": "达到目标余力",
-    }.get(point["stop_reason"])
-    details = [text for text in (reason, restriction(point)) if text]
-    return "中止，" + ("、".join(details) or "原因未记录")
-
-
-def actual_label(p):
-    from .report_reading import outcome_unit_label
-
-    if p.get("value") is None:
-        return {"s": "时长", "m": "距离", "repetitions": "次数"}.get(p["unit"], "数值") + "未填"
-    return f"{p['value']:g} {outcome_unit_label(p['unit'])}".strip()
-
-
 def _when(p, same_day=False):
     _, m, d = map(int, p["date"].split("-"))
     return f"{m}/{d}" + (" " + p["local_time"] if same_day else "")
@@ -182,6 +148,30 @@ def _later_completion(event, actual):
         and actual["load_unit"] == event["load_unit"]
         and instant(actual["occurred_at"]) > instant(event["occurred_at"])
     )
+
+
+def layout_tracks(rows, marks):
+    """Only combine identical same-session sequences of eligible tasks."""
+    tracks = defaultdict(list)
+    for i, r in enumerate(rows):
+        pts = [marks[ref] for ref in r["refs"]]
+        if (
+            len(pts) > 1
+            and not r["breaks"]
+            and not r.get("attempt_refs")
+            and not r["ambiguous"]
+            and r["position"]
+            and all(p["comparison_eligible"] and p["value"] is not None for p in pts)
+        ):
+            key = (
+                r["unit"],
+                r["position"],
+                tuple((p["session_id"], p["date"], p["value"]) for p in pts),
+            )
+        else:
+            key = (i,)
+        tracks[key].append(i)
+    return list(tracks.values())
 
 
 def annotate_stopped_sets(summary, attempts, mark):
@@ -274,9 +264,7 @@ def annotate_stopped_sets(summary, attempts, mark):
                 notes[ref] = finding + comparison
                 alerts.append(dict(active=pending, historical=historical, refs=[i for i in (ref, valid) if i], note=detail + comparison))
         if alerts:
-            from .report_graph import _layout_tracks
-
-            scope["tracks"] = _layout_tracks(scope["rows"], marks)
+            scope["tracks"] = layout_tracks(scope["rows"], marks)
             scope["attempts"] = sorted(alerts, key=lambda a: not a["active"])
         if any(a["active"] for a in alerts):
             # A short highlight replaces the scope title in the reader.

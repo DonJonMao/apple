@@ -35,9 +35,12 @@ def test_formal_month_retains_intraday_reversal_without_inflating_training_days(
         assert "分步减少" not in summary["targets"][0]["findings"][0]
         original = report["markdown"].encode()
         _actual_session(repo, "2026-11-03", {BENCH: 9}, (BENCH,), event_suffix="-new-actual")
+        reopened = create_report(repo, analysis, period="month", report_month="2026-11",
+                                 knowledge_root=tmp_path / "no-knowledge")
+        assert reopened == report and reopened["markdown"].encode() == original
         later = create_report(repo, analysis, period="month", report_month="2026-11",
-                              knowledge_root=tmp_path / "no-knowledge")
-        assert later["report_id"] != report["report_id"]
+                              mode="retrospective", knowledge_root=tmp_path / "no-knowledge")
+        assert later["report_id"] != report["report_id"] and later["archive_kind"] == "custom"
         details = read_multi_period(repo, later, fields=("observation_summary",))
         assert len(details["observation_summary"]["records"]) == 4
         assert load_report(repo, report["report_id"])["markdown"].encode() == original

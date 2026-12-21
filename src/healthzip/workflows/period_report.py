@@ -26,6 +26,7 @@ from healthzip.training.target_attribution import target_attribution_corrections
 from .dependencies import input_version
 from .evidence import report_evidence
 from .presentation import display, metric_lines
+from .report_catalog import archived_month_id, month_kind, month_request
 from .report_inputs import period_facts, shared_report_inputs
 from .report_integrity import (
     PreparedContent,
@@ -107,6 +108,14 @@ def report_identity_for_request(request_id, user_id="local"):
 
 
 def _report_for_request(repo, identity, signature, *, include_details):
+    alias = month_request(repo, identity)
+    if alias:
+        if alias["signature"] != signature:
+            raise ValueError("report_request_identity_reused_with_different_inputs")
+        report = load_report(repo, alias["report_id"], include_details=include_details)
+        if report.get("receipt_digest") != alias["receipt_digest"]:
+            raise ValueError("frozen_report_month_receipt_mismatch")
+        return report
     row = repo.one("SELECT json_extract(payload_json,'$.freeze_request_signature') FROM joint_period_report "
                    "WHERE report_id=? AND user_id='local'", (identity,))
     if row is None:
@@ -116,12 +125,114 @@ def _report_for_request(repo, identity, signature, *, include_details):
     return load_report(repo, identity, include_details=include_details)
 
 
+def open_month(repo, month, *, include_details=False):
+    """A read by calendar address always reopens the original by its exact ID."""
+    identity = archived_month_id(repo, month)
+    if not identity:
+        return None
+    report = load_report(repo, identity, include_details=include_details)
+    if (report.get("period") != "month" or report.get("report_month") != month
+            or report.get("archive_kind") not in (None, "official")
+            or (report.get("report_window") or {}).get("complete") is not True
+            or not report.get("receipt_digest")):
+        raise ValueError("frozen_report_archive_mismatch")
+    return report
+
+
+def _month_receipt(repo, report, identity, signature, ownership, *, include_details,
+                   judgment_request=None, knowledge_root=None):
+    """Bind another request to the original, optionally saving a separate explanation."""
+    from .muscle_judgment import completed_judgments, run_muscle_judgments
+    from .report_objects import read_object, save_object
+
+    if identity is None and judgment_request is None:
+        return report
+    identity = identity or uuid4().hex
+    rid = report["report_id"]
+    receipt = {"user_id": "local", "request_key": identity, "signature": signature,
+               "report_id": rid, "receipt_digest": report["receipt_digest"], **ownership}
+    batch = None
+    if judgment_request and judgment_request.allowed() and report.get("explanation_inputs"):
+        inputs = report["explanation_inputs"]
+        if "$frozen_object" in inputs:
+            inputs = read_object(repo, inputs)
+        knowledge = _knowledge_identity(knowledge_root)
+        context_id = inputs["selection"].get("workflow_context_id")
+
+        def current():
+            return (judgment_request.allowed()
+                    and (report.get("workspace") or {}).get("activation_id") == repo.activation_id
+                    and publication_snapshot(repo, report["cutoff_time"]) == report["publication_snapshot"]
+                    and input_version(repo, context_id, include_sleep_selection=True,
+                                      include_target_attribution=True) == report["input_revision"]
+                    and _knowledge_identity(knowledge_root) == knowledge)
+
+        if current():
+            judgments = run_muscle_judgments(repo, inputs["cases"], request=judgment_request,
+                knowledge_root=knowledge_root, still_current=current, context_id=context_id,
+                selection=inputs["selection"], frozen=True)
+            if completed_judgments(judgments) and current():
+                batch = PreparedContent(repo)
+                attachment = {"report_id": rid, "request_key": identity,
+                              "created_at": datetime.now(timezone.utc).isoformat(),
+                              "receipt_digest": receipt["receipt_digest"], "muscle_judgments": judgments}
+                receipt["explanation"] = save_object(batch, "month-explanation", attachment)
+    with repo.transaction(immediate=True):
+        existing = _report_for_request(repo, identity, signature, include_details=include_details)
+        if existing is not None:
+            return existing
+        saved, _ = read_manifest(repo, rid)
+        if (archived_month_id(repo, report["report_month"]) != rid
+                or saved.get("receipt_digest") != receipt["receipt_digest"]):
+            raise ValueError("frozen_report_archive_mismatch")
+        if batch and current():
+            before = repo.conn.total_changes
+            batch.write()
+            if (repo.conn.total_changes != before + 1
+                    or read_object(repo, receipt["explanation"]) != attachment):
+                raise ValueError("frozen_report_explanation_mismatch")
+        else:
+            receipt.pop("explanation", None)
+        previous = repo.conn.total_changes
+        encoded = json.dumps({**receipt, "digest": canonical_hash(receipt)}, ensure_ascii=False)
+        repo.conn.execute("INSERT INTO month_request VALUES(?,?,?,?)", ("local", identity, rid, encoded))
+        if repo.conn.total_changes != previous + 1 or month_request(repo, identity) != receipt:
+            raise ValueError("frozen_report_month_receipt_mismatch")
+        if "explanation" in receipt and not current():
+            raise ValueError("frozen_report_explanation_authority_changed")
+    return report
+
+
+def explain_month(repo, report_id, *, judgment_request, request_id, request_owner, request_scope,
+                  knowledge_root=".local/knowledge"):
+    """An explicit explanation uses only the already issued month's bound facts."""
+    from .muscle_judgment import issuance_guard
+
+    identity = report_identity_for_request(request_id)
+    ownership = {"request_owner": request_owner, "request_scope": request_scope}
+    signature = canonical_hash(["month-explanation", report_id, ownership, judgment_request.identity(),
+                                str(Path(knowledge_root).resolve())])
+    with issuance_guard(repo, ("month-request", identity)):
+        existing = _report_for_request(repo, identity, signature, include_details=False)
+        if existing is not None:
+            return existing
+        report = load_report(repo, report_id)
+        if (report.get("archive_kind") != "official"
+                or archived_month_id(repo, report["report_month"]) != report_id):
+            raise ValueError("frozen_report_archive_mismatch")
+        return _month_receipt(repo, report, identity, signature, ownership, include_details=False,
+                              judgment_request=judgment_request, knowledge_root=knowledge_root)
+
+
 def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False,
                   display_count=None, report_date=None, report_month=None, week_start=None, request_id=None, judgment_request=None,
                   preceding_fact_report_id=None, request_owner=None, request_scope=None, mode="strict"):
-    """Freeze a fresh version per explicit request; share its verified content."""
+    """One original per complete month. Other analyses keep their precise request identity."""
     from .observation_followup import prior_issues
 
+    if analysis.get("user_id", "local") != "local":
+        raise ValueError("unsupported_report_user")
+    archive_kind = None
     if mode not in {"strict", "retrospective"}:
         raise ValueError("unknown_report_mode")
     if period not in {"day", "week", "month"}:
@@ -143,7 +254,14 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             raise ValueError("report_month_only_for_month")
         from .calendar_facts import month_window
 
-        month_window(report_month, analysis["cutoff_time"], analysis["timezone"])
+        selected = month_window(report_month, analysis["cutoff_time"], analysis["timezone"])
+        archive_kind = month_kind(analysis, display_count, mode)
+        if not selected["complete"] and archive_kind == "official":
+            archive_kind = "partial"
+    elif period == "month":
+        # Omitting the month means the local month containing the cutoff.
+        # It cannot be complete, including at midnight on the first day.
+        archive_kind = "custom" if month_kind(analysis, display_count, mode) == "custom" else "partial"
     if period == "day":
         from .calendar_facts import day_window
 
@@ -182,10 +300,37 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     if mode != "strict":
         inputs.append({"mode": mode})
     request_signature = canonical_hash(inputs)
-    if identity:
+    if identity and archive_kind != "official":
         existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
         if existing is not None:
             return existing
+    if archive_kind == "official":
+        from .muscle_judgment import issuance_guard
+
+        guard = issuance_guard(repo, ("month-request", identity)) if identity else nullcontext()
+        with guard:
+            if identity:
+                existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
+                if existing is not None:
+                    return existing
+            original = open_month(repo, report_month, include_details=include_details)
+            if preceding_fact_report_id is not None and (
+                    not original or original["report_id"] != preceding_fact_report_id
+                    or previous_fact.get("request_scope") != request_scope
+                    or previous_fact.get("request_owner") != request_owner
+                    or previous_fact["report_window"]["timezone"] != analysis["timezone"]):
+                raise ValueError("preceding_fact_report_snapshot_mismatch")
+            if not original and judgment_request and judgment_request.allowed():
+                # A direct authorized API request commits facts before any model call.
+                original = create_report(repo, analysis, period=period, report_month=report_month,
+                    display_count=display_count, knowledge_root=knowledge_root, progress=progress,
+                    include_details=include_details, **ownership)
+            elif original and preceding_fact_report_id is None:
+                # A normal reopen, even with a configured model, never makes a network call.
+                judgment_request = None
+            if original:
+                return _month_receipt(repo, original, identity, request_signature, ownership,
+                    include_details=include_details, judgment_request=judgment_request, knowledge_root=knowledge_root)
     anatomy_review = AnatomyReview(TrainingService(repo))
     mapping_revision = anatomy_review.revision()
     # Finish lazy schemas before taking the authority token. Missing stores
@@ -233,6 +378,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
            "question_algorithm": QUESTION_VERSION, "question_guidance": GUIDANCE_VERSION,
            "evidence_retrieval": RETRIEVAL_VERSION, "question_answer_needs": ANSWER_NEEDS_VERSION, "multi_period_algorithm": MULTI_PERIOD_VERSION}
     key.update(publication=PUBLICATION_VERSION, prior_issues=basis, workspace=generation)
+    if archive_kind:
+        key["archive_kind"] = archive_kind
     # Compare the complete input authority before any optional transport.
     # Per-request identity and the explanation itself do not alter the facts.
     snapshot = canonical_hash({k: v for k, v in key.items() if k != "preceding_fact_report_id"})
@@ -312,6 +459,8 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         notify("保存冻结版本")
         repo.conn.begin_write(recover=False)
         try:
+            if archive_kind == "official" and archived_month_id(repo, report_month):
+                raise _ReportAlreadyPublished(None)
             if identity:
                 existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
                 if existing is not None:
@@ -349,11 +498,26 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 if _knowledge_identity(knowledge_root) != knowledge_before:
                     raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
             verify_staged_report(repo, saved, saved_json, text, previous_changes)
+            if archive_kind == "official":
+                if saved.get("archive_kind") != "official" or saved.get("report_month") != report_month:
+                    raise ValueError("frozen_report_archive_mismatch")
+                previous = repo.conn.total_changes
+                inserted = repo.conn.execute("""INSERT INTO month_archive VALUES('local',?,?)
+                    ON CONFLICT(user_id,report_month) DO NOTHING""", (report_month, report_id))
+                row = repo.one("SELECT report_id FROM month_archive WHERE user_id='local' AND report_month=?",
+                               (report_month,))
+                if not inserted.rowcount and row and row[0] != report_id:
+                    raise _ReportAlreadyPublished(None)
+                if not row or row[0] != report_id or repo.conn.total_changes != previous + 1:
+                    raise ValueError("frozen_report_archive_write_conflict")
             # Capture this inside the transaction so a concurrent write just
             # after COMMIT can never be mistaken for a previously verified one.
             token = verification_token(repo, ids, saved["validation"]["analysis_id"], committing=True)
             repo.conn.commit()
-            repo._verified_calendar_content = token
+            # Extra writes after staging invalidate only the verification cache.
+            # A durable issue cannot be rolled back after SQLite has committed.
+            if token == verification_token(repo, ids, saved["validation"]["analysis_id"]):
+                repo._verified_calendar_content = token
             return report_id, verified
         except BaseException:
             repo.conn.rollback()
@@ -372,7 +536,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 payload, text, temporarily_unavailable = _assemble_for_freeze(
                     repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
                     report_date=report_date, report_month=report_month, week_start=week_start, preceding_fact_report_id=preceding_fact_report_id,
-                    judgment_request=judgment_request, basis=basis, generation=generation,
+                    judgment_request=judgment_request, basis=basis, generation=generation, archive_kind=archive_kind,
                     preceding_evidence=previous_fact.get("fact_evidence") if preceding_fact_report_id else None,
                     judgment_inputs_current=lambda: inputs_current(for_judgment=True), _freeze_owner=freeze_owner)
             published_id, result = publish(text=text, payload=payload)
@@ -408,7 +572,13 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             # The captured grant remains revoked even if the session consents again.
             publish_cached()
     except _ReportAlreadyPublished as existing:
-        return existing.report
+        if existing.report is not None:
+            return existing.report
+        # All writes of the losing candidate have already rolled back.
+        winner = open_month(repo, report_month, include_details=include_details)
+        if not winner:
+            raise ValueError("frozen_report_archive_write_conflict") from None
+        return _month_receipt(repo, winner, identity, request_signature, ownership, include_details=include_details)
     return load_report(repo, published_id, include_details=include_details)
 
 
@@ -441,7 +611,7 @@ def _assemble_for_freeze(*args, _freeze_owner, **kwargs):
 
 def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, notify, cycle_enabled, display_count,
               *, report_date=None, report_month=None, week_start=None, preceding_fact_report_id=None,
-              judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None, preceding_evidence=None, basis=None, generation=None):
+              judgment_request=None, judgment_inputs_current=lambda: True, _freeze_owner=None, preceding_evidence=None, basis=None, generation=None, archive_kind=None):
     # Independent of the cache key. Never stamp an already assembled payload
     # with a newer sequence at the time it happens to be saved.
     publication = publication_snapshot(repo, analysis["cutoff_time"])
@@ -519,6 +689,8 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         "knowledge_signature": knowledge_before[0], "knowledge_signature_algorithm": knowledge_before[1]}
     if basis is not None:
         payload.update(history_basis=basis, workspace=generation)
+    if archive_kind:
+        payload["archive_kind"] = archive_kind
     if period != "day":
         period_window = multi_period["periods"][-1]
         coverage = period_window["training"]["actual_training_dates"]
@@ -567,6 +739,10 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
             payload["muscle_judgments"] = run_muscle_judgments(repo, cases, request=judgment_request,
                 knowledge_root=knowledge_root, still_current=judgment_inputs_current, context_id=context_id,
                 selection=selected_context, case_is_current=attribution_current, basis=basis)
+        if archive_kind == "official" and cases:
+            # Preserve the actual selected endpoints, including observations
+            # made at signing, instead of re-running the report after a delay.
+            payload["explanation_inputs"] = {"cases": cases, "selection": selected_context}
         # The action-only projection is local. Never send it as a muscle case.
         from .report_reading import build_observation_summary
 
@@ -1548,7 +1724,11 @@ def render_report(repo, report, *, runs=None):
         lines.append("本项对应上述实际记录；页面可直接打开这些冻结场次，原组引用保留于明细。")
     lines.extend("- " + str(text) for text in multi.get("limitations", []))
     lines += ["", "后续周报和月报直接使用新增实际数据；这条关注不创建任务，也不要求打卡。",
-        "原始组、来源修订、完整问题与适用依据保存在冻结明细；再次生成另存独立版本，后续更正不会改写此正文。"]
+        "原始组、来源修订、完整问题与适用依据保存在冻结明细。后续更正不会改写此正文。"]
+    if report.get("archive_kind") == "official":
+        lines.append("该自然月的正式原件按编号重开。自定义分析和单独的解释均保留原件。")
+    elif report.get("archive_kind") == "custom":
+        lines.append("本次自定义复盘单独保存，不替代正式月报，也不作为后续自动观察的基准。")
     if observation_summary:
         lines += ["", "</details>"]
     return "\n".join(lines)

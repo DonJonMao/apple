@@ -256,3 +256,172 @@ def test_pending_clock_retries_never_confirm_an_unpublished_event(service):
     assert send(service, packet)["result"]["replayed"]
     assert inspect_training(db, query)["status"] == "applied"
     assert db.count("strength_session") == 3
+
+
+def target_conflict(svc):
+    from healthzip.training.offline_basis import decision_state
+
+    svc.add_set("x", set_id="target")
+    svc.update_set_target("target", {"reps_min": 8, "reps_max": 8}, base_revision=1)
+    result = svc.update_set_target("target", {"reps_min": 12, "reps_max": 12}, base_revision=1)
+    return decision_state(svc, result["conflict_id"])
+
+
+@pytest.mark.parametrize("choice,count", [("keep_current", 8), ("apply_proposed", 12)])
+def test_target_conflict_preview_retry_and_undo(service, choice, count):
+    old, new = ({"reps_min": n, "reps_max": n} for n in (8, 12))
+    view = target_conflict(service)
+    assert view["differences"] == {"planned": [old, new]}
+    assert view["candidate"]["planned"] == new
+    assert view["candidate"]["completion_state"] == "draft"
+    assert view["candidate"]["reps"] is None
+    # A changed local copy of the preview has no authority over the write.
+    view["candidate"]["planned"]["reps_min"] = 99
+    args = decide(view, choice)
+    reply = send(service, args)
+    target = reply["undo_target"]
+    assert reply["status"] == "applied"
+    current = service.get_set("target")
+    assert current["planned"] == {"reps_min": count, "reps_max": count}
+    assert current["reps"] is None and current["completion_state"] == "draft"
+    assert send(service, args)["result"]["replayed"]
+    assert service.get_set("target") == current
+    if choice == "apply_proposed":
+        assert target and target != args["event_id"]
+        restored = service.undo_event(target, base_revision=current["revision"])
+        assert restored["planned"] == old and restored["reps"] is None
+    else:
+        assert target is None
+
+
+@pytest.mark.parametrize("choice", ["keep_current", "apply_proposed"])
+@pytest.mark.parametrize("changed", ["target", "parent", "completed"])
+def test_target_conflict_stale_basis(service, choice, changed):
+    view = target_conflict(service)
+    if changed == "target":
+        service.update_set_target("target", {"reps_min": 9}, base_revision=2)
+    elif changed == "completed":
+        service.edit_set("target", {"reps": 5, "completion_state": "completed"}, base_revision=2)
+    else:
+        service.update_session("s", {"notes": "new"}, base_revision=1)
+    before = service.get_set("target")
+    reply = send(service, decide(view, choice))
+    assert reply["status"] == "failed" and service.list_conflicts()
+    assert service.get_set("target") == before
+    if changed == "completed":
+        assert reply["allowed_decisions"] == ["keep_current"]
+        assert reply["preview_warning"] and reply["proposed"]["planned"]["reps_min"] == 12
+
+
+@pytest.mark.parametrize("field,value", [
+    ("quality_status", "technique_limited"), ("set_type", "assessment"), ("pain_flag", False),
+])
+def test_preview_preserves_sparse_changes_and_missing_vs_false(service, field, value):
+    observed = observe_deferred(service, "edit_set", {"set_id": "r"})
+    service.edit_set("r", {"notes": "pc"}, base_revision=1)
+    view = send(service, event("changed", "edit_set", set_id="r", base_revision=1,
+                              changes={field: value}, expected_basis=observed))
+    assert view["differences"] == {field: ["work" if field == "set_type" else None, value]}
+    assert view["candidate"]["notes"] == "pc"
+    assert send(service, decide(view, "apply_proposed"))["status"] == "applied"
+    assert service.get_set("r")[field] == value
+
+
+@pytest.mark.parametrize("queue", ["phone", "desktop"])
+def test_independent_group_passes_dispute_while_successors_wait(service, queue):
+    seen = observe_deferred(service, "edit_set", {"set_id": "r"})
+    stale = event("old", "edit_set", set_id="r", base_revision=1,
+                  changes={"reps": 8}, expected_basis=seen)
+    next_edit = event("after", "edit_set", set_id="r", base_revision=2,
+                      changes={"reps": 9}, expected_basis={**seen, "record": {"after": "old"}})
+    new = event("independent", "add_set", set_id="new", session_exercise_id="x",
+                expected_exercise_revision=1, actual={"reps": 6, "completion_state": "completed"},
+                expected_basis=observe_deferred(service, "add_set", {"session_exercise_id": "x"}))
+    packets = [stale, next_edit, new]
+    service.edit_set("r", {"reps": 12}, base_revision=1)
+    if queue == "phone":
+        result = apply_event_batch(service.repo, packets, device_id="phone")["receipts"]
+        assert [r["status"] for r in result] == ["conflicted", "blocked", "applied"]
+    else:
+        for item in packets:
+            service.queue_event(item["operation"], item["arguments"], event_id=item["event_id"])
+        result = service.replay_outbox()
+        assert [r["status"] for r in result] == ["conflicted", "applied"]
+    service.resolve_conflict(result[0]["result"]["conflict_id"], choice="keep_current")
+    if queue == "phone":
+        assert send(service, next_edit)["status"] == "blocked"
+        assert send(service, new)["result"]["replayed"]
+    else:
+        assert service.replay_outbox()[0]["status"] == "failed"
+    assert [(r["set_uuid"], r["reps"]) for r in service.get_session("s")["sets"]] == [("r", 12), ("new", 6)]
+    assert not service.list_conflicts()
+
+
+def test_out_of_order_new_sets_and_early_finish_require_all_receipts(service):
+    snapshot = browser_bootstrap(service.repo)
+    target = {key: snapshot[key] for key in ("protocol", "workspace_uuid", "activation_id")}
+
+    def deliver(command):
+        return apply_event_batch(service.repo, [command], device_id="phone", **target)["results"][0]
+
+    session = snapshot["sessions"][0]
+    basis = {"session": session["offline_basis"]}
+    missing = event("missing", "end_session", session_id="s", base_revision=1, expected_basis=basis)
+    assert deliver(missing)["status"] == "failed"
+    observed = observe_deferred(service, "add_set", {"session_exercise_id": "x"})
+    first, second = [event(key, "add_set", session_exercise_id="x", set_id=key,
+                           expected_exercise_revision=1, expected_basis=observed,
+                           actual={"reps": reps, "completion_state": "completed"})
+                     for key, reps in [("earlier", 6), ("later", 4)]]
+    second["previous_event_id"] = "earlier"
+    inventory = {"x:x": observed["exercise"], "r:r": session["sets"][0]["offline_basis"],
+                 "r:earlier": {"after": "earlier"}, "r:later": {"after": "later"}}
+    finish = event("finish", "end_session", session_id="s", base_revision=1,
+                   expected_basis={**basis, "inventory": inventory})
+    assert deliver(second)["status"] == "blocked"
+    assert deliver(first)["status"] == "applied"
+    assert deliver(finish)["status"] == "blocked"
+    assert service.get_session("s")["session_status"] == "in_progress"
+    assert deliver(second)["status"] == "applied"
+    assert deliver(finish)["status"] == "applied"
+    assert deliver(second)["result"]["replayed"]
+    assert [(r["set_number"], r["reps"]) for r in service.get_session("s")["sets"]] == [(1, 7), (2, 6), (3, 4)]
+
+
+def test_stale_session_delete_preview_checks_children_and_allows_exact_undo(service):
+    from healthzip.training import TrainingError
+    from healthzip.training.offline_basis import decision_state
+
+    children = service.get_session("s")["child_digest"]
+    service.update_session("s", {"notes": "updated"}, base_revision=1)
+    conflict = service.delete_session("s", expected_children=children, base_revision=1)
+    identity = conflict["conflict_id"]
+    preview = decision_state(service, identity)
+    assert preview["affected_children"] == ["r"] and preview["differences"] == {"deleted": [False, True]}
+    with pytest.raises(TrainingError):
+        service.resolve_conflict(identity, choice="apply_proposed")
+    result = service.resolve_conflict(identity, choice="apply_proposed", decision_basis=preview["decision_basis"])
+    assert result["deleted_at"] and result["undo_target"]
+    restored = service.undo_event(result["undo_target"], base_revision=result["revision"])
+    assert not restored["deleted_at"] and restored["notes"] == "updated"
+
+    stale = service.delete_session("s", expected_children=children, base_revision=1)
+    identity = stale["conflict_id"]
+    preview = decision_state(service, identity)
+    service.add_set("x", {"reps": 5}, set_id="late")
+    with pytest.raises(TrainingError):
+        service.resolve_conflict(identity, choice="apply_proposed", decision_basis=preview["decision_basis"])
+    assert decision_state(service, identity)["allowed_decisions"] == ["keep_current"]
+    assert not service.get_session("s")["deleted_at"]
+
+
+def test_undo_preview_inverts_only_original_changes(service):
+    from healthzip.training.offline_basis import decision_state
+
+    edit = service.edit_set("r", {"reps": 10}, base_revision=1)
+    service.edit_set("r", {"notes": "preserve"}, base_revision=2)
+    conflict = service.undo_event(edit["event_id"], base_revision=2)
+    view = decision_state(service, conflict["conflict_id"])
+    assert view["differences"] == {"reps": [10, 7]}
+    result = service.resolve_conflict(view["conflict_id"], choice="apply_proposed", decision_basis=view["decision_basis"])
+    assert result["reps"] == 7 and result["notes"] == "preserve"

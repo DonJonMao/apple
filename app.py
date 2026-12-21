@@ -31,7 +31,7 @@ try:
                     st.rerun()
             st.stop()
         if options:
-            selected = workspace.activate(options[0])
+            selected = workspace.open_target(options[0])
     if selected:
         if st.session_state.setdefault("activation_id", selected["activation_id"]) != selected["activation_id"]:
             raise workspace.WorkspaceError("此页属于先前工作区，请保留输入并重开。")
@@ -61,7 +61,7 @@ if not selected and page != "设置" and not workspace.DEFAULT_DB_PATH.exists():
     if not Path(st.session_state["database_path"]).exists():
         st.info("请先初始化本机工作区，或在设置的导入与同步中选择已有数据库。")
         if st.button("初始化本机工作区"):
-            workspace.activate(DEFAULT_DB_PATH, create=True)
+            workspace.open_target(DEFAULT_DB_PATH, create=True)
             st.rerun()
         st.stop()
 

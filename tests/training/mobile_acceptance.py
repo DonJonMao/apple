@@ -73,6 +73,7 @@ def record(page, n):
 def benchmark(pw, directory, count):
     directory.mkdir()
     db, file = directory / "receiver.db", directory / "recorder.html"
+    os.environ["HOME"] = str(directory / "isolated-home")
     file.write_bytes(recorder_html())
     errors = []
     with tempfile.TemporaryDirectory(dir=directory) as profile:
@@ -259,6 +260,7 @@ def relay(pw, directory):
     results = {}
     for name in ["edit", "delete", "original-keep"]:
         db = directory / (name + ".db")
+        os.environ["HOME"] = str(directory / (name + "-home"))
         original = name == "original-keep"
         before = 7 if original else 8
         sessions, groups = (1, 1) if original else (5, 3)

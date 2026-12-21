@@ -97,65 +97,7 @@ def _report_notices(repo, report):
         yield "旧版原文和入口按签发时保留。部分行动与原组的对应关系无法核实，请对照原始记录。"
 
 
-def render_frozen_workspace(repo, report, key, *, toolbar=None):
-    from healthzip.ui.review_page import (
-        _render_frozen_details,
-        _render_readable_report,
-        _render_report_source_status,
-    )
-
-    for notice in _report_notices(repo, report):
-        st.caption(notice)
-    state = _state(key)
-    _open_frozen_link(report, state)
-    panel_key = "report_layer:" + key
-    if st.session_state.get(panel_key) != state.get("panel", "概览"):
-        st.session_state[panel_key] = state.get("panel", "概览")
-    control = toolbar.popover("阅读") if toolbar else st
-    panel = control.radio("报告阅读", _LAYERS, horizontal=True, key=panel_key,
-                          on_change=_remember, args=(state, "panel", panel_key))
-    if panel != "概览" or report.get("period") == "day":
-        _mark_workspace(report, panel)
-    if panel == "概览":
-        if report.get("period") == "day":
-            _calendar_days(repo, report, state, key, standalone=True)
-        elif state.get("day_open"):
-            _calendar_days(repo, report, state, key)
-        else:
-            from healthzip.workflows.calendar_facts import report_day_dates
-
-            brief = ((report.get("multi_period") or {}).get("observation_summary") or {}).get("brief")
-            if brief and st.query_params.get("report") == report["report_id"] and st.query_params.get("finding"):
-                _mark_workspace(report, "核对")
-                _finding_routes(repo, report, state, key)
-                return
-
-            def original_records():
-                if report.get("calendar_facts") and report_day_dates(report):
-                    st.button("打开报告内的训练日", key="open_report_day:" + key, on_click=state.update,
-                              args=({"day_open": True},))
-                elif report.get("multi_period") or report.get("multi_period_details_ref"):
-                    st.button("读取旧报告的日期目录", key="open_historical_dates:" + key, on_click=state.update,
-                              args=({"day_open": True, "legacy_days": True},))
-                if not brief:
-                    _finding_routes(repo, report, state, key)
-
-            _render_readable_report(report, key, repo=repo, original_records=original_records)
-    elif panel == "完整轨迹":
-        _trajectory(repo, report, state, key)
-    elif panel == "肌群与动作":
-        _training_profile(repo, report)
-        _calendar_days(repo, report, state, key, standalone=report.get("period") == "day")
-    elif panel == "身体":
-        _calendar_days(repo, report, state, key, body_only=True, standalone=report.get("period") == "day")
-    elif panel == "证据":
-        _render_frozen_details(repo, report, key, current_sources=_render_report_source_status(report, repo=repo))
-    else:
-        _audit(repo, report, key)
-
-
 def _finding_routes(repo, report, state, key):
-    from healthzip.ui.review_page import _paged_report_rows
     from healthzip.workflows.report_catalog import report_finding_links
 
     if ((report.get("multi_period") or {}).get("observation_summary") or {}).get("brief"):
@@ -685,7 +627,6 @@ def _training_profile(repo, report):
                        f"{coverage.get('exercise_trajectories', 0)}。按用户选定目标归纳，局部形态测量未保存。")
             if planned := target.get("planned_without_observations"):
                 st.caption(f"模板中另有 {len(planned)} 个动作未保存实际观察。")
-        from healthzip.ui.review_page import _paged_report_rows
 
         for line in _paged_report_rows(frozen.get("findings", []), "表现发现页", inspect_key + ":page"):
             if isinstance(line, str):
@@ -895,7 +836,6 @@ def _trajectory_records(repo, report, state, key, series_id):
 
 
 def _audit(repo, report, key):
-    from healthzip.ui.review_page import _audit_download
 
     metadata = {name: report[name] for name in ("version", "report_id", "period", "report_month", "week_start", "report_window",
                 "record_coverage", "cutoff_time", "created_at",
@@ -908,4 +848,13 @@ def _audit(repo, report, key):
     st.json(metadata, expanded=False)
     if facts:
         _calendar_days(repo, report, _state(key), key + ":audit", standalone=report.get("period") == "day")
-    _audit_download(repo, report, key)
+
+
+def _paged_report_rows(rows, label, key, *, page_size=20):
+    if len(rows) <= page_size:
+        return rows
+    pages = (len(rows) + page_size - 1) // page_size
+    page = int(st.number_input(label, min_value=1, max_value=pages, step=1, key=key))
+    st.caption(f"共 {len(rows):,} 条 · 第 {page} / {pages} 页")
+    start = (page - 1) * page_size
+    return rows[start:start + page_size]

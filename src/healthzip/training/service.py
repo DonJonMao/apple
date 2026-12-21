@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.copying import isolated_copy
 from healthzip.db.publication import check_training_receipt
-from healthzip.db.repository import connection_transaction
+from healthzip.db.transactions import connection_transaction
 
 from .history import TrainingHistory, child_signature, summarize
 from .history import report_event_reads as report_event_reads
@@ -600,7 +600,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         ):
             raise TrainingError("目标与动作测量模式不符，请明确迁移目标")
 
-    def _targets(self, targets: dict) -> dict:
+    @staticmethod
+    def _targets(targets: dict) -> dict:
         result = json.loads(json_text(targets))
         result.update(validate_plan_goals(result))
         for entry in result.get("sets", []):
@@ -1315,6 +1316,24 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             sql += " AND deleted_at IS NULL"
         return [_decode(row) for row in self.conn.execute(sql + " ORDER BY id", (self.user_id,))]
 
+    @staticmethod
+    def _legacy_fields(changes):
+        checked = dict(changes)
+        if "exercise_name" in checked and not str(checked["exercise_name"] or "").strip():
+            raise TrainingError("原始动作名称不能为空")
+        for key in ("exercise_name", "equipment", "variation", "side", "range_of_motion", "notes"):
+            if key in checked:
+                checked[key] = str(checked[key] or "")
+        for key in ("weight_kg", "reps", "rir", "rpe", "set_number"):
+            if key in checked:
+                checked[key] = numeric(checked[key], key, integer=key in {"reps", "set_number"})
+        if "warmup" in checked and checked["warmup"] not in {True, False, None}:
+            raise TrainingError("热身字段只能是真/假或未知")
+
+        if "weight_kg" in checked:
+            checked["legacy_raw_value"] = None if checked["weight_kg"] is None else str(checked["weight_kg"])
+        return checked
+
     def edit_legacy_set(self, set_id, changes: dict, *, base_revision: int, event_id=None):
         """Correct explicitly supplied raw fields without inventing v1.3 meaning."""
         allowed = {
@@ -1336,26 +1355,11 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         original = self.get_set(set_id)
         if original.get("set_uuid"):
             raise TrainingError("v1.3 记录请使用逐组更正")
-        checked = dict(changes)
-        if "exercise_name" in checked and not str(checked["exercise_name"] or "").strip():
-            raise TrainingError("原始动作名称不能为空")
-        for key in ("exercise_name", "equipment", "variation", "side", "range_of_motion", "notes"):
-            if key in checked:
-                checked[key] = str(checked[key] or "")
-        for key in ("weight_kg", "reps", "rir", "rpe", "set_number"):
-            if key in checked:
-                checked[key] = numeric(checked[key], key, integer=key in {"reps", "set_number"})
-        if "warmup" in checked and checked["warmup"] not in {True, False, None}:
-            raise TrainingError("热身字段只能是真/假或未知")
+        fields = self._legacy_fields(changes)
 
         def apply(old, eid, now):
             if old.get("deleted_at"):
                 raise TrainingError("请先撤销删除，再编辑此组")
-            fields = dict(checked)
-            if "weight_kg" in checked:
-                fields["legacy_raw_value"] = (
-                    None if checked["weight_kg"] is None else str(checked["weight_kg"])
-                )
             self._write_entity("set", old, fields)
             return self.get_set(old["id"])
 
@@ -1679,6 +1683,35 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         return correct_target_attribution(self, set_id, from_target_id, to_target_id, base_revision=base_revision,
                                           attribution_revision=attribution_revision, event_id=event_id)
 
+    def _edit_fields(self, old, changes, now):
+        """Normalize the business fields once for preview and commit."""
+        allowed = _ACTUAL_FIELDS
+        if old.get("deleted_at"):
+            raise TrainingError("请先撤销删除，再编辑此组")
+        condition = old.get("condition")
+        if condition is None:
+            raise TrainingError("旧记录口径未知，请先显式关联并确认动作条件")
+        actual = {k: old.get(k) for k in allowed if old.get(k) is not None}
+        actual.update(changes)
+        checked = self._actual(actual, condition, old.get("planned"), prior=old)
+        session = self._set_parent(old, executing=(
+            checked["completion_state"] in {"completed", "in_progress", "aborted"}
+            and old["completion_state"] not in {"completed", "aborted"}
+        ))
+        self._execution_time(session, checked, now, prior=old)
+        if changes.get("reference_set") and (not old.get("reference_set") or set(changes) == {"reference_set"}):
+            from .reference import manual_selection
+            if checked["completion_state"] != "draft" or checked.get("started_at") or checked.get("ended_at"):
+                raise TrainingError("参考组必须在开始之前预先指定")
+            meta = manual_selection(self, old, now)
+            checked["reference_declared_at"] = now
+            checked["reference_selection_json"] = json_text(meta)
+        elif "reference_set" in changes and not changes["reference_set"]:
+            checked["reference_selection_json"] = json_text({**(old.get("reference_selection") or {}),
+                "state": "withdrawn_by_user", "invalidated_at": now, "reason": "user_explicit_withdrawal"})
+        checked["warmup"] = int(checked["set_type"] == "warmup")
+        return checked
+
     def edit_set(self, set_id, changes: dict, *, base_revision: int, event_id=None) -> dict:
         original = self.get_set(set_id)
         identity = original["set_uuid"] or str(original["id"])
@@ -1687,30 +1720,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             raise TrainingError("组条件不能通过数值编辑改变；替换动作需另建条件快照")
 
         def apply(old, eid, now):
-            if old.get("deleted_at"):
-                raise TrainingError("请先撤销删除，再编辑此组")
-            condition = old.get("condition")
-            if condition is None:
-                raise TrainingError("旧记录口径未知，请先显式关联并确认动作条件")
-            actual = {k: old.get(k) for k in allowed if old.get(k) is not None}
-            actual.update(changes)
-            checked = self._actual(actual, condition, old.get("planned"), prior=old)
-            session = self._set_parent(old, executing=(
-                checked["completion_state"] in {"completed", "in_progress", "aborted"}
-                and old["completion_state"] not in {"completed", "aborted"}
-            ))
-            self._execution_time(session, checked, now, prior=old)
-            if changes.get("reference_set") and (not old.get("reference_set") or set(changes) == {"reference_set"}):
-                from .reference import manual_selection
-                if checked["completion_state"] != "draft" or checked.get("started_at") or checked.get("ended_at"):
-                    raise TrainingError("参考组必须在开始之前预先指定")
-                meta = manual_selection(self, old, now)
-                checked["reference_declared_at"] = now
-                checked["reference_selection_json"] = json_text(meta)
-            elif "reference_set" in changes and not changes["reference_set"]:
-                checked["reference_selection_json"] = json_text({**(old.get("reference_selection") or {}),
-                    "state": "withdrawn_by_user", "invalidated_at": now, "reason": "user_explicit_withdrawal"})
-            checked["warmup"] = int(checked["set_type"] == "warmup")
+            checked = self._edit_fields(old, changes, now)
             self._write_entity("set", old, checked)
             return self.get_set(old["id"])
 
@@ -1726,16 +1736,19 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             occurred_at=changes.get("ended_at") or changes.get("started_at"),
         )
 
+    def _rest_rows(self, session_id):
+        return [_decode(row) for row in self.conn.execute(
+            "SELECT * FROM strength_set WHERE session_id=? AND user_id=? AND set_uuid IS NOT NULL ORDER BY id",
+            (session_id, self.user_id),
+        )]
+
     def _rederive_session_rest(self, session_id, source_event_id, now, edited_id):
         """Recompute dependent endpoints and audit each affected neighbour.
 
         Missing endpoints never become timer targets or user-entered rest. A
         previous unfinished/overlapping execution prevents using an older end.
         """
-        rows = [_decode(row) for row in self.conn.execute(
-            "SELECT * FROM strength_set WHERE session_id=? AND user_id=? AND set_uuid IS NOT NULL",
-            (session_id, self.user_id),
-        )]
+        rows = self._rest_rows(session_id)
         for row, seconds, provenance in infer_rest(rows):
             if row.get("rest_actual_s") == seconds and row.get("rest_derivation") == provenance:
                 continue
@@ -1780,11 +1793,42 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             before=lambda: self.get_set(original["id"]),
         )
 
+    def _undo_fields(self, event, current, now, repair_time=None):
+        from .undo import inverse_fields
+
+        kind = event["entity_type"]
+        table = "strength_set" if kind == "set" else "strength_session"
+        columns = {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}
+        changes = inverse_fields(self.conn, event, current, columns, now)
+        if repair_time is not None:
+            if (kind != "set" or not current.get("deleted_at") or changes.get("deleted_at", True) is not None
+                    or not current.get("session_exercise_id") or not isinstance(repair_time, dict)
+                    or not repair_time.get("ended_at") or set(repair_time) - {"started_at", "ended_at"}):
+                raise TrainingError("恢复并补时仅适用于已删除的组，请核对实际时间")
+            changes.update({k: timestamp(v) for k, v in repair_time.items() if v})
+            if current["completion_state"] == "in_progress":
+                changes["completion_state"] = "aborted"
+        candidate = {**current, **changes}
+        if kind == "session":
+            if candidate.get("deleted_at"):
+                snapshot = json.loads(event["after_json"])
+                self._check_delete_scope(current, snapshot.get("child_digest"))
+            else:
+                self._validate_session_time(current, changes)
+        elif current.get("session_exercise_id"):
+            parent = self._set_parent(current)
+            if not candidate.get("deleted_at"):
+                if current["revision"] != json.loads(event["after_json"])["revision"]:
+                    # The inverse and later edits must also form a valid execution together.
+                    self._actual({k: candidate[k] for k in _ACTUAL_FIELDS
+                                  if candidate.get(k) is not None},
+                                 candidate["condition"], candidate.get("planned"), prior=current)
+                self._execution_time(parent, candidate, now, prior=current)
+        return changes
+
     def undo_event(self, original_event_id: str, *, base_revision: Optional[int], event_id=None,
                    repair_time=None) -> dict:
         """The event defines the inverse. Versioned callers also require an exact row revision."""
-        from .undo import inverse_fields
-
         event = self.conn.execute(
             "SELECT rowid,* FROM training_event WHERE event_id=? AND user_id=? AND status='applied'",
             (original_event_id, self.user_id),
@@ -1793,7 +1837,6 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             raise TrainingError("此事件不可撤销")
         kind, identity = event["entity_type"], event["entity_id"]
         fetch = self.get_set if kind == "set" else self._session
-        table = "strength_set" if kind == "set" else "strength_session"
 
         def original_row():
             current = fetch(identity)
@@ -1804,32 +1847,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             return current
 
         def apply(current, eid, now):
-            columns = {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}
-            changes = inverse_fields(self.conn, event, current, columns, now)
-            if repair_time is not None:
-                if (kind != "set" or not current.get("deleted_at") or changes.get("deleted_at", True) is not None
-                        or not current.get("session_exercise_id") or not isinstance(repair_time, dict)
-                        or not repair_time.get("ended_at") or set(repair_time) - {"started_at", "ended_at"}):
-                    raise TrainingError("恢复并补时仅适用于已删除的组，请核对实际时间")
-                changes.update({k: timestamp(v) for k, v in repair_time.items() if v})
-                if current["completion_state"] == "in_progress":
-                    changes["completion_state"] = "aborted"
-            candidate = {**current, **changes}
-            if kind == "session":
-                if candidate.get("deleted_at"):
-                    snapshot = json.loads(event["after_json"])
-                    self._check_delete_scope(current, snapshot.get("child_digest"))
-                else:
-                    self._validate_session_time(current, changes)
-            elif current.get("session_exercise_id"):
-                parent = self._set_parent(current)
-                if not candidate.get("deleted_at"):
-                    if current["revision"] != json.loads(event["after_json"])["revision"]:
-                        # The inverse and later edits must also form a valid execution together.
-                        self._actual({k: candidate[k] for k in _ACTUAL_FIELDS
-                                      if candidate.get(k) is not None},
-                                     candidate["condition"], candidate.get("planned"), prior=current)
-                    self._execution_time(parent, candidate, now, prior=current)
+            changes = self._undo_fields(event, current, now, repair_time)
             self._write_entity(kind, current, changes)
             result = fetch(identity)
             if kind == "session":
@@ -1884,6 +1902,38 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "limitations": ["历史完成值只是待确认草稿，不保证今天可完成；RIR和停止原因重新记录。"],
         }
 
+    def _session_fields(self, old, changes):
+        values = dict(changes)
+        if old.get("deleted_at"):
+            raise TrainingError("这场训练已删除，请先恢复后再修订")
+        if values.get("session_status") == "completed" and old["session_status"] == "completed":
+            raise TrainingError("训练已结束，请更新离线页并使用补记反馈，原结束时刻和反馈已保留")
+        if "session_status" in values and values["session_status"] not in SESSION_STATES:
+            raise TrainingError("训练状态无效")
+        for key in ("started_at", "ended_at", "session_rpe_collected_at"):
+            if values.get(key):
+                values[key] = timestamp(values[key])
+        if values.get("started_at"):
+            values["session_date"] = values["started_at"][:10]
+        self._validate_session_time(old, values)
+        rpe = values.get("session_rpe", old.get("session_rpe"))
+        if rpe is not None:
+            rpe = numeric(rpe, "session_rpe")
+            scale = SESSION_SCALES.get(values.get("session_rpe_scale", old.get("session_rpe_scale")))
+            if not scale or not scale[0] <= rpe <= scale[1]:
+                raise TrainingError("整次训练 RPE 必须独立填报并指定量表")
+        if "duration_seconds" in values:
+            values["duration_seconds"] = numeric(values["duration_seconds"], "duration_seconds")
+            if values["duration_seconds"] is not None and not values.get(
+                "duration_protocol", old.get("duration_protocol")
+            ):
+                raise TrainingError("训练时长须明确计算协议")
+        if "feedback" in values:
+            values["feedback_json"] = json_text(
+                _merge_feedback(old.get("feedback"), values.pop("feedback"))
+            )
+        return values
+
     def update_session(
         self, session_id, changes: dict, *, base_revision: int, event_id=None
     ) -> dict:
@@ -1906,35 +1956,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         identity = session["session_uuid"] or str(session["id"])
 
         def apply(old, eid, now):
-            values = dict(changes)
-            if old.get("deleted_at"):
-                raise TrainingError("这场训练已删除，请先恢复后再修订")
-            if values.get("session_status") == "completed" and old["session_status"] == "completed":
-                raise TrainingError("训练已结束，请更新离线页并使用补记反馈，原结束时刻和反馈已保留")
-            if "session_status" in values and values["session_status"] not in SESSION_STATES:
-                raise TrainingError("训练状态无效")
-            for key in ("started_at", "ended_at", "session_rpe_collected_at"):
-                if values.get(key):
-                    values[key] = timestamp(values[key])
-            if values.get("started_at"):
-                values["session_date"] = values["started_at"][:10]
-            self._validate_session_time(old, values)
-            rpe = values.get("session_rpe", old.get("session_rpe"))
-            if rpe is not None:
-                rpe = numeric(rpe, "session_rpe")
-                scale = SESSION_SCALES.get(values.get("session_rpe_scale", old.get("session_rpe_scale")))
-                if not scale or not scale[0] <= rpe <= scale[1]:
-                    raise TrainingError("整次训练 RPE 必须独立填报并指定量表")
-            if "duration_seconds" in values:
-                values["duration_seconds"] = numeric(values["duration_seconds"], "duration_seconds")
-                if values["duration_seconds"] is not None and not values.get(
-                    "duration_protocol", old.get("duration_protocol")
-                ):
-                    raise TrainingError("训练时长须明确计算协议")
-            if "feedback" in values:
-                values["feedback_json"] = json_text(
-                    _merge_feedback(old.get("feedback"), values.pop("feedback"))
-                )
+            values = self._session_fields(old, changes)
             self._write_entity("session", old, values)
             return self.get_session(old["id"])
 
@@ -2357,20 +2379,29 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 self.record_option_refusal(payload, event_id, str(exc))
             raise
 
+    @classmethod
+    def _target_fields(cls, current, planned):
+        """A target replaces the entire plan. Never fill execution fields from it."""
+        if current.get("deleted_at"):
+            raise TrainingError("请先撤销删除，再编辑此组")
+        if current.get("completion_state") not in {"draft", "in_progress"}:
+            raise TrainingError("已完成或中止组的当时目标不可事后重写")
+        cls._validate_target_mode({"sets": [planned]}, current["condition"]["measurement_mode"])
+        return {"planned_json": json_text(planned)}
+
     def update_set_target(
         self, set_id, planned: dict, *, base_revision: int, event_id=None
     ) -> dict:
+        if not isinstance(planned, dict):
+            raise TrainingError("目标必须按字段提交")
         target = self._targets({"sets": [planned]})["sets"][0]
         original = self.get_set(set_id)
-        self._validate_target_mode({"sets": [target]}, original["condition"]["measurement_mode"])
         identity = original["set_uuid"] or str(original["id"])
 
         def apply(old, eid, now):
             if old.get("session_exercise_id"):
                 self._set_parent(old)
-            if old.get("completion_state") not in {"draft", "in_progress"}:
-                raise TrainingError("已完成或中止组的当时目标不可事后重写")
-            self._write_entity("set", old, {"planned_json": json_text(target)})
+            self._write_entity("set", old, self._target_fields(old, target))
             return self.get_set(identity)
 
         return self._mutate(
@@ -2403,6 +2434,16 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             if any(executed(row) and row.get("session_exercise_id") == old["id"]
                    for rows in (old["sets"], historical_sets(self, old["session_id"])) for row in rows):
                 raise TrainingError("已有执行记录的测量条件不可覆盖；请使用替换动作建立新条件")
+            # A tombstone still belongs to this instance and may be restored.
+            # Changing just the active children would leave an unexportable session.
+            if any(row.get("deleted_at") for row in old["sets"]):
+                raise TrainingError("有已删除的草稿，请先撤销删除再更改条件，或另建动作")
+            load_keys = ("load_basis", "effective_bar_mass_kg", "symmetric_loading", "implement_count")
+            if any(old["condition"].get(k) != normalized.get(k) for k in load_keys) and any(
+                row.get("load_value") is not None or (row.get("planned") or {}).get("load_value") is not None
+                for row in old["sets"]
+            ):
+                raise TrainingError("已有重量的草稿或目标不能改用新口径，请另建动作并重新确认输入")
             from .anatomy import (
                 assert_mapping_version,
                 bind_mapping,
@@ -2440,8 +2481,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 "repetition_semantics": snapshot.get("repetition_semantics"),
             }
             for row in old["sets"]:
-                if not row.get("deleted_at"):
-                    self._write_entity("set", row, child_conditions)
+                self._write_entity("set", row, child_conditions)
             return self.get_session_exercise(session_exercise_id)
 
         return self._mutate(

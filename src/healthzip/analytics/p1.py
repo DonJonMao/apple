@@ -27,61 +27,132 @@ def _e1rm(weight, reps, **kwargs):
 def _condition(row):
     # The domain service validates all physical conditions. Unknowns are never
     # wildcards; historic rows remain visible as separate unconfirmed records.
-    key = row.get("condition_key") if row.get("comparability_status") == "user_confirmed" else None
+    key = row.get("condition_key") if row.get("comparability_status") == "user_confirmed" and not row.get("reason") else None
     return (str(row.get("exercise_name") or ""), str(row.get("equipment") or ""),
             str(row.get("variation") or ""), key or f"unknown:{row.get('id')}")
 
 
-def _strength_rows(repo, start=None, end=None):
-    filters = ["(deleted_at IS NULL OR deleted_at='')", "(completion_state IS NULL OR completion_state='completed')"]
+def _legacy_candidates(repo, start, end):
+    # Day-only entries have no trustworthy revision clock. Keep them available
+    # in the historic view, never grant comparability, volume or a confirmed set.
+    filters = ["user_id='local'", "set_uuid IS NULL"]
     arguments = []
-    # Canonical dates can be bounded in SQLite before loading row payloads.
-    # Older noncanonical strings still go through the existing date parser;
-    # query optimization must not silently change its supported input formats.
     if start:
         filters.append("(set_date>=? OR set_date NOT GLOB '????-??-??*')")
         arguments.append(start.isoformat())
-    if end:
+    if end and end < date.max:
         filters.append("(set_date<? OR set_date NOT GLOB '????-??-??*')")
         arguments.append((end + timedelta(days=1)).isoformat())
-    selected = repo.rows("SELECT * FROM strength_set WHERE " + " AND ".join(filters)
-                         + " ORDER BY set_date,started_at,id", tuple(arguments))
+    return repo.rows("SELECT * FROM strength_set WHERE " + " AND ".join(filters)
+                     + " ORDER BY set_date, started_at, id", tuple(arguments))
+
+
+def _legacy_rows(repo, candidates, start, end):
+    selected = [row for row in candidates if not row["deleted_at"]
+                and row["completion_state"] in (None, "completed") and (day := _day(row["set_date"]))
+                and (not start or day >= start) and (not end or day <= end)]
     session_ids = sorted({row["session_id"] for row in selected if row["session_id"] is not None})
     sessions = {r["id"]: dict(r) for r in repo.rows(
-        "SELECT * FROM strength_session WHERE id IN (SELECT value FROM json_each(?))",
+        "SELECT * FROM strength_session WHERE user_id='local' AND id IN (SELECT value FROM json_each(?))",
         (json.dumps(session_ids),))} if session_ids else {}
-    output = []
-    for record in selected:
-        row = dict(record)
-        d = _day(row.get("set_date"))
-        session = sessions.get(row.get("session_id"), {})
-        if not d or (start and d < start) or (end and d > end) or row.get("deleted_at") or session.get("deleted_at"):
+    for row in selected:
+        session = sessions.get(row["session_id"])
+        if row["session_id"] is not None and (not session or session.get("deleted_at")):
             continue
-        state = row.get("completion_state")
-        if state not in {None, "completed"}:
+        yield {**row, "date": _day(row["set_date"]).isoformat(), "session": session or {}, "volume_kg": None,
+               "e1rm_kg": None, "warmup": bool(row["warmup"]) or row["set_type"] == "warmup",
+               "reason": "legacy_execution_and_visibility_unknown"}
+
+
+def _standalone_window(repo, start, end):
+    """Replay current-user revisions for the independent calendar-day API."""
+    from healthzip.science.contracts import Window, select_as_of
+    from healthzip.science.semantics import flatten_record
+    from healthzip.training.service import TrainingService
+
+    service = TrainingService(repo, initialize=False)
+    cutoff = datetime.now(timezone.utc).isoformat()
+    # Include all UTC offsets when nominating sessions. The independent API
+    # accepts inclusive recorded calendar dates, including noncanonical dates.
+    bounds = {}
+    if start and end and date.min < start <= end < date.max - timedelta(days=1):
+        bounds = {"window_start": (start - timedelta(days=1)).isoformat() + "T00:00:00Z",
+                  "window_end": (end + timedelta(days=2)).isoformat() + "T00:00:00Z"}
+    events = service.events_as_of(cutoff_time=cutoff, _replay_only=True, **bounds)
+    records = service.history_as_of(cutoff_time=cutoff, _events=events, include_incomplete=True)
+    rows = [{**row, "raw_id": row["id"], "id": f"strength_set:{row['set_uuid']}",
+             "event_end": row.get("ended_at"), "record_kind": "strength_set"} for row in records
+            if (day := _day(row.get("set_date"))) and (not start or day >= start) and (not end or day <= end)]
+    selected, excluded = select_as_of([flatten_record(r) for r in rows],
+        Window("0001-01-01T00:00:00Z", cutoff, cutoff))
+    return {"records": rows, "sessions": service.sessions_as_of(cutoff_time=cutoff, _events=events),
+            "selected": selected, "excluded": excluded}
+
+
+def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclusions=None):
+    from healthzip.science.strength import completed_work_parent_groups
+
+    independent = window is None
+    if independent:
+        window = _standalone_window(repo, start, end)
+    output = list(_legacy_rows(repo, _legacy_candidates(repo, start, end), start, end)) if independent else []
+    if not window["records"]:
+        return output
+    # Preserve the legacy public column set while reading values exclusively
+    # from the same event revisions that entered STR-01, never the live tables.
+    columns = [c[1] for c in repo.conn.execute("PRAGMA table_info(strength_set)")]
+    if not independent:
+        legacy = ({**{k: r.get(k) for k in columns}, "id": r["raw_id"]}
+                  for r in window["records"] if not r.get("set_uuid"))
+        output.extend(_legacy_rows(repo, legacy, start, end))
+    session_columns = [c[1] for c in repo.conn.execute("PRAGMA table_info(strength_session)")]
+    sessions = {s["id"]: {k: s.get(k) for k in session_columns} for s in window["sessions"]}
+    reasons = {item["id"]: item["reason"] for item in window["excluded"]}
+    completed = completed_work_parent_groups(window["selected"])
+    parents = {r["_source_id"]: key[1] for key, (_, segments) in completed.items() for r in segments}
+    for record in window["records"]:
+        if not record.get("set_uuid"):
             continue
-        row["date"] = d.isoformat()
-        row["warmup"] = bool(row.get("warmup")) or row.get("set_type") == "warmup"
-        row["session"] = session
-        row["e1rm_kg"] = None
-        row["volume_kg"] = None
+        key = record["id"]
+        reason = reasons.get(key)
+        if reason == "outside_window":
+            continue
+        if not reason and record.get("completion_state") != "completed":
+            reason = "not_completed"
+        if not reason and record.get("set_type") != "warmup" and key not in parents:
+            reason = "incomplete_work_measurement" if record.get("set_type") == "work" else "non_work_set"
+        if reason and reason != "unresolved_record_conflict":
+            if exclusions is not None:
+                exclusions.append({"id": key, "revision": record.get("revision"), "reason": reason})
+            continue
+        row = {k: record.get(k) for k in columns}
+        row.update(id=record["raw_id"], date=record["set_date"], session=sessions.get(record["session_id"], {}),
+                   warmup=record.get("set_type") == "warmup", e1rm_kg=None, volume_kg=None)
+        if row.get("parent_set_uuid") and key in parents:
+            row["work_parent"] = parents[key]
         basis = row.get("load_basis")
-        if basis in {"external_total_kg", "dumbbells_total_kg", "single_implement_kg", "barbell_total", "external_total"} and row.get("reps") is not None and row.get("weight_kg") is not None:
+        if (basis in {"external_total_kg", "dumbbells_total_kg", "single_implement_kg", "barbell_total", "external_total"}
+                and row.get("reps") is not None and row.get("weight_kg") is not None):
             row["volume_kg"] = row["reps"] * row["weight_kg"]
-        condition = json.loads(row.get("condition_json") or "{}")
+        if reason:
+            if pending is not None:
+                pending.append({**row, "reason": reason})
+            continue
+        condition = record.get("condition") or json.loads(row.get("condition_json") or "{}")
         if condition.get("formula_domain") and not row["warmup"]:
             row["e1rm_kg"] = _e1rm(row.get("weight_kg"), row.get("reps"),
                 load_basis=basis, domain=condition["formula_domain"])
         output.append(row)
-    return output
+    return sorted(output, key=lambda r: (r["date"], r.get("started_at") or "", r["id"]))
 
 
 def _session_quality(rows):
     groups = defaultdict(list)
     for row in rows:
-        groups[row.get("session_id") or f"unknown:{row['id']}"].append(row)
+        sid = row.get("session_id") or f"unknown:{row['id']}"
+        groups[sid, bool(row.get("reason"))].append(row)
     result = []
-    for sid, vals in groups.items():
+    for (sid, unverified), vals in groups.items():
         work = [x for x in vals if not x["warmup"]]
         session = vals[0].get("session", {})
         rpe = [x["rpe"] for x in work if x.get("rpe") is not None]
@@ -93,8 +164,10 @@ def _session_quality(rows):
         srpe = session.get("session_rpe")
         srpe_ok = session.get("session_rpe_scale") and session.get("duration_protocol")
         e1 = [x["e1rm_kg"] for x in work if x.get("e1rm_kg") is not None]
+        counted = {x.get("work_parent") or x.get("set_uuid") or x["id"] for x in work}
         result.append({"date": vals[0]["date"], "session_id": sid,
-            "started_at": session.get("started_at"), "sets": len(work), "all_sets": len(vals),
+            "started_at": session.get("started_at"), "sets": None if unverified else len(counted),
+            "all_sets": len(vals),
             "source_set_ids": [x["id"] for x in work], "source_session_ids": [sid],
             "volume_kg": volume, "volume_unit": "kg·reps within one confirmed condition",
             "top_e1rm_kg": max(e1) if e1 and len(conditions) == 1 else None,
@@ -105,8 +178,9 @@ def _session_quality(rows):
     return result
 
 
-def strength_quality(repo, start_date=None, end_date=None):
-    rows = _strength_rows(repo, _day(start_date), _day(end_date))
+def strength_quality(repo, start_date=None, end_date=None, *, _window=None):
+    pending, excluded = [], []
+    rows = _strength_rows(repo, _day(start_date), _day(end_date), _window, pending, excluded)
     groups = defaultdict(list)
     for row in rows:
         if not row["warmup"]:
@@ -126,16 +200,31 @@ def strength_quality(repo, start_date=None, end_date=None):
                 "reps": x.get("reps"), "peer_sets": peers[x.get("weight_kg")] if comparable else None}
                 for x in vals]})
     sessions = _session_quality(rows)
+    confirmed = [s for s in sessions if s["sets"] is not None]
+    legacy = [r for r in rows if r.get("reason")]
+    excluded.extend({"id": f"strength_set:{r['id']}", "revision": r.get("revision"), "reason": r["reason"]}
+                    for r in legacy)
     card = evidence_card("strength_quality_p1", "力量训练记录与可比条件",
         "provisional" if rows else "not_imported",
         f"记录 {len(sessions)} 次训练、{len(groups)} 个已确认或待确认的动作条件。",
         window=(start_date or (rows[0]["date"] if rows else None), end_date or (rows[-1]["date"] if rows else None)),
-        facts=[{"metric": "strength_sessions", "value": len(sessions), "unit": "sessions"},
-               {"metric": "work_sets", "value": sum(not x["warmup"] for x in rows), "unit": "sets"}],
+        facts=[{"metric": "strength_sessions", "value": len(confirmed) or None, "unit": "sessions"},
+               {"metric": "work_sets", "value": sum(s["sets"] for s in confirmed) if confirmed else None, "unit": "sets"}],
         limitations=["未知口径的历史记录保留原值，不认定可比。", "组数和负荷×次数不代表机械功或肌肉刺激。", "三次记录不能证明个人统计推断有效。"],
         source_feature_ids=[f"strength_set:{x['id']}" for x in rows])
     card["algorithm_version"] = ALGORITHM_VERSION
-    return {"card": card, "series": series, "sessions": sessions, "sets": rows}
+    if pending or legacy:
+        card["status"] = "partial" if confirmed else "conflicted" if pending else "insufficient"
+        gaps = []
+        if pending:
+            gaps.append(f"{len(pending)} 组有未解决的版本冲突，待核对")
+        if legacy:
+            gaps.append(f"{len(legacy)} 组历史记录缺少执行依据")
+        known = f"已确认 {len(confirmed)} 场训练" if confirmed else "当前没有可确认的训练量"
+        card["summary"] = "。".join([known, *gaps]) + "。"
+        card["limitations"].append("待核和缺少执行依据的历史记录仅供核对，不计入已确认组数和训练量。")
+    return {"card": card, "series": series, "sessions": sessions, "sets": rows,
+            **({"pending": pending} if pending else {}), **({"exclusions": excluded} if excluded else {})}
 
 
 def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None):
@@ -201,11 +290,11 @@ def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None):
     return [x for x in output if not start or _day(x["date"]) >= start]
 
 
-def body_state_strength(repo, start_date=None, end_date=None):
-    quality = strength_quality(repo, start_date, end_date)
+def body_state_strength(repo, start_date=None, end_date=None, *, _quality=None, _states=None):
+    quality = strength_quality(repo, start_date, end_date) if _quality is None else _quality
     joins = []
     for session in quality["sessions"]:
-        cutoff = instant(session.get("started_at"))
+        cutoff = instant(session.get("started_at")) if session["sets"] is not None else None
         states = body_state(repo, (cutoff.date()-timedelta(days=1)).isoformat(), cutoff.date().isoformat(), cutoff_time=cutoff.isoformat()) if cutoff else []
         state = states[-1] if states else None
         joins.append({"date": session["date"], "session": session, "body_state": state,
@@ -216,22 +305,31 @@ def body_state_strength(repo, start_date=None, end_date=None):
         window=(start_date, end_date), facts=[{"metric": "joined_sessions", "value": n, "unit": "sessions"}],
         limitations=["缺少开始时间或历史可见时间的资料不能进入训练前分析。", "配对是观察，不是因果。"])
     card["algorithm_version"] = ALGORITHM_VERSION
+    if quality.get("pending"):
+        card["limitations"].append(f"另有 {len(quality['pending'])} 组存在版本冲突，未用于训练前配对。")
     return {"card": card, "joins": joins, "paired_metrics": [],
-            "body_state": body_state(repo, start_date, end_date), "sessions": quality["sessions"]}
+            "body_state": body_state(repo, start_date, end_date) if _states is None else _states,
+            "sessions": quality["sessions"]}
 
 
-def period_report(repo, period="week", anchor=None):
+def period_report(repo, period="week", anchor=None, *, _window=None):
     today = _day(anchor) or date.today()
     start = today.replace(day=1) if period == "month" else today-timedelta(days=today.weekday())
     prior_end = start-timedelta(days=1)
     prior_start = prior_end.replace(day=1) if period == "month" else start-timedelta(days=7)
-    q = strength_quality(repo, start.isoformat(), today.isoformat())
-    assoc = body_state_strength(repo, start.isoformat(), today.isoformat())
+    q = strength_quality(repo, start.isoformat(), today.isoformat(), _window=_window)
+    assoc = body_state_strength(repo, start.isoformat(), today.isoformat(), _quality=q)
+    confirmed = next(f["value"] for f in q["card"]["facts"] if f["metric"] == "strength_sessions")
     card = evidence_card(f"strength_report_{period}_{start}", "训练周期复盘", "provisional" if q["sessions"] else "insufficient",
         f"已过去时段记录 {len(q['sessions'])} 次训练；不同动作和负荷口径分别查看。",
-        window=(start.isoformat(), today.isoformat()), facts=[{"metric": "sessions", "value": len(q["sessions"]), "unit": "sessions"}],
+        window=(start.isoformat(), today.isoformat()), facts=[{"metric": "sessions", "value": confirmed, "unit": "sessions"}],
         limitations=["当前周期可能未结束，不将部分周期与完整上期直接比较。", "跨动作不合成机械功、肌肉刺激或恢复分。"])
     card["algorithm_version"] = ALGORITHM_VERSION
+    if q.get("pending") or q["card"]["status"] == "partial":
+        card.update(status=q["card"]["status"], summary=q["card"]["summary"])
+    elif q["sessions"] and not confirmed:
+        # Historic entries support a provisional inventory, not a numerical total.
+        card["summary"] = q["card"]["summary"]
     return {"period": period, "start": str(start), "end": str(today), "card": card,
             "strength": q, "association": assoc, "comparison": {"previous_start": str(prior_start),
             "previous_end": str(prior_end), "volume_delta_kg": None},

@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
-from typing import Any, Iterable, Optional
+from typing import TYPE_CHECKING, Any, Iterable, Optional
 
-from healthzip.db.repository import Repository
-from healthzip.normalize import parse_number
+from healthzip.db.publication import check_training_receipt
+from healthzip.db.transactions import atomic_write
+from healthzip.normalize import parse_number, stable_fingerprint
+from healthzip.training import TrainingService
+
+if TYPE_CHECKING:
+    from healthzip.db.repository import Repository
 
 
 class StrengthLogError(ValueError):
@@ -107,7 +113,7 @@ def save_strength_log(
         notes=notes,
         sets=sets,
     )
-    return repo.save_strength_session(session, normalized_sets)
+    return save_strength_session(repo, session, normalized_sets)
 
 
 def append_quick_strength_set(
@@ -146,13 +152,161 @@ def append_quick_strength_set(
             }
         ],
     )
-    return repo.append_strength_set(
+    return append_strength_set(
+        repo,
         session_key=session_key,
         session_date=session_date,
         started_at=started_at,
         data=normalized[0],
         client_event_id=client_event_id,
     )
+
+
+def save_strength_session(
+    repo,
+    session: dict[str, Any],
+    sets: Iterable[dict[str, Any]],
+) -> dict[str, Any]:
+    """Insert one session and all sets in a single transaction."""
+    # A session fingerprint must include its child sets.  Using only the
+    # date/name would merge two same-day sessions (for example a morning
+    # push workout and an evening pull workout) and silently attach the
+    # second session's sets to the first one.  Materializing this small
+    # form payload is safe and keeps repeated submissions idempotent while
+    # allowing distinct same-day sessions.
+    normalized_sets = list(sets)
+    session_data = dict(session)
+    if not session_data.get("fingerprint"):
+        session_data["fingerprint"] = stable_fingerprint(
+            [
+                session_data.get("session_date"),
+                session_data.get("started_at") or "",
+                session_data.get("name", "").strip(),
+                session_data.get("source", "manual").strip(),
+                session_data.get("notes", "").strip(),
+                [
+                    {
+                        key: item.get(key)
+                        for key in (
+                            "set_date",
+                            "started_at",
+                            "exercise_name",
+                            "equipment",
+                            "variation",
+                            "side",
+                            "set_number",
+                            "weight_kg",
+                            "reps",
+                            "rir",
+                            "rpe",
+                            "warmup",
+                            "range_of_motion",
+                            "notes",
+                        )
+                    }
+                    for item in normalized_sets
+                ],
+            ]
+        )
+    with repo.transaction(immediate=True):
+        session_id, session_inserted = repo.create_strength_session(**session_data, commit=False)
+        sets = [repo.insert_strength_set(session_id, item, commit=False) for item in normalized_sets]
+        inserted = [key for key, new in sets if new]
+        result = {"session_id": session_id, "session_inserted": session_inserted,
+                  "sets_inserted": len(inserted), "set_ids": [key for key, _ in sets]}
+        if session_inserted or inserted:
+            payload = {"session": session_data, "sets": normalized_sets}
+            TrainingService(repo, initialize=False).record_legacy_creation(
+                result, inserted, payload, stable_fingerprint(payload))
+        return result
+
+
+def append_strength_set(
+    repo,
+    *,
+    session_key: str,
+    session_date: str,
+    started_at: str = "",
+    name: str = "手机快速记录",
+    notes: str = "",
+    data: dict[str, Any],
+    force_next: bool = True,
+    client_event_id: Optional[str] = None,
+) -> dict[str, Any]:
+    """Append a real set; a supplied request UUID makes retries idempotent.
+
+    Callers creating a new real set must allocate a new client_event_id even
+    when every measurement equals the previous set. Old callers retain the
+    explicit set-number retry behavior with force_next=False.
+    """
+    session_fingerprint = stable_fingerprint(["quick_strength_session", session_key])
+    payload = {
+        "session_key": session_key, "session_date": session_date,
+        "started_at": started_at, "name": name, "notes": notes,
+        "data": data, "force_next": force_next,
+    }
+    payload_hash = stable_fingerprint(payload)
+    request_key = "legacy_quick:" + client_event_id if client_event_id else None
+    with repo.transaction(immediate=True):
+        if request_key:
+            prior = repo.one("SELECT * FROM training_event WHERE event_id=?", (request_key,))
+            if prior:
+                if prior["payload_hash"] != payload_hash:
+                    raise ValueError("client_event_id was reused with different content")
+                check_training_receipt(repo.conn, request_key)
+                saved = json.loads(prior["result_json"])
+                return {**saved, "set_inserted": False, "session_inserted": False, "replayed": True}
+        session_id, session_inserted = repo.create_strength_session(
+            session_date=session_date, started_at=started_at or session_date,
+            name=name, source="mobile_quick", notes=notes,
+            fingerprint=session_fingerprint, commit=False,
+        )
+        next_number = repo.one(
+            "SELECT COALESCE(MAX(set_number),0)+1 AS next_number FROM strength_set WHERE session_id=?",
+            (session_id,),
+        )["next_number"]
+        item = dict(data)
+        item["set_number"] = int(next_number if force_next else (item.get("set_number") or next_number))
+        fingerprint = stable_fingerprint([request_key]) if request_key else None
+        set_id, inserted = repo.insert_strength_set(session_id, item, fingerprint=fingerprint, commit=False)
+        result = {
+            "session_id": session_id, "session_inserted": session_inserted,
+            "set_id": set_id, "set_inserted": inserted, "set_number": item["set_number"],
+            "client_event_id": client_event_id,
+        }
+        if request_key or inserted or session_inserted:
+            TrainingService(repo, initialize=False).record_legacy_creation(
+                result, [set_id] if inserted else [], payload, payload_hash, request_key)
+    return result
+
+
+@atomic_write
+def update_strength_session(
+    repo, session_id: int, *, session_date: str, started_at: str, name: str, notes: str
+) -> None:
+    try:
+        date.fromisoformat(str(session_date))
+    except ValueError as exc:
+        raise ValueError("训练日期必须是 YYYY-MM-DD") from exc
+    if repo._legacy_session(session_id) is None:
+        raise ValueError("训练记录不存在")
+    TrainingService(repo).revise_legacy_session(int(session_id), {
+        "session_date": session_date, "started_at": started_at, "name": name.strip(), "notes": notes.strip(),
+    })
+
+
+def delete_strength_session(repo, session_id: int) -> int:
+    with repo.transaction(immediate=True):
+        row = repo._legacy_session(session_id)
+        if row is None or row["deleted_at"]:
+            return 0
+        TrainingService(repo).revise_legacy_session(int(session_id), {"deleted_at": True})
+        return 1
+
+
+def restore_strength_session(repo, session_id: int, *, deleted_at: str):
+    return TrainingService(repo).revise_legacy_session(
+        int(session_id), {"deleted_at": None}, restoring=deleted_at)
 
 
 __all__ = [

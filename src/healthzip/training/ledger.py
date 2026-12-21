@@ -489,7 +489,7 @@ class TrainingLedger:
                         and result.get("completion_state") in {"completed", "in_progress", "aborted"}
                         or kind == "session" and action == "update_session"
                         and result.get("session_status") in {"completed", "aborted"}):
-                    from .session_review import record_work_boundary
+                    from .review_binding import record_work_boundary
 
                     record_work_boundary(self, kind=kind, action=action, result=result,
                                          source_event_id=event_id, recorded_at=recorded)
@@ -503,7 +503,7 @@ class TrainingLedger:
                     undo = result.get("undo_target")
             elif kind in {"set", "session"} and action in {
                 "edit_set", "add_set", "delete_set", "undo_event", "update_session",
-                "start_session", "delete_session", "edit_legacy_set", "restore_set",
+                "start_session", "delete_session", "edit_legacy_set", "restore_set", "update_set_target",
             } and status == "applied" and owned:
                 from .undo import changed_fields
 
@@ -532,17 +532,12 @@ class TrainingLedger:
             # optional reference action.
             return result
 
-    _QUEUED_ACTIONS = frozenset({
-        "start_session", "add_exercise", "add_set", "edit_set", "delete_set",
-        "update_session", "delete_session", "create_template", "update_template", "undo_event",
-    })
-
     def queue_event(self, operation: str, arguments: dict, *, event_id=None) -> dict:
         """Persist the checked request, including the original observations."""
-        from .offline_basis import freeze_outbox_arguments
+        from .offline_basis import QUEUED_ACTIONS, freeze_outbox_arguments
 
         identity = str(uuid4()) if event_id is None else event_id
-        if not isinstance(operation, str) or operation not in self._QUEUED_ACTIONS:
+        if not isinstance(operation, str) or operation not in QUEUED_ACTIONS:
             raise TrainingError("此操作不能进入离线队列")
         if (not isinstance(arguments, dict) or not isinstance(identity, str) or not identity
                 or arguments.get("event_id", identity) != identity):
@@ -570,9 +565,10 @@ class TrainingLedger:
         return {"event_id": identity, "status": "pending", "operation": operation}
 
     def replay_outbox(self) -> list[dict]:
-        """Each receipt commits with its facts. An unresolved head blocks its successors."""
-        from .offline import apply_deferred
+        """Each receipt commits with its facts. Unresolved predecessors block dependent commands."""
+        from .offline_basis import QUEUED_ACTIONS, apply_deferred, independent_group
 
+        disputed = set()
         results = []
         # Bound this pass. A later enqueue is handled by the next pass.
         rows = self.conn.execute(
@@ -589,6 +585,8 @@ class TrainingLedger:
                 ).fetchone()
                 if not row or row["status"] in {"applied", "resolved"}:
                     continue
+                if disputed and not independent_group(row["operation"], json.loads(row["arguments_json"]), disputed):
+                    continue
                 if row["status"] == "conflicted":
                     resolved = self.conn.execute(
                         "SELECT 1 FROM training_conflict WHERE event_id=? AND user_id=? "
@@ -596,9 +594,10 @@ class TrainingLedger:
                         (identity, self.user_id),
                     ).fetchone()
                     if not resolved:
-                        results.append({"event_id": identity, "status": "conflicted",
-                                        "result": json.loads(row["result_json"])})
-                        break
+                        result = json.loads(row["result_json"])
+                        results.append({"event_id": identity, "status": "conflicted", "result": result})
+                        disputed.add((result.get("current") or {}).get("set_uuid"))
+                        continue
                     self._require_one(self.conn.execute(
                         "UPDATE training_outbox SET status='resolved' WHERE event_id=? AND user_id=?",
                         (identity, self.user_id),
@@ -609,7 +608,7 @@ class TrainingLedger:
                     with self._transaction():
                         args = json.loads(row["arguments_json"])
                         if (row["status"] not in {"pending", "failed"}
-                                or row["operation"] not in self._QUEUED_ACTIONS
+                                or row["operation"] not in QUEUED_ACTIONS
                                 or not isinstance(args, dict) or args.get("event_id") != identity):
                             raise TrainingError("离线请求与原始队列身份不一致")
                         result = apply_deferred(self, row["operation"], args)
@@ -629,7 +628,9 @@ class TrainingLedger:
                 if changed.rowcount != 1:
                     raise TrainingError("离线队列状态发生变化，请重试")
                 results.append({"event_id": identity, "status": state, **receipt})
-                if state != "applied":
+                if state == "conflicted":
+                    disputed.add((result.get("current") or {}).get("set_uuid"))
+                elif state != "applied":
                     break
         return results
 
@@ -673,7 +674,7 @@ class TrainingLedger:
                 raise TrainingError("找不到此冲突")
             if conflict.get("resolved_by_event_id"):
                 raise TrainingError("此冲突已解决，请重新核对电脑端的记录")
-            if choice not in {"keep_current", "apply_proposed", "merge_explicit", "keep_both"}:
+            if choice not in {"keep_current", "apply_proposed", "merge_explicit", "keep_both", "exclude_set"}:
                 raise TrainingError("请明确选择冲突解决方式")
             kind, entity = conflict["entity_type"], conflict["entity_id"]
             # A pending row is a projection of exactly one immutable event.
@@ -688,6 +689,8 @@ class TrainingLedger:
             if (not event or _uuid(conflict["event_id"], "conflict") != conflict_id
                     or (conflict["current"] or {}).get("revision") != conflict["current_revision"]):
                 raise TrainingError("冲突与原始事件不一致，请重新核对")
+            if choice != "keep_current" and (choice == "exclude_set") != (event["action"] == "review_concurrent_set"):
+                raise TrainingError("仅同组位的分叉记录可以单独排除")
             if choice == "keep_both" and (
                 event["action"] != "import_session_revision"
                 or not conflict["proposed"].get("source_structure", {}).get("branch_review")
@@ -715,8 +718,11 @@ class TrainingLedger:
             if decision_basis is not None:
                 from .offline_basis import decision_state
 
-                if decision_state(self, conflict_id).get("decision_basis") != decision_basis:
+                preview = decision_state(self, conflict_id)
+                if preview.get("decision_basis") != decision_basis:
                     raise TrainingError("电脑端又有更新，请核对最新值后重新选择")
+                if choice != "merge_explicit" and choice not in preview["allowed_decisions"]:
+                    raise TrainingError(preview.get("preview_warning") or "请核对可用选项")
             elif expected_revision is None and current and current.get("revision") != conflict["current_revision"]:
                 from .exchange_receipts import _matches_local
 
@@ -747,6 +753,13 @@ class TrainingLedger:
                     result = _apply_session_revision(
                         self, entity, selected, child_id, keep_both=choice == "keep_both",
                     )
+                elif kind == "session" and event["action"] == "delete_session":
+                    if decision_basis is None:
+                        raise TrainingError("删除整场前必须重新核对当前场次和原组")
+                    result = self.delete_session(
+                        entity, expected_children=selected.get("expected_children"),
+                        base_revision=current["revision"], event_id=child_id,
+                    )
                 elif kind == "session" and event["action"] == "update_session":
                     result = self.update_session(
                         entity, selected, base_revision=current["revision"], event_id=child_id
@@ -766,13 +779,14 @@ class TrainingLedger:
                         base_revision=current["revision"],
                         event_id=child_id,
                     )
-                elif event["action"] == "delete_set":
+                elif event["action"] in {"delete_set", "review_concurrent_set"}:
                     result = self.delete_set(
                         conflict["entity_id"], base_revision=current["revision"], event_id=child_id
                     )
                 elif event["action"] == "undo_event":
                     result = self.undo_event(
                         selected["original_event_id"],
+                        repair_time=selected.get("repair_time"),
                         base_revision=current["revision"],
                         event_id=child_id,
                     )

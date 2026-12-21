@@ -326,6 +326,7 @@ def test_bad_action_aborts_real_issue_then_same_request_can_retry(sign, monkeypa
                 period="month",
                 report_month="2026-11",
                 request_id="retry-after-invalid-action",
+                display_count=5,  # Custom recomputation still validates every original group.
                 knowledge_root=".local/knowledge",
             )
 

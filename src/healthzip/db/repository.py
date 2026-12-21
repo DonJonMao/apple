@@ -8,13 +8,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional, Union
 
+from healthzip import strength_log
 from healthzip.normalize import stable_fingerprint
 
-from . import revision16, workspace
+from . import revision16, revision17, workspace
 from .publication import (
     PublicationConnection,
     check_publication_schema,
-    check_training_receipt,
     migrate_publications,
 )
 from .source_writes import retire_incremental
@@ -26,7 +26,7 @@ SCHEMA = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
 CURRENT_SCHEMA_VERSION = 5
 # Bump for any additive migration, including changes below schema version 5.
 # This marker is committed only after the complete migration succeeds.
-REPOSITORY_MIGRATION_REVISION = 16
+REPOSITORY_MIGRATION_REVISION = 17
 
 
 def _json(value: Any) -> str:
@@ -63,14 +63,23 @@ class Repository:
             if current:
                 check_publication_schema(self.conn)
                 meta = revision16.verify(self.conn)
+                revision17.verify(self.conn)
                 if binding and meta.get("selector") and not binding.state:
                     raise workspace.WorkspaceError("受管副本尚未启用")
                 if binding:
                     binding.verify(self.conn)
                 self.workspace_uuid, self.activation_id = meta["workspace_uuid"], meta["activation_id"]
             elif binding and binding.state:
-                raise workspace.WorkspaceError("活动库修订不符，请核对副本")
-            if expected_activation and (not current or self.activation_id != expected_activation):
+                # Only the immediately preceding managed schema has the same
+                # activation/watermark proof. Earlier backups require activation.
+                binding.upgrading = True
+                binding.verify(self.conn)
+                revision16.verify(self.conn)
+                self.activation_id = binding.state["activation_id"]
+            elif binding and self.conn.execute("SELECT 1 FROM sqlite_master WHERE name='schema_meta'").fetchone():
+                if self.conn.execute("SELECT 1 FROM schema_meta WHERE key='selector'").fetchone():
+                    raise workspace.WorkspaceError("受管副本尚未启用")
+            if expected_activation and getattr(self, "activation_id", None) != expected_activation:
                 raise workspace.WorkspaceError("启用代次不符，请重新配对")
             self.conn.binding = binding
             self.conn.publication_ready = current
@@ -97,8 +106,15 @@ class Repository:
             # A concurrent opener may have completed the migration while this
             # connection waited for the writer. Recheck under the acquired lock.
             if not self._schema_is_current():
+                if binding and binding.state:
+                    from uuid import uuid4
+
+                    from .backup import backup_database
+
+                    # BEGIN IMMEDIATE pins the committed source during backup.
+                    backup_database(self.path, binding.selector.parent / f"upgrade-{uuid4()}.sqlite3")
                 self._migrate_schema()
-                revision16.migrate(self.conn)
+                revision17.migrate(self.conn)
                 if _switch and _switch["source"] is None:
                     # First durable commit of a newly created database proves
                     # which interrupted activation is allowed to finish it.
@@ -111,7 +127,10 @@ class Repository:
                     "INSERT OR REPLACE INTO schema_meta(key,value) VALUES('repository_migration_revision',?)",
                     (str(REPOSITORY_MIGRATION_REVISION),),
                 )
+            if binding:
+                binding.upgrading = False
             check_publication_schema(self.conn)
+            revision17.verify(self.conn)
             meta = revision16.verify(self.conn)
             self.workspace_uuid, self.activation_id = meta["workspace_uuid"], meta["activation_id"]
             self.conn.publication_ready = True
@@ -164,14 +183,17 @@ class Repository:
         if existing and int(existing[0]) > CURRENT_SCHEMA_VERSION:
             raise ValueError("database_schema_newer_than_application")
         prior = self.conn.execute("SELECT value FROM schema_meta WHERE key='repository_migration_revision'").fetchone()
-        if prior and prior[0] == "15" and existing and int(existing[0]) == CURRENT_SCHEMA_VERSION:
+        if prior and prior[0] in {"15", "16"} and existing and int(existing[0]) == CURRENT_SCHEMA_VERSION:
             check_publication_schema(self.conn)
+            if prior[0] == "15":
+                revision16.migrate(self.conn)
             return
         if prior and prior[0] == "14" and existing and int(existing[0]) == CURRENT_SCHEMA_VERSION:
             # The prior release already completed all reconciliation. Do not
             # re-run Apple deduplication or alter any historical source rows.
             ensure_sync_schema(self.conn)
             migrate_publications(self.conn)
+            revision16.migrate(self.conn)
             return
         self._execute_schema(SCHEMA)
         self._migrate_v2()
@@ -185,6 +207,7 @@ class Repository:
         migrate_workflows(self.conn)
         ensure_sync_schema(self.conn)
         migrate_publications(self.conn)
+        revision16.migrate(self.conn)
         self.conn.execute("UPDATE schema_meta SET value=? WHERE key='schema_version'", (str(CURRENT_SCHEMA_VERSION),))
 
     def _migrate_v2(self) -> None:
@@ -922,125 +945,9 @@ class Repository:
         revision16.legacy_identity(self.conn, "set", fingerprint, row[0])
         return int(row[0]), inserted
 
-    def save_strength_session(
-        self,
-        session: dict[str, Any],
-        sets: Iterable[dict[str, Any]],
-    ) -> dict[str, Any]:
-        """Insert one session and all sets in a single transaction."""
-        # A session fingerprint must include its child sets.  Using only the
-        # date/name would merge two same-day sessions (for example a morning
-        # push workout and an evening pull workout) and silently attach the
-        # second session's sets to the first one.  Materializing this small
-        # form payload is safe and keeps repeated submissions idempotent while
-        # allowing distinct same-day sessions.
-        normalized_sets = list(sets)
-        session_data = dict(session)
-        if not session_data.get("fingerprint"):
-            session_data["fingerprint"] = stable_fingerprint(
-                [
-                    session_data.get("session_date"),
-                    session_data.get("started_at") or "",
-                    session_data.get("name", "").strip(),
-                    session_data.get("source", "manual").strip(),
-                    session_data.get("notes", "").strip(),
-                    [
-                        {
-                            key: item.get(key)
-                            for key in (
-                                "set_date",
-                                "started_at",
-                                "exercise_name",
-                                "equipment",
-                                "variation",
-                                "side",
-                                "set_number",
-                                "weight_kg",
-                                "reps",
-                                "rir",
-                                "rpe",
-                                "warmup",
-                                "range_of_motion",
-                                "notes",
-                            )
-                        }
-                        for item in normalized_sets
-                    ],
-                ]
-            )
-        with self.transaction(immediate=True):
-            session_id, session_inserted = self.create_strength_session(**session_data, commit=False)
-            sets = [self.insert_strength_set(session_id, item, commit=False) for item in normalized_sets]
-            inserted = [key for key, new in sets if new]
-            result = {"session_id": session_id, "session_inserted": session_inserted,
-                      "sets_inserted": len(inserted), "set_ids": [key for key, _ in sets]}
-            if session_inserted or inserted:
-                from healthzip.training import TrainingService
-
-                payload = {"session": session_data, "sets": normalized_sets}
-                TrainingService(self, initialize=False).record_legacy_creation(
-                    result, inserted, payload, stable_fingerprint(payload))
-            return result
-
-    def append_strength_set(
-        self,
-        *,
-        session_key: str,
-        session_date: str,
-        started_at: str = "",
-        name: str = "手机快速记录",
-        notes: str = "",
-        data: dict[str, Any],
-        force_next: bool = True,
-        client_event_id: Optional[str] = None,
-    ) -> dict[str, Any]:
-        """Append a real set; a supplied request UUID makes retries idempotent.
-
-        Callers creating a new real set must allocate a new client_event_id even
-        when every measurement equals the previous set. Old callers retain the
-        explicit set-number retry behavior with force_next=False.
-        """
-        session_fingerprint = stable_fingerprint(["quick_strength_session", session_key])
-        payload = {
-            "session_key": session_key, "session_date": session_date,
-            "started_at": started_at, "name": name, "notes": notes,
-            "data": data, "force_next": force_next,
-        }
-        payload_hash = stable_fingerprint(payload)
-        request_key = "legacy_quick:" + client_event_id if client_event_id else None
-        with self.transaction(immediate=True):
-            if request_key:
-                prior = self.one("SELECT * FROM training_event WHERE event_id=?", (request_key,))
-                if prior:
-                    if prior["payload_hash"] != payload_hash:
-                        raise ValueError("client_event_id was reused with different content")
-                    check_training_receipt(self.conn, request_key)
-                    saved = json.loads(prior["result_json"])
-                    return {**saved, "set_inserted": False, "session_inserted": False, "replayed": True}
-            session_id, session_inserted = self.create_strength_session(
-                session_date=session_date, started_at=started_at or session_date,
-                name=name, source="mobile_quick", notes=notes,
-                fingerprint=session_fingerprint, commit=False,
-            )
-            next_number = self.one(
-                "SELECT COALESCE(MAX(set_number),0)+1 AS next_number FROM strength_set WHERE session_id=?",
-                (session_id,),
-            )["next_number"]
-            item = dict(data)
-            item["set_number"] = int(next_number if force_next else (item.get("set_number") or next_number))
-            fingerprint = stable_fingerprint([request_key]) if request_key else None
-            set_id, inserted = self.insert_strength_set(session_id, item, fingerprint=fingerprint, commit=False)
-            result = {
-                "session_id": session_id, "session_inserted": session_inserted,
-                "set_id": set_id, "set_inserted": inserted, "set_number": item["set_number"],
-                "client_event_id": client_event_id,
-            }
-            if request_key or inserted or session_inserted:
-                from healthzip.training import TrainingService
-
-                TrainingService(self, initialize=False).record_legacy_creation(
-                    result, [set_id] if inserted else [], payload, payload_hash, request_key)
-        return result
+    # Keep the historical Repository API. Current forms call strength_log directly.
+    save_strength_session = strength_log.save_strength_session
+    append_strength_set = strength_log.append_strength_set
 
     def list_strength_sessions(self, limit: int = 30) -> list[sqlite3.Row]:
         return self.rows(
@@ -1056,36 +963,6 @@ class Repository:
             (int(session_id),),
         )
 
-    @atomic_write
-    def update_strength_session(
-        self, session_id: int, *, session_date: str, started_at: str, name: str, notes: str
-    ) -> None:
-        from datetime import date
-
-        try:
-            date.fromisoformat(str(session_date))
-        except ValueError as exc:
-            raise ValueError("训练日期必须是 YYYY-MM-DD") from exc
-        if self._legacy_session(session_id) is None:
-            raise ValueError("训练记录不存在")
-        from healthzip.training.service import TrainingService
-
-        TrainingService(self).revise_legacy_session(int(session_id), {
-            "session_date": session_date, "started_at": started_at, "name": name.strip(), "notes": notes.strip(),
-        })
-
-    def delete_strength_session(self, session_id: int) -> int:
-        from healthzip.training.service import TrainingService
-
-        with self.transaction(immediate=True):
-            row = self._legacy_session(session_id)
-            if row is None or row["deleted_at"]:
-                return 0
-            TrainingService(self).revise_legacy_session(int(session_id), {"deleted_at": True})
-            return 1
-
-    def restore_strength_session(self, session_id: int, *, deleted_at: str):
-        from healthzip.training.service import TrainingService
-
-        return TrainingService(self).revise_legacy_session(
-            int(session_id), {"deleted_at": None}, restoring=deleted_at)
+    update_strength_session = strength_log.update_strength_session
+    delete_strength_session = strength_log.delete_strength_session
+    restore_strength_session = strength_log.restore_strength_session

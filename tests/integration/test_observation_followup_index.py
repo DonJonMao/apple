@@ -42,7 +42,7 @@ def _insert(repo, identity, payload):
 @pytest.mark.parametrize("legacy", [False, True])
 def test_thirteen_unrelated_reports_do_not_hide_latest_compatible_observation(tmp_path, monkeypatch, legacy):
     with closing(Repository(tmp_path / "history.db")) as repo:
-        seeded = seed_monthly_v3(repo)
+        seeded = seed_monthly_v3(repo, with_plan=False)
         original = _report(repo, seeded)
         manifest = json.loads(repo.one("SELECT payload_json FROM joint_period_report WHERE report_id=?",
                                       (original["report_id"],))[0])
@@ -103,7 +103,7 @@ def test_thirteen_unrelated_reports_do_not_hide_latest_compatible_observation(tm
 
 def test_changed_source_selection_does_not_borrow_an_earlier_action(tmp_path):
     with closing(Repository(tmp_path / "source.db")) as repo:
-        seeded = seed_monthly_v3(repo)
+        seeded = seed_monthly_v3(repo, with_plan=False)
         _report(repo, seeded)
         append_monthly_v3_followup(repo, bench=10)
         later = _report(repo, seeded, month="2026-12", cutoff="2026-12-03T00:00:00+08:00", sources=["另一来源"])

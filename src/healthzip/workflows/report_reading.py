@@ -2,22 +2,21 @@
 from collections import defaultdict
 from zoneinfo import ZoneInfo
 
+from healthzip.analytics.display_format import (
+    _parallel_values,
+    action_key,
+    load_basis_text,
+    number,
+    outcome_unit_label,
+    rir_bounds,
+    rir_label,
+    within_period_outcome,
+)
+from healthzip.analytics.display_format import (
+    rir_present as rir_present,
+)
 from healthzip.analytics.sleep_selection import confirmation_time
-from healthzip.science.contracts import canonical_hash, instant
-
-
-def number(value):
-    return f"{value:g}" if type(value) in (int, float) else str(value)
-
-
-def load_basis_text(basis, *, compact=False):
-    return {
-        "plates_per_side_kg": "单边" if compact else "单边片重", "external_total_kg": "合计外重",
-        "assistance_setting": "辅助负荷", "added_load_kg": "附重",
-        "per_dumbbell_kg": "每只", "per_hand_kg": "每只", "dumbbells_total_kg": "哑铃合计",
-        "single_implement_kg": "单件重量", "machine_setting": "器械刻度",
-        "bodyweight_no_external": "徒手／无外加负荷", "band_configuration": "弹力带配置",
-    }.get(basis, "负荷口径未知")
+from healthzip.science.contracts import instant
 
 
 def _current_report_explanations(longitudinal, current_sessions, bounds):
@@ -104,12 +103,6 @@ def _latest_tie(points):
     for day, point in points:
         groups[instant(point["event_end"])].append((day, point))
     return next((group for group in reversed(groups.values()) if len(group) > 1), None)
-
-
-def _parallel_values(records, unit):
-    """Display values in numerical order, without implying a sequence."""
-    values = sorted(p["value"] for p in records if p.get("value") is not None)
-    return "、".join(f"{number(value)} {unit}" for value in values)
 
 
 def _period_outcome_reading(exercise, series, points):
@@ -1337,16 +1330,6 @@ def pending_workout_label(rows):
     return f"有疑似重复的{kinds}记录，次数待核对 · 原始条目 {len(rows)} 条"
 
 
-def rir_bounds(point):
-    interval = point.get("rir_interval") or {}
-    if interval:
-        return interval.get("lower"), interval.get("upper")
-    value = point.get("rir")
-    if point.get("rir_qualifier") == "at_least":
-        return value, None
-    return value, value
-
-
 def history_comparability_label(history, row):
     """Explain the saved set-level decision with only known condition differences."""
     comparison = row.get("daily_comparability") or {}
@@ -1410,23 +1393,6 @@ def session_timing_lines(session, timezone_name):
     return lines
 
 
-def rir_present(point):
-    return any(value is not None for value in rir_bounds(point))
-
-
-def rir_label(point):
-    low, high = rir_bounds(point)
-    if low is not None and low == high:
-        return number(low)
-    if low is not None and high is None:
-        return "≥" + number(low)
-    if low is None and high is not None:
-        return "≤" + number(high)
-    if low is not None and high is not None:
-        return number(low) + "–" + number(high)
-    return "未填"
-
-
 def sleep_window_label(row):
     """Keep pretraining availability separate from the issued retrospective total."""
     total = row.get("sleep_24h_observed_minutes")
@@ -1481,15 +1447,6 @@ def sleep_declaration_label(audit, timezone_name):
     }
     labels = list(dict.fromkeys(reasons[code] for code in audit.get("reason_codes", []) if code in reasons))
     return prefix + "未沿用（原保存于 " + at + "）：" + "；".join(labels or ["当前声明校验未通过"]) + "，需重新确认。"
-
-
-def action_key(series):
-    key = [series.get("exercise_id"), series.get("condition_key"),
-           series.get("load_basis"), series.get("load"), series.get("set_type")]
-    if series.get("protocol"):
-        # A group may contain several original positions under one protocol.
-        key.append({name: value for name, value in series["protocol"].items() if name != "set_position"})
-    return canonical_hash(key)
 
 
 def strength_groups(series):
@@ -1562,24 +1519,6 @@ def _current_comparable_points(item, *, include_ties=False):
             or (include_ties and "ambiguous_time" in point.get("comparison_limitations", ())))
         and (instant(start) <= instant(point["occurred_at"]) < instant(end) if point.get("occurred_at")
             else start[:10] <= point["date"] <= end[:10])]
-
-
-def outcome_unit_label(unit):
-    return {"repetitions": "次", "s": "秒", "m": "米"}.get(unit, unit or "")
-
-
-def within_period_outcome(points, unit):
-    """Report direction for actual comparable dates within the current period."""
-    observed = [point for point in points if point.get("value") is not None]
-    if len({point["date"] for point in observed}) < 2:
-        return "本期缺少不同日期的同条件可比观测。"
-    directions = {1 if right["value"] > left["value"] else -1
-                  for left, right in zip(observed, observed[1:]) if right["value"] != left["value"]}
-    direction = {frozenset({1}): "上升", frozenset({-1}): "下降", frozenset({1, -1}): "有升有降"}.get(
-        frozenset(directions), "持平")
-    first, last = observed[0], observed[-1]
-    return (f"本期同条件观察值{direction}。{first['date']} 至 {last['date']}，"
-            f"{number(first['value'])} → {number(last['value'])} {outcome_unit_label(unit)}。")
 
 
 def strength_findings(series):

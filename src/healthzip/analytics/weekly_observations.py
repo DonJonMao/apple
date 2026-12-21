@@ -10,9 +10,9 @@ from .report_observations import (
     ambiguity,
     bind_declines,
     body_observations,
-    prior_work_unknown,
     segment,
 )
+from .work_set_reading import comparison_evidence
 
 
 def missing_slot_barriers(entries):
@@ -95,20 +95,10 @@ def bind_neighbors(rows, inventory, *, end=None):
             previous = group
 
 
-def _barrier(before, after):
-    if after.get("previous_uncertain") or before is None or after["previous_actual_ref"] != before["id"]:
+def _barrier(before, after, evidence=None):
+    if before is None:
         return "interrupted"
-    if before["series_id"] != after["series_id"] or any(
-            before.get(k) != after.get(k) for k in ("condition", "load", "load_unit", "load_basis", "unit", "mode")):
-        return "conditions"
-    if not all(p.get("comparison_eligible") and p.get("revision") and p.get("session_exercise_id")
-               and p.get("set_position") and p.get("value") is not None for p in (before, after)):
-        return "eligibility"
-    if before["exercise_position"] != after["exercise_position"]:
-        return "order"
-    if prior_work_unknown(before, after) or before["prior_completed_work_sets"] != after["prior_completed_work_sets"]:
-        return "prior_work"
-    return None
+    return next(iter((evidence or comparison_evidence(before, after))["barriers"]), None)
 
 
 def _level(points, start, end):
@@ -137,10 +127,11 @@ def add_week_comparisons(facts, rows, scope):
         past = _level(points, window["start"], window["end"])
         now = _level(points, scope["period_start"], scope["observed_end"])
         chain = [last]
-        barrier, stopped = None, None
+        barrier = stopped = evidence = None
         while "ambiguous_time" not in last.get("limitations", ()) and chain[-1].get("previous_actual_ref"):
             p = by_id.get(chain[-1]["previous_actual_ref"])
-            barrier = _barrier(p, chain[-1])
+            evidence = comparison_evidence(p, chain[-1]) if p else None
+            barrier = _barrier(p, chain[-1], evidence)
             if barrier:
                 stopped = p
                 break
@@ -164,7 +155,7 @@ def add_week_comparisons(facts, rows, scope):
                     preceding = candidate
             if run["max"] > last["value"]:
                 high_ref = run["max_refs"][-1]
-        prior_unknown = barrier == "prior_work" and prior_work_unknown(stopped, chain[0])
+        prior_unknown = barrier == "prior_work" and evidence["prior_work_unknown"]
         order_unknown = barrier == "order" and None in (stopped["exercise_position"], chain[0]["exercise_position"])
         # An old change outside either comparison is not today's question.
         relevant = bool(barrier and (not pair or (stopped and instant(chain[0]["occurred_at"]) >= instant(window["start"]))))
@@ -195,6 +186,7 @@ def add_week_comparisons(facts, rows, scope):
             "preceding": preceding, "high_ref": high_ref,
             "direction": run["recent_direction"], "recent": run["recent"],
             "barrier": barrier if relevant else None,
+            **({"comparison_evidence": evidence} if relevant and evidence else {}),
             "prior_work_unknown": bool(prior_unknown and relevant),
             "stopped_ref": stopped["id"] if stopped and relevant else None,
             "current": now, "previous_progress": past,

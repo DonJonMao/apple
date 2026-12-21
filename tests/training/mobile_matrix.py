@@ -39,6 +39,12 @@ def emit(path, **result):
 
 
 @contextmanager
+def isolated_home(root):
+    with tempfile.TemporaryDirectory(dir=root) as private, patch.dict(os.environ, HOME=str(Path(private).resolve())):
+        yield
+
+
+@contextmanager
 def receiver(path):
     with HealthZipHTTPServer(("127.0.0.1", 0), path, TOKEN, 2**20) as http:
         thread = threading.Thread(target=http.serve_forever, daemon=True)
@@ -336,6 +342,64 @@ def offline_session(page, db, root, case):
     return elapsed
 
 
+def independent(browser, root, file):
+    """The second set survives both desktop and phone resolution of the first."""
+    result = {}
+    for mode in ("phone", "desktop", "chain", "fields"):
+        with isolated_home(root):
+            db = root / f"independent-{mode}.db"
+            log = root / f"independent-{mode}.jsonl"
+            baseline(db)
+            with receiver(db) as port:
+                page = open_phone(browser, file, port, 390, log)
+                page.context.set_offline(True)
+                if mode == "fields":
+                    page.evaluate("""()=>{
+                        const x=current().exercises[0];
+                        saveSet(x,x.sets[0],{set_type:'assessment',pain_flag:false,quality_status:'technique_limited'});
+                        render();
+                    }""")
+                else:
+                    fill(page, 8)
+                    if mode == "chain":
+                        fill(page, 9)
+                        fill(page, 10)
+                    button(page, "新增一组草稿").tap()
+                    fill(page, 6)
+                with closing(Repository(db)) as repo:
+                    TrainingService(repo).edit_set("r", {"reps": 12}, base_revision=1)
+                page.context.set_offline(False)
+                sync(page)
+                view = snapshot(page, db, root, mode+"-dispute")
+                assert len(view["decisions"]) == 1
+                if mode == "fields":
+                    for label in ("动作质量 · 未填 → 技术限制", "组类型 · 工作组 → 测试", "疼痛 · 未填 → 否"):
+                        expect(page.locator("#conflicts")).to_contain_text(label)
+                else:
+                    check(db, [(2, 12, False), (2, 6, False)])
+                if mode == "desktop":
+                    with closing(Repository(db)) as repo:
+                        TrainingService(repo).resolve_conflict(view["decisions"][0]["conflict_id"], choice="keep_current")
+                    connection(page)
+                    page.locator("#connect").tap()
+                    button(page, "按已确认的记录更新本机").tap()
+                else:
+                    page.locator("#conflicts button").first.tap()
+                    page.wait_for_function("!syncing")
+                page.reload()
+                sync(page)
+                end = snapshot(page, db, root, mode+"-settled")
+                assert not end["decisions"]
+                if mode == "chain":
+                    assert [x["delivery"] for x in end["queue"]] == ["review", "review"]
+                    assert [x["arguments"]["changes"]["reps"] for x in end["queue"]] == [9, 10]
+                else:
+                    assert not end["queue"]
+                result[mode] = check(db, [(2, 12, False)] + ([] if mode == "fields" else [(2, 6, False)]))
+                page.close()
+    return result
+
+
 def choices(browser, db, root, file):
     log = root / "choices.jsonl"
     baseline(db)
@@ -537,23 +601,20 @@ def run(root, old, names):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ["CHROME"])
         try:
-            for name in names or ("split", "race", "old_session", "choices", "legacy", "takeover", "takeover_ui"):
-                db = root / f"{name}.db"
-                if name == "choices":
-                    results[name] = choices(browser, db, root, file)
-                elif name == "legacy":
-                    results[name] = legacy(browser, db, root, file, legacy_file)
-                elif name in ("takeover", "takeover_ui"):
-                    with tempfile.TemporaryDirectory(dir=root) as private:
-                        prior = os.environ["HOME"]
-                        try:
-                            os.environ["HOME"] = str(Path(private).resolve())
-                            results[name] = (takeover(db, root) if name == "takeover" else
-                                             takeover_ui(browser, db, root, file))
-                        finally:
-                            os.environ["HOME"] = prior
-                else:
-                    results[name] = {"split": split, "race": race, "old_session": old_session}[name](db, root)
+            for name in names or ("split", "race", "old_session", "choices", "independent", "legacy", "takeover", "takeover_ui"):
+                with isolated_home(root):
+                    db = root / f"{name}.db"
+                    if name == "independent":
+                        results[name] = independent(browser, root, file)
+                    elif name == "choices":
+                        results[name] = choices(browser, db, root, file)
+                    elif name == "legacy":
+                        results[name] = legacy(browser, db, root, file, legacy_file)
+                    elif name in ("takeover", "takeover_ui"):
+                        results[name] = (takeover(db, root) if name == "takeover" else
+                                         takeover_ui(browser, db, root, file))
+                    else:
+                        results[name] = {"split": split, "race": race, "old_session": old_session}[name](db, root)
                 print(name, results[name], flush=True)
                 (root/"results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2))
         finally:

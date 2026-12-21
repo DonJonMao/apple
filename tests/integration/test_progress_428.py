@@ -184,7 +184,8 @@ def test_same_closed_month_revision_is_not_another_retest_of_the_previous_month(
             TrainingService(repo).edit_set(edited, {"reps": 9}, base_revision=1)
         Clock.advance(at(12, 3))
         with reopen() as repo:
-            revised = sign(repo, "revision", at(12, 3, 1))
+            assert sign(repo, "reopen", at(12, 3, 1)) == first
+            revised = sign(repo, "revision", at(12, 3, 1), display_count=5)
         actions = revised["multi_period"]["observation_summary"]["actions"]
         assert len(actions) == 3
         for action in actions:
@@ -193,4 +194,4 @@ def test_same_closed_month_revision_is_not_another_retest_of_the_previous_month(
         change = next(a["baseline_revision_change"] for a in actions if a["set_position"] == 2)
         assert change["previous"]["id"] == change["current"]["id"] == edited
         assert (change["previous"]["value"], change["current"]["value"]) == (15, 9)
-        reopen_reports(reopen, [original, first, revised])
+        reopen_reports(reopen, [original, first, revised], {"revision": {"display_count": 5}})

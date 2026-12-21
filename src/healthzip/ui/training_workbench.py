@@ -18,6 +18,7 @@ from uuid import uuid4
 import streamlit as st
 import streamlit.components.v1 as components
 
+from healthzip.db.publication import PublicationPending
 from healthzip.db.repository import Repository
 from healthzip.training.service import TrainingService
 
@@ -234,11 +235,7 @@ def render_workbench(repo):
     state["context_id"] = st.session_state.get("analysis_contexts", {}).get(str(repo.path.resolve()))
     state["window_days"] = int(st.session_state.get("analysis_window_days", 30))
     if state.get("legacy"):
-        try:
-            _secondary(repo, state)
-        except (ValueError, KeyError, OSError, sqlite3.Error):
-            st.error("这条训练记录暂时无法打开，请返回工作台重新选择；本地输入仍会保留。")
-        return
+        return state
     _collect_advice(state)
     _collect_session_review(state)
     try:
@@ -301,109 +298,22 @@ def render_workbench(repo):
     st.rerun()
 
 
-def _secondary(repo, state):
-    from healthzip.ui import training_page as old
-
-    svc = TrainingService(repo)
-    if st.button("← 返回训练工作台", key="strength_secondary_back"):
-        state.pop("legacy", None)
-        state.pop("history", None)
-        state.pop("advice", None)
-        state["calendar_dirty"] = True
-        st.rerun()
-    target = state["legacy"]
-    view = target.get("view", "management")
-    st.caption("力量训练 · 更多功能")
-    if notice := st.session_state.pop("training_notice", None):
-        st.warning(notice)
-    if view == "progress":
-        from healthzip.ui.sequence_review import render_exercise_progress
-
-        render_exercise_progress(repo, catalog_id=target.get("catalog_id"))
-    elif view == "set_details":
-        row = svc.get_set(target.get("set_id") or target.get("id"))
-        instance = svc.get_session_exercise(row["session_exercise_id"])
-        st.subheader(instance["exercise"]["name"] + " · 组详情")
-        old._set_editor(repo, svc, row, instance)
-        _target_attribution_editor(svc, row)
-    elif view == "instance_settings":
-        instance = svc.get_session_exercise(target.get("instance_id") or target.get("id"))
-        st.subheader(instance["exercise"]["name"] + " · 动作设置")
-        old._instance_controls(svc, instance)
-        _instance_order(svc, instance)
-        from healthzip.training.current import equipment_loads, save_equipment_loads
-
-        settings = equipment_loads(repo, instance)
-        with st.form("strength_equipment_loads"):
-            text = st.text_input("实际可用档位（逗号分隔）", ",".join(map(str, settings["available_loads"])))
-            options = [None, "kg", "lb", "level", "stack_level"]
-            unit = settings.get("load_unit")
-            if unit not in options:
-                options.append(unit)
-            chosen = st.selectbox("档位单位", options, index=options.index(unit),
-                                  format_func=lambda value: value or "未知")
-            st.caption("器械档位是事实，不会单独授予加重建议。")
-            if st.form_submit_button("保存本动作档位"):
-                if old._act(save_equipment_loads, repo, instance["id"],
-                            [x.strip() for x in text.split(",") if x.strip()], load_unit=chosen):
-                    st.success("档位已保存。")
-    elif view == "pre_state":
-        _pre_state(repo, state.get("session_id"), target.get("symptom_id"))
-    elif view == "catalog_detail":
-        item = svc.get_exercise(target.get("exercise_id") or target.get("id"))
-        st.subheader(item["name"])
-        old._exercise_detail(svc, item, "strength_catalog_detail_" + item["exercise_id"])
-    elif view in {"recommendations", "comparison"}:
-        instance = svc.get_session_exercise(target.get("instance_id") or target.get("id"))
-        from healthzip.ui.current_training import (
-            render_current_training,
-            render_objective_comparison,
-        )
-
-        if view == "comparison":
-            render_objective_comparison(repo, instance["id"])
-        else:
-            render_current_training(repo, instance)
-            if st.checkbox("查看旧建议与可选手工反馈", key="strength_old_recommendations"):
-                from healthzip.ui.recommendation_page import render_candidates
-
-                session = svc.get_session(instance["session_id"])
-                render_candidates(repo, svc, session, instance,
-                                  allow_create=session["session_status"] in {"draft", "in_progress", "paused"})
-    elif view == "session_details":
-        _session_details(svc, target.get("session_id") or target.get("id"))
-    else:
-        options = ["请选择", "模板", "动作与器械", "历史记录与撤销", "历史冲突", "导入导出", "离线记录器", "表现分析与复盘"]
-        selected = st.selectbox("训练管理", options, key="strength_management_view")
-        if selected == "模板":
-            old._templates(svc)
-        elif selected == "动作与器械":
-            old._catalog(svc)
-        elif selected == "历史记录与撤销":
-            old._history(svc)
-        elif selected == "历史冲突":
-            old._conflicts(svc)
-        elif selected == "导入导出":
-            old._exchange(svc)
-            old._legacy_history(svc)
-        elif selected == "离线记录器":
-            from healthzip.training.offline import recorder_html
-
-            st.download_button("下载可离线打开的记录器", recorder_html(repo),
-                               file_name="HealthZIP_离线记录器.html", mime="text/html")
-            st.caption("浏览器本地草稿、连接设置和原有鉴权保持有效。请在清理浏览器数据前导出未同步记录。")
-        elif selected == "表现分析与复盘":
-            from healthzip.analytics import all_analysis
-            from healthzip.ui.analysis_page import render_analysis
-
-            value = all_analysis(repo, int(st.session_state.get("analysis_window_days", 30)),
-                                 timezone_name=st.session_state.get("analysis_timezone", "Asia/Shanghai"),
-                                 context_id=state.get("context_id"))
-            render_analysis(repo, value)
+def _act(function, *args, **kwargs):
+    try:
+        result = function(*args, **kwargs)
+        if isinstance(result, dict) and result.get("status") == "conflicted":
+            st.error("记录已被另一处修改；请在冲突处理中选择保留的版本。")
+            return None
+        return result
+    except PublicationPending as exc:
+        st.warning(str(exc))
+        return None
+    except (ValueError, KeyError, OSError) as exc:
+        st.error(str(exc))
+        return None
 
 
 def _instance_order(svc, instance):
-    from healthzip.ui.training_page import _act
 
     session = svc.get_session(instance["session_id"])
     ids = [item["id"] for item in session["exercises"] if not item.get("deleted_at")]
@@ -426,7 +336,6 @@ def _pre_state(repo, session_id=None, symptom_id=None):
     )
     from healthzip.training.semantics import timestamp
     from healthzip.training.state_scope import latest_symptom_reports, scope_labels, visible_answers
-    from healthzip.ui.training_page import _act
 
     labels = scope_labels()
     sides = {None: "未区分", "left": "左侧", "right": "右侧", "both": "双侧"}
@@ -578,7 +487,6 @@ def _target_attribution_editor(svc, row, *, confirmation_only=False):
 
 def _session_details(svc, identity):
     """Explicit historical metadata editor; never part of the recording view."""
-    from healthzip.ui.training_page import _act
 
     session = svc.get_session(identity)
     st.subheader("训练信息与历史版本")

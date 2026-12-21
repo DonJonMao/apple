@@ -239,3 +239,27 @@ def test_r09_derived_rest_does_not_resolve_an_unrelated_user_conflict(service):
         row for row in service.history_as_of(cutoff_time=cutoff) if row["id"] == second["id"]
     )
     assert historical["conflicted"]
+
+
+def test_delete_preview_includes_linked_rest_and_rejects_stale_neighbour(service):
+    from healthzip.training import TrainingError
+    from healthzip.training.offline_basis import decision_state
+
+    session = service.start_session(started_at="2026-11-10T10:00:00+08:00")
+    instance = service.add_exercise(session["id"], "psa.ex.smith_incline_press", {})
+    for key, minute in [("first", 1), ("next", 4)]:
+        service.add_set(instance["id"], {"completion_state": "completed", "reps": 8,
+                        "started_at": f"2026-11-10T10:0{minute}:00+08:00",
+                        "ended_at": f"2026-11-10T10:0{minute+1}:00+08:00"}, set_id=key)
+    service.edit_set("first", {"reps": 9}, base_revision=1)
+    conflict = service.delete_set("first", base_revision=1)["conflict_id"]
+    preview = decision_state(service, conflict)
+    (neighbour,) = preview["related_changes"]
+    assert neighbour["set_uuid"] == "next" and neighbour["rest_actual_s"] == [120, None]
+    service.edit_set("next", {"started_at": "2026-11-10T10:03:00+08:00"}, base_revision=1)
+    with pytest.raises(TrainingError):
+        service.resolve_conflict(conflict, choice="apply_proposed", decision_basis=preview["decision_basis"])
+    updated = decision_state(service, conflict)
+    assert updated["related_changes"][0]["rest_actual_s"] == [60, None]
+    service.resolve_conflict(conflict, choice="apply_proposed", decision_basis=updated["decision_basis"])
+    assert service.get_set("next")["rest_actual_s"] is None

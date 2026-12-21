@@ -48,26 +48,40 @@ def test_clearing_only_endpoint_is_atomic(completed):
 def test_each_intermediate_state(completed):
     svc, sid, _, row = completed
     svc.end_session(sid)
+
+    def check(receipt, expected_revision, reps, count):
+        target = receipt["undo_target"]
+        assert receipt["event_id"] == target == receipt["request_event_id"]
+        assert receipt["applied_event_ids"] == [target]
+        actual = svc.get_set(row["id"])
+        assert actual["reps"] == receipt["reps"] == reps
+        assert actual["revision"] == receipt["revision"] == expected_revision
+        assert bool(actual["deleted_at"]) == bool(receipt["deleted_at"]) == (not count)
+        live = svc.get_session(sid)
+        snap = svc.session_as_of(sid, cutoff_time=CUTOFF)
+        expected = [reps] if count else []
+        assert [r["reps"] for r in live["sets"] if not r["deleted_at"]] == expected
+        assert [r["reps"] for r in svc.history_as_of(cutoff_time=CUTOFF)] == expected
+        assert snap["completed_sets"] == live["completed_sets"] == count
+        assert snap["child_digest"] == live["child_digest"]
+        assert not svc.list_conflicts()
+
     for i in range(100):
-        args = {"event_id": f"correction{i}", "base_revision": row["revision"]}
+        revision = 2 + i * 6
+        args = {"event_id": f"correction{i}", "base_revision": revision}
         change = {"reps": 9 + i % 8}
         edit = svc.edit_set(row["id"], change, **args)
+        check(edit, revision + 1, change["reps"], 1)
         retry = svc.edit_set(row["id"], change, **args)
-        assert retry["replayed"] and retry["revision"] == edit["revision"]
-        for reps in (8, change["reps"], 8):
-            edit = svc.undo_event(edit["event_id"], base_revision=None)
-            assert edit["reps"] == reps
+        assert retry["replayed"] and retry["event_id"] == edit["event_id"] == args["event_id"]
+        check(retry, revision + 1, change["reps"], 1)
+        for offset, reps in enumerate((8, change["reps"], 8), 2):
+            edit = svc.undo_event(edit["undo_target"], base_revision=None)
+            check(edit, revision + offset, reps, 1)
         deletion = svc.delete_set(row["id"], base_revision=edit["revision"])
-        for count in (0, 1):
-            if count:
-                row = svc.undo_event(deletion["event_id"], base_revision=None)
-            snap = svc.session_as_of(sid, cutoff_time=CUTOFF)
-            live = svc.get_session(sid)
-            assert len(svc.history_as_of(cutoff_time=CUTOFF)) == count
-            assert snap["completed_sets"] == live["completed_sets"] == count
-            assert snap["child_digest"] == live["child_digest"]
-            assert not svc.list_conflicts()
-        assert row["revision"] == 2 + 6 * (i + 1)
+        check(deletion, revision + 5, 8, 0)
+        row = svc.undo_event(deletion["undo_target"], base_revision=None)
+        check(row, revision + 6, 8, 1)
 
 
 def test_kept_and_applied_decisions_need_fresh_preview(completed):

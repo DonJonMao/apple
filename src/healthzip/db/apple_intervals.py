@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
-from healthzip.db.apple_history import _entries, sync_number
-from healthzip.db.apple_measurements import fields, link_ids, trusted_id
+from healthzip.db.apple_history import _child_identity, _entries, sync_number
+from healthzip.db.apple_measurements import fields, link_ids, physical_identity, trusted_id
 from healthzip.db.source_writes import set_apple_interval_status
 from healthzip.normalize import stable_fingerprint
 
@@ -19,7 +20,7 @@ def _aliases(row):
     )
     for kind, value in (("uuid", uuid), ("sync", sync)):
         if value:
-            yield row["source_name"], row["device"], row["activity_type"], kind, value
+            yield row["source_name"], row["activity_type"], kind, value
 
 
 @dataclass(eq=False)
@@ -63,9 +64,45 @@ def _version(row):
     return None if None in numbers else max(numbers)
 
 
-def _winner(rows):
-    if any(not trusted_id(r) or not (r["device"] or "").strip() or r["start_utc"] >= r["end_utc"]
-           for r in rows):
+def _cohorts(rows):
+    # A missing device can be reconciled only with a single known device.
+    # Different recorded devices remain separate even when an exporter reuses
+    # a sync identifier on both of them.
+    devices = defaultdict(list)
+    for row in rows:
+        devices[(row["device"] or "").strip()].append(row)
+    if len(devices) == 2 and "" in devices:
+        return [rows]
+    return devices.values()
+
+
+def _same_revision(conn, rows):
+    # An identical source ID and time alone cannot settle a disagreement in
+    # duration, distance, energy or a linked measurement. Keep both originals.
+    def evidence(row):
+        return (row["start_utc"], row["end_utc"], physical_identity(row),
+                row["energy_value"], row["energy_unit"])
+
+    if len({evidence(row) for row in rows}) != 1:
+        return None
+    children = {}
+    for row in rows:
+        children[row["id"]] = Counter(
+            _child_identity(table, child, numbered=False)
+            for table in ("workout_event", "workout_statistic")
+            for child in conn.execute(f"SELECT * FROM {table} WHERE workout_id=? AND record_status!='superseded'",
+                                      (row["id"],)))
+    complete = [row for row in rows if all(other <= children[row["id"]] for other in children.values())]
+    if not complete:
+        return None
+    # Prefer the corroborated device if both copies carry all observations.
+    richest = max(complete, key=lambda row: bool((row["device"] or "").strip()))
+    return richest["id"]
+
+
+def _winner(conn, rows):
+    if (not any((r["device"] or "").strip() for r in rows)
+            or any(not trusted_id(r) or r["start_utc"] >= r["end_utc"] for r in rows)):
         return None
     # An omitted secondary identifier is compatible, a contradictory one
     # requires review. Every chosen revision must share an actual identifier.
@@ -74,13 +111,15 @@ def _winner(rows):
             or not any(all(c) for c in columns)):
         return None
     versions = [_version(row) for row in rows]
+    if len(set(versions)) == 1 and len(rows) == 2 and not all((r["device"] or "").strip() for r in rows):
+        return _same_revision(conn, rows)
     if None in versions or versions.count(max(versions)) != 1:
         return None
     return rows[versions.index(max(versions))]["id"]
 
 
 def _conflict(rows):
-    return len({(r["start_utc"], r["end_utc"]) for r in rows}) > 1
+    return len({(r["start_utc"], r["end_utc"], bool((r["device"] or "").strip())) for r in rows}) > 1
 
 
 def _project(conn, rows, winner):
@@ -115,20 +154,20 @@ class IntervalIndex:
         rows = repo.rows("""SELECT * FROM workout WHERE id IN (SELECT value FROM json_each(?))
             AND record_status IN ('active','pending_review')""", (json.dumps(list(ids)),))
         result = None
-        if _conflict(rows):
-            winner = _winner(rows)
-            _project(repo.conn, rows, winner)
+        for group in _cohorts(rows):
+            if not _conflict(group) or not any(r["id"] == workout_id for r in group):
+                continue
+            winner = _winner(repo.conn, group)
+            _project(repo.conn, group, winner)
             if winner:
-                chosen = next(r for r in rows if r["id"] == winner)
+                chosen = next(r for r in group if r["id"] == winner)
                 if not all(trusted_id(chosen)):
-                    for other in rows:
+                    for other in group:
                         if all(trusted_id(other)):
                             link_ids(repo.conn, chosen, other, other["import_batch_id"])
                             break
-                rows = [chosen]
+                ids.difference_update(r["id"] for r in group if r["id"] != winner)
             result = "interval_pending" if winner is None else "interval_corrected"
-        ids.clear()
-        ids.update(r["id"] for r in rows)
         return result
 
 
@@ -140,7 +179,7 @@ def interval_groups(rows):
             by_id[row["id"]] = row
     groups = dict.fromkeys(index.values())
     cohorts = ([by_id[uid] for uid in sorted(g.ids)] for g in groups if len(g.ids) > 1)
-    return [group for group in cohorts if _conflict(group)]
+    return [group for rows in cohorts for group in _cohorts(rows) if _conflict(group)]
 
 
 def confirmed_intervals(rows, outside=()):

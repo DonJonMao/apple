@@ -16,10 +16,10 @@ from tests.monthly_report_v3_fixture import (
 from tests.muscle_judgment_fixture import BENCH, CHEST, INCLINE, report_clock, training_clock
 
 
-def _report(repo, seeded, month, cutoff):
+def _report(repo, seeded, month, cutoff, *, mode="strict"):
     with report_clock(cutoff):
         return create_report(repo, {**seeded["analysis"], "cutoff_time": cutoff}, period="month", report_month=month,
-                             knowledge_root=repo.path.parent / "no-knowledge")
+                             knowledge_root=repo.path.parent / "no-knowledge", mode=mode)
 
 
 def _actions(report):
@@ -40,7 +40,7 @@ def _v1_index(entries, references):
 @pytest.mark.parametrize("new_bench", [None, 10])
 def test_later_generated_older_month_keeps_latest_business_observation(tmp_path, legacy, new_bench, monkeypatch):
     with closing(Repository(tmp_path / "selected-history.db")) as repo:
-        seeded = seed_monthly_v3(repo)
+        seeded = seed_monthly_v3(repo, with_plan=False)
         with monkeypatch.context() as m:
             if legacy:
                 m.setattr("healthzip.workflows.observation_followup.report_observation_index", _v1_index)
@@ -100,13 +100,15 @@ def _complete_late_november_bench(repo, session, draft):
     return group
 
 
-def test_same_historical_month_late_arrival_can_update_and_become_the_latest_source(tmp_path):
+def test_custom_late_arrival_review_does_not_replace_the_original_source(tmp_path):
     with closing(Repository(tmp_path / "late-arrival.db")) as repo:
-        seeded = seed_monthly_v3(repo)
+        seeded = seed_monthly_v3(repo, with_plan=False)
         session, draft = _november_bench_draft(repo)
         first = _report(repo, seeded, "2026-11", "2026-12-01T00:00:00+08:00")
         late = _complete_late_november_bench(repo, session, draft)
-        revised = _report(repo, seeded, "2026-11", "2026-12-03T00:00:00+08:00")
+        assert _report(repo, seeded, "2026-11", "2026-12-03T00:00:00+08:00") == first
+        revised = _report(repo, seeded, "2026-11", "2026-12-03T00:00:00+08:00", mode="retrospective")
+        assert revised["archive_kind"] == "custom" and revised["report_id"] != first["report_id"]
         action = _actions(revised)[BENCH]
         assert action["prior_observation"]["source_id"] == first["report_id"]
         assert action["status"] == "observed_rise"
@@ -114,7 +116,7 @@ def test_same_historical_month_late_arrival_can_update_and_become_the_latest_sou
         assert action["baseline"]["date"] == "2026-11-29"
         december = _report(repo, seeded, "2026-12", "2026-12-04T00:00:00+08:00")
         latest = _actions(december)[BENCH]
-        assert latest["prior_observation"]["source_id"] == revised["report_id"]
-        assert latest["baseline"]["date"] == "2026-11-29"
-        assert latest["status"] == "awaiting_observation" and "followup" not in latest
+        assert latest["prior_observation"]["source_id"] == first["report_id"]
+        assert revised["report_id"] not in december["history_basis"]["issues"]
+        assert latest["prior_observation"]["baseline"]["date"] == "2026-11-25"
         assert load_report(repo, first["report_id"])["markdown"] == first["markdown"]

@@ -34,6 +34,12 @@ def issue(repo, token="original", **opts):
     )
 
 
+def custom_issue(repo, token="original", **opts):
+    # Repeated publications with new inputs are still supported for custom
+    # analyses. Reopening an archived original intentionally bypasses assembly.
+    return issue(repo, token, display_count=5, **opts)
+
+
 def published(repo):
     return tuple(repo.one(f"SELECT count(*) FROM {name}")[0] for name in (
         "joint_period_report", "report_content_object", "analysis_run",
@@ -107,9 +113,9 @@ def test_hot_publish_rechecks_expected_input_and_object_bytes(workspace, monkeyp
         return result
 
     monkeypatch.setattr(period_report, "cached", observe)
-    valid = issue(repo)
+    valid = custom_issue(repo)
     steps = []
-    hot = issue(repo, "hot", progress=steps.append)
+    hot = custom_issue(repo, "hot", progress=steps.append)
     assert "复用已核对的报告内容" in steps and valid["content_signature"] == hot["content_signature"]
     assert valid["report_id"] != hot["report_id"]
     cached = captured[-1]
@@ -126,7 +132,7 @@ def test_hot_publish_rechecks_expected_input_and_object_bytes(workspace, monkeyp
     before = published(repo)
     monkeypatch.setattr(period_report, "cached", lambda *a, **k: cached)
     with pytest.raises(ValueError, match="frozen_report_"):
-        issue(repo, "wrong")
+        custom_issue(repo, "wrong")
     assert published(repo) == before
     assert not repo.conn.in_transaction
 
@@ -135,7 +141,7 @@ def test_hot_publish_rechecks_expected_input_and_object_bytes(workspace, monkeyp
 @pytest.mark.parametrize("mutation", ["edit", "cancel", "source"])
 def test_racing_source_or_training_change_rejects_then_retries_once(workspace, hot, mutation):
     repo = workspace
-    previous = issue(repo)
+    previous = custom_issue(repo)
     if not hot:
         clear()
     before = published(repo)
@@ -160,34 +166,34 @@ def test_racing_source_or_training_change_rejects_then_retries_once(workspace, h
                 import_sleep(second, datetime.fromisoformat("2026-11-03T18:00:00+08:00"), 420)
 
     with pytest.raises(ValueError, match="concurrent_joint_report_inputs_changed_retry_required"):
-        issue(repo, "race", progress=change)
+        custom_issue(repo, "race", progress=change)
     assert ("复用已核对的报告内容" in steps) == hot
     assert published(repo) == before and not repo.conn.in_transaction
     assert load_report(repo, previous["report_id"]) == previous
-    next_doc = issue(repo, "race")
+    next_doc = custom_issue(repo, "race")
     assert next_doc["content_signature"] != previous["content_signature"]
-    assert issue(repo, "race") == next_doc and published(repo)[0] == before[0] + 1
+    assert custom_issue(repo, "race") == next_doc and published(repo)[0] == before[0] + 1
 
 
-def test_interrupted_publication_cannot_overwrite_prior_issue(workspace):
+def test_interrupted_publication_cannot_overwrite_prior_custom_issue(workspace):
     repo = workspace
-    first = issue(repo)
+    first = custom_issue(repo)
     before = published(repo)
     clear()
     repo.conn.execute("""CREATE TEMP TRIGGER stop BEFORE INSERT ON joint_period_report
         BEGIN SELECT RAISE(ABORT,'synthetic publication failure'); END""")
     with pytest.raises(sqlite3.IntegrityError, match="synthetic publication failure"):
-        issue(repo, "interrupted")
+        custom_issue(repo, "interrupted")
     assert published(repo) == before and not repo.conn.in_transaction
     assert load_report(repo, first["report_id"]) == first
     repo.conn.execute("DROP TRIGGER stop")
-    assert issue(repo, "interrupted") == issue(repo, "interrupted")
+    assert custom_issue(repo, "interrupted") == custom_issue(repo, "interrupted")
     assert published(repo)[0] == 2
 
 
 def test_corrupt_content_never_reused_by_insert_or_ignore(workspace):
     repo = workspace
-    first = issue(repo)
+    first = custom_issue(repo)
     ref = first["multi_period_details_ref"]["$frozen_object"]
     original = repo.one("SELECT payload_json FROM report_content_object WHERE object_id=?", (ref,))[0]
     repo.conn.execute("UPDATE report_content_object SET payload_json='{}' WHERE object_id=?", (ref,))
@@ -195,7 +201,7 @@ def test_corrupt_content_never_reused_by_insert_or_ignore(workspace):
     clear()
     before = published(repo)
     with pytest.raises(ValueError, match="frozen_report_"):
-        issue(repo, "second")
+        custom_issue(repo, "second")
     assert published(repo) == before and not repo.conn.in_transaction
     assert json.loads(original)["observation_summary"]["coverage"]["recorded_work_sets"] == 2
 
@@ -228,7 +234,7 @@ def test_failed_month_points_to_the_last_verified_issue_only(workspace, monkeypa
     monkeypatch.chdir(repo.path.parent)
     if saved:
         good = issue(repo)
-        bad = issue(repo, "damaged")
+        bad = custom_issue(repo, "damaged")
         repo.conn.execute("UPDATE joint_period_report SET markdown='bad bytes' WHERE report_id=?", (bad["report_id"],))
         repo.conn.commit()
     month = "2026-11" if saved else "2026-10"
@@ -259,7 +265,7 @@ with closing(Repository({str(repo.path)!r})) as repo:
 
 def test_hot_result_rechecks_other_writers_between_validation_and_commit(workspace):
     repo = workspace
-    issue(repo)
+    custom_issue(repo)
     before = published(repo)
     steps = []
 
@@ -271,7 +277,7 @@ def test_hot_result_rechecks_other_writers_between_validation_and_commit(workspa
                 other.conn.commit()
 
     with pytest.raises(ValueError, match="frozen_report_object_digest_mismatch"):
-        issue(repo, "unexpected-change", progress=corrupt)
+        custom_issue(repo, "unexpected-change", progress=corrupt)
     assert "复用已核对的报告内容" in steps
     assert published(repo) == before and not repo.conn.in_transaction
 
@@ -283,7 +289,7 @@ def test_last_valid_issue_skips_a_corrupt_child_with_an_intact_summary(workspace
     monkeypatch.chdir(repo.path.parent)
     original = issue(repo)
     _training(repo, "2026-11-17T18:00:00+08:00", reps=10)
-    broken = issue(repo, "missing-child")
+    broken = custom_issue(repo, "missing-child")
     child = broken["multi_period_details_ref"]["$frozen_object"]
     repo.conn.execute("DELETE FROM report_content_object WHERE object_id=?", (child,))
     repo.conn.commit()
@@ -340,9 +346,9 @@ def test_changing_generation_isolates_both_the_month_job_and_cached_publication(
         check_calendar_version(historical)
         m.setattr(period_report, "REPORT_VERSION", historical)
         assert job() != current
-        previous = issue(workspace, "before-upgrade")
-    latest = issue(workspace, "after-upgrade")
+        previous = custom_issue(workspace, "before-upgrade")
+    latest = custom_issue(workspace, "after-upgrade")
     assert previous["input_snapshot"] != latest["input_snapshot"]
     assert latest["version"] == "joint-period-report-4.32.0"
-    assert issue(workspace, "after-upgrade") == latest
+    assert custom_issue(workspace, "after-upgrade") == latest
     assert load_report(workspace, previous["report_id"])["markdown"] == previous["markdown"]

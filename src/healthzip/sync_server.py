@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Optional, Union
 from urllib.parse import urlparse
 
+from healthzip.db import workspace
 from healthzip.db.repository import Repository
 from healthzip.importers.incremental import import_json_payload
 from healthzip.strength_log import save_strength_log
@@ -185,6 +186,10 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
                 repo.close()
             return
         if path == "/health":
+            repo = self._repository()
+            if repo is None:
+                return
+            repo.close()
             self._respond(200, {"status": "ok", "service": "healthzip-sync"})
             return
         self._respond(404, {"error": "not_found"})
@@ -231,6 +236,8 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
         if repo is None:
             return
         try:
+            if payload.get("user_id", "local") != "local":
+                raise ValueError("此接收器仅支持本地用户")
             if path == "/v1/training/inspect":
                 self._respond(200, inspect_training(repo, payload))
                 return
@@ -242,7 +249,17 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
                 )
                 self._respond(200, result)
                 return
-            inbox = _inbox_path(self.server.db_path, raw, source_name)
+            # A restarted receiver cannot infer which generation an old
+            # exporter meant. Check before even creating an inbox file.
+            binding = repo.conn.binding
+            supplied = (payload.get("workspace_uuid"), payload.get("activation_id"))
+            if (supplied != (None, None) or binding.state["generation"] > 1) and (
+                    supplied != (repo.workspace_uuid, repo.activation_id)):
+                self._respond(409, {"error": "请先核对工作区和启用代次，原请求未写入", "processed": 0})
+                return
+            with binding.hold():
+                binding.verify(repo.conn)
+                inbox = _inbox_path(self.server.db_path, raw, source_name)
             if path == "/v1/ingest/strength":
                 session = payload.get("session") or {}
                 sets = payload.get("sets") or []
@@ -283,8 +300,12 @@ class HealthZipHTTPServer(ThreadingHTTPServer):
         db_path: Path,
         token: str,
         max_body_bytes: int,
+        *,
+        expected_activation=None,
     ) -> None:
-        with closing(Repository(db_path)) as repo:
+        state = workspace.open_target(db_path, create=expected_activation is None)
+        db_path = Path(state["path"])
+        with closing(Repository(db_path, expected_activation=expected_activation or state["activation_id"])) as repo:
             self.activation_id = repo.activation_id
         super().__init__(server_address, _HealthZipHandler)
         self.db_path = db_path
@@ -299,6 +320,7 @@ def serve(
     port: int = 8765,
     token: Optional[str] = None,
     max_body_bytes: int = 20 * 1024 * 1024,
+    expected_activation=None,
 ) -> None:
     """Run a token-protected local receiver until interrupted."""
     if not token:
@@ -306,7 +328,7 @@ def serve(
     if max_body_bytes <= 0:
         raise ValueError("max_body_bytes must be positive")
     server = HealthZipHTTPServer(
-        (bind, int(port)), Path(db_path).expanduser().resolve(), token, max_body_bytes
+        (bind, int(port)), db_path, token, max_body_bytes, expected_activation=expected_activation
     )
     print(f"Health ZIP sync server listening on http://{bind}:{port}")
     print(f"Health ZIP sync token: {token}")

@@ -114,6 +114,7 @@ def _report_judgment_previews(repo, cutoff, targets, user_id):
             LEFT JOIN report_content_object legacy ON legacy.user_id=r.user_id AND legacy.kind='muscle-judgment'
                 AND legacy.object_id=json_extract(j.value,'$.$frozen_object')
             WHERE r.user_id=? AND json_extract(r.payload_json,'$.period') IN ('week','month')
+                AND COALESCE(json_extract(r.payload_json,'$.archive_kind'),'') <> 'custom'
                 AND json_extract({member},'$.status')='completed'
                 AND json_extract({member},'$.target_id') IN (SELECT value FROM json_each(?))
                 AND julianday(json_extract({member},'$.scope.cutoff_time'))<=julianday(?)""",
@@ -300,13 +301,14 @@ def _unavailable(case, reason):
 
 
 def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current, context_id=None, selection=None,
-                         case_is_current=None, user_id="local", basis=None):
+                         case_is_current=None, user_id="local", basis=None, frozen=False):
     """External work stays outside write transactions and uses one browser grant."""
     if not cases:
         return []
     from .observation_followup import bind_observation_followups
 
-    bind_observation_followups(repo, cases, selection=selection, context_id=context_id, user_id=user_id, basis=basis)
+    if not frozen:
+        bind_observation_followups(repo, cases, selection=selection, context_id=context_id, user_id=user_id, basis=basis)
     if request is None or not request.allowed():
         reason = request.unavailable_reason() if request else "model_not_requested"
         return [_unavailable(case, reason) for case in cases]

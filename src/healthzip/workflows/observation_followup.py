@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from copy import deepcopy
 
 from healthzip.analytics.report_observations import (
@@ -18,7 +19,7 @@ from healthzip.db.publication import (
 )
 from healthzip.science.contracts import canonical_hash, instant
 
-INDEX_VERSION = "report-observation-index-2"
+INDEX_VERSION = "report-observation-index-3"
 _PAGE_SIZE = 64
 
 
@@ -52,6 +53,8 @@ def observation_entry_index(entry, reference=None, *, fallback_context=None, act
             "goal_domains": [list(item) for item in _goal_domains(entry.get("attribution"))],
             "context_fingerprint": canonical_hash(context) if context is not None else None,
             "action_count": len(entry.get("observation_actions") or ()) if action_count is None else action_count,
+            "condition_keys": entry.get("condition_keys") if action_count is not None else
+                              [a["condition_key"] for a in entry.get("observation_actions", ())],
             **({"details_ref": reference} if reference else {})}
 
 
@@ -125,12 +128,15 @@ def _legacy_report_indexes(repo, identity, *, user_id="local"):
         json_extract(entry,'$.scope') AS scope, json_extract(entry,'$.outcomes') AS outcomes,
         json_extract(entry,'$.attribution') AS attribution,
         json_array_length(entry,'$.observation_actions') AS action_count, reference,
+        (SELECT json_group_array(json_extract(a.value,'$.condition_key'))
+           FROM json_each(entry,'$.observation_actions') a) AS condition_keys,
         COALESCE(json_extract(header_payload,'$.multi_period.window.source_filter'),
                  json_extract(header_payload,'$.reading_view.window.source_filter')) AS source_filter,
         json_extract(header_payload,'$.declaration.context_id') AS context_id
       FROM members WHERE json_array_length(entry,'$.observation_actions')>0""", (user_id, identity))
     for row in rows:
         entry = {"target_id": row["target_id"], "scope": json.loads(row["scope"] or "{}"),
+                 "condition_keys": json.loads(row["condition_keys"]),
                  "outcomes": json.loads(row["outcomes"] or "[]"),
                  "attribution": json.loads(row["attribution"] or "{}")}
         fallback = (_context({"source_filter": json.loads(row["source_filter"])}, row["context_id"])
@@ -159,7 +165,8 @@ def prior_issues(repo, cutoff_time, mode, user_id="local"):
         FROM joint_period_report r LEFT JOIN report_publication m USING(report_id)
         LEFT JOIN fact_publication p USING(sequence)
         WHERE r.user_id=? AND CASE WHEN json_valid(payload_json)
-        THEN json_extract(payload_json,'$.period') IN ('week','month') ELSE 1 END ORDER BY r.rowid""",
+        THEN json_extract(payload_json,'$.period') IN ('week','month')
+          AND json_extract(payload_json,'$.archive_kind') IS NOT 'custom' ELSE 1 END ORDER BY r.rowid""",
         (user_id,))
     result = {}
     for rid, created, effective, sequence, published, when, digest in rows:
@@ -192,6 +199,9 @@ def _stored_entries(repo, row, user_id):
         return None
     for entry in entries:
         if (not isinstance(entry, dict) or not isinstance(entry.get("target_id"), str)
+                or not isinstance(entry.get("condition_keys"), list)
+                or len(entry["condition_keys"]) != entry.get("action_count")
+                or not all(isinstance(k, str) and k for k in entry["condition_keys"])
                 or history_instant(entry.get("cutoff_time")) is None
                 or history_instant(entry.get("observed_end")) is None):
             return None
@@ -232,7 +242,8 @@ def _report_candidates(repo, *, user_id="local", basis=None):
         FROM (SELECT rowid AS sequence, report_id, created_at, {published} AS published_at,
                      CASE WHEN json_valid(payload_json) THEN payload_json END AS payload_json
               FROM joint_period_report WHERE user_id=?)
-        WHERE payload_json IS NULL OR json_extract(payload_json,'$.period') IN ('week','month')
+        WHERE payload_json IS NULL OR (json_extract(payload_json,'$.period') IN ('week','month')
+              AND json_extract(payload_json,'$.archive_kind') IS NOT 'custom')
         ORDER BY sequence DESC""", (user_id,))
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
@@ -323,6 +334,8 @@ def _session_candidates(repo, cases, *, user_id="local"):
         json_extract(member.value,'$.target_id') AS target_id,
         json_extract(member.value,'$.scope') AS scope,json_extract(member.value,'$.outcomes') AS outcomes,
         json_extract(member.value,'$.attribution') AS attribution,
+        (SELECT json_group_array(json_extract(a.value,'$.condition_key'))
+           FROM json_each(member.value,'$.observation_actions') a) AS condition_keys,
         json_array_length(member.value,'$.observation_actions') AS action_count
         FROM training_event AS event,json_each(event.result_json,'$.review.muscle_judgments') AS member
         WHERE event.user_id=? AND event.entity_type=? AND event.action=? AND event.status='applied'
@@ -336,6 +349,7 @@ def _session_candidates(repo, cases, *, user_id="local"):
             if instant(row["recorded_at"]) > instant(cutoff):
                 continue
             entry = {"target_id": row["target_id"], "scope": json.loads(row["scope"] or "{}"),
+                     "condition_keys": json.loads(row["condition_keys"]),
                      "outcomes": json.loads(row["outcomes"] or "[]"),
                      "attribution": json.loads(row["attribution"] or "{}")}
             yield row["event_id"], {**observation_entry_index(entry, action_count=row["action_count"]),
@@ -476,6 +490,7 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     for case in cases:
         case["scope"]["observation_context"] = _context(selection, context_id)
     prior = {}
+    tied = {}
     publications = {}
     questions = {}
     headers = {}
@@ -491,18 +506,26 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     for number, case in enumerate(cases):
         by_target.setdefault(case["target_id"], []).append((number, case))
 
-    # A later reissue can share the period being reviewed. Prefer a question
-    # that really preceded work in this period when the other is only context.
+    # The condition key binds exercise, side, protocol, load and work slot.
+    # Another movement or a later set cannot extend a task's retest window.
     last_work = {}
+    gaps = {}
     for number, case in enumerate(cases):
-        if case["scope"]["kind"] != "pretraining":
-            starts = case.get("_training_starts", {})
-            last_work[number] = max((instant(starts.get(str(p["session_id"])) or p.get("session_started_at") or p["occurred_at"])
-                                    for fact in case.get("descriptive_facts", ()) for p in fact.get("points", ())
-                                    if p.get("occurred_at") and p.get("session_id") is not None), default=None)
+        if case["scope"]["kind"] == "pretraining":
+            continue
+        starts = case.get("_training_starts", {})
+        for fact in case.get("descriptive_facts", ()):
+            last_work[number, fact["condition_key"]] = max((
+                instant(starts.get(str(p["session_id"])) or p.get("session_started_at") or p["occurred_at"])
+                for p in fact.get("points", ()) if p.get("occurred_at") and p.get("session_id") is not None
+            ), default=None)
+
+    def prefer(index, incumbent):
+        return (not incumbent or _candidate_rank(index) > _candidate_rank(incumbent[-1])
+                or (index.get("report_created_at") and incumbent[-1].get("report_created_at")
+                    and _earlier_copy(index, incumbent[-1])))
 
     def consider(kind, candidates):
-        gaps = {}
         for identity, index in candidates:
             if index.get("invalid_index"):
                 # Use exactly the same business-time order as intact candidates.
@@ -531,33 +554,35 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
                 # For the same horizon, later-visible revisions remain useful.
                 if not _compatible(index, case):
                     continue
-                if kind == "report":
-                    if last_work.get(number) and index.get("report_created_at"):
-                        # An in-period receipt can carry corrections. Strict
-                        # revisions of a closed period also compare against
-                        # its previous receipt. In a retrospective reading,
-                        # keep the contemporary question ahead of later prints.
-                        work = last_work[number]
-                        issued_at = instant(index["report_created_at"])
-                        horizon = instant(index.get("observed_end") or index["cutoff_time"])
-                        end = instant(_observed_end(case["scope"]))
-                        revision = basis["mode"] == "strict" and horizon == end
-                        if issued_at >= work and (horizon <= work or (issued_at >= end and not revision)):
-                            index = {**index, "context_only": True}
-                    slots = publications.setdefault(number, {})
-                    other = slots.get(index["kind"])
-                    if other is None or _candidate_rank(index) > _candidate_rank(other[1]) or _earlier_copy(index, other[1]):
-                        slots[index["kind"]] = identity, index
-                if (number not in prior or _candidate_rank(index) > _candidate_rank(prior[number][2])
-                        or (kind == prior[number][0] == "report" and _earlier_copy(index, prior[number][2]))):
-                    prior[number] = kind, identity, index
-
-        for number, rank in gaps.items():
-            slots = publications.get(number, {})
-            publications[number] = {period: slot for period, slot in slots.items() if _candidate_rank(slot[1]) > rank}
-            if number not in prior or _candidate_rank(prior[number][2]) <= rank:
-                prior.pop(number, None)
-                cases[number]["unverified_history"] = True
+                for key in source_index["condition_keys"]:
+                    if not isinstance(key, str) or not key:
+                        continue
+                    task = number, key
+                    index = source_index
+                    if kind == "report":
+                        work = last_work.get(task)
+                        if work and index.get("report_created_at"):
+                            issued_at = instant(index["report_created_at"])
+                            horizon = instant(index.get("observed_end") or index["cutoff_time"])
+                            end = instant(_observed_end(case["scope"]))
+                            revision = basis["mode"] == "strict" and horizon == end
+                            if issued_at >= work and (horizon <= work or (issued_at >= end and not revision)):
+                                index = {**index, "context_only": True}
+                        slots = publications.setdefault(task, {})
+                        if prefer(index, slots.get(index["kind"])):
+                            slots[index["kind"]] = identity, index
+                    incumbent = prior.get(task)
+                    candidate = kind, identity, index
+                    if incumbent and _candidate_rank(index) == _candidate_rank(incumbent[-1]):
+                        # Equal business time cannot break a tie between two
+                        # different signed anchors. Verify only tied finalists.
+                        if not index.get("details_ref") or index["details_ref"] != incumbent[-1].get("details_ref"):
+                            peers = tied.setdefault(task, [incumbent])
+                            peers.append(candidate)
+                    elif incumbent and _candidate_rank(index) > _candidate_rank(incumbent[-1]):
+                        tied.pop(task, None)
+                    if prefer(index, incumbent):
+                        prior[task] = candidate
 
     if basis is None:
         cutoff = max((case["scope"]["cutoff_time"] for case in cases), key=instant)
@@ -565,72 +590,111 @@ def bind_observation_followups(repo, cases, *, selection=None, context_id=None, 
     consider("report", _report_candidates(repo, user_id=user_id, basis=basis))
     if any(case["scope"]["kind"] == "pretraining" for case in cases):
         consider("pretraining", _session_candidates(repo, cases, user_id=user_id))
+
+    members_read = {}
+
+    def read_member(kind, identity, index):
+        reference = kind, identity, index["target_id"]
+        if reference not in members_read:
+            try:
+                members_read[reference] = _read_selected(
+                    repo, kind, identity, index, user_id=user_id, header=history(identity) if kind == "report" else None)
+            except (ValueError, KeyError, TypeError):
+                members_read[reference] = None
+        return members_read[reference]
+
+    def anchor_for(candidate, key):
+        member = read_member(*candidate) or {}
+        matches = [a for a in member.get("observation_actions", ()) if a.get("condition_key") == key]
+        if len(matches) == 1 and (anchor := observation_anchor(matches[0])):
+            return anchor.get("id"), anchor.get("revision")
+        return None
+
     for number, case in enumerate(cases):
-        if number not in prior:
-            continue
-        kind, identity, index = prior[number]
-        try:
-            previous = _read_selected(repo, kind, identity, index, user_id=user_id,
-                                      header=history(identity) if kind == "report" else None)
-        except (ValueError, KeyError, TypeError):
-            case["unverified_history"] = True
-            continue
-        if previous is None:
-            continue
         def verified_questions(source_id):
             if source_id not in questions:
                 try:
                     questions[source_id] = _published_questions(
                         repo, source_id, user_id=user_id, header=history(source_id))
                 except (ValueError, KeyError, TypeError):
-                    case["unverified_history"] = True
-                    questions[source_id] = {}
+                    questions[source_id] = None
+            if questions[source_id] is None:
+                case["unverified_history"] = True
+                return {}
             return questions[source_id]
 
-        issued = []
-        for source_id, source in publications.get(number, {}).values():
-            issued.append(({"source_id": source_id, "kind": source["kind"], "cutoff_time": source["cutoff_time"],
-                            "issued_at": source.get("report_created_at"), "observed_end": source.get("observed_end")},
-                           verified_questions(source_id)))
+        # Resolve each compatible member only once, after ranking its tasks.
+        selected = {}
+        gap = gaps.get(number)
+        for (owner, key), (kind, identity, index) in prior.items():
+            if owner != number or (gap and _candidate_rank(index) <= gap):
+                continue
+            if peers := tied.get((number, key)):
+                anchors = {anchor_for(peer, key) for peer in peers}
+                if len(anchors) != 1 or None in anchors:
+                    case["unverified_history"] = True
+                    continue
+            selected.setdefault((kind, identity), {})[key] = index
+        if not selected:
+            if gap:
+                case["unverified_history"] = True
+            continue
         current = {a["condition_key"]: a for a in case.get("observation_actions", ())}
         facts = {f["condition_key"]: f for f in case.get("descriptive_facts", ())}
-        old = {f["condition_key"]: f for f in previous.get("descriptive_facts", ())}
-        known = {p["id"]: p for f in old.values() for p in f["points"]}
-        for original in previous["observation_actions"]:
-            key = original["condition_key"]
-            # A 4.31.0 issue may have attached a real set from a different condition
-            # to a retired question. Do not relay it, even from a valid signed file.
-            anchor = observation_anchor(original)
-            if not anchor or (original.get("restart") and not owns_observation_anchor(
-                    original, anchor, known.get(anchor["id"]))):
+        for (kind, identity), members in selected.items():
+            previous = read_member(kind, identity, next(iter(members.values())))
+            if previous is None:
+                case["unverified_history"] = True
                 continue
-            action = deepcopy(current.get(key) or original)
-            for field in ("followup", "baseline_revision_change", "followup_condition_changes",
-                          "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart", "interrupted",
-                          "historical_additions", "receipt_revisions"):
-                action.pop(field, None)
-            bind_action_plan(action, case.get("plan") or [])
-            action["prior_observation"] = {"source_id": identity, "cutoff_time": index["cutoff_time"],
-                "kind": previous["scope"]["kind"], "id": original["id"], "baseline": anchor}
-            if case["scope"]["kind"] == "pretraining":
-                action["prior_observation"]["issued_at"] = index.get("report_created_at") or index.get("available_at")
-            if original.get("restart"):
-                # A new, signed starting point has a separate question. Never
-                # compare against the retired group or describe it as recovery.
-                action["prior_observation"]["retired_baseline"] = original["baseline"]
-            observation = action["prior_observation"]
-            sources = _question_sources(issued, case["target_id"], key, observation["baseline"], original, verified_questions)
-            observation.update(sources=sources, was_focus=any(item["was_focus"] for item in sources))
-            observation["signed_at"] = index.get("report_created_at") or index.get("available_at")
-            observation["observed_end"] = index.get("observed_end")
-            if observation["was_focus"] and not observation.get("retired_baseline"):
-                _bind_origin(observation, original, old.get(key))
-            _update_action(action, old.get(key), facts.get(key), known, case, index)
-            if action["status"] == "observed_under_changed_conditions":
-                # The active question is still about the original execution.
-                # Plan order must be checked against that original, too.
+            old = {f["condition_key"]: f for f in previous.get("descriptive_facts", ())}
+            known = {p["id"]: p for f in old.values() for p in f["points"]}
+            occurrences = Counter(a["condition_key"] for a in previous["observation_actions"])
+            for original in previous["observation_actions"]:
+                key = original["condition_key"]
+                if key not in members:
+                    continue
+                index = members[key]
+                if occurrences[key] != 1:
+                    case["unverified_history"] = True
+                    continue
+                anchor = observation_anchor(original)
+                if not anchor or (original.get("restart") and not owns_observation_anchor(
+                        original, anchor, known.get(anchor["id"]))):
+                    continue
+                issued = []
+                for source_id, source in publications.get((number, key), {}).values():
+                    if gap and _candidate_rank(source) <= gap:
+                        continue
+                    issued.append(({"source_id": source_id, "kind": source["kind"], "cutoff_time": source["cutoff_time"],
+                                    "issued_at": source.get("report_created_at"), "observed_end": source.get("observed_end")},
+                                   verified_questions(source_id)))
+                action = deepcopy(current.get(key) or original)
+                for field in ("followup", "baseline_revision_change", "followup_condition_changes",
+                              "latest_actual", "new_actuals", "baseline_issue", "prior_observation", "restart", "interrupted",
+                              "historical_additions", "receipt_revisions"):
+                    action.pop(field, None)
                 bind_action_plan(action, case.get("plan") or [])
-            current[key] = action
+                action["prior_observation"] = {"source_id": identity, "cutoff_time": index["cutoff_time"],
+                    "kind": previous["scope"]["kind"], "id": original["id"], "baseline": anchor}
+                if case["scope"]["kind"] == "pretraining":
+                    action["prior_observation"]["issued_at"] = index.get("report_created_at") or index.get("available_at")
+                if original.get("restart"):
+                    # A new, signed starting point has a separate question. Never
+                    # compare against the retired group or describe it as recovery.
+                    action["prior_observation"]["retired_baseline"] = original["baseline"]
+                observation = action["prior_observation"]
+                sources = _question_sources(issued, case["target_id"], key, observation["baseline"], original, verified_questions)
+                observation.update(sources=sources, was_focus=any(item["was_focus"] for item in sources))
+                observation["signed_at"] = index.get("report_created_at") or index.get("available_at")
+                observation["observed_end"] = index.get("observed_end")
+                if observation["was_focus"] and not observation.get("retired_baseline"):
+                    _bind_origin(observation, original, old.get(key))
+                _update_action(action, old.get(key), facts.get(key), known, case, index)
+                if action["status"] == "observed_under_changed_conditions":
+                    # The active question is still about the original execution.
+                    # Plan order must be checked against that original, too.
+                    bind_action_plan(action, case.get("plan") or [])
+                current[key] = action
         case["observation_actions"] = list(current.values())
 
 

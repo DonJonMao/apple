@@ -58,7 +58,7 @@ def test_retroactive_order_before_model_transport(seeded, reverse):
 def test_cached_history_rechecks_parent_and_member(tmp_path, monkeypatch, damage):
     monkeypatch.chdir(tmp_path)
     with closing(Repository(tmp_path / "ledger.db")) as repo:
-        seed = seed_monthly_v3(repo)
+        seed = seed_monthly_v3(repo, with_plan=False)
         with report_clock(seed["analysis"]["cutoff_time"]):
             first = create_report(repo, seed["analysis"], period="month", report_month="2026-11")
         rid = first["report_id"]

@@ -127,7 +127,7 @@ def test_signed_prior_question_invalidates_future_month_cache_and_explanation(tm
     from tests.monthly_report_v3_fixture import append_monthly_v3_followup
 
     with closing(Repository(tmp_path / "history.db")) as repo:
-        analysis = seed_monthly_v3(repo)["analysis"]
+        analysis = seed_monthly_v3(repo, with_plan=False)["analysis"]
         append_monthly_v3_followup(repo, bench=10)
         next_month = {**analysis, "cutoff_time": "2026-12-03T00:00:00+08:00"}
 

@@ -69,7 +69,7 @@ def test_no_plan_does_not_relabel_historical_values_as_current_targets(tmp_path)
 
 def test_model_unavailable_still_updates_only_the_action_with_a_new_actual(tmp_path):
     with closing(Repository(tmp_path / "followup.db")) as repo:
-        seeded = seed_monthly_v3(repo)
+        seeded = seed_monthly_v3(repo, with_plan=False)
         original = generate(repo, seeded)
         old_markdown = original["markdown"]
         append_monthly_v3_followup(repo, bench=10)
@@ -90,7 +90,7 @@ def test_level_followup_names_the_compatible_prior_higher_original_without_a_rec
 
     with closing(Repository(tmp_path / "level-below-prior-high.db")) as repo:
         seeded = seed_monthly_v3(repo)
-        original = generate(repo, seeded)
+        original = generate(repo, {**seeded, "analysis": {**seeded["analysis"], "selection_context": {}}})
         original_bytes = original["markdown"].encode()
         original_entry = read_muscle_judgment(repo, original, original["muscle_judgments"][0]["target_id"])
         originals = {p["id"]: p for fact in original_entry["descriptive_facts"] for p in fact["points"]}
@@ -117,13 +117,14 @@ def test_level_followup_names_the_compatible_prior_higher_original_without_a_rec
         assert load_report(repo, later["report_id"])["markdown"] == later["markdown"]
 
 
-def test_later_explanation_version_links_to_immutable_fact_version(tmp_path):
+def test_later_explanation_request_reopens_the_immutable_original(tmp_path):
     with closing(Repository(tmp_path / "versions.db")) as repo:
-        seeded = seed_monthly_v3(repo)
+        seeded = seed_monthly_v3(repo, with_plan=False)
         original = generate(repo, seeded, request_id="facts")
         later = generate(repo, seeded, request_id="later", preceding_fact_report_id=original["report_id"])
-        assert original["report_id"] != later["report_id"]
-        assert load_report(repo, later["report_id"])["preceding_fact_report_id"] == original["report_id"]
+        assert original == later
+        assert repo.one("SELECT count(*) FROM joint_period_report")[0] == 1
+        assert repo.one("SELECT report_id FROM month_request")[0] == original["report_id"]
         assert load_report(repo, original["report_id"])["markdown"] == original["markdown"]
         with pytest.raises(ValueError, match="preceding_fact_report_scope_mismatch"):
             create_report(repo, {**seeded["analysis"], "cutoff_time": "2026-12-02T00:00:00+08:00"},
@@ -132,7 +133,7 @@ def test_later_explanation_version_links_to_immutable_fact_version(tmp_path):
 
 def test_restoring_order_records_new_conditions_without_claiming_same_condition_recovery(tmp_path):
     with closing(Repository(tmp_path / "order-followup.db")) as repo:
-        seeded = seed_monthly_v3(repo, "M06")
+        seeded = seed_monthly_v3(repo, "M06", with_plan=False)
         original = generate(repo, seeded)
         append_monthly_v3_followup(repo, bench=9, incline=10)
         analysis = {**seeded["analysis"], "cutoff_time": "2026-12-03T00:00:00+08:00"}

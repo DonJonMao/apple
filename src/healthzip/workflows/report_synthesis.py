@@ -899,14 +899,13 @@ def bind_month_context(graph, brief):
 def compact_retest(scope, brief, claims, actions, marks, weekly):
     """Collapse repeated single-visit rows only with a complete position-to-reference map."""
     from .observation_handoff import handoff
-    from .report_graph import _weekly_table
 
     rows = scope["rows"]
     if not scope.get("raw_series") or len(rows) < 2 or scope.get("latest_tied_refs"):
         return
     lines = []
     if weekly:
-        order = _weekly_table(rows, marks)
+        order = scope["week_table"]
         if not order or scope["sessions"] != 1 or len({r["last"]["reason"] for r in rows}) != 1:
             return
         by_id = {r["series_id"]: r for r in rows}

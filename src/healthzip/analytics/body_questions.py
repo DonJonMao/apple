@@ -367,7 +367,7 @@ def _training(repo, start, end, cutoff, *, attempts=None, incomplete_work=None):
         _share_report_readonly=True, _replay_only=True,
     )
     sessions = service.sessions_as_of(cutoff_time=cutoff, _events=events)
-    from healthzip.workflows.longitudinal import with_work_positions
+    from .training_performance import with_work_positions
 
     raw = with_work_positions(service.history_as_of(cutoff_time=cutoff, include_incomplete=True, _events=events))
     if incomplete_work is not None:
@@ -723,7 +723,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
     pair_rows = None
     strength = strength_rows if strength_rows is not None else _strength_rows(sets) if qid in {"W1", "W2", "W4", "W5"} else []
     if ordinary_training is None and qid in {"W1", "W2", "W4", "W5"}:
-        from healthzip.workflows.longitudinal import ordinary_review
+        from .training_performance import ordinary_review
         ordinary_training = ordinary_review(sets, window.as_dict())
     if qid == "W1":
         from .work_set_reading import recent_work_readings
@@ -1220,7 +1220,7 @@ def question_views(
         else:
             sessions, sets = (_training(repo, start, end, cutoff.isoformat(), attempts=attempts)
                               if training_needed else ([], []))
-        from healthzip.workflows.longitudinal import ordinary_review
+        from .training_performance import ordinary_review
         ordinary_training = ordinary_review(sets, window.as_dict()) if any(q in {"W1", "W2", "W4", "W5"} for q in ids) else None
         strength_rows = _strength_rows(sets) if ordinary_training is not None else []
         subjective = _rows(repo, "subjective_log", None, start, end, cutoff.isoformat(), ())

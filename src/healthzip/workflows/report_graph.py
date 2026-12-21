@@ -4,22 +4,22 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from os.path import commonprefix
 
+from healthzip.analytics.display_format import _parallel_values, outcome_unit_label, rir_label
 from healthzip.analytics.report_observations import (
     load_label,
     prior_work_unknown,
     sleep_coverage,
     sleep_pair_reading,
 )
-from healthzip.analytics.work_set_reading import known_changes, missing_labels
+from healthzip.analytics.work_set_reading import comparison_evidence, missing_labels, restriction
 from healthzip.science.contracts import canonical_hash, instant
 
 from .observation_execution import record_delta
 from .observation_followup import focused_followup
 from .observation_handoff import _outcome
 from .observation_prose import shared_change
-from .report_attempts import restriction, restriction_events
+from .report_attempts import layout_tracks, restriction_events
 from .report_highlights import annotate_month, qualify_highlight
-from .report_reading import _parallel_values, outcome_unit_label, rir_label
 from .report_synthesis import summarize
 from .report_versions import GRAPH_VERSION as VERSION
 
@@ -56,18 +56,24 @@ def _aligned(f, week):
     )
 
 
-def _restriction(before, after):
-    if restriction(before) or restriction(after):
+def _restriction(before, after, evidence=None):
+    facts = evidence or comparison_evidence(before, after)
+    labels = {"重量": "换重", "动作顺序": "动作换序", "重量口径": "负荷口径改变"}
+    changes = "、".join(labels.get(label, label + "改变") for label in facts["changes"])
+    left_limited, right_limited = restriction(before), restriction(after)
+    if left_limited or right_limited:
         slot = before.get("set_position")
         group = f"第 {slot} 组" if slot else "该组"
         when = before["date"][5:].replace("-", "/")
         if before["date"] == after["date"]:
             when += " " + before["local_time"]
-        if restriction(before):
-            if restriction(after):
-                return f"上次（{when}）和本次{group}均受限，不作比较"
-            return f"上次（{when}）{group}受限，这次不与上次比较"
-        return f"本次{group}受限，不与上次比较"
+        if left_limited and right_limited:
+            headline = f"上次（{when}）和本次{group}均受限，不作比较"
+        elif left_limited:
+            headline = f"上次（{when}）{group}受限，这次不与上次比较"
+        else:
+            headline = f"本次{group}受限，不与上次比较"
+        return headline + ("，" + changes if changes else "")
     if instant(before["occurred_at"]) == instant(after["occurred_at"]):
         return "同刻，先后不明"
     if "outcome_series_condition_or_protocol_unknown" in after.get("limitations", ()):
@@ -77,7 +83,7 @@ def _restriction(before, after):
     if any("repeated_session_instance" in p.get("limitations", ()) for p in (before, after)):
         return "同场有重复动作，先核对动作实例"
     if missing_labels(before) or missing_labels(after):
-        changed = known_changes(before, after)
+        changed = facts["changes"]
 
         def endpoint(point):
             when = point["date"][5:].replace("-", "/")
@@ -89,28 +95,17 @@ def _restriction(before, after):
 
         prefix = "、".join(changed) + "改变，" if changed else ""
         return f"{prefix}{endpoint(before)}，{endpoint(after)}，不能跨段比较"
-    if before.get("exercise_position") != after.get("exercise_position"):
-        if any(p.get("exercise_position") is None for p in (before, after)):
-            return "动作顺序待核对"
-        return "动作换序"
-    if prior_work_unknown(before, after):
+    if "order" in facts["barriers"]:
+        if "动作顺序" in facts["changes"]:
+            return changes
+        return "动作顺序待核对" + ("，" + changes if changes else "")
+    if facts["prior_work_unknown"]:
         return "缺组开始时刻，此前完成的组数待核对"
-    if before.get("prior_completed_work_sets") != after.get("prior_completed_work_sets"):
+    if "prior_work" in facts["barriers"]:
         if any(p.get("prior_completed_work_sets") is None for p in (before, after)):
             return "此前已练的组数待核对"
-        return "此前已练的组数变化"
-    if before.get("load") != after.get("load"):
-        return "换重"
-    left, right = before.get("condition") or {}, after.get("condition") or {}
-    for key, label in (
-        ("equipment_instance_id", "器械"),
-        ("load_basis", "负荷口径"),
-        ("side", "侧别"),
-        ("protocol", "协议"),
-    ):
-        if left.get(key) != right.get(key):
-            return label + "改变"
-    return "条件或记录受限"
+        return "此前已练的组数变化" + ("，" + changes if changes else "")
+    return changes or "条件或记录受限"
 
 
 def _label(rows, *, count=True):
@@ -391,7 +386,7 @@ def _row(f, points, week, inventory, sleep, paired, moments):
             )
         elif week["stopped_ref"] in inventory:
             prev = inventory[week["stopped_ref"]]
-            last["reason"] = _restriction(prev, points[-1])
+            last["reason"] = _restriction(prev, points[-1], week.get("comparison_evidence"))
             # A neighbouring instance explains a barrier. It is not this
             # equipment's or this side's previous set.
             if not any(
@@ -566,30 +561,6 @@ def _row(f, points, week, inventory, sleep, paired, moments):
         pairs=pairs,
         ambiguous=segment["ambiguous_refs"],
     )
-
-
-def _layout_tracks(rows, marks):
-    """Only combine identical same-session sequences of eligible tasks."""
-    tracks = defaultdict(list)
-    for i, r in enumerate(rows):
-        pts = [marks[ref] for ref in r["refs"]]
-        if (
-            len(pts) > 1
-            and not r["breaks"]
-            and not r.get("attempt_refs")
-            and not r["ambiguous"]
-            and r["position"]
-            and all(p["comparison_eligible"] and p["value"] is not None for p in pts)
-        ):
-            key = (
-                r["unit"],
-                r["position"],
-                tuple((p["session_id"], p["date"], p["value"]) for p in pts),
-            )
-        else:
-            key = (i,)
-        tracks[key].append(i)
-    return list(tracks.values())
 
 
 def _guide(rows, facts, actions, scope, weekly, focus):
@@ -935,14 +906,16 @@ def project(targets, facts, inventory, actions, weekly, focus, *, preferred=()):
                 target_id=target["target_id"],
                 rows=rows,
                 pending=pending,
-                tracks=_layout_tracks(rows, marks),
+                tracks=layout_tracks(rows, marks),
                 guide=guide,
                 sessions=len({p["session_id"] for p in in_period}),
                 dates=dates,
                 titles=titles,
             )
         )
-        if not weekly:
+        if weekly:
+            scopes[-1]["week_table"] = _weekly_table(rows, marks)
+        else:
             if common := shared_change([facts[sid] for sid in target["series_ids"]]):
                 titles["month"] = common
             annotate_month(scopes[-1], facts, focus)
@@ -1046,7 +1019,6 @@ def bind_evidence(graph, evidence, links, weekly):
             ]
         proofs = scope["proofs"] = {"body": list(dict.fromkeys(refs or scope["action_refs"]))}
         if weekly:
-            scope["week_table"] = _weekly_table(scope["rows"], marks)
             # Only a 1:1 sample can share the latest pair's exact reason.
             # A wider window has its own membership and comparison criteria.
             if all(

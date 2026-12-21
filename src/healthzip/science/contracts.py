@@ -160,7 +160,11 @@ def select_as_of(records: list[dict], window: Window, *, retrospective: bool = F
             exclusions.append({"id": row["_source_id"], "reason": "duplicate_or_old_revision"})
     selected = []
     for row in latest.values():
-        if row.get("conflicted") is True or row.get("record_status") == "conflicted":
+        conflict = row.get("conflicted") is True or row.get("record_status") == "conflicted"
+        # A supporting session can fall outside this metric's window. A dispute
+        # on a dated set in that session must not taint an unrelated period.
+        dated_set = row.get("record_kind") == "strength_set" and row.get("event_end")
+        if conflict and not dated_set:
             exclusions.append({"id": row["_source_id"], "reason": "unresolved_record_conflict"})
             continue
         deleted_at = row.get("deleted_at")
@@ -187,7 +191,9 @@ def select_as_of(records: list[dict], window: Window, *, retrospective: bool = F
             inside = end > window_start and start < window_end
         else:
             inside = window_start <= end < window_end
-        if inside:
+        if inside and conflict:
+            exclusions.append({"id": row["_source_id"], "reason": "unresolved_record_conflict"})
+        elif inside:
             selected.append(row)
         else:
             exclusions.append({"id": row["_source_id"], "reason": "outside_window"})

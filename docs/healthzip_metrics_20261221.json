@@ -1,0 +1,1318 @@
+{
+  "base": "aaf97c2a129db92d0c185adfb4f18c8c413a62d6",
+  "pytest": {
+    "started_at": "2026-12-21T07:05:34.673484+00:00",
+    "finished_at": "2026-12-21T07:08:41.847470+00:00",
+    "coverage": {
+      "expected_count": 6036,
+      "executed_count": 6036,
+      "finished_count": 6036,
+      "missing_nodeids": [],
+      "unexpected_nodeids": [],
+      "duplicate_execution_nodeids": [],
+      "collection_missing_nodeids": [],
+      "collection_unexpected_nodeids": [],
+      "duplicate_collection_nodeids": [],
+      "unfinished_nodeids": [],
+      "duplicate_finish_nodeids": [],
+      "exact_identity_match": true
+    },
+    "outcome_counts": {
+      "passed": 6036
+    },
+    "source_before_sha256": "ec4906af26c42dabeeaee476aae7a1bfc54ff71b4eaf394b3485d66044a74456",
+    "source_after_sha256": "ec4906af26c42dabeeaee476aae7a1bfc54ff71b4eaf394b3485d66044a74456",
+    "all_passed": true
+  },
+  "node": {
+    "passed": 39,
+    "failed": 0,
+    "skipped": 0
+  },
+  "ledger": {
+    "seeds": [
+      7,
+      53,
+      131,
+      235,
+      389,
+      599,
+      787,
+      1021,
+      1223,
+      1638,
+      2099,
+      2447,
+      2999,
+      3557,
+      4292,
+      5417,
+      6997,
+      10301,
+      30133,
+      68113,
+      12021,
+      30167,
+      62251,
+      181317,
+      330727,
+      455003,
+      777719,
+      987431,
+      20261221,
+      721151
+    ],
+    "steps_each": 250,
+    "verified": 7500
+  },
+  "calendar": [
+    {
+      "verified_revisions": 8176,
+      "integrity": "ok",
+      "events": 11920,
+      "physical_sets": 7488,
+      "conditions": 1872,
+      "sessions": 624
+    },
+    {
+      "restored_week": 13,
+      "verified": 624,
+      "cutoff": "2026-12-21T07:06:08.750826+00:00",
+      "seconds": 0.3878770023584366
+    },
+    {
+      "restored_week": 91,
+      "verified": 4368,
+      "cutoff": "2026-12-21T07:06:42.246486+00:00",
+      "seconds": 2.1469349041581154
+    },
+    {
+      "restored_week": 156,
+      "verified": 7488,
+      "cutoff": "2026-12-21T07:07:10.177341+00:00",
+      "seconds": 4.014168567955494
+    },
+    {
+      "prior_reopened": true,
+      "edited_set": "s154-d0-x2-3",
+      "new_reps": 12,
+      "previous_reps": 9,
+      "old_markdown_same": true,
+      "current_markdown_changed": true
+    },
+    {
+      "cycles": 100,
+      "writes": 600,
+      "retries": 100,
+      "revision": 602,
+      "deleted_snapshots": 100,
+      "restored_snapshots": 100,
+      "child_digests": 200
+    },
+    {
+      "source": "24f985fe6a583204b7c3f608494076bade6945f6d26a8a1c391c4c90f6c4baf3",
+      "end": "2026-12-21T07:08:11.511443+00:00",
+      "finished": true,
+      "elapsed": 128.30887737125158,
+      "peak_rss_kib": 674152
+    }
+  ],
+  "target_preview": [
+    {
+      "first": "saved",
+      "second": "conflicted",
+      "current": 8,
+      "proposal": 12,
+      "candidate": 12,
+      "differences": {
+        "planned": [
+          {
+            "reps_max": 8,
+            "reps_min": 8
+          },
+          {
+            "reps_max": 12,
+            "reps_min": 12
+          }
+        ]
+      },
+      "options": [
+        "keep_current",
+        "apply_proposed"
+      ],
+      "choice": "keep_current",
+      "committed": 8,
+      "actual_reps": null,
+      "state": "draft",
+      "same_revision_on_retry": true
+    },
+    {
+      "first": "saved",
+      "second": "conflicted",
+      "current": 8,
+      "proposal": 12,
+      "candidate": 12,
+      "differences": {
+        "planned": [
+          {
+            "reps_max": 8,
+            "reps_min": 8
+          },
+          {
+            "reps_max": 12,
+            "reps_min": 12
+          }
+        ]
+      },
+      "options": [
+        "keep_current",
+        "apply_proposed"
+      ],
+      "choice": "apply_proposed",
+      "committed": 12,
+      "actual_reps": null,
+      "state": "draft",
+      "same_revision_on_retry": true
+    }
+  ],
+  "training_totals": [
+    {
+      "case": "normal",
+      "status": "valid",
+      "confirmed_volume_kg_reps": [
+        540.0
+      ],
+      "compatibility": [
+        {
+          "metric": "strength_sessions",
+          "value": 1,
+          "unit": "sessions"
+        },
+        {
+          "metric": "work_sets",
+          "value": 1,
+          "unit": "sets"
+        }
+      ]
+    },
+    {
+      "case": "pending",
+      "status": "conflicted",
+      "confirmed_volume_kg_reps": [],
+      "compatibility": [
+        {
+          "metric": "strength_sessions",
+          "value": null,
+          "unit": "sessions"
+        },
+        {
+          "metric": "work_sets",
+          "value": null,
+          "unit": "sets"
+        }
+      ]
+    },
+    {
+      "case": "keep_current",
+      "status": "valid",
+      "confirmed_volume_kg_reps": [
+        540.0
+      ],
+      "compatibility": [
+        {
+          "metric": "strength_sessions",
+          "value": 1,
+          "unit": "sessions"
+        },
+        {
+          "metric": "work_sets",
+          "value": 1,
+          "unit": "sets"
+        }
+      ]
+    },
+    {
+      "case": "apply_proposed",
+      "status": "insufficient",
+      "confirmed_volume_kg_reps": [],
+      "compatibility": [
+        {
+          "metric": "strength_sessions",
+          "value": null,
+          "unit": "sessions"
+        },
+        {
+          "metric": "work_sets",
+          "value": null,
+          "unit": "sets"
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "load": 65,
+      "position": 1,
+      "changes": [
+        "重量"
+      ],
+      "weekly_reason": "conditions",
+      "graph_reason": "换重"
+    },
+    {
+      "load": 60,
+      "position": 2,
+      "changes": [
+        "动作顺序"
+      ],
+      "weekly_reason": "order",
+      "graph_reason": "动作换序"
+    },
+    {
+      "load": 65,
+      "position": 2,
+      "changes": [
+        "重量",
+        "动作顺序"
+      ],
+      "weekly_reason": "conditions",
+      "graph_reason": "换重、动作换序"
+    }
+  ],
+  "analysis": [
+    {
+      "case": "empty-7-False",
+      "zero_to_null": [
+        "strength_quality.strength_sessions",
+        "strength_quality.work_sets"
+      ],
+      "before": {
+        "sql": 67,
+        "strength_quality": 2,
+        "body_state_window": 2,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 57,
+        "strength_quality": 1,
+        "body_state_window": 1
+      }
+    },
+    {
+      "case": "empty-7-True",
+      "zero_to_null": [
+        "week_report.sessions",
+        "month_report.sessions",
+        "strength_quality.strength_sessions",
+        "strength_quality.work_sets",
+        "week_report.strength_sessions",
+        "week_report.work_sets",
+        "month_report.strength_sessions",
+        "month_report.work_sets"
+      ],
+      "before": {
+        "sql": 142,
+        "strength_quality": 6,
+        "body_state_window": 4,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 116,
+        "strength_quality": 3,
+        "body_state_window": 3
+      }
+    },
+    {
+      "case": "empty-60-False",
+      "zero_to_null": [
+        "strength_quality.strength_sessions",
+        "strength_quality.work_sets"
+      ],
+      "before": {
+        "sql": 66,
+        "strength_quality": 2,
+        "body_state_window": 2,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 56,
+        "strength_quality": 1,
+        "body_state_window": 1
+      }
+    },
+    {
+      "case": "empty-60-True",
+      "zero_to_null": [
+        "week_report.sessions",
+        "month_report.sessions",
+        "strength_quality.strength_sessions",
+        "strength_quality.work_sets",
+        "week_report.strength_sessions",
+        "week_report.work_sets",
+        "month_report.strength_sessions",
+        "month_report.work_sets"
+      ],
+      "before": {
+        "sql": 142,
+        "strength_quality": 6,
+        "body_state_window": 4,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 116,
+        "strength_quality": 3,
+        "body_state_window": 3
+      }
+    },
+    {
+      "case": "apple-7-False",
+      "zero_to_null": [
+        "strength_quality.strength_sessions",
+        "strength_quality.work_sets"
+      ],
+      "before": {
+        "sql": 67,
+        "strength_quality": 2,
+        "body_state_window": 2,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 57,
+        "strength_quality": 1,
+        "body_state_window": 1
+      }
+    },
+    {
+      "case": "apple-7-True",
+      "zero_to_null": [
+        "week_report.sessions",
+        "month_report.sessions",
+        "strength_quality.strength_sessions",
+        "strength_quality.work_sets",
+        "week_report.strength_sessions",
+        "week_report.work_sets",
+        "month_report.strength_sessions",
+        "month_report.work_sets"
+      ],
+      "before": {
+        "sql": 142,
+        "strength_quality": 6,
+        "body_state_window": 4,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 116,
+        "strength_quality": 3,
+        "body_state_window": 3
+      }
+    },
+    {
+      "case": "apple-60-False",
+      "zero_to_null": [
+        "strength_quality.strength_sessions",
+        "strength_quality.work_sets"
+      ],
+      "before": {
+        "sql": 66,
+        "strength_quality": 2,
+        "body_state_window": 2,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 56,
+        "strength_quality": 1,
+        "body_state_window": 1
+      }
+    },
+    {
+      "case": "apple-60-True",
+      "zero_to_null": [
+        "week_report.sessions",
+        "month_report.sessions",
+        "strength_quality.strength_sessions",
+        "strength_quality.work_sets",
+        "week_report.strength_sessions",
+        "week_report.work_sets",
+        "month_report.strength_sessions",
+        "month_report.work_sets"
+      ],
+      "before": {
+        "sql": 142,
+        "strength_quality": 6,
+        "body_state_window": 4,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 116,
+        "strength_quality": 3,
+        "body_state_window": 3
+      }
+    },
+    {
+      "case": "training-7-False",
+      "zero_to_null": [],
+      "before": {
+        "sql": 565,
+        "strength_quality": 2,
+        "body_state_window": 2,
+        "body_state_cutoff": 4,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 544,
+        "strength_quality": 1,
+        "body_state_window": 1,
+        "body_state_cutoff": 4
+      }
+    },
+    {
+      "case": "training-7-True",
+      "zero_to_null": [],
+      "before": {
+        "sql": 677,
+        "strength_quality": 6,
+        "body_state_window": 4,
+        "body_state_cutoff": 9,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 651,
+        "strength_quality": 3,
+        "body_state_window": 3,
+        "body_state_cutoff": 9
+      }
+    },
+    {
+      "case": "training-60-False",
+      "zero_to_null": [],
+      "before": {
+        "sql": 565,
+        "strength_quality": 2,
+        "body_state_window": 2,
+        "body_state_cutoff": 4,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 543,
+        "strength_quality": 1,
+        "body_state_window": 1,
+        "body_state_cutoff": 4
+      }
+    },
+    {
+      "case": "training-60-True",
+      "zero_to_null": [],
+      "before": {
+        "sql": 677,
+        "strength_quality": 6,
+        "body_state_window": 4,
+        "body_state_cutoff": 9,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 651,
+        "strength_quality": 3,
+        "body_state_window": 3,
+        "body_state_cutoff": 9
+      }
+    },
+    {
+      "case": "both-7-False",
+      "zero_to_null": [],
+      "before": {
+        "sql": 565,
+        "strength_quality": 2,
+        "body_state_window": 2,
+        "body_state_cutoff": 4,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 544,
+        "strength_quality": 1,
+        "body_state_window": 1,
+        "body_state_cutoff": 4
+      }
+    },
+    {
+      "case": "both-7-True",
+      "zero_to_null": [],
+      "before": {
+        "sql": 677,
+        "strength_quality": 6,
+        "body_state_window": 4,
+        "body_state_cutoff": 9,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 651,
+        "strength_quality": 3,
+        "body_state_window": 3,
+        "body_state_cutoff": 9
+      }
+    },
+    {
+      "case": "both-60-False",
+      "zero_to_null": [],
+      "before": {
+        "sql": 565,
+        "strength_quality": 2,
+        "body_state_window": 2,
+        "body_state_cutoff": 4,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 543,
+        "strength_quality": 1,
+        "body_state_window": 1,
+        "body_state_cutoff": 4
+      }
+    },
+    {
+      "case": "both-60-True",
+      "zero_to_null": [],
+      "before": {
+        "sql": 677,
+        "strength_quality": 6,
+        "body_state_window": 4,
+        "body_state_cutoff": 9,
+        "heart_analysis": 1,
+        "sleep_analysis": 1
+      },
+      "after": {
+        "sql": 651,
+        "strength_quality": 3,
+        "body_state_window": 3,
+        "body_state_cutoff": 9
+      }
+    },
+    {
+      "before": {
+        "sql": 5802,
+        "strength_quality": 64,
+        "body_state_window": 48,
+        "heart_analysis": 16,
+        "sleep_analysis": 16,
+        "body_state_cutoff": 52
+      },
+      "after": {
+        "sql": 5468,
+        "strength_quality": 32,
+        "body_state_window": 32,
+        "body_state_cutoff": 52
+      }
+    }
+  ],
+  "counts": {
+    "all": {
+      "files": 270,
+      "physical": 92237,
+      "blank": 7570,
+      "comment": 1974,
+      "doc": 1908,
+      "body": 80785,
+      "repeat8": 66
+    },
+    "repeated": {
+      "5": 280,
+      "8": 66,
+      "12": 40,
+      "20": 0
+    },
+    "identical_body_groups": 1,
+    "matched_defs": 2,
+    "excess_body_lines": 5,
+    "ui_candidate_calls": {
+      "one": 11,
+      "Repository": 16,
+      "execute": 19,
+      "rows": 3
+    }
+  },
+  "scope": {
+    "extra": 6584,
+    "single_count": 24,
+    "single_lines": 363,
+    "unseen_count": 8,
+    "unseen_lines": 81,
+    "subtotals": {
+      "离线与写入": 4414,
+      "汇总与指标": 2118,
+      "月报装配": 4176,
+      "月报生成与展示": 4308,
+      "训练交互": 2214
+    },
+    "scope_lines": 17230
+  },
+  "modules": {
+    "edges": 1411,
+    "scc_sizes": [
+      100,
+      13,
+      5,
+      3,
+      2,
+      2,
+      2,
+      2
+    ],
+    "top_level_scc": []
+  },
+  "phases": [
+    {
+      "step": 1,
+      "files": [
+        "src/healthzip/training/ledger.py",
+        "src/healthzip/training/offline_basis.py",
+        "src/healthzip/training/service.py",
+        "tests/reliability/test_history_contract.py",
+        "tests/reliability/test_load_history.py",
+        "tests/training/test_mobile_receipts.py",
+        "tests/training/test_review_training_repairs.py",
+        "tests/training/test_write_contract.py"
+      ],
+      "changes": {
+        "py": {
+          "+": 375,
+          "-": 154
+        },
+        "static": {},
+        "test": {
+          "+": 403,
+          "-": 15
+        }
+      }
+    },
+    {
+      "step": 2,
+      "files": [
+        "src/healthzip/analytics/body_questions.py",
+        "src/healthzip/analytics/core.py",
+        "src/healthzip/analytics/muscle_judgment.py",
+        "src/healthzip/analytics/p1.py",
+        "src/healthzip/analytics/question_context.py",
+        "src/healthzip/analytics/v13.py",
+        "src/healthzip/analytics/workouts.py",
+        "src/healthzip/db/apple_intervals.py",
+        "src/healthzip/db/revision16.py",
+        "src/healthzip/importers/incremental.py",
+        "src/healthzip/science/contracts.py",
+        "src/healthzip/science/engine.py",
+        "src/healthzip/workflows/muscle_judgment.py",
+        "tests/integration/test_apple_intervals.py",
+        "tests/integration/test_confirmed_strength_window.py",
+        "tests/integration/test_source_contract.py",
+        "tests/reliability/bench_analysis.py"
+      ],
+      "changes": {
+        "py": {
+          "+": 338,
+          "-": 136
+        },
+        "static": {},
+        "test": {
+          "+": 497,
+          "-": 1
+        }
+      }
+    },
+    {
+      "step": 3,
+      "files": [
+        "src/healthzip/analytics/display_format.py",
+        "src/healthzip/analytics/training_associations.py",
+        "src/healthzip/analytics/training_performance.py",
+        "src/healthzip/analytics/training_progress.py",
+        "src/healthzip/analytics/weekly_observations.py",
+        "src/healthzip/analytics/work_set_reading.py",
+        "src/healthzip/workflows/longitudinal.py",
+        "src/healthzip/workflows/multi_period.py",
+        "src/healthzip/workflows/observation_followup.py",
+        "src/healthzip/workflows/report_attempts.py",
+        "src/healthzip/workflows/report_graph.py",
+        "src/healthzip/workflows/report_reading.py",
+        "src/healthzip/workflows/report_synthesis.py",
+        "tests/integration/test_action_provenance_4301.py",
+        "tests/integration/test_monthly_followup_handoff.py",
+        "tests/integration/test_monthly_observation_summary.py",
+        "tests/integration/test_monthly_same_day_sessions.py",
+        "tests/integration/test_observation_business_horizon.py",
+        "tests/integration/test_observation_followup_index.py",
+        "tests/integration/test_observation_publication_visibility.py",
+        "tests/integration/test_observation_task_selection.py",
+        "tests/integration/test_verified_prior.py",
+        "tests/unit/test_work_set_comparison.py"
+      ],
+      "changes": {
+        "py": {
+          "+": 1179,
+          "-": 1068
+        },
+        "static": {},
+        "test": {
+          "+": 191,
+          "-": 25
+        }
+      }
+    },
+    {
+      "step": 4,
+      "files": [
+        "app.py",
+        "src/healthzip/cli.py",
+        "src/healthzip/db/backup.py",
+        "src/healthzip/db/repository.py",
+        "src/healthzip/db/workspace.py",
+        "src/healthzip/strength_log.py",
+        "src/healthzip/sync_server.py",
+        "src/healthzip/training/exchange.py",
+        "src/healthzip/training/offline.py",
+        "src/healthzip/training/review_binding.py",
+        "src/healthzip/training/session_review.py",
+        "src/healthzip/ui/offline_recorder.html",
+        "src/healthzip/ui/settings_page.py",
+        "tests/reliability/test_entry_authority.py",
+        "tests/reliability/test_exchange_sequences.py",
+        "tests/training/mobile_acceptance.py",
+        "tests/training/mobile_matrix.py",
+        "tests/training/test_v171_phase4_review_binding.py",
+        "tests/training/train_phone_faults.py"
+      ],
+      "changes": {
+        "py": {
+          "+": 654,
+          "-": 532
+        },
+        "static": {
+          "+": 68,
+          "-": 20
+        },
+        "test": {
+          "+": 632,
+          "-": 17
+        }
+      }
+    },
+    {
+      "step": 5,
+      "files": [
+        "src/healthzip/db/revision17.py",
+        "src/healthzip/ui/phase4_report.py",
+        "src/healthzip/ui/report_jobs.py",
+        "src/healthzip/ui/review_page.py",
+        "src/healthzip/workflows/period_report.py",
+        "src/healthzip/workflows/report_catalog.py",
+        "src/healthzip/workflows/report_objects.py",
+        "tests/integration/test_month_archive.py",
+        "tests/integration/test_monthly_reading_revision.py",
+        "tests/integration/test_progress_428.py",
+        "tests/integration/test_publication_subjects.py",
+        "tests/integration/test_report_generation_settings.py",
+        "tests/integration/test_report_job_fact_preview.py",
+        "tests/integration/test_report_publication_integrity.py",
+        "tests/integration/test_storage_ownership.py"
+      ],
+      "changes": {
+        "py": {
+          "+": 494,
+          "-": 108
+        },
+        "static": {},
+        "test": {
+          "+": 394,
+          "-": 58
+        }
+      }
+    },
+    {
+      "step": 6,
+      "files": [
+        "src/healthzip/ui/training_page.py",
+        "src/healthzip/ui/training_workbench.py",
+        "tests/reliability/bench_month.py",
+        "tests/reliability/body_trial.py",
+        "tests/reliability/calendar_run.py"
+      ],
+      "changes": {
+        "py": {
+          "+": 142,
+          "-": 127
+        },
+        "static": {},
+        "test": {
+          "+": 23,
+          "-": 11
+        }
+      }
+    }
+  ],
+  "moved_blocks_lines": {
+    "multi_period -> training_progress": 391,
+    "multi_period -> training_associations": 180,
+    "session_review -> review_binding": 263,
+    "longitudinal -> training_performance": 176,
+    "repository -> strength_log": 80,
+    "training_workbench -> training_page": 79,
+    "report_reading -> display_format": 72,
+    "report_graph -> report_attempts": 23,
+    "phase4_report -> review_page": 15,
+    "offline -> offline_basis": 29,
+    "report_attempts -> work_set_reading": 28,
+    "review_page -> phase4_report": 8,
+    "training_page -> training_workbench": 13
+  },
+  "bench_ms": {
+    "old_mixed": {
+      "samples": {
+        "add_exercise": {
+          "n": 13,
+          "median_ms": 3.014
+        },
+        "add_set": {
+          "n": 37,
+          "median_ms": 4.343
+        },
+        "audit": {
+          "n": 3,
+          "median_ms": 148.64
+        },
+        "backup": {
+          "n": 3,
+          "median_ms": 22.938
+        },
+        "before_training": {
+          "n": 1,
+          "median_ms": 219.215
+        },
+        "cold": {
+          "n": 3,
+          "median_ms": 518.881
+        },
+        "details": {
+          "n": 3,
+          "median_ms": 83.865
+        },
+        "end_session": {
+          "n": 4,
+          "median_ms": 13.583
+        },
+        "home": {
+          "n": 3,
+          "median_ms": 5.282
+        },
+        "hot": {
+          "n": 9,
+          "median_ms": 14.724
+        },
+        "open": {
+          "n": 3,
+          "median_ms": 4.455
+        },
+        "original_group": {
+          "n": 10,
+          "median_ms": 10.42
+        },
+        "reopen": {
+          "n": 3,
+          "median_ms": 7.795
+        },
+        "report_home": {
+          "n": 1,
+          "median_ms": 10.404
+        },
+        "restore": {
+          "n": 3,
+          "median_ms": 21.263
+        },
+        "start_session": {
+          "n": 4,
+          "median_ms": 2.119
+        }
+      },
+      "sql": {
+        "home": {
+          "BEGIN": 1,
+          "COMMIT": 1,
+          "SELECT": 29
+        },
+        "reopen": {
+          "SELECT": 2
+        }
+      }
+    },
+    "old_split": {
+      "samples": {
+        "add_exercise": {
+          "n": 36,
+          "median_ms": 3.065
+        },
+        "add_set": {
+          "n": 132,
+          "median_ms": 4.538
+        },
+        "audit": {
+          "n": 3,
+          "median_ms": 478.951
+        },
+        "backup": {
+          "n": 3,
+          "median_ms": 41.169
+        },
+        "before_training": {
+          "n": 1,
+          "median_ms": 413.32
+        },
+        "cold": {
+          "n": 3,
+          "median_ms": 1583.285
+        },
+        "details": {
+          "n": 3,
+          "median_ms": 100.11
+        },
+        "end_session": {
+          "n": 12,
+          "median_ms": 12.815
+        },
+        "home": {
+          "n": 3,
+          "median_ms": 7.591
+        },
+        "hot": {
+          "n": 9,
+          "median_ms": 25.846
+        },
+        "open": {
+          "n": 3,
+          "median_ms": 4.57
+        },
+        "original_group": {
+          "n": 44,
+          "median_ms": 26.654
+        },
+        "reopen": {
+          "n": 3,
+          "median_ms": 21.972
+        },
+        "report_home": {
+          "n": 1,
+          "median_ms": 26.102
+        },
+        "restore": {
+          "n": 3,
+          "median_ms": 42.407
+        },
+        "start_session": {
+          "n": 12,
+          "median_ms": 2.068
+        }
+      },
+      "sql": {
+        "home": {
+          "BEGIN": 1,
+          "COMMIT": 1,
+          "SELECT": 53
+        },
+        "reopen": {
+          "SELECT": 2
+        }
+      }
+    },
+    "new_mixed": {
+      "samples": {
+        "add_exercise": {
+          "n": 13,
+          "median_ms": 3.01
+        },
+        "add_set": {
+          "n": 37,
+          "median_ms": 4.248
+        },
+        "audit": {
+          "n": 3,
+          "median_ms": 170.127
+        },
+        "backup": {
+          "n": 3,
+          "median_ms": 23.403
+        },
+        "before_training": {
+          "n": 1,
+          "median_ms": 168.818
+        },
+        "cold": {
+          "n": 3,
+          "median_ms": 543.16
+        },
+        "details": {
+          "n": 3,
+          "median_ms": 89.653
+        },
+        "end_session": {
+          "n": 4,
+          "median_ms": 11.752
+        },
+        "home": {
+          "n": 3,
+          "median_ms": 5.287
+        },
+        "hot": {
+          "n": 9,
+          "median_ms": 8.775
+        },
+        "open": {
+          "n": 3,
+          "median_ms": 4.7
+        },
+        "original_group": {
+          "n": 10,
+          "median_ms": 10.534
+        },
+        "reopen": {
+          "n": 3,
+          "median_ms": 8.478
+        },
+        "report_home": {
+          "n": 1,
+          "median_ms": 11.598
+        },
+        "restore": {
+          "n": 3,
+          "median_ms": 21.735
+        },
+        "start_session": {
+          "n": 4,
+          "median_ms": 2.087
+        }
+      },
+      "sql": {
+        "home": {
+          "BEGIN": 1,
+          "COMMIT": 1,
+          "SELECT": 29
+        },
+        "reopen": {
+          "SELECT": 2
+        }
+      }
+    },
+    "new_split": {
+      "samples": {
+        "add_exercise": {
+          "n": 36,
+          "median_ms": 3.11
+        },
+        "add_set": {
+          "n": 132,
+          "median_ms": 4.626
+        },
+        "audit": {
+          "n": 3,
+          "median_ms": 556.34
+        },
+        "backup": {
+          "n": 3,
+          "median_ms": 41.159
+        },
+        "before_training": {
+          "n": 1,
+          "median_ms": 426.125
+        },
+        "cold": {
+          "n": 3,
+          "median_ms": 1690.983
+        },
+        "details": {
+          "n": 3,
+          "median_ms": 119.205
+        },
+        "end_session": {
+          "n": 12,
+          "median_ms": 12.94
+        },
+        "home": {
+          "n": 3,
+          "median_ms": 7.816
+        },
+        "hot": {
+          "n": 9,
+          "median_ms": 20.786
+        },
+        "open": {
+          "n": 3,
+          "median_ms": 4.749
+        },
+        "original_group": {
+          "n": 44,
+          "median_ms": 27.111
+        },
+        "reopen": {
+          "n": 3,
+          "median_ms": 23.018
+        },
+        "report_home": {
+          "n": 1,
+          "median_ms": 26.718
+        },
+        "restore": {
+          "n": 3,
+          "median_ms": 40.442
+        },
+        "start_session": {
+          "n": 12,
+          "median_ms": 2.132
+        }
+      },
+      "sql": {
+        "home": {
+          "BEGIN": 1,
+          "COMMIT": 1,
+          "SELECT": 53
+        },
+        "reopen": {
+          "SELECT": 2
+        }
+      }
+    }
+  },
+  "charts": {
+    "mixed": [
+      {
+        "groups": 37,
+        "linked_groups": 37,
+        "links": 33,
+        "download_sha256": "369ab7395e952dd124f13cdec4f96ada7bbec855f98c74b6c82649dbc8c36970"
+      },
+      {
+        "groups": 37,
+        "linked_groups": 37,
+        "links": 33,
+        "download_sha256": "369ab7395e952dd124f13cdec4f96ada7bbec855f98c74b6c82649dbc8c36970"
+      },
+      {
+        "groups": 37,
+        "linked_groups": 37,
+        "links": 33,
+        "download_sha256": "369ab7395e952dd124f13cdec4f96ada7bbec855f98c74b6c82649dbc8c36970"
+      }
+    ],
+    "split": [
+      {
+        "groups": 132,
+        "linked_groups": 132,
+        "links": 111,
+        "download_sha256": "1ff033de2cbce6bd20752f338b264287531d01e5de1082732e38ee6da1976c2c"
+      },
+      {
+        "groups": 132,
+        "linked_groups": 132,
+        "links": 111,
+        "download_sha256": "1ff033de2cbce6bd20752f338b264287531d01e5de1082732e38ee6da1976c2c"
+      },
+      {
+        "groups": 132,
+        "linked_groups": 132,
+        "links": 111,
+        "download_sha256": "1ff033de2cbce6bd20752f338b264287531d01e5de1082732e38ee6da1976c2c"
+      }
+    ],
+    "body": [
+      {
+        "groups": 12,
+        "linked_groups": 12,
+        "links": 21,
+        "download_sha256": "19b1e025233f808aeb0edc08dcff935913da3c3245f31acc85346a047d555c19"
+      }
+    ],
+    "restriction": [
+      {
+        "groups": 9,
+        "linked_groups": 9,
+        "links": 11,
+        "download_sha256": "da579aff69fd883556dd8214e6f50f87e131c8e83db816e0d126c0ecf0323a6a"
+      }
+    ]
+  },
+  "browser": [
+    {
+      "case": "mixed",
+      "checked_dialog_rows": 36,
+      "width": 1440,
+      "first_s": 1.8988691717386246,
+      "proof_s": 0.09491517394781113,
+      "focus": true,
+      "shift_px": 0.0,
+      "download_sha256": "369ab7395e952dd124f13cdec4f96ada7bbec855f98c74b6c82649dbc8c36970",
+      "chromium": "159.0.8154.6"
+    },
+    {
+      "case": "mixed",
+      "checked_dialog_rows": 36,
+      "width": 390,
+      "first_s": 0.8490848615765572,
+      "proof_s": 0.09862504154443741,
+      "focus": true,
+      "shift_px": 0.0,
+      "download_sha256": "369ab7395e952dd124f13cdec4f96ada7bbec855f98c74b6c82649dbc8c36970",
+      "chromium": "159.0.8154.6"
+    },
+    {
+      "case": "mixed",
+      "checked_dialog_rows": 36,
+      "width": 320,
+      "first_s": 0.8407513946294785,
+      "proof_s": 0.10144642740488052,
+      "focus": true,
+      "shift_px": 0.0,
+      "download_sha256": "369ab7395e952dd124f13cdec4f96ada7bbec855f98c74b6c82649dbc8c36970",
+      "chromium": "159.0.8154.6"
+    },
+    {
+      "case": "split",
+      "checked_dialog_rows": 33,
+      "width": 1440,
+      "first_s": 1.8575710877776146,
+      "proof_s": 0.08839310705661774,
+      "focus": true,
+      "shift_px": 0.0,
+      "download_sha256": "1ff033de2cbce6bd20752f338b264287531d01e5de1082732e38ee6da1976c2c",
+      "chromium": "159.0.8154.6"
+    },
+    {
+      "case": "split",
+      "checked_dialog_rows": 33,
+      "width": 390,
+      "first_s": 1.1146061941981316,
+      "proof_s": 0.09970284253358841,
+      "focus": true,
+      "shift_px": 0.0,
+      "download_sha256": "1ff033de2cbce6bd20752f338b264287531d01e5de1082732e38ee6da1976c2c",
+      "chromium": "159.0.8154.6"
+    },
+    {
+      "case": "split",
+      "checked_dialog_rows": 33,
+      "width": 320,
+      "first_s": 1.4732093438506126,
+      "proof_s": 0.11137135326862335,
+      "focus": true,
+      "shift_px": 0.0,
+      "download_sha256": "1ff033de2cbce6bd20752f338b264287531d01e5de1082732e38ee6da1976c2c",
+      "chromium": "159.0.8154.6"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from healthzip.analytics.cache import revision_identity
+from healthzip.ui.phase4_report import _paged_report_rows as _paged_report_rows
 
 
 def render_legacy_review(repo, *, timezone_name="Asia/Shanghai", section="问题分析", show_history=True):
@@ -115,6 +116,9 @@ def report_history_labels(rows, timezone_name):
         if history := row.get("history"):
             completed = history["completed_judgments"]
             edition = f"含解释（{completed}/{history['total_judgments']} 个部位）" if completed else "事实版"
+            kind = {"official": "正式原件", "custom": "自定义", "partial": "未完整月份"}.get(row.get("archive_kind"))
+            if kind:
+                edition = kind + " · " + edition
             cutoff = local_timestamp(history["cutoff_time"], timezone_name)
             start, end = history.get("first_training_date"), history.get("last_training_date")
             coverage = f"实绩 {start} 至 {end}" if start and end else f"本{period}暂无训练实绩"
@@ -142,8 +146,97 @@ def _set_history_report(state_key, report_id=None):
     st.query_params.from_dict(query)
 
 
+def render_frozen_workspace(repo, report, key, *, toolbar=None):
+    from healthzip.ui import phase4_report as panels
+
+    for notice in panels._report_notices(repo, report):
+        st.caption(notice)
+    if report.get("archive_kind") == "official":
+        st.caption(f"{report['report_month']} 正式月报 · 原件 {report['report_id'][:8]}")
+        if st.toggle("单独查看这份原件的综合解释", key="explanations:" + key):
+            _render_explanations(repo, report, key)
+    elif report.get("archive_kind") == "custom":
+        st.caption("自定义复盘 · 不替代正式月报，也不进入自动跟进。")
+    state = panels._state(key)
+    panels._open_frozen_link(report, state)
+    panel_key = "report_layer:" + key
+    if st.session_state.get(panel_key) != state.get("panel", "概览"):
+        st.session_state[panel_key] = state.get("panel", "概览")
+    control = toolbar.popover("阅读") if toolbar else st
+    panel = control.radio("报告阅读", panels._LAYERS, horizontal=True, key=panel_key,
+                          on_change=panels._remember, args=(state, "panel", panel_key))
+    if panel != "概览" or report.get("period") == "day":
+        panels._mark_workspace(report, panel)
+    if panel == "概览":
+        if report.get("period") == "day":
+            panels._calendar_days(repo, report, state, key, standalone=True)
+        elif state.get("day_open"):
+            panels._calendar_days(repo, report, state, key)
+        else:
+            from healthzip.workflows.calendar_facts import report_day_dates
+
+            brief = ((report.get("multi_period") or {}).get("observation_summary") or {}).get("brief")
+            if brief and st.query_params.get("report") == report["report_id"] and st.query_params.get("finding"):
+                panels._mark_workspace(report, "核对")
+                panels._finding_routes(repo, report, state, key)
+                return
+
+            def original_records():
+                if report.get("calendar_facts") and report_day_dates(report):
+                    st.button("打开报告内的训练日", key="open_report_day:" + key, on_click=state.update,
+                              args=({"day_open": True},))
+                elif report.get("multi_period") or report.get("multi_period_details_ref"):
+                    st.button("读取旧报告的日期目录", key="open_historical_dates:" + key, on_click=state.update,
+                              args=({"day_open": True, "legacy_days": True},))
+                if not brief:
+                    panels._finding_routes(repo, report, state, key)
+
+            _render_readable_report(report, key, repo=repo, original_records=original_records)
+    elif panel == "完整轨迹":
+        panels._trajectory(repo, report, state, key)
+    elif panel == "肌群与动作":
+        panels._training_profile(repo, report)
+        panels._calendar_days(repo, report, state, key, standalone=report.get("period") == "day")
+    elif panel == "身体":
+        panels._calendar_days(repo, report, state, key, body_only=True, standalone=report.get("period") == "day")
+    elif panel == "证据":
+        _render_frozen_details(repo, report, key, current_sources=_render_report_source_status(report, repo=repo))
+    else:
+        panels._audit(repo, report, key)
+        _audit_download(repo, report, key)
+
+
+def _render_explanations(repo, report, key):
+    from uuid import uuid4
+
+    from healthzip.ui.health_explanation import muscle_judgment_request
+    from healthzip.ui.muscle_judgment import render_report_judgments
+    from healthzip.workflows.period_report import explain_month
+    from healthzip.workflows.report_catalog import month_explanations
+
+    request = muscle_judgment_request()
+    if request and request.allowed() and report.get("explanation_inputs"):
+        if st.button("请求解释这份原件", key="explain:" + key):
+            try:
+                with st.spinner("正在请求解释，原件保持不变…"):
+                    explain_month(repo, report["report_id"], judgment_request=request, request_id=uuid4().hex,
+                                  request_owner=request.identity(), request_scope=report["report_id"])
+            except (OSError, RuntimeError, ValueError, sqlite3.Error):
+                st.warning("本次解释未完成，原件已保留。")
+    try:
+        entries = list(month_explanations(repo, report))
+    except (KeyError, ValueError, TypeError):
+        st.warning("综合解释未通过核对。原件可继续阅读。")
+        return
+    if not entries:
+        st.caption("暂无已完成的综合解释。可核对授权、资料状态和模型设置后重试。")
+    for entry in entries:
+        st.caption("解释生成于 " + entry["created_at"])
+        render_report_judgments(repo, {**report, "muscle_judgments": entry["muscle_judgments"]},
+                                key + entry["request_key"], include_unavailable=False)
+
+
 def _history(repo, *, toolbar=None):
-    from healthzip.ui.phase4_report import render_frozen_workspace
     from healthzip.workflows.report_catalog import report_history_page
 
     state_key = "opened_report:" + str(repo.path.resolve())
@@ -364,6 +457,33 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
         current = _calendar_job(repo, timezone_name, period, display_count=display_count,
                                 report_month=report_month, plan_session_id=plan_session_id, week_start=week_start)
     slot, job, status = current
+    if period == "month" and report_month and report_month != today.strftime("%Y-%m"):
+        from healthzip.workflows.period_report import open_month
+        from healthzip.workflows.report_catalog import month_kind
+
+        kind = month_kind({"selection_context": {"report_plan_session_id": plan_session_id}},
+                          display_count, _report_mode(period))
+        if kind == "custom":
+            st.caption("将单独保存自定义复盘，原件与自动跟进保持不变。")
+        elif not status or status["status"] not in {"pending", "failed"}:
+            archived = (status or {}).get("result")
+            try:
+                if not archived or archived.get("archive_kind") != "official":
+                    archived = open_month(repo, report_month)
+            except (ValueError, KeyError, TypeError):
+                st.warning("正式原件无法唯一定位或未通过核对。请从历史按原件编号查看，系统已停止自动签发。")
+                return
+            if archived:
+                (toolbar or st).button(f"打开 {report_month} 原件", key="generate_period_report",
+                    on_click=_set_history_report,
+                    args=("opened_report:" + str(repo.path.resolve()), archived["report_id"]))
+                if status and status["status"] == "ready" and status["result"]["report_id"] == archived["report_id"]:
+                    _render_report_progress(slot, str(repo.path.resolve()), None, status=status, toolbar=toolbar)
+                else:
+                    render_frozen_workspace(repo, archived, "archive:" + archived["report_id"], toolbar=toolbar)
+                    st.download_button("下载正式月报原件", archived["markdown"], file_name=f"healthzip-{report_month}.md",
+                                       mime="text/markdown", on_click="ignore")
+                return
     if period == "week":
         _render_calendar_job(repo, timezone_name, period, display_count=display_count,
             week_start=week_start, plan_session_id=plan_session_id, current=current, toolbar=toolbar)
@@ -454,7 +574,7 @@ def _calendar_job(repo, timezone_name, period, *, display_count=None, report_dat
 def _month_failure(repo, month, *, damaged=False):
     from urllib.parse import urlencode
 
-    from healthzip.workflows.period_report import load_report
+    from healthzip.workflows.period_report import open_month
     from healthzip.workflows.report_objects import audit_bundle
 
     # A report job cannot attest to a browser draft. Only acknowledge records
@@ -465,24 +585,14 @@ def _month_failure(repo, month, *, damaged=False):
     state = "训练记录已保留，" if recorded else ""
     problem = "月报未通过完整性核对，已停止展示。" if damaged else "本次月报未生成。"
     st.warning(state + problem + "请核对报告设置后重试。")
-    rows = repo.conn.execute("""SELECT report_id FROM joint_period_report
-        WHERE user_id='local' AND json_valid(payload_json)
-            AND json_extract(payload_json,'$.period')='month'
-            AND json_extract(payload_json,'$.report_month')=?
-        ORDER BY created_at DESC,rowid DESC""", (month,))
-    for (identity,) in rows:
-        try:
-            prior = load_report(repo, identity)
-            # A preview is independently readable even if a child object
-            # has gone missing. A recovery link must verify the full issue.
-            audit_bundle(repo, identity)
-        except (KeyError, TypeError, ValueError):
-            continue
-        cutoff = prior.get("cutoff_time")
-        if cutoff and prior.get("report_month") == month:
-            st.link_button(f"查看上次有效月报 · {month} · 资料截至 {cutoff[:10]}",
-                           "?" + urlencode({"workspace": "review", "report": identity}))
-            break
+    try:
+        prior = open_month(repo, month)
+        if prior:
+            audit_bundle(repo, prior["report_id"])
+            st.link_button(f"查看正式月报 · {month} · 资料截至 {prior['cutoff_time'][:10]}",
+                           "?" + urlencode({"workspace": "review", "report": prior["report_id"]}))
+    except (KeyError, TypeError, ValueError):
+        st.info("无法确认正式原件，请按编号查看历史记录。")
 
 
 def _render_calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None,
@@ -580,7 +690,6 @@ def _render_report_progress(slot, database, context_id, *, status=None, toolbar=
     from contextlib import closing
     from urllib.parse import urlencode
 
-    from healthzip.ui.phase4_report import render_frozen_workspace
 
     with closing(Repository(database)) as details_repo:
         render_frozen_workspace(details_repo, report, "completed:" + report["report_id"], toolbar=toolbar)
@@ -616,16 +725,6 @@ def _render_full_text(markdown, key):
     selected = st.selectbox("报告章节", range(len(sections)), format_func=lambda i: sections[i][0],
                             key="report_chapter:" + key)
     st.markdown(sections[selected][1])
-
-
-def _paged_report_rows(rows, label, key, *, page_size=20):
-    if len(rows) <= page_size:
-        return rows
-    pages = (len(rows) + page_size - 1) // page_size
-    page = int(st.number_input(label, min_value=1, max_value=pages, step=1, key=key))
-    st.caption(f"共 {len(rows):,} 条 · 第 {page} / {pages} 页")
-    start = (page - 1) * page_size
-    return rows[start:start + page_size]
 
 
 def _prose_boundaries(markdown, *, page_size=12_000):

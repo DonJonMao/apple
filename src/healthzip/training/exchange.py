@@ -778,6 +778,45 @@ def _inherits(cursor, current):
     return cursor.state in {"changed", "advanced"} and cursor.permits_replacement()
 
 
+def _parallel_sets(session, exported):
+    """Flag competing additions to one position, never two IDs already present together."""
+    incoming = {move["id"]: move for move in exported["exercises"]}
+    pairs = []
+    for move in session["exercises"]:
+        other = incoming.get(move["id"])
+        if not other:
+            continue
+        local = {r["set_uuid"]: r for r in move["sets"]}
+        source = {r["set_uuid"]: r for r in other["sets"]}
+        if not local.keys() - source.keys() or not source.keys() - local.keys():
+            continue
+        slots = {}
+        for rows, opposite in ((local, source), (source, local)):
+            for uid in rows.keys() - opposite.keys():
+                row = rows[uid]
+                if not row.get("deleted_at") and row.get("completion_state") == "completed":
+                    slots.setdefault(row["set_number"], []).append(uid)
+        for number, ids in slots.items():
+            if any(uid in local for uid in ids) and any(uid in source for uid in ids):
+                pairs.append({"session_exercise_id": move["id"], "set_number": number,
+                              "set_uuids": sorted(ids)})
+    return pairs
+
+
+def _review_parallel_sets(svc, pairs, result):
+    # Each distinct original stays addressable. Confirming or excluding one
+    # cannot settle another, and the common prefix remains usable in analytics.
+    for pair in pairs:
+        for uid in pair["set_uuids"]:
+            row = svc.get_set(uid)
+            if row["session_exercise_id"] != pair["session_exercise_id"] or row["set_number"] != pair["set_number"]:
+                raise TrainingError("同组位的原组归属已改变，请核对两个来源")
+            svc._mutate("review_concurrent_set", "set", uid, pair, None,
+                        event_id=_id("concurrent-set", uid, pair), force_conflict=True,
+                        base_revision=row["revision"], before=lambda row=row: row)
+            result["conflicted"] += 1
+
+
 def _review_structure(svc, session, exported, parent, bases, catalog, result):
     """Plan an entire graph edit against the *pre-import* ledger under the writer lock.
 
@@ -1140,6 +1179,7 @@ def _plan(svc, exported):
                          "load_value": r.get("load_value"), "load_unit": r.get("load_unit"),
                          "load_basis": _display_basis(r)}
                         for i in exported["exercises"] for r in i["sets"]],
+            "parallel_sets": _parallel_sets(current, exported) if current else [],
             "branches": current and _branch_review(current, exported)}
 
 
@@ -1296,10 +1336,12 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
                             raise TrainingError("训练已删除，旧文件不能修改隐藏的组，请核对来源")
                         continue
                     session = svc.get_session(identity)
+                parallel = _parallel_sets(session, exported) if existing else []
                 _import_children(svc, session, exported, source_name, bases, events_by_entity, result)
                 if not parent_first:
                     _import_parent(svc, parent, exported, existing, result, bases)
                 _validate_structure(svc.get_session(identity), _Sources({}))
+                _review_parallel_sets(svc, parallel, result)
         except (TrainingError, ValueError, KeyError, TypeError, AttributeError) as exc:
             result.update(before_counts)
             result["invalid"] += 1

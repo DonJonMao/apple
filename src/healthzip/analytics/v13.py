@@ -245,7 +245,8 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
 
 def analyze(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shanghai",
             context=None, retrospective=False, period=None, use_cache=True, window_start=None, window_end=None,
-            ordinary_task_metrics=None, include_training_longitudinal=False, longitudinal_knowledge_root=None):
+            ordinary_task_metrics=None, include_training_longitudinal=False, longitudinal_knowledge_root=None,
+            _strength_window=None):
     from healthzip.analytics.cache import WORKSPACE_CACHE_SECONDS, cached
 
     # Cold migration/seed markers are inputs to the revision identity. Finish
@@ -262,13 +263,14 @@ def analyze(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shang
     def compute():
         value = _analyze_uncached(repo, window_days, cutoff_time=cutoff_time or now.isoformat(),
                                   timezone_name=timezone_name, context=context, retrospective=retrospective, period=period,
-                                  window_start=window_start, window_end=window_end, ordinary_task_metrics=ordinary_task_metrics)
+                                  window_start=window_start, window_end=window_end, ordinary_task_metrics=ordinary_task_metrics,
+                                  _strength_window=_strength_window)
         value["cutoff_mode"] = "explicit" if cutoff_time else "auto"
         value["cache_policy"] = {"automatic_refresh_seconds": WORKSPACE_CACHE_SECONDS if not cutoff_time else None, "parameter_kind": "product_parameter",
                                  "revision_invalidated": True}
         return value
     value = cached(repo, "canonical-current-training-1.8.0", arguments, compute,
-                   max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS) if use_cache else compute()
+                   max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS) if use_cache and _strength_window is None else compute()
     if not include_training_longitudinal:
         return value
     from healthzip.science.contracts import canonical_hash
@@ -286,7 +288,7 @@ def analyze(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shang
 
 def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shanghai",
             context=None, retrospective=False, period=None, window_start=None, window_end=None,
-            ordinary_task_metrics=None):
+            ordinary_task_metrics=None, _strength_window=None):
     from healthzip.science import evaluate_all
 
     cutoff = datetime.fromisoformat(cutoff_time.replace("Z", "+00:00")) if cutoff_time else datetime.now(timezone.utc)
@@ -340,7 +342,8 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
                                   window_start=query_start.isoformat(), window_end=end.isoformat(), canonical_types=sorted(required_types),
                                   source_filter=context.get("source_filter", ()))
     from healthzip.science.contracts import Window, select_as_of
-    plans, _ = select_as_of(inherited["session_plans"], Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name))
+    window = Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
+    plans, _ = select_as_of(inherited["session_plans"], window)
     merged = {**inherited, "plan_snapshot": {"sets": [s for p in plans for s in p["sets"]]} if plans else None, **(context or {})}
     from healthzip.science.semantics import _analysis_task, flatten_record
     # snapshot has already normalized these exact strength rows, in record
@@ -350,14 +353,19 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
     strength_inputs = iter(normalized_strength)
     normalized = [next(strength_inputs) if r.get("record_kind") == "strength_set" else flatten_record(r)
                   for r in records]
+    visible, excluded = select_as_of(normalized_strength, window, retrospective=merged["retrospective"])
+    if _strength_window is not None:
+        # This call's compatibility views consume the same revision-resolved
+        # facts as the engine. Keep event payloads out of persisted analysis runs.
+        _strength_window.update(records=[r for r in records if r.get("record_kind") == "strength_set"],
+                                sessions=inherited["sessions"], selected=visible, excluded=excluded)
     metrics = evaluate_all(records, cutoff_time=cutoff.isoformat(), window_start=start.isoformat(),
                            window_end=end.isoformat(), context={**merged, "timezone": timezone_name},
-                           _normalized=normalized)
+                           _normalized=normalized, _strength_selection=(visible, excluded))
     from healthzip.analytics.reference_selection import (
         reference_options,
         selected_reference_metrics,
     )
-    window = Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
     options = reference_options(records, window)
     from healthzip.analytics.sleep_selection import selected_sleep_metrics, sleep_options
     sleep_choices = sleep_options(records, window)
@@ -384,7 +392,6 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
     requested_task_metrics = TASK_METRICS if ordinary_task_metrics is None else set(ordinary_task_metrics)
     if not requested_task_metrics <= TASK_METRICS:
         raise ValueError("unknown_ordinary_task_metric")
-    visible, _ = select_as_of(normalized_strength, window, retrospective=retrospective)
     observed_tasks = {}
     for row in visible:
         if row.get("status") not in {"completed", "aborted", "in_progress"}:

@@ -92,7 +92,7 @@ def test_formal_pretraining_checks_report_publication_time(tmp_path, monkeypatch
 @pytest.mark.parametrize("legacy", [False, True])
 def test_retrospective_report_keeps_earlier_evidence_despite_later_publication(tmp_path, monkeypatch, legacy):
     with closing(Repository(tmp_path / "retrospective-publication.db")) as repo:
-        seeded = seed_monthly_v3(repo)
+        seeded = seed_monthly_v3(repo, with_plan=False)
         identity, frozen = _signed_report(repo, seeded, monkeypatch, signed_at=LATE_SIGNATURE, legacy=legacy)
         params = {**seeded["analysis"], "cutoff_time": PRETRAINING_CUTOFF}
         args = dict(period="month", report_month="2026-12", knowledge_root=tmp_path / "no-knowledge")

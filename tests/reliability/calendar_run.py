@@ -234,7 +234,8 @@ def check_month(path, heads, month="2026-11"):
         start = perf_counter()
         report = create_report(repo, {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"},
                                period="month", report_month=month, knowledge_root=path.parent / "empty",
-                               request_id=key, include_details=True)
+                               request_id=key, include_details=True,
+                               mode="retrospective" if key == "new-current" else "strict")
         raw = report["multi_period"]["raw_training_records"]
         rows = [r for r in raw if r["ended_at"][:7] == month]
         check_history(rows, expected, report=True)
@@ -258,14 +259,16 @@ def check_month(path, heads, month="2026-11"):
         assert load_report(db, original["report_id"], include_details=True) == original
         emit(reopened=True, seconds=perf_counter() - start)
         assert sign(db, cut, "original") == original
-        prior = sign(db, cut, "original-time-recompute")
-        assert prior["publication_snapshot"] == original["publication_snapshot"]
-        assert prior["report_id"] != original["report_id"]
+        prior = sign(db, now(), "same-month-reopen")
+        assert prior == original
+        assert prior["archive_kind"] == "official"
         expected[uid] = slot, revised, revision + 1, change.key
         current = sign(db, now(), "new-current")
         assert current["publication_snapshot"]["sequence"] > original["publication_snapshot"]["sequence"]
+        assert current["archive_kind"] == "custom" and current["report_id"] != original["report_id"]
+        assert db.one("SELECT report_id FROM month_archive WHERE user_id='local' AND report_month=?", (month,))[0] == original["report_id"]
         assert load_report(db, original["report_id"], include_details=True) == original
-        emit(prior_recomputed=True, edited_set=uid, new_reps=change.value, previous_reps=value.reps,
+        emit(prior_reopened=True, edited_set=uid, new_reps=change.value, previous_reps=value.reps,
              old_markdown_same=original["markdown"] == prior["markdown"],
              current_markdown_changed=current["markdown"] != original["markdown"])
 

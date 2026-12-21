@@ -218,3 +218,39 @@ def test_historical_binding_checks_rmssd_when_the_issued_body_includes_it(tmp_pa
         should_reject = before_work and not legacy_body
         assert bound["review_id"] == (None if should_reject else issued["review_id"])
         assert candidate["reason_codes"] == (["body_input_changed_before_boundary"] if should_reject else [])
+
+
+def test_late_sleep_never_changes_first_work_binding_even_after_backup(workspace, monkeypatch, tmp_path):
+    import sqlite3
+
+    repo, _ = workspace
+    move = clock(monkeypatch)
+    svc, sid, _, row = _plan(repo)
+    move(5)
+    review = issue_review(repo, _capture(workspace, sid, "original"), build=_facts)["review"]
+    move(10)
+    # This trigger runs *after* the nested closure receipt. Both records must roll back.
+    repo.conn.execute("""CREATE TEMP TRIGGER interrupt_work BEFORE INSERT ON training_event
+        WHEN NEW.event_id='first-work' BEGIN SELECT RAISE(ABORT, 'interrupted'); END""")
+    args = dict(set_id=row["set_uuid"], changes={"completion_state": "completed", "reps": 9},
+                base_revision=1, event_id="first-work")
+    with pytest.raises(sqlite3.IntegrityError, match="interrupted"):
+        svc.edit_set(**args)
+    assert not repo.one("SELECT 1 FROM training_event WHERE action='close_session_pretraining_review'")
+    assert svc.get_set(row["set_uuid"])["completion_state"] == "draft"
+    repo.conn.execute("DROP TRIGGER interrupt_work")
+    first = svc.edit_set(**args)
+    revision(repo, 51, "sleep_stage", "asleepcore", "2026-06-01T08:00:00+08:00",
+             start="2026-06-01T01:00:00+08:00", available=move(45), unit="category")
+    repo.conn.commit()
+    changed = _capture(workspace, sid, "late", refresh=True)
+    assert issue_review(repo, changed, build=_facts)["status"] == "started"
+    dest = tmp_path / "saved.sqlite"
+    with closing(sqlite3.connect(dest)) as copy:
+        repo.conn.backup(copy)
+    with closing(Repository(dest)) as reopened:
+        locked = binding_as_of(reopened, sid, cutoff_time=move(180))
+        assert locked["status"] == "locked" and locked["review_id"] == review["review_id"]
+        assert locked["boundary"]["event_id"] == "first-work"
+        assert locked["boundary"]["ended_at"] == first["ended_at"]
+        assert load_review(reopened, sid, locked["review_id"]) == review

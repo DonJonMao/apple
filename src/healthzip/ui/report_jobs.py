@@ -91,7 +91,7 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
                 _PROGRESS.popitem(last=False)
 
     def compute():
-        from healthzip.workflows.period_report import create_report
+        from healthzip.workflows.period_report import create_report, explain_month
         started = perf_counter()
         repo = Repository(database)
         try:
@@ -115,9 +115,19 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
                     while len(_FACT_PREVIEWS) > 64:
                         _FACT_PREVIEWS.popitem(last=False)
                 progress("事实版已保存，正在生成综合解释")
-            result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count,
-                                   report_date=report_date, report_month=report_month, week_start=week_start, request_id=key,
-                                   preceding_fact_report_id=fact_preview["report_id"] if fact_preview else None, **ownership, **options)
+            if fact_preview and fact_preview.get("archive_kind") == "official":
+                if fact_preview["freeze_request_id"] == key + ":facts":
+                    result = explain_month(repo, fact_preview["report_id"], judgment_request=judgment_request,
+                                           request_id=key, request_owner=owner, request_scope=scope)
+                else:
+                    # A different job already issued this month. Reopening the
+                    # archive never authorizes an additional model call.
+                    result = create_report(repo, analysis, period=period, display_count=display_count,
+                                           report_month=report_month, request_id=key, **ownership)
+            else:
+                result = create_report(repo, analysis, period=period, progress=progress, display_count=display_count,
+                    report_date=report_date, report_month=report_month, week_start=week_start, request_id=key,
+                    preceding_fact_report_id=fact_preview["report_id"] if fact_preview else None, **ownership, **options)
             if fact_preview is not None:
                 result["fact_preview_report_id"] = fact_preview["report_id"]
                 result["fact_available_seconds"] = fact_preview.get("job_fact_elapsed_seconds")
@@ -149,6 +159,7 @@ def poll_report(key, *, database=None, judgment_authority=None, request_scope=No
     from contextlib import closing
 
     from healthzip.workflows.period_report import load_report, report_identity_for_request
+    from healthzip.workflows.report_catalog import month_request
     from healthzip.workflows.report_integrity import read_manifest
     from healthzip.workflows.report_objects import _read_object_json
 
@@ -171,14 +182,17 @@ def poll_report(key, *, database=None, judgment_authority=None, request_scope=No
     if status["status"] == "pending" and not pending_preview:
         return status
 
-    # Do not trust mutable Future results, even on a cache hit. Both phases
-    # have durable independently signed request IDs bound to this workspace.
+    # A request may be an alias of an already archived month. Verify the
+    # request owner separately from the immutable original's content digest.
     damaged = {"status": "failed", "reason_code": "invalid_receipt"}
     with closing(Repository(database)) as repo:
         requests = (key + ":facts",) if pending_preview else (key, key + ":facts")
         for request in requests:
             identity = report_identity_for_request(request)
             try:
+                alias = month_request(repo, identity)
+                if alias:
+                    identity = alias["report_id"]
                 if generated is None:
                     report = load_report(repo, identity)
                 else:
@@ -195,8 +209,11 @@ def poll_report(key, *, database=None, judgment_authority=None, request_scope=No
                 if str(exc) == "joint_report_not_found":
                     continue
                 return damaged
-            if (report.get("request_owner") != owner or report.get("freeze_request_id") != request
-                    or request_scope and report.get("request_scope") != request_scope):
+            if alias and alias.get("receipt_digest") != report.get("receipt_digest"):
+                return damaged
+            receipt = alias or report
+            if (receipt.get("request_owner") != owner or not alias and report.get("freeze_request_id") != request
+                    or request_scope and receipt.get("request_scope") != request_scope):
                 return expired
             if request == key:
                 return {"status": "ready", "result": report}

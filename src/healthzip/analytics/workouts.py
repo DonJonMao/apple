@@ -400,7 +400,7 @@ def _completed_workouts(revisions, window, *, source_filter, modalities=None):
     completed = []
     for (modality, _, _), rows in sorted(candidates.items()):
         selected = [row for row in rows if row.get("source_name") in source_filter] if source_filter else rows
-        if len(rows) > 1 and len({(r.get("source_name"), r.get("device")) for r in rows}) == 1:
+        if len(rows) > 1 and len({r.get("source_name") for r in rows}) == 1:
             ids = [trusted_id(r) if r.get("source_kind") == "apple_zip" else None for r in rows]
             if all(ids) and len(set(ids)) == len(rows):
                 completed.extend((modality, [row], False) for row in selected)

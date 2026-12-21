@@ -257,7 +257,8 @@ def issue(repo, folder, tag, clock, hot):
             progress=steps.append,
             request_id=tag,
         )
-    assert ("复用已核对的报告内容" in steps) == hot, steps
+    if hot:
+        assert not steps, steps
     return doc
 
 
@@ -381,7 +382,8 @@ def run(case, folder, repeat):
                 for j in range(3):
                     hot = issue(repo, folder, f"{case}-hot-{j}", clock, True)
                     assert hot["content_signature"] == doc["content_signature"]
-                    assert hot["report_id"] != rid
+                    assert hot["report_id"] == rid
+                    assert hot["markdown"].encode() == doc["markdown"].encode()
                 with clock.measure("audit"):
                     assert reconstruct_report(audit_bundle(repo, rid)) == detail
             with closing(Repository(trial)) as reopened:

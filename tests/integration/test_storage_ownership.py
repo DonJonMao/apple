@@ -137,6 +137,8 @@ OWNERS = {
     },
     "workflows/period_report.py": {
         ("publish", "INSERT", "joint_period_report"),
+        ("publish", "INSERT", "month_archive"),
+        ("_month_receipt", "INSERT", "month_request"),
     },
     "workflows/storage.py": {
         ("_context_event", "INSERT", "workflow_context_event"),

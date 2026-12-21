@@ -647,8 +647,7 @@ def prepare_report_inputs(multi, *, include_ordinary=True):
         lookup = {**scope, "background_start": history["start"]}
     rows = _rows(history["strength"], lookup, refs)
     if scope["kind"] in {"week", "month"}:
-        from healthzip.workflows.longitudinal import with_work_positions
-
+        from .training_performance import with_work_positions
         from .weekly_observations import bind_neighbors
 
         bind_neighbors(rows, with_work_positions(multi.get("raw_training_records", ())), end=scope["observed_end"])

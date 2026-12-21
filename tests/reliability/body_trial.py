@@ -236,7 +236,13 @@ def delayed(reopen):
         expected = book.issues[frozen] if frozen else book.freeze(request, Clock.advance())
         Clock.advance()
         with reopen() as repo:
-            doc = sign(repo, request, expected[0])
+            # Keep one formal archive and deliberately request custom analyses
+            # of the historical input cuts for the remaining comparisons.
+            options = {} if request == "original" else {"display_count": 5}
+            doc = sign(repo, request, expected[0], **options)
+            if originals:
+                assert doc["archive_kind"] == "custom"
+                assert load_report(repo, originals[0]["report_id"])["markdown"] == originals[0]["markdown"]
             check_inputs(repo, doc, expected)
             pairs = doc["multi_period"]["sleep_strength"]["value"]["groups"]
             for series in pairs:
@@ -283,7 +289,7 @@ def delayed(reopen):
     issue("restored")
     for name in ("original", "synchronized", "tenth"):
         issue("again-" + name, name)
-    reopen_reports(reopen, originals)
+    reopen_reports(reopen, originals, {doc["freeze_request_id"]: {"display_count": 5} for doc in originals[1:]})
     log(trial="delayed", reports=len(originals), historical=3, corrections=21, sleep=61, heart=45, passed=True)
 
 
@@ -525,7 +531,8 @@ def calendar(reopen):
         progress = []
         cached = sign(repo, "strict-cache", original[0], mode="strict", progress=progress.append)
         log(cache=progress)
-        assert "复用已核对的报告内容" in progress
+        assert not progress
+        assert first == strict == cached
         inspect_month(repo, cached, original, 50, stage)
     today = book.freeze("today", Clock.advance(at(12, 18)))
     Clock.advance()
@@ -543,7 +550,7 @@ def calendar(reopen):
             raise AssertionError("one request must not switch modes")
     reopen_reports(reopen, [stage, first, late, strict, cached, review], {
         "strict-again": dict(mode="strict"), "strict-cache": dict(mode="strict"), "today": dict(mode="retrospective")})
-    log(trial="calendar", combination=5, months=4, reports=6, followups=12, passed=True)
+    log(trial="calendar", combination=5, months=4, reports=4, requests=6, followups=12, passed=True)
 
 
 if __name__ == "__main__":

@@ -38,6 +38,12 @@ def _validate_snapshot(conn):
             training_event={"event_id", "entity_id", "action"},
             source_revision={"revision_id", "record_id", "available_at"},
         )
+    if revision >= 17:
+        from . import revision17
+
+        revision17.verify(conn)
+        required["month_archive"] = {"user_id", "report_month", "report_id"}
+        required["month_request"] = {"user_id", "request_key", "report_id", "receipt_json"}
     if revision >= 16:
         from .revision16 import verify
 
