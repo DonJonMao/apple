@@ -7,15 +7,19 @@ import json
 import sqlite3
 from pathlib import Path
 
-from healthzip.db.publication import PublicationPending, check_training_receipt
+from healthzip.db.publication import (
+    PublicationPending,
+    check_training_receipt,
+    ensure_publications_ready,
+)
 
 from .offline_basis import (
     OPERATIONS,
+    DeliveryOrder,
     MissingPredecessor,
     _bind_predecessors,
     apply_deferred,
     decision_state,
-    independent_group,
     receipt_basis,
     session_with_basis,
     with_basis,
@@ -27,6 +31,7 @@ from .service import TrainingService
 def browser_bootstrap(repo) -> dict:
     svc = TrainingService(repo)
     with repo.transaction():
+        ensure_publications_ready(repo.conn)
         return _bootstrap(repo, svc)
 
 
@@ -65,43 +70,6 @@ def _bootstrap(repo, svc):
         "previews": [decision_state(svc, c["id"]) for c in conflicts],
         "private_data": True,
     }
-
-
-def _session_key(svc, args, by_exercise, by_set):
-    # Use resolved identities, never an unverified scope supplied by the browser.
-    key = args.get("session_id")
-    exercise = args.get("session_exercise_id")
-    set_id = args.get("set_id")
-    if args.get("conflict_id"):
-        subject = svc.conn.execute(
-            "SELECT entity_type,entity_id FROM training_conflict WHERE user_id=? AND id=?",
-            (svc.user_id, args["conflict_id"]),
-        ).fetchone()
-    elif args.get("original_event_id"):
-        subject = svc.conn.execute(
-            "SELECT entity_type,entity_id FROM training_event WHERE user_id=? AND event_id=?",
-            (svc.user_id, args["original_event_id"]),
-        ).fetchone()
-    else:
-        subject = None
-    if subject and subject[0] == "set":
-        set_id = subject[1]
-    if subject and subject[0] == "session":
-        key = subject[1]
-    try:
-        if key is None and exercise:
-            key = by_exercise.get(exercise) or svc.get_session_exercise(exercise)["session_id"]
-        if key is None and set_id:
-            key = by_set.get(set_id) or svc.get_set(set_id)["session_id"]
-        if key is not None:
-            key = svc._session(key)["session_uuid"] or str(key)
-    except TrainingError:
-        pass  # A start event can introduce a new session UUID.
-    if exercise:
-        by_exercise[exercise] = key
-    if set_id:
-        by_set[set_id] = key
-    return key
 
 
 def _target(repo):
@@ -224,6 +192,8 @@ def _view(svc, receipt, args):
     if conflict:
         receipt.update(decision_state(svc, conflict))
         receipt["current"] = receipt.get("authoritative")
+        if receipt.get("resolved") and (key := (receipt["current"] or {}).get("session_uuid")):
+            receipt["session"] = session_with_basis(svc, svc.get_session(key))
     elif key := result.get("set_uuid") or args.get("set_id"):
         try:
             receipt["current"] = _current_set(svc, key)
@@ -241,6 +211,8 @@ def inspect_training(repo, query):
     """Lookup by stable IDs, including sessions outside the bootstrap window."""
     svc = TrainingService(repo)
     with repo.transaction():
+        if query.get("session_uuid") or query.get("set_uuid"):
+            ensure_publications_ready(repo.conn)
         if query.get("session_uuid"):
             key = query["session_uuid"]
             if not svc._entity_row("session", key):
@@ -305,14 +277,13 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
             raise TrainingError("主库已切换。请在新版离线页核对旧请求和目标工作区后再同步")
     svc = TrainingService(repo, device_id=device_id)
     receipts, processed = [], []
-    blocked, by_exercise, by_set = {}, {}, {}
+    order = DeliveryOrder(svc)
     created = {"session": set(), "exercise": set(), "require_inventory": protocol == 2}
     for event in events:
         args, identity = event["arguments"], event["event_id"]
-        key = _session_key(svc, args, by_exercise, by_set)
+        key = order.session(args)
         receipt = {"event_id": identity}
-        waiting = (None in blocked or (key is None and bool(blocked))
-                   or key in blocked and not independent_group(event["operation"], args, blocked[key]))
+        waiting = order.waiting(key, event["operation"], args)
         if waiting:
             receipt.update(status="blocked", error="等待前一项处理完成")
         else:
@@ -355,7 +326,7 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
             # dispute only blocks the same group and aggregate operations.
             group = (receipt.get("authoritative") or {}).get("set_uuid") if receipt["status"] == "conflicted" else None
             if not waiting:
-                blocked.setdefault(key, set()).add(group)
+                order.block(key, group)
     response = {**target, "results": receipts if protocol == 2 else processed,
                 "processed": len(processed), "submitted": len(events)}
     if protocol == 1:

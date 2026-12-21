@@ -566,9 +566,9 @@ class TrainingLedger:
 
     def replay_outbox(self) -> list[dict]:
         """Each receipt commits with its facts. Unresolved predecessors block dependent commands."""
-        from .offline_basis import QUEUED_ACTIONS, apply_deferred, independent_group
+        from .offline_basis import QUEUED_ACTIONS, DeliveryOrder, apply_deferred
 
-        disputed = set()
+        order = DeliveryOrder(self)
         results = []
         # Bound this pass. A later enqueue is handled by the next pass.
         rows = self.conn.execute(
@@ -585,7 +585,9 @@ class TrainingLedger:
                 ).fetchone()
                 if not row or row["status"] in {"applied", "resolved"}:
                     continue
-                if disputed and not independent_group(row["operation"], json.loads(row["arguments_json"]), disputed):
+                args = json.loads(row["arguments_json"])
+                key = order.session(args) if isinstance(args, dict) else None
+                if order.waiting(key, row["operation"], args):
                     continue
                 if row["status"] == "conflicted":
                     resolved = self.conn.execute(
@@ -596,7 +598,7 @@ class TrainingLedger:
                     if not resolved:
                         result = json.loads(row["result_json"])
                         results.append({"event_id": identity, "status": "conflicted", "result": result})
-                        disputed.add((result.get("current") or {}).get("set_uuid"))
+                        order.block(key, (result.get("current") or {}).get("set_uuid"))
                         continue
                     self._require_one(self.conn.execute(
                         "UPDATE training_outbox SET status='resolved' WHERE event_id=? AND user_id=?",
@@ -606,7 +608,6 @@ class TrainingLedger:
                 try:
                     # A rejected multi-step command must leave only a failed receipt.
                     with self._transaction():
-                        args = json.loads(row["arguments_json"])
                         if (row["status"] not in {"pending", "failed"}
                                 or row["operation"] not in QUEUED_ACTIONS
                                 or not isinstance(args, dict) or args.get("event_id") != identity):
@@ -629,9 +630,9 @@ class TrainingLedger:
                     raise TrainingError("离线队列状态发生变化，请重试")
                 results.append({"event_id": identity, "status": state, **receipt})
                 if state == "conflicted":
-                    disputed.add((result.get("current") or {}).get("set_uuid"))
+                    order.block(key, (result.get("current") or {}).get("set_uuid"))
                 elif state != "applied":
-                    break
+                    order.block(key, args.get("set_id") if isinstance(args, dict) else None)
         return results
 
     def list_outbox(self) -> list[dict]:

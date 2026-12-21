@@ -19,11 +19,11 @@ function recorder() {
   vm.runInContext(source, context);
   return vm.runInContext(`
     releaseWriter=()=>{}; render=()=>{}; state=empty(); state.active='s';
-    function load(revision,basis='external_total_kg',copy='A'){
+    function load(revision,basis='external_total_kg',copy='A',patch={}){
       return cacheSession({session_uuid:'s',session_status:'in_progress',revision:20,offline_basis:'session'+copy,offline_origin:'origin'+copy,exercises:[
         {id:'bench',revision,offline_basis:'bench'+copy,exercise:{exercise_id:'press',definition_version:12,recording_mode:'repetitions'},
          condition:{load_basis:basis},sets:[{set_uuid:'prior',revision:5,completion_state:'draft',offline_basis:'set'+copy}]}
-      ]});
+      ],...patch});
     }
     ({state,current,addInstance,addDraft,load,saveSet,acceptReceipt,discardRejectedSet,enqueue})
   `,context);
@@ -133,4 +133,25 @@ test('successive offline edits depend on exact receipts, never on reconnect stat
     {record:'edit-receipt',exercise:'move-receipt',origin:'originA'});
   assert.equal(row.actual.reps,9);
   assert.equal(r.state.outbox.length,1);
+});
+
+test('a visible unit becomes part of the first weighted submission, even when preselected', () => {
+  for (const unit of ['kg','lb']) {
+    const r=recorder();
+    r.load(1);
+    const x=r.current().exercises[0];
+    r.saveSet(x,x.sets[0],{completion_state:'completed',load_value:60,reps:10,load_unit:unit});
+    assert.equal(r.state.outbox[0].arguments.changes.load_unit,unit);
+  }
+});
+
+test('a deleted session and its original draft are both recoverable without an editable ghost', () => {
+  const r=recorder();
+  r.load(1);
+  const x=r.current().exercises[0];
+  x.sets[0].local_draft={reps:'9'};
+  r.load(1,'external_total_kg','A',{deleted_at:'2026-12-01T12:30:00+08:00',revision:21});
+  assert.throws(()=>r.saveSet(x,x.sets[0],{completion_state:'completed',reps:9}),/删除/);
+  assert.equal(r.state.outbox.length,0);
+  assert.equal(x.sets[0].local_draft.reps,'9');
 });

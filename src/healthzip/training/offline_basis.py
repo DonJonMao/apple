@@ -14,10 +14,10 @@ from .semantics import TrainingError, json_text
 
 QUEUED_ACTIONS = frozenset({
     "start_session", "add_exercise", "add_set", "edit_set", "update_set_target", "delete_set",
-    "update_session", "delete_session", "create_template", "update_template", "undo_event",
+    "update_session", "end_session", "delete_session", "create_template", "update_template", "undo_event",
 })
 OPERATIONS = QUEUED_ACTIONS | {
-    "create_exercise", "create_equipment", "end_session", "resolve_conflict", "recommendation_feedback",
+    "create_exercise", "create_equipment", "resolve_conflict", "recommendation_feedback",
     "reorder_exercises",
 }
 
@@ -299,6 +299,63 @@ def decision_state(svc, conflict_id):
     }
 
 
+def _session_key(svc, args, by_exercise, by_set):
+    # Use resolved identities, never an unverified scope supplied by the browser.
+    key = args.get("session_id")
+    exercise = args.get("session_exercise_id")
+    set_id = args.get("set_id")
+    if args.get("conflict_id"):
+        subject = svc.conn.execute(
+            "SELECT entity_type,entity_id FROM training_conflict WHERE user_id=? AND id=?",
+            (svc.user_id, args["conflict_id"]),
+        ).fetchone()
+    elif args.get("original_event_id"):
+        subject = svc.conn.execute(
+            "SELECT entity_type,entity_id FROM training_event WHERE user_id=? AND event_id=?",
+            (svc.user_id, args["original_event_id"]),
+        ).fetchone()
+    else:
+        subject = None
+    if subject and subject[0] == "set":
+        set_id = subject[1]
+    if subject and subject[0] == "session":
+        key = subject[1]
+    try:
+        if key is None and exercise:
+            key = by_exercise.get(exercise) or svc.get_session_exercise(exercise)["session_id"]
+        if key is None and set_id:
+            key = by_set.get(set_id) or svc.get_set(set_id)["session_id"]
+        if key is not None:
+            key = svc._session(key)["session_uuid"] or str(key)
+    except TrainingError:
+        pass  # A start event can introduce a new session UUID.
+    if exercise:
+        by_exercise[exercise] = key
+    if set_id:
+        by_set[set_id] = key
+    return key
+
+
+class DeliveryOrder:
+    """Remember unresolved scopes for one pass over either transport."""
+
+    def __init__(self, svc):
+        self.svc = svc
+        self.exercises = {}
+        self.sets = {}
+        self.blocked = {}
+
+    def session(self, args):
+        return _session_key(self.svc, args, self.exercises, self.sets)
+
+    def waiting(self, key, operation, args):
+        return (None in self.blocked or (key is None and bool(self.blocked))
+                or key in self.blocked and not independent_group(operation, args, self.blocked[key]))
+
+    def block(self, key, group):
+        self.blocked.setdefault(key, set()).add(group)
+
+
 def independent_group(operation, args, disputed):
     """Only explicitly identified, independently observed rows can pass a disputed set."""
     key = args.get("set_id")
@@ -375,6 +432,45 @@ def _after_event(row):
     return {"after": row["event_id"], "request": _digest(row)}
 
 
+def _inventory(svc, key):
+    session = session_with_basis(svc, svc.get_session(key))
+    return {
+        **{"x:" + x["id"]: x["offline_basis"] for x in session["exercises"]},
+        **{"r:" + r["set_uuid"]: r["offline_basis"] for r in session["sets"]},
+    }
+
+
+def _queued_inventory(svc, key, pending):
+    # Bind each proposed child to its own receipt. Never infer the contents
+    # of a future receipt from the receiver's then-current inventory.
+    existing = svc._entity_row("session", key)
+    items = _inventory(svc, key) if existing else {}
+    order = DeliveryOrder(svc)
+    target = order.session({"session_id": key})
+    subjects = {}
+    for op, old in reversed(pending):
+        if op == "undo_event":
+            subject = subjects.get(old["original_event_id"])
+            if not subject:
+                event = svc._undo_source(old["original_event_id"])
+                if event["entity_type"] != "set":
+                    continue
+                subject = {"set_id": event["entity_id"]}
+        else:
+            subject = old
+        subjects[old["event_id"]] = subject
+        if order.session(subject) != target:
+            continue
+        if op == "add_exercise":
+            items["x:" + subject["session_exercise_id"]] = _after_event(old)
+        elif subject.get("set_id"):
+            identity = subject["set_id"]
+            if isinstance(identity, int):
+                identity = svc.get_set(identity)["set_uuid"]
+            items["r:" + identity] = _after_event(old)
+    return items
+
+
 def _queued_basis(svc, operation, args):
     """Freeze an unsent predecessor only when the request actually names it."""
     pending = [
@@ -416,11 +512,15 @@ def _queued_basis(svc, operation, args):
                 return {**old["expected_basis"], "record": _after_event(old)}
             break
     if operation in {"update_session", "end_session"}:
+        extra = {}
+        if operation == "end_session" or svc._closing(args.get("changes")):
+            extra["inventory"] = _queued_inventory(svc, args["session_id"], pending)
         for op, old in pending:
             if op in {"start_session", "update_session", "end_session"} and old.get("session_id") == args["session_id"]:
                 revision = 1 if op == "start_session" else old["base_revision"] + 1
                 if args["base_revision"] == revision:
-                    return {"session": _after_event(old)}
+                    return {"session": _after_event(old), **extra}
+        return {**observe_deferred(svc, operation, args), **extra}
     return observe_deferred(svc, operation, args)
 
 
@@ -503,16 +603,14 @@ def validate_observation(svc, operation, args, expected, created):
         raise TrainingError("旧请求缺少原记录依据，请保留本机输入，重新连接并核对后重录")
     expected = dict(expected)
     closing = operation == "update_session" and svc._closing(args.get("changes"))
-    if closing or (operation == "end_session" and ("inventory" in expected or
-                                                   created and created.get("require_inventory"))):
+    if closing or (operation == "end_session" and (created is None or "inventory" in expected
+                                                   or created.get("require_inventory"))):
         # A phone can finish offline before knowing its own assigned revisions.
         # Bind each local reference to its actual receipt, never to the current row.
         inventory = expected.pop("inventory", None)
         if not isinstance(inventory, dict):
             raise TrainingError("缺少整场动作和组清单，请核对记录后再结束")
-        session = session_with_basis(svc, svc.get_session(args["session_id"]))
-        known = {"x:" + x["id"]: x["offline_basis"] for x in session["exercises"]}
-        known.update({"r:" + r["set_uuid"]: r["offline_basis"] for r in session["sets"]})
+        known = _inventory(svc, args["session_id"])
         if _bind_predecessors(svc, inventory, created) != known:
             raise TrainingError("场内动作或记录已变化，请重新核对再结束")
     expected = _bind_predecessors(svc, expected, created)
