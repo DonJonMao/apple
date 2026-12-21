@@ -145,12 +145,10 @@ def render_sequence_review(repo):
 
 def render_exercise_progress(repo, catalog_id=None):
     """Read two selected actual instances from the same local exercise catalog."""
-    import json
-    from collections import Counter, defaultdict
+    from collections import Counter
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
-    from healthzip.science.contracts import instant
     from healthzip.training.sequence_review import compare_work_sets
     from healthzip.ui.training_page import STOP_LABELS
     from healthzip.ui.training_workbench import open_recorded_session
@@ -164,25 +162,10 @@ def render_exercise_progress(repo, catalog_id=None):
         describe,
         known_changes,
         progress_followups,
-        work_point,
+        progress_instances,
     )
-    from healthzip.workflows.longitudinal import with_work_positions
     from healthzip.workflows.recorded_progress import selected_work_progress
 
-    records = repo.conn.execute(
-        "SELECT e.id,e.session_id,e.catalog_id,e.position,s.name,s.started_at,s.session_date,"
-        "s.session_uuid,MAX(julianday(COALESCE(g.ended_at,g.started_at))) AS start_jd,"
-        "COALESCE(json_extract(e.definition_snapshot_json,'$.name_zh'),"
-        "json_extract(e.definition_snapshot_json,'$.name'),e.catalog_id) AS exercise_name "
-        "FROM training_session_exercise e JOIN strength_session s ON s.id=e.session_id "
-        "JOIN strength_set g ON g.session_exercise_id=e.id AND g.deleted_at IS NULL "
-        "WHERE s.deleted_at IS NULL AND e.deleted_at IS NULL AND s.user_id=? AND e.user_id=? AND g.user_id=s.user_id "
-        "AND g.completion_state IN ('completed','aborted') AND g.set_type='work' "
-        "GROUP BY e.id ORDER BY start_jd DESC,e.position", (svc.user_id, svc.user_id)).fetchall()
-    if not records:
-        st.info("还没有可比较的已完成工作组。记录一组后可以在这里查看。")
-        return
-    names = {row["catalog_id"]: row["exercise_name"] for row in reversed(records)}
     scope = str(repo.path.resolve())
     saved = st.session_state.setdefault("exercise_progress_selection", {}).setdefault(scope, {})
 
@@ -203,44 +186,27 @@ def render_exercise_progress(repo, catalog_id=None):
         return value
 
     if catalog_id is None:
+        names = {row["catalog_id"]: row["exercise_name"] for row in reversed(svc.recorded_exercises())}
+        if not names:
+            st.info("还没有可比较的已完成工作组。记录一组后可以在这里查看。")
+            return
         catalog_id = choose("动作", list(names), names, "exercise")
-    elif catalog_id not in names:
+    rows, per_slot, originals_by_id = progress_instances(svc, catalog_id, timezone)
+    if not rows:
         st.info("该动作尚无已完成工作组，可以先记录本次训练。")
         return
-    else:
-        st.write(names[catalog_id])
-    rows = [dict(row) for row in records if row["catalog_id"] == catalog_id]
+    name = rows[0]["exercise_name"]
+    st.write(name)
     labels = {}
     for row in rows:
         at = datetime.fromisoformat(row["started_at"]) if row["started_at"] else None
         local = at.astimezone(timezone).strftime("%Y-%m-%d %H:%M") if at and at.tzinfo else row["session_date"]
         labels[row["id"]] = f"{local or '日期未知'} · {row['name'] or '训练'} · 第 {row['position'] + 1} 个动作"
 
-    # Include all roles when deriving work ordinals. Read only the selected
-    # catalog, in one batch, rather than loading a session per old stop.
     entries = {r["id"]: r for r in rows}
-    data = repo.conn.execute(
-        "SELECT g.*,g.set_uuid IN (SELECT entity_id FROM training_conflict WHERE user_id=? "
-        "AND entity_type='set' AND resolved_by_event_id IS NULL) AS conflicted "
-        "FROM strength_set g WHERE g.user_id=? AND g.deleted_at IS NULL AND "
-        "g.session_exercise_id IN (SELECT value FROM json_each(?)) ORDER BY g.set_number,g.id",
-        (svc.user_id, svc.user_id, json.dumps(list(entries))))
-    all_sets = with_work_positions([dict(r) for r in data])
-    per_entry, per_slot, originals_by_id = defaultdict(list), defaultdict(list), {}
-    for row in all_sets:
-        if row["completion_state"] not in ("completed", "aborted") or row["set_type"] != "work":
-            continue
-        entry = entries[row["session_exercise_id"]]
-        row["condition"] = json.loads(row["condition_json"] or "{}")
-        point = work_point(row, timezone)
-        point["at"] = instant(point["occurred_at"]) if point["occurred_at"] else None
-        point["exercise_position"] = entry["position"]
-        per_entry[entry["id"]].append(point)
-        per_slot[point["set_position"]].append(point)
-        originals_by_id[point["set_uuid"]] = point
 
     def attempts(entry):
-        return per_entry[entry["id"]]
+        return entry["points"]
 
     def latest_points(points):
         last = max((p["at"] for p in points if p["at"]), default=None)
@@ -253,15 +219,6 @@ def render_exercise_progress(repo, catalog_id=None):
                     f"发生于 {point['occurred_at'] or '未知'} · 可见于 {point.get('available_at') or '未知'}")
             st.button("打开这场训练", key="progress_attempt_" + point["set_uuid"],
                       on_click=open_recorded_session, args=(repo, entry["session_uuid"]))
-
-    # Keep full timestamp precision for decisions. SQL's Julian day only
-    # orders the catalog picker and cannot disambiguate close timestamps.
-    for entry in rows:
-        points = attempts(entry)
-        entry["last_at"] = max((p["at"] for p in points if p["at"]), default=None)
-        done = [p for p in points if p["completion_state"] == "completed"]
-        entry["completed"] = bool(done)
-        entry["done_at"] = max((p["at"] for p in done if p["at"]), default=None)
 
     latest_time = max((r["last_at"] for r in rows if r["last_at"]), default=None)
     latest = [r for r in rows if r["last_at"] == latest_time]
@@ -359,16 +316,16 @@ def render_exercise_progress(repo, catalog_id=None):
             or (previous is not None and earlier and previous_at != earlier[0]["done_at"])):
         shortcut.button("返回最近完成记录", key=widget_key("recent_" + catalog_id),
                         on_click=reset_selection)
-    sources = [("本次", svc.get_session_exercise(current))]
+    sources = [("本次", entries[current])]
     if previous:
-        sources.insert(0, ("比较场次", svc.get_session_exercise(previous)))
+        sources.insert(0, ("比较场次", entries[previous]))
     values, originals = [], []
     st.caption("所选训练（开练时间） · " + " 与 ".join(labels[inst["id"]] for _, inst in sources))
     for label, inst in sources:
-        for row in with_work_positions(inst["sets"]):
+        for row in inst["sets"]:
             if row.get("deleted_at") or row.get("completion_state") != "completed" or row.get("set_type") != "work":
                 continue
-            point = work_point(row, timezone)
+            point = originals_by_id[row["set_uuid"]]
             originals.append(f"{label} · {describe(point)}\n原第 {row['set_number']} 组 · "
                              f"{row['set_uuid']} · 修订 {row['revision']}")
             if point["status"] and point["set_uuid"] not in {r["set_uuid"] for r in recent}:
@@ -379,20 +336,13 @@ def render_exercise_progress(repo, catalog_id=None):
                            "RIR": row.get("rir"), "RIR限定": "至少" if row.get("rir_qualifier") == "at_least" else None,
                            "停止原因": STOP_LABELS.get(row.get("stop_reason")), "组前休息（秒）": row.get("rest_recorded_s")})
     if previous:
-        pair = selected_work_progress(names[catalog_id], [attempts(entries[inst["id"]]) for _, inst in sources])
+        pair = selected_work_progress(name, [attempts(inst) for _, inst in sources])
         if pair and pair["kind"] != "separate":
             pair_label = "最近两场" if current == completed[0]["id"] and previous == earlier[0]["id"] else "所选两场"
             st.write(f"{pair_label} · {pair['title']}")
             st.caption(pair["note"])
 
-        def by_work_position(instance):
-            # Align work positions as in the visible table. Preserve original
-            # ordinals and IDs in the audit details and the stored session.
-            return [{**r, "set_position": p["set_position"], "conflicted": p["conflicted"]}
-                    for r in instance["sets"] if (p := originals_by_id.get(r["set_uuid"]))]
-
-        comparison = compare_work_sets(by_work_position(sources[0][1]), by_work_position(sources[1][1]),
-                                       chronological=True)
+        comparison = compare_work_sets(entries[previous]["sets"], entry["sets"], chronological=True)
         for fact in comparison["observations"]:
             st.write(fact)
         for pair in comparison["comparisons"]:

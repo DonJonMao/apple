@@ -47,13 +47,13 @@ def session_review_conflicted_targets(rows, session_id):
             and not (row.get("deleted_at") or row.get("started_at") or row.get("ended_at"))}
 
 
-def attempt_limits(actual):
+def attempt_limits(actual, *, include_state=True):
     reasons = []
-    if actual.get("conflicted"):
+    if include_state and actual.get("conflicted"):
         reasons.append("原组有未解决的修订冲突")
-    if actual["status"] in {"aborted", "failed"}:
+    if include_state and actual["status"] in {"aborted", "failed"}:
         reasons.append("中止")
-    if actual.get("pain_flag") is True or actual.get("stop_reason") in {"pain", "discomfort", "symptoms"}:
+    if actual.get("pain_flag") in (True, 1) or actual.get("stop_reason") in {"pain", "discomfort", "symptoms"}:
         reasons.append("不适")
     if (actual.get("quality") in {"restricted", "technique_limited", "invalid"}
             or actual.get("stop_reason") in RESTRICTED_STOPS - {"pain", "discomfort", "symptoms"}):

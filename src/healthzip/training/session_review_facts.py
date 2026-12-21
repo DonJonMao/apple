@@ -11,11 +11,11 @@ from healthzip.db.publication import training_visibility
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.science.semantics import flatten_record
 from healthzip.science.strength import _completed
-from healthzip.workflows.longitudinal import with_work_positions
 from healthzip.workflows.multi_period import common_context, strength_facts
 
 from .daily_history import daily_identity
 from .ontology import muscle_target_registry, outcome_domain_registry, resolve_review_goals
+from .positions import with_work_positions
 from .service import TrainingError, TrainingService
 from .session_review_reading import attach_local_readings
 

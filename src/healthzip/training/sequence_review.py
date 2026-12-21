@@ -17,6 +17,7 @@ from healthzip.science.semantics import flatten_record
 
 from .daily_decisions import attempt_limits
 from .daily_history import daily_comparability
+from .positions import with_work_positions
 from .semantics import TrainingError, load_change, timestamp
 
 VERSION = "exercise-sequence-review-1.2.0"
@@ -59,7 +60,6 @@ def _paired_rest(old, new):
 def compare_work_sets(previous_rows, current_rows, *, chronological=False):
     """Match work slots within distinct instances and retain both physical ordinals."""
     from healthzip.analytics.report_observations import exact_reserve
-    from healthzip.workflows.longitudinal import with_work_positions
 
     periods = []
     for source in (previous_rows, current_rows):
@@ -266,7 +266,6 @@ def review_sequence(svc, session_id, prior_session_id, preceding_catalog_id, tar
         cutoff = timestamp()
         events = svc.events_as_of(cutoff_time=cutoff, _session_ids=[previous["id"], current["id"]])
         history = svc.history_as_of(cutoff_time=cutoff, include_incomplete=True, _events=events)
-        from healthzip.workflows.longitudinal import with_work_positions
         visible = {r["set_uuid"]: {**r, "set_position": r.get("set_position", r.get("set_number"))}
                    for r in with_work_positions(history) if r.get("set_uuid")}
         before_rows = [[{**row, **visible.get(row["set_uuid"], {})} for row in _work_sets(item)]
@@ -291,12 +290,16 @@ def review_sequence(svc, session_id, prior_session_id, preceding_catalog_id, tar
     zone = ZoneInfo(timezone_name)
     observations.append(f"{instant(previous['started_at']).astimezone(zone):%Y-%m-%d} 与 "
                         f"{instant(current['started_at']).astimezone(zone):%Y-%m-%d}：按所选两场保存的动作顺序核对。")
-    observations.append(f"{preceding_name}已完成工作组 {len(before_rows[0])} → {len(before_rows[1])}；各组负荷、次数与 RIR 分别列出。")
+    leading_counts = [sum(not r.get("conflicted") for r in rows) for rows in before_rows]
+    observations.append(f"{preceding_name}已完成工作组 {leading_counts[0]} → {leading_counts[1]}；各组负荷、次数与 RIR 分别列出。")
     if not all(order):
         missing.append("至少一场中前置动作并未排在所选后续动作之前")
     if order_changed:
         missing.append("两场动作位置改变，不能把差异只归于前置训练量")
     all_rows = sum(before_rows + after_rows, [])
+    disputed = any(row.get("conflicted") for row in all_rows)
+    if disputed:
+        missing.append("部分组有待核对的修订冲突，保留实绩，不计入比较或前置工作组数。")
     if not all_rows or any(row.get("rest_recorded_s") is None for row in all_rows):
         missing.append("部分组未记录实际休息时长")
     if any(row.get("rir") is None for row in all_rows):
@@ -334,9 +337,9 @@ def review_sequence(svc, session_id, prior_session_id, preceding_catalog_id, tar
             evidence = {**evidence, "status": "unavailable"}
     explanations = []
     comparable_decline = any(pair["reps_change"] is not None and pair["reps_change"] < 0 for pair in comparisons)
-    preceding_increase = len(before_rows[1]) > len(before_rows[0]) or any(
+    preceding_increase = leading_counts[1] > leading_counts[0] or any(
         pair["reps_change"] is not None and pair["reps_change"] > 0 for pair in preceding_comparisons)
-    if evidence.get("source_explanation") and all(order) and comparable_decline and preceding_increase:
+    if not disputed and evidence.get("source_explanation") and all(order) and comparable_decline and preceding_increase:
         for claim in evidence["claims"]:
             statements = claim.get("statements", [])
             text = str(statements)

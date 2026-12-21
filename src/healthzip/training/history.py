@@ -7,7 +7,7 @@ session must be replayed, including later tombstones and conflict decisions.
 import hashlib
 import json
 from collections import OrderedDict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from datetime import datetime, timezone
 
@@ -61,11 +61,14 @@ def child_signature(versions):
     return hashlib.sha256(json_text(sorted(versions)).encode()).hexdigest()
 
 
-def summarize(session):
+def summarize(session, *, confirmed=False):
     """Never reuse a parent event's projection after replaying individual edits."""
     rows = session["sets"]
     live = [r for r in rows if not r.get("deleted_at") and not session.get("deleted_at")]
-    session["completed_sets"] = sum(r.get("completion_state") == "completed" for r in live)
+    # Raw session receipts include the physical rows under review. A calendar
+    # shows the confirmed subset and reports its exclusions separately.
+    session["completed_sets"] = sum(r.get("completion_state") == "completed" for r in live
+                                    if not confirmed or not r.get("conflicted"))
     session["disputed_sets"] = sum(bool(r.get("conflicted")) for r in live)
     session["pending_time_sets"] = sum(
         (r.get("completion_state") in {"completed", "aborted", "in_progress"}
@@ -96,13 +99,88 @@ def _disputed(row, session, conflicts, instances):
     if parent and row.get("condition_json") and parent.get("condition_json") != row["condition_json"]:
         return True
     return bool(conflicts and (
-        ("set", row.get("set_uuid")) in conflicts
+        ("set", row.get("set_uuid") or str(row.get("id"))) in conflicts
         or ("session_exercise", row.get("session_exercise_id")) in conflicts
-        or ("session", session.get("session_uuid")) in conflicts))
+        or ("session", session.get("session_uuid") or str(row.get("session_id"))) in conflicts))
 
 
 class TrainingHistory:
     """Historical reads shared by the training service and report projections."""
+
+    def _current_sets(self, *, session_id=None, exercise_id=None, set_ids=None, session_ids=None,
+                      exercise_ids=None, row_id=None, summary=False):
+        """Current inventory, using the same parent and conflict rule as replay."""
+        if row_id is not None:
+            where, args = "g.id=?", row_id
+        elif set_ids is not None:
+            where, args = "g.set_uuid IN (SELECT value FROM json_each(?))", json_text(list(set_ids))
+        elif session_ids is not None:
+            where, args = "g.session_id IN (SELECT value FROM json_each(?))", json_text(list(session_ids))
+        elif exercise_ids is not None:
+            where, args = "g.session_exercise_id IN (SELECT value FROM json_each(?))", json_text(list(exercise_ids))
+        elif session_id is not None:
+            where, args = "g.session_id=?", session_id
+        else:
+            where, args = "g.session_exercise_id=?", exercise_id
+        fields = ("g.id,g.session_id,g.session_exercise_id,g.set_uuid,g.revision,g.condition_json,"
+                  "g.started_at,g.ended_at,g.completion_state,g.deleted_at" if summary else "g.*")
+        with self.repo.transaction() if not self.conn.in_transaction else nullcontext():
+            conflicts = {tuple(c) for c in self.conn.execute(
+                "SELECT entity_type,entity_id FROM training_conflict WHERE user_id=? AND resolved_by_event_id IS NULL",
+                (self.user_id,))}
+            result = []
+            for raw in self.conn.execute(
+                f"SELECT {fields},p.session_uuid AS parent_session,e.condition_json AS parent_condition "
+                "FROM strength_set g LEFT JOIN strength_session p ON p.id=g.session_id AND p.user_id=g.user_id "
+                "LEFT JOIN training_session_exercise e ON e.id=g.session_exercise_id AND e.user_id=g.user_id "
+                f"WHERE g.user_id=? AND {where} ORDER BY g.set_number,g.id", (self.user_id, args),
+            ):
+                row = dict(raw) if summary else self._decode_event(raw)
+                parent = {"session_uuid": row.pop("parent_session")}
+                instance = {row["session_exercise_id"]: {"condition_json": row.pop("parent_condition")}}
+                if _disputed(row, parent, conflicts, instance):
+                    row["conflicted"] = True
+                result.append(row)
+            return result
+
+    def recorded_exercises(self, catalog_id=None):
+        """Keep repeated instances selectable without using catalog defaults as execution evidence."""
+        query = (
+            "SELECT e.id,e.session_id,e.catalog_id,e.position,s.name,s.started_at,s.session_date,"
+            "s.session_uuid,MAX(julianday(COALESCE(g.ended_at,g.started_at))) AS start_jd,"
+            "COALESCE(json_extract(e.definition_snapshot_json,'$.name_zh'),"
+            "json_extract(e.definition_snapshot_json,'$.name'),e.catalog_id) AS exercise_name "
+            "FROM training_session_exercise e JOIN strength_session s ON s.id=e.session_id "
+            "JOIN strength_set g ON g.session_exercise_id=e.id AND g.deleted_at IS NULL "
+            "WHERE s.deleted_at IS NULL AND e.deleted_at IS NULL AND s.user_id=? AND e.user_id=s.user_id "
+            "AND g.user_id=s.user_id AND g.completion_state IN ('completed','aborted') AND g.set_type='work' "
+        )
+        args = [self.user_id]
+        if catalog_id is not None:
+            query += "AND e.catalog_id=? "
+            args.append(catalog_id)
+        return [dict(row) for row in self.conn.execute(query + "GROUP BY e.id ORDER BY start_jd DESC,e.position", args)]
+
+    def session_summaries(self, rows):
+        """Fetch names, physical child revisions and confirmed counts once per page."""
+        by_id = {row["id"]: {**row, "sets": [], "exercises": []} for row in rows}
+        if not by_id:
+            return []
+        with self.repo.transaction() if not self.conn.in_transaction else nullcontext():
+            for item in self.conn.execute(
+                "SELECT id,session_id,revision,definition_snapshot_json FROM training_session_exercise "
+                "WHERE user_id=? AND session_id IN (SELECT value FROM json_each(?)) ORDER BY position,id",
+                (self.user_id, json_text(list(by_id))),
+            ):
+                by_id[item["session_id"]]["exercises"].append(dict(item))
+            for row in self._current_sets(session_ids=by_id, summary=True):
+                by_id[row["session_id"]]["sets"].append(row)
+        for session in by_id.values():
+            summarize(session, confirmed=True)
+            session["definitions"] = [json.loads(x["definition_snapshot_json"] or "{}")
+                                      for x in session.pop("exercises")]
+            session.pop("sets")
+        return list(by_id.values())
 
     @staticmethod
     def _query_window(window_start, window_end):
@@ -207,22 +285,7 @@ class TrainingHistory:
                "AND c.event_id IN (SELECT event_id FROM selected) "
                "AND e.event_id NOT IN (SELECT event_id FROM selected) "
                f"AND julianday(e.recorded_at)<=julianday(?)+0.001/86400 AND {resolution_visible}")
-        if _summary_projection:
-            # Project the same availability-safe stream, including tombstones,
-            # conflict decisions and nested child snapshots. Summary replay does
-            # not need request/before payloads or complete equipment metadata.
-            fields = ("id", "set_uuid", "session_id", "revision", "set_number", "exercise_name",
-                      "ended_at", "started_at", "completion_state",
-                      "set_type", "session_exercise_id", "condition_json", "deleted_at", "session_status", "sets")
-            projection = ",".join(f"'{name}'," + (
-                "coalesce(json_extract(after_json,'$.sets'),json('[]'))" if name == "sets"
-                else f"json_extract(after_json,'$.{name}')") for name in fields)
-            sql = ("SELECT event_order,event_id,user_id,entity_type,entity_id,action,status,recorded_at,published_at,"
-                   f"CASE WHEN after_json IS NOT NULL THEN json_object({projection}) END AS after_json,"
-                   # Only conflicts consume result; skip exact duplicate snapshots.
-                   "CASE WHEN status<>'conflicted' AND result_json=after_json "
-                   "THEN NULL ELSE result_json END AS result_json FROM (" + sql + ")")
-        elif _replay_only:
+        if _summary_projection or _replay_only:
             # History/analysis replay consumes final snapshots and conflict
             # results, never the duplicate request and before payloads.
             sql = ("SELECT event_order,event_id,user_id,entity_type,entity_id,action,status,recorded_at,published_at,"

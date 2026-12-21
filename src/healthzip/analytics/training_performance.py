@@ -1,7 +1,6 @@
 """Task-specific longitudinal training observations and reliability gates."""
 
 import json
-from bisect import bisect_left
 from collections import Counter, defaultdict
 from math import sqrt
 from statistics import correlation, median
@@ -28,6 +27,7 @@ from healthzip.training.ontology import (
     session_plan_goals,
     validate_outcome_selection,
 )
+from healthzip.training.positions import with_work_positions
 from healthzip.training.semantics import TrainingError
 
 VERSION = "training-performance-1.1.0"
@@ -36,32 +36,6 @@ ENDPOINTS = {"repetitions": ("reps", "repetitions"), "duration": ("duration_s", 
 ASSUMPTIONS = ("linear_mean", "independent_observations", "equal_error_variance", "approximate_gaussian_errors")
 MECHANICS = ("machine_model", "grip", "grip_width", "grip_orientation", "bench_angle", "stance",
              "body_position", "execution", "execution_version")
-
-
-def with_work_positions(rows):
-    """Translate list numbers using only explicit earlier non-work slots.
-
-    Keep original numbers and holes. A skipped work group retains its slot,
-    and missing ordinals, tied slots or another instance cannot shift it.
-    """
-    slots = defaultdict(lambda: defaultdict(list))
-    for row in rows:
-        instance, number = row.get("session_exercise_id"), row.get("set_number")
-        if instance and type(number) is int and number > 0 and not row.get("deleted_at"):
-            slots[instance][number].append(row)
-    excluded = {key: sorted(n for n, members in numbered.items()
-                            if len(members) == 1 and not members[0].get("conflicted")
-                            and members[0].get("set_type") in {"warmup", "assessment", "other"})
-                for key, numbered in slots.items()}
-    result = []
-    for row in rows:
-        number = row.get("set_number")
-        if row.get("set_type") == "work" and "set_position" not in row and type(number) is int:
-            offset = bisect_left(excluded.get(row.get("session_exercise_id"), ()), number)
-            if offset:
-                row = {**row, "set_position": number - offset}
-        result.append(row)
-    return result
 
 
 def ordinary_review(records, window, *, separate_protocols=False):

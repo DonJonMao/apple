@@ -1,11 +1,14 @@
 """Display a recorded set without granting it permission to anchor a comparison."""
 
+from collections import defaultdict
+
 from healthzip.science.contracts import finite, instant
 from healthzip.science.semantics import flatten_record
+from healthzip.training.daily_decisions import attempt_limits
 
 from .display_format import outcome_unit_label, rir_label
 from .report_observations import load_label, prior_work_unknown
-from .training_performance import ENDPOINTS
+from .training_performance import ENDPOINTS, with_work_positions
 
 CONDITIONS = {
     "equipment_instance_id": "器械",
@@ -93,16 +96,7 @@ def comparison_evidence(before, after):
 
 
 def restriction(point):
-    reasons = []
-    stop = point.get("stop_reason")
-    if point.get("pain_flag") or stop == "pain":
-        reasons.append("不适")
-    if point.get("quality") in {"restricted", "technique_limited", "invalid"} or stop in {
-        "technical_limit",
-        "technique_limited",
-    }:
-        reasons.append("动作质量受限")
-    return "、".join(reasons)
+    return "、".join(attempt_limits(point, include_state=False))
 
 
 def stop_status(point):
@@ -172,6 +166,33 @@ def describe(point):
         )
         if s
     )
+
+
+def progress_instances(svc, catalog_id, zone):
+    """Use one revision snapshot for navigation, comparisons and source links."""
+    with svc.repo.transaction():
+        entries = {r["id"]: dict(r, sets=[], points=[]) for r in svc.recorded_exercises(catalog_id)}
+        records = svc._current_sets(exercise_ids=entries) if entries else []
+    slots, originals = defaultdict(list), {}
+    for row in with_work_positions(records):
+        if row.get("deleted_at"):
+            continue
+        entry = entries[row["session_exercise_id"]]
+        entry["sets"].append(row)
+        if row["completion_state"] not in ("completed", "aborted") or row["set_type"] != "work":
+            continue
+        point = work_point(row, zone)
+        point.update(at=instant(point["occurred_at"]) if point["occurred_at"] else None,
+                     exercise_position=entry["position"])
+        entry["points"].append(point)
+        slots[point["set_position"]].append(point)
+        originals[point["set_uuid"]] = point
+    for entry in entries.values():
+        points = entry["points"]
+        done = [p for p in points if p["completion_state"] == "completed"]
+        entry.update(completed=bool(done), done_at=max((p["at"] for p in done if p["at"]), default=None),
+                     last_at=max((p["at"] for p in points if p["at"]), default=None))
+    return list(entries.values()), slots, originals
 
 
 def progress_followups(points):

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import defaultdict
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -1265,57 +1267,41 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "add_exercise", "session_exercise", identity, payload, apply, event_id=event_id
         )
 
-    def _current_sets(self, *, session_id=None, exercise_id=None):
-        clause, key = (("session_id", session_id) if session_id is not None
-                       else ("session_exercise_id", exercise_id))
-        rows = [_decode(r) for r in self.conn.execute(
-            "SELECT s.*, EXISTS(SELECT 1 FROM training_session_exercise x WHERE x.id=s.session_exercise_id "
-            "AND x.user_id=s.user_id AND x.condition_json!=s.condition_json) OR "
-            "EXISTS(SELECT 1 FROM training_conflict c WHERE c.user_id=s.user_id "
-            "AND c.entity_type='set' AND c.entity_id=s.set_uuid AND c.resolved_by_event_id IS NULL) "
-            f"AS conflicted FROM strength_set s WHERE {clause}=? AND user_id=? ORDER BY set_number,id",
-            (key, self.user_id),
-        )]
-        for row in rows:
-            if not row["conflicted"]:
-                del row["conflicted"]  # Preserve the public raw set shape outside conflicts.
-        return rows
+    def _instances(self, key, *, session_id=None):
+        selector = "e.id" if session_id is None else "e.session_id"
+        groups = defaultdict(list)
+        sets = self._current_sets(session_id=session_id, exercise_id=key)
+        for row in sets:
+            groups[row["session_exercise_id"]].append(row)
+        items = []
+        for raw in self.conn.execute(
+            "SELECT e.*, (SELECT MAX(active) FROM exercise_catalog WHERE exercise_id=e.catalog_id) "
+            f"AS catalog_active FROM training_session_exercise e WHERE {selector}=? AND e.user_id=? ORDER BY position,id",
+            (session_id if session_id is not None else key, self.user_id),
+        ):
+            item = _decode(raw)
+            item["exercise"] = item.get("definition_snapshot") or self.get_exercise(
+                item["catalog_id"], item["definition_version"])
+            item["exercise"].setdefault("name", item["exercise"].get("name_zh", item["catalog_id"]))
+            item["catalog_active"] = bool(item["catalog_active"])
+            item["sets"] = groups[item["id"]]
+            items.append(item)
+        return items, sets
 
     def get_session_exercise(self, identity: str) -> dict:
-        item = _decode(
-            self.conn.execute(
-                "SELECT * FROM training_session_exercise WHERE id=? AND user_id=?",
-                (identity, self.user_id),
-            ).fetchone()
-        )
-        if item is None:
-            raise TrainingError("找不到此训练动作")
-        item["exercise"] = item.get("definition_snapshot") or self.get_exercise(
-            item["catalog_id"], item["definition_version"]
-        )
-        item["exercise"].setdefault("name", item["exercise"].get("name_zh", item["catalog_id"]))
-        item["catalog_active"] = bool(
-            self.conn.execute(
-                "SELECT MAX(active) FROM exercise_catalog WHERE exercise_id=?",
-                (item["catalog_id"],),
-            ).fetchone()[0]
-        )
-        item["sets"] = self._current_sets(exercise_id=identity)
-        return item
+        with self.repo.transaction() if not self.conn.in_transaction else nullcontext():
+            items, _ = self._instances(identity)
+            if not items:
+                raise TrainingError("找不到此训练动作")
+            return items[0]
 
     def get_session(self, session_id) -> dict:
-        item = self._session(session_id)
-        item["exercises"] = [
-            self.get_session_exercise(r["id"])
-            for r in self.conn.execute(
-                "SELECT id FROM training_session_exercise WHERE session_id=? AND user_id=? ORDER BY position,id",
-                (item["id"], self.user_id),
-            )
-        ]
-        item["sets"] = self._current_sets(session_id=item["id"])
-        summarize(item)
-        item["rest_timer"] = self.timer_status(item["id"])
-        return item
+        with self.repo.transaction() if not self.conn.in_transaction else nullcontext():
+            item = self._session(session_id)
+            item["exercises"], item["sets"] = self._instances(None, session_id=item["id"])
+            summarize(item)
+            item["rest_timer"] = self.timer_status(item["id"])
+            return item
 
     def _session_inventory_filter(self, include_deleted, active_only):
         sql, args = " FROM strength_session WHERE user_id=?", [self.user_id]

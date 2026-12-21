@@ -1,29 +1,10 @@
 """Separate per-record strategy calculations from a direct edit to a particular work set."""
 
-from collections import Counter
-
 from healthzip.science.contracts import canonical_hash, finite
 from healthzip.science.strength import _plan_equipment_steps
 
+from .positions import work_positions as work_positions
 from .semantics import numeric
-
-
-def work_positions(rows):
-    """Preserve holes and skipped work, discount only unambiguous non-work slots."""
-    from healthzip.workflows.longitudinal import with_work_positions
-
-    rows = [row for row in rows if not row.get("deleted_at")]
-    slots = Counter((row.get("session_exercise_id"), row.get("set_number")) for row in rows)
-    return {
-        row["set_uuid"]: position
-        for row in with_work_positions(rows)
-        if row.get("set_type") == "work"
-        and row.get("session_exercise_id")
-        and row.get("set_uuid")
-        and slots[row["session_exercise_id"], row.get("set_number")] == 1
-        and type(position := row.get("set_position", row.get("set_number"))) is int
-        and position > 0
-    }
 
 
 def option_plan(original, option, condition):

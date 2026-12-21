@@ -176,11 +176,8 @@ def _receive(svc, event, created, bound):
 
 
 def _current_set(svc, key):
-    row = svc.get_set(key)
-    row["conflicted"] = bool(svc.conn.execute(
-        "SELECT 1 FROM training_conflict WHERE user_id=? AND entity_id=? AND entity_type='set' "
-        "AND resolved_by_event_id IS NULL", (svc.user_id, row["set_uuid"] or str(row["id"])),
-    ).fetchone())
+    row, = svc._current_sets(row_id=svc.get_set(key)["id"])
+    row.setdefault("conflicted", False)
     return with_basis(svc, "set", row)
 
 

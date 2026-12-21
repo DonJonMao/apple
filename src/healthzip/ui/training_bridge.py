@@ -188,26 +188,17 @@ def _session(svc, identity):
     return session
 
 
-def _summary(svc, row, zone):
-    exercises = svc.conn.execute(
-        "SELECT definition_snapshot_json,condition_json FROM training_session_exercise "
-        "WHERE session_id=? AND user_id=? ORDER BY position,id", (row["id"], svc.user_id),
-    ).fetchall()
-    names, regions = [], []
-    for item in exercises:
-        definition = json.loads(item["definition_snapshot_json"] or "{}")
-        names.append(definition.get("name") or definition.get("name_zh") or "动作")
-        regions.extend(definition.get("display_regions", []))
-    count = svc.conn.execute(
-        "SELECT COUNT(*) FROM strength_set WHERE session_id=? AND user_id=? "
-        "AND deleted_at IS NULL AND completion_state='completed'", (row["id"], svc.user_id),
-    ).fetchone()[0]
-    return {**{key: row.get(key) for key in (
-        "id", "session_uuid", "name", "started_at", "ended_at", "session_status", "revision", "deleted_at",
-    )}, "date": session_day(row, zone), "completed_sets": 0 if row.get("deleted_at") else count,
-        "child_digest": svc.child_digest(row["id"]),
-        "exercise_count": len(exercises), "exercise_names": names,
-        "regions": list(dict.fromkeys(regions))}
+def _summaries(svc, rows, zone):
+    result = []
+    for row in svc.session_summaries(rows):
+        exercises = row["definitions"]
+        result.append({**{key: row.get(key) for key in (
+            "id", "session_uuid", "name", "started_at", "ended_at", "session_status", "revision",
+            "deleted_at", "completed_sets", "disputed_sets", "child_digest",
+        )}, "date": session_day(row, zone), "exercise_count": len(exercises),
+            "exercise_names": [e.get("name") or e.get("name_zh") or "动作" for e in exercises],
+            "regions": list(dict.fromkeys(region for e in exercises for region in e.get("display_regions", [])))})
+    return result
 
 
 def _calendar_rows(svc, month, timezone_name):
@@ -222,25 +213,14 @@ def _calendar_rows(svc, month, timezone_name):
         (svc.user_id, datetime.combine(first, datetime.min.time(), zone).isoformat(),
          datetime.combine(end, datetime.min.time(), zone).isoformat(), first.isoformat(), end.isoformat()),
     )
-    return [_summary(svc, row, zone) for row in map(dict, rows)
-            if (session_day(row, zone) or "").startswith(month + "-")]
+    return _summaries(svc, (row for row in map(dict, rows)
+                            if (session_day(row, zone) or "").startswith(month + "-")), zone)
 
 
 def _calendar_snapshot(svc, month, timezone_name):
     """A short WAL read snapshot; this never obtains a private-db write lock."""
-    owns_transaction = not svc.conn.in_transaction
-    if owns_transaction:
-        svc.conn.execute("BEGIN")
-    try:
-        version = svc.data_version()
-        rows = _calendar_rows(svc, month, timezone_name)
-        if owns_transaction:
-            svc.conn.commit()
-        return rows, version
-    except BaseException:
-        if owns_transaction:
-            svc.conn.rollback()
-        raise
+    with svc.repo.transaction():
+        return _calendar_rows(svc, month, timezone_name), svc.data_version()
 
 
 def calendar_sessions(svc, month, timezone_name="Asia/Shanghai"):
@@ -505,10 +485,12 @@ def _session_review_reading(repo, session, state):
 
     job = state.get("session_review_job_public") or {}
     projected = project(review)
-    disputed = {r[0] for r in repo.conn.execute(
-        "SELECT entity_id FROM training_conflict WHERE user_id=? AND entity_type='set' "
-        "AND resolved_by_event_id IS NULL", (session["user_id"],)
-    )}
+    cited = {point["set_uuid"] for action in (review or {}).get("actions", [])
+             for group in ("latest_work_completions", "last_work_actuals")
+             for point in (action.get("history") or {}).get(group, ()) if point.get("set_uuid")}
+    reader = TrainingService(repo, user_id=session["user_id"], initialize=False)
+    disputed = {r["set_uuid"] for r in reader._current_sets(set_ids=cited, summary=True)
+                if r.get("conflicted")} if cited else set()
     return {**saved, "review": projected, "historical_review": project(historical),
             "set_context": recording_context(session, review, disputed=disputed) if projected and projected["reading_permission"] == "permitted" else {},
             "job": job if job.get("session_id") == session["id"] else None}
@@ -577,7 +559,7 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
         "timezone": timezone_name, "timezone_name": timezone_name, "now": now.isoformat(),
         "today": today, "month": month, "selected_date": state["selected_date"],
         "calendar": state.get("calendar", []),
-        "active_sessions": [_summary(svc, row, zone) for row in svc.list_sessions(active_only=True)],
+        "active_sessions": _summaries(svc, svc.list_sessions(active_only=True), zone),
         "session": session, "templates": [{"id": item["id"], "name": item["name"]} for item in svc.list_templates()],
         "regions": state["regions"], "equipment_types": state["equipment_types"],
         "target_choices": {t["target_id"]: t["label_zh"] for t in muscle_target_registry()["entities"]},

@@ -15,12 +15,14 @@ from healthzip.db.temporal_schema import samples_as_of
 from healthzip.science import evaluate
 from healthzip.science.contracts import finite, instant
 from healthzip.science.observations import evaluate as evaluate_observation
+from healthzip.science.semantics import flatten_record
 from healthzip.science.state import (
     local_date_domain,
     mass_source_label,
     physiology_stream_key,
     stream_key,
 )
+from healthzip.science.strength import completed_work_parent_groups
 from healthzip.training.service import TrainingService
 
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
@@ -32,7 +34,7 @@ from .workouts import (
     workout_revisions_as_of,
 )
 
-SUMMARY_VERSION = "workspace-calendar-summary-3.6.0"
+SUMMARY_VERSION = "workspace-calendar-summary-3.7.0"
 _DOMAINS = {
     "总览": ("heart", "sleep", "workout", "body", "strength"),
     "心率": ("heart",), "体重": ("weight",), "有氧": ("cardio",),
@@ -255,20 +257,28 @@ def _workout_summary(records, output, start, end, visible_at, zone):
 
 
 def _strength_summary(rows, output, start, cutoff, zone):
-    valid = [row for row in rows if row.get("completion_state") == "completed" and not row.get("conflicted")
-             and not row.get("deleted_at") and not row.get("session_deleted_at")
-             and row.get("ended_at") and start <= instant(row["ended_at"]) < cutoff]
+    observed = [r for r in rows if r.get("completion_state") == "completed"
+                and not r.get("deleted_at") and not r.get("session_deleted_at")
+                and r.get("ended_at") and start <= instant(r["ended_at"]) < cutoff]
+    pending = {r["set_uuid"]: r["revision"] for r in observed if r.get("conflicted")}
+    if pending:
+        output["pending_sets"] = pending
+        output["limitations"].append(f"{len(pending)} 组待核，以下仅列已确认部分。")
+    valid = [r for r in observed if not r.get("conflicted")]
     if not valid:
         return
-    by_date = defaultdict(lambda: [0, 0])
+    parents = completed_work_parent_groups([flatten_record(row) for row in valid])
+    work = [dict(r, work_parent=key) for key, (_, segments) in parents.items() for r in segments]
+    by_date = defaultdict(int)
     for row in valid:
-        day = instant(row["ended_at"]).astimezone(zone).date().isoformat()
-        by_date[day][0] += 1
-        by_date[day][1] += row.get("set_type") == "work"
+        by_date[instant(row["ended_at"]).astimezone(zone).date().isoformat()] += 1
+    groups = defaultdict(set)
+    for row in work:
+        groups[instant(row["ended_at"]).astimezone(zone).date().isoformat()].add(row["work_parent"])
     dates = sorted(by_date)
     sessions = {row["session_id"] for row in valid}
     output["strength_daily"] = [
-        {"date": day, "completed_sets": by_date[day][0], "work_sets": by_date[day][1]} for day in dates
+        {"date": day, "completed_sets": by_date[day], "work_sets": len(groups[day])} for day in dates
     ]
     exercises = {row.get("session_exercise_id") for row in valid} - {None}
     candidates = sorted(f"strength_set:{row['set_uuid']}" for row in valid)
@@ -292,8 +302,8 @@ def _strength_summary(rows, output, start, cutoff, zone):
            "session_exercise_id", "按原动作实例计数，不合并同场重复动作。")
     append("已完成训练", "次", [r for r in valid if r.get("session_status") == "completed"],
            "session_id", "整场状态已结束且本期至少有一组实际完成。空会话与进行中训练不计为完成训练。")
-    append("已记录工作组", "组", [r for r in valid if r.get("set_type") == "work"],
-           "set_uuid", "仅已完成、明确标为工作组的实际记录，未知组类型不猜测为工作组。")
+    append("已记录工作组", "组", work, "work_parent",
+           "仅计有实绩的已完成工作组，分段归入同一父组，未知组类型不猜测为工作组。")
     output["conclusions"].append(f"力量训练：{len(dates)} 个日期记录了 {len(valid)} 个完成组，涉及 {len(sessions)} 场训练、{len(exercises)} 个动作实例；草稿、跳过与删除记录未计入。")
 
 
