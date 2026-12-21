@@ -128,6 +128,10 @@ def workout_inventory(repo, timezone_name="Asia/Shanghai"):
                           "statistic_end": item["statistic_end"],
                           "sum_value": item["sum_value"], "unit": item["statistic_unit"]})
     selected = visible_intervals(workouts.values(), repo.conn, include_pending=True)
+    for parent in selected:
+        for uid in parent.get("interval_members", {}):
+            if uid != parent["id"]:
+                stats[parent["id"]].extend(stats[uid])
     return _inventory(selected, stats, timezone_name, repo.path.resolve())
 
 

@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from healthzip.db.workspace import check_output
+from healthzip.importers.tabular import CSVImportError, csv_rows
 
 from .exchange_history import digest
 from .semantics import ACTUAL_FIELDS, TrainingError, json_text
@@ -216,27 +217,23 @@ def _decode_csv(records, sidecar):
 
 
 def _read_csv(text, sidecar):
-    reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
-    names = reader.fieldnames or []
-    if len(names) != len(set(names)):
-        raise TrainingError("CSV 存在重复列")
+    try:
+        rows, names = csv_rows(text)
+    except CSVImportError as exc:
+        raise TrainingError(str(exc)) from exc
     if "schema_version" not in names:
         if {"session_json", "instance_json", "manifest_json"}.intersection(names):
-            raise TrainingError("训练 CSV 缺少版本列")
-        rows = list(reader)
-        if any(None in row or None in row.values() for row in rows):
-            raise TrainingError("旧 CSV 含有缺列或额外列的记录")
-        return {"legacy_csv": True, "rows": rows, "columns": [k.strip() for k in names]}
+            raise TrainingError("训练 CSV 第1行缺少版本列")
+        return {"legacy_csv": True, "rows": rows, "columns": names}
     if not text.endswith("\n"):
         raise TrainingError("训练 CSV 末尾不完整，请等待写入完成或重新导出")
     groups = {}
-    for index, row in enumerate(reader, 2):
+    for index, row in enumerate(rows, 2):
         version = row["schema_version"]
         if version not in (LEGACY, VERSION):
             raise TrainingError(f"第{index}行版本不受支持")
         columns = set(_COLUMNS if version == LEGACY else _FIELDS)
-        if (set(names) not in (columns, columns - {"source_bases_json"})
-                or None in row or None in row.values()):
+        if set(names) not in (columns, columns - {"source_bases_json"}):
             raise TrainingError(f"第{index}行字段数不符、缺列或包含额外列")
         groups.setdefault(row.get("manifest_json"), []).append(row)
     if not groups:

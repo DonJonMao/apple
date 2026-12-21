@@ -18,17 +18,20 @@ def _id(*parts):
     return str(uuid5(NAMESPACE_URL, "healthzip-exchange:" + json_text(parts)))
 
 
-def record_legacy(svc, name, row):
+def record_legacy(svc, name, row, *, csv_line=False):
     # The repository checks the physical row and parent before this call.
     # Retain the first transport label when the same file is renamed.
-    key = "legacy:" + row["fingerprint"]
-    if _import_record(svc, key):
+    key = ("legacy:csv:" if csv_line else "legacy:") + row["fingerprint"]
+    if not csv_line and _import_record(svc, key):
         return
-    svc.conn.execute(
+    saved = svc.conn.execute(
         "INSERT INTO training_import_record(source_name,source_uuid,source_revision,"
         "payload_hash,local_uuid,local_revision,raw_json,imported_at) VALUES(?,?,NULL,?,?,0,?,?)",
-        (name, key, digest(row), key, json_text(row), timestamp()),
+        (name, key, digest(row), "legacy:" + row["matched"] if csv_line else key,
+         json_text(row), timestamp()),
     )
+    if saved.rowcount != 1:
+        raise TrainingError("旧组导入回执未保存，请核对原件")
 
 
 def _import_record(svc, key):
@@ -96,8 +99,11 @@ class _Sources:
         if verified:
             sync = {"applied_revision": revision, "applied_hash": value,
                     "applied_tip": tip, "tip": tip, "covered": list(ancestors.values())}
+            raw = {"sync": sync}
+            if key.startswith("session:"):
+                raw["record"] = {**payload, "feedback": row.get("feedback")}
             self.native[key] = {"local_revision": revision, "source_revision": revision,
-                                "payload_hash": value, "raw_json": json_text({"sync": sync})}
+                                "payload_hash": value, "raw_json": json_text(raw)}
 
 
 class _Revision:
@@ -126,6 +132,7 @@ class _Revision:
         self.base = self.previous["local_revision"] if self.previous else 0
         self.seen = self.previous["source_revision"] if self.previous else None
         prior = json.loads(self.previous["raw_json"]) if self.previous else {}
+        self.previous_record = prior.get("record")
         self.sync = prior.get("sync", {"applied_revision": self.seen})
         self.applied = self.sync["applied_revision"]
         self.covered = set(self.sync.get("covered", ()))

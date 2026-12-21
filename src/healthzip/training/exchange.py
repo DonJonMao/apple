@@ -13,6 +13,8 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+from healthzip.importers.csv_importers import import_strength_rows, preview_strength_rows
+
 from .exchange_codec import FORMAT, LEGACY, VERSION, publish, read_document, seal
 from .exchange_history import digest, source_bases
 from .exchange_receipts import (
@@ -25,7 +27,7 @@ from .exchange_receipts import (
 )
 from .ontology import validate_scoped_goals
 from .semantics import ACTUAL_FIELDS, TrainingError, json_text, timestamp
-from .service import TrainingService
+from .service import TrainingService, _session_snapshot, _SessionSnapshot
 
 
 def _payload(row):
@@ -222,7 +224,7 @@ def preview_import(path, *, repo=None) -> dict:
             "format": "legacy_csv",
             "target": _target(repo) if repo else None,
             "sha256": file_hash,
-            "rows": len(data["rows"]),
+            **preview_strength_rows(data["rows"], data["columns"], repo, file_hash),
             "columns": data["columns"],
             "load_basis": "unknown",
             "catalog_mapping": "unmapped",
@@ -472,7 +474,7 @@ def _include_native(bases, svc, session):
     entities = [session["session_uuid"], *(i["id"] for i in session["exercises"]),
                 *(r["set_uuid"] for r in session["sets"])]
     local = _source_bases(svc, [event for uid in entities for event in svc.audit_events(uid)])
-    bases.observe("session:" + session["session_uuid"], session, _session_values(session), local)
+    bases.observe("session:" + session["session_uuid"], session, _session_proof(session), local)
     for instance in session["exercises"]:
         bases.observe("exercise:" + instance["id"], instance, _exercise_values(instance), local)
         for row in instance["sets"]:
@@ -492,7 +494,7 @@ def _row_payload(svc, row):
 
 
 def _source_bases(svc, events):
-    return source_bases(events, session_payload=_session_values, exercise_payload=_exercise_values,
+    return source_bases(events, session_payload=_session_proof, exercise_payload=_exercise_values,
                         set_payload=lambda row: _row_payload(svc, row))
 
 
@@ -582,7 +584,47 @@ _SESSION_FIELDS = ("name", "notes", "session_status", "started_at", "ended_at", 
 
 
 def _session_values(row):
-    return {**{key: row.get(key) for key in _SESSION_FIELDS}, "feedback": row.get("feedback") or {}}
+    return {key: row[key] for key in _SESSION_FIELDS if key in row}
+
+
+def _session_proof(row):
+    """Preserve the 1.4 lineage hashes. This projection must never be used for edits."""
+    values = {key: row.get(key) for key in _SESSION_FIELDS}
+    if values["feedback"] is None:
+        values["feedback"] = {}
+    return values
+
+
+def _session_proposal(cursor, current, *, existing):
+    incoming = _session_values(cursor.raw["record"])
+    local = _session_values(current)
+    snapshot = cursor.raw["record"]["snapshot"]
+    proposed = {"fields": incoming, "snapshot": snapshot}
+    if not existing:
+        return proposed, True
+    if cursor.state in {"retry", "older"}:
+        proposed["fields"] = local
+        return proposed, _inherits(cursor, current)
+    prior = cursor.previous_record
+    if (not snapshot or not prior or not prior.get("snapshot", True)
+            or not cursor.permits_replacement()
+            or digest(_session_proof(prior)) != cursor.sync.get("applied_hash")):
+        return proposed, False
+    # Deletion is a separate command. Each copy has its own deletion time.
+    local["deleted_at"] = prior.get("deleted_at")
+    fields, conflicts = _session_snapshot(_session_values(prior), local, incoming)
+    proposed.update(fields=fields, disputed_paths=conflicts)
+    if conflicts:
+        proposed["source_fields"] = incoming
+    # Deleting/restoring is a decision about the entire parent and its contents.
+    visibility = bool(current["deleted_at"]) != bool(incoming["deleted_at"])
+    return proposed, not conflicts and (not visibility or cursor.base == current["revision"])
+
+
+def _session_changes(current, proposal):
+    changes = {key: value for key, value in proposal["fields"].items()
+               if key != "deleted_at" and json_text(current.get(key)) != json_text(value)}
+    return _SessionSnapshot(changes) if proposal.get("snapshot") else changes
 
 
 def _exercise_values(instance):
@@ -626,7 +668,7 @@ def _divergent_children(svc, name, current, exported, bases):
 def _apply_session_revision(svc, sid, payload, event_id, *, keep_both=False):
     current = svc._session(sid)
     incoming = payload["fields"]
-    if current.get("deleted_at") and not incoming["deleted_at"]:
+    if current.get("deleted_at") and incoming.get("deleted_at", current["deleted_at"]) is None:
         tombstone = svc.conn.execute(
             "SELECT event_id FROM training_event WHERE user_id=? AND entity_type='session' "
             "AND entity_id=? AND action='delete_session' AND status='applied' ORDER BY rowid DESC LIMIT 1",
@@ -643,48 +685,45 @@ def _apply_session_revision(svc, sid, payload, event_id, *, keep_both=False):
         _enclose(svc, current, incoming, event_id)
         _apply_structure(svc, current, proposal, keep_both=keep_both)
         current = svc._session(sid)
-    values = _session_values(current)
-    changes = {key: value for key, value in incoming.items()
-               if key != "deleted_at" and values[key] != value}
+    changes = _session_changes(current, payload)
     if changes:
         current = svc.update_session(sid, changes, base_revision=current["revision"],
                                      event_id=_id(event_id, "feedback"))
-    if incoming["deleted_at"] and not current.get("deleted_at"):
+    if incoming.get("deleted_at") and not current.get("deleted_at"):
         current = svc.delete_session(
             sid, base_revision=current["revision"],
             expected_children=payload.get("child_digest", svc.child_digest(current["id"])),
             event_id=_id(event_id, "delete"),
         )
+    if payload.get("snapshot") and (_session_changes(current, payload)
+                                    or bool(current["deleted_at"]) != bool(incoming["deleted_at"])):
+        raise TrainingError("训练修订结果与核对过的快照不一致，本场未导入")
     if proposal:
         key = "session:" + sid
-        cursor = _Revision(svc, proposal["source"], key, proposal["session"], incoming,
+        exported = proposal["session"]
+        cursor = _Revision(svc, proposal["source"], key,
+                           {**exported, "snapshot": payload.get("snapshot", False)}, _session_proof(exported),
                            _Sources(proposal["bases"], origin=proposal["session"].get("exchange_origin", {})))
         cursor.save(current)
     return current
 
 
-def _import_parent(svc, cursor, exported, existing, result, bases):
+def _import_parent(svc, cursor, exported, existing, result, bases, proposal, aligned):
     if cursor.state in {"older", "retry", "pending"}:
         result["conflicted"] += int(cursor.state == "pending")
         return False
     sid = exported["session_uuid"]
     current = svc.get_session(sid)
-    incoming = _session_values(exported)
-    deleting = bool(incoming["deleted_at"] and not current.get("deleted_at"))
-    restoring = bool(current.get("deleted_at") and not incoming["deleted_at"])
+    incoming = proposal["fields"]
+    deleting = bool(incoming.get("deleted_at") and not current.get("deleted_at"))
+    restoring = bool(current.get("deleted_at") and incoming.get("deleted_at", True) is None)
     divergent = _divergent_children(svc, cursor.name, current, exported, bases) if deleting and existing else []
-    payload = {"fields": incoming, "divergent_children": divergent}
-    aligned = not existing or (
-        (not cursor.previous and _session_values(current) == incoming)
-        or cursor.base == current["revision"]
-    )
-    replacing = _session_values(current) != incoming
-    authorized = cursor.permits_replacement()
-    if aligned and not replacing and cursor.state != "collision" and (
-        not authorized or (existing and not cursor.previous)
-    ):
+    payload = {**proposal, "divergent_children": divergent}
+    if (not aligned and not divergent and not deleting and not restoring
+            and not _session_changes(current, payload) and cursor.state != "collision"
+            and (not cursor.previous or cursor.base == current["revision"])):
         return False
-    if divergent or not aligned or not authorized:
+    if divergent or not aligned:
         # Register at most one pending parent. A child dispute permits review
         # of the tombstone, but the service still blocks the actual deletion.
         if deleting and "session" in svc._session_disputes(current).values():
@@ -697,6 +736,8 @@ def _import_parent(svc, cursor, exported, existing, result, bases):
         result["conflicted"] += 1
     else:
         changed = _apply_session_revision(svc, sid, payload, cursor.event_id)
+        result["sessions_updated"] += int(bool(existing) and changed["revision"] != current["revision"]
+                                          and not deleting and not restoring)
         result["sessions_deleted"] += int(deleting)
         result["sessions_restored"] += int(restoring)
     cursor.save(changed)
@@ -816,7 +857,7 @@ def _review_parallel_sets(svc, pairs, result):
             result["conflicted"] += 1
 
 
-def _review_structure(svc, session, exported, parent, bases, catalog, result):
+def _review_structure(svc, session, exported, parent, bases, catalog, result, proposal, aligned):
     """Plan an entire graph edit against the *pre-import* ledger under the writer lock.
 
     Standalone changes to an existing set keep their normal per-record review.
@@ -835,7 +876,7 @@ def _review_structure(svc, session, exported, parent, bases, catalog, result):
         return False
     if structural and session.get("deleted_at") and parent.state in {"older", "retry"}:
         raise TrainingError("训练已删除，旧文件不能修改隐藏的组，请核对来源")
-    needs_review = not _inherits(parent, session)
+    needs_review = not aligned
     # A source file may independently change several groups. If some would
     # apply while others need a decision, freeze one graph before any write.
     edits = set()
@@ -880,7 +921,7 @@ def _review_structure(svc, session, exported, parent, bases, catalog, result):
         result["duplicate"] += len(identities) - len(incoming) - 1
         return True
     if not prior:
-        proposal = {"fields": _session_values(exported), "child_digest": session["child_digest"],
+        proposal = {**proposal, "child_digest": session["child_digest"],
                     "source_structure": {"session": exported, "bases": evidence,
                                          "catalog": catalog, "source": parent.name}}
         if review := _branch_review(session, exported):
@@ -1183,15 +1224,16 @@ def _plan(svc, exported):
 
 
 def import_training(repo, path, *, source_name="training_file", preview=None,
-                    verified_legacy_source=False) -> dict:
+                    verified_legacy_source=False, legacy_choices=None) -> dict:
     data = _read(path)
     if preview is not None and (preview["sha256"] != data["_sha256"] or preview.get("target") != _target(repo)):
         raise TrainingError("文件已改变，请重新预览")
     if data.get("legacy_csv"):
-        from healthzip.importers.csv_importers import import_strength_rows
-
-        return {"format": "legacy_csv", **import_strength_rows(data["rows"], data["columns"], repo),
-                "load_basis": "unknown"}
+        result = import_strength_rows(data["rows"], data["columns"], repo, sha256=data["_sha256"],
+                                      preview=preview, choices=legacy_choices)
+        return {"format": "legacy_csv", **result, "load_basis": "unknown"}
+    if legacy_choices is not None:
+        raise TrainingError("按行核对仅适用于无修订的旧 CSV")
     svc = TrainingService(repo)
     result = {
         "new": 0,
@@ -1201,6 +1243,7 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
         "restored": 0,
         "sessions_deleted": 0,
         "sessions_restored": 0,
+        "sessions_updated": 0,
         "conflicted": 0,
         "invalid": 0,
         "errors": [],
@@ -1310,27 +1353,28 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
                     )
                 fields = _session_values(exported)
                 key = "session:" + identity
+                snapshot = data["schema_version"] == VERSION and len(fields) == len(_SESSION_FIELDS)
                 parent = _Revision(svc, source_name, key,
-                                   {**fields, "revision": exported.get("revision"),
-                                    "source_bases": exported.get("source_bases")}, fields, bases)
+                                   {**fields, "revision": exported.get("revision"), "snapshot": snapshot,
+                                    "source_bases": exported.get("source_bases")}, _session_proof(fields), bases)
+                proposal, aligned = _session_proposal(parent, session, existing=existing)
                 # For a known session, a deletion is one parent operation.
                 # Its children are evidence, never writes that can advance the
                 # cursor before validation, including during a retry.
-                if existing and fields["deleted_at"]:
-                    _import_parent(svc, parent, exported, existing, result, bases)
+                if existing and fields.get("deleted_at"):
+                    _import_parent(svc, parent, exported, existing, result, bases, proposal, aligned)
                     continue
                 if existing:
-                    if _review_structure(svc, session, exported, parent, bases, catalog, result):
+                    if _review_structure(svc, session, exported, parent, bases, catalog, result, proposal, aligned):
                         continue
                     _catalog(svc, catalog)
                 # Expand before accepting a backfill. Contract only after its
                 # sets move inside. Both directions use the same transaction.
                 parent_first = session.get("deleted_at")
-                if existing and not parent_first and parent.state == "changed" and _inherits(parent, session):
-                    session = _enclose(svc, session, fields, parent.event_id)
-                    parent.base = session["revision"]
+                if existing and not parent_first and parent.state == "changed" and aligned:
+                    session = _enclose(svc, session, proposal["fields"], parent.event_id)
                 if parent_first:
-                    if not _import_parent(svc, parent, exported, existing, result, bases):
+                    if not _import_parent(svc, parent, exported, existing, result, bases, proposal, aligned):
                         if parent.state in {"older", "retry"}:
                             raise TrainingError("训练已删除，旧文件不能修改隐藏的组，请核对来源")
                         continue
@@ -1339,7 +1383,7 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
                 _import_children(svc, session, exported, source_name, bases, events_by_entity, result)
                 _review_parallel_sets(svc, parallel, result)
                 if not parent_first:
-                    _import_parent(svc, parent, exported, existing, result, bases)
+                    _import_parent(svc, parent, exported, existing, result, bases, proposal, aligned)
                 _validate_structure(svc.get_session(identity), _Sources({}))
         except (TrainingError, ValueError, KeyError, TypeError, AttributeError) as exc:
             result.update(before_counts)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from itertools import groupby
 from math import isclose
 
@@ -15,8 +16,8 @@ from healthzip.db.apple_history import (
     semantic_metadata,
     uuid_weight_collisions,
 )
-from healthzip.db.source_writes import update_apple_workout
-from healthzip.db.temporal_schema import _revision_triggers
+from healthzip.db.source_writes import can_observe, update_apple_workout
+from healthzip.db.temporal_schema import _revision_triggers, samples_as_of
 from healthzip.normalize import normalize_value, parse_number, stable_fingerprint
 
 
@@ -72,11 +73,15 @@ def _state(row):
     return json.loads(row["apple_energy_json"])
 
 
-def _write(conn, workout_id, variants, selected, reason):
+def _energy_projection(variants, selected, reason):
     chosen = next((entry for entry in variants if entry["key"] == selected), {})
     state = {"variants": variants, "selection": selected, "reason": reason}
-    update_apple_workout(conn, workout_id, energy_value=chosen.get("value"), energy_unit=chosen.get("unit"),
-                         apple_energy_json=json.dumps(state, ensure_ascii=False))
+    return dict(energy_value=chosen.get("value"), energy_unit=chosen.get("unit"),
+                apple_energy_json=json.dumps(state, ensure_ascii=False))
+
+
+def _write(conn, workout_id, variants, selected, reason):
+    update_apple_workout(conn, workout_id, **_energy_projection(variants, selected, reason))
 
 
 def _same_energy(a, b):
@@ -112,11 +117,14 @@ def eligible_energy_statistic(workout, kcal, *, whole):
     )
 
 
-def _observe(conn, original, arrival, batch):
-    return _observe_variant(conn, original, _variant(arrival, batch))
-
-
 def _observe_variant(conn, original, variant):
+    if change := _energy_update(original, variant):
+        values, reason = change
+        update_apple_workout(conn, original["id"], observed=True, **values)
+        return reason
+
+
+def _energy_update(original, variant):
     if not variant:
         return
     state = _state(original)
@@ -144,14 +152,12 @@ def _observe_variant(conn, original, variant):
         ):
             reason, selected = "pending", None
         entry.setdefault("observations", []).append(variant)
-        _write(conn, original["id"], variants, selected, reason)
-        return "pending" if reason == "pending" else "equivalent"
+        result = "pending" if reason == "pending" else "equivalent"
+        return _energy_projection(variants, selected, reason), result
     variants.append(variant)
     if len(variants) == 1 and variant["kcal"] is not None:
-        _write(conn, original["id"], variants, variant["key"], "backfilled")
-        return "backfilled"
-    _write(conn, original["id"], variants, None, "pending")
-    return "pending"
+        return _energy_projection(variants, variant["key"], "backfilled"), "backfilled"
+    return _energy_projection(variants, None, "pending"), "pending"
 
 
 def _confident_identity(row):
@@ -184,27 +190,22 @@ def insert_apple_workout(repo, batch, data):
         """SELECT * FROM workout WHERE source_kind='apple_zip' AND logical_key=?""",
         (data["logical_key"],),
     )
-    # Repacked archives may carry a pre-upgrade fingerprint. Keep children
-    # attached to the rejected original rather than creating a new candidate.
-    for archived in records:
-        if (archived["record_status"] in ("superseded", "pending_review")
-                and _header(archived) == _header(data)
-                and archived["source_version"] == data["source_version"]
-                and workout_identity(archived) == identity):
-            return archived["id"], False, None
-    candidates = [r for r in records if r["record_status"] == "active"]
-    matches = [c for c in candidates if identity == workout_identity(c)]
-    if not matches:
-        matches = [
-            c
-            for c in candidates
-            if measures.compatible(measures.trusted_id(c), measures.trusted_id(data))
-        ]
-    if len(matches) == 1:
-        candidate = matches[0]
+    # This is a storage key, not an identity decision. Measurements on an
+    # identical header still belong together after the interval was retired.
+    # Keep partial and complete identifiers on distinct source rows.
+    matches = [r for r in records if workout_identity(r) == identity]
+    candidates = []
+    for row in matches:
+        if can_observe(row):
+            candidates.append(row)
+        elif _header(row) == _header(data) and row["source_version"] == data["source_version"]:
+            # Equivalent repacks cannot revive a manually rejected original.
+            return row["id"], False, None
+    if len(candidates) == 1:
+        candidate = candidates[0]
         original = dict(candidate)
         measures.link_ids(repo.conn, original, data, batch)
-        change = _observe(repo.conn, original, data, batch)
+        change = _observe_variant(repo.conn, original, _variant(data, batch))
         updated = measures.observe_fields(repo.conn, original, data, batch, data["statistics"])
         if updated == "pending" and data["energy_value"] is not None:
             updated = "measurement_updated"
@@ -219,13 +220,11 @@ def insert_apple_workout(repo, batch, data):
             # A matching but incomplete physical description is reviewable.
             # Never split it purely because a calorie value changed.
             update_apple_workout(repo.conn, candidate["id"], suspected_duplicate=1)
-        if "original_timestamps" not in _metadata(original):
+        if candidate["record_status"] == "active" and "original_timestamps" not in _metadata(original):
             update_apple_workout(repo.conn, original["id"], metadata_json=data["metadata_json"])
         return original["id"], False, change
-    if candidates and (
-        len(matches) > 1
-        or not measures.trusted_id(data)
-        or any(not measures.trusted_id(c) for c in candidates)
+    if records and (
+        not measures.trusted_id(data) or any(not measures.trusted_id(c) for c in records)
     ):
         data = {**data, "suspected_duplicate": 1}
     workout_id, inserted = repo.insert_workout(batch, data)
@@ -239,6 +238,37 @@ def insert_apple_workout(repo, batch, data):
         if updated in ("pending", "measurement_pending"):
             return workout_id, True, updated
     return workout_id, inserted, None
+
+
+def project_aliases(anchor, peers):
+    """Read-only union for aliases of one interval. Never contaminate the raw
+    fields of either source if later evidence makes an alias ambiguous.
+    """
+    merged = dict(anchor)
+    state = measures.recorded_fields(anchor)
+    for row in peers:
+        if row["id"] == anchor["id"]:
+            continue
+        measures.combine_fields(state, row)
+        variants = _state(row).get("variants") or [_variant(row, row["import_batch_id"])]
+        for variant in variants:
+            if not variant:
+                continue
+            for entry in (variant, *variant.get("observations", [])):
+                if change := _energy_update(merged, {k: v for k, v in entry.items() if k != "observations"}):
+                    merged.update(change[0])
+    energy = _state(merged)
+    evidence = json.loads(anchor["apple_identity_json"] or "{}")
+    for name, selection in evidence.get("alias_choices", {}).items():
+        group = energy if name == "energy" else state.get(name, {})
+        if selection["basis"] == stable_fingerprint(group):
+            group.update(reason="confirmed", selection=selection["key"])
+    if energy:
+        merged.update(_energy_projection(energy["variants"], energy["selection"], energy["reason"]))
+    merged.update(measures.projection(state))
+    merged["interval_members"] = {r["id"]: (r["record_status"], json.loads(
+        r["apple_identity_json"] or "{}").get("interval_retired", {})) for r in peers}
+    return merged
 
 
 def energy_review(row, *, workspace=None, read_only=False):
@@ -257,7 +287,7 @@ def energy_review(row, *, workspace=None, read_only=False):
                 row["id"],
                 row["fingerprint"],
                 row["source_revision_id"] if "source_revision_id" in row.keys() else None,
-                state,
+                state, row.get("review_members"),
             ]
         )
     )
@@ -274,25 +304,35 @@ def resolve_measurement(repo, workout_id, name, token, choice, *, read_only=Fals
             "read_only_energy_review" if name == "energy" else "read_only_measurement_review"
         )
     with repo.transaction(immediate=True) as conn:
-        row = repo.one(
-            """SELECT w.*, (SELECT max(revision_id) FROM source_revision
-                       WHERE table_name='workout' AND record_id=w.id) AS source_revision_id
-                   FROM workout w WHERE id=? AND source_kind='apple_zip'
-                      AND record_status='active'""",
-            (workout_id,),
-        )
-        if name != "energy":
-            if not row or name not in ("duration", "distance"):
-                raise ValueError("invalid_measurement")
-            return measures.resolve_field(conn, row, repo.path.resolve(), name, token, choice)
-        review = energy_review(dict(row), workspace=repo.path.resolve()) if row else None
+        # Read all published peers in the write transaction before checking
+        # the target. The original address can now be retired or ambiguous.
+        rows = samples_as_of(repo, datetime.now(timezone.utc).isoformat(), "workout", include_revision_ids=True)
+        row = next((w for w in rows if w["id"] == workout_id and w["source_kind"] == "apple_zip"), None)
+        if name not in ("duration", "distance", "energy"):
+            raise ValueError("invalid_measurement")
+        if name == "energy":
+            review = energy_review(row, workspace=repo.path.resolve()) if row else None
+            if review:
+                name = review.get("field", name)
+        else:
+            review = measures.review(row, name, repo.path.resolve(), False) if row else None
+        kind = "energy" if name in ("active", "energy") else "measurement"
         if not token or not review or review["token"] != token:
-            raise ValueError("stale_energy_review")
-        if review.get("field") == "active":
-            return measures.resolve_field(conn, row, repo.path.resolve(), "active", token, choice)
-        if not any(v["key"] == choice and v["kcal"] is not None for v in review["variants"]):
-            raise ValueError("invalid_energy_choice")
-        _write(conn, workout_id, review["variants"], choice, "confirmed")
+            raise ValueError(f"stale_{kind}_review")
+        field = "kcal" if name == "energy" else "normalized"
+        if not any(v["key"] == choice and v[field] is not None for v in review["variants"]):
+            raise ValueError(f"invalid_{kind}_choice")
+        state = measures.fields(row)
+        if "interval_members" in row:
+            group = _state(row) if name == "energy" else state[name]
+            evidence = json.loads(row["apple_identity_json"] or "{}")
+            evidence.setdefault("alias_choices", {})[name] = dict(basis=stable_fingerprint(group), key=choice)
+            update_apple_workout(conn, workout_id, apple_identity_json=json.dumps(evidence))
+        elif name == "energy":
+            _write(conn, workout_id, review["variants"], choice, "confirmed")
+        else:
+            state[name].update(reason="confirmed", selection=choice)
+            update_apple_workout(conn, workout_id, **measures.projection(state))
 
 
 def _merge_children(conn, old, target):
@@ -394,19 +434,12 @@ def workout_groups(conn):
 
 
 def _leaders(members):
-    """Match partial identifiers only when they map to one unambiguous pair."""
-    known = {pair for r in members if (pair := measures.trusted_id(r)) and all(pair)}
+    """Only fold identical storage keys. Readers resolve partial identifiers."""
     leaders = {}
     for row in members:
         target = row["id"]
         if _confident_identity(row):
-            key = workout_identity(row)
-            pair = measures.trusted_id(row)
-            if pair and not all(pair):
-                matches = [p for p in known if measures.compatible(pair, p)]
-                if len(matches) == 1:
-                    key = (row["logical_key"], matches[0])
-            target = leaders.setdefault(key, target)
+            target = leaders.setdefault(workout_identity(row), target)
         yield row, target
 
 

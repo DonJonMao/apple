@@ -7,6 +7,7 @@ conversion identifies a choice. Only the projection used by SQLite is REAL.
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from decimal import Decimal, DecimalException, localcontext
 
 from healthzip.db.apple_history import _entries
@@ -101,6 +102,29 @@ def compatible(a, b):
     )
 
 
+def identity_groups(rows):
+    """A partial identifier may extend one complete pair, never join two pairs."""
+    pairs = {pair for r in rows if (pair := trusted_id(r)) and all(pair)}
+    groups = defaultdict(list)
+    for row in rows:
+        pair = trusted_id(row)
+        if pair and not all(pair):
+            options = [p for p in pairs if compatible(pair, p)]
+            if len(options) > 1:
+                yield [row], "ambiguous_workout_identifier"
+                continue
+            if options:
+                pair = options[0]
+        groups[pair].append(row)
+    for pair, members in groups.items():
+        if not pair and len({r["logical_key"] for r in members}) == 1:
+            # A record without a source cannot authorize a merge of measurements.
+            for row in members:
+                yield [row], None
+        else:
+            yield members, None
+
+
 def link_ids(conn, row, incoming, batch):
     prior, current = trusted_id(row), trusted_id(incoming)
     if compatible(prior, current):
@@ -116,9 +140,10 @@ def link_ids(conn, row, incoming, batch):
             version = _entries(incoming).get(key)
             versions = saved.get("versions", [])
             if version != _entries(row).get(key) and all(v["value"] != version for v in versions):
-                linked["versions"] = [*versions, {"value": version, "batch": batch}]
+                linked["versions"] = [*versions, {"value": version, "batch": batch, "ids": current}]
         if linked != saved:
-            update_apple_workout(conn, row["id"], apple_identity_json=json.dumps(dict(linked, ids=merged)))
+            update_apple_workout(conn, row["id"], observed=True,
+                                 apple_identity_json=json.dumps(dict(linked, ids=merged)))
 
 
 def _raw_dimensions(row):
@@ -193,12 +218,27 @@ def _selected(state, name):
     return next((v for v in group.get("variants", []) if v["key"] == group["selection"]), {})
 
 
-def _persist(conn, row, state):
+def projection(state):
     distance = parse_number(_selected(state, "distance").get("normalized"))
     duration = parse_number(_selected(state, "duration").get("normalized"))
-    update_apple_workout(conn, row["id"], apple_fields_json=json.dumps(state, ensure_ascii=False),
-                         duration_seconds=duration, distance_value=distance,
-                         distance_unit="m" if distance is not None else None)
+    return dict(apple_fields_json=json.dumps(state, ensure_ascii=False), duration_seconds=duration,
+                distance_value=distance, distance_unit="m" if distance is not None else None)
+
+
+def recorded_fields(row):
+    state = fields(row)
+    if not state:
+        version = _entries(row).get("HKMetadataKeySyncVersion") if trusted_id(row) else None
+        for name, (raw, unit, exact) in _raw_dimensions(row).items():
+            _add(state, name, raw, unit, exact, version, row["import_batch_id"])
+    return state
+
+
+def combine_fields(state, row):
+    for name, group in recorded_fields(row).items():
+        for variant in group["variants"]:
+            for v in (variant, *variant.get("observations", [])):
+                _add(state, name, v["raw"], v["unit"], variant["normalized"], v["version"], v["batch"])
 
 
 def observe_fields(conn, row, arrival, batch, statistics, *, legacy=False):
@@ -207,11 +247,7 @@ def observe_fields(conn, row, arrival, batch, statistics, *, legacy=False):
     Legacy child rows have neither a batch nor a version. Do not attribute
     them to the parent header's original batch during an upgrade.
     """
-    state = fields(row)
-    if not state:
-        initial_version = _entries(row).get("HKMetadataKeySyncVersion") if trusted_id(row) else None
-        for name, (raw, unit, exact) in _raw_dimensions(row).items():
-            _add(state, name, raw, unit, exact, initial_version, row["import_batch_id"])
+    state = recorded_fields(row)
     version = _entries(arrival).get("HKMetadataKeySyncVersion") if trusted_id(arrival) else None
     for name, (raw, unit, exact) in _raw_dimensions(arrival).items():
         _add(state, name, raw, unit, exact, version, batch)
@@ -256,7 +292,7 @@ def observe_fields(conn, row, arrival, batch, statistics, *, legacy=False):
         and (row["distance_value"] is None or row["distance_unit"] == "m")
     ):
         return None
-    _persist(conn, row, state)
+    update_apple_workout(conn, row["id"], observed=True, **projection(state))
     if state.get("active", {}).get("reason") == "pending" and row["energy_value"] is None:
         return "pending"
     if any(v["reason"] == "pending" for k, v in state.items() if k != "active"):
@@ -271,7 +307,8 @@ def review(row, name, workspace, read_only):
     token = None
     if not read_only and trusted_id(row):
         token = stable_fingerprint(
-            [str(workspace), row["id"], row["fingerprint"], row["source_revision_id"], name, group]
+            [str(workspace), row["id"], row["fingerprint"], row["source_revision_id"], name, group,
+             row.get("review_members")]
         )
     return {"token": token, "field": name, "variants": group["variants"]}
 
@@ -280,19 +317,6 @@ def reviews(row, workspace, read_only=False):
     return [
         r for name in ("distance", "duration") if (r := review(row, name, workspace, read_only))
     ]
-
-
-def resolve_field(conn, row, workspace, name, token, choice):
-    current = review(row, name, workspace, False)
-    if not token or not current or token != current["token"]:
-        raise ValueError("stale_energy_review" if name == "active" else "stale_measurement_review")
-    if not any(v["key"] == choice and v["normalized"] is not None for v in current["variants"]):
-        raise ValueError(
-            "invalid_energy_choice" if name == "active" else "invalid_measurement_choice"
-        )
-    state = fields(row)
-    state[name].update(reason="confirmed", selection=choice)
-    _persist(conn, row, state)
 
 
 def statistic_decision(row):

@@ -136,17 +136,12 @@ def _proposed_fields(svc, current, proposed, row, dependencies, now):
         if (current["revision"] != row["current_revision"]
                 or svc.child_digest(current["id"]) != proposed["child_digest"]):
             raise TrainingError("场次或子项已变化，请保留本地并重新核对")
-        from .service import _merge_feedback
+        from .exchange import _session_changes
 
-        fields = dict(proposed["fields"])
-        if proposed.get("source_structure") or fields.get("deleted_at"):
+        if proposed.get("source_structure") or proposed["fields"].get("deleted_at"):
             svc._check_session_conflicts(current, preview=disputes)
-        else:
-            svc._check_session_change(current, fields, preview=disputes)
-        fields["feedback"] = _merge_feedback(current.get("feedback"), fields["feedback"])
-        if fields.get("started_at"):
-            fields["session_date"] = fields["started_at"][:10]
-        return fields
+        fields = svc._session_fields(current, _session_changes(current, proposed), preview=disputes)
+        return {**fields, "deleted_at": proposed["fields"].get("deleted_at", current["deleted_at"])}
     if action == "import_set_revision":
         if current["condition"] != proposed["condition"]:
             raise TrainingError("单组修订不能更改整项动作的测量条件，请核对完整场次")
@@ -228,7 +223,8 @@ def _preview_changes(svc, row, current, proposed, dependencies):
     if structure.get("branch_review"):
         related.append(structure["branch_review"])
     differences = {k: [before.get(k), v] for k, v in candidate.items()
-                   if not k.endswith("_json") and k != "deleted_at" and before.get(k) != v}
+                   if not k.endswith("_json") and k != "deleted_at" and
+                   (before.get(k) != v or (k == "feedback" and _digest(before.get(k)) != _digest(v)))}
     if action == "review_concurrent_set":
         peers = [{k: group.get(k) for k in ("set_uuid", "revision", "set_number", "reps", "load_value", "load_unit",
                                              "started_at", "ended_at", "deleted_at")}

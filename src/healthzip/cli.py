@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from typing import Any, List, Optional
 
 from healthzip.ai import explain_analysis
@@ -105,6 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("path")
     s.add_argument("--preview", action="store_true")
     s.add_argument("--confirm-preview", help="核对 --preview 列出的原组和当前工作区后填入核对码")
+    s.add_argument("--legacy-choices", help='配合 --confirm-preview 按行核对，例如 {"2":"new","3":"原组指纹"}')
     s.add_argument("--verified-legacy-source", action="store_true",
                    help="已核实旧 CSV 原库无未决冲突且各组口径一致，须配合 --confirm-preview")
     s.add_argument("--source", default="training_file")
@@ -113,6 +115,16 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--session", action="append", help="可重复指定会话ID；省略则全部")
     s.add_argument("--format", choices=["json", "csv"])
     return p
+
+
+def _csv_status(result):
+    if result.get("invalid"):
+        print(result["errors"], file=sys.stderr)
+        return 1
+    if result.get("pending") and "inserted" in result:
+        print("有未写入的待核记录，请用 training-import --preview 逐行核对", file=sys.stderr)
+        return 1
+    return 0
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -150,8 +162,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 preview = preview_import(args.path, repo=reader)
                 _dump({**preview, "confirm_preview": import_review_code(preview)})
         else:
-            _dump(preview_import(args.path))
-        return 0
+            preview = preview_import(args.path)
+            _dump(preview)
+        return _csv_status(preview)
     state = workspace.open_target(args.db_path, create=args.db_path is not None)
     args.db_path = state["path"]
     args.activation = state["activation_id"]
@@ -197,8 +210,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                 reviewed = preview_import(args.path, repo=repo)
                 if import_review_code(reviewed) != args.confirm_preview:
                     raise ValueError("导入核对码已失效，请重新预览")
-            _dump(import_training(repo, args.path, source_name=args.source, preview=reviewed,
-                                  verified_legacy_source=args.verified_legacy_source))
+            result = import_training(repo, args.path, source_name=args.source, preview=reviewed,
+                                     verified_legacy_source=args.verified_legacy_source,
+                                     legacy_choices=json.loads(args.legacy_choices) if args.legacy_choices else None)
+            _dump(result)
+            if result.get("format") == "legacy_csv":
+                return _csv_status(result)
         elif args.command == "training-export-all":
             from healthzip.training.exchange import export_training
             summary = {}
@@ -236,7 +253,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 explain_analysis({"metrics": result["v13"]["metrics"]}, question=args.question, allow_network=args.allow_network)
             )
         elif args.command == "import-strength":
-            _dump(import_strength_csv(args.csv_path, repo))
+            result = import_strength_csv(args.csv_path, repo)
+            _dump(result)
+            return _csv_status(result)
         elif args.command == "import-nutrition":
             _dump(import_nutrition_csv(args.csv_path, repo))
         elif args.command == "import-measurements":

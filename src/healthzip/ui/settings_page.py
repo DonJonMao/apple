@@ -330,12 +330,16 @@ def _review_intervals():
             if review["reason"] == "ambiguous_workout_device":
                 ids = "、".join(map(str, review["pending"]))
                 st.warning(f"记录 {ids} 缺少设备，未计入。请核对其对应的设备记录，其他设备仍独立计入。")
+            elif review["reason"] == "ambiguous_workout_identifier":
+                ids = "、".join(map(str, review["pending"]))
+                st.warning(f"记录 {ids} 的标识可对应多场运动，未计入。请核对对应记录，其他场次仍独立计入。")
             else:
                 st.warning(f"同一运动标识的{reason}。请对照原件核对后选择计入的场次，其余版本保留供复核。")
             labels = {}
             for row in review["rows"]:
                 labels[row["id"]] = (
                     f"记录 {row['id']} · {row['source_name'] or '来源未注明'} · {row['device'] or '设备未注明'}"
+                    f" · {row['source_record_id'] or '未注明 UUID'}"
                     f" · {row['start_utc']} 至 {row['end_utc']} · {row['activity_type']}"
                     f" · {row['energy_value'] if row['energy_value'] is not None else '能量未定'} {row['energy_unit'] or ''}"
                 )

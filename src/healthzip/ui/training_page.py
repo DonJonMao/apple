@@ -1336,7 +1336,12 @@ def _instance_controls(svc, instance):
 
 
 def _exchange(svc):
-    from healthzip.training.exchange import export_training, import_training, preview_import
+    from healthzip.training.exchange import (
+        export_training,
+        import_review_code,
+        import_training,
+        preview_import,
+    )
 
     with st.expander("训练 CSV / JSON 导入导出"):
         st.caption(
@@ -1357,15 +1362,28 @@ def _exchange(svc):
             if result.get("sample_rows"):
                 st.dataframe(result["sample_rows"], hide_index=True, use_container_width=True)
             verified = False
+            choices = {}
+            if result.get("pending"):
+                st.warning("同日同动作已有旧记录，无法仅凭数值判断是否同组。请核对原行和历史组，未选行不导入。")
+                code = import_review_code(result)
+                for item in result["plan"]:
+                    if item["status"] == "pending":
+                        line = item["line"]
+                        labels = {"": "保留待核", "new": "另存新组", **{
+                            x["fingerprint"]: f"同一组，保留原组 {x['id']}（修订 {x['revision']}）"
+                            for x in item["candidates"] if x["fingerprint"]
+                        }}
+                        choice = st.selectbox(f"第 {line} 行", list(labels), format_func=labels.get,
+                                              key=f"legacy_row_{code}_{line}")
+                        if choice:
+                            choices[str(line)] = choice
             if result.get("requires_legacy_review"):
-                from healthzip.training.exchange import import_review_code
-
                 verified = st.checkbox("已在原库逐组核实口径一致、没有未决冲突",
                                        key="legacy_origin_" + import_review_code(result))
             if st.button("按此预览导入到本机", key="training_import_apply",
                          disabled=bool(result.get("requires_legacy_review") and not verified)):
                 imported = _act(import_training, svc.repo, path, preview=result,
-                                verified_legacy_source=verified)
+                                verified_legacy_source=verified, legacy_choices=choices or None)
                 if imported is not None:
                     st.write(imported)
         output = st.text_input(

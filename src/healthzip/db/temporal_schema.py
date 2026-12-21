@@ -226,7 +226,7 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
         seen.add(row["record_id"])
         payload = json.loads(row["payload_json"])
         if (not (include_deleted or check_intervals) and payload.get("record_status", "active") != "active"
-                and not (check_children and payload.get("record_status") == "pending_review")):
+                and not (check_children and payload.get("record_status") in ("pending_review", "superseded"))):
             continue
         if canonical_types and payload.get("canonical_type") not in canonical_types:
             continue
@@ -251,20 +251,13 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
         timings["candidate_revision_rows"] = timings.get("candidate_revision_rows", 0) + len(rows)
     if check_intervals:
         from .apple_intervals import visible_intervals
-        children = {}
-
-        def children_for(kind, uid):
-            if kind not in children:
-                children[kind] = {}
-                for child in samples_as_of(repo, cutoff_time, kind, include_deleted=True):
-                    children[kind].setdefault(child["workout_id"], []).append(child)
-            return children[kind].get(uid, ())
-
-        members = visible_intervals(output, repo.conn, children_for=children_for, include_pending=include_pending)
+        members = visible_intervals(output, repo.conn, include_pending=include_pending)
         return [r for r in members if start is None or r["id"] in in_window]
     if check_children and output:
-        parents = {r["id"] for r in samples_as_of(repo, cutoff_time, "workout")}
-        return [r for r in output if r["workout_id"] in parents]
+        from .apple_history import visible_children
+
+        parents = samples_as_of(repo, cutoff_time, "workout")
+        return list(visible_children(table, output, parents))
     return output
 
 

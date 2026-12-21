@@ -787,8 +787,11 @@ class Repository:
         if not cols or len(cols) != len(set(cols)) or not set(cols) <= known - forbidden:
             raise ValueError("unsupported_external_columns")
         values = [data.get(c) for c in cols]
+        # A standalone training occurrence was already reviewed against its
+        # delivery. Any constraint failure must roll that whole delivery back.
+        conflict = "" if table == "strength_set" else " ON CONFLICT(fingerprint) DO NOTHING"
         cur = self.conn.execute(
-            f"INSERT OR IGNORE INTO {table}({','.join(cols)}) VALUES ({','.join('?' for _ in cols)})",
+            f"INSERT INTO {table}({','.join(cols)}) VALUES ({','.join('?' for _ in cols)}){conflict}",
             values,
         )
         return cur.rowcount == 1

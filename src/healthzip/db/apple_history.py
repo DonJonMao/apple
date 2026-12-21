@@ -8,8 +8,10 @@ from uuid import UUID
 
 from healthzip.db.source_writes import (
     apply_weight_status,
+    can_observe,
     observe_legacy_statistic,
     retire_statistic_revisions,
+    update_apple_workout,
 )
 from healthzip.normalize import parse_apple_datetime, quantity_value, stable_fingerprint
 
@@ -311,21 +313,66 @@ def append_children(repo, workout_id, workout, batch_id):
                 insert(workout_id, item)
                 added[field] += 1
     if numbered and (linked or added["statistics"]):
-        # Only competing statistics on identical endpoints can supersede
-        # one another. Preserve duplicates within each original multiset.
-        versions = defaultdict(list)
-        for stat in repo.rows("""SELECT * FROM workout_statistic WHERE workout_id=? AND record_status='active'""",
-                              (workout_id,)):
-            source = json.loads(stat["metadata_json"] or "{}").get("$healthzip_observation")
-            if isinstance(source, dict) and (number := sync_number(source.get("version"))) is not None:
-                start = parse_apple_datetime(stat["statistic_start"])[0]
-                end = parse_apple_datetime(stat["statistic_end"])[0]
-                if start and end:
-                    versions[stat["raw_type"], start, end].append((number, stat["id"]))
-        for measurements in versions.values():
-            latest = max(measurements)[0]
-            retire_statistic_revisions(repo.conn, workout_id, [i for v, i in measurements if v < latest])
+        refresh_statistics(repo, workout_id)
+    if linked or any(added.values()):
+        # A field review binds the parent revision. Extend that revision when
+        # a subsequent archive supplies new child evidence but no new header.
+        parent = repo.one("SELECT * FROM workout WHERE id=?", (workout_id,))
+        if parent["import_batch_id"] != batch_id and "apple_identity_json" in parent.keys():
+            context = json.loads(parent["apple_identity_json"] or "{}")
+            if can_observe(parent):
+                update_apple_workout(repo.conn, workout_id, observed=True, apple_identity_json=json.dumps(
+                    dict(context, children_batch=batch_id)))
     return added
+
+
+def _older_statistics(statistics):
+    # Only competing statistics on identical endpoints can supersede
+    # one another. Preserve duplicates within each original multiset.
+    versions = defaultdict(list)
+    for stat in statistics:
+        source = json.loads(stat["metadata_json"] or "{}").get("$healthzip_observation")
+        if isinstance(source, dict) and (number := sync_number(source.get("version"))) is not None:
+            start = parse_apple_datetime(stat["statistic_start"])[0]
+            end = parse_apple_datetime(stat["statistic_end"])[0]
+            if start and end:
+                versions[stat["raw_type"], start, end].append((number, stat["id"]))
+    for measurements in versions.values():
+        latest = max(measurements)[0]
+        yield from (i for v, i in measurements if v < latest)
+
+
+def refresh_statistics(repo, workout_id):
+    stats = repo.rows("SELECT * FROM workout_statistic WHERE workout_id=? AND record_status='active'",
+                      (workout_id,))
+    retire_statistic_revisions(repo.conn, workout_id, list(_older_statistics(stats)))
+
+
+def visible_children(table, children, parents):
+    """Project aliases without moving source rows or reviving retired measurements."""
+    by_parent = defaultdict(list)
+    for child in children:
+        by_parent[child["workout_id"]].append(child)
+    for parent in parents:
+        uid = parent["id"]
+        if "interval_members" not in parent:
+            yield from (r for r in by_parent[uid] if r["record_status"] in ("active", "pending_review"))
+            continue
+        candidates = [r for alias, (status, retired) in parent["interval_members"].items()
+                      for r in by_parent[alias] if r["record_status"] == status and r["id"] not in retired.get(table, ())]
+        older = set(_older_statistics(candidates)) if table == "workout_statistic" else set()
+        # A repeated export is evidence for the largest per-source multiplicity.
+        counts, seen = defaultdict(int), set()
+        for child in candidates:
+            if child["id"] in older:
+                continue
+            key = _child_identity(table, child, numbered=False)
+            source = child["workout_id"]
+            counts[source, key] += 1
+            occurrence = key, counts[source, key]
+            if occurrence not in seen:
+                seen.add(occurrence)
+                yield dict(child, workout_id=uid, source_workout_id=source, record_status="active")
 
 
 def migrate_apple_history(conn):

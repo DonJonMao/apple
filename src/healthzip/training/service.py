@@ -81,6 +81,40 @@ def _merge_feedback(previous, patch):
     return result
 
 
+def _session_snapshot(previous, local, incoming):
+    """Three-way field merge. Disputed paths use the source only in the proposal."""
+    disputes = []
+
+    def same(a, b):
+        # Python considers False and 0 equal, including inside containers.
+        return a is b if a is _MISSING or b is _MISSING else json_text(a) == json_text(b)
+
+    def merge(base, current, source, path):
+        if same(source, base):
+            return current
+        if same(current, base) or same(current, source):
+            return source
+        if isinstance(current, dict) and isinstance(source, dict) and (
+            isinstance(base, dict) or base is _MISSING or (path == ("feedback",) and base is None)
+        ):
+            prior = base if isinstance(base, dict) else {}
+            values = {}
+            for key in current.keys() | source.keys():
+                value = merge(prior.get(key, _MISSING), current.get(key, _MISSING),
+                              source.get(key, _MISSING), (*path, key))
+                if value is not _MISSING:
+                    values[key] = value
+            return values
+        disputes.append(path)
+        return source
+
+    return merge(previous, local, incoming, ()), sorted(disputes)
+
+
+class _SessionSnapshot(dict):
+    """A verified transfer candidate, never a flag supplied by an editing client."""
+
+
 class _DraftsChanged(TrainingError):
     """The workbench must show a fresh summary before accepting a discard."""
 
@@ -1960,9 +1994,12 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             ):
                 raise TrainingError("训练时长须明确计算协议")
         if "feedback" in values:
-            values["feedback_json"] = json_text(
-                _merge_feedback(old.get("feedback"), values.pop("feedback"))
-            )
+            feedback = values.pop("feedback")
+            if not isinstance(changes, _SessionSnapshot):
+                feedback = _merge_feedback(old.get("feedback"), feedback)
+            if feedback is not None and not isinstance(feedback, dict):
+                raise TrainingError("训练反馈必须是字段对象")
+            values["feedback_json"] = None if feedback is None else json_text(feedback)
         return values
 
     def update_session(
@@ -2005,7 +2042,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 "update_session",
                 "session",
                 identity,
-                changes,
+                {**changes, "source_snapshot": True} if isinstance(changes, _SessionSnapshot) else changes,
                 apply,
                 event_id=event_id,
                 base_revision=base_revision,

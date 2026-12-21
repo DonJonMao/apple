@@ -44,14 +44,28 @@ _WORKOUT_FIELDS = (
 )
 
 
-def update_apple_workout(conn, workout_id, **fields):
-    """Update one complete projection of one active Apple workout."""
+def can_observe(row):
+    if row["record_status"] in ("active", "pending_review"):
+        return True
+    state = json.loads(row["apple_identity_json"] or "{}")
+    return (row["record_status"] == "superseded" and "interval_retired" in state
+            and not state.get("interval_rejected"))
+
+
+def update_apple_workout(conn, workout_id, *, observed=False, **fields):
+    """A new observation may extend a pending or automatically retired candidate.
+
+    This cannot activate the row. Manual decisions require an active target.
+    """
     if set(fields) not in _WORKOUT_FIELDS:
         raise ValueError("incomplete_workout_projection")
     changed = conn.execute(
         "UPDATE workout SET " + ",".join(f"{field}=?" for field in fields)
-        + " WHERE id=? AND record_status='active' AND source_kind='apple_zip'",
-        (*fields.values(), workout_id),
+        + """ WHERE id=? AND source_kind='apple_zip' AND (record_status='active' OR
+          (? AND (record_status='pending_review' OR
+           (record_status='superseded' AND json_type(apple_identity_json,'$.interval_retired')='object'
+           AND NOT coalesce(json_extract(apple_identity_json,'$.interval_rejected'),0)))))""",
+        (*fields.values(), workout_id, observed),
     )
     if changed.rowcount != 1:
         raise ValueError("stale_apple_workout")
