@@ -255,7 +255,11 @@ def _work_point(record):
         and not record["sleep"] and not record.get("retrospective_sleep"),
         "exposure",
     )
-    return {**record, "comparison_eligible": eligibility["work_set"], "comparison_scope": "work_set"}
+    return {
+        **record, "comparison_eligible": eligibility["work_set"], "comparison_scope": "work_set",
+        "exposure_exclusion": eligibility["reason"],
+        "limitations": [r for r in record["limitations"] if r != eligibility["reason"]],
+    }
 
 
 def _points(summary):

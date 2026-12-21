@@ -94,3 +94,48 @@ def test_prior_question_can_restart_at_actual_task_after_another_device(tmp_path
     records = {r["id"]: r for r in summary["records"]}
     assert all(records[uid]["sleep"] is None and not records[uid]["comparison_eligible"]
                for uid in (b, c))
+
+
+@pytest.mark.parametrize("sleep", [False, True])
+@pytest.mark.parametrize("variant", ["device", "same", "single"])
+def test_decline_coverage_keeps_the_performance_denominator(tmp_path, monkeypatch, variant, sleep):
+    monkeypatch.chdir(tmp_path)
+    bench = (BENCH, CHEST, False, {})
+    extra = {"device": [(BENCH, CHEST, False, {"equipment_instance_id": "another"})],
+             "same": [bench], "single": []}[variant]
+    with closing(Repository(tmp_path / "decline.db")) as repo:
+        svc = TrainingService(repo)
+        with training_clock("2026-10-01T12:00:00+08:00"):
+            svc.create_equipment("another", "barbell", equipment_id="another")
+        if sleep:
+            for day, duration in (("04", 390), ("10", 355), ("16", 417)):
+                import_sleep(repo, datetime.fromisoformat(f"2026-11-{day}T16:00:00+08:00"), duration)
+        ledger = _visits(repo, [[bench], [bench, *extra], [bench]])
+        keys = [r[0] for r in ledger]
+        values = [14, 7, 19, 11] if extra else [14, 7, 11]
+        for uid, reps in zip(keys, values, strict=True):
+            day = {14: "05", 7: "11", 19: "11", 11: "17"}[reps]
+            with training_clock(f"2026-11-{day}T12:00:00+08:00"):
+                svc.edit_set(uid, {"reps": reps}, base_revision=1)
+        for week, cutoff in (("09", "16"), ("16", "23")):
+            _issue(repo, f"2026-11-{cutoff}T12:00:00+08:00", period="week", week_start=f"2026-11-{week}")
+        _, summary = _issue(repo, "2026-12-02T12:00:00+08:00", period="month", report_month="2026-11")
+    records = {r["id"]: r for r in summary["records"]}
+    marks = summary["graph"]["marks"]
+    assert set(keys) == set(records) == set(marks)
+    for uid, reps in zip(keys, values, strict=True):
+        assert records[uid]["value"] == marks[uid]["value"] == reps
+        assert records[uid]["revision"] == marks[uid]["revision"] == 2
+        assert records[uid]["source_event_id"] == marks[uid]["source_event_id"]
+    track, = [s for s in summary["body_review"]["series"] if keys[0] in s["refs"]]
+    assert track["refs"] == (keys[:2] + keys[-1:] if variant == "device" else keys)
+    declines = int(variant != "same")
+    paired = int(sleep and variant == "single")
+    assert track["coverage"] == dict(falls=declines, paired_falls=paired, recent_missing=declines - paired)
+    assert summary["body_review"]["sample"] == dict(
+        sessions=3, nights=(3 if variant == "single" else 2) if sleep else 0,
+        comparisons=2 * paired, position_pairs=2 * paired)
+    row, = [r for scope in summary["graph"]["scopes"] for r in scope["rows"] if keys[0] in r["refs"]]
+    expected = [] if variant == "same" else [keys[:2]] if extra else [keys[:2], keys[1:]]
+    assert row["qualified_edges"] == expected
+    assert row["pairs"] == (expected if paired else [])

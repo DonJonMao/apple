@@ -16,6 +16,7 @@ from healthzip.normalize import quantity_value
 from healthzip.science.contracts import canonical_hash, instant
 
 from .month_body_review import RHR, condition_reading, day_label, sleep_gaps, task_label
+from .monthly_actions import _work_point
 
 SLEEP = "main_sleep_minutes"
 
@@ -293,7 +294,9 @@ def _validate_pairs(records, tracks, evidence, marks):
         owners = membership.get((sid, tuple(refs)))
         _require(owners and len(refs) == len(set(refs)), "membership")
         seen.add((sid, tuple(refs)))
-        points = [records[ref] for ref in refs]
+        # Replay the performance denominator and keep shared exposures excluded
+        # from the strict pairs, exactly as in the original observation series.
+        points = [_work_point(records[ref]) for ref in refs]
         _require(points == sorted(points, key=lambda p: (instant(p["occurred_at"]), p["id"]))
                  and all(p["series_id"] == sid and p["exercise_id"] == track["exercise_id"]
                          and p["set_position"] == track["position"] for p in points), "sequence")
