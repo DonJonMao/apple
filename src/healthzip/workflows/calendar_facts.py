@@ -6,21 +6,25 @@ from zoneinfo import ZoneInfo
 
 from healthzip.analytics.muscle_exposure import COVERAGE_FIELDS, TARGET_ROLES, parent_participation
 from healthzip.science.contracts import instant
+from healthzip.science.state import local_date_domain
 from healthzip.training.ontology import (
     muscle_target_registry,
     outcome_domain_registry,
     resolve_review_goals,
 )
 
-VERSION = "calendar-report-facts-1"
+VERSION = "calendar-report-facts-2"
 
 
 def day_window(day, cutoff_time, timezone_name):
     day = date.fromisoformat(day)
     zone = ZoneInfo(timezone_name)
-    start = datetime.combine(day, time.min, tzinfo=zone)
-    end = datetime.combine(day + timedelta(days=1), time.min, tzinfo=zone)
+    # Round-trip an imaginary midnight to its actual local clock reading.
+    start = instant(datetime.combine(day, time.min, tzinfo=zone)).astimezone(zone)
+    end = instant(datetime.combine(day + timedelta(days=1), time.min, tzinfo=zone)).astimezone(zone)
     cutoff = instant(cutoff_time)
+    if instant(start) >= instant(end):
+        raise ValueError("report_date_does_not_exist")
     if start > cutoff:
         raise ValueError("report_date_is_after_cutoff")
     return {"start": start.isoformat(), "end": end.isoformat(),
@@ -282,11 +286,11 @@ def build_calendar_facts(repo, service, *, windows, cutoff_time, timezone_name, 
             daily_sessions[day].append({**frozen, "actions": [{**action, "groups": groups.pop(action["instance_id"], [])}
                 for action in frozen["actions"]], "unassigned_groups": [row for rows in groups.values() for row in rows]})
 
-    first = start.astimezone(zone).date()
-    last = (end - timedelta(microseconds=1)).astimezone(zone).date() if end > start else first
+    dates = local_date_domain(start, end, timezone_name)
+    if period == "day" and start == end:
+        dates.add(local_day(start))
     days = {}
-    for offset in range((last - first).days + 1):
-        day = (first + timedelta(days=offset)).isoformat()
+    for day in sorted(dates):
         window = day_window(day, cutoff_time, timezone_name)
         training = _counts(by_date[day], zone=zone)
         visible = daily_sessions[day]

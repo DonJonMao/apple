@@ -11,6 +11,7 @@ from healthzip.analysis_settings import DEFAULT_BASELINE_DAYS
 from .contracts import Window, finite, instant, result, select_as_of
 from .energy import device_energy_days, energy_metric
 from .state import (
+    DATE_DOMAIN_VERSION,
     comparison_from_daily,
     comparison_windows,
     daily_values,
@@ -147,9 +148,9 @@ def report_metric(metric_id: str, rows: list[dict], window: Window, context: dic
         return result(metric_id, window, value, data_status=status or ("partial" if partial else "valid"),
                       records=rows, reasons=["current_calendar_period_incomplete"] if partial else [], **extra)
     if metric_id == "REPORT-PERIOD-COVERAGE":
-        denominator = elapsed_dates(window)
         facts = context.get("daily_metric_facts", [])
         domain = local_date_domain(instant(window.start), min(instant(window.end), instant(window.cutoff_time)), window.timezone)
+        denominator = len(domain)
         groups = defaultdict(set)
         streams = defaultdict(set)
         for fact in facts:
@@ -170,7 +171,8 @@ def report_metric(metric_id: str, rows: list[dict], window: Window, context: dic
                                      "definition": "known measurements / eligible completed sessions in the window"})
         return emit({"daily_coverage": values, "daily_stream_coverage": stream_values, "session_coverage": session_coverage,
                      "missing_date_interpretation": "no_valid_record_not_absence_of_event",
-                     "complete_previous_period_comparable": not partial}, coverage=values)
+                     "complete_previous_period_comparable": not partial}, coverage=values,
+                    algorithm_version=DATE_DOMAIN_VERSION)
     if metric_id == "REPORT-STATE-SUMMARY":
         chart_fields = {"metric_id", "series_id", "series_label", "date", "value", "unit", "source_id", "protocol_id", "measurement_scale",
                         "event_start", "event_end", "available_at", "source_record_ids", "episode_complete", "n",
@@ -216,7 +218,7 @@ def report_metric(metric_id: str, rows: list[dict], window: Window, context: dic
                      "valid_complete_days": single.get("valid_complete_days", 0), "elapsed_dates": elapsed_dates(window),
                      "whole_window_delta_intake": energy_metric("ENERGY-DELTA-INTAKE", rows, window, context),
                      "extrapolated_period_total": None}, "incompatible" if len(summaries) > 1 else None,
-                    evidence_status="descriptive")
+                    evidence_status="descriptive", algorithm_version=DATE_DOMAIN_VERSION)
     if metric_id == "REPORT-RECOMMENDATION-FOLLOWUP":
         from .strength import prepare_strength
         prepared = prepare_strength(rows, context)

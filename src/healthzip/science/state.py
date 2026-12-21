@@ -19,6 +19,7 @@ ASLEEP = {"asleep", "asleepunspecified", "asleepcore", "asleepdeep", "asleeprem"
 
 PHYSIOLOGY_VERSION = "daily-physiology-2.0.0"
 SLEEP_VERSION = "sleep-connected-observations-2.2.0"
+DATE_DOMAIN_VERSION = "local-date-coverage-2.0.0"
 
 
 def record_conditions(row):
@@ -234,9 +235,9 @@ def observed_sleep_episodes(rows, window):
             awake = [(a, b) for a, b, row in entries if stage(row) == "awake"]
             if not asleep:
                 continue
-            day = last.astimezone(ZoneInfo(window.timezone)).date().isoformat()
-            if not instant(window.start) <= last < min(instant(window.end), instant(window.cutoff_time)) or day not in local_date_domain(window.start, min(instant(window.end), instant(window.cutoff_time)), window.timezone):
+            if not instant(window.start) <= last < min(instant(window.end), instant(window.cutoff_time)):
                 continue
+            day = last.astimezone(ZoneInfo(window.timezone)).date().isoformat()
             selected = subtract_intervals(asleep, awake)
             conflicts = [{"kind": "awake_asleep_overlap", "start": max(a, c).isoformat(), "end": min(b, d).isoformat()}
                          for a, b in union(asleep) for c, d in union(awake) if max(a, c) < min(b, d)]
@@ -305,11 +306,27 @@ def local_date_domain(start, end, zone_name: str) -> set[str]:
     """Local dates with positive support in the half-open instant interval."""
     zone = ZoneInfo(zone_name)
     start, end = instant(start), instant(end)
-    if end <= start:
-        return set()
-    first = start.astimezone(zone).date()
-    last = (end - timedelta(microseconds=1)).astimezone(zone).date()
-    return {(first + timedelta(days=offset)).isoformat() for offset in range((last-first).days+1)}
+    tick, day = timedelta(microseconds=1), timedelta(days=1)
+    dates = set()
+    while start < end:
+        # A constant-offset span of at most 24 hours touches only its endpoint
+        # dates. Split an IANA offset change in UTC to capture both sides, even
+        # if it skips an entire date or rolls back across midnight.
+        stop = start + min(day, end - start)
+        left, right = start, stop - tick
+        first, last = left.astimezone(zone), right.astimezone(zone)
+        dates.update((first.date(), last.date()))
+        offset = first.utcoffset()
+        if offset != last.utcoffset():
+            while right - left > tick:
+                mid = left + (right - left) // 2
+                if mid.astimezone(zone).utcoffset() == offset:
+                    left = mid
+                else:
+                    right = mid
+            dates.update((left.astimezone(zone).date(), right.astimezone(zone).date()))
+        start = stop
+    return {date.isoformat() for date in dates}
 
 
 def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
@@ -408,7 +425,7 @@ def period_statistics(points, bounds, cutoff_time, unit):
     complete_window = ({"start": datetime.fromisoformat(min(domain)).replace(tzinfo=zone).isoformat(),
                         "end": (datetime.fromisoformat(max(domain)).replace(tzinfo=zone)+timedelta(days=1)).isoformat(),
                         "timezone": bounds["timezone"], "closure": "[start,end)"} if domain else None)
-    return {"window": bounds, "complete_window": complete_window,
+    return {"window": bounds, "complete_window": complete_window, "date_domain_version": DATE_DOMAIN_VERSION,
         "observed_window": {**bounds, "end": last.isoformat()},
         "value": median(numbers) if numbers else None, "unit": unit,
         "statistic_kind": "median", "quartiles": quantiles(numbers, n=4, method="inclusive") if len(numbers) > 1 else None,
@@ -510,7 +527,8 @@ def state_metric(metric_id: str, rows: list[dict], window: Window, context: dict
                          "fraction": len(dates) / denominator if denominator and dates else None,
                          "recorded_date_ids": sorted(dates), "eligible_date_ids": sorted(domain)},
                         "valid" if denominator and dates else "insufficient", valid_n=len(dates), total_n=denominator,
-                        count_domain="local_dates", reasons=["record_coverage_not_wear_time_or_complete_nights"])
+                        count_domain="local_dates", algorithm_version=DATE_DOMAIN_VERSION,
+                        reasons=["record_coverage_not_wear_time_or_complete_nights"])
         if metric_id == "STATE-SLEEP-STAGE":
             by_stage = defaultdict(list)
             for entry in intervals:

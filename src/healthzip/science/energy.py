@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from healthzip.normalize import quantity_value
 
 from .contracts import Window, finite, instant, result
-from .state import daily_values, elapsed_dates, local_date_domain, stream_key, union
+from .state import DATE_DOMAIN_VERSION, daily_values, local_date_domain, stream_key, union
 from .statistics import theil_sen
 
 
@@ -239,7 +239,7 @@ def energy_metric(metric_id: str, rows: list[dict], window: Window, context: dic
         days = context.get("energy_days", [])
         domain = local_date_domain(instant(window.start), min(instant(window.end), instant(window.cutoff_time)), window.timezone)
         days = [d for d in days if d.get("date") in domain]
-        denominator = elapsed_dates(window)
+        denominator = len(domain)
         b = {d["date"] for d in days if d.get("basal_valid")}
         a = {d["date"] for d in days if d.get("active_valid")}
         totals = {d["date"] for d in days if d.get("basal_valid") and d.get("active_valid") and d.get("total_valid", True)}
@@ -247,7 +247,8 @@ def energy_metric(metric_id: str, rows: list[dict], window: Window, context: dic
                      "definition": "recorded valid dates / elapsed target dates, not wear time"}
                     for label, values in (("basal", b), ("active", a), ("total", totals))]
         return emit(coverage, "valid" if denominator else "insufficient", coverage=coverage,
-                    valid_n=len(totals), total_n=denominator, count_domain="dates")
+                    valid_n=len(totals), total_n=denominator, count_domain="dates",
+                    algorithm_version=DATE_DOMAIN_VERSION)
     if metric_id == "ENERGY-IDENTIFIABILITY":
         independent = context.get("independent_constraints", {})
         documented = {k: v for k, v in independent.items() if isinstance(v, dict)
