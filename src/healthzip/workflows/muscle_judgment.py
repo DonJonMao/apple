@@ -321,8 +321,13 @@ def judgment_comparisons(repo, cases, context_id, selection, knowledge_root, use
     scope_inputs = [context_id, sources, scope_selection]
     comparison_scope = canonical_hash(["personal-comparison-2", *scope_inputs])
     legacy_scope = canonical_hash([*scope_inputs, str(Path(knowledge_root).resolve())])
+    from .report_catalog import independent_explanations
+
+    attachments = set()
     try:
-        previous, boundaries = _prior_judgments(repo, cases, comparison_scope, legacy_scope=legacy_scope, user_id=user_id)
+        with repo.transaction():
+            previous, boundaries = _prior_judgments(repo, cases, comparison_scope, legacy_scope=legacy_scope, user_id=user_id)
+            attachments = independent_explanations(repo, cases, user_id)
     except (sqlite3.Error, ValueError):
         previous, boundaries = {}, {case["target_id"]: {"status": "lookup_failed"} for case in cases}
     targets = {}
@@ -335,6 +340,11 @@ def judgment_comparisons(repo, cases, context_id, selection, knowledge_root, use
             targets[target] = [receipt, changed, removed]
         else:
             targets[target] = [boundaries[target], [], []]
+        if target in attachments:
+            receipt = targets[target][0]
+            if receipt.get("status") == "first":
+                receipt["status"] = "attachment_only"
+            receipt["independent_explanation"] = True
     return {"scope": comparison_scope, "targets": targets}
 
 

@@ -475,7 +475,8 @@ class TrainingLedger:
                         and result.get("set_uuid")
                     ):
                         self._rederive_session_rest(
-                            result["session_id"], event_id, recorded, result["id"]
+                            result["session_id"], event_id, result["id"],
+                            discarding=action == "delete_set" and previous and previous.action == "update_session",
                         )
                         result = {**result, **self.get_set(result["id"])}
                     owned = list(self._effects(self._scope))
@@ -498,7 +499,7 @@ class TrainingLedger:
             effects = [effect for effect, _ in owned] + children
             # A resolution is a receipt for a decision. Its child owns the actual edit.
             undo = None
-            if action == "resolve_conflict":
+            if action in {"resolve_conflict", "import_set_revision"}:
                 if result.get("resolution") != "keep_current":
                     undo = result.get("undo_target")
             elif kind in {"set", "session"} and action in {

@@ -57,3 +57,9 @@ def infer_rest(rows):
                                       previous_ended_at=previous["ended_at"])
                     reason = "derived_from_adjacent_endpoints"
         yield row, seconds, {**provenance, "reason": reason}
+
+
+def rest_changes(rows):
+    for row, seconds, provenance in infer_rest(rows):
+        if (row.get("rest_actual_s"), row.get("rest_derivation")) != (seconds, provenance):
+            yield row, seconds, provenance

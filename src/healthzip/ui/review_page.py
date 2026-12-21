@@ -213,11 +213,20 @@ def _render_explanations(repo, report, key):
 
     from healthzip.ui.health_explanation import muscle_judgment_request
     from healthzip.ui.muscle_judgment import render_report_judgments
-    from healthzip.workflows.period_report import explain_month, report_identity_for_request
+    from healthzip.workflows.period_report import (
+        explain_month,
+        month_explanation_limit,
+        report_identity_for_request,
+    )
     from healthzip.workflows.report_catalog import month_explanations, month_request
 
     request = muscle_judgment_request()
-    if request and request.allowed() and report.get("explanation_inputs"):
+    limit = month_explanation_limit(repo, report, request)
+    if limit == "frozen_explanation_authority_changed":
+        st.warning("工作区或启用代次已变化。原件与已有解释仍可阅读，请勿重新提交旧请求。")
+    elif limit == "frozen_explanation_dependencies_changed":
+        st.warning("资料依据已变化，请查看已保存的原件和解释。")
+    elif not limit:
         if st.button("请求解释这份原件", key="explain:" + key):
             try:
                 with st.spinner("正在请求解释，原件保持不变…"):
@@ -234,10 +243,10 @@ def _render_explanations(repo, report, key):
     except (KeyError, ValueError, TypeError):
         st.warning("综合解释未通过核对。原件可继续阅读。")
         return
-    if not entries:
+    if not entries and not limit:
         st.caption("暂无已完成的综合解释。可核对授权、资料状态和模型设置后重试。")
     for entry in entries:
-        st.caption("解释生成于 " + entry["created_at"])
+        st.caption("已保存独立解释，未纳入前序比较。生成于 " + entry["created_at"])
         render_report_judgments(repo, {**report, "muscle_judgments": entry["muscle_judgments"]},
                                 key + entry["request_key"], include_unavailable=False)
 

@@ -6,9 +6,18 @@ from collections import defaultdict
 from datetime import date
 from zoneinfo import ZoneInfo
 
-from healthzip.science.contracts import canonical_hash, instant
+from healthzip.analysis_settings import DEFAULT_BASELINE_DAYS, baseline_length
+from healthzip.science.contracts import Window, canonical_hash, instant
 
-from .report_integrity import check_analysis, verified_history
+from .report_integrity import (
+    check_analysis,
+    check_object,
+    checked_header,
+    checked_manifest,
+    object_kind,
+    publication_joins,
+    verified_history,
+)
 from .report_versions import DIRECTORY_VERSION, MULTI_VERSION, observation_generation
 
 KINDS = {"strength": "力量", "body": "身体", "activity": "运动"}
@@ -78,17 +87,36 @@ def _local_date(value, zone):
         return None
 
 
+def month_parameters(analysis):
+    """Freeze only effective options. Never let an unknown selection claim the default address."""
+    raw = analysis.get("selection_context")
+    if raw is not None and not isinstance(raw, dict):
+        raise ValueError("invalid_month_selection")
+    context = dict(raw or {})
+    if baseline_length(context) == DEFAULT_BASELINE_DAYS:
+        context.pop("baseline_days", None)
+    if context.keys() - {
+        "baseline_days", "baseline_window", "baseline_canonical_type", "baseline_completed_days",
+        "report_plan_session_id", "comparison_window", "source_filter", "workflow_context_id",
+        "sleep_selection", "reference_selection",
+    }:
+        raise ValueError("unsupported_month_selection")
+    if "source_filter" in analysis:
+        sources = list(analysis.get("source_filter") or ())
+        if context.get("source_filter") and set(context["source_filter"]) != set(sources):
+            raise ValueError("contradictory_source_filters")
+        context["source_filter"] = sources
+    return context
+
+
 def month_kind(analysis, display_count, mode):
-    """Only the default comparison and unfiltered facts can own a full month."""
-    context = analysis.get("selection_context") or {}
+    context = month_parameters(analysis)
     custom = (mode != "strict" or analysis.get("retrospective") or display_count not in (None, 6)
-              or analysis.get("source_filter") or any(context.get(k) for k in (
-                  "report_plan_session_id", "comparison_window", "source_filter",
-                  "sleep_selection", "reference_selection")))
+              or any(context.values()))
     return "custom" if custom else "official"
 
 
-def frozen_month_kind(repo, header, month, user_id="local"):
+def frozen_month_kind(repo, header, month, user_id="local", *, analysis_bytes=None):
     """A calendar label alone never gives a legacy preview archive rights."""
     from .calendar_facts import month_window
     from .report_objects import read_multi_period
@@ -110,19 +138,29 @@ def frozen_month_kind(repo, header, month, user_id="local"):
         return "unverified"
     explicit = header.get("archive_kind")
     selection = {"source_filter": settings["source_filter"], "report_plan_session_id": multi.get("report_plan")}
-    if not explicit:
-        # Pre-directory requests did not save their selected comparison in
-        # the manifest. The addressed analysis retains the effective bounds.
+    if "month_selection" in header:
+        selection.update(header["month_selection"])
+    elif explicit != "custom":
+        # Even a signed revision-17 owner can have a non-default reference.
+        # Recover the actual bounds from its authenticated analysis, not live settings.
+        from healthzip.science.state import comparison_windows
+
         run_id = header["analysis_run_id"]
-        row = repo.one("SELECT CAST(result_json AS BLOB) FROM analysis_run WHERE run_id=?", (run_id,))
-        if not row:
-            return "unverified"
-        check_analysis(run_id, row[0])
-        current = json.loads(row[0])
+        if analysis_bytes is None:
+            row = repo.one("SELECT CAST(result_json AS BLOB) FROM analysis_run WHERE run_id=?", (run_id,))
+            if not row:
+                return "unverified"
+            analysis_bytes = row[0]
+        check_analysis(run_id, analysis_bytes)
+        current = json.loads(analysis_bytes)
         selection.update(current["selection_context"])
-        prior = current["metrics"]["STATE-RHR"]["comparison"]["windows"]["previous"]
-        if any(instant(prior[a]) != instant(periods[-2][b]) for a, b in (("start", "start"), ("end", "fair_end"))):
-            selection["comparison_window"] = prior
+        bounds = current["metrics"]["STATE-RHR"]["comparison"]["windows"]
+        prior = {"start": periods[-2]["start"], "end": periods[-2]["fair_end"]}
+        expected = comparison_windows(Window(window["start"], window["end"], header["cutoff_time"],
+                                             window["timezone"]), previous=prior)
+        if any(instant(bounds[name][key]) != instant(expected[name][key])
+               for name in ("previous", "reference") for key in ("start", "end")):
+            selection["comparison_window"] = bounds["previous"]
     kind = month_kind({"selection_context": selection}, count, mode)
     if kind == "official" and not window["complete"]:
         kind = "partial"
@@ -133,18 +171,46 @@ def frozen_month_kind(repo, header, month, user_id="local"):
 
 def month_membership(repo, user_id, month=None):
     """Classify addressed calendar issues once for catalogue and history readers."""
-    rows = repo.rows("""SELECT r.report_id, coalesce(a.report_month,
-            CASE WHEN json_valid(payload_json) THEN CASE WHEN json_extract(payload_json,'$.period')='month'
-                 THEN coalesce(json_extract(payload_json,'$.report_month'),'') END END) AS address,
-            CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.archive_kind') END,
-            a.report_id FROM joint_period_report r LEFT JOIN month_archive a USING(user_id,report_id)
-        WHERE user_id=? AND address IS NOT NULL AND (? IS NULL OR address=?)""",
+    from .period_report import _decode_content
+
+    joins, state = publication_joins(repo)
+    # Stream one authenticated preview at a time. Join the addressed analysis
+    # only for older issues without the signed selection. Do not materialize
+    # the full trajectory, user-supplied document or all monthly bodies.
+    rows = repo.conn.execute(f"""WITH issues AS (
+        SELECT r.report_id,r.user_id,r.payload_json,r.markdown,r.created_at,{state} AS state,
+            coalesce(a.report_month, CASE WHEN json_valid(payload_json) THEN
+                CASE WHEN json_extract(payload_json,'$.period')='month'
+                THEN coalesce(json_extract(payload_json,'$.report_month'),'') END END) AS address,
+            CASE WHEN json_valid(payload_json) THEN coalesce(json_extract(payload_json,'$.reading_ref'),
+                json_extract(payload_json,'$.content_ref')) END AS ref, a.report_id AS original
+        FROM joint_period_report r {joins} LEFT JOIN month_archive a USING(user_id,report_id)
+        WHERE r.user_id=? AND address IS NOT NULL AND (? IS NULL OR address=?))
+        SELECT i.*,o.kind,o.payload_json AS header,CAST(ar.result_json AS BLOB) AS analysis
+        FROM issues i LEFT JOIN report_content_object o ON o.user_id=i.user_id AND o.object_id=i.ref
+        LEFT JOIN analysis_run ar ON ar.run_id=CASE WHEN json_valid(i.payload_json)
+            THEN CASE WHEN json_type(i.payload_json,'$.month_selection') IS NULL
+            THEN coalesce(json_extract(i.payload_json,'$.validation.analysis_id'),
+                CASE WHEN json_valid(o.payload_json) THEN json_extract(o.payload_json,'$.analysis_run_id') END,
+                json_extract(i.payload_json,'$.analysis_run_id')) END END""",
         (user_id, month, month))
-    kinds, candidates = {}, defaultdict(list)
-    owners = {address: rid for rid, address, _, original in rows if original}
-    for identity, address, explicit, original in rows:
+    kinds, candidates, owners = {}, defaultdict(list), {}
+    for row in rows:
+        identity, address, original = row["report_id"], row["address"], row["original"]
+        if original:
+            owners[address] = identity
+        explicit = None
         try:
-            kind = frozen_month_kind(repo, verified_history(repo, identity, user_id), address, user_id)
+            manifest, _ = checked_manifest(identity, row["payload_json"], row["markdown"], row["created_at"], row["state"])
+            explicit = manifest.get("archive_kind")
+            header = manifest
+            if ref := row["ref"]:
+                if row["header"] is None or object_kind(ref) not in (None, row["kind"]):
+                    raise ValueError("frozen_report_content_missing")
+                check_object(ref, row["kind"], row["header"].encode())
+                header = _decode_content(row["header"], manifest.get("content_decoder") == "orjson-compatible-1")
+            kind = frozen_month_kind(repo, checked_header(manifest, header), address, user_id,
+                                     analysis_bytes=row["analysis"] or b"")
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
             kind = "unverified"
         if original and kind != "official":
@@ -187,6 +253,10 @@ def month_request(repo, key, *, user_id="local"):
                    (user_id, key))
     if not row:
         return None
+    return _checked_month_request(row, key, user_id)
+
+
+def _checked_month_request(row, key, user_id):
     entry = json.loads(row[1])
     if (not isinstance(entry, dict) or entry.pop("digest", None) != canonical_hash(entry)
             or entry.get("report_id") != row[0] or entry.get("user_id") != user_id
@@ -197,18 +267,44 @@ def month_request(repo, key, *, user_id="local"):
 
 def month_explanations(repo, report, *, user_id="local"):
     """A separate optional reading. Never put a new explanation into the original."""
-    from .report_objects import read_object
-
-    identities = repo.rows("""SELECT request_key FROM month_request WHERE user_id=? AND report_id=?
-        AND json_extract(receipt_json,'$.explanation') IS NOT NULL ORDER BY rowid DESC""",
-        (user_id, report["report_id"]))
-    for (key,) in identities:
-        entry = month_request(repo, key, user_id=user_id)
-        data = read_object(repo, entry["explanation"], user_id=user_id)
-        if (data["report_id"] != report["report_id"] or data["receipt_digest"] != report["receipt_digest"]
-                or data["request_key"] != key):
+    for data in _attachments(repo, user_id, report["report_id"]):
+        if data["receipt_digest"] != report["receipt_digest"]:
             raise ValueError("frozen_report_explanation_mismatch")
         yield data
+
+
+def _attachments(repo, user_id, identity=None):
+    rows = repo.conn.execute("""SELECT m.report_id,m.receipt_json,m.request_key,o.payload_json,o.object_id,
+            json_extract(r.payload_json,'$.receipt_digest')
+        FROM month_request m JOIN joint_period_report r USING(report_id,user_id)
+        LEFT JOIN report_content_object o ON o.user_id=m.user_id AND o.kind='month-explanation'
+            AND o.object_id=json_extract(m.receipt_json,'$.explanation.$frozen_object')
+        WHERE m.user_id=? AND (? IS NULL OR m.report_id=?)
+            AND json_extract(m.receipt_json,'$.explanation') IS NOT NULL ORDER BY m.rowid DESC""",
+        (user_id, identity, identity))
+    for row in rows:
+        entry = _checked_month_request(row, row[2], user_id)
+        if not row[3] or entry["receipt_digest"] != row[5]:
+            raise ValueError("frozen_report_explanation_mismatch")
+        check_object(row[4], "month-explanation", row[3].encode())
+        data = json.loads(row[3])
+        if (data["report_id"] != row[0] or data["receipt_digest"] != row[5]
+                or data["request_key"] != row[2]):
+            raise ValueError("frozen_report_explanation_mismatch")
+        yield data
+
+
+def independent_explanations(repo, cases, user_id):
+    """Only presence is disclosed. Never admit an attachment as a signed comparison."""
+    cutoffs = {case["target_id"]: instant(case["scope"]["cutoff_time"]) for case in cases}
+    targets = set()
+    for attachment in _attachments(repo, user_id):
+        for item in attachment["muscle_judgments"]:
+            target = item.get("target_id")
+            if (target in cutoffs and item.get("status") == "completed"
+                    and instant(attachment["created_at"]) <= cutoffs[target]):
+                targets.add(target)
+    return targets
 
 
 def report_history_page(repo, *, query="", date_from=None, date_to=None, timezone_name="Asia/Shanghai",

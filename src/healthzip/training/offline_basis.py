@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 
+from .rest import rest_changes
 from .semantics import TrainingError, json_text
 
 QUEUED_ACTIONS = frozenset({
@@ -116,12 +117,14 @@ def receipt_basis(svc, result):
     return result
 
 
-def _proposed_fields(svc, current, proposed, row, dependencies, now):
+def _proposed_fields(svc, current, proposed, row, dependencies, now, rest):
     """Use the operation's own normalization and checks. No candidate comes from the client."""
     action = row["action"]
     disputes = dependencies.get("disputes")
     if action == "update_session":
-        return svc._session_fields(current, proposed, preview=disputes)
+        fields, related = svc._session_fields(current, proposed, preview=disputes)
+        rest.extend(related)
+        return fields
     if action == "undo_event":
         event = svc._undo_source(proposed["original_event_id"], (row["entity_type"], row["entity_id"]))
         dependencies["original_event"] = event
@@ -138,21 +141,18 @@ def _proposed_fields(svc, current, proposed, row, dependencies, now):
             raise TrainingError("场次或子项已变化，请保留本地并重新核对")
         from .exchange import _session_changes
 
+        if current.get("deleted_at") and proposed["fields"].get("deleted_at", True) is None:
+            dependencies["restore"], restore = svc._restore_source("session", current, now, reviewing=row["id"])
+            current = {**current, **restore}
         if proposed.get("source_structure") or proposed["fields"].get("deleted_at"):
             svc._check_session_conflicts(current, preview=disputes)
-        fields = svc._session_fields(current, _session_changes(current, proposed), preview=disputes)
+        fields, _ = svc._session_fields(current, _session_changes(current, proposed), preview=disputes)
         return {**fields, "deleted_at": proposed["fields"].get("deleted_at", current["deleted_at"])}
     if action == "import_set_revision":
-        if current["condition"] != proposed["condition"]:
-            raise TrainingError("单组修订不能更改整项动作的测量条件，请核对完整场次")
-        active = {**current, "deleted_at": None}
-        fields = {}
-        plan = proposed.get("planned", {})
-        if current.get("planned") != plan:
-            plan = svc._targets({"sets": [plan]})["sets"][0]
-            fields.update(svc._target_fields(active, plan))
-        fields.update(svc._edit_fields({**active, "planned": plan}, proposed["actual"], now))
-        return {**fields, "deleted_at": proposed.get("deleted_at")}
+        from .exchange import _source_fields
+
+        dependencies["restore"], fields = _source_fields(svc, current, proposed, now, reviewing=row["id"])
+        return fields
     if action == "edit_set":
         return svc._edit_fields(current, proposed, now)
     if action == "update_set_target":
@@ -173,7 +173,8 @@ def _proposed_fields(svc, current, proposed, row, dependencies, now):
 def _preview_changes(svc, row, current, proposed, dependencies):
     action = row["action"]
     now = svc._timestamp()
-    fields = _proposed_fields(svc, current, proposed, row, dependencies, now)
+    rest = []
+    fields = _proposed_fields(svc, current, proposed, row, dependencies, now, rest)
     candidate = dict(current)
     # Do not pretend a server-generated deletion time or receipt is already known.
     before = {**current, "deleted": bool(current.get("deleted_at"))}
@@ -185,14 +186,12 @@ def _preview_changes(svc, row, current, proposed, dependencies):
     for key, value in fields.items():
         if key.endswith("_json"):
             candidate[key[:-5]] = json.loads(value) if value is not None else None
-    related = [{"set_uuid": uid, "revision": rev, "deleted": [False, True]}
-               for uid, rev in proposed.get("discard_drafts", {}).items()]
+    affected = {uid: {"set_uuid": uid, "revision": rev, "deleted": [False, True]}
+                for uid, rev in proposed.get("discard_drafts", {}).items()}
     if current.get("set_uuid") and (
         any(current.get(k) != candidate.get(k) for k in ("completion_state", "started_at", "ended_at"))
         or before["deleted"] != candidate.get("deleted", False)
     ):
-        from .rest import infer_rest
-
         rows = svc._rest_rows(current["session_id"])
         dependencies["rest"] = [(r["set_uuid"], r["revision"]) for r in rows]
         for item in rows:
@@ -200,12 +199,17 @@ def _preview_changes(svc, row, current, proposed, dependencies):
                 item.update(candidate)
                 if candidate.get("deleted"):
                     item["deleted_at"] = True
-        for item, seconds, reason in infer_rest(rows):
-            if item["id"] == current["id"]:
-                candidate.update(rest_actual_s=seconds, rest_derivation=reason)
-            elif (item.get("rest_actual_s"), item.get("rest_derivation")) != (seconds, reason):
-                related.append({"set_uuid": item["set_uuid"], "rest_actual_s": [item.get("rest_actual_s"), seconds],
-                                "rest_derivation": [item.get("rest_derivation"), reason]})
+        rest.extend(rest_changes(rows))
+    for item, seconds, reason in rest:
+        uid, revision = item["set_uuid"], item["revision"]
+        if uid == current.get("set_uuid"):
+            candidate.update(rest_actual_s=seconds, rest_derivation=reason)
+        else:
+            affected.setdefault(uid, {"set_uuid": uid, "revision": [revision, revision + 1]}).update(
+                rest_actual_s=[item.get("rest_actual_s"), seconds],
+                rest_derivation=[item.get("rest_derivation"), reason],
+            )
+    related = list(affected.values())
     # Generated times are not part of the observed basis or an actual clock reading.
     if action in {"edit_set", "import_set_revision"}:
         for key in ("ended_at", "reference_declared_at"):

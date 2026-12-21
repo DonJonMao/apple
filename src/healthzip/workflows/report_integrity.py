@@ -166,7 +166,7 @@ def check_frozen_publication(manifest, header):
     if not isinstance(header, dict) or not isinstance(receipt, dict):
         raise ValueError("frozen_report_publication_invalid")
     if receipt.get("version") == PUBLICATION_VERSION:
-        if any(manifest.get(key) != header.get(key) for key in ("archive_kind", "report_month")):
+        if any(manifest.get(key) != header.get(key) for key in ("archive_kind", "report_month", "month_selection")):
             raise ValueError("frozen_report_archive_mismatch")
         _check_publication(receipt.get("publication_snapshot"))
         _check_publication(header.get("publication_snapshot"))
@@ -212,6 +212,10 @@ def verified_history(repo, identity, user_id="local"):
     reference = manifest.get("reading_ref") or manifest.get("content_ref")
     if reference:
         header = json.loads(_read_object_json(repo, {"$frozen_object": reference}, user_id))
+    return checked_header(manifest, header)
+
+
+def checked_header(manifest, header):
     if not isinstance(header, dict):
         raise ValueError("frozen_report_header_invalid")
     check_frozen_publication(manifest, header)
@@ -224,6 +228,19 @@ def verified_history(repo, identity, user_id="local"):
 def read_manifest(repo, report_id, user_id="local"):
     # Exact-ID reads and retries must also honour a post-COMMIT acknowledgement.
     # A legacy store can have no publication tables. Keep its old reading contract.
+    joins, state = publication_joins(repo)
+    row = repo.one(f"""SELECT payload_json,markdown,created_at,{state} FROM joint_period_report {joins}
+        WHERE report_id=? AND user_id=?""", (report_id, user_id))
+    if row is None:
+        raise ValueError("joint_report_not_found")
+    raw, markdown, created_at, pending = row
+    if pending in ("staged", "pending") and not repo.conn.in_transaction:
+        ensure_publications_ready(repo.conn)
+        return read_manifest(repo, report_id, user_id)
+    return checked_manifest(report_id, raw, markdown, created_at, pending)
+
+
+def publication_joins(repo):
     joins = ""
     state = "NULL"
     if getattr(repo.conn, "publication_ready", False):
@@ -231,16 +248,12 @@ def read_manifest(repo, report_id, user_id="local"):
         state = """CASE WHEN m.report_id IS NULL OR m.sequence IS NOT NULL AND p.sequence IS NULL THEN 'missing'
                         WHEN p.sealed=0 THEN 'staged'
                         WHEN m.sequence IS NOT NULL AND p.published_us IS NULL THEN 'pending' END"""
-    row = repo.one(f"""SELECT payload_json,markdown,created_at,{state} FROM joint_period_report {joins}
-        WHERE report_id=? AND user_id=?""", (report_id, user_id))
-    if row is None:
-        raise ValueError("joint_report_not_found")
-    raw, markdown, created_at, pending = row
+    return joins, state
+
+
+def checked_manifest(report_id, raw, markdown, created_at, pending):
     if pending == "missing":
         raise ValueError("frozen_report_publication_missing")
-    if pending and not repo.conn.in_transaction:
-        ensure_publications_ready(repo.conn)
-        return read_manifest(repo, report_id, user_id)
     try:
         saved = json.loads(raw)
     except (ValueError, TypeError) as exc:

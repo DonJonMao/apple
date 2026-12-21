@@ -62,6 +62,14 @@ _SCOPE = {"target_tasks": "目标相关任务", "single_action": "仅该动作",
 
 def comparison_reading(entry):
     """Describe the signed comparison while preserving the older verdict contract."""
+    reading = _signed_comparison(entry)
+    prior = entry.get("prior_comparison") or {}
+    if prior.get("independent_explanation"):
+        return (reading or "") + "已保存独立解释，未纳入前序比较。"
+    return reading
+
+
+def _signed_comparison(entry):
     comparison = entry.get("change") or {}
     prior = entry.get("prior_comparison") or {}
     if "previous_direction" not in comparison:

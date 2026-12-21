@@ -554,6 +554,7 @@ def save_content(repo, payload, *, commit=True):
             "reading_ref": reading,
             "observation_index": report_observation_index(judgments, content.get("muscle_judgments", ())),
             "version": payload["version"], "period": payload["period"],
+            **({"month_selection": payload["month_selection"]} if "month_selection" in payload else {}),
             **({"archive_kind": payload["archive_kind"]} if "archive_kind" in payload else {}),
             **({"report_date": payload["report_date"]} if payload.get("report_date") else {}),
             **({"week_start": payload["week_start"]} if payload.get("week_start") else {}),

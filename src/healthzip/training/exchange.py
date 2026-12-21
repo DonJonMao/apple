@@ -356,6 +356,28 @@ def _catalog(svc, data):
             )
 
 
+def _source_fields(svc, current, payload, now, *, reviewing=None):
+    """Validate every step in the order in which the service will apply it."""
+    fields, deletion = {}, None
+    if current.get("deleted_at"):
+        deletion, fields = svc._restore_source("set", current, now, reviewing=reviewing)
+    active = {**current, **fields}
+    incoming = payload["condition"]
+    if active["condition"].get("reviewed_anatomy_snapshot") != incoming.get("reviewed_anatomy_snapshot"):
+        raise TrainingError("历史组的肌肉关系审核快照不可通过来源修订追溯替换")
+    if active["condition"] != incoming:
+        raise TrainingError("单组修订不能更改整项动作的测量条件，请核对完整场次")
+    plan = payload.get("planned", {})
+    target_changed = active.get("planned", {}) != plan
+    if target_changed:
+        plan = svc._targets({"sets": [plan]})["sets"][0]
+        fields.update(svc._target_fields(active, plan))
+    fields.update(svc._edit_fields({**active, "planned": plan}, payload["actual"], now))
+    fields["deleted_at"] = payload.get("deleted_at")
+    fields["revision"] = current["revision"] + 1 + bool(deletion) + target_changed + bool(fields["deleted_at"])
+    return deletion, fields
+
+
 def _apply_source_revision(svc, source_uuid, payload, *, base_revision, event_id=None):
     """One conflict decision covers values, targets and the source tombstone."""
     local = svc.get_set(source_uuid)
@@ -363,33 +385,17 @@ def _apply_source_revision(svc, source_uuid, payload, *, base_revision, event_id
 
     def apply(old, eid, now):
         current = old
-        if current.get("deleted_at"):
-            deletion = next(
-                (
-                    e
-                    for e in reversed(svc.audit_events(source_uuid))
-                    if e["action"] == "delete_set" and e["status"] == "applied"
-                ),
-                None,
-            )
-            if deletion is None:
-                raise TrainingError("缺少可核查的删除事件，不能自动恢复此组")
+        deletion, fields = _source_fields(svc, old, payload, now)
+        if deletion:
             current = svc.undo_event(
                 deletion["event_id"],
                 base_revision=current["revision"],
                 event_id=_id(eid, "restore"),
             )
-        incoming_condition = payload["condition"]
-        if current["condition"].get("reviewed_anatomy_snapshot") != incoming_condition.get(
-            "reviewed_anatomy_snapshot"
-        ):
-            raise TrainingError("历史组的肌肉关系审核快照不可通过来源修订追溯替换")
-        if current["condition"] != incoming_condition:
-            raise TrainingError("单组修订不能更改整项动作的测量条件，请核对完整场次")
-        if current.get("planned", {}) != payload.get("planned", {}):
+        if "planned_json" in fields:
             current = svc.update_set_target(
                 source_uuid,
-                payload.get("planned", {}),
+                json.loads(fields["planned_json"]),
                 base_revision=current["revision"],
                 event_id=_id(eid, "targets"),
             )
@@ -399,12 +405,14 @@ def _apply_source_revision(svc, source_uuid, payload, *, base_revision, event_id
             base_revision=current["revision"],
             event_id=_id(eid, "actual"),
         )
-        if payload.get("deleted_at"):
+        if fields["deleted_at"]:
             current = svc.delete_set(
                 source_uuid,
                 base_revision=current["revision"],
                 event_id=_id(eid, "delete"),
             )
+        if current["revision"] != fields["revision"]:
+            raise TrainingError("单组修订与核对的变更不符")
         return current
 
     return svc._mutate(
@@ -669,13 +677,7 @@ def _apply_session_revision(svc, sid, payload, event_id, *, keep_both=False):
     current = svc._session(sid)
     incoming = payload["fields"]
     if current.get("deleted_at") and incoming.get("deleted_at", current["deleted_at"]) is None:
-        tombstone = svc.conn.execute(
-            "SELECT event_id FROM training_event WHERE user_id=? AND entity_type='session' "
-            "AND entity_id=? AND action='delete_session' AND status='applied' ORDER BY rowid DESC LIMIT 1",
-            (svc.user_id, sid),
-        ).fetchone()
-        if not tombstone:
-            raise TrainingError("缺少整场删除事件，请核对历史记录")
+        tombstone, _ = svc._restore_source("session", current, svc._timestamp())
         current = svc.undo_event(tombstone["event_id"], base_revision=current["revision"],
                                  event_id=_id(event_id, "restore"))
     proposal = payload.get("source_structure")

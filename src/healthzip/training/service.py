@@ -32,7 +32,7 @@ from .ontology import (
     validate_scoped_goals,
 )
 from .recommendations import TrainingRecommendations
-from .rest import infer_rest
+from .rest import rest_changes
 from .schema import (
     EVENT_QUERY_PROJECTION,
     TRAINING_SCHEMA_VERSION,
@@ -1508,7 +1508,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
     def _closing(changes):
         return isinstance(changes, dict) and changes.get("session_status") in {"completed", "aborted"}
 
-    def _check_session_change(self, current, changes, *, preview=None):
+    def _check_session_change(self, current, changes, *, preview=None, discard=()):
         """Check a state transition, including inverses and imported corrections."""
         if self._closing(changes):
             if changes["session_status"] != current["session_status"]:
@@ -1528,12 +1528,13 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 and left and not right and self._implicit_opening(current)):
             left = None
         rows = self.conn.execute(
-            "SELECT started_at,ended_at FROM strength_set WHERE session_id=? AND user_id=? "
+            "SELECT set_uuid,started_at,ended_at FROM strength_set WHERE session_id=? AND user_id=? "
             "AND deleted_at IS NULL AND completion_state IN ('in_progress','completed','aborted')",
             (current["id"], self.user_id),
         )
-        for first, last in rows:
-            self._check_set_interval(first, last, left, right)
+        for uid, first, last in rows:
+            if uid not in discard:
+                self._check_set_interval(first, last, left, right)
 
     def _execution_time(self, session, fields, now, *, prior=None):
         """A delayed historical write has two clocks. Only an open session can use now."""
@@ -1772,16 +1773,18 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             (session_id, self.user_id),
         )]
 
-    def _rederive_session_rest(self, session_id, source_event_id, now, edited_id):
+    def _rederive_session_rest(self, session_id, source_event_id, edited_id, *, discarding=False, planned=None):
         """Recompute dependent endpoints and audit each affected neighbour.
 
         Missing endpoints never become timer targets or user-entered rest. A
         previous unfinished/overlapping execution prevents using an older end.
         """
-        rows = self._rest_rows(session_id)
-        for row, seconds, provenance in infer_rest(rows):
-            if row.get("rest_actual_s") == seconds and row.get("rest_derivation") == provenance:
-                continue
+        if planned is None:
+            # An individual tombstone has no predecessor. When a session owns
+            # multiple deletions, its neighbour effects belong to the final graph.
+            rows = [self.get_set(edited_id)] if discarding else self._rest_rows(session_id)
+            planned = rest_changes(rows)
+        for row, seconds, provenance in planned:
             fields = {"rest_actual_s": seconds, "rest_derivation_json": json_text(provenance)}
             if row["id"] == edited_id:
                 self._write_entity("set", row, fields)
@@ -1791,7 +1794,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 self._write_entity("set", old, fields)
                 return self.get_set(identity)
 
-            self._mutate(
+            derived = self._mutate(
                 "derive_rest",
                 "set",
                 row["set_uuid"],
@@ -1801,6 +1804,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 base_revision=row["revision"],
                 before=lambda identity=row["id"]: self.get_set(identity),
             )
+            if derived["status"] != "saved":
+                raise TrainingError("相邻组发生变化，请重新核对实际休息时间")
 
     def delete_set(self, set_id, *, base_revision: int, event_id=None) -> dict:
         original = self.get_set(set_id)
@@ -1845,6 +1850,56 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 or snapshot.get(f"{kind}_uuid") != current.get(f"{kind}_uuid")):
             raise TrainingError("原始事件与当前训练记录身份不符，无法安全撤销")
         return current
+
+    def _restore_source(self, kind, current, now, *, reviewing=None):
+        """Find the transition into this tombstone, including an inverse of creation."""
+        uid = current[f"{kind}_uuid"]
+        if kind == "session":
+            pending = self._session_disputes(current)
+        else:
+            parent = self._set_parent(current)
+            pending = [row[0] for row in self.conn.execute(
+                "SELECT id FROM training_conflict WHERE user_id=? AND resolved_by_event_id IS NULL "
+                "AND ((entity_type='set' AND entity_id=?) OR (entity_type='session' AND entity_id=?) "
+                "OR (entity_type='session_exercise' AND entity_id=?))",
+                (self.user_id, uid, parent["session_uuid"], current["session_exercise_id"]),
+            )]
+        if any(key != reviewing for key in pending):
+            raise TrainingError("恢复涉及的记录仍有其他冲突，请先核对")
+        # Old migrations can lack an effect link. Even then, require exactly
+        # one applied before/after pair on this physical row and revision.
+        matches = self.conn.execute(
+            "SELECT e.event_id FROM training_event e LEFT JOIN training_effect f "
+            "ON f.kind=e.entity_type AND f.identity=e.entity_id AND f.user_id=e.user_id "
+            "AND f.revision=json_extract(e.after_json,'$.revision') "
+            "WHERE e.user_id=? AND e.entity_type=? AND e.entity_id=? AND e.status='applied' "
+            "AND (f.event_id IS NULL OR f.event_id=e.event_id) "
+            "AND json_extract(e.after_json,'$.deleted_at')=? "
+            "AND json_extract(e.before_json,'$.deleted_at') IS NULL "
+            "AND json_extract(e.after_json,'$.revision') BETWEEN ? AND ?",
+            (self.user_id, kind, uid, current["deleted_at"], current["revision"] - 1, current["revision"]),
+        ).fetchall()
+        if len(matches) != 1:
+            raise TrainingError("无法唯一核对当前删除事件，请先核对原件")
+        event = self._undo_source(matches[0][0], (kind, uid))
+        link = event
+        while True:
+            self._undo_row(link, current)
+            if link["action"] != "undo_event":
+                if link["action"] not in {f"delete_{kind}", "start_session" if kind == "session" else "add_set"}:
+                    raise TrainingError("无法核对原始删除操作")
+                break
+            predecessor = self._undo_source(json.loads(link["payload_json"]).get("original_event_id"), (kind, uid))
+            before = json.loads(link["before_json"] or "null")
+            if (not before or predecessor["rowid"] >= link["rowid"] or not predecessor["after"]
+                    or before.get("revision") != predecessor["after"].get("revision")
+                    or before.get("deleted_at") != predecessor["after"].get("deleted_at")):
+                raise TrainingError("删除与原撤销操作的历史不完整")
+            link = predecessor
+        fields = self._undo_fields(event, current, now)
+        if fields != {"deleted_at": None}:
+            raise TrainingError("恢复还会改变其他字段，请先核对删除记录")
+        return event, fields
 
     def _undo_fields(self, event, current, now, repair_time=None, *, preview=None):
         from .undo import inverse_fields
@@ -1943,6 +1998,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
 
     def _session_fields(self, old, changes, *, preview=None):
         values = dict(changes)
+        related = []
+        discard = {}
         if old.get("deleted_at"):
             raise TrainingError("这场训练已删除，请先恢复后再修订")
         if values.get("session_status") == "completed" and old["session_status"] == "completed":
@@ -1961,12 +2018,18 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             if (values.get("session_status") != "completed" or not isinstance(discard, dict)
                     or any(type(v) is not int for v in discard.values()) or live != discard):
                 raise _DraftsChanged("未完成组已变化，请重新核对结束摘要")
+            if discard:
+                rows = self._rest_rows(old["id"])
+                for row in rows:
+                    if row["set_uuid"] in discard:
+                        row["deleted_at"] = True
+                related = list(rest_changes(rows))
         for key in ("started_at", "ended_at", "session_rpe_collected_at"):
             if values.get(key):
                 values[key] = timestamp(values[key])
         if values.get("started_at"):
             values["session_date"] = values["started_at"][:10]
-        self._check_session_change(old, values, preview=preview)
+        self._check_session_change(old, values, preview=preview, discard=discard)
         rpe = values.get("session_rpe", old.get("session_rpe"))
         if rpe is not None:
             rpe = numeric(rpe, "session_rpe")
@@ -1986,7 +2049,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             if feedback is not None and not isinstance(feedback, dict):
                 raise TrainingError("训练反馈必须是字段对象")
             values["feedback_json"] = None if feedback is None else json_text(feedback)
-        return values
+        return values, related
 
     def update_session(
         self, session_id, changes: dict, *, base_revision: int, event_id=None
@@ -2012,11 +2075,16 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         identity = session["session_uuid"] or str(session["id"])
 
         def apply(old, eid, now):
-            values = self._session_fields(old, changes)
-            for uid, revision in changes.get("discard_drafts", {}).items():
+            values, related = self._session_fields(old, changes)
+            discard = changes.get("discard_drafts", {})
+            for uid, revision in discard.items():
                 deleted = self.delete_set(uid, base_revision=revision, event_id=_uuid(eid, "discard:" + uid))
                 if deleted["status"] != "saved":
                     raise _DraftsChanged("草稿在结束前已变更，请重新核对")
+            if discard:
+                self._rederive_session_rest(old["id"], eid, None, planned=(
+                    change for change in related if change[0]["set_uuid"] not in discard
+                ))
             self._write_entity("session", old, values)
             result = self.get_session(old["id"])
             if "discard_drafts" in changes:

@@ -32,7 +32,13 @@ from healthzip.training.target_attribution import target_attribution_corrections
 from .dependencies import input_version
 from .evidence import report_evidence
 from .presentation import display, metric_lines
-from .report_catalog import archived_month_id, frozen_month_kind, month_kind, month_request
+from .report_catalog import (
+    archived_month_id,
+    frozen_month_kind,
+    month_kind,
+    month_parameters,
+    month_request,
+)
 from .report_inputs import period_facts, shared_report_inputs
 from .report_integrity import (
     PreparedContent,
@@ -120,10 +126,10 @@ def _workspace(repo):
                                   "('workspace_uuid','activation_id')"))
 
 
-def _report_for_request(repo, identity, signature, *, include_details, claimed=False):
+def _report_for_request(repo, identity, signature, *, include_details, claimed=False, original_signature=None):
     alias = month_request(repo, identity)
     if alias:
-        if alias["signature"] != signature:
+        if alias["signature"] != signature and (not original_signature or alias["signature"] != original_signature):
             raise ValueError("report_request_identity_reused_with_different_inputs")
         report = load_report(repo, alias["report_id"], include_details=include_details)
         if report.get("receipt_digest") != alias["receipt_digest"]:
@@ -136,7 +142,7 @@ def _report_for_request(repo, identity, signature, *, include_details, claimed=F
                                     (explanation_attempt(identity)["$frozen_object"],)):
             raise ValueError("explanation_delivery_uncertain 请先核对解释，确认后再发起新请求")
         return None
-    if row[0] != signature:
+    if row[0] != signature and (not original_signature or row[0] != original_signature):
         raise ValueError("report_request_identity_reused_with_different_inputs")
     return load_report(repo, identity, include_details=include_details)
 
@@ -150,6 +156,21 @@ def open_month(repo, month, *, include_details=False):
     if not report.get("receipt_digest") or frozen_month_kind(repo, report, month) != "official":
         raise ValueError("frozen_report_archive_mismatch")
     return report
+
+
+def month_explanation_limit(repo, report, request, knowledge_root=".local/knowledge"):
+    """Explain a denied request using the very same authority checked at delivery."""
+    if not request or not request.allowed():
+        return "network_consent_unavailable"
+    if report.get("workspace") != _workspace(repo):
+        return "frozen_explanation_authority_changed"
+    if not report.get("explanation_inputs"):
+        return "frozen_explanation_inputs_unavailable"
+    knowledge = _knowledge_identity(knowledge_root)
+    if (knowledge != (report.get("knowledge_signature"), report.get("knowledge_signature_algorithm"))
+            or publication_snapshot(repo, report["cutoff_time"]) != report["publication_snapshot"]):
+        return "frozen_explanation_dependencies_changed"
+    return None
 
 
 def _month_receipt(repo, report, identity, signature, ownership, *, include_details,
@@ -172,9 +193,7 @@ def _month_receipt(repo, report, identity, signature, ownership, *, include_deta
             raise ValueError("frozen_report_archive_mismatch")
 
     def current():
-        if not (judgment_request.allowed() and report.get("workspace") == _workspace(repo)
-                and publication_snapshot(repo, report["cutoff_time"]) == report["publication_snapshot"]
-                and _knowledge_identity(knowledge_root) == knowledge):
+        if month_explanation_limit(repo, report, judgment_request, knowledge_root):
             return False
         validate_original()
         return read_object(repo, reference) == inputs
@@ -188,8 +207,10 @@ def _month_receipt(repo, report, identity, signature, ownership, *, include_deta
                 inputs = read_object(repo, reference) if reference else None
             except ValueError:
                 inputs = None
-            knowledge = _knowledge_identity(knowledge_root)
-            if not inputs or not inputs.get("cases") or "selection" not in inputs:
+            limit = month_explanation_limit(repo, report, judgment_request, knowledge_root)
+            if limit:
+                receipt["reason_code"] = limit
+            elif not inputs or not inputs.get("cases") or "selection" not in inputs:
                 receipt["reason_code"] = "frozen_explanation_inputs_unavailable"
             elif not current():
                 receipt["reason_code"] = "frozen_explanation_authority_changed"
@@ -288,6 +309,10 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             raise ValueError("preceding_fact_report_scope_mismatch")
         if report_month is not None and previous_fact.get("report_month") != report_month:
             raise ValueError("preceding_fact_report_month_mismatch")
+    raw_context = analysis.get("selection_context")
+    if period == "month":
+        parameters = month_parameters(analysis)
+        analysis = {**analysis, "selection_context": parameters or None}
     if report_month is not None:
         if period != "month":
             raise ValueError("report_month_only_for_month")
@@ -339,8 +364,17 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     if mode != "strict":
         inputs.append({"mode": mode})
     request_signature = canonical_hash(inputs)
-    if identity and archive_kind != "official":
-        existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
+    if identity:
+        # Preserve the exact retry signature used by pre-normalization clients.
+        legacy = inputs.copy()
+        legacy[3] = {**fields, "selection_context": raw_context}
+        original_signature = canonical_hash(legacy)
+
+        def existing_request():
+            return _report_for_request(repo, identity, request_signature, include_details=include_details,
+                                       original_signature=original_signature)
+
+        existing = existing_request()
         if existing is not None:
             return existing
     if archive_kind == "official":
@@ -349,7 +383,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         guard = issuance_guard(repo, ("month-request", identity)) if identity else nullcontext()
         with guard:
             if identity:
-                existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
+                existing = existing_request()
                 if existing is not None:
                     return existing
             original = open_month(repo, report_month, include_details=include_details)
@@ -404,7 +438,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         if generation != _workspace(repo):
             raise ValueError("concurrent_joint_report_inputs_changed_retry_required")
         if identity:
-            existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
+            existing = existing_request()
             if existing is not None:
                 return existing
         winner = open_month(repo, report_month, include_details=include_details)
@@ -529,7 +563,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
             if archive_kind == "official" and archived_month_id(repo, report_month):
                 raise _ReportAlreadyPublished(None)
             if identity:
-                existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
+                existing = existing_request()
                 if existing is not None:
                     raise _ReportAlreadyPublished(existing)
             if payload is None and check_token != (repo.one("PRAGMA data_version")[0], repo.conn.total_changes):
@@ -593,7 +627,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     def assemble():
         nonlocal published_id
         if identity:
-            existing = _report_for_request(repo, identity, request_signature, include_details=include_details)
+            existing = existing_request()
             if existing is not None:
                 raise _ReportAlreadyPublished(existing)
         from healthzip.analytics.sleep_strength import _SleepReferenceFreeze
@@ -756,6 +790,7 @@ def _assemble(repo, analysis, period, knowledge_root, before, knowledge_before, 
         payload.update(history_basis=basis, workspace=generation)
     if archive_kind:
         payload["archive_kind"] = archive_kind
+        payload["month_selection"] = month_parameters(analysis)
     if period != "day":
         period_window = multi_period["periods"][-1]
         coverage = period_window["training"]["actual_training_dates"]

@@ -130,6 +130,9 @@ def history_instant(value):
 
 def prior_issues(repo, cutoff_time, mode, user_id="local"):
     """One publication-qualified list for selection, cache and commit checks."""
+    if not repo.conn.in_transaction:
+        with repo.transaction():
+            return prior_issues(repo, cutoff_time, mode, user_id)
     cutoff = instant(cutoff_time) if cutoff_time is not None else None
     publication = report_publication_time(repo.conn, "r")
     rows = repo.conn.execute(f"""SELECT r.report_id,r.created_at,{publication},m.sequence,p.published_at,
