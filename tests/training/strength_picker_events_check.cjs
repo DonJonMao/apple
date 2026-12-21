@@ -715,3 +715,26 @@ test('reactivating a physical file only recovers input, never a pending command'
   assert.match(h.html(), /未自动重发/);
   assert.equal(h.commands().length, 1);
 });
+
+test('training note and end feedback keep distinct contents including explicit clears', () => {
+  for (const [notes,feedback] of [['','finished'],['training',''],['training','finished']]) {
+    const h=harness();
+    Object.assign(h.snapshot.session,{notes,feedback:{notes:feedback},child_digest:'at-review'});
+    h.render();
+    h.click('notes');
+    assert.match(h.html(),new RegExp('aria-label="训练备注">'+notes+'</textarea>'));
+    h.local('notes','');
+    h.click('save-notes');
+    assert.deepEqual(Object.keys(h.commands().at(-1).payload.changes),['notes']);
+    Object.assign(h.snapshot.session,{notes:'',revision:2});
+    h.acknowledge('update_session',{revision:2});
+    h.click('open-finish');
+    assert.match(h.html(),new RegExp('aria-label="结束反馈"[^>]*>'+feedback+'</textarea>'));
+    h.local('finish.notes','');
+    h.click('confirm-end');
+    const cmd=h.commands().at(-1);
+    assert.equal(cmd.action,'end_session');
+    assert.equal(cmd.payload.notes,'');
+    assert.equal(cmd.payload.expected_children,'at-review');
+  }
+});
