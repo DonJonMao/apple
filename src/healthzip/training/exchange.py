@@ -672,11 +672,6 @@ def _import_parent(svc, cursor, exported, existing, result, bases):
     incoming = _session_values(exported)
     deleting = bool(incoming["deleted_at"] and not current.get("deleted_at"))
     restoring = bool(current.get("deleted_at") and not incoming["deleted_at"])
-    if deleting and svc.conn.execute(
-        "SELECT 1 FROM training_conflict WHERE user_id=? AND entity_type='session' "
-        "AND entity_id=? AND resolved_by_event_id IS NULL", (svc.user_id, sid),
-    ).fetchone():
-        raise TrainingError("此训练有未解决的场次冲突，未删除。请先核对后重新导入")
     divergent = _divergent_children(svc, cursor.name, current, exported, bases) if deleting and existing else []
     payload = {"fields": incoming, "divergent_children": divergent}
     aligned = not existing or (
@@ -690,6 +685,10 @@ def _import_parent(svc, cursor, exported, existing, result, bases):
     ):
         return False
     if divergent or not aligned or not authorized:
+        # Register at most one pending parent. A child dispute permits review
+        # of the tombstone, but the service still blocks the actual deletion.
+        if deleting and "session" in svc._session_disputes(current).values():
+            raise TrainingError("此训练有未解决的场次冲突，未删除。请先核对后重新导入")
         payload["child_digest"] = svc.child_digest(current["id"])
         changed = svc._mutate(
             "import_session_revision", "session", sid, payload,
@@ -1338,10 +1337,10 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
                     session = svc.get_session(identity)
                 parallel = _parallel_sets(session, exported) if existing else []
                 _import_children(svc, session, exported, source_name, bases, events_by_entity, result)
+                _review_parallel_sets(svc, parallel, result)
                 if not parent_first:
                     _import_parent(svc, parent, exported, existing, result, bases)
                 _validate_structure(svc.get_session(identity), _Sources({}))
-                _review_parallel_sets(svc, parallel, result)
         except (TrainingError, ValueError, KeyError, TypeError, AttributeError) as exc:
             result.update(before_counts)
             result["invalid"] += 1

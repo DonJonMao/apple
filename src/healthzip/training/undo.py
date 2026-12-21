@@ -16,8 +16,8 @@ def changed_fields(before, after, columns):
 def inverse_fields(conn, event, current, columns, now):
     """Only reverse columns this event changed. Check intervening edits, including ABA."""
     before = json.loads(event["before_json"] or "null")
-    after = json.loads(event["after_json"] or "null")
-    if not after or after.get("id") != current["id"] or not after.get("revision"):
+    after = event["after"]
+    if not after.get("revision"):
         raise TrainingError("缺少原始操作版本，无法安全撤销")
     if before is None:
         if (

@@ -30,7 +30,7 @@ def _digest(value):
 # revision. Destructive aggregate operations bind children separately.
 _TRANSIENT = {
     "status", "event_id", "replayed", "conflicted", "sets", "completed_sets",
-    "child_digest", "exercises", "rest_timer", "catalog_active", "exercise",
+    "child_digest", "discarded_draft_count", "exercises", "rest_timer", "catalog_active", "exercise",
     "current_version", "offline_basis", "offline_origin", "offline_children",
     "effects", "undo_target", "applied_event_ids", "request_event_id", "publication",
     "workspace_uuid", "activation_id", "decision", "reference_available", "reference_scope",
@@ -116,22 +116,21 @@ def receipt_basis(svc, result):
     return result
 
 
-def _proposed_fields(svc, action, current, proposed, row):
+def _proposed_fields(svc, current, proposed, row, dependencies, now):
     """Use the operation's own normalization and checks. No candidate comes from the client."""
+    action = row["action"]
+    disputes = dependencies.get("disputes")
     if action == "update_session":
-        return svc._session_fields(current, proposed)
+        return svc._session_fields(current, proposed, preview=disputes)
     if action == "undo_event":
-        event = svc.conn.execute(
-            "SELECT rowid,* FROM training_event WHERE user_id=? AND event_id=? AND status='applied' "
-            "AND entity_type=? AND entity_id=?",
-            (svc.user_id, proposed["original_event_id"], row["entity_type"], row["entity_id"]),
-        ).fetchone()
-        if not event:
-            raise TrainingError("找不到原操作，无法核对撤销范围")
-        return svc._undo_fields(event, current, svc._timestamp(), proposed.get("repair_time"))
+        event = svc._undo_source(proposed["original_event_id"], (row["entity_type"], row["entity_id"]))
+        dependencies["original_event"] = event
+        svc._undo_row(event, current)
+        return svc._undo_fields(event, current, now, proposed.get("repair_time"), preview=disputes)
     if action == "delete_session":
-        if current.get("deleted_at") or svc.child_digest(current["id"]) != proposed.get("expected_children"):
-            raise TrainingError("场次已删除或子项已变化，请核对当前场次和全部原组后再提交")
+        if current.get("deleted_at"):
+            raise TrainingError("此训练已经删除，请核对历史")
+        svc._check_delete_scope(current, proposed.get("expected_children"), preview=disputes)
         return {"deleted": True}
     if action == "import_session_revision":
         if (current["revision"] != row["current_revision"]
@@ -140,6 +139,10 @@ def _proposed_fields(svc, action, current, proposed, row):
         from .service import _merge_feedback
 
         fields = dict(proposed["fields"])
+        if proposed.get("source_structure") or fields.get("deleted_at"):
+            svc._check_session_conflicts(current, preview=disputes)
+        else:
+            svc._check_session_change(current, fields, preview=disputes)
         fields["feedback"] = _merge_feedback(current.get("feedback"), fields["feedback"])
         if fields.get("started_at"):
             fields["session_date"] = fields["started_at"][:10]
@@ -153,10 +156,10 @@ def _proposed_fields(svc, action, current, proposed, row):
         if current.get("planned") != plan:
             plan = svc._targets({"sets": [plan]})["sets"][0]
             fields.update(svc._target_fields(active, plan))
-        fields.update(svc._edit_fields({**active, "planned": plan}, proposed["actual"], svc._timestamp()))
+        fields.update(svc._edit_fields({**active, "planned": plan}, proposed["actual"], now))
         return {**fields, "deleted_at": proposed.get("deleted_at")}
     if action == "edit_set":
-        return svc._edit_fields(current, proposed, svc._timestamp())
+        return svc._edit_fields(current, proposed, now)
     if action == "update_set_target":
         if current.get("session_exercise_id"):
             svc._set_parent(current)
@@ -174,7 +177,8 @@ def _proposed_fields(svc, action, current, proposed, row):
 
 def _preview_changes(svc, row, current, proposed, dependencies):
     action = row["action"]
-    fields = _proposed_fields(svc, action, current, proposed, row)
+    now = svc._timestamp()
+    fields = _proposed_fields(svc, current, proposed, row, dependencies, now)
     candidate = dict(current)
     # Do not pretend a server-generated deletion time or receipt is already known.
     before = {**current, "deleted": bool(current.get("deleted_at"))}
@@ -186,7 +190,8 @@ def _preview_changes(svc, row, current, proposed, dependencies):
     for key, value in fields.items():
         if key.endswith("_json"):
             candidate[key[:-5]] = json.loads(value) if value is not None else None
-    related = []
+    related = [{"set_uuid": uid, "revision": rev, "deleted": [False, True]}
+               for uid, rev in proposed.get("discard_drafts", {}).items()]
     if current.get("set_uuid") and (
         any(current.get(k) != candidate.get(k) for k in ("completion_state", "started_at", "ended_at"))
         or before["deleted"] != candidate.get("deleted", False)
@@ -206,6 +211,16 @@ def _preview_changes(svc, row, current, proposed, dependencies):
             elif (item.get("rest_actual_s"), item.get("rest_derivation")) != (seconds, reason):
                 related.append({"set_uuid": item["set_uuid"], "rest_actual_s": [item.get("rest_actual_s"), seconds],
                                 "rest_derivation": [item.get("rest_derivation"), reason]})
+    # Generated times are not part of the observed basis or an actual clock reading.
+    if action in {"edit_set", "import_set_revision"}:
+        for key in ("ended_at", "reference_declared_at"):
+            if fields.get(key) == now and current.get(key) != now and not proposed.get("actual", proposed).get(key):
+                candidate[key] = "提交时确定"
+        if "reference_selection_json" in fields:
+            candidate["reference_selection"] = {
+                k: "提交时确定" if v == now else v for k, v in candidate["reference_selection"].items()
+            }
+            candidate.pop("reference_selection_json")
     structure = proposed.get("source_structure") or {}
     for move in structure.get("session", {}).get("exercises", ()):
         related.append({"session_exercise_id": move["id"], "catalog_id": move["catalog_id"],
@@ -244,11 +259,7 @@ def decision_state(svc, conflict_id):
     if kind == "session":
         session = session_with_basis(svc, svc.get_session(entity))
         dependencies["children"] = session["offline_children"]
-        dependencies["disputes"] = [r[0] for r in svc.conn.execute(
-            "SELECT c.id FROM training_conflict c JOIN strength_set s ON c.entity_id=s.set_uuid "
-            "AND c.user_id=s.user_id WHERE c.entity_type='set' AND s.session_id=? AND s.user_id=? "
-            "AND c.resolved_by_event_id IS NULL ORDER BY c.id", (current["id"], svc.user_id),
-        )]
+        dependencies["disputes"] = [key for key in svc._session_disputes(current) if key != conflict_id]
         children = [item["set_uuid"] for item in session["sets"]]
     elif kind == "set":
         dependencies = observe_deferred(svc, "edit_set", {"set_id": entity})
@@ -263,9 +274,9 @@ def decision_state(svc, conflict_id):
         current["conflicted"] = bool(pending)
     warning = None
     try:
-        if action == "delete_session" and (dependencies["disputes"] or len(pending) > 1):
-            raise TrainingError("此训练还有其他未解决的冲突，请逐项核对后再确认整场操作")
         candidate, differences, choices, related = _preview_changes(svc, row, current, proposed, dependencies)
+        if action != "import_session_revision" and not differences.keys() & {"deleted", "session_status"}:
+            children = []
     except (TrainingError, KeyError, TypeError, ValueError) as exc:
         warning = str(exc) if isinstance(exc, TrainingError) else "无法核对提议影响，请保留并检查原始输入"
         candidate, differences, choices, related = None, None, ["keep_current"], []
@@ -302,13 +313,8 @@ def independent_group(operation, args, disputed):
 
 def _target(svc, operation, args):
     if operation == "undo_event":
-        event = svc.conn.execute(
-            "SELECT entity_type,entity_id FROM training_event WHERE user_id=? "
-            "AND event_id=? AND status='applied'", (svc.user_id, args["original_event_id"]),
-        ).fetchone()
-        if event is None or event[0] not in {"set", "session"}:
-            raise TrainingError("此事件不可撤销")
-        return tuple(event)
+        event = svc._undo_source(args["original_event_id"])
+        return event["entity_type"], event["entity_id"]
     if operation in {"edit_set", "update_set_target", "delete_set"}:
         return "set", args["set_id"]
     return "session", args["session_id"]
@@ -500,12 +506,14 @@ def validate_observation(svc, operation, args, expected, created):
     if not isinstance(expected, dict):
         raise TrainingError("旧请求缺少原记录依据，请保留本机输入，重新连接并核对后重录")
     expected = dict(expected)
-    if operation == "end_session" and "inventory" in expected:
+    closing = operation == "update_session" and svc._closing(args.get("changes"))
+    if closing or (operation == "end_session" and ("inventory" in expected or
+                                                   created and created.get("require_inventory"))):
         # A phone can finish offline before knowing its own assigned revisions.
         # Bind each local reference to its actual receipt, never to the current row.
-        inventory = expected.pop("inventory")
+        inventory = expected.pop("inventory", None)
         if not isinstance(inventory, dict):
-            raise TrainingError("缺少本场组版本")
+            raise TrainingError("缺少整场动作和组清单，请核对记录后再结束")
         session = session_with_basis(svc, svc.get_session(args["session_id"]))
         known = {"x:" + x["id"]: x["offline_basis"] for x in session["exercises"]}
         known.update({"r:" + r["set_uuid"]: r["offline_basis"] for r in session["sets"]})
@@ -551,14 +559,8 @@ def apply_deferred(svc, operation, arguments, *, created=None):
                     raise TrainingError("缺少动作版本，请保留输入并重新核对重量口径")
             if operation in {"end_session", "undo_event"} and type(args.get("base_revision")) is not int:
                 raise TrainingError("缺少已核对的修订，请刷新后重新确认")
-            if operation == "end_session":
-                if (created and created.get("require_inventory")
-                        and (not isinstance(expected, dict) or "inventory" not in expected)):
-                    raise TrainingError("缺少整场动作和组清单，请核对记录后再结束")
-                svc._check_session_conflicts(svc._session(args["session_id"]))
-            if (operation == "update_session" and isinstance(args.get("changes"), dict)
-                    and args["changes"].get("session_status") in {"completed", "aborted"}):
-                raise TrainingError("离线结束训练需核对整场记录，请使用结束训练操作")
+            if isinstance(args.get("changes"), dict) and "discard_drafts" in args["changes"]:
+                raise TrainingError("离线结束不能丢弃训练组，请到电脑端核对原组")
             validate_observation(svc, operation, args, expected, created)
         if (operation == "resolve_conflict" and isinstance(expected, dict)
                 and (not saved or "decision_basis" in json.loads(saved[0]))):

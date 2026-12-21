@@ -16,7 +16,6 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from healthzip.copying import isolated_copy
-from healthzip.db.publication import check_training_receipt
 from healthzip.db.transactions import connection_transaction
 
 from .history import TrainingHistory, child_signature, summarize
@@ -49,6 +48,7 @@ from .semantics import (
     timestamp,
 )
 
+_MISSING = object()
 SET_STATES = {"draft", "in_progress", "completed", "aborted", "skipped"}
 SET_TYPES = {"warmup", "work", "assessment", "other"}
 STOP_REASONS = {
@@ -79,6 +79,10 @@ def _merge_feedback(previous, patch):
     for key, value in patch.items():
         result[key] = _merge_feedback(result.get(key), value) if isinstance(value, dict) else value
     return result
+
+
+class _DraftsChanged(TrainingError):
+    """The workbench must show a fresh summary before accepting a discard."""
 
 
 class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
@@ -1480,10 +1484,16 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             (self.user_id, session["session_uuid"], session["started_at"]),
         ).fetchone() is not None
 
-    def _validate_session_time(self, current, changes):
-        """Validate against live children inside the parent mutation's write transaction."""
-        if (not current.get("deleted_at") and "started_at" not in changes and "ended_at" not in changes
-                and changes.get("session_status") not in {"completed", "aborted"}):
+    @staticmethod
+    def _closing(changes):
+        return isinstance(changes, dict) and changes.get("session_status") in {"completed", "aborted"}
+
+    def _check_session_change(self, current, changes, *, preview=None):
+        """Check a state transition, including inverses and imported corrections."""
+        if self._closing(changes):
+            if changes["session_status"] != current["session_status"]:
+                self._check_session_conflicts(current, preview=preview)
+        elif not current.get("deleted_at") and "started_at" not in changes and "ended_at" not in changes:
             return
         start = changes.get("started_at", current.get("started_at"))
         end = changes.get("ended_at", current.get("ended_at"))
@@ -1793,10 +1803,33 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             before=lambda: self.get_set(original["id"]),
         )
 
-    def _undo_fields(self, event, current, now, repair_time=None):
+    def _undo_source(self, original_event_id, subject=None):
+        event = self.conn.execute(
+            "SELECT rowid,* FROM training_event WHERE event_id=? AND user_id=? AND status='applied'",
+            (original_event_id, self.user_id),
+        ).fetchone()
+        if not event or event["entity_type"] not in {"set", "session"}:
+            raise TrainingError("此事件不可撤销")
+        if subject and (event["entity_type"], event["entity_id"]) != subject:
+            raise TrainingError("原始事件与当前训练记录身份不符，无法安全撤销")
+        source = dict(event)
+        source["after"] = json.loads(source.pop("after_json") or "null")
+        return source
+
+    @staticmethod
+    def _undo_row(event, current):
+        # Validate before even creating a stale-revision conflict. A legacy
+        # numeric ID and a later UUID can name different physical rows.
+        snapshot, kind = event["after"], event["entity_type"]
+        if (not isinstance(snapshot, dict) or snapshot.get("id") != current["id"]
+                or snapshot.get(f"{kind}_uuid") != current.get(f"{kind}_uuid")):
+            raise TrainingError("原始事件与当前训练记录身份不符，无法安全撤销")
+        return current
+
+    def _undo_fields(self, event, current, now, repair_time=None, *, preview=None):
         from .undo import inverse_fields
 
-        kind = event["entity_type"]
+        kind, snapshot = event["entity_type"], event["after"]
         table = "strength_set" if kind == "set" else "strength_session"
         columns = {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})")}
         changes = inverse_fields(self.conn, event, current, columns, now)
@@ -1811,14 +1844,13 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         candidate = {**current, **changes}
         if kind == "session":
             if candidate.get("deleted_at"):
-                snapshot = json.loads(event["after_json"])
-                self._check_delete_scope(current, snapshot.get("child_digest"))
+                self._check_delete_scope(current, snapshot.get("child_digest"), preview=preview)
             else:
-                self._validate_session_time(current, changes)
+                self._check_session_change(current, changes, preview=preview)
         elif current.get("session_exercise_id"):
             parent = self._set_parent(current)
             if not candidate.get("deleted_at"):
-                if current["revision"] != json.loads(event["after_json"])["revision"]:
+                if current["revision"] != snapshot["revision"]:
                     # The inverse and later edits must also form a valid execution together.
                     self._actual({k: candidate[k] for k in _ACTUAL_FIELDS
                                   if candidate.get(k) is not None},
@@ -1829,22 +1861,9 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
     def undo_event(self, original_event_id: str, *, base_revision: Optional[int], event_id=None,
                    repair_time=None) -> dict:
         """The event defines the inverse. Versioned callers also require an exact row revision."""
-        event = self.conn.execute(
-            "SELECT rowid,* FROM training_event WHERE event_id=? AND user_id=? AND status='applied'",
-            (original_event_id, self.user_id),
-        ).fetchone()
-        if event is None or event["entity_type"] not in {"set", "session"}:
-            raise TrainingError("此事件不可撤销")
+        event = self._undo_source(original_event_id)
         kind, identity = event["entity_type"], event["entity_id"]
         fetch = self.get_set if kind == "set" else self._session
-
-        def original_row():
-            current = fetch(identity)
-            snapshot = json.loads(event["after_json"] or "null")
-            if (not isinstance(snapshot, dict) or snapshot.get("id") != current["id"]
-                    or snapshot.get(f"{kind}_uuid") != current.get(f"{kind}_uuid")):
-                raise TrainingError("原始事件与当前训练记录身份不符，无法安全撤销")
-            return current
 
         def apply(current, eid, now):
             changes = self._undo_fields(event, current, now, repair_time)
@@ -1863,7 +1882,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=original_row,
+            before=lambda: self._undo_row(event, fetch(identity)),
             verify_fields=True,
         )
 
@@ -1902,7 +1921,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "limitations": ["历史完成值只是待确认草稿，不保证今天可完成；RIR和停止原因重新记录。"],
         }
 
-    def _session_fields(self, old, changes):
+    def _session_fields(self, old, changes, *, preview=None):
         values = dict(changes)
         if old.get("deleted_at"):
             raise TrainingError("这场训练已删除，请先恢复后再修订")
@@ -1910,12 +1929,24 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             raise TrainingError("训练已结束，请更新离线页并使用补记反馈，原结束时刻和反馈已保留")
         if "session_status" in values and values["session_status"] not in SESSION_STATES:
             raise TrainingError("训练状态无效")
+        if "expected_children" in values and values.pop("expected_children") != self.child_digest(old["id"]):
+            raise TrainingError("场内动作或记录已变化，请重新核对后再结束")
+        if "discard_drafts" in values:
+            discard = values.pop("discard_drafts")
+            live = dict(self.conn.execute(
+                "SELECT set_uuid,revision FROM strength_set WHERE user_id=? AND session_id=? "
+                "AND completion_state IN ('draft','in_progress') AND deleted_at IS NULL",
+                (self.user_id, old["id"]),
+            ))
+            if (values.get("session_status") != "completed" or not isinstance(discard, dict)
+                    or any(type(v) is not int for v in discard.values()) or live != discard):
+                raise _DraftsChanged("未完成组已变化，请重新核对结束摘要")
         for key in ("started_at", "ended_at", "session_rpe_collected_at"):
             if values.get(key):
                 values[key] = timestamp(values[key])
         if values.get("started_at"):
             values["session_date"] = values["started_at"][:10]
-        self._validate_session_time(old, values)
+        self._check_session_change(old, values, preview=preview)
         rpe = values.get("session_rpe", old.get("session_rpe"))
         if rpe is not None:
             rpe = numeric(rpe, "session_rpe")
@@ -1949,6 +1980,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "duration_seconds",
             "duration_protocol",
             "feedback",
+            "expected_children",
+            "discard_drafts",
         }
         if set(changes) - allowed:
             raise TrainingError("未知训练反馈字段")
@@ -1957,20 +1990,30 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
 
         def apply(old, eid, now):
             values = self._session_fields(old, changes)
+            for uid, revision in changes.get("discard_drafts", {}).items():
+                deleted = self.delete_set(uid, base_revision=revision, event_id=_uuid(eid, "discard:" + uid))
+                if deleted["status"] != "saved":
+                    raise _DraftsChanged("草稿在结束前已变更，请重新核对")
             self._write_entity("session", old, values)
-            return self.get_session(old["id"])
+            result = self.get_session(old["id"])
+            if "discard_drafts" in changes:
+                result["discarded_draft_count"] = len(changes["discard_drafts"])
+            return result
 
-        return self._mutate(
-            "update_session",
-            "session",
-            identity,
-            changes,
-            apply,
-            event_id=event_id,
-            base_revision=base_revision,
-            before=lambda: self._session(session["id"]),
-            occurred_at=changes.get("ended_at"),
-        )
+        try:
+            return self._mutate(
+                "update_session",
+                "session",
+                identity,
+                changes,
+                apply,
+                event_id=event_id,
+                base_revision=base_revision,
+                before=lambda: self._session(session["id"]),
+                occurred_at=changes.get("ended_at"),
+            )
+        except _DraftsChanged as exc:
+            return {"status": "conflicted", "message": str(exc)}
 
     def end_session(
         self,
@@ -1978,66 +2021,41 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         *,
         feedback=None,
         ended_at=None,
-        session_rpe=None,
-        rpe_scale=None,
-        rpe_collected_at=None,
-        duration_seconds=None,
-        duration_protocol=None,
+        session_rpe=_MISSING,
+        rpe_scale=_MISSING,
+        rpe_collected_at=_MISSING,
+        duration_seconds=_MISSING,
+        duration_protocol=_MISSING,
         base_revision=None,
         event_id=None,
         notes=None,
     ) -> dict:
-        current = self._session(session_id)
-        if event_id:
-            prior = self.conn.execute(
-                "SELECT * FROM training_event WHERE event_id=?", (event_id,)
-            ).fetchone()
-            if prior:
-                expected = {
-                    "session_status": "completed",
-                    "feedback": feedback or {},
-                    "session_rpe": session_rpe,
-                    "session_rpe_scale": rpe_scale,
-                    "session_rpe_collected_at": rpe_collected_at,
-                    "duration_seconds": duration_seconds,
-                    "duration_protocol": duration_protocol,
-                }
-                if notes is not None:
-                    expected["notes"] = notes
-                payload = json.loads(prior["payload_json"])
-                valid = (
-                    prior["user_id"] == self.user_id
-                    and prior["entity_id"] == (current["session_uuid"] or str(current["id"]))
-                    and prior["action"] == "update_session"
-                    and all(payload.get(key) == value for key, value in expected.items())
-                    and ("notes" in payload) == (notes is not None)
-                )
-                if ended_at is not None:
-                    valid = valid and payload.get("ended_at") == ended_at
-                if base_revision is not None:
-                    valid = valid and prior["base_revision"] == base_revision
-                if not valid:
-                    raise TrainingError("event_id 已用于不同的结束训练请求")
-                check_training_receipt(self.conn, event_id)
-                return {**json.loads(prior["result_json"]), "replayed": True}
+        # Reuse only server-assigned defaults. The ledger verifies the complete
+        # request, physical target and publication, including on old receipts.
+        prior = self.conn.execute(
+            "SELECT base_revision,payload_json FROM training_event WHERE user_id=? AND event_id=?",
+            (self.user_id, event_id),
+        ).fetchone() if event_id else None
+        original = json.loads(prior["payload_json"]) if prior else {}
+        if base_revision is None:
+            base_revision = prior["base_revision"] if prior else self._session(session_id)["revision"]
         changes = {
             "session_status": "completed",
-            "ended_at": ended_at or timestamp(),
-            "feedback": feedback or {},
-            "session_rpe": session_rpe,
-            "session_rpe_scale": rpe_scale,
-            "session_rpe_collected_at": rpe_collected_at,
-            "duration_seconds": duration_seconds,
-            "duration_protocol": duration_protocol,
+            "ended_at": ended_at or original.get("ended_at") or timestamp(),
+            "feedback": {} if feedback is None else feedback,
         }
         if notes is not None:
             changes["notes"] = notes
-        return self.update_session(
-            session_id,
-            changes,
-            base_revision=base_revision if base_revision is not None else current["revision"],
-            event_id=event_id,
-        )
+        for key, value in (
+            ("session_rpe", session_rpe), ("session_rpe_scale", rpe_scale),
+            ("session_rpe_collected_at", rpe_collected_at),
+            ("duration_seconds", duration_seconds), ("duration_protocol", duration_protocol),
+        ):
+            if value is not _MISSING:
+                changes[key] = value
+            elif original.get(key, _MISSING) is None:
+                changes[key] = None  # older clients serialized omitted answers as null
+        return self.update_session(session_id, changes, base_revision=base_revision, event_id=event_id)
 
     def child_digest(self, session_id):
         """Optimistic confirmation scope, including draft, deleted and restored children."""
@@ -2049,24 +2067,30 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         )
         return child_signature(tuple(row) for row in rows)
 
-    def _check_delete_scope(self, current, expected):
+    def _check_delete_scope(self, current, expected, *, preview=None):
         if not expected or expected != self.child_digest(current["id"]):
             raise TrainingError("缺少快照或此训练的组或动作已变化，未删除任何记录。请核对最新组数后重新确认")
-        self._check_session_conflicts(current)
+        self._check_session_conflicts(current, preview=preview)
 
-    def _check_session_conflicts(self, current):
+    def _session_disputes(self, current):
         # A pending proposal need not change any row revision. Never hide it
         # behind a session tombstone, including one created by undo or import.
-        if self.conn.execute(
-            "SELECT 1 FROM training_conflict c WHERE user_id=? AND resolved_by_event_id IS NULL AND ("
+        return dict(self.conn.execute(
+            "SELECT id,entity_type FROM training_conflict c WHERE user_id=? AND resolved_by_event_id IS NULL AND ("
             "(entity_type='session' AND entity_id=?) OR "
             "(entity_type='session_exercise' AND entity_id IN "
             "(SELECT id FROM training_session_exercise WHERE session_id=? AND user_id=c.user_id)) OR "
             "(entity_type='set' AND entity_id IN "
             "(SELECT COALESCE(set_uuid,CAST(id AS TEXT)) FROM strength_set "
-            "WHERE session_id=? AND user_id=c.user_id))) LIMIT 1",
+            "WHERE session_id=? AND user_id=c.user_id))) ORDER BY id",
             (self.user_id, current["session_uuid"] or str(current["id"]), current["id"], current["id"]),
-        ).fetchone():
+        ))
+
+    def _check_session_conflicts(self, current, *, preview=None):
+        # Only the server's read-only preview sees its own pending row.
+        # A writer must first claim that row, then pass this check without exclusions.
+        disputes = self._session_disputes(current) if preview is None else preview
+        if disputes:
             raise TrainingError("此训练还有未解决的冲突，请先核对冲突再确认整场操作")
 
     def delete_session(self, session_id, *, base_revision: int, expected_children=None, event_id=None) -> dict:

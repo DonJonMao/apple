@@ -526,7 +526,7 @@ class BrowserCheck:
         self.idle()
         self.click("open-finish")
         assert self.testid("finish-summary").locator("strong").all_text_contents() == ["3", "1", "2"]
-        self.frame.get_by_label("结束训练备注").fill("合成可选结束反馈")
+        self.frame.get_by_label("结束反馈").fill("合成可选结束反馈")
         self.frame.get_by_label("整场sRPE").fill("6")
         self.frame.get_by_label("整场实际时长").fill("20.5")
         self.screenshot("06-end-summary-mobile.png")
@@ -534,13 +534,14 @@ class BrowserCheck:
         ended = self.service_read(lambda svc: svc.get_session(session_id))
         assert ended["session_status"] == "completed" and ended["completed_sets"] == 3
         assert ended["duration_seconds"] == 1230 and ended["session_rpe"] == 6
+        assert ended["notes"] == "合成训练中备注"
         assert ended["feedback"]["notes"] == "合成可选结束反馈"
         assert self.frame.get_by_text("合成可选结束反馈", exact=True).is_visible()
         assert sum(row["completion_state"] == "draft" for row in ended["sets"]) == 2
         self.passed("09_time_and_finish", per_second_database_writes=0, fabricated_starts=0,
                     return_keeps_training_active=True, unfinished_drafts_preserved=2,
                     duration_seconds=1230, session_rpe=6, target_not_invented=True,
-                    mid_session_note_updated_at_finish_visible=True)
+                    mid_session_note_preserved_at_finish=True)
 
     def search_catalog(self, identity):
         self.testid("catalog-search").fill(identity)

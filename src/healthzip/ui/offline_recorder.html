@@ -590,12 +590,13 @@ function render(){
 }
 function renderFeedback(root,s){
  const end=el('section'), finished=closed(s), local=s.feedback_draft??{};
- const initial={feedback:s.feedback??'',session_rpe:s.session_rpe??'',minutes:s.duration_seconds==null?'':s.duration_seconds/60};
+ const initial={notes:s.notes??'',feedback:s.feedback??'',session_rpe:s.session_rpe??'',minutes:s.duration_seconds==null?'':s.duration_seconds/60};
  const view={...initial,...local},scale=s.session_rpe_scale||'cr10';
  const [low,high]=scale==='borg6_20'?[6,20]:scale==='rir_rpe10'?[1,10]:[0,10];
  end.append(el('h3',finished?'补记本次反馈':'整场反馈'));
  if(finished)end.append(el('small','只更新改动项，开始和结束时间不变。清空已填数字会先请你确认。'));
  const fields={
+  notes:field(end,'训练备注',view.notes),
   feedback:field(end,'结束反馈 / 未完成原因',view.feedback),
   session_rpe:field(end,'整次训练 RPE '+low+'–'+high+'（可留空）',view.session_rpe,'number'),
   minutes:field(end,'整次训练时长分钟（可留空）',view.minutes,'number')
@@ -616,12 +617,13 @@ function renderFeedback(root,s){
   }
   if(!finished&&pendingEdits(s).length){reviewing=s.uuid;render();return}
   const changes={};
-  if(!finished||notes!==initial.feedback)changes.feedback={notes};
-  if(!finished||rp!==(s.session_rpe??null)){
+  if(fields.notes.value!==initial.notes)changes.notes=fields.notes.value;
+  if(notes!==initial.feedback)changes.feedback={notes};
+  if(rp!==(s.session_rpe??null)){
    changes.session_rpe=rp;changes.session_rpe_scale=rp===null?null:scale;
    changes.session_rpe_collected_at=rp===null?null:s.session_rpe_collected_at||now();
   }
-  if(!finished||mi!==(initial.minutes===''?null:initial.minutes)){
+  if(mi!==(initial.minutes===''?null:initial.minutes)){
    changes.duration_seconds=mi===null?null:mi*60;
    changes.duration_protocol=mi===null?null:s.duration_protocol||'user_elapsed_including_rest';
   }
@@ -634,8 +636,8 @@ function renderFeedback(root,s){
    saveDecision(s,patch,'update_session',{session_id:s.uuid,changes,base_revision:s.revision});
   }else{
    Object.assign(patch,{ended_at:now(),status:'completed'});
-   saveDecision(s,patch,'end_session',{session_id:s.uuid,ended_at:patch.ended_at,feedback:changes.feedback,
-    session_rpe:rp,rpe_scale:changes.session_rpe_scale,rpe_collected_at:changes.session_rpe_collected_at,
+   saveDecision(s,patch,'end_session',{session_id:s.uuid,ended_at:patch.ended_at,notes:changes.notes,feedback:changes.feedback,
+    session_rpe:changes.session_rpe,rpe_scale:changes.session_rpe_scale,rpe_collected_at:changes.session_rpe_collected_at,
     duration_seconds:changes.duration_seconds,duration_protocol:changes.duration_protocol,base_revision:s.revision});
   }
   render();say('反馈已保存在本机，连接后请同步。');
@@ -898,7 +900,7 @@ function scope(event){
 }
 function conflictChanges(box,c){
  const labels={...fieldNames,pain_flag:'疼痛',quality_note:'动作质量备注',planned:'计划目标',deleted:'删除状态',
-  completion_state:'完成状态',feedback:'训练反馈',notes:'备注',started_at:'开始时间',ended_at:'结束时间',
+  completion_state:'完成状态',feedback:'结束反馈',notes:c.entity_type==='session'?'训练备注':'备注',started_at:'开始时间',ended_at:'结束时间',
   rest_actual_s:'推算休息秒数',rest_derivation:'休息推算依据',session_status:'训练状态',warmup:'热身'};
  function value(key,v){
   if(v==null)return '未填';
@@ -915,7 +917,7 @@ function conflictChanges(box,c){
 }
 function describe(row){
  if(row.session_uuid){
-  return ['RPE '+(row.session_rpe??'未填'),row.duration_seconds==null?'未填时长':row.duration_seconds/60+' 分钟',row.feedback?.notes||'无文字反馈'].join(' · ');
+  return ['RPE '+(row.session_rpe??'未填'),row.duration_seconds==null?'未填时长':row.duration_seconds/60+' 分钟','训练备注 '+(row.notes||'空'),'结束反馈 '+(row.feedback?.notes||'空')].join(' · ');
  }
  return [row.reps!=null&&row.reps+' 次',row.duration_s!=null&&row.duration_s+' 秒',row.distance_m!=null&&row.distance_m+' 米',
   row.load_value!=null&&row.load_value+' '+(row.load_unit||''),'余力 '+(row.rir??'未填'),row.stop_reason&&displayValue('stop_reason',row.stop_reason),statuses[row.completion_state],row.deleted_at&&'已删除'].filter(Boolean).join(' · ');
@@ -1082,7 +1084,7 @@ function importedSet(r){
  return {uuid:r.set_uuid,revision:r.revision,offline_basis:r.offline_basis,observed:!!(r.started_at||r.ended_at||r.completion_state!=='draft'),disputed:!!r.conflicted,planned:r.planned||{},actual:Object.fromEntries(setFields.map(k=>[k,r[k]])),deleted:!!r.deleted_at};
 }
 function sessionFields(server){
- const keys=['offline_basis','offline_origin','name','started_at','ended_at','session_rpe','session_rpe_scale','session_rpe_collected_at','duration_seconds','duration_protocol','revision'];
+ const keys=['offline_basis','offline_origin','name','notes','started_at','ended_at','session_rpe','session_rpe_scale','session_rpe_collected_at','duration_seconds','duration_protocol','revision'];
  return {...Object.fromEntries(keys.map(k=>[k,server[k]])),status:server.session_status||'completed',received_revision:server.revision,feedback:server.feedback?.notes??''};
 }
 function importSession(server){

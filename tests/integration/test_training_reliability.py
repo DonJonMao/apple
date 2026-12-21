@@ -160,7 +160,9 @@ def test_end_receipt_binds_request_and_feedback(service):
     result = send(service, "end_session", **competing)
     assert result["status"] == "conflicted" and result["data"]["proposed"] == competing
     assert result["data"]["current"]["session_rpe"] == 6
-    assert tuple(service.repo.one("SELECT notes,session_rpe,duration_seconds FROM strength_session")) == ("first", 6, 1800)
+    assert tuple(service.repo.one(
+        "SELECT notes,json_extract(feedback_json,'$.notes'),session_rpe,duration_seconds FROM strength_session"
+    )) == ("", "first", 6, 1800)
 
 
 @pytest.mark.parametrize("entry", ["workbench", "offline"])

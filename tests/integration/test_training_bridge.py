@@ -361,7 +361,7 @@ def test_abort_session_uses_real_service_and_keeps_draft(workbench):
     assert actual["completed_sets"] == 0
 
 
-def test_legacy_feedback_note_and_explicit_clear_stay_in_sync(workbench):
+def test_legacy_feedback_survives_training_note_and_explicit_clear(workbench):
     _, svc, _ = workbench
     session, _, _ = start(workbench)
     current = svc.update_session(session["id"], {"feedback": {"notes": "旧整场备注", "other": "保留"}},
@@ -371,13 +371,13 @@ def test_legacy_feedback_note_and_explicit_clear_stay_in_sync(workbench):
                   changes={"notes": "新整场备注"})
     assert edited["status"] == "saved", edited
     actual = svc.get_session(session["id"])
-    assert actual["notes"] == actual["feedback"]["notes"] == "新整场备注"
+    assert (actual["notes"], actual["feedback"]["notes"]) == ("新整场备注", "旧整场备注")
     assert actual["feedback"]["other"] == "保留"
     cleared = send(workbench, "update_session", session_id=session["id"], base_revision=actual["revision"],
                    changes={"notes": ""})
     assert cleared["status"] == "saved", cleared
     actual = svc.get_session(session["id"])
-    assert actual["notes"] == actual["feedback"]["notes"] == ""
+    assert (actual["notes"], actual["feedback"]["notes"]) == ("", "旧整场备注")
     assert actual["feedback"]["other"] == "保留"
 
 
@@ -395,7 +395,7 @@ def test_ending_preserves_legacy_feedback_or_explicitly_edits_note_in_one_event(
     assert result["status"] == "saved", result
     actual = svc.get_session(session["id"])
     assert actual["feedback"]["notes"] == ("结束摘要新备注" if explicit else "旧整场备注")
-    assert actual["notes"] == ("结束摘要新备注" if explicit else "")
+    assert actual["notes"] == current["notes"] == ""
     assert actual["feedback"]["other"] == "保留"
     assert actual["revision"] == current["revision"] + 1
     assert handle_command(repo, command, {})["replayed"]

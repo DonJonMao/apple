@@ -1,8 +1,11 @@
 """P2/P5 use the same observed scope. Only server-assigned clocks and IDs may differ."""
+import json
 from contextlib import closing
+from random import Random
 
 import pytest
 
+from healthzip.db import workspace
 from healthzip.db.backup import backup_database, restore_database
 from healthzip.db.repository import Repository
 from healthzip.training import TrainingError, TrainingService
@@ -148,6 +151,26 @@ def test_p5_discard_is_atomic_and_replays_without_new_effects(svc, monkeypatch):
     assert len(svc.audit_events()) == count
 
 
+def test_p5_mobile_discard_decision_can_be_the_next_offline_predecessor(svc):
+    svc.add_set("x", set_id="draft")
+    payload = dict(session_id="s", base_revision=1, discard_drafts={"draft": 1},
+                   expected_children=svc.get_session("s")["child_digest"])
+    svc.update_session("s", {"name": "Chest new"}, base_revision=1)
+    reply = execute_command(svc, "finish", "end_session", payload, {})["data"]
+    view = decision_state(svc, reply["conflict_id"])
+    assert view["related_changes"] == [{"set_uuid": "draft", "revision": 1, "deleted": [False, True]}]
+    saved = _decision(svc, view, "accept", mobile=True)
+    assert saved["discarded_draft_count"] == 1 and saved["revision"] == 3
+    assert svc.get_set("draft")["deleted_at"] and svc.get_set("r")["reps"] == 7
+    patch = dict(session_id="s", base_revision=3, changes={"feedback": {"notes": "late"}},
+                 expected_basis={"session": {"after": "accept"}})
+    assert _phone(svc, "late", "update_session", patch)["status"] == "applied"
+    assert _decision(svc, view, "accept", mobile=True)["replayed"]
+    assert _phone(svc, "late", "update_session", patch)["result"]["replayed"]
+    current = svc.get_session("s")
+    assert (current["name"], current["feedback"]["notes"], current["revision"]) == ("Chest new", "late", 4)
+
+
 def _rename_conflict(svc):
     edit = svc.update_session("s", {"name": "Chest new"}, base_revision=1)
     svc.update_session("s", {"notes": "late note"}, base_revision=2)
@@ -253,7 +276,14 @@ def test_p2_p4_p5_two_devices_discard_undo_lost_reply_and_restore(svc, tmp_path)
     assert _phone(svc, "rename", "update_session", a)["status"] == "applied"
     reply = _phone(svc, "text", "update_session", b, "B")
     assert reply["status"] == "conflicted"
-    assert _decision(svc, reply, "confirm-text")["revision"] == 3
+    svc.edit_set("r", {"notes": "computer"}, base_revision=1)
+    late = dict(conflict_id=reply["conflict_id"], choice="apply_proposed", expected_revision=2,
+                expected_basis={"decision": reply["decision_basis"]})
+    assert _phone(svc, "late", "resolve_conflict", late, "B")["status"] == "failed"
+    assert _phone(svc, "late", "resolve_conflict", late, "B")["replayed"]
+    reviewed = decision_state(svc, reply["conflict_id"])
+    assert _decision(svc, reviewed, "confirm-text")["revision"] == 3
+    assert svc.get_session("s")["feedback"]["notes"] == "late"
     cid = _dispute(svc, "draft")
     payload = dict(session_id="s", base_revision=3, discard_drafts={"draft": 2})
     with pytest.raises(TrainingError):
@@ -326,3 +356,111 @@ def test_p5_repeated_session_rename_undo_and_receipt(svc):
         assert applied["name"] == "Chest" and applied["revision"] == revision
         assert svc.undo_event(**args)["replayed"]
         assert tuple(svc.repo.one("SELECT name,revision FROM strength_session")) == ("Chest", revision)
+
+
+@pytest.mark.parametrize("status", ["completed", "aborted"])
+def test_p2_terminal_patch_must_bind_the_same_mobile_inventory(svc, status):
+    args = _end(svc)
+    args["changes"] = {"session_status": status}
+    missing = {**args, "expected_basis": {"session": args["expected_basis"]["session"]}}
+    assert _phone(svc, "old", "update_session", missing)["status"] == "failed"
+    cid = svc.edit_set("r", {"reps": 10}, base_revision=0)["conflict_id"]
+    result = _phone(svc, "blocked", "update_session", args)
+    assert result["status"] == "failed" and "冲突" in result["error"]
+    svc.resolve_conflict(cid, choice="keep_current")
+    result = _phone(svc, "fresh", "update_session", args)
+    assert result["status"] == "applied" and result["result"]["session_status"] == status
+    assert _phone(svc, "fresh", "update_session", args)["result"]["replayed"]
+
+
+def test_p5_invalid_undo_target_and_rollback_preserve_both_sessions(svc):
+    view = _rename_conflict(svc)
+    other = svc.start_session("Other", session_id="other")
+    with pytest.raises(TrainingError):
+        with svc._transaction():
+            svc.conn.execute("UPDATE training_conflict SET proposed_json=? WHERE id=?",
+                             (json.dumps({"original_event_id": other["event_id"]}), view["conflict_id"]))
+            changed = decision_state(svc, view["conflict_id"])
+            assert changed["allowed_decisions"] == ["keep_current"]
+            _decision(svc, changed, "bad")
+    assert svc.get_session("other")["revision"] == 1
+    assert (svc.get_session("s")["name"], len(svc.list_conflicts())) == ("Chest new", 1)
+    assert _decision(svc, view, "fresh")["name"] == "Chest"
+
+
+def test_p3_p4_sparse_end_and_explicit_clear_preserve_unedited_measurements(svc):
+    svc.update_session("s", {"notes": "训练", "session_rpe": 0, "session_rpe_scale": "cr10",
+                             "duration_seconds": 600, "duration_protocol": "reported",
+                             "feedback": {"notes": "旧反馈", "pain": False}}, base_revision=1)
+    result = svc.end_session("s", event_id="finish", feedback={"notes": ""})
+    assert result["notes"] == "训练" and result["feedback"] == {"notes": "", "pain": False}
+    assert result["session_rpe"] == 0 and result["session_rpe_scale"] == "cr10"
+    assert (result["duration_seconds"], result["duration_protocol"]) == (600, "reported")
+    assert svc.end_session("s", event_id="finish", feedback={"notes": ""})["replayed"]
+
+
+@pytest.mark.parametrize("seed", [221260, 882713, 300329, 753131, 96402179, 64310297])
+def test_p2_p5_two_offline_writers_and_desktop_review(svc, seed):
+    rng = Random(seed)
+    revision, notes, feedback = 1, "", {}
+    history = len(svc.audit_events())
+
+    def check(pending):
+        saved = svc.repo.one("SELECT revision,notes,feedback_json FROM strength_session")
+        assert (saved[0], saved[1], json.loads(saved[2] or "{}")) == (revision, notes, feedback), seed
+        assert len(svc.list_conflicts()) == pending and len(svc.audit_events()) == history
+
+    for step in range(8):
+        # Both independent devices captured the same branch before disconnecting.
+        proposals = [("A", {"notes": rng.choice(["", f"n{step}"])}),
+                     ("B", {"feedback": {"notes": rng.choice(["", f"f{step}"])}})]
+        rng.shuffle(proposals)
+        base = dict(session_id="s", base_revision=revision)
+        base["expected_basis"] = observe_deferred(svc, "update_session", base)
+        for index, (phone, changes) in enumerate(proposals):
+            key = f"{step}-{phone}"
+            reply = _phone(svc, key, "update_session", {**base, "changes": changes}, phone)
+            history += 1
+            assert reply["status"] == ("conflicted" if index else "applied")
+            if not index:
+                revision += 1
+                notes, feedback = changes.get("notes", notes), changes.get("feedback", feedback)
+            check(index)
+            repeat = _phone(svc, key, "update_session", {**base, "changes": changes}, phone)
+            assert repeat["result"]["replayed"]
+            check(index)
+        accept = rng.choice([True, False])
+        choice = "apply_proposed" if accept else "keep_current"
+        result = _decision(svc, reply, f"review-{step}", choice=choice)
+        history += 1 + accept
+        if accept:
+            revision += 1
+            notes, feedback = changes.get("notes", notes), changes.get("feedback", feedback)
+        else:
+            assert result["undo_target"] is None
+        check(0)
+
+
+def test_p4_active_restore_requires_a_new_pairing_and_preserves_receipts(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    initial = workspace.activate(tmp_path / "first.db", create=True)
+    with closing(Repository(initial["path"])) as repo:
+        service = TrainingService(repo)
+        service.start_session("Chest", session_id="s")
+        args = _end(service)
+        args.update(notes="training", feedback={"notes": "feedback"})
+        assert _phone(service, "end", "end_session", args)["status"] == "applied"
+        backup = backup_database(repo, tmp_path / "backup.db")
+        old = inspect_training(repo, {"event_id": "end"})
+    fresh = workspace.activate(restore_database(backup, tmp_path / "active.db"),
+                               expected=initial["activation_id"])
+    assert fresh["activation_id"] != initial["activation_id"]
+    with closing(Repository(fresh["path"])) as repo:
+        with pytest.raises(TrainingError, match="启用代次"):
+            apply_event_batch(repo, [dict(event_id="end", operation="end_session", arguments=args)],
+                              device_id="A", protocol=2, workspace_uuid=initial["workspace_uuid"],
+                              activation_id=initial["activation_id"])
+        assert inspect_training(repo, {"event_id": "end"})["result"] == old["result"]
+        assert _phone(TrainingService(repo), "end", "end_session", args)["result"]["replayed"]
+        assert tuple(repo.one("SELECT revision,notes,json_extract(feedback_json,'$.notes') "
+                              "FROM strength_session")) == (2, "training", "feedback")

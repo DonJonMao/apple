@@ -282,9 +282,10 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
         return _save_set(svc, p, event_id, received)
     if action == "abort_session":
         current = require_active(svc, p["session_id"])
-        return svc.update_session(current["session_uuid"],
-            {"session_status": "aborted", "ended_at": timestamp()},
-            base_revision=_revision(p), event_id=event_id)
+        changes = {"session_status": "aborted", "ended_at": timestamp()}
+        if "expected_children" in p:
+            changes["expected_children"] = p["expected_children"]
+        return svc.update_session(current["session_uuid"], changes, base_revision=_revision(p), event_id=event_id)
     if action == "update_session":
         current = svc._session(p["session_id"])
         changes = deepcopy(p.get("changes") or {})
@@ -292,8 +293,6 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
             raise TrainingError("此入口仅编辑训练名称、备注或中断状态")
         if current.get("deleted_at"):
             raise TrainingError("请先撤销删除")
-        if "notes" in changes:
-            changes["feedback"] = {**(current.get("feedback") or {}), "notes": changes["notes"]}
         if "session_status" in changes:
             require_active(svc, p["session_id"])
             if changes["session_status"] not in {"paused", "in_progress", "aborted"}:
@@ -317,56 +316,27 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
             return {"status": "conflicted", "current_revision": current["revision"],
                     "current": current, "proposed": p,
                     "message": "训练已在另一处结束。本次反馈尚未保存，请核对已存内容后补记。"}
-        minutes = numeric(p.get("duration_minutes"), "训练时长分钟")
-        score = numeric(p.get("session_rpe", current.get("session_rpe")), "整场主观用力")
-        feedback = deepcopy(current.get("feedback") or {})
+        changes = {}
+        if not correcting:
+            changes.update(session_status="completed", ended_at=timestamp())
+            for key in ("discard_drafts", "expected_children"):
+                if key in p:
+                    changes[key] = p[key]
         if "notes" in p:
-            feedback["notes"] = p["notes"]
-        duration_seconds = minutes * 60 if minutes is not None else None
-        duration_protocol = "user_elapsed_including_rest" if minutes is not None else None
-        if "duration_minutes" not in p:
-            duration_seconds = current.get("duration_seconds")
-            duration_protocol = current.get("duration_protocol")
-        scale = p.get("rpe_scale", current.get("session_rpe_scale")) or "cr10"
-        collected_at = (timestamp() if "session_rpe" in p else current.get("session_rpe_collected_at")) if score is not None else None
-        if correcting:
-            changes = {}
-            if "notes" in p:
-                changes.update(notes=p["notes"], feedback=feedback)
-            if "session_rpe" in p or "rpe_scale" in p:
-                changes.update(session_rpe=score, session_rpe_scale=scale if score is not None else None,
-                               session_rpe_collected_at=collected_at)
-            if "duration_minutes" in p:
-                changes.update(duration_seconds=duration_seconds, duration_protocol=duration_protocol)
-            if not changes:
-                raise TrainingError("尚未填写需要补记的反馈")
-            return svc.update_session(p["session_id"], changes, base_revision=_revision(p), event_id=event_id)
-        discard = p.get("discard_drafts")
-        if "discard_drafts" in p:
-            # The workbench command holds a single write transaction. A new draft
-            # or a remotely completed set invalidates the reviewed selection.
-            live = {row["set_uuid"]: row["revision"] for row in svc.conn.execute(
-                "SELECT set_uuid,revision FROM strength_set WHERE user_id=? AND session_id=? "
-                "AND completion_state IN ('draft','in_progress') AND deleted_at IS NULL",
-                (svc.user_id, current["id"]))}
-            if (not isinstance(discard, dict) or any(type(v) is not int for v in discard.values())
-                    or live != discard or current["revision"] != _revision(p)):
-                return {"status": "conflicted", "message": "未完成组已变化，请重新核对结束摘要"}
-            for identity, revision in live.items():
-                result = svc.delete_set(identity, base_revision=revision,
-                    event_id=command_event(event_id, "discard:" + identity))
-                if result["status"] != "saved":
-                    raise TrainingError("草稿在结束前已变更，请重新核对")
-        result = svc.end_session(p["session_id"], base_revision=_revision(p), event_id=event_id,
-            feedback=feedback, notes=p.get("notes"),
-            session_rpe=score, rpe_scale=scale if score is not None else None,
-            rpe_collected_at=collected_at, duration_seconds=duration_seconds,
-            duration_protocol=duration_protocol)
-        if discard is not None:
-            if result["status"] != "saved":
-                raise TrainingError("训练在结束前已变更，请重新核对")
-            result["discarded_draft_count"] = len(discard)
-        return result
+            changes["feedback"] = {"notes": p["notes"]}
+        if "session_rpe" in p or "rpe_scale" in p:
+            score = numeric(p.get("session_rpe", current.get("session_rpe")), "整场主观用力")
+            scale = p.get("rpe_scale", current.get("session_rpe_scale")) or "cr10"
+            changes.update(session_rpe=score, session_rpe_scale=scale if score is not None else None)
+            if "session_rpe" in p:
+                changes["session_rpe_collected_at"] = timestamp() if score is not None else None
+        if "duration_minutes" in p:
+            minutes = numeric(p["duration_minutes"], "训练时长分钟")
+            changes["duration_seconds"] = minutes * 60 if minutes is not None else None
+            changes["duration_protocol"] = "user_elapsed_including_rest" if minutes is not None else None
+        if not changes:
+            raise TrainingError("尚未填写需要补记的反馈")
+        return svc.update_session(p["session_id"], changes, base_revision=_revision(p), event_id=event_id)
     if action == "delete_set":
         return svc.delete_set(p["set_id"], base_revision=_revision(p), event_id=event_id)
     if action == "delete_session":

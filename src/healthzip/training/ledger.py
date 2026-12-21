@@ -400,7 +400,7 @@ class TrainingLedger:
             ).fetchone()
             if saved:
                 if saved["user_id"] != self.user_id or saved["payload_hash"] != digest:
-                    raise TrainingError("event_id 已用于其他请求；重试必须使用相同请求内容")
+                    raise TrainingError("event_id 已用于其他请求，本次内容不同。重试必须使用相同请求内容")
                 # A numeric UUID and a legacy row number can share the same
                 # historical entity_id text. The physical target must agree too.
                 if before and kind in {"session", "set"} and str(identity).isdecimal():
@@ -761,8 +761,19 @@ class TrainingLedger:
                         base_revision=current["revision"], event_id=child_id,
                     )
                 elif kind == "session" and event["action"] == "update_session":
+                    if self._closing(selected) and decision_basis is None:
+                        raise TrainingError("结束整场前必须重新核对当前场次和原组")
                     result = self.update_session(
                         entity, selected, base_revision=current["revision"], event_id=child_id
+                    )
+                elif event["action"] == "undo_event":
+                    if decision_basis is None:
+                        self._undo_source(selected["original_event_id"], (kind, entity))
+                    result = self.undo_event(
+                        selected["original_event_id"],
+                        repair_time=selected.get("repair_time"),
+                        base_revision=current["revision"],
+                        event_id=child_id,
                     )
                 elif kind != "set":
                     raise TrainingError("此实体请按当前版本显式重新提交")
@@ -782,13 +793,6 @@ class TrainingLedger:
                 elif event["action"] in {"delete_set", "review_concurrent_set"}:
                     result = self.delete_set(
                         conflict["entity_id"], base_revision=current["revision"], event_id=child_id
-                    )
-                elif event["action"] == "undo_event":
-                    result = self.undo_event(
-                        selected["original_event_id"],
-                        repair_time=selected.get("repair_time"),
-                        base_revision=current["revision"],
-                        event_id=child_id,
                     )
                 elif event["action"] == "update_set_target":
                     result = self.update_set_target(

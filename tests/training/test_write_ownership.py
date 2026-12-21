@@ -315,8 +315,10 @@ def test_legacy_event_cannot_be_redirected_to_new_numeric_uuid(opened):
     svc.add_set(mid, {"reps": 7}, set_id="1")
     with pytest.raises(TrainingError):
         svc.resolve_conflict(pending["conflict_id"], choice="apply_proposed")
-    with pytest.raises(TrainingError):
-        svc.undo_event(original["event_id"], base_revision=2)
+    for revision in (1, 2):
+        # A stale alias cannot even register a proposal against a different row.
+        with pytest.raises(TrainingError):
+            svc.undo_event(original["event_id"], base_revision=revision)
     assert not svc.get_set("1")["deleted_at"]
     assert svc.get_set(1)["reps"] == 9
     assert len(svc.list_conflicts()) == 1

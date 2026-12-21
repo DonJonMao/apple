@@ -17,6 +17,7 @@ from functools import lru_cache
 from zoneinfo import ZoneInfo
 
 from healthzip.db.publication import PublicationPending
+from healthzip.temporal import session_day
 from healthzip.training.catalog_media import local_media, media_for
 from healthzip.training.catalog_terms import EQUIPMENT_LABELS
 from healthzip.training.daily_history import select_daily_history
@@ -188,14 +189,6 @@ def _session(svc, identity):
 
 
 def _summary(svc, row, zone):
-    actual_date = None
-    if row.get("started_at"):
-        try:
-            actual_date = datetime.fromisoformat(row["started_at"].replace("Z", "+00:00")).astimezone(zone).date().isoformat()
-        except ValueError:
-            pass
-    # session_date is an existing recorded date, not an import timestamp.
-    actual_date = actual_date or row.get("session_date")
     exercises = svc.conn.execute(
         "SELECT definition_snapshot_json,condition_json FROM training_session_exercise "
         "WHERE session_id=? AND user_id=? ORDER BY position,id", (row["id"], svc.user_id),
@@ -211,33 +204,26 @@ def _summary(svc, row, zone):
     ).fetchone()[0]
     return {**{key: row.get(key) for key in (
         "id", "session_uuid", "name", "started_at", "ended_at", "session_status", "revision", "deleted_at",
-    )}, "date": actual_date, "completed_sets": 0 if row.get("deleted_at") else count,
+    )}, "date": session_day(row, zone), "completed_sets": 0 if row.get("deleted_at") else count,
         "child_digest": svc.child_digest(row["id"]),
         "exercise_count": len(exercises), "exercise_names": names,
         "regions": list(dict.fromkeys(regions))}
 
 
 def _calendar_rows(svc, month, timezone_name):
-    """Read the complete local calendar month, independent of history pagination.
-
-    Existing timestamps retain their offsets, so UTC text comparisons would
-    misclassify boundary records. SQLite julianday compares actual instants.
-    Date-only legacy sessions use only their explicitly stored session_date.
-    """
+    """SQLite only nominates candidates. Check the local day at full precision."""
     first = date.fromisoformat(month + "-01")
     end = date(first.year + (first.month == 12), first.month % 12 + 1, 1)
     zone = ZoneInfo(timezone_name)
-    start_at = datetime.combine(first, datetime.min.time(), zone).isoformat()
-    end_at = datetime.combine(end, datetime.min.time(), zone).isoformat()
     rows = svc.conn.execute(
         "SELECT * FROM strength_session WHERE user_id=? AND deleted_at IS NULL AND "
-        "((started_at IS NOT NULL AND julianday(started_at)>=julianday(?) "
-        "AND julianday(started_at)<julianday(?)) OR "
-        "(started_at IS NULL AND session_date>=? AND session_date<?)) "
-        "ORDER BY julianday(started_at),id",
-        (svc.user_id, start_at, end_at, first.isoformat(), end.isoformat()),
-    ).fetchall()
-    return [_summary(svc, dict(row), zone) for row in rows]
+        "((julianday(started_at) BETWEEN julianday(?)-0.001/86400 AND julianday(?)+0.001/86400) "
+        "OR (session_date>=? AND session_date<?)) ORDER BY julianday(started_at),id",
+        (svc.user_id, datetime.combine(first, datetime.min.time(), zone).isoformat(),
+         datetime.combine(end, datetime.min.time(), zone).isoformat(), first.isoformat(), end.isoformat()),
+    )
+    return [_summary(svc, row, zone) for row in map(dict, rows)
+            if (session_day(row, zone) or "").startswith(month + "-")]
 
 
 def _calendar_snapshot(svc, month, timezone_name):
