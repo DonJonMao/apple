@@ -6,12 +6,12 @@ from uuid import uuid4
 
 
 @contextmanager
-def connection_transaction(conn: sqlite3.Connection, *, immediate: bool = False):
+def connection_transaction(conn: sqlite3.Connection, *, immediate: bool = False, recover: bool = True):
     """Own the transaction from entry or isolate just this call in a savepoint."""
     if not conn.in_transaction:
         try:
             if immediate and hasattr(conn, "begin_write"):
-                conn.begin_write()
+                conn.begin_write(recover=recover)
             else:
                 conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
             yield conn

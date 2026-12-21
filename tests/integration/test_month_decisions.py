@@ -19,7 +19,11 @@ from healthzip.workflows.period_report import (
     open_month,
     report_identity_for_request,
 )
-from healthzip.workflows.report_catalog import month_explanations, month_request
+from healthzip.workflows.report_catalog import (
+    month_explanations,
+    month_request,
+    report_history_page,
+)
 from healthzip.workflows.report_objects import audit_bundle
 from tests.integration.test_followup_conditions import _visit
 from tests.integration.test_followup_conditions import repo as repo
@@ -117,7 +121,9 @@ def test_unconfirmed_month_is_not_readable_by_request_address_or_id(tmp_path):
         with pytest.raises(publication.PublicationPending):
             _issue(writer)
         rid = reader.one("SELECT report_id FROM month_archive")[0]
+        assert report_history_page(reader)["items"] == []
         for operation in [lambda: load_report(reader, rid), lambda: open_month(reader, MONTH),
+                          lambda: audit_bundle(reader, rid),
                           lambda: _issue(reader), lambda: _issue(reader, "second")]:
             with pytest.raises(publication.PublicationPending):
                 operation()
@@ -161,7 +167,8 @@ def test_frozen_explanation_ignores_later_records_and_live_history(seeded, monke
             service.edit_set(group["set_uuid"], {"reps": 17}, base_revision=group["revision"])
             service.start_session("later-session")
         with publication_at("2026-12-16T10:00:00+08:00"):
-            import_sleep(db, datetime.fromisoformat("2026-11-23T17:00:00+08:00"), 256)
+            import_sleep(db, datetime.fromisoformat("2026-11-23T17:00:00+08:00"), 256,
+                         available_at="2026-12-16T10:00:00+08:00", namespace="late-watch")
         clear()
         monkeypatch.setattr(muscle_judgment, "_prior_judgments", reject_live_lookup)
         monkeypatch.setattr(muscle_judgment, "_changes_since", reject_live_lookup)
@@ -176,7 +183,10 @@ def test_frozen_explanation_ignores_later_records_and_live_history(seeded, monke
         assert audit_bundle(db, facts["report_id"]) == bundle
 
 
-def test_uncertain_explanation_delivery_never_resends_on_same_request(seeded):
+@pytest.mark.parametrize("restored", [False, True])
+def test_uncertain_explanation_delivery_never_resends_on_same_request(seeded, restored):
+    import sqlite3
+
     database, knowledge, _ = seeded
     calls = []
 
@@ -192,10 +202,126 @@ def test_uncertain_explanation_delivery_never_resends_on_same_request(seeded):
         with pytest.raises(ValueError, match="explanation_mismatch"):
             _explain(db, knowledge, facts, request, "lost")
         assert not list(month_explanations(db, facts))
+        if restored:
+            database = database.with_name("restored.sqlite")
+            with closing(sqlite3.connect(database)) as backup:
+                db.conn.backup(backup)
     clear()
     with closing(Repository(database)) as db:
         with pytest.raises(ValueError, match="uncertain"):
             _explain(db, knowledge, facts, request, "lost")
         assert len(calls) == 1 and open_month(db, MONTH) == facts
+        with pytest.raises(ValueError, match="uncertain"):
+            _issue(db, "lost")
+        assert not month_request(db, report_identity_for_request("lost"))
         assert _explain(db, knowledge, facts, request, "explicit-new") == facts
         assert len(calls) == 2 and len(list(month_explanations(db, facts))) == 1
+
+
+@pytest.mark.parametrize("change", ["model_failure", "knowledge", "workspace", "revoked", "missing"])
+def test_explanation_rechecks_authority_and_inputs_at_delivery(seeded, change):
+    from urllib.error import URLError
+
+    from healthzip.ai.consent import NetworkConsent
+
+    database, knowledge, _ = seeded
+    consent, calls = NetworkConsent(True), []
+
+    def transport(_endpoint, _config, payload, _timeout):
+        calls.append(payload)
+        if change == "model_failure":
+            raise URLError("synthetic outage")
+        if change == "knowledge":
+            (knowledge / "theories.sqlite3").rename(knowledge / "retired.sqlite3")
+        if change == "workspace":
+            with db.transaction():
+                db.conn.execute("UPDATE schema_meta SET value='replaced' WHERE key='activation_id'")
+        return _checked(payload)
+
+    request = _runtime(transport, consent=consent)
+    with closing(Repository(database)) as db:
+        facts = _original(db, knowledge)
+        if change == "revoked":
+            consent.set_allowed(False)
+        if change == "missing":
+            with db.transaction():
+                db.conn.execute("DELETE FROM report_content_object WHERE kind='month-explanation-inputs'")
+        for _ in range(2):
+            assert _explain(db, knowledge, facts, request, change) == facts
+        assert len(calls) == int(change not in ("missing", "revoked"))
+        assert not list(month_explanations(db, facts))
+        assert load_report(db, facts["report_id"])["markdown"] == facts["markdown"]
+        result = month_request(db, report_identity_for_request(change))
+        assert result["explanation_status"] in {"not_run", "failed"} and result["reason_code"]
+
+
+def test_legacy_custom_month_cannot_supply_model_comparison(seeded, monkeypatch):
+    path, knowledge, _ = seeded
+
+    def transport(_endpoint, _config, payload, _timeout):
+        return _checked(payload)
+
+    with closing(Repository(path)) as db:
+        with monkeypatch.context() as patch, report_clock(END), publication_at(END):
+            patch.setattr(period_report, "month_kind", lambda *_: None)
+            report = create_report(db, {"cutoff_time": END, "timezone": ZONE}, period="month",
+                                   report_month=MONTH, knowledge_root=knowledge, display_count=2,
+                                   judgment_request=_runtime(transport))
+        assert report["muscle_judgments"][0]["status"] == "completed"
+        assert not list(muscle_judgment._report_judgment_previews(db, NEXT, [CHEST], "local"))
+        assert not list(_report_candidates(db)) and open_month(db, MONTH) is None
+        # An unreadable calendar address cannot grant the permissions of a week.
+        rid = report["report_id"]
+        with db.transaction():
+            db.conn.execute("UPDATE joint_period_report SET payload_json=json_remove(payload_json,'$.report_month') "
+                            "WHERE report_id=?", (rid,))
+        assert prior_issues(db, NEXT, "strict")["issues"][rid]["eligibility"] == "unverified"
+        assert dict(_report_candidates(db))[rid]["invalid_index"]
+        with pytest.raises(ValueError, match="history_unverified"):
+            list(muscle_judgment._report_judgment_previews(db, NEXT, [CHEST], "local"))
+
+
+def test_an_actual_workspace_switch_during_explanation_cannot_publish(seeded, tmp_path, monkeypatch):
+    from healthzip.db import workspace
+
+    database, knowledge, _ = seeded
+    monkeypatch.setenv("HOME", str(tmp_path))
+    state = workspace.activate(database)
+    other = tmp_path / "other.sqlite3"
+    sent = []
+
+    def transport(_endpoint, _config, payload, _timeout):
+        sent.append(payload)
+        workspace.activate(other, create=True, expected=state["activation_id"])
+        return _checked(payload)
+
+    with closing(Repository(database)) as db:
+        facts = _original(db, knowledge)
+        with pytest.raises(workspace.WorkspaceError):
+            _explain(db, knowledge, facts, _runtime(transport), "switch")
+        assert len(sent) == 1
+        assert not list(month_explanations(db, facts))
+        assert _counts(db)[:4] == (1, 1, 1, 0)
+    with closing(Repository(other)) as db:
+        assert _counts(db)[:4] == (0, 0, 0, 0)
+
+
+@pytest.mark.parametrize("change", ["custom_window", "source", "retrospective"])
+def test_six_legacy_periods_alone_are_not_proof_of_an_official_issue(repo, monkeypatch, change):
+    _visit(repo, 20, 8)
+    selection = {}
+    if change == "custom_window":
+        selection["comparison_window"] = {"start": "2026-10-10T00:00:00+08:00",
+                                          "end": "2026-10-12T00:00:00+08:00"}
+    elif change == "source":
+        selection["source_filter"] = ["synthetic-alternate"]
+    with monkeypatch.context() as patch, report_clock(END), publication_at(END):
+        patch.setattr(period_report, "month_kind", lambda *_: None)
+        view = {"cutoff_time": END, "timezone": ZONE, "selection_context": selection}
+        old = create_report(repo, view, period="month", report_month=MONTH, display_count=6,
+                            mode="retrospective" if change == "retrospective" else "strict")
+    assert len(old["multi_period"]["periods"]) == 6
+    assert not open_month(repo, MONTH)
+    assert not prior_issues(repo, NEXT, "strict")["issues"]
+    assert not list(_report_candidates(repo))
+    assert load_report(repo, old["report_id"]) == old

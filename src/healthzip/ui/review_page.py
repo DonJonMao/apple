@@ -157,6 +157,8 @@ def render_frozen_workspace(repo, report, key, *, toolbar=None):
             _render_explanations(repo, report, key)
     elif report.get("archive_kind") == "custom":
         st.caption("自定义复盘 · 不替代正式月报，也不进入自动跟进。")
+    elif report.get("period") == "month" and not report.get("archive_kind"):
+        st.caption("旧版月报未冻结单独解释所需的输入，可查看已保存的原文与依据。")
     state = panels._state(key)
     panels._open_frozen_link(report, state)
     panel_key = "report_layer:" + key
@@ -211,18 +213,22 @@ def _render_explanations(repo, report, key):
 
     from healthzip.ui.health_explanation import muscle_judgment_request
     from healthzip.ui.muscle_judgment import render_report_judgments
-    from healthzip.workflows.period_report import explain_month
-    from healthzip.workflows.report_catalog import month_explanations
+    from healthzip.workflows.period_report import explain_month, report_identity_for_request
+    from healthzip.workflows.report_catalog import month_explanations, month_request
 
     request = muscle_judgment_request()
     if request and request.allowed() and report.get("explanation_inputs"):
         if st.button("请求解释这份原件", key="explain:" + key):
             try:
                 with st.spinner("正在请求解释，原件保持不变…"):
-                    explain_month(repo, report["report_id"], judgment_request=request, request_id=uuid4().hex,
+                    request_id = uuid4().hex
+                    explain_month(repo, report["report_id"], judgment_request=request, request_id=request_id,
                                   request_owner=request.identity(), request_scope=report["report_id"])
+                    receipt = month_request(repo, report_identity_for_request(request_id))
+                    if not receipt or not receipt.get("explanation"):
+                        st.warning("本次未保存解释，请核对授权、资料与原件依据。原文可继续阅读。")
             except (OSError, RuntimeError, ValueError, sqlite3.Error):
-                st.warning("本次解释未完成，原件已保留。")
+                st.warning("本次解释未确认，请先查看已有解释，再决定是否发起新请求。原件已保留。")
     try:
         entries = list(month_explanations(repo, report))
     except (KeyError, ValueError, TypeError):

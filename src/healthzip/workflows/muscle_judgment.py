@@ -103,7 +103,10 @@ def _report_judgment_previews(repo, cutoff, targets, user_id):
     member = "COALESCE(legacy.payload_json,j.value)"
     projection = judgment_prior_projection(member)
     published = report_publication_time(repo.conn, "r")
-    return repo.conn.execute(
+    from .report_catalog import month_membership
+
+    months = month_membership(repo, user_id)
+    rows = repo.conn.execute(
         f"""SELECT r.report_id AS identity,{published} AS recorded_at,'report' AS kind,
                    {projection} AS entry,json_extract(j.value,'$.$frozen_object') AS legacy_ref
             FROM joint_period_report r
@@ -114,12 +117,18 @@ def _report_judgment_previews(repo, cutoff, targets, user_id):
             LEFT JOIN report_content_object legacy ON legacy.user_id=r.user_id AND legacy.kind='muscle-judgment'
                 AND legacy.object_id=json_extract(j.value,'$.$frozen_object')
             WHERE r.user_id=? AND json_extract(r.payload_json,'$.period') IN ('week','month')
-                AND COALESCE(json_extract(r.payload_json,'$.archive_kind'),'') <> 'custom'
                 AND json_extract({member},'$.status')='completed'
                 AND json_extract({member},'$.target_id') IN (SELECT value FROM json_each(?))
                 AND julianday(json_extract({member},'$.scope.cutoff_time'))<=julianday(?)""",
         (user_id, dumps(sorted(targets)), cutoff),
     )
+    for row in rows:
+        kind = months.get(row["identity"])
+        if kind == "custom":
+            continue
+        if kind not in (None, "official", "partial"):
+            raise ValueError("frozen_report_history_unverified")
+        yield row
 
 
 def _prior_detail(repo, row, entry, user_id):
@@ -300,14 +309,41 @@ def _unavailable(case, reason):
     return _keep_local_attribution(unavailable_judgment(case, reason), case)
 
 
+def judgment_comparisons(repo, cases, context_id, selection, knowledge_root, user_id="local"):
+    """Freeze only the selected prior and the observed changes, never the live ledger."""
+    scope_selection = {key: selection[key] for key in ("sleep_selection", "reference_selection")
+                       if selection and selection.get(key)}
+    sources = sorted(set((selection or {}).get("source_filter") or ()))
+    # Personal judgments are scoped to the target, context and data selection.
+    # The current knowledge authority is separately checked for each model call.
+    scope_inputs = [context_id, sources, scope_selection]
+    comparison_scope = canonical_hash(["personal-comparison-2", *scope_inputs])
+    legacy_scope = canonical_hash([*scope_inputs, str(Path(knowledge_root).resolve())])
+    try:
+        previous, boundaries = _prior_judgments(repo, cases, comparison_scope, legacy_scope=legacy_scope, user_id=user_id)
+    except (sqlite3.Error, ValueError):
+        previous, boundaries = {}, {case["target_id"]: {"status": "lookup_failed"} for case in cases}
+    targets = {}
+    for case in cases:
+        target = case["target_id"]
+        if target in previous:
+            kind, identity, prior, recorded_at = previous[target]
+            receipt = _comparison_receipt(kind, identity, prior, recorded_at)
+            changed, removed = _changes_since(repo, case, prior, user_id)
+            targets[target] = [receipt, changed, removed]
+        else:
+            targets[target] = [boundaries[target], [], []]
+    return {"scope": comparison_scope, "targets": targets}
+
+
 def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current, context_id=None, selection=None,
-                         case_is_current=None, user_id="local", basis=None, frozen=False):
+                         case_is_current=None, user_id="local", basis=None, frozen=None):
     """External work stays outside write transactions and uses one browser grant."""
     if not cases:
         return []
     from .observation_followup import bind_observation_followups
 
-    if not frozen:
+    if frozen is None:
         bind_observation_followups(repo, cases, selection=selection, context_id=context_id, user_id=user_id, basis=basis)
     if request is None or not request.allowed():
         reason = request.unavailable_reason() if request else "model_not_requested"
@@ -327,18 +363,9 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
 
     if not all((Path(knowledge_root) / name).is_file() for name in ("sources.sqlite3", "theories.sqlite3")):
         return [_unavailable(case, "knowledge_unavailable") for case in cases]
-    scope_selection = {key: selection[key] for key in ("sleep_selection", "reference_selection")
-                       if selection and selection.get(key)}
-    sources = sorted(set((selection or {}).get("source_filter") or ()))
-    # Personal judgments are scoped to the target, context and data selection.
-    # The current knowledge authority is separately checked for each model call.
-    scope_inputs = [context_id, sources, scope_selection]
-    comparison_scope = canonical_hash(["personal-comparison-2", *scope_inputs])
-    legacy_scope = canonical_hash([*scope_inputs, str(Path(knowledge_root).resolve())])
-    try:
-        previous, boundaries = _prior_judgments(repo, cases, comparison_scope, legacy_scope=legacy_scope, user_id=user_id)
-    except (sqlite3.Error, ValueError):
-        previous, boundaries = {}, {case["target_id"]: {"status": "lookup_failed"} for case in cases}
+    comparisons = (judgment_comparisons(repo, cases, context_id, selection, knowledge_root, user_id)
+                   if frozen is None else frozen)
+    comparison_scope = comparisons.get("scope")
     try:
         with closing(KnowledgeWorkbench(knowledge_root, readonly=True)) as library:
             result = []
@@ -375,22 +402,24 @@ def run_muscle_judgments(repo, cases, *, request, knowledge_root, still_current,
                         library, sources, cutoff_time=cutoff, endpoint=request.client.endpoint, commercial=True)
 
                 target = case["target_id"]
-                prior_kind, prior_id, prior, recorded_at = previous.get(target, (None, None, None, None))
-                changed, removed = _changes_since(repo, case, prior, user_id) if prior else ([], [])
-                if prior:
-                    comparison_receipt = _comparison_receipt(prior_kind, prior_id, prior, recorded_at)
+                # Older signed cases may lack the optional prior-model comparison.
+                # Mark that comparison unavailable instead of querying today's advice.
+                comparison_receipt, changed, removed = comparisons.get("targets", {}).get(
+                    target, ({"status": "lookup_failed"}, [], []))
+                prior_kind, prior_id = comparison_receipt.get("kind"), comparison_receipt.get("id")
+                if prior_kind:
                     comparison = {key: comparison_receipt[key] for key in (
                         "direction", "confidence", "judgment_scope", "exercise_ids")}
                     comparison.update(kind=comparison_receipt["period"],
                                       new_record_ids=[row["set_uuid"] for row in changed], withdrawn_inputs=len(removed))
                 else:
-                    comparison_receipt, comparison = boundaries[target], None
+                    comparison = None
                 enriched = {**case, "prior": comparison, "prior_comparison": comparison_receipt}
                 receipts = [{key: value for key, value in entry.items() if key != "text"} for entry in sources]
                 scope = [VERSION, case.get("version"), user_id, request.identity(), comparison_scope, case["target_id"], cutoff,
                          case.get("evidence_digest") or canonical_hash(case), case["scope"], case.get("attribution"),
                          case.get("plan"), case.get("body"), case.get("candidates"), receipts,
-                         comparison_receipt if prior else None, comparison, changed, removed]
+                         comparison_receipt, comparison, changed, removed]
                 computed = False
 
                 def adjudicate():

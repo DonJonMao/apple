@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.science.contracts import canonical_hash, instant
 
-from .report_integrity import read_manifest
+from .report_integrity import check_analysis, verified_history
 from .report_versions import DIRECTORY_VERSION, MULTI_VERSION, observation_generation
 
 KINDS = {"strength": "力量", "body": "身体", "activity": "运动"}
@@ -88,45 +88,98 @@ def month_kind(analysis, display_count, mode):
     return "custom" if custom else "official"
 
 
+def frozen_month_kind(repo, header, month, user_id="local"):
+    """A calendar label alone never gives a legacy preview archive rights."""
+    from .calendar_facts import month_window
+    from .report_objects import read_multi_period
+
+    window = header["report_window"]
+    expected = month_window(month, header["cutoff_time"], window["timezone"])
+    if (header["period"] != "month" or header["report_month"] != month or not header["fact_evidence"]
+            or not header["publication_snapshot"] or any(
+                window[key] != expected[key] for key in ("start", "end", "complete", "observed_end"))):
+        return "unverified"
+    multi = header.get("multi_period") or {}
+    if not multi.get("periods") and header.get("multi_period_details_ref"):
+        multi = read_multi_period(repo, header, user_id=user_id, fields=("periods", "window", "report_plan"))
+    periods, settings = multi["periods"], multi["window"]
+    count, mode = settings["display_count"], header["history_basis"]["mode"]
+    if (type(count) is not int or count < 2 or count != len(periods) or mode not in ("strict", "retrospective")
+            or settings["period"] != "month" or settings["timezone"] != window["timezone"]
+            or any(periods[-1][key] != window[key] for key in ("start", "end", "complete", "observed_end"))):
+        return "unverified"
+    explicit = header.get("archive_kind")
+    selection = {"source_filter": settings["source_filter"], "report_plan_session_id": multi.get("report_plan")}
+    if not explicit:
+        # Pre-directory requests did not save their selected comparison in
+        # the manifest. The addressed analysis retains the effective bounds.
+        run_id = header["analysis_run_id"]
+        row = repo.one("SELECT CAST(result_json AS BLOB) FROM analysis_run WHERE run_id=?", (run_id,))
+        if not row:
+            return "unverified"
+        check_analysis(run_id, row[0])
+        current = json.loads(row[0])
+        selection.update(current["selection_context"])
+        prior = current["metrics"]["STATE-RHR"]["comparison"]["windows"]["previous"]
+        if any(instant(prior[a]) != instant(periods[-2][b]) for a, b in (("start", "start"), ("end", "fair_end"))):
+            selection["comparison_window"] = prior
+    kind = month_kind({"selection_context": selection}, count, mode)
+    if kind == "official" and not window["complete"]:
+        kind = "partial"
+    if explicit == "custom":  # Explicit non-default options can only narrow eligibility.
+        return "custom"
+    return kind if explicit in (None, kind) else "unverified"
+
+
+def month_membership(repo, user_id, month=None):
+    """Classify addressed calendar issues once for catalogue and history readers."""
+    rows = repo.rows("""SELECT r.report_id, coalesce(a.report_month,
+            CASE WHEN json_valid(payload_json) THEN CASE WHEN json_extract(payload_json,'$.period')='month'
+                 THEN coalesce(json_extract(payload_json,'$.report_month'),'') END END) AS address,
+            CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.archive_kind') END,
+            a.report_id FROM joint_period_report r LEFT JOIN month_archive a USING(user_id,report_id)
+        WHERE user_id=? AND address IS NOT NULL AND (? IS NULL OR address=?)""",
+        (user_id, month, month))
+    kinds, candidates = {}, defaultdict(list)
+    owners = {address: rid for rid, address, _, original in rows if original}
+    for identity, address, explicit, original in rows:
+        try:
+            kind = frozen_month_kind(repo, verified_history(repo, identity, user_id), address, user_id)
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
+            kind = "unverified"
+        if original and kind != "official":
+            kind = "unverified"
+        if kind == "official" and explicit and original != identity:
+            kind = "missing"
+        if kind not in ("custom", "partial"):
+            candidates[address].append(identity)
+        kinds[identity] = kind
+    for address, group in candidates.items():
+        # A damaged sibling still leaves a history gap. It cannot displace a
+        # verified directory owner. Multiple old claims remain ambiguous.
+        if address in owners:
+            kinds.update({rid: "unverified" for rid in group if rid != owners[address]})
+        elif len(group) > 1:
+            kinds.update(dict.fromkeys(group, "ambiguous"))
+    return kinds
+
+
 def archived_month_id(repo, month, *, user_id="local"):
-    """Locate the exact original. Missing or ambiguous old membership is not permission to reissue."""
-    row = repo.one("SELECT report_id FROM month_archive WHERE user_id=? AND report_month=?",
-                   (user_id, month))
-    if row:
-        return row[0]
-    # A pre-upgrade preview can cover a partial month. It remains addressable
-    # by ID and does not own the complete month. Never rank old drafts by time.
-    rows = repo.rows("""SELECT report_id FROM joint_period_report
-        WHERE user_id=? AND CASE WHEN json_valid(payload_json) THEN
-            json_extract(payload_json,'$.period')='month'
-            AND json_extract(payload_json,'$.report_month')=?
-            AND coalesce(json_extract(payload_json,'$.archive_kind'),'') NOT IN ('custom','partial')
-            END""", (user_id, month))
-    legacy = []
-    for (identity,) in rows:
-        header = _report_header(repo, identity, user_id)
-        window = header.get("report_window") or {}
-        if header.get("archive_kind") == "official":
-            # Recheck in case a writer committed between the two SELECTs.
-            row = repo.one("SELECT report_id FROM month_archive WHERE user_id=? AND report_month=?",
-                           (user_id, month))
-            if row and row[0] == identity:
-                return identity
+    # An immutable address only locates the original. The reader verifies
+    # its kind on the very same signed projection it returns to the caller.
+    owner = repo.one("SELECT report_id FROM month_archive WHERE user_id=? AND report_month=?", (user_id, month))
+    if owner:
+        return owner[0]
+    kinds = month_membership(repo, user_id, month)
+    for identity, kind in kinds.items():
+        if kind == "official":
+            return identity
+    for kind in kinds.values():
+        if kind == "missing":
             raise ValueError("frozen_report_archive_missing")
-        if window.get("complete") is False:
-            continue
-        multi = header.get("multi_period") or {}
-        if ((header.get("history_basis") or {}).get("mode") == "retrospective"
-                or multi.get("report_plan") or (multi.get("window") or {}).get("source_filter")
-                or multi.get("periods") and len(multi["periods"]) != 6):
-            continue
-        if (window.get("complete") is not True or not header.get("publication_snapshot")
-                or header.get("report_month") != month or not header.get("fact_evidence")):
-            raise ValueError("frozen_report_legacy_month_unverified")
-        legacy.append(identity)
-    if len(legacy) > 1:
-        raise ValueError("frozen_report_legacy_month_ambiguous")
-    return legacy[0] if legacy else None
+        if kind not in ("partial", "custom"):
+            raise ValueError(f"frozen_report_legacy_month_{kind}")
+    return None
 
 
 def month_request(repo, key, *, user_id="local"):
@@ -171,6 +224,9 @@ def report_history_page(repo, *, query="", date_from=None, date_to=None, timezon
     repo.conn.create_function("report_local_day", 1, lambda value: _local_date(value, zone), deterministic=True)
     repo.conn.create_function("report_text_fold", 1, lambda value: (value or "").casefold(), deterministic=True)
     filters, parameters = ["user_id=?"], [user_id]
+    if getattr(repo.conn, "publication_ready", False):
+        filters.append("""EXISTS(SELECT 1 FROM report_publication m LEFT JOIN fact_publication p USING(sequence)
+            WHERE m.report_id=joint_period_report.report_id AND (m.sequence IS NULL OR p.published_us IS NOT NULL))""")
     for condition, value in ((f"{day}>=?", first), (f"{day}<=?", last), (f"{period_field}=?", period),
                              ("instr(report_text_fold(markdown),?)>0", query.strip().casefold())):
         if value:
@@ -198,19 +254,6 @@ def report_history_page(repo, *, query="", date_from=None, date_to=None, timezon
     return {**result, "items": items}
 
 
-def _report_header(repo, report_id, user_id):
-    from .report_objects import FORMAT, LEGACY_FORMAT, read_object
-
-    manifest, _ = read_manifest(repo, report_id, user_id)
-    if manifest.get("storage_format") not in {FORMAT, LEGACY_FORMAT}:
-        return manifest
-    if manifest.get("reading_ref"):
-        return read_object(repo, {"$frozen_object": manifest["reading_ref"]}, user_id=user_id)
-    content = read_object(repo, {"$frozen_object": manifest["content_ref"]}, user_id=user_id)
-    value = content.get("multi_period") or {}
-    return ({**content, "multi_period_details_ref": value} if "$frozen_object" in value else content)
-
-
 def read_report_session_review(repo, report_id, day, session_id, *, user_id="local"):
     """Read the review bound to this frozen session, with current reading rights."""
     from healthzip.training.semantics import TrainingError
@@ -218,7 +261,7 @@ def read_report_session_review(repo, report_id, day, session_id, *, user_id="loc
 
     from .report_objects import read_object
 
-    header = _report_header(repo, report_id, user_id)
+    header = verified_history(repo, report_id, user_id)
     days = (header.get("calendar_facts") or {}).get("days") or {}
     detail = days.get(day)
     if not detail:
@@ -546,7 +589,7 @@ def _multi(repo, header, user_id):
 def _directory(repo, report_id, user_id):
     from .report_objects import read_object
 
-    header = _report_header(repo, report_id, user_id)
+    header = verified_history(repo, report_id, user_id)
     is_day = header.get("period") == "day"
     ref = header.get("trajectory_directory_ref") or header.get("multi_period_directory_ref")
     directory = read_object(repo, ref, user_id=user_id) if ref else {}
@@ -757,7 +800,7 @@ def build_report_finding_links(multi):
 
 def report_finding_links(repo, report, *, user_id="local"):
     """Use stored links and restore legacy originals only on explicit drilldown."""
-    header = _report_header(repo, report["report_id"], user_id)
+    header = verified_history(repo, report["report_id"], user_id)
     if "finding_links" in header:
         return header["finding_links"]
     return build_report_finding_links(_multi(repo, header, user_id))

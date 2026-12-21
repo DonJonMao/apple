@@ -19,6 +19,8 @@ from healthzip.db.publication import (
 )
 from healthzip.science.contracts import canonical_hash, instant
 
+from .report_catalog import month_membership
+
 INDEX_VERSION = "report-observation-index-3"
 _PAGE_SIZE = 64
 
@@ -54,7 +56,7 @@ def observation_entry_index(entry, reference=None, *, fallback_context=None, act
             "context_fingerprint": canonical_hash(context) if context is not None else None,
             "action_count": len(entry.get("observation_actions") or ()) if action_count is None else action_count,
             "condition_keys": entry.get("condition_keys") if action_count is not None else
-                              [a["condition_key"] for a in entry.get("observation_actions", ())],
+                              [a.get("condition_key") for a in entry.get("observation_actions", ())],
             **({"details_ref": reference} if reference else {})}
 
 
@@ -102,47 +104,20 @@ def _earlier_copy(index, other):
 
 
 def _legacy_report_indexes(repo, identity, *, user_id="local"):
-    """Project only header eligibility fields, resolving old references in SQL.
+    """Use the same authenticated header and index projection as new issues."""
+    from .report_integrity import verified_history
+    from .report_objects import read_object
 
-    JSON1 visits legacy bytes without sending their full trajectories, Markdown
-    or source text to Python. An old report is never rewritten to add an index.
-    """
-    rows = repo.rows("""WITH header AS (
-        SELECT COALESCE(reading.payload_json, content.payload_json, report.payload_json) AS payload,report.user_id
-        FROM joint_period_report AS report
-        LEFT JOIN report_content_object AS reading ON reading.user_id=report.user_id
-          AND reading.object_id=json_extract(report.payload_json,'$.reading_ref')
-        LEFT JOIN report_content_object AS content ON content.user_id=report.user_id
-          AND content.object_id=json_extract(report.payload_json,'$.content_ref')
-        WHERE report.user_id=? AND report.report_id=?
-    ), members AS (
-        SELECT header.payload AS header_payload,
-          CASE WHEN json_type(member.value,'$.target_id') IS NOT NULL
-               THEN member.value ELSE original.payload_json END AS entry,
-          COALESCE(json_extract(member.value,'$.details_ref'),
-            CASE WHEN json_extract(member.value,'$."$frozen_object"') IS NOT NULL THEN member.value END) AS reference
-        FROM header, json_each(header.payload,'$.muscle_judgments') AS member
-        LEFT JOIN report_content_object AS original ON original.user_id=header.user_id
-          AND original.object_id=json_extract(member.value,'$."$frozen_object"')
-    ) SELECT json_extract(entry,'$.target_id') AS target_id,
-        json_extract(entry,'$.scope') AS scope, json_extract(entry,'$.outcomes') AS outcomes,
-        json_extract(entry,'$.attribution') AS attribution,
-        json_array_length(entry,'$.observation_actions') AS action_count, reference,
-        (SELECT json_group_array(json_extract(a.value,'$.condition_key'))
-           FROM json_each(entry,'$.observation_actions') a) AS condition_keys,
-        COALESCE(json_extract(header_payload,'$.multi_period.window.source_filter'),
-                 json_extract(header_payload,'$.reading_view.window.source_filter')) AS source_filter,
-        json_extract(header_payload,'$.declaration.context_id') AS context_id
-      FROM members WHERE json_array_length(entry,'$.observation_actions')>0""", (user_id, identity))
-    for row in rows:
-        entry = {"target_id": row["target_id"], "scope": json.loads(row["scope"] or "{}"),
-                 "condition_keys": json.loads(row["condition_keys"]),
-                 "outcomes": json.loads(row["outcomes"] or "[]"),
-                 "attribution": json.loads(row["attribution"] or "{}")}
-        fallback = (_context({"source_filter": json.loads(row["source_filter"])}, row["context_id"])
-                    if row["source_filter"] is not None else None)
-        yield observation_entry_index(entry, json.loads(row["reference"]) if row["reference"] else None,
-                                      fallback_context=fallback, action_count=row["action_count"])
+    header = verified_history(repo, identity, user_id)
+    window = (header.get("multi_period") or {}).get("window") or (header.get("reading_view") or {}).get("window", {})
+    fallback = (_context(window, (header.get("declaration") or {}).get("context_id"))
+                if "source_filter" in window else None)
+    for entry in header.get("muscle_judgments", ()):
+        ref = entry.get("details_ref")
+        if "$frozen_object" in entry:
+            ref, entry = entry, read_object(repo, entry, user_id=user_id)
+        if entry.get("observation_actions"):
+            yield observation_entry_index(entry, ref, fallback_context=fallback)
 
 
 def history_instant(value):
@@ -155,7 +130,7 @@ def history_instant(value):
 
 def prior_issues(repo, cutoff_time, mode, user_id="local"):
     """One publication-qualified list for selection, cache and commit checks."""
-    cutoff = instant(cutoff_time)
+    cutoff = instant(cutoff_time) if cutoff_time is not None else None
     publication = report_publication_time(repo.conn, "r")
     rows = repo.conn.execute(f"""SELECT r.report_id,r.created_at,{publication},m.sequence,p.published_at,
         CASE WHEN json_valid(payload_json) THEN coalesce(json_extract(payload_json,'$.history.cutoff_time'),
@@ -165,23 +140,25 @@ def prior_issues(repo, cutoff_time, mode, user_id="local"):
         FROM joint_period_report r LEFT JOIN report_publication m USING(report_id)
         LEFT JOIN fact_publication p USING(sequence)
         WHERE r.user_id=? AND CASE WHEN json_valid(payload_json)
-        THEN json_extract(payload_json,'$.period') IN ('week','month')
-          AND json_extract(payload_json,'$.archive_kind') IS NOT 'custom' ELSE 1 END ORDER BY r.rowid""",
+        THEN json_extract(payload_json,'$.period') IN ('week','month') ELSE 1 END ORDER BY r.rowid""",
         (user_id,))
+    months = month_membership(repo, user_id)
     result = {}
     for rid, created, effective, sequence, published, when, digest in rows:
         horizon = history_instant(when)
-        if horizon and horizon >= cutoff:
+        kind = months.get(rid)
+        if kind == "custom" or cutoff and horizon and horizon >= cutoff:
             continue
         signed = history_instant(effective)
         # A migrated header records preparation, not post-commit visibility.
-        unverified = not (sequence and published and signed)
-        if not unverified and signed > cutoff and mode == "strict":
+        unverified = not (sequence and published and signed) or kind not in (None, "official", "partial")
+        late = cutoff and signed and signed > cutoff
+        if not unverified and late and mode == "strict":
             continue
         result[rid] = dict(created_at=created, published_at=published, sequence=sequence,
                            cutoff_time=when, receipt_digest=digest,
                            eligibility="unverified" if unverified else
-                           "late" if signed > cutoff else "visible")
+                           "late" if late else "visible")
     revision = repo.one("SELECT value FROM schema_meta WHERE key='report_repair_revision'")
     return {"mode": mode, "revision": revision[0] if revision else None, "issues": result}
 
@@ -242,15 +219,16 @@ def _report_candidates(repo, *, user_id="local", basis=None):
         FROM (SELECT rowid AS sequence, report_id, created_at, {published} AS published_at,
                      CASE WHEN json_valid(payload_json) THEN payload_json END AS payload_json
               FROM joint_period_report WHERE user_id=?)
-        WHERE payload_json IS NULL OR (json_extract(payload_json,'$.period') IN ('week','month')
-              AND json_extract(payload_json,'$.archive_kind') IS NOT 'custom')
+        WHERE payload_json IS NULL OR json_extract(payload_json,'$.period') IN ('week','month')
         ORDER BY sequence DESC""", (user_id,))
+    if basis is None:
+        basis = prior_issues(repo, None, "strict", user_id)
     while batch := cursor.fetchmany(_PAGE_SIZE):
         for row in batch:
-            issue = (basis or {}).get("issues", {}).get(row["report_id"])
-            if basis is not None and issue is None:
+            issue = basis["issues"].get(row["report_id"])
+            if issue is None:
                 continue
-            if row["published_at"] is None or (issue and issue["eligibility"] == "unverified"):
+            if row["published_at"] is None or issue["eligibility"] == "unverified":
                 # A missing receipt is a gap. Silently skipping it would
                 # promote an older, potentially superseded question.
                 yield row["report_id"], _damaged_horizon(repo, row, user_id)
@@ -271,7 +249,7 @@ def _report_candidates(repo, *, user_id="local", basis=None):
                 # Evidence can predate publication. Only a retrospective report
                 # may use an observation that had not yet been signed at cutoff.
                 yield row["report_id"], {**entry, "report_created_at": row["published_at"], "kind": row["period"],
-                                         "late": bool(issue and issue["eligibility"] == "late")}
+                                         "late": issue["eligibility"] == "late"}
 
 
 def _published_questions(repo, identity, *, user_id, header=None):
