@@ -177,6 +177,10 @@ def test_workout_known_totals_missing_units_and_source_separation(repo):
     assert energies["其他设备"]["value"] == 0
     assert fact(result, "已记录运动时长")["value"] == 1
     assert result["coverage"]["record_count"] == 3
+    assert result["workouts"]["workout_count"] == 0
+    assert result["workouts"]["energy_kcal"] is None
+    assert set(result["workouts"]["pending"]) == {"workout:1", "workout:2", "workout:3"}
+    assert set(energies["合成手表"]["pending"]) == {"workout:1", "workout:2"}
 
 
 def test_cycle_keeps_raw_categories_without_counting_bleeding_days(repo):

@@ -53,6 +53,7 @@ def context(repo, section, item, zone, fact):
         "section": section,
         "partial": item["window"]["partial"],
         "records": fact["source_revisions"],
+        "pending": fact.get("pending"),
         "metric": fact.get("metric_id") or fact.get("label"),
         "source": fact.get("source_identity"),
         "statistic": fact.get("statistic_kind"),

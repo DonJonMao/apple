@@ -24,9 +24,15 @@ from healthzip.science.state import (
 from healthzip.training.service import TrainingService
 
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
-from .workouts import _nonnegative, _recorded_energy, _totals, completed_in_window
+from .workouts import (
+    _nonnegative,
+    _recorded_energy,
+    _totals,
+    completed_in_window,
+    workout_revisions_as_of,
+)
 
-SUMMARY_VERSION = "workspace-calendar-summary-3.5.0"
+SUMMARY_VERSION = "workspace-calendar-summary-3.6.0"
 _DOMAINS = {
     "总览": ("heart", "sleep", "workout", "body", "strength"),
     "心率": ("heart",), "体重": ("weight",), "有氧": ("cardio",),
@@ -198,22 +204,26 @@ def _observation_summary(records, output, identity, zone):
 
 def _workout_summary(records, output, start, end, visible_at, zone):
     groups = defaultdict(list)
+    pending = {}
     for row in records:
         if not completed_in_window(row, start, end, visible_at):
             continue
         when = instant(row["start_utc"])
         energy, _, _ = _recorded_energy(row, [])
-        groups[stream_key(row)].append({"date": when.astimezone(zone).date().isoformat(), "id": row["id"],
+        reason = row.get("count_exclusion_reason")
+        if reason:
+            pending[row["id"]] = {"reason": reason, "revision": row["source_revision_id"]}
+        groups[stream_key(row), bool(reason)].append({"date": when.astimezone(zone).date().isoformat(), "id": row["id"],
             "duration_seconds": _nonnegative(row.get("duration_seconds")), "energy_kcal": energy,
             "suspected_duplicate": bool(row.get("suspected_duplicate"))})
     if groups:
-        all_rows = [row for rows in groups.values() for row in rows]
+        confirmed = [row for (_, excluded), rows in groups.items() if not excluded for row in rows]
         # The activity detail uses this same aggregation over distinct visible
         # Workout records. Keep per-device totals below for source inspection.
         output["workouts"] = {
-            **_totals(all_rows), "source_record_ids": sorted(row["id"] for row in all_rows)
+            **_totals(confirmed), "source_record_ids": sorted(row["id"] for row in confirmed), "pending": pending
         }
-    for key, rows in groups.items():
+    for (key, excluded), rows in groups.items():
         totals = _totals(rows)
         dates = sorted({row["date"] for row in rows})
         candidates = sorted(row["id"] for row in rows)
@@ -229,12 +239,14 @@ def _workout_summary(records, output, start, end, visible_at, zone):
                 "label": label, "value": value, "unit": unit, "source": _source(key, output),
                 "source_identity": list(key), "sample_count": len(contributors),
                 "missing_count": len(rows) - len(contributors), "observed_days": len(days), "dates": days,
+                "pending": {k: pending[k] for k in candidates if k in pending},
                 "candidate_record_ids": candidates, "source_record_ids": sorted(r["id"] for r in contributors),
                 "limitations": ["运动按开始日期归属，只累计已记录时长和运动本身的总能量，缺失不补值。"],
             })
         duration = f"已记录时长合计 {_number(totals['duration_seconds'] / 60)} 分钟" if totals["duration_seconds"] is not None else "时长未记录"
         energy = f"Workout 报告能量合计 {_number(totals['energy_kcal'])} kcal" if totals["energy_kcal"] is not None else "Workout 总能量未记录"
-        output["conclusions"].append(f"{_source(key, output)}：{len(dates)} 个日期有 {len(rows)} 次运动记录，{duration}，{energy}。")
+        scope = "原始条目待核对，未计入运动汇总。" if excluded else ""
+        output["conclusions"].append(f"{_source(key, output)}：{scope}{len(dates)} 个日期有 {len(rows)} 条运动记录，{duration}，{energy}。")
         if totals["missing_duration_count"] or totals["missing_energy_count"]:
             output["limitations"].append(f"{_source(key, output)}：{totals['missing_duration_count']} 次运动缺少时长，{totals['missing_energy_count']} 次缺少可用于此摘要的总能量；合计只覆盖已知字段。")
         if totals["suspected_duplicate_count"]:
@@ -313,8 +325,10 @@ def _compute(repo, service, domains, cutoff, zone, selected_period=None):
                 canonical_types=types if table == "health_sample" else ["body_mass_kg"])
             records.extend(_adapt(selected, table))
             source_counts[table] = len(selected)
-    workouts = (_adapt(samples_as_of(repo, cutoff.isoformat(), "workout", window_start=earliest.isoformat(),
-                window_end=cutoff.isoformat(), include_revision_ids=True), "workout") if "workout" in domains and earliest < cutoff else [])
+    workouts = []
+    if "workout" in domains and earliest < cutoff:
+        workouts = _adapt(workout_revisions_as_of(repo, cutoff_time=cutoff.isoformat(),
+                          window_start=earliest.isoformat(), window_end=cutoff.isoformat()), "workout")
     strength = service.history_summary_as_of(cutoff_time=cutoff.isoformat(), window_start=earliest.isoformat(),
                window_end=cutoff.isoformat()) if "strength" in domains and earliest < cutoff else []
     labels = _source_labels(records + workouts)
@@ -390,7 +404,7 @@ def workspace_summary(repo, workspace, timezone_name="Asia/Shanghai", cutoff_tim
     if {"body", "weight"}.intersection(domains):
         dependencies.append(("body_measurement", "body_mass_kg"))
     if "workout" in domains:
-        dependencies.append(("workout", None))
+        dependencies.extend((table, None) for table in ("workout", "workout_statistic", "workout_event"))
     if "strength" in domains:
         dependencies.append(("training", None))
     arguments = {"workspace": workspace, "timezone": timezone_name, "period": period,

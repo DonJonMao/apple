@@ -129,7 +129,15 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
     if show_title:
         st.subheader("运动")
     _window(inventory)
+    for record in inventory.get("pending", []):
+        detail = ("跨来源时间重合，请对照导出原件。" if record["reason"] == "suspected_duplicate_workout"
+                  else "请在设置中查阅来源和运动时间。")
+        st.warning(f"运动记录 {record['id']} 待核对，未计入汇总。{detail}")
     if not rows:
+        if inventory.get("pending"):
+            if card:
+                return_button(period)
+            return
         _empty("所选范围内没有运动记录可供查看。当前可见资料不能判断是否运动。可切换范围或导入记录。", "workout")
         return
     totals = _totals(rows)

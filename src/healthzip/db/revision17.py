@@ -2,13 +2,6 @@
 
 
 def migrate(conn):
-    from .revision16 import refresh_interval_ids
-
-    # Earlier upgrades already index competing intervals. Revision 16 did
-    # not nominate the other copy when only one export recorded its device.
-    prior = conn.execute("SELECT value FROM schema_meta WHERE key='repository_migration_revision'").fetchone()
-    if prior and prior[0] == "16":
-        refresh_interval_ids(conn)
     # An old report does not attest that it was the official issue. In particular
     # there can already be several previews and explanations for a single month.
     # Never pick a winner by creation time or rewrite the original signed bytes.

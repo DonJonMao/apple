@@ -18,7 +18,6 @@ from healthzip.db.repository import Repository
 from healthzip.db.temporal_schema import samples_as_of
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.workflows.calendar_facts import read_report_day
-from healthzip.workflows.period_report import create_report, open_month
 
 FACTS = {
     "A": ("alpha", 50, 1), "B": ("beta", 40, 1), "Z": ("beta", 50, 1),
@@ -51,7 +50,7 @@ def send(repo, batch, *, utc=False):
     path = repo.path.with_suffix(".zip")
     with ZipFile(path, "w") as export:
         export.writestr("apple_health_export/export.xml", tostring(root))
-    assert import_apple_zip(path, repo).status in ("completed", "skipped")
+    assert import_apple_zip(path, repo).status in ("completed", "already_imported")
 
 
 def check(repo, known, pending="", cutoff=LATER):
@@ -101,6 +100,8 @@ def test_permutations_reopen_and_replay(tmp_path, source, known, pending, packed
 
 
 def test_late_device_does_not_rewrite_signed_month_or_early_cutoff(tmp_path):
+    from healthzip.workflows.period_report import create_report, open_month
+
     with closing(Repository(tmp_path / "chain.db")) as repo:
         send(repo, "XU", utc=True)
         send(repo, "A")
@@ -127,3 +128,48 @@ def test_late_device_does_not_rewrite_signed_month_or_early_cutoff(tmp_path):
     with closing(Repository(tmp_path / "new.db")) as repo:
         check(repo, "VB")
         assert read_report_day(repo, open_month(repo, "2026-11"), "2026-11-30") == day
+
+
+@pytest.mark.parametrize("legacy,accepted,pending", [
+    (("superseded", "pending_review", "pending_review"), "X", ""),
+    (("active", "active", "active"), "AB", "U"),
+    (("pending_review", "pending_review", "active"), "AB", "U"),
+    (("active", "superseded", "active"), "AB", "U"),
+    (("superseded", "active", "active"), "V", ""),
+])
+def test_legacy_projections_do_not_rewrite_sources(tmp_path, legacy, accepted, pending):
+    order = ("AXU" if accepted == "X" else "AVX" if accepted == "V"
+             else "BUA" if legacy[0] == "pending_review" else "AUB")
+    with closing(Repository(tmp_path / "legacy.db")) as repo:
+        send(repo, order)
+        with repo.transaction() as conn:
+            for uid, status in enumerate(legacy, 1):
+                conn.execute("UPDATE workout SET record_status=?,apple_identity_json=NULL WHERE id=?", (status, uid))
+                conn.execute("UPDATE workout_statistic SET record_status=? WHERE workout_id=?", (status, uid))
+        original = list(map(tuple, repo.rows("SELECT * FROM source_revision ORDER BY revision_id")))
+        check(repo, accepted, pending)
+        assert list(map(tuple, repo.rows("SELECT * FROM source_revision ORDER BY revision_id"))) == original
+        if pending:
+            review, = pending_intervals(repo)
+            resolve_interval(repo, review["token"], review["choices"][0])
+            check(repo, accepted)
+            assert not list(pending_intervals(repo))
+
+
+def test_unproven_legacy_exclusion_requires_review_before_accepting_an_older_copy(tmp_path):
+    with closing(Repository(tmp_path / "old-choice.db")) as repo:
+        send(repo, "AV")
+        with repo.transaction() as conn:
+            for table in ("workout_statistic", "workout"):
+                conn.execute(f"UPDATE {table} SET record_status=CASE id WHEN 1 THEN 'active' ELSE 'superseded' END")
+            conn.execute("UPDATE workout SET apple_identity_json=NULL")
+        review, = pending_intervals(repo)
+        assert review["reason"] == "legacy_interval_unverified"
+        assert review["pending"] == [1, 2] and review["choices"] == [1]
+        assert not samples_as_of(repo, LATER, "workout")
+        with pytest.raises(ValueError, match="stale"):
+            resolve_interval(repo, review["token"], 2)
+        resolve_interval(repo, review["token"], 1)
+        check(repo, "A")
+        send(repo, "V", utc=True)
+        check(repo, "A")

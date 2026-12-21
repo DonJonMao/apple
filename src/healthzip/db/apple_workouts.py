@@ -12,6 +12,7 @@ from healthzip.db.apple_history import (
     _child_identity,
     _entries,
     reconcile_pending_weights,
+    semantic_metadata,
     uuid_weight_collisions,
 )
 from healthzip.db.source_writes import update_apple_workout
@@ -169,6 +170,12 @@ def _confident_identity(row):
     )
 
 
+def _header(row):
+    meta = _metadata(row)
+    meta.pop("original_timestamps", None)  # normalized instants are already in logical_key
+    return semantic_metadata(meta)
+
+
 def insert_apple_workout(repo, batch, data):
     if not repo.conn.in_transaction:
         repo.conn.begin_write()
@@ -181,7 +188,7 @@ def insert_apple_workout(repo, batch, data):
     # attached to the rejected original rather than creating a new candidate.
     for archived in records:
         if (archived["record_status"] in ("superseded", "pending_review")
-                and archived["metadata_json"] == data["metadata_json"]
+                and _header(archived) == _header(data)
                 and archived["source_version"] == data["source_version"]
                 and workout_identity(archived) == identity):
             return archived["id"], False, None

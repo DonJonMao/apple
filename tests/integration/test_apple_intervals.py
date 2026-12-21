@@ -326,10 +326,15 @@ def test_missing_device_in_one_copy_cannot_double_count_or_revive_old_interval(
             assert [r["duration_seconds"] for r in rows] == ([expected] if count else [])
             for sources in ((), ("Runner",)):
                 events = calendar_workouts(repo, **WINDOW, source_filter=sources)
-                assert [r["duration_seconds"] for r in events] == ([expected] if count else [])
-                assert not any(r.get("count_exclusion_reason") for r in events)
+                confirmed = [r for r in events if not r.get("count_exclusion_reason")]
+                assert [r["duration_seconds"] for r in confirmed] == ([expected] if count else [])
+                if count:
+                    assert len(events) == 1
+                else:
+                    assert sorted(r["duration_seconds"] for r in events) == [2400, 3000]
+                    assert {r["count_exclusion_reason"] for r in events} == {"workout_interval_conflict"}
                 coverage = build_activity_profiles(repo, **WINDOW, source_filter=sources)["coverage"]
-                assert coverage == {"eligible_workouts": count, "excluded_workouts": 0}
+                assert coverage == {"eligible_workouts": count, "excluded_workouts": 0 if count else 2}
             assert len(samples_as_of(repo, NOW, "workout_statistic")) == count
             assert len(list(pending_intervals(repo))) == 1 - count
             assert samples_as_of(repo, before, "workout")[0]["duration_seconds"] == ordered[0][1] * 60
@@ -377,3 +382,27 @@ def test_simultaneous_distinct_identifiers_are_independent_with_one_device_missi
         assert build_activity_profiles(repo, **WINDOW)["coverage"]["eligible_workouts"] == 2
         calendar = calendar_workouts(repo, **WINDOW)
         assert len(calendar) == 2 and not any(r.get("count_exclusion_reason") for r in calendar)
+
+
+def test_late_device_restores_only_latest_measurement(tmp_path):
+    from healthzip.db.apple_intervals import pending_intervals, resolve_interval
+
+    with closing(Repository(tmp_path / "return.db")) as repo:
+        upload(repo, 1, 50, 450, heart=111)
+        upload(repo, 2, 50, 450, heart=112)
+        upload(repo, 3, 40, 350, heart=113, device=None)
+        early = repo.one("SELECT max(published_at) FROM fact_publication")[0]
+        upload(repo, 1, 40, 350, heart=114, device="second")
+
+        def rates(cutoff):
+            return sorted(row["average_value"] for row in samples_as_of(repo, cutoff, "workout_statistic")
+                          if row["unit"] == "count/min")
+
+        review, = pending_intervals(repo)
+        assert rates(early) == [113]
+        assert rates(NOW) == [112, 114]
+        upload(repo, 4, 50, 450, heart=115)
+        with pytest.raises(ValueError, match="stale"):
+            resolve_interval(repo, review["token"], review["choices"][0])
+        assert rates(NOW) == [114, 115]
+        assert rates(early) == [113]

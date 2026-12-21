@@ -327,7 +327,11 @@ def _review_intervals():
         for review in pending_intervals(repo):
             reason = ("起止时间有分歧" if len({(r["start_utc"], r["end_utc"]) for r in review["rows"]}) > 1
                       else "设备或测量记录有分歧")
-            st.warning(f"同一运动标识的{reason}。请对照原件核对后选择计入的场次，其余版本保留供复核。")
+            if review["reason"] == "ambiguous_workout_device":
+                ids = "、".join(map(str, review["pending"]))
+                st.warning(f"记录 {ids} 缺少设备，未计入。请核对其对应的设备记录，其他设备仍独立计入。")
+            else:
+                st.warning(f"同一运动标识的{reason}。请对照原件核对后选择计入的场次，其余版本保留供复核。")
             labels = {}
             for row in review["rows"]:
                 labels[row["id"]] = (
@@ -335,8 +339,14 @@ def _review_intervals():
                     f" · {row['start_utc']} 至 {row['end_utc']} · {row['activity_type']}"
                     f" · {row['energy_value'] if row['energy_value'] is not None else '能量未定'} {row['energy_unit'] or ''}"
                 )
+            for uid in review["pending"]:
+                if uid not in review["choices"]:
+                    st.caption(labels[uid])
+            if not review["choices"]:
+                st.info("缺少可确认的版本，请先核对来源。原始记录均已保留。")
+                continue
             token = review["token"]
-            choice = st.radio("计入哪一场运动", list(labels), format_func=labels.get,
+            choice = st.radio("计入哪一场运动", review["choices"], format_func=labels.get,
                               index=None, key="interval:" + token)
             if st.button("确认运动时间版本", disabled=choice is None, key="accept_interval:" + token):
                 try:

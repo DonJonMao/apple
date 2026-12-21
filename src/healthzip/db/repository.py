@@ -510,8 +510,10 @@ class Repository:
         ]
         # Preserve overlapping sessions from different sources, but mark them for review.
         overlap = self.conn.execute(
-            "SELECT 1 FROM workout WHERE activity_type=? AND start_utc=? AND end_utc=? AND source_name IS NOT ? LIMIT 1",
+            "SELECT 1 FROM workout WHERE julianday(end_utc)=julianday(?) "
+            "AND activity_type=? AND start_utc=? AND end_utc=? AND source_name IS NOT ? LIMIT 1",
             (
+                data.get("end_utc"),
                 data.get("activity_type"),
                 data.get("start_utc"),
                 data.get("end_utc"),

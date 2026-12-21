@@ -176,13 +176,23 @@ def sleep_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
     return {"card": card, "nights": values}
 
 
-def workout_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
-    rows = [
-        dict(r)
-        for r in repo.rows("SELECT * FROM workout WHERE record_status='active' ORDER BY local_date")
-    ]
-    from healthzip.db.apple_intervals import confirmed_intervals
-    rows = confirmed_intervals(rows)
+def workout_analysis(repo: Repository, window_days: int = 30, *, _window=None) -> dict[str, Any]:
+    from healthzip.db.apple_intervals import visible_intervals
+    from healthzip.db.temporal_schema import samples_as_of
+
+    if _window is None:
+        rows = visible_intervals([dict(r) for r in repo.rows("SELECT * FROM workout ORDER BY local_date")], repo.conn)
+    else:
+        from healthzip.analytics.workouts import completed_in_window
+        from healthzip.science.contracts import instant
+
+        rows = samples_as_of(repo, _window.cutoff_time, "workout",
+                             window_start=_window.start, window_end=_window.end)
+        rows = [r for r in rows if completed_in_window(
+            r, instant(_window.start), instant(_window.end), instant(_window.cutoff_time))]
+        for row in rows:
+            row["local_date"] = instant(row["start_utc"]).astimezone(ZoneInfo(_window.timezone)).date().isoformat()
+        rows.sort(key=lambda r: r["local_date"])
     by_week: dict[str, dict[str, Any]] = {}
     for r in rows:
         try:

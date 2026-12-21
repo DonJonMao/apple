@@ -84,7 +84,8 @@ def trusted_id(row):
     ):
         return None
     if "apple_identity_json" in row.keys() and row["apple_identity_json"]:
-        return tuple(json.loads(row["apple_identity_json"])["ids"])
+        if ids := json.loads(row["apple_identity_json"]).get("ids"):
+            return tuple(ids)
     identifier = (row["source_record_id"] or "").strip() or None
     sync = _entries(row).get("HKMetadataKeySyncIdentifier") or None
     return (identifier, sync) if identifier or sync else None

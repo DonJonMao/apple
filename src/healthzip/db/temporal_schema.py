@@ -155,7 +155,7 @@ def _migrate_scoped_queries(conn):
 
 def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
                   window_start=None, window_end=None, canonical_types=None, timings=None,
-                  include_deleted=False, include_revision_ids=False) -> list[dict]:
+                  include_deleted=False, include_revision_ids=False, include_pending=False) -> list[dict]:
     """Read latest visible revisions of window candidates, then filter support.
 
     Candidate IDs may be found by any revision's support, but all their visible
@@ -185,6 +185,8 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
         raise ValueError("query_window_must_be_positive")
     clauses = ["table_name=?"]
     args = [table]
+    check_intervals = table == "workout" and not include_deleted
+    check_children = table in ("workout_statistic", "workout_event") and not include_deleted
     if start is not None:
         # 1 ms padding compensates only SQLite date-index precision, never a
         # physiological tolerance or a relaxation of the actual half-open window.
@@ -198,10 +200,16 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
     # resolution below. Newer tombstones/date/type corrections still win.
     index = " INDEXED BY source_revision_type_window" if canonical_types else ""
     candidate = "SELECT DISTINCT record_id FROM source_revision" + index + " WHERE " + " AND ".join(clauses)
-    check_intervals = table == "workout" and not include_deleted
     if check_intervals and start is not None:
-        candidate += """ UNION SELECT value FROM json_each(
-            (SELECT value FROM schema_meta WHERE key='legacy_interval_ids'))"""
+        from .apple_intervals import IntervalIndex
+
+        # Current aliases nominate only IDs. Resolve exclusively from published
+        # payloads below, before applying the display window.
+        aliases = IntervalIndex(repo.conn).by_source
+        peers = [uid for group in set(aliases.values()) if len(group.ids) > 1 for uid in group.ids]
+        if peers:
+            candidate += " UNION SELECT value FROM json_each(?)"
+            args.append(json.dumps(peers))
     query_started = perf_counter()
     visible = source_publication_time(repo.conn)
     rows = repo.rows(f"SELECT revision_id,record_id,{visible} AS available_at,payload_json,temporal_provenance FROM source_revision "
@@ -210,14 +218,15 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
                      (table, *args, cutoff_time))
     query_finished = perf_counter()
     output = []
-    outside = []
+    in_window = set()
     seen = set()
     for row in rows:
         if row["available_at"] is None or when(row["available_at"]) > cutoff or row["record_id"] in seen:
             continue
         seen.add(row["record_id"])
         payload = json.loads(row["payload_json"])
-        if not include_deleted and payload.get("record_status", "active") != "active":
+        if (not (include_deleted or check_intervals) and payload.get("record_status", "active") != "active"
+                and not (check_children and payload.get("record_status") == "pending_review")):
             continue
         if canonical_types and payload.get("canonical_type") not in canonical_types:
             continue
@@ -227,9 +236,9 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
             if not event_end:
                 continue
             first, last = when(event_start), when(event_end)
-            if not (start <= last < end or (last > start and first < end)):
-                if check_intervals:
-                    outside.append(payload)
+            if start <= last < end or (last > start and first < end):
+                in_window.add(payload["id"])
+            elif not check_intervals:
                 continue
         payload["available_at"] = row["available_at"]
         payload["temporal_provenance"] = row["temporal_provenance"]
@@ -241,8 +250,21 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
         timings["revision_decode_ms"] = timings.get("revision_decode_ms", 0) + (perf_counter() - query_finished) * 1000
         timings["candidate_revision_rows"] = timings.get("candidate_revision_rows", 0) + len(rows)
     if check_intervals:
-        from .apple_intervals import confirmed_intervals
-        return confirmed_intervals(output, outside)
+        from .apple_intervals import visible_intervals
+        children = {}
+
+        def children_for(kind, uid):
+            if kind not in children:
+                children[kind] = {}
+                for child in samples_as_of(repo, cutoff_time, kind, include_deleted=True):
+                    children[kind].setdefault(child["workout_id"], []).append(child)
+            return children[kind].get(uid, ())
+
+        members = visible_intervals(output, repo.conn, children_for=children_for, include_pending=include_pending)
+        return [r for r in members if start is None or r["id"] in in_window]
+    if check_children and output:
+        parents = {r["id"] for r in samples_as_of(repo, cutoff_time, "workout")}
+        return [r for r in output if r["workout_id"] in parents]
     return output
 
 

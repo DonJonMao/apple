@@ -130,8 +130,8 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
             duration = f"共 {seconds / 60:g} 分钟"
         with st.container(border=True, key="overview_workouts"):
             st.markdown(f"**{label}已记录 {count} 次运动，{duration}**")
-            if sport["suspected_duplicate_count"]:
-                st.caption(f"含 {sport['suspected_duplicate_count']} 条疑似重复记录，待核对来源。")
+            if sport.get("pending"):
+                st.caption(f"另有 {len(sport['pending'])} 条原始运动记录待核对，未计入汇总。")
             st.button(f"查看{label}运动", key="overview_sport", on_click=cards.open_card,
                       args=(cards.context(repo, "运动", item, timezone_name, sport),))
     if chosen:

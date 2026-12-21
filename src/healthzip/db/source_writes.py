@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 
 def retire_incremental(conn, table, current, status):
     if table not in {"health_sample", "workout"} or status not in {"deleted", "superseded"}:
@@ -55,24 +57,40 @@ def update_apple_workout(conn, workout_id, **fields):
         raise ValueError("stale_apple_workout")
 
 
-def set_apple_interval_status(conn, row, status):
-    """Keep a Workout and its own child observations in the same visibility class."""
+def set_apple_interval_status(conn, row, status, *, decision=None):
+    """Retire with proof. Never restore independently superseded children."""
     old = row["record_status"]
-    if old == status:
-        return
-    if (not conn.in_transaction or old not in {"active", "pending_review"}
-            or status not in {"active", "pending_review", "superseded"}):
+    identity = json.loads(row["apple_identity_json"] or "{}")
+    retired = identity.pop("interval_retired", None)
+    # An explicit decision may seal an already archived version. Only an
+    # automatic retirement with a child exclusion list can go the other way.
+    if (not conn.in_transaction or status not in {"active", "pending_review", "superseded"}
+            or old not in {"active", "pending_review", "superseded"}
+            or old == "superseded" and (identity.get("interval_rejected") or
+                retired is None and not (decision and status == old))):
         raise ValueError("invalid_workout_interval_transition")
-    changed = conn.execute("""UPDATE workout SET record_status=?
-        WHERE id=? AND fingerprint=? AND source_kind='apple_zip' AND record_status=?""",
-        (status, row["id"], row["fingerprint"], old))
+    tables = ("workout_statistic", "workout_event")
+    if status == "superseded":
+        identity["interval_retired"] = retired or {
+            table: [r[0] for r in conn.execute(
+                f"SELECT id FROM {table} WHERE workout_id=? AND record_status='superseded'", (row["id"],))]
+            for table in tables}
+    if decision:
+        identity.update(interval_decision=decision, interval_rejected=status == "superseded")
+    changed = conn.execute("""UPDATE workout SET record_status=?,apple_identity_json=?
+        WHERE id=? AND fingerprint=? AND source_kind='apple_zip' AND record_status=?
+          AND apple_identity_json IS ?""",
+        (status, json.dumps(identity), row["id"], row["fingerprint"], old, row["apple_identity_json"]))
     if changed.rowcount != 1:
         raise ValueError("stale_workout_interval")
-    for table in ("workout_statistic", "workout_event"):
-        selection = "WHERE workout_id=? AND record_status=?"
-        expected = conn.execute(f"SELECT count(*) FROM {table} {selection}", (row["id"], old)).fetchone()[0]
+    if old == status:
+        return
+    for table in tables:
+        selection = "WHERE workout_id=? AND record_status=? AND id NOT IN (SELECT value FROM json_each(?))"
+        params = (row["id"], old, json.dumps((retired or {}).get(table, [])))
+        expected = conn.execute(f"SELECT count(*) FROM {table} {selection}", params).fetchone()[0]
         if expected:
-            changed = conn.execute(f"UPDATE {table} SET record_status=? {selection}", (status, row["id"], old))
+            changed = conn.execute(f"UPDATE {table} SET record_status=? {selection}", (status, *params))
             if changed.rowcount != expected:
                 raise ValueError("stale_workout_interval")
 
@@ -88,8 +106,6 @@ def retire_statistic_revisions(conn, workout_id, ids):
 
 def observe_legacy_statistic(conn, row, source):
     """Append today's source proof to a matching child without replacing the old revision."""
-    import json
-
     evidence = json.loads(row["metadata_json"] or "{}")
     evidence["$healthzip_observation"] = source
     updated = conn.execute("""UPDATE workout_statistic SET metadata_json=?
