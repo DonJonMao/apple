@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from copy import deepcopy
 
+from healthzip.analysis_settings import explicit_selections
 from healthzip.analytics.report_observations import (
     ambiguity,
     observation_anchor,
@@ -28,7 +29,7 @@ _PAGE_SIZE = 64
 def _context(selection=None, context_id=None):
     selection = selection or {}
     return {"context_id": context_id, "source_filter": sorted(set(selection.get("source_filter") or ())),
-            **{key: selection[key] for key in ("sleep_selection", "reference_selection") if selection.get(key)}}
+            **explicit_selections(selection)}
 
 
 def _goal_domains(attribution):

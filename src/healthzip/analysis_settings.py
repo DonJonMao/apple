@@ -14,3 +14,10 @@ def baseline_length(context):
     if type(days) is not int or days < 1:
         raise ValueError("invalid_baseline_days")
     return days
+
+
+def explicit_selections(context):
+    """Even an empty selection object produces a distinct selection audit."""
+    context = context or {}
+    return {key: context[key] for key in ("sleep_selection", "reference_selection")
+            if isinstance(context.get(key), dict)}

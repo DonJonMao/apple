@@ -10,7 +10,6 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import defaultdict
-from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -1289,14 +1288,14 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         return items, sets
 
     def get_session_exercise(self, identity: str) -> dict:
-        with self.repo.transaction() if not self.conn.in_transaction else nullcontext():
+        with self._current_snapshot():
             items, _ = self._instances(identity)
             if not items:
                 raise TrainingError("找不到此训练动作")
             return items[0]
 
     def get_session(self, session_id) -> dict:
-        with self.repo.transaction() if not self.conn.in_transaction else nullcontext():
+        with self._current_snapshot():
             item = self._session(session_id)
             item["exercises"], item["sets"] = self._instances(None, session_id=item["id"])
             summarize(item)

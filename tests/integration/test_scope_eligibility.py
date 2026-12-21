@@ -167,3 +167,26 @@ def test_report_and_comparison_restrict_the_same_historical_stop(pair, stop):
     current = dict(bench, stop_reason=stop)
     assert compare_work_sets([old], [current])["comparisons"][0]["reps_change"] is None
     assert restriction(current)
+
+
+def test_standalone_reader_pins_the_same_file_after_first_activation(tmp_path, monkeypatch):
+    from healthzip.db import workspace
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    path = tmp_path / "reader.sqlite"
+    with closing(Repository(path)) as repo:
+        svc = TrainingService(repo)
+        svc.start_session("visible", session_id="one")
+        exercise = svc.add_exercise("one", BENCH, {})
+        svc.add_set(exercise["id"], {"reps": 3}, set_id="before")
+        workspace.activate(path)
+        with closing(Repository(path)) as current:
+            TrainingService(current).edit_set("before", {"reps": 4}, base_revision=1)
+        assert svc.get_session("one")["sets"][0]["reps"] == 4
+        assert svc.get_session_exercise(exercise["id"])["sets"][0]["revision"] == 2
+        assert not repo.conn.in_transaction
+        with pytest.raises(workspace.WorkspaceError):
+            svc.edit_set("before", {"reps": 5}, base_revision=2)
+        assert svc.get_set("before")["reps"] == 4
+        assert not repo.conn.in_transaction

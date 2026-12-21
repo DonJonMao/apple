@@ -192,17 +192,19 @@ def _session(svc, identity):
     return session
 
 
+def _summary(svc, row, zone):
+    """Render one revision from the shared batch inventory."""
+    exercises = row["definitions"]
+    return {**{key: row.get(key) for key in (
+        "id", "session_uuid", "name", "started_at", "ended_at", "session_status", "revision",
+        "deleted_at", "completed_sets", "disputed_sets", "child_digest",
+    )}, "date": session_day(row, zone), "exercise_count": len(exercises),
+        "exercise_names": [e.get("name") or e.get("name_zh") or "动作" for e in exercises],
+        "regions": list(dict.fromkeys(region for e in exercises for region in e.get("display_regions", [])))}
+
+
 def _summaries(svc, rows, zone):
-    result = []
-    for row in svc.session_summaries(rows):
-        exercises = row["definitions"]
-        result.append({**{key: row.get(key) for key in (
-            "id", "session_uuid", "name", "started_at", "ended_at", "session_status", "revision",
-            "deleted_at", "completed_sets", "disputed_sets", "child_digest",
-        )}, "date": session_day(row, zone), "exercise_count": len(exercises),
-            "exercise_names": [e.get("name") or e.get("name_zh") or "动作" for e in exercises],
-            "regions": list(dict.fromkeys(region for e in exercises for region in e.get("display_regions", [])))})
-    return result
+    return [_summary(svc, row, zone) for row in svc.session_summaries(rows)]
 
 
 def _calendar_rows(svc, month, timezone_name):

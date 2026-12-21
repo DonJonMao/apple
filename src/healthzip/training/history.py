@@ -7,7 +7,7 @@ session must be replayed, including later tombstones and conflict decisions.
 import hashlib
 import json
 from collections import OrderedDict
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import datetime, timezone
 
@@ -107,6 +107,27 @@ def _disputed(row, session, conflicts, instances):
 class TrainingHistory:
     """Historical reads shared by the training service and report projections."""
 
+    @contextmanager
+    def _current_snapshot(self):
+        """Pin reads to this connection without turning a viewer into a writer."""
+        if self.conn.in_transaction:
+            yield
+        elif getattr(self.conn, "binding", None) and self.conn.binding.state:
+            with self.repo.transaction():
+                yield
+        else:
+            # A standalone reader can outlive the first activation of its
+            # file. Never rebind it or grant its old handle a commit.
+            readonly = self.conn.execute("PRAGMA query_only").fetchone()[0]
+            try:
+                self.conn.execute("PRAGMA query_only=ON")
+                self.conn.execute("SAVEPOINT training_inventory")
+                yield
+            finally:
+                self.conn.rollback()
+                if not readonly:
+                    self.conn.execute("PRAGMA query_only=OFF")
+
     def _current_sets(self, *, session_id=None, exercise_id=None, set_ids=None, session_ids=None,
                       exercise_ids=None, row_id=None, summary=False):
         """Current inventory, using the same parent and conflict rule as replay."""
@@ -124,7 +145,7 @@ class TrainingHistory:
             where, args = "g.session_exercise_id=?", exercise_id
         fields = ("g.id,g.session_id,g.session_exercise_id,g.set_uuid,g.revision,g.condition_json,"
                   "g.started_at,g.ended_at,g.completion_state,g.deleted_at" if summary else "g.*")
-        with self.repo.transaction() if not self.conn.in_transaction else nullcontext():
+        with self._current_snapshot():
             conflicts = {tuple(c) for c in self.conn.execute(
                 "SELECT entity_type,entity_id FROM training_conflict WHERE user_id=? AND resolved_by_event_id IS NULL",
                 (self.user_id,))}
@@ -166,7 +187,7 @@ class TrainingHistory:
         by_id = {row["id"]: {**row, "sets": [], "exercises": []} for row in rows}
         if not by_id:
             return []
-        with self.repo.transaction() if not self.conn.in_transaction else nullcontext():
+        with self._current_snapshot():
             for item in self.conn.execute(
                 "SELECT id,session_id,revision,definition_snapshot_json FROM training_session_exercise "
                 "WHERE user_id=? AND session_id IN (SELECT value FROM json_each(?)) ORDER BY position,id",

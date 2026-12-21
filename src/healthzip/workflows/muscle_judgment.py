@@ -10,6 +10,7 @@ from pathlib import Path
 from threading import Lock
 
 from healthzip.ai.consent import ConsentGrant
+from healthzip.analysis_settings import explicit_selections
 from healthzip.analytics.cache import cached
 from healthzip.db.publication import report_publication_time, training_publication_time
 from healthzip.science.contracts import canonical_hash, instant
@@ -313,8 +314,7 @@ def _unavailable(case, reason):
 
 def judgment_comparisons(repo, cases, context_id, selection, knowledge_root, user_id="local"):
     """Freeze only the selected prior and the observed changes, never the live ledger."""
-    scope_selection = {key: selection[key] for key in ("sleep_selection", "reference_selection")
-                       if selection and selection.get(key)}
+    scope_selection = explicit_selections(selection)
     sources = sorted(set((selection or {}).get("source_filter") or ()))
     # Personal judgments are scoped to the target, context and data selection.
     # The current knowledge authority is separately checked for each model call.

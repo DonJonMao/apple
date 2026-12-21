@@ -1,4 +1,5 @@
 """Independent Workout observations. Compare physical facts, never SQLite row order."""
+import json
 from contextlib import closing
 from itertools import permutations
 from xml.etree.ElementTree import Element, SubElement, tostring
@@ -29,9 +30,11 @@ def send(db, *observations, kind="Running"):
     for obs in observations:
         end = obs.get("end", 50)
         dates = dict(startDate="2026-11-30 20:00:00 +0800", endDate=f"2026-11-30 20:{end}:00 +0800")
-        row = SubElement(root, "Workout", sourceName="Runner", device="watch",
+        row = SubElement(root, "Workout", sourceName="Runner",
                          workoutActivityType="HKWorkoutActivityType" + kind,
                          duration=str(obs.get("duration", end)), durationUnit="min", **dates)
+        if device := obs.get("device", "watch"):
+            row.set("device", device)
         if uid := obs.get("uuid", "runner"):
             row.set("uuid", uid)
         if (energy := obs.get("energy", end * 10)) is not None:
@@ -198,3 +201,76 @@ def test_interval_decision_controls_current_history_review_and_profiles(tmp_path
         assert [r["reason"] for r in pending_intervals(repo)] == ["sentinel"]
     with closing(Repository(db)) as repo:
         facts(repo, 1)
+
+
+@pytest.mark.parametrize("packed", [True, False])
+@pytest.mark.parametrize("order", ["ACXY", "AXCY", "YXCA"])
+def test_missing_device_review_is_limited_to_compatible_copies(tmp_path, packed, order):
+    db = tmp_path / "devices.db"
+    inputs = dict(A=dict(uuid="p", device="d1"), C=dict(uuid="q", device="d2"),
+                  X=dict(uuid="p", device=None, heart=120), Y=dict(uuid="q", device=None, heart=130))
+    load_order(db, [inputs[k] for k in order], packed)
+    with closing(Repository(db)) as repo:
+        ids = {(r["source_record_id"], r["device"]): r["id"] for r in repo.rows("SELECT * FROM workout")}
+        a, c, x, y = [ids[inputs[k]["uuid"], inputs[k]["device"]] for k in "ACXY"]
+        before = repo.one("SELECT max(published_at) FROM fact_publication")[0]
+        assert {r["id"] for r in facts(repo, 2)} == {a, c}
+        reviews = {tuple(r["pending"]): r for r in pending_intervals(repo)}
+        assert {k: r["choices"] for k, r in reviews.items()} == {(x,): [a], (y,): [c]}
+        with pytest.raises(ValueError, match="stale_workout_interval"):
+            resolve_interval(repo, reviews[x,]["token"], c)
+        unchanged = tuple(repo.one("SELECT * FROM workout WHERE id=?", (y,)))
+        resolve_interval(repo, reviews[x,]["token"], a)
+        assert tuple(repo.one("SELECT * FROM workout WHERE id=?", (y,))) == unchanged
+        for token in (reviews[x,]["token"], reviews[y,]["token"]):
+            with pytest.raises(ValueError, match="stale_workout_interval"):
+                resolve_interval(repo, token, c)
+        midway = repo.one("SELECT max(published_at) FROM fact_publication")[0]
+    send(db, *(inputs[k] for k in reversed(order)))
+    with closing(Repository(db)) as repo:
+        remaining, = pending_intervals(repo)
+        assert remaining["pending"] == [y] and remaining["choices"] == [c]
+        resolve_interval(repo, remaining["token"], c)
+    send(db, *(inputs[k] for k in order))
+    with closing(Repository(db)) as repo:
+        assert not list(pending_intervals(repo))
+        assert {r["id"] for r in facts(repo, 2)} == {a, c}
+        for target, copy in ((a, x), (c, y)):
+            state = json.loads(repo.one("SELECT apple_identity_json FROM workout WHERE id=?", (copy,))[0])
+            assert state["interval_rejected"] and state["interval_decision"]["scope"] == [copy]
+            assert state["interval_decision"]["choice"] == target
+        for cutoff, expected in [(before, {x, y}), (midway, {y}), (NOW, set())]:
+            projection = scoped_workout_inventory(repo, **dict(WINDOW, cutoff_time=cutoff))
+            assert {r["id"] for r in projection["rows"]} == {a, c}
+            assert {r["id"] for r in projection["pending"]} == expected
+            assert not samples_as_of(repo, cutoff, "workout_statistic")
+
+
+def test_one_missing_identity_with_two_versions_keeps_both_valid_devices(tmp_path):
+    db = tmp_path / "versions.db"
+    send(db, dict(device="d1"), dict(device="d2"), dict(device=None), dict(device=None, end=40, v=2))
+    with closing(Repository(db)) as repo:
+        review, = pending_intervals(repo)
+        known = {r["id"] for r in facts(repo, 2)}
+        assert set(review["choices"]) == known and len(review["pending"]) == 2
+        resolve_interval(repo, review["token"], review["choices"][1])
+        assert not list(pending_intervals(repo))
+        assert {r["id"] for r in facts(repo, 2)} == known
+
+
+@pytest.mark.parametrize("known,copy,choices", [
+    ({"uuid": None}, {"uuid": "q"}, {"d2"}),
+    ({"sync": None, "uuid": "p"}, {"uuid": None}, {"d1", "d2"}),
+])
+def test_partial_latest_address_retains_confirmed_identity_for_review(tmp_path, known, copy, choices):
+    db = tmp_path / "aliases.db"
+    send(db, dict(uuid="p", device="d1"), dict(uuid="q", device="d2"),
+         dict(known, device="d1", end=40, v=2), dict(copy, device=None))
+    with closing(Repository(db)) as repo:
+        rows = facts(repo, 2)
+        review, = pending_intervals(repo)
+        assert {r["device"] for r in rows if r["id"] in review["choices"]} == choices
+        assert len(review["pending"]) == 1
+        resolve_interval(repo, review["token"], review["choices"][0])
+        assert not list(pending_intervals(repo))
+        assert facts(repo, 2) == rows

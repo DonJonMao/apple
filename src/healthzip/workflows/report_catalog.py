@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import date
 from zoneinfo import ZoneInfo
 
-from healthzip.analysis_settings import DEFAULT_BASELINE_DAYS, baseline_length
+from healthzip.analysis_settings import DEFAULT_BASELINE_DAYS, baseline_length, explicit_selections
 from healthzip.science.contracts import Window, canonical_hash, instant
 
 from .report_integrity import (
@@ -112,7 +112,7 @@ def month_parameters(analysis):
 def month_kind(analysis, display_count, mode):
     context = month_parameters(analysis)
     custom = (mode != "strict" or analysis.get("retrospective") or display_count not in (None, 6)
-              or any(context.values()))
+              or any(context.values()) or explicit_selections(context))
     return "custom" if custom else "official"
 
 

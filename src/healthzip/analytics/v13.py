@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from healthzip.analysis_settings import baseline_length
+from healthzip.analysis_settings import baseline_length, explicit_selections
 from healthzip.db.temporal_schema import current_source_rows, samples_as_of
 from healthzip.training.service import TrainingService
 
@@ -377,12 +377,13 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
     options = reference_options(records, window)
     from healthzip.analytics.sleep_selection import selected_sleep_metrics, sleep_options
     sleep_choices = sleep_options(records, window)
+    selections = explicit_selections(context)
     sleep_audit = None
-    if context and isinstance(context.get("sleep_selection"), dict):
+    if "sleep_selection" in selections:
         sleep_metrics, sleep_audit = selected_sleep_metrics(records, window, context["sleep_selection"])
         metrics.update(sleep_metrics)
     selection_audit = None
-    if context and isinstance(context.get("reference_selection"), dict):
+    if "reference_selection" in selections:
         selected_metrics, selection_audit = selected_reference_metrics(
             records, window, context["reference_selection"], data_version=inherited["data_version"])
         metrics.update(selected_metrics)

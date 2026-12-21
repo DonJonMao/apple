@@ -139,3 +139,18 @@ def test_shared_month_rule_controls_issuance_and_prior_eligibility(tmp_path, mon
                 open_month(db, "2025-01")
         assert open_month(db, "2025-01")["report_id"] == rid
         assert open_month(db, "2025-02") is None
+
+
+@pytest.mark.parametrize("field", ["sleep_selection", "reference_selection"])
+@pytest.mark.parametrize("default_first", [True, False])
+def test_empty_selection_is_an_explicit_attempt_not_a_calendar_default(tmp_path, field, default_first):
+    with closing(Repository(tmp_path / "scope.db")) as db:
+        initial = issue(db, 1, "regular") if default_first else None
+        denied = issue(db, 1, "attempt", {field: {}})
+        owner = initial or issue(db, 1, "regular")
+        assert denied["archive_kind"] == "custom"
+        assert denied["report_id"] != owner["report_id"]
+        assert open_month(db, "2025-01")["report_id"] == owner["report_id"]
+        assert list(prior_issues(db, None, "strict")["issues"]) == [owner["report_id"]]
+        with pytest.raises(ValueError, match="different_inputs"):
+            issue(db, 1, "attempt")

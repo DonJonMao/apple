@@ -82,7 +82,13 @@ def _identities(rows):
         unknown = devices.pop("")
         next(iter(devices.values())).extend(unknown)
     elif len(devices) > 2 and "" in devices:
-        yield devices.pop(""), "ambiguous_workout_device"
+        # A shared alias connects the search, not the user's decision. Keep
+        # revisions of one exact identity together, including partial IDs.
+        copies = defaultdict(list)
+        for row in devices.pop(""):
+            copies[trusted_id(row)].append(row)
+        for revisions in copies.values():
+            yield revisions, "ambiguous_workout_device"
     for members in devices.values():
         # The same UUID with contrary sync IDs on changed intervals is
         # insufficient to establish either separate workouts or a correction.
@@ -230,19 +236,25 @@ def visible_intervals(rows, conn, *, include_pending=False):
             for r in visible if include_pending or r["id"] not in pending]
 
 
+def _review_identity(group):
+    # A confirmed group has at most one complete pair. Its current interval
+    # can carry only half of that pair after an endpoint correction.
+    return max(map(trusted_id, group), key=lambda pair: bool(pair and all(pair)))
+
+
 def interval_reviews(conn):
     rows = conn.execute("""SELECT w.*, (SELECT max(revision_id) FROM source_revision
         WHERE table_name='workout' AND record_id=w.id) AS revision
         FROM workout w WHERE source_kind='apple_zip' AND record_status!='deleted' ORDER BY w.id""")
     for component in _components(rows):
         decisions = list(_decisions(component))
-        confirmed = {winner for _, winner, _ in decisions if winner is not None}
+        confirmed = {winner: _review_identity(group) for group, winner, _ in decisions if winner is not None}
         for group, winner, reason in decisions:
             if winner is not None:
                 continue
             ambiguous = reason in ("ambiguous_workout_device", "ambiguous_workout_identifier")
-            choices = ([r for r in component if r["id"] in confirmed and any(
-                compatible(trusted_id(r), trusted_id(p)) and
+            choices = ([r for r in component if r["id"] in confirmed and all(
+                compatible(confirmed[r["id"]], trusted_id(p)) and
                 (not _device(p) or _device(p) == _device(r)) for p in group)] if ambiguous else
                        [r for r in group if not _unverified(r)])
             revisions = [(r["id"], r["revision"], r["fingerprint"]) for r in component]
