@@ -274,3 +274,80 @@ def test_partial_latest_address_retains_confirmed_identity_for_review(tmp_path, 
         resolve_interval(repo, review["token"], review["choices"][0])
         assert not list(pending_intervals(repo))
         assert facts(repo, 2) == rows
+
+
+@pytest.mark.parametrize("packed", [True, False])
+@pytest.mark.parametrize("order,active", [
+    ("AZ", "AZ"), ("ACT", "ACT"), ("ACZ", "ACZ"), ("ZCA", "ACZ"),
+    ("AMZ", "MZ"), ("ACMZ", "MCZ"), ("ZCMA", "MCZ"), ("ACZY", "ACZY"),
+])
+def test_contrary_uuid_without_a_device_has_its_own_identity(tmp_path, packed, order, active):
+    db = tmp_path / "distinct.db"
+    inputs = dict(A=dict(uuid="p", device="d1"), C=dict(uuid="q", device="d2"),
+                  T=dict(uuid="r", device="d3"), Z=dict(uuid="r", device=None, heart=132),
+                  Y=dict(uuid="y", device=None, heart=125), M=dict(uuid=None, device="d1", end=40, v=2))
+    expected = {(inputs[k]["uuid"], inputs[k]["device"], inputs[k].get("end", 50) * 60) for k in active}
+    load_order(db, [inputs[k] for k in order], packed)
+    for replay in (False, True):
+        if replay:
+            send(db, *(inputs[k] for k in reversed(order)))
+        with closing(Repository(db)) as repo:
+            rows = facts(repo, len(active))
+            assert {(r["source_record_id"], r["device"], r["duration_seconds"]) for r in rows} == expected
+            assert not list(pending_intervals(repo)) and not workout_inventory(repo)["pending"]
+            assert sorted(r["average_value"] for r in samples_as_of(repo, NOW, "workout_statistic")) == sorted(
+                inputs[k]["heart"] for k in active if "heart" in inputs[k])
+            assert build_activity_profiles(repo, **WINDOW)["coverage"] == {
+                "eligible_workouts": len(active), "excluded_workouts": 0}
+
+
+def test_sync_only_copy_retains_all_options_after_a_new_independent_uuid(tmp_path):
+    db = tmp_path / "options.db"
+    send(db, dict(uuid="p", device="d1"), dict(uuid="q", device="d2"), dict(uuid=None, device=None))
+    with closing(Repository(db)) as repo:
+        cutoff = repo.one("SELECT max(published_at) FROM fact_publication")[0]
+        old, = pending_intervals(repo)
+        assert set(old["choices"]) == {r["id"] for r in facts(repo, 2)}
+    send(db, dict(uuid="r", device=None))
+    with closing(Repository(db)) as repo:
+        with pytest.raises(ValueError, match="stale_workout_interval"):
+            resolve_interval(repo, old["token"], old["choices"][0])
+        review, = pending_intervals(repo)
+        active = facts(repo, 3)
+        assert set(review["choices"]) == {r["id"] for r in active}
+        assert review["pending"] == old["pending"]
+        resolve_interval(repo, review["token"], next(r["id"] for r in active if r["source_record_id"] == "r"))
+        assert not list(pending_intervals(repo)) and facts(repo, 3) == active
+        early = scoped_workout_inventory(repo, **dict(WINDOW, cutoff_time=cutoff))
+        assert {r["id"] for r in early["rows"]} == set(old["choices"])
+        assert [r["id"] for r in early["pending"]] == old["pending"]
+
+
+@pytest.mark.parametrize("only", ["sync", "uuid"])
+@pytest.mark.parametrize("packed", [True, False])
+def test_partial_device_identity_can_use_a_unique_missing_device_bridge(tmp_path, packed, only):
+    known = dict(device="watch", **{only: None})
+    partial = dict(device=None, heart=111, **{"uuid" if only == "sync" else "sync": None})
+    bridge = dict(device=None)
+    for i, order in enumerate(permutations((known, partial, bridge))):
+        db = tmp_path / f"bridge-{i}.db"
+        load_order(db, order, packed)
+        with closing(Repository(db)) as repo:
+            row, = facts(repo, 1)
+            assert row["device"] == "watch"
+            assert not list(pending_intervals(repo))
+            child, = samples_as_of(repo, NOW, "workout_statistic")
+            assert child["workout_id"] == row["id"] and child["average_value"] == 111
+
+
+def test_partial_id_on_a_known_device_can_review_two_unknown_device_candidates(tmp_path):
+    db = tmp_path / "partial.db"
+    send(db, dict(uuid=None), dict(uuid="p", device=None), dict(uuid="q", device=None))
+    with closing(Repository(db)) as repo:
+        review, = pending_intervals(repo)
+        rows = facts(repo, 2)
+        assert {r["source_record_id"] for r in rows} == {"p", "q"}
+        assert set(review["choices"]) == {r["id"] for r in rows}
+        resolve_interval(repo, review["token"], rows[0]["id"])
+        assert not list(pending_intervals(repo))
+        assert facts(repo, 2) == rows

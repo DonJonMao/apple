@@ -73,22 +73,47 @@ def _evidence(row):
     return json.loads(row["apple_identity_json"] or "{}") if "apple_identity_json" in row.keys() else {}
 
 
+def _group_identity(group):
+    # A compatible group has at most one complete pair. Its current interval
+    # can carry only half of that pair after an endpoint correction.
+    return max(map(trusted_id, group), key=lambda pair: bool(pair and all(pair)))
+
+
 def _identities(rows):
     devices = defaultdict(list)
     for row in rows:
         if not _evidence(row).get("interval_rejected"):
             devices[_device(row)].append(row)
-    if len(devices) == 2 and "" in devices:
-        unknown = devices.pop("")
-        next(iter(devices.values())).extend(unknown)
-    elif len(devices) > 2 and "" in devices:
-        # A shared alias connects the search, not the user's decision. Keep
-        # revisions of one exact identity together, including partial IDs.
+    if len(devices) > 1 and "" in devices:
+        # Bind partial IDs on known devices first. A sync-only correction
+        # cannot absorb a different UUID, even if its own UUID is omitted.
+        missing = devices.pop("")
+        known = {_group_identity(group) for members in devices.values()
+                 for group, conflict in identity_groups(members) if not conflict}
+        single = next(iter(devices.values())) if len(devices) == 1 else None
         copies = defaultdict(list)
-        for row in devices.pop(""):
-            copies[trusted_id(row)].append(row)
-        for revisions in copies.values():
-            yield revisions, "ambiguous_workout_device"
+        for group, conflict in identity_groups(missing):
+            if conflict:
+                yield group, conflict
+                continue
+            # Use a unique full bridge only where the fragment has no direct
+            # device match. Otherwise it needs its own set of possible choices.
+            whole = _group_identity(group)
+            for row in group:
+                pair = trusted_id(row)
+                copies[pair if any(compatible(pair, key) for key in known) else whole].append(row)
+        # On a sole device, contrary sync IDs on one UUID still need the
+        # interval conflict check below before the observations can separate.
+        independent = {pair for pair in copies if pair and not any(
+            compatible(pair, key) or (single is not None and key and key[0] and key[0] == pair[0])
+            for key in known)}
+        for pair, revisions in copies.items():
+            if pair in independent:
+                devices[""].extend(revisions)
+            elif single is not None and not any(compatible(pair, key) for key in independent):
+                single.extend(revisions)
+            else:
+                yield revisions, "ambiguous_workout_device"
     for members in devices.values():
         # The same UUID with contrary sync IDs on changed intervals is
         # insufficient to establish either separate workouts or a correction.
@@ -236,27 +261,24 @@ def visible_intervals(rows, conn, *, include_pending=False):
             for r in visible if include_pending or r["id"] not in pending]
 
 
-def _review_identity(group):
-    # A confirmed group has at most one complete pair. Its current interval
-    # can carry only half of that pair after an endpoint correction.
-    return max(map(trusted_id, group), key=lambda pair: bool(pair and all(pair)))
-
-
 def interval_reviews(conn):
     rows = conn.execute("""SELECT w.*, (SELECT max(revision_id) FROM source_revision
         WHERE table_name='workout' AND record_id=w.id) AS revision
         FROM workout w WHERE source_kind='apple_zip' AND record_status!='deleted' ORDER BY w.id""")
     for component in _components(rows):
         decisions = list(_decisions(component))
-        confirmed = {winner: _review_identity(group) for group, winner, _ in decisions if winner is not None}
+        confirmed = {winner: _group_identity(group) for group, winner, _ in decisions if winner is not None}
         for group, winner, reason in decisions:
             if winner is not None:
                 continue
             ambiguous = reason in ("ambiguous_workout_device", "ambiguous_workout_identifier")
-            choices = ([r for r in component if r["id"] in confirmed and all(
-                compatible(confirmed[r["id"]], trusted_id(p)) and
-                (not _device(p) or _device(p) == _device(r)) for p in group)] if ambiguous else
-                       [r for r in group if not _unverified(r)])
+            if ambiguous:
+                pair = _group_identity(group)
+                devices = {device for p in group if (device := _device(p))}
+                choices = [r for r in component if compatible(confirmed.get(r["id"]), pair)
+                           and (not devices or not _device(r) or devices == {_device(r)})]
+            else:
+                choices = [r for r in group if not _unverified(r)]
             revisions = [(r["id"], r["revision"], r["fingerprint"]) for r in component]
             children = [tuple(r) for table in ("workout_event", "workout_statistic")
                         for row in component for r in conn.execute(f"""SELECT ?,c.id,
