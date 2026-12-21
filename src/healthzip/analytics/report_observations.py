@@ -70,11 +70,19 @@ def direct_rir_series(points):
 
 
 def ambiguity(points):
-    """IDs distinguish originals, never the order of two simultaneous sets."""
+    """Chronology spans conditions. Repeated tasks require the same known series."""
     times = Counter(instant(p["occurred_at"]) for p in points)
-    sessions = Counter(p["session_id"] for p in points)
+    # Missing/disputed instances can be present only as a chronology barrier.
+    # Never infer a separate task from an unidentified or incomplete record.
+    uncertain = {p["session_id"] for p in points if not p.get("series_id")
+                 or not p.get("session_exercise_id") or "conditions_unknown" in p.get("limitations", ())}
+
+    def task(p):
+        return p["session_id"], None if p["session_id"] in uncertain else p["series_id"]
+
+    sessions = Counter(map(task, points))
     return {p["id"]: ("ambiguous_time" if times[instant(p["occurred_at"])] > 1 else "repeated_session_instance")
-            for p in points if times[instant(p["occurred_at"])] > 1 or sessions[p["session_id"]] > 1}
+            for p in points if times[instant(p["occurred_at"])] > 1 or sessions[task(p)] > 1}
 
 
 def prior_work_unknown(*points):
