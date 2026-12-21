@@ -210,3 +210,27 @@ def test_retrospective_training_respects_parent_and_dispute_scope(pair, kind, va
             "strength_set:" + row["set_uuid"] for row in [fly, bench][:valid]
         }
         assert ("unresolved_input_conflict_excluded" in value["reason_codes"]) == (kind in ("session", "set"))
+
+
+def test_calendar_aggregates_are_independent_of_physical_set_order(pair):
+    svc, _, bench, _ = pair
+    dispute(svc, bench, "set")
+    trace = []
+    svc.conn.set_trace_callback(trace.append)
+    try:
+        current = calendar_sessions(svc, "2026-11")
+    finally:
+        svc.conn.set_trace_callback(None)
+    svc.conn.execute("PRAGMA reverse_unordered_selects=ON")
+    try:
+        assert calendar_sessions(svc, "2026-11") == current
+    finally:
+        svc.conn.execute("PRAGMA reverse_unordered_selects=OFF")
+    today, = [row for row in current if row["name"] == "B"]
+    assert (today["completed_sets"], today["disputed_sets"]) == (1, 1)
+    # The batch computes counts and a canonical child digest. Sorting the
+    # wide per-set condition documents a second time scales with the month.
+    for query in trace:
+        if "FROM strength_set " in query:
+            plan = svc.conn.execute("EXPLAIN QUERY PLAN " + query)
+            assert all("USE TEMP B-TREE FOR ORDER BY" not in row[-1] for row in plan)
