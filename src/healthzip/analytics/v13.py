@@ -121,14 +121,13 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
                 pass
             else:
                 support_windows.append((followup["start"], followup["end"]))
-    events = service.events_as_of(cutoff_time=datetime.now(timezone.utc).isoformat() if retrospective else cutoff_time,
+    # Retrospective reads use today's published revisions, with the same
+    # parent tombstones and dispute scope as a historical read.
+    training_cutoff = datetime.now(timezone.utc).isoformat() if retrospective else cutoff_time
+    events = service.events_as_of(cutoff_time=training_cutoff,
         window_start=window_start, window_end=window_end, support_windows=support_windows,
         required_set_ids=required_set_ids, _session_ids=training_session_ids,
         _share_report_readonly=True, _replay_only=True) if include_training else []
-    session_ids = sorted({event["after"].get("id") if event["entity_type"] == "session"
-                          else event["after"].get("session_id") for event in events
-                          if isinstance(event.get("after"), dict)
-                          and event["entity_type"] in {"session", "session_exercise", "set"}} - {None})
     records = []
     source_counts = {}
     for table in (("health_sample", "body_measurement", "subjective_log") if include_sources else ()):
@@ -151,13 +150,12 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
             if retrospective:
                 row["temporal_provenance"] = row.get("temporal_provenance") or "retrospective_snapshot"
             records.append(row)
-    sets = (([dict(r) for r in repo.rows("SELECT * FROM strength_set WHERE user_id=? AND deleted_at IS NULL "
-                "AND (session_id IN (SELECT value FROM json_each(?)) OR set_uuid IS NULL)",
-                (service.user_id, json.dumps(session_ids)))]
-            if retrospective else service.history_as_of(cutoff_time=cutoff_time, include_incomplete=True, _events=events))
+    sets = (service.history_as_of(cutoff_time=training_cutoff, include_incomplete=True, _events=events)
             if include_training else [])
     legacy = service.legacy_records() if include_training else []
-    if not retrospective:
+    if retrospective:
+        sets.extend(legacy)
+    else:
         sets.extend({**r, "source_available_at": r.get("available_at"), "available_at": None,
                      "temporal_provenance": "legacy_current_inventory_not_asof"} for r in legacy)
     for row in sets:
@@ -169,10 +167,13 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
         row["event_start"] = row.get("started_at")
         row["is_reference"] = bool(row.get("reference_set"))
         records.append(row)
-    sessions = (([dict(r) for r in repo.rows("SELECT * FROM strength_session WHERE user_id=? AND deleted_at IS NULL "
-                    "AND (id IN (SELECT value FROM json_each(?)) OR session_uuid IS NULL)",
-                    (service.user_id, json.dumps(session_ids)))]
-                if retrospective else service.sessions_as_of(cutoff_time=cutoff_time, _events=events)) if include_training else [])
+    sessions = (service.sessions_as_of(cutoff_time=training_cutoff, _events=events)
+                if include_training else [])
+    if retrospective and include_training:
+        # Pre-ledger sessions only have a current inventory.
+        sessions.extend(dict(row) for row in repo.rows(
+            "SELECT * FROM strength_session WHERE user_id=? AND deleted_at IS NULL AND session_uuid IS NULL",
+            (service.user_id,)))
     # The original replay events are shared read-only within a report.
     sessions = [dict(session) for session in sessions]
     for session in sessions:
@@ -269,7 +270,7 @@ def analyze(repo, window_days=30, *, cutoff_time=None, timezone_name="Asia/Shang
         value["cache_policy"] = {"automatic_refresh_seconds": WORKSPACE_CACHE_SECONDS if not cutoff_time else None, "parameter_kind": "product_parameter",
                                  "revision_invalidated": True}
         return value
-    value = cached(repo, "canonical-current-training-1.9.0", arguments, compute,
+    value = cached(repo, "canonical-current-training-1.10.0", arguments, compute,
                    max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS) if use_cache and _strength_window is None else compute()
     if not include_training_longitudinal:
         return value

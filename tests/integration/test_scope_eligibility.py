@@ -190,3 +190,23 @@ def test_standalone_reader_pins_the_same_file_after_first_activation(tmp_path, m
             svc.edit_set("before", {"reps": 5}, base_revision=2)
         assert svc.get_set("before")["reps"] == 4
         assert not repo.conn.in_transaction
+
+
+@pytest.mark.parametrize("kind,valid", [("clean", 2), ("set", 1), ("session", 0), ("deleted", 0)])
+def test_retrospective_training_respects_parent_and_dispute_scope(pair, kind, valid):
+    from healthzip.analytics.v13 import analyze
+
+    svc, _, bench, fly = pair
+    if kind == "deleted":
+        session = svc.get_session(bench["session_id"])
+        with training_clock(DAY + "T21:00:00+08:00"):
+            svc.delete_session(session["id"], base_revision=1, expected_children=session["child_digest"])
+    elif kind != "clean":
+        assert dispute(svc, bench, kind)["status"] == "conflicted"
+    for current in (False, True):
+        value = analyze(svc.repo, 1, cutoff_time=CUT, retrospective=current)["metrics"]["STR-01"]
+        assert value["valid_n"] == valid
+        assert set(value["source_record_ids"]) == {
+            "strength_set:" + row["set_uuid"] for row in [fly, bench][:valid]
+        }
+        assert ("unresolved_input_conflict_excluded" in value["reason_codes"]) == (kind in ("session", "set"))

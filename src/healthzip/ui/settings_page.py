@@ -5,7 +5,7 @@ import sqlite3
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from zoneinfo import ZoneInfoNotFoundError
 
 import streamlit as st
 
@@ -153,39 +153,25 @@ def _open_pending_energy(day, target):
 def _pending_energy_link(repo, timezone_name):
     from datetime import timezone
 
-    from healthzip.analytics.workouts import completed_in_window
+    from healthzip.analytics.workouts import scoped_workout_inventory
     from healthzip.science.contracts import instant
 
-    zone = ZoneInfo(timezone_name)
-    now = datetime.now(timezone.utc)
-    floor = datetime.min.replace(tzinfo=timezone.utc)
-    pending = []
-    for item in repo.rows("""SELECT * FROM (
-                 SELECT w.id,start_utc,end_utc,source_name,
-                     (SELECT available_at FROM source_revision WHERE table_name='workout'
-                      AND record_id=w.id ORDER BY revision_id DESC LIMIT 1) AS available_at,
-                     (coalesce(json_extract(apple_energy_json,'$.reason')='pending',0)
-                      OR (energy_value IS NULL AND coalesce(json_extract(apple_fields_json,'$.active.reason')='pending',0))) AS energy,
-                     json_extract(apple_fields_json,'$.distance.reason') AS distance,
-                     json_extract(apple_fields_json,'$.duration.reason') AS duration
-                 FROM workout w WHERE source_kind='apple_zip' AND record_status='active')
-                 WHERE energy OR distance='pending' OR duration='pending'"""):
-        row = dict(item)
-        if completed_in_window(row, floor, now, now):
-            pending.append({**row, "local": instant(row["start_utc"]).astimezone(zone)})
+    inventory = scoped_workout_inventory(
+        repo, timezone_name, window_start=datetime.min.replace(tzinfo=timezone.utc).isoformat())
+    pending = [row for row in inventory["rows"] if row["energy_review"] or row["measurement_reviews"]]
     if not pending:
         return
-    days = sorted({r["local"].date() for r in pending}, reverse=True)
+    days = sorted({r["local_date"] for r in pending}, reverse=True)
     day = (st.selectbox("待核对的运动日期", days, format_func=lambda d: d.isoformat())
            if len(days) > 1 else days[0])
-    choices = {r["id"]: r for r in sorted(pending, key=lambda r: (instant(r["start_utc"]), r["id"]))
-               if r["local"].date() == day}
-    labels = {key: f"{r['local']:%H:%M %z} · {r['source_name'] or '来源未注明'} · 本机记录 {key}"
+    choices = {r["id"]: r for r in sorted(pending, key=lambda r: (instant(r["local_start"]), r["id"]))
+               if r["local_date"] == day}
+    labels = {key: f"{r['local_start']:%H:%M %z} · {r['source_name'] or '来源未注明'} · 本机记录 {key}"
               for key, r in choices.items()}
     target = (st.selectbox("待核对的运动", list(choices), format_func=labels.get)
               if len(choices) > 1 else next(iter(choices)))
     st.caption(f"当前资料中有 {len(pending)} 场运动的测量待核对。按开始日期查看 {day:%Y/%m/%d}。")
-    label = "核对运动能量" if choices[target]["energy"] else "核对运动记录"
+    label = "核对运动能量" if choices[target]["energy_review"] else "核对运动记录"
     st.button(label, key="open_pending_energy", on_click=_open_pending_energy, args=(day, (str(repo.path), target)))
 
 
