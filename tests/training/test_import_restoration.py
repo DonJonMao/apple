@@ -194,3 +194,59 @@ def test_discard_rolls_back_at_each_child(local, monkeypatch, where, before):
     assert decision_state(local, cid) == view
     assert local.resolve_conflict(cid, **kwargs)["status"] == "saved"
     assert local.resolve_conflict(cid, **kwargs)["replayed"]
+
+
+@pytest.mark.parametrize("local_deleted", [True, False])
+@pytest.mark.parametrize("source_deleted", [True, False])
+def test_import_publishes_only_the_final_neighbour_rest(local, tmp_path, local_deleted, source_deleted):
+    with closing(Repository(tmp_path / "peer.db")) as remote:
+        local.conn.backup(remote.conn)
+        peer = TrainingService(remote)
+        peer.edit_set("row", {"reps": 10, "ended_at": stamp(3)}, base_revision=1)
+        if source_deleted:
+            peer.delete_set("row", base_revision=2)
+        path = export_training(remote, tmp_path / "changed.json")
+    local.add_set("press", done(4, 5), set_id="last")
+    if local_deleted:
+        local.delete_set("row", base_revision=1)
+    else:
+        local.edit_set("row", {"reps": 7}, base_revision=1)
+    before = local.get_set("last")
+    assert before["rest_actual_s"] == (None if local_deleted else 120)
+    assert import_training(local.repo, path)["conflicted"] == 1
+    pending, = local.list_conflicts()
+    cid = pending["id"]
+    view = decision_state(local, cid)
+    assert view["action"] == "import_set_revision" and "apply_proposed" in view["allowed_decisions"]
+    kwargs = dict(choice="apply_proposed", decision_basis=view["decision_basis"], event_id="accept")
+    receipt = local.resolve_conflict(cid, **kwargs)
+    after = local.get_set("last")
+    assert local.get_set("row")["reps"] == 10
+    assert bool(local.get_set("row")["deleted_at"]) == source_deleted
+    assert after["rest_actual_s"] == (None if source_deleted else 60)
+    effects = [e for e in receipt["effects"] if e["identity"] == "last"]
+    if local_deleted and source_deleted:
+        assert after == before and not effects and not view["related_changes"]
+    else:
+        item, = view["related_changes"]
+        assert item["set_uuid"] == "last"
+        assert item["rest_actual_s"] == [before["rest_actual_s"], after["rest_actual_s"]]
+        assert item["revision"] == [before["revision"], after["revision"]]
+        assert after["revision"] == before["revision"] + 1 and len(effects) == 1
+    assert local.resolve_conflict(cid, **kwargs)["replayed"]
+    assert local.get_set("last") == after
+
+
+def test_first_import_of_a_deleted_row_does_not_change_neighbours(local, tmp_path):
+    local.add_set("press", done(4, 5), set_id="last")
+    earlier = local.get_set("last")
+    with closing(Repository(tmp_path / "peer.db")) as remote:
+        local.conn.backup(remote.conn)
+        peer = TrainingService(remote)
+        peer.add_set("press", done(2, 3), set_id="hidden")
+        peer.delete_set("hidden", base_revision=1)
+        file = export_training(remote, tmp_path / "once.csv")
+    answer = import_training(local.repo, file)
+    assert answer["new"] == answer["deleted"] == 1 and not answer["conflicted"], answer
+    assert local.get_set("hidden")["deleted_at"]
+    assert local.get_set("last") == earlier

@@ -38,6 +38,10 @@ def _uuid(event_id: str, suffix: str) -> str:
     return str(uuid5(NAMESPACE_URL, f"healthzip:{event_id}:{suffix}"))
 
 
+class _BeforeDeletion(dict):
+    """Actuals immediately followed by a deletion in the same import transaction."""
+
+
 @dataclass
 class _WriteScope:
     action: str
@@ -474,10 +478,15 @@ class TrainingLedger:
                         and action in {"add_set", "edit_set", "delete_set", "undo_event"}
                         and result.get("set_uuid")
                     ):
-                        self._rederive_session_rest(
-                            result["session_id"], event_id, result["id"],
-                            discarding=action == "delete_set" and previous and previous.action == "update_session",
+                        # A restored row is edited before it is exposed, and
+                        # the imported edit can itself carry a final deletion.
+                        actual = payload.get("actual") if action == "add_set" else payload
+                        intermediate = isinstance(actual, _BeforeDeletion) or previous and (
+                            previous.action == "update_session" and action == "delete_set"
+                            or previous.action == "import_set_revision" and action == "undo_event"
                         )
+                        self._rederive_session_rest(result["session_id"], event_id, result["id"],
+                                                    intermediate=intermediate)
                         result = {**result, **self.get_set(result["id"])}
                     owned = list(self._effects(self._scope))
                     primary_change = self._scope.updates.get((kind, (current or {}).get("id")))

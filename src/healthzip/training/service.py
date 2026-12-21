@@ -1773,21 +1773,24 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             (session_id, self.user_id),
         )]
 
-    def _rederive_session_rest(self, session_id, source_event_id, edited_id, *, discarding=False, planned=None):
+    def _rederive_session_rest(self, session_id, source_event_id, edited_id, *, intermediate=False, planned=None):
         """Recompute dependent endpoints and audit each affected neighbour.
 
         Missing endpoints never become timer targets or user-entered rest. A
         previous unfinished/overlapping execution prevents using an older end.
         """
         if planned is None:
-            # An individual tombstone has no predecessor. When a session owns
-            # multiple deletions, its neighbour effects belong to the final graph.
-            rows = [self.get_set(edited_id)] if discarding else self._rest_rows(session_id)
+            # Keep the command's own receipt accurate. Only the final state
+            # of a compound edit can change a neighbour's published revision.
+            row = self.get_set(edited_id) if intermediate else None
+            rows = [row] if row and row["deleted_at"] else self._rest_rows(session_id)
             planned = rest_changes(rows)
         for row, seconds, provenance in planned:
             fields = {"rest_actual_s": seconds, "rest_derivation_json": json_text(provenance)}
             if row["id"] == edited_id:
                 self._write_entity("set", row, fields)
+                continue
+            if intermediate:
                 continue
 
             def apply(old, eid, recorded, fields=fields, identity=row["id"]):

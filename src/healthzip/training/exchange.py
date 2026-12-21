@@ -25,6 +25,7 @@ from .exchange_receipts import (
     _Sources,
     record_legacy,
 )
+from .ledger import _BeforeDeletion
 from .ontology import validate_scoped_goals
 from .semantics import ACTUAL_FIELDS, TrainingError, json_text, timestamp
 from .service import TrainingService, _session_snapshot, _SessionSnapshot
@@ -401,7 +402,7 @@ def _apply_source_revision(svc, source_uuid, payload, *, base_revision, event_id
             )
         current = svc.edit_set(
             source_uuid,
-            payload["actual"],
+            _BeforeDeletion(payload["actual"]) if fields["deleted_at"] else payload["actual"],
             base_revision=current["revision"],
             event_id=_id(eid, "actual"),
         )
@@ -544,7 +545,8 @@ def _import_set(svc, instance, row, name, events, result, bases, exercise_revisi
         if cursor.previous:
             raise TrainingError("来源原组缺少本机基线，请核对备份")
         changed = svc.add_set(
-            instance["id"], actual, payload["planned"], set_id=uid,
+            instance["id"], _BeforeDeletion(actual) if payload["deleted_at"] else actual,
+            payload["planned"], set_id=uid,
             event_id=cursor.event_id, allow_completed_session=True,
             expected_exercise_revision=exercise_revision,
         )
