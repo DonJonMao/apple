@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import base64
-import io
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -13,7 +11,7 @@ from uuid import uuid4
 import streamlit as st
 
 from healthzip.db.repository import Repository
-from healthzip.training.semantics import LOAD_BASES, numeric
+from healthzip.training.semantics import LOAD_BASES, TrainingError, numeric
 from healthzip.training.service import TrainingService
 from healthzip.ui.training_workbench import _act, render_workbench
 
@@ -354,12 +352,9 @@ def _catalog_thumbnail(path, blob_hash):
     from PIL import Image
 
     try:
-        with Image.open(path) as original:
-            thumbnail = original.convert("RGB")
-            thumbnail.thumbnail((96, 72))
-            output = io.BytesIO()
-            thumbnail.save(output, format="JPEG", quality=75)
-        return "data:image/jpeg;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+        from healthzip.ui.training_bridge import jpeg_preview
+
+        return jpeg_preview(Image, path, (96, 72), 75)
     except (OSError, ValueError):
         return None
 
@@ -1434,15 +1429,12 @@ def _legacy_history(svc):
         row = next(x for x in rows if x["id"] == identity)
         key = f"legacy_{identity}"
         if row.get("deleted_at"):
-            deletion = next(
-                (
-                    event
-                    for event in reversed(svc.audit_events(str(identity)))
-                    if event["action"] == "delete_set" and event["status"] == "applied"
-                ),
-                None,
-            )
-            if deletion and st.button("恢复旧记录", key=key + "_restore"):
+            try:
+                deletion, _ = svc._restore_source("set", row, svc._timestamp())
+            except TrainingError as exc:
+                st.warning(str(exc))
+                return
+            if st.button("恢复旧记录", key=key + "_restore"):
                 if _act(svc.undo_event, deletion["event_id"], base_revision=row["revision"]):
                     st.rerun()
             return

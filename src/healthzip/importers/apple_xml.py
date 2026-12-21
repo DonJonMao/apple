@@ -16,7 +16,7 @@ from healthzip.db.apple_intervals import IntervalIndex
 from healthzip.db.apple_measurements import dimensions
 from healthzip.db.apple_workouts import insert_apple_workout, workout_identity
 from healthzip.db.repository import Repository
-from healthzip.importers.apple_zip import inspect_zip
+from healthzip.importers.apple_zip import _clear_element, apple_elements, inspect_zip
 from healthzip.normalize import (
     SLEEP_VALUES,
     TYPE_MAP,
@@ -29,15 +29,6 @@ from healthzip.normalize import (
 
 CYCLE_TYPES = frozenset({"menstrual_flow", "intermenstrual_bleeding", "cervical_mucus_quality",
                          "ovulation_test_result", "menstrual_cramps", "abdominal_cramps"})
-
-
-def _clear_element(elem) -> None:
-    """Keep incremental parsing memory bounded by deleting processed siblings."""
-    elem.clear()
-    parent = elem.getparent()
-    if parent is not None:
-        while elem.getprevious() is not None:
-            del parent[0]
 
 
 @dataclass
@@ -221,23 +212,7 @@ def _iter_export(
 ) -> Iterator[tuple[str, dict[str, Any]]]:
     """Yield one normalized item at a time; no all-records list is kept."""
     try:
-        context = etree.iterparse(
-            stream,
-            events=("end",),
-            tag=(
-                "ExportDate",
-                "Record",
-                "Workout",
-                "ActivitySummary",
-                "Correlation",
-                "ClinicalRecord",
-                "Electrocardiogram",
-            ),
-            resolve_entities=False,
-            load_dtd=False,
-            no_network=True,
-            huge_tree=False,
-        )
+        context = apple_elements(stream)
         for _, elem in context:
             tag = elem.tag.rsplit("}", 1)[-1] if isinstance(elem.tag, str) else ""
             if only_types is not None and tag != "ExportDate" and tag not in backfill_tags and (tag != "Record" or elem.get("type") not in only_types):

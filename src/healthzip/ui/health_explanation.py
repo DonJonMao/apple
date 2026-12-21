@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import copy
 import hashlib
-import json
 import threading
 import time
 from collections import OrderedDict
@@ -14,6 +13,8 @@ from uuid import uuid4
 import streamlit as st
 
 from healthzip.ai.consent import NetworkConsent
+from healthzip.knowledge.revisions import knowledge_authority_clock as knowledge_clock
+from healthzip.science.contracts import canonical_hash as _digest
 
 PROMPT_VERSION = "health-change-explanation-5"
 _EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="healthzip-explanation")
@@ -49,11 +50,6 @@ def muscle_judgment_request():
     return request if request.client is not None else None
 
 
-def _digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
-                                    default=str, allow_nan=False).encode()).hexdigest()
-
-
 def _fact_identity(value):
     """A rerender's calculation timestamp is not a changed scientific input."""
     if isinstance(value, dict):
@@ -63,13 +59,6 @@ def _fact_identity(value):
     if isinstance(value, (list, tuple)):
         return [_fact_identity(item) for item in value]
     return value
-
-
-def knowledge_clock(root):
-    """Only source/review changes invalidate results, never audit/checkpoint IO."""
-    from healthzip.knowledge.revisions import knowledge_authority_clock
-
-    return knowledge_authority_clock(root)
 
 
 def _model_identity():
@@ -416,6 +405,23 @@ def render_health_explanation(view, *, workspace, context=None, allow_network=Fa
     panel()
 
 
+def _selected_job(key, identity):
+    selected = st.session_state.get(key)
+    status = job_result(selected["key"]) if selected and selected["identity"] == identity else None
+    return selected, status
+
+
+def _launch_explanation(key, identity, job_key, status, compute, busy):
+    if status and status["status"] in {"failed", "expired"}:
+        job_key = _digest([job_key, time.monotonic_ns()])
+    try:
+        submit_job(job_key, compute)
+        st.session_state[key] = {"identity": identity, "key": job_key}
+        st.rerun()
+    except RuntimeError:
+        st.caption(busy)
+
+
 def render_optional_ai(analysis, *, key, question, allow_network):
     """Shared async adapter for the existing review page's consent and model contract."""
     from healthzip.ai.client import explain_analysis
@@ -423,13 +429,12 @@ def render_optional_ai(analysis, *, key, question, allow_network):
     grant = session_network_grant(allow_network)
     identity = _digest([PROMPT_VERSION, key, _fact_identity(analysis), question, allow_network,
                         grant.identity, _model_identity()])
-    current = st.session_state.get(key)
-    pending = current and current["identity"] == identity and job_result(current["key"])["status"] == "pending"
+    _, initial = _selected_job(key, identity)
+    pending = initial and initial["status"] == "pending"
 
     @st.fragment(run_every=0.75 if pending else None)
     def panel():
-        current = st.session_state.get(key)
-        status = job_result(current["key"]) if current and current["identity"] == identity else None
+        current, status = _selected_job(key, identity)
         if status and status["status"] == "ready":
             response = status["result"]
             st.write(response["summary"])
@@ -442,15 +447,9 @@ def render_optional_ai(analysis, *, key, question, allow_network):
             st.caption("数据或问题已改变，请为当前内容重新生成解释。")
         if st.button("解释当前证据", key=key + "_run", disabled=bool(status and status["status"] == "pending")):
             snapshot = copy.deepcopy(analysis)
-            job_key = identity
-            if status and status["status"] in {"failed", "expired"}:
-                job_key = _digest([identity, time.monotonic_ns()])
-            try:
-                submit_job(job_key, lambda: explain_analysis(snapshot, question=question, allow_network=grant))
-                st.session_state[key] = {"identity": identity, "key": job_key}
-                st.rerun()
-            except RuntimeError:
-                st.caption("解释任务较多，请稍后重试。记录和图表不受影响。")
+            _launch_explanation(key, identity, identity, status,
+                lambda: explain_analysis(snapshot, question=question, allow_network=grant),
+                "解释任务较多，请稍后重试。记录和图表不受影响。")
         if pending and status and status["status"] != "pending":
             st.rerun()
     panel()
@@ -467,13 +466,12 @@ def render_metric_request(metric, *, task, context, mode, candidate_scope, allow
     identity = _digest([PROMPT_VERSION, namespace, str(Path(root).resolve()), key,
                         _fact_identity(metric), task, context, mode, candidate_scope,
                         allow_network, grant.identity, _model_identity()])
-    selected = st.session_state.get(key)
-    pending = selected and selected["identity"] == identity and job_result(selected["key"])["status"] == "pending"
+    _, initial = _selected_job(key, identity)
+    pending = initial and initial["status"] == "pending"
 
     @st.fragment(run_every=0.75 if pending else None)
     def panel():
-        selected = st.session_state.get(key)
-        status = job_result(selected["key"]) if selected and selected["identity"] == identity else None
+        selected, status = _selected_job(key, identity)
         if status and status["status"] == "ready":
             result = status["result"]
             if result.get("knowledge_clock") == knowledge_clock(root):
@@ -498,16 +496,10 @@ def render_metric_request(metric, *, task, context, mode, candidate_scope, allow
                      disabled=bool(status and status["status"] == "pending")):
             snapshot = copy.deepcopy(metric)
             job_key = _digest([identity, knowledge_clock(root)])
-            if status and status["status"] in {"failed", "expired"}:
-                job_key = _digest([job_key, time.monotonic_ns()])
-            try:
-                submit_job(job_key, lambda: _reviewed_explanation(
-                    {snapshot["metric_id"]: snapshot}, context, grant, root,
-                    mode=mode, candidate_scope=candidate_scope, task=task, include_empty=True))
-                st.session_state[key] = {"identity": identity, "key": job_key}
-                st.rerun()
-            except RuntimeError:
-                st.caption("解释任务较多，请稍后重试。")
+            _launch_explanation(key, identity, job_key, status, lambda: _reviewed_explanation(
+                {snapshot["metric_id"]: snapshot}, context, grant, root,
+                mode=mode, candidate_scope=candidate_scope, task=task, include_empty=True),
+                "解释任务较多，请稍后重试。")
         if pending and status and status["status"] != "pending":
             st.rerun()
     panel()

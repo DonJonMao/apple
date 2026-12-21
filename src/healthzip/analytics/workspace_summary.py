@@ -142,15 +142,6 @@ def _daily_summary(records, output, identity, label, unit):
 
 
 def _sleep_summary(records, output):
-    bounds = output["_evaluation"]
-    first, last = instant(bounds["window_start"]), instant(bounds["window_end"])
-    positive = []
-    for row in records:
-        try:
-            if max(instant(row["event_start"]), first) < min(instant(row["event_end"]), last):
-                positive.append(row)
-        except ValueError:
-            continue
     # Keep connected event prefixes before the display boundary; canonical
     # sleep attribution decides membership using the complete observed event.
     metric = evaluate("REPORT-STATE-SUMMARY", records, **output["_evaluation"])

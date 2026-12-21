@@ -41,11 +41,6 @@ def _python_path() -> Path:
     return candidate if candidate.exists() else Path(sys.executable)
 
 
-def _streamlit_path() -> Optional[Path]:
-    candidate = VENV / ("Scripts/streamlit.exe" if os.name == "nt" else "bin/streamlit")
-    return candidate if candidate.exists() else None
-
-
 def _load_config() -> Dict[str, Any]:
     LOCAL.mkdir(parents=True, exist_ok=True)
     config = dict(DEFAULT_CONFIG)
@@ -212,13 +207,6 @@ def _start(config: Dict[str, Any], *, lan: bool = False, local_only: bool = Fals
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 process.kill()
-
-
-def _action_import(config: Dict[str, Any], zip_path: str) -> int:
-    python = _ensure_environment(install=False)
-    _run(_cli(python, config, "inspect", zip_path))
-    _run(_cli(python, config, "import-apple", zip_path))
-    return _run(_cli(python, config, "inventory"), check=False)
 
 
 def _action_sync(config: Dict[str, Any], directory: Optional[str]) -> int:

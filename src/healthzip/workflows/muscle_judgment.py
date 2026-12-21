@@ -327,7 +327,11 @@ def judgment_comparisons(repo, cases, context_id, selection, knowledge_root, use
     try:
         with repo.transaction():
             previous, boundaries = _prior_judgments(repo, cases, comparison_scope, legacy_scope=legacy_scope, user_id=user_id)
-            attachments = independent_explanations(repo, cases, user_id)
+            try:
+                attachments = independent_explanations(repo, cases, user_id)
+            except (sqlite3.Error, ValueError, KeyError, TypeError):
+                # Attachment integrity is independent of signed history.
+                attachments = None
     except (sqlite3.Error, ValueError):
         previous, boundaries = {}, {case["target_id"]: {"status": "lookup_failed"} for case in cases}
     targets = {}
@@ -340,7 +344,9 @@ def judgment_comparisons(repo, cases, context_id, selection, knowledge_root, use
             targets[target] = [receipt, changed, removed]
         else:
             targets[target] = [boundaries[target], [], []]
-        if target in attachments:
+        if attachments is None:
+            targets[target][0]["attachment_unverified"] = True
+        elif target in attachments:
             receipt = targets[target][0]
             if receipt.get("status") == "first":
                 receipt["status"] = "attachment_only"

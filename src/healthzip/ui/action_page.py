@@ -125,18 +125,6 @@ def _observations(rows, timezone_name="UTC"):
                         st.dataframe(value["partial_daily_points"], hide_index=True)
 
 
-def _actual_time(value, zone):
-    if not value.strip():
-        return None
-    if ":" not in value:
-        raise ValueError("实际时间请包含日期和时分；不确定时留空。")
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError as exc:
-        raise ValueError("实际时间请填写 年-月-日 时:分；不确定时留空。") from exc
-    return (parsed if parsed.tzinfo else parsed.replace(tzinfo=zone)).isoformat()
-
-
 def render_actions(repo):
     actions = list_actions(repo)
     if not actions:

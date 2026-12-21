@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from healthzip.analytics.cache import revision_identity
+from healthzip.preferences import cycle_enabled
 from healthzip.ui.phase4_report import _paged_report_rows as _paged_report_rows
 
 
@@ -63,7 +64,7 @@ def render_legacy_review(repo, *, timezone_name="Asia/Shanghai", section="问题
                               context=selected_context or None,
                               retrospective=value["v13"].get("retrospective", False), use_cache=False)
             if period:
-                report = create_report(repo, current, period=period, include_details=True)
+                report = create_report(repo, current, period=period, cycle_enabled=cycle_enabled(repo.path), include_details=True)
             else:
                 from healthzip.analytics import all_analysis
                 from healthzip.quality.coverage import inventory
@@ -226,6 +227,8 @@ def _render_explanations(repo, report, key):
         st.warning("工作区或启用代次已变化。原件与已有解释仍可阅读，请勿重新提交旧请求。")
     elif limit == "frozen_explanation_dependencies_changed":
         st.warning("资料依据已变化，请查看已保存的原件和解释。")
+    elif limit == "frozen_explanation_inputs_unavailable":
+        st.warning("正式资格或解释依据未通过核对，请按原件编号查看已有记录。")
     elif not limit:
         if st.button("请求解释这份原件", key="explain:" + key):
             try:

@@ -47,17 +47,21 @@ def _scope(repo, user_id):
     return hashlib.sha256(f"{repo.workspace_uuid}\0{repo.activation_id}\0{user_id}".encode()).hexdigest()[:24]
 
 
+def jpeg_preview(image, path, size, quality):
+    with image.open(path) as original:
+        thumb = original.convert("RGB")
+        thumb.thumbnail(size)
+        output = io.BytesIO()
+        thumb.save(output, format="JPEG", quality=quality)
+    return "data:image/jpeg;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+
+
 @lru_cache(maxsize=128)
 def _thumbnail(path, digest):
     try:
         from PIL import Image
 
-        with Image.open(path) as original:
-            thumb = original.convert("RGB")
-            thumb.thumbnail((128, 128))
-            output = io.BytesIO()
-            thumb.save(output, format="JPEG", quality=80)
-        return "data:image/jpeg;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+        return jpeg_preview(Image, path, (128, 128), 80)
     except Exception:
         # Optional image codecs can raise errors outside OSError/ValueError
         # (for example Pillow's decompression-bomb guard). A failed preview

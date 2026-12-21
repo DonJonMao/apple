@@ -250,7 +250,7 @@ def visible_goal_actions(repo, start, end, cutoff):
     from healthzip.advice import profile
     has_profile = repo.one("SELECT 1 FROM sqlite_master WHERE type='table' AND name='advice_profile_revision'")
     goal = profile(repo, cutoff_time=cutoff.isoformat()) if has_profile else {"revision": None, "fields": {}, "provenance": {}}
-    from healthzip.workflows.actions import actions_as_of
+    from .action_evidence import actions_as_of
 
     actions = []
     for action in actions_as_of(repo, cutoff):
@@ -282,7 +282,7 @@ def action_metric_dependencies(actions):
 
 
 def action_observations(repo, goal, actions, *, end, cutoff, timezone_name, version):
-    from healthzip.workflows.actions import evaluate_action
+    from .action_evidence import evaluate_action
 
     kind = goal["fields"].get("training_goal")
     goal_context = {"goal": kind, "title": GOALS.get(kind, kind) if kind else "尚未选择目标",

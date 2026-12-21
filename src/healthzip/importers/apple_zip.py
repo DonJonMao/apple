@@ -56,6 +56,18 @@ def _health_data_root(zf: ZipFile, name: str) -> bool:
     return False
 
 
+def apple_elements(stream):
+    """Both passes process the same bounded tags with the same XML protections."""
+    from lxml import etree
+
+    return etree.iterparse(
+        stream, events=("end",),
+        tag=("Record", "Workout", "ActivitySummary", "ExportDate", "Correlation",
+             "ClinicalRecord", "Electrocardiogram"),
+        resolve_entities=False, load_dtd=False, no_network=True, huge_tree=False,
+    )
+
+
 def _clear_element(elem) -> None:
     """Release element text/children and already-processed siblings."""
     elem.clear()
@@ -154,23 +166,7 @@ def inspect_zip(path: Union[str, Path], limits: Optional[ImportLimits] = None) -
             from lxml import etree
 
             with zf.open(xml_path) as stream:
-                context = etree.iterparse(
-                    stream,
-                    events=("end",),
-                    tag=(
-                        "Record",
-                        "Workout",
-                        "ActivitySummary",
-                        "ExportDate",
-                        "Correlation",
-                        "ClinicalRecord",
-                        "Electrocardiogram",
-                    ),
-                    resolve_entities=False,
-                    load_dtd=False,
-                    no_network=True,
-                    huge_tree=False,
-                )
+                context = apple_elements(stream)
                 try:
                     for _, elem in context:
                         node_counts[elem.tag] = node_counts.get(elem.tag, 0) + 1

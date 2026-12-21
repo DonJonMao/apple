@@ -7,6 +7,7 @@ import sqlite3
 
 import streamlit as st
 
+from healthzip.preferences import cycle_enabled
 from healthzip.ui.health_explanation import render_optional_ai
 
 GROUPS = {"可比力量表现": ("STR-",), "每日训练候选": ("STR-25", "STR-26", "STR-27", "STR-28", "STR-29", "STR-30"),
@@ -205,7 +206,7 @@ def render_analysis(repo, value):
                     cutoff_time=result["cutoff_time"] if result.get("cutoff_mode") == "explicit" else None,
                     timezone_name=result.get("timezone", "Asia/Shanghai"), context=report_context,
                     retrospective=result.get("retrospective", False))
-                frozen_report = create_report(repo, report_snapshot, period=period)
+                frozen_report = create_report(repo, report_snapshot, period=period, cycle_enabled=cycle_enabled(repo.path))
                 st.session_state[report_key] = frozen_report["report_id"]
             except (ValueError, OSError, RuntimeError, sqlite3.Error):
                 st.error("本次报告未生成。请重试，或从历史查看已保存的版本。")

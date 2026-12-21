@@ -373,20 +373,18 @@ def cycle_analysis(repo: Repository) -> dict[str, Any]:
     return {"card": card, "events": rows}
 
 
+def automatic_day(timezone_name):
+    """Local date that invalidates an automatically selected window."""
+    return datetime.now(timezone.utc).astimezone(ZoneInfo(timezone_name)).date().isoformat()
+
+
 def all_analysis(repo: Repository, window_days: int = 30, *, include_periods=False, timezone_name="Asia/Shanghai", context_id=None) -> dict[str, Any]:
-    from healthzip.analytics.cache import WORKSPACE_CACHE_SECONDS, cached
-    from healthzip.training.service import TrainingService
-
-    # The canonical analysis below must not initialize training after this
-    # outer view has already frozen its input revision identity.
-    TrainingService(repo)
-    return cached(repo, "complete_view-3", {"window_days": window_days, "include_periods": include_periods, "timezone": timezone_name, "context_id": context_id,
-                  "automatic_date": datetime.now(timezone.utc).astimezone(ZoneInfo(timezone_name)).date().isoformat()},
-                  lambda: _all_analysis(repo, window_days, include_periods=include_periods, timezone_name=timezone_name, context_id=context_id),
-                  max_age_seconds=WORKSPACE_CACHE_SECONDS)
+    """Compatibility entry for callers that request persisted workflow reviews."""
+    from healthzip.workflows.reports import complete_view
+    return complete_view(repo, window_days, include_periods=include_periods, timezone_name=timezone_name, context_id=context_id)
 
 
-def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=False, timezone_name="Asia/Shanghai", context_id=None) -> dict[str, Any]:
+def analysis_facts(repo: Repository, window_days: int = 30, *, include_periods=False, timezone_name="Asia/Shanghai", context_id=None) -> dict[str, Any]:
     # P1 strength/body-state functions are kept in a separate module to make
     # their more opinionated joins easy to audit.  Import lazily here because
     # that module reuses ``evidence_card`` from this core module.
@@ -430,19 +428,6 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
                     timezone_name=timezone_name, _strength_window=period_training)
                 output[period + "_report"] = period_report(repo, period, _window=period_training)
 
-    from healthzip.workflows.reports import review_analysis
-    from healthzip.workflows.storage import current_context_problem
-    context_problem = current_context_problem(repo, context_id)
-    if context_problem:
-        output["workflow_review_state"] = "context_requires_confirmation"
-        output["workflow_context_problem"] = context_problem
-        output["workflow_reviews"] = []
-    elif repo.conn.in_transaction:
-        output["workflow_review_state"] = "save_pending_edits_before_review"
-        output["workflow_reviews"] = []
-    else:
-        output["workflow_reviews"] = review_analysis(repo, output["v13"])
-        output["workflow_review_state"] = "computed_by_shared_core"
     metrics = output["v13"]["metrics"]
     from healthzip.temporal import nights_from_facts
 

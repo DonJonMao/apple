@@ -160,17 +160,33 @@ def open_month(repo, month, *, include_details=False):
 
 def month_explanation_limit(repo, report, request, knowledge_root=".local/knowledge"):
     """Explain a denied request using the very same authority checked at delivery."""
+    return _explanation_authority(repo, report, request, knowledge_root)[0]
+
+
+def _explanation_authority(repo, report, request, knowledge_root):
+    from .report_objects import read_object
+
     if not request or not request.allowed():
-        return "network_consent_unavailable"
-    if report.get("workspace") != _workspace(repo):
-        return "frozen_explanation_authority_changed"
-    if not report.get("explanation_inputs"):
-        return "frozen_explanation_inputs_unavailable"
-    knowledge = _knowledge_identity(knowledge_root)
-    if (knowledge != (report.get("knowledge_signature"), report.get("knowledge_signature_algorithm"))
-            or publication_snapshot(repo, report["cutoff_time"]) != report["publication_snapshot"]):
-        return "frozen_explanation_dependencies_changed"
-    return None
+        return "network_consent_unavailable", None
+    with repo.transaction():
+        if report.get("workspace") != _workspace(repo):
+            return "frozen_explanation_authority_changed", None
+        knowledge = _knowledge_identity(knowledge_root)
+        if (knowledge != (report.get("knowledge_signature"), report.get("knowledge_signature_algorithm"))
+                or publication_snapshot(repo, report["cutoff_time"]) != report["publication_snapshot"]):
+            return "frozen_explanation_dependencies_changed", None
+        try:
+            rid, month = report["report_id"], report["report_month"]
+            header = verified_history(repo, rid)
+            reference = header.get("explanation_inputs")
+            if (archived_month_id(repo, month) == rid and frozen_month_kind(repo, header, month) == "official"
+                    and reference and reference == report.get("explanation_inputs")):
+                inputs = read_object(repo, reference)
+                if inputs.get("cases") and "selection" in inputs:
+                    return None, inputs
+        except (KeyError, ValueError, TypeError):
+            pass
+        return "frozen_explanation_inputs_unavailable", None
 
 
 def _month_receipt(repo, report, identity, signature, ownership, *, include_details,
@@ -193,25 +209,19 @@ def _month_receipt(repo, report, identity, signature, ownership, *, include_deta
             raise ValueError("frozen_report_archive_mismatch")
 
     def current():
-        if month_explanation_limit(repo, report, judgment_request, knowledge_root):
+        limit, observed = _explanation_authority(repo, report, judgment_request, knowledge_root)
+        if limit:
             return False
         validate_original()
-        return read_object(repo, reference) == inputs
+        return observed == inputs
 
     judgments = []
     if judgment_request:
         receipt.update(explanation_status="not_run", reason_code=judgment_request.unavailable_reason())
         if judgment_request.allowed():
-            reference = verified_history(repo, rid).get("explanation_inputs")
-            try:
-                inputs = read_object(repo, reference) if reference else None
-            except ValueError:
-                inputs = None
-            limit = month_explanation_limit(repo, report, judgment_request, knowledge_root)
+            limit, inputs = _explanation_authority(repo, report, judgment_request, knowledge_root)
             if limit:
                 receipt["reason_code"] = limit
-            elif not inputs or not inputs.get("cases") or "selection" not in inputs:
-                receipt["reason_code"] = "frozen_explanation_inputs_unavailable"
             elif not current():
                 receipt["reason_code"] = "frozen_explanation_authority_changed"
             else:
@@ -286,7 +296,7 @@ def explain_month(repo, report_id, *, judgment_request, request_id, request_owne
 
 def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", progress=None, include_details=False,
                   display_count=None, report_date=None, report_month=None, week_start=None, request_id=None, judgment_request=None,
-                  preceding_fact_report_id=None, request_owner=None, request_scope=None, mode="strict"):
+                  preceding_fact_report_id=None, request_owner=None, request_scope=None, mode="strict", cycle_enabled=None):
     """One original per complete month. Other analyses keep their precise request identity."""
     from .observation_followup import prior_issues
 
@@ -397,7 +407,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 # A direct authorized API request commits facts before any model call.
                 original = create_report(repo, analysis, period=period, report_month=report_month,
                     display_count=display_count, knowledge_root=knowledge_root, progress=progress,
-                    include_details=include_details, **ownership)
+                    include_details=include_details, cycle_enabled=cycle_enabled, **ownership)
             elif original and preceding_fact_report_id is None:
                 # A normal reopen, even with a configured model, never makes a network call.
                 judgment_request = None
@@ -458,8 +468,10 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         return reopen_winner(pending=pending)
     common_before = {key: value for key, value in before.items() if key != ATTRIBUTION_VERSION_KEY}
     knowledge_before = _knowledge_identity(knowledge_root)
-    from healthzip.ui.preferences import load_preferences
-    cycle_enabled = bool(load_preferences(repo.path).get("cycle_enabled"))
+    from healthzip.preferences import cycle_enabled as current_cycle
+
+    if cycle_enabled is None:
+        cycle_enabled = current_cycle(repo.path)
     notify = progress or (lambda stage: None)
     from healthzip.analytics.body_questions import GUIDANCE_VERSION
     from healthzip.analytics.body_questions import VERSION as QUESTION_VERSION
@@ -501,7 +513,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         return (_workspace(repo) == generation and history == basis
                 and input_version(repo, context_id, **options) == (common_before if for_judgment else before)
                 and _knowledge_identity(knowledge_root) == knowledge_before and anatomy_review.revision() == mapping_revision
-                and bool(load_preferences(repo.path).get("cycle_enabled")) == cycle_enabled)
+                and current_cycle(repo.path) == cycle_enabled)
 
     def publish(*, text=None, payload=None, verified=None):
         from .muscle_judgment import completed_judgments

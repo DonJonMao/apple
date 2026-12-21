@@ -64,6 +64,8 @@ def comparison_reading(entry):
     """Describe the signed comparison while preserving the older verdict contract."""
     reading = _signed_comparison(entry)
     prior = entry.get("prior_comparison") or {}
+    if prior.get("attachment_unverified"):
+        return (reading or "") + "独立解释未通过核对，未纳入前序比较。"
     if prior.get("independent_explanation"):
         return (reading or "") + "已保存独立解释，未纳入前序比较。"
     return reading

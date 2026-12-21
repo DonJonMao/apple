@@ -1853,16 +1853,25 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
 
     def _restore_source(self, kind, current, now, *, reviewing=None):
         """Find the transition into this tombstone, including an inverse of creation."""
-        uid = current[f"{kind}_uuid"]
+        uid = current[f"{kind}_uuid"] or str(current["id"])
         if kind == "session":
             pending = self._session_disputes(current)
         else:
-            parent = self._set_parent(current)
+            if current["session_exercise_id"]:
+                parent = self._set_parent(current)
+            else:
+                # The undo command resolves the event's text ID. A historical
+                # integer alias may since have become a different set's UUID.
+                if self.get_set(uid)["id"] != current["id"]:
+                    raise TrainingError("旧组编号与另一组的标识重叠，无法安全恢复，请核对原件")
+                parent = self._session(current["session_id"]) if current["session_id"] else {}
+                if parent.get("deleted_at"):
+                    raise TrainingError("请先恢复这场训练，再核对旧组")
             pending = [row[0] for row in self.conn.execute(
                 "SELECT id FROM training_conflict WHERE user_id=? AND resolved_by_event_id IS NULL "
                 "AND ((entity_type='set' AND entity_id=?) OR (entity_type='session' AND entity_id=?) "
                 "OR (entity_type='session_exercise' AND entity_id=?))",
-                (self.user_id, uid, parent["session_uuid"], current["session_exercise_id"]),
+                (self.user_id, uid, parent.get("session_uuid"), current["session_exercise_id"]),
             )]
         if any(key != reviewing for key in pending):
             raise TrainingError("恢复涉及的记录仍有其他冲突，请先核对")
@@ -1874,10 +1883,11 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "AND f.revision=json_extract(e.after_json,'$.revision') "
             "WHERE e.user_id=? AND e.entity_type=? AND e.entity_id=? AND e.status='applied' "
             "AND (f.event_id IS NULL OR f.event_id=e.event_id) "
+            "AND json_extract(e.after_json,'$.id')=? "
             "AND json_extract(e.after_json,'$.deleted_at')=? "
             "AND json_extract(e.before_json,'$.deleted_at') IS NULL "
             "AND json_extract(e.after_json,'$.revision') BETWEEN ? AND ?",
-            (self.user_id, kind, uid, current["deleted_at"], current["revision"] - 1, current["revision"]),
+            (self.user_id, kind, uid, current["id"], current["deleted_at"], current["revision"] - 1, current["revision"]),
         ).fetchall()
         if len(matches) != 1:
             raise TrainingError("无法唯一核对当前删除事件，请先核对原件")

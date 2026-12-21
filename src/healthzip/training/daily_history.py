@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from healthzip.science.contracts import canonical_hash, finite, instant
+from healthzip.science.contracts import canonical_hash, finite, instant, optional_instant
 from healthzip.science.semantics import analysis_task, comparable, flatten_record
 from healthzip.science.strength import _completed
 
@@ -53,15 +53,6 @@ def daily_comparability(first, second):
             "current_strict_task_id": analysis_task(second)["task_id"]}
 
 
-def _time(value):
-    if not value:
-        return None
-    try:
-        return instant(value)
-    except (TypeError, ValueError):
-        return None
-
-
 def _observed(row):
     return (row.get("completion_state") in {"completed", "aborted", "in_progress"}
             or bool(row.get("started_at") or row.get("ended_at")))
@@ -93,8 +84,8 @@ def _work_attempts(rows, current, cutoff, planned):
     for row in rows:
         if not (_observed(row) or limited_skip(row)):
             continue
-        when = _time(row.get("ended_at"))
-        available = _time(row.get("available_at"))
+        when = optional_instant(row.get("ended_at"))
+        available = optional_instant(row.get("available_at"))
         if (when and when > cutoff) or (available and available > cutoff):
             continue
         actual = flatten_record(row)
@@ -136,9 +127,9 @@ def _work_attempts(rows, current, cutoff, planned):
         else:
             completed, cleared_by = evidence_by_scope.setdefault(scope, ({}, {}))
             latest = completed.setdefault(position, [])
-            if latest and when > _time(latest[0]["ended_at"]):
+            if latest and when > optional_instant(latest[0]["ended_at"]):
                 latest.clear()
-            if not latest or when == _time(latest[0]["ended_at"]):
+            if not latest or when == optional_instant(latest[0]["ended_at"]):
                 latest.append(detail)
             if task[1] is not None and task[2] and candidate_applicability(actual)["applicable"] is True:
                 previous = cleared_by.get(task)
@@ -196,7 +187,7 @@ def _work_attempts(rows, current, cutoff, planned):
     for row in pending:
         if "daily_comparability" not in row:
             row["daily_comparability"] = daily_comparability(row, current)
-    pending.sort(key=lambda row: _time(row.get("ended_at")) or cutoff, reverse=True)
+    pending.sort(key=lambda row: optional_instant(row.get("ended_at")) or cutoff, reverse=True)
     # Previous performance must still come exclusively from today's conditions.
     completed, _ = evidence_by_scope.get(current_scope, ({}, {}))
     return {"restriction_records": pending, "resolved_restrictions": resolved,
@@ -240,7 +231,7 @@ def select_daily_history(service, instance, *, cutoff_time, history=None):
     for legacy in service.legacy_records():
         if (legacy.get("catalog_id") or legacy.get("exercise_id")) != exercise_id:
             continue
-        available = _time(legacy.get("available_at"))
+        available = optional_instant(legacy.get("available_at"))
         if available and available > cutoff:
             continue
         unresolved.append({**legacy, "temporal_provenance": "legacy_current_inventory_not_asof",
@@ -252,10 +243,10 @@ def select_daily_history(service, instance, *, cutoff_time, history=None):
         if row_exercise != exercise_id or row.get("session_id") == instance["session_id"]:
             continue
         session = sessions.get(row.get("session_id"), {})
-        when = _time(row.get("ended_at") or row.get("started_at"))
+        when = optional_instant(row.get("ended_at") or row.get("started_at"))
         if when and when > cutoff:
             continue
-        session_when = _time(session.get("started_at"))
+        session_when = optional_instant(session.get("started_at"))
         if session_when and session_when > cutoff:
             continue
         row.update(session_status=session.get("session_status"),
@@ -280,12 +271,12 @@ def select_daily_history(service, instance, *, cutoff_time, history=None):
         observed = [r for r in rows if _observed(r) and not r.get("deleted_at") and not r.get("session_deleted_at")]
         removed = [r for r in rows if _observed(r) and (r.get("deleted_at") or r.get("session_deleted_at"))]
         if removed:
-            times = [_time(r["daily_occurrence_time"]) for r in removed if r["daily_occurrence_time"]]
+            times = [optional_instant(r["daily_occurrence_time"]) for r in removed if r["daily_occurrence_time"]]
             deleted.append({"session_id": identity, "session_deleted_at": sessions.get(identity, {}).get("deleted_at"),
                             "occurred_at": max(times).isoformat() if times else None,
                             "set_uuids": [r.get("set_uuid") for r in removed],
                             "reason": "deleted_actuals_excluded_from_latest_selection"})
-        times = [_time(r["daily_occurrence_time"]) for r in observed if r["daily_occurrence_time"]]
+        times = [optional_instant(r["daily_occurrence_time"]) for r in observed if r["daily_occurrence_time"]]
         if times:
             candidates.append((max(times), identity))
     candidates.sort(key=lambda pair: (pair[0], str(pair[1])))
@@ -373,7 +364,7 @@ def session_review_history_facts(service, *, cutoff_time):
         by_exercise.setdefault(exercise_id, []).append(row)
     cutoff = instant(cutoff_time)
     legacy = {row.get("catalog_id") or row.get("exercise_id") for row in service.legacy_records(include_deleted=True)
-              if (available := _time(row.get("available_at"))) is None or available <= cutoff}
+              if (available := optional_instant(row.get("available_at"))) is None or available <= cutoff}
     equipment = {e["id"]: e["label"] for e in service.list_equipment()
                  if e.get("created_at") and instant(e["created_at"]) <= cutoff}
     return {"training_events": events, "history": history, "history_by_exercise": by_exercise,
@@ -416,8 +407,8 @@ def _last_actuals(rows, current, cutoff, peers):
         # can identify another item entirely. Do not borrow its last value.
         if peers and row.get("condition_key") != current.get("condition_key"):
             continue
-        when = _time(row.get("ended_at") or row.get("started_at"))
-        available = _time(row.get("available_at"))
+        when = optional_instant(row.get("ended_at") or row.get("started_at"))
+        available = optional_instant(row.get("available_at"))
         if not when or not available:
             unknown.add(pos)
             continue
@@ -458,7 +449,7 @@ def select_session_review_history(instance, prepared, *, peers=()):
             continue
         historical = sessions.get(row["session_id"], {})
         historical_instance = instances.get(row.get("session_exercise_id"), {})
-        ended, available = _time(row.get("ended_at")), _time(row.get("available_at"))
+        ended, available = optional_instant(row.get("ended_at")), optional_instant(row.get("available_at"))
         reason = (
             "history_record_deleted" if row.get("deleted_at") or historical.get("deleted_at") or historical_instance.get("deleted_at")
             else "history_record_conflicted" if row.get("conflicted")

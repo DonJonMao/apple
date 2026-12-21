@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, Iterable, Optional
 
 from healthzip.db.publication import check_training_receipt
 from healthzip.db.transactions import atomic_write
-from healthzip.normalize import parse_number, stable_fingerprint
+from healthzip.normalize import LEGACY_SET_FIELDS, parse_number, stable_fingerprint
 from healthzip.training import TrainingService
 
 if TYPE_CHECKING:
@@ -187,22 +187,7 @@ def save_strength_session(
                 [
                     {
                         key: item.get(key)
-                        for key in (
-                            "set_date",
-                            "started_at",
-                            "exercise_name",
-                            "equipment",
-                            "variation",
-                            "side",
-                            "set_number",
-                            "weight_kg",
-                            "reps",
-                            "rir",
-                            "rpe",
-                            "warmup",
-                            "range_of_motion",
-                            "notes",
-                        )
+                        for key in LEGACY_SET_FIELDS
                     }
                     for item in normalized_sets
                 ],

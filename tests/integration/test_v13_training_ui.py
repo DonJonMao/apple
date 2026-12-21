@@ -266,3 +266,48 @@ def test_training_ui_empty_history_import_preview_apply_and_export(tmp_path, mon
     from healthzip.training.exchange import preview_import
 
     assert preview_import(output)["legacy_unassigned_sets"] == 1
+
+
+def test_legacy_recovery_cannot_offer_another_physical_rows_deletion(tmp_path, monkeypatch):
+    from contextlib import closing
+
+    import pytest
+    from streamlit.testing.v1 import AppTest
+
+    from healthzip.training import TrainingError
+
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "alias.sqlite3"
+    with closing(Repository(path)) as repo:
+        svc = TrainingService(repo)
+        fields = {"fingerprint": "older", "exercise_name": "Legacy", "reps": 10}
+        assert repo.insert_external("strength_set", fields, fields.keys())
+        svc.delete_set(1, base_revision=1, event_id="legacy-delete")
+        svc.start_session(session_id="new")
+        move = svc.add_exercise("new", "psa.ex.smith_incline_press", {})
+        svc.add_set(move["id"], {"reps": 7}, set_id="1")
+        svc.delete_set("1", base_revision=1, event_id="modern-delete")
+    app = AppTest.from_string(
+        "from contextlib import closing\n"
+        "from healthzip.db.repository import Repository\n"
+        "from healthzip.training import TrainingService\n"
+        "from healthzip.ui.training_page import _legacy_history\n"
+        f"with closing(Repository({str(path)!r})) as repo:\n"
+        "    _legacy_history(TrainingService(repo))"
+    ).run()
+    assert not app.exception
+    offered = [b for b in app.button if b.key == "legacy_1_restore"]
+    if offered:
+        offered[0].click().run()
+    with closing(Repository(path)) as repo:
+        svc = TrainingService(repo)
+        assert svc.get_set("1")["revision"] == 2 and svc.get_set("1")["deleted_at"]
+        assert svc.get_set(1)["revision"] == 2 and svc.get_set(1)["deleted_at"]
+        with pytest.raises(TrainingError, match="身份不符"):
+            svc.undo_event("legacy-delete", base_revision=2)
+        assert svc.get_set("1")["revision"] == svc.get_set(1)["revision"] == 2
+        assert not svc.list_conflicts()
+        svc.undo_event("modern-delete", base_revision=2)
+        assert svc.get_set("1")["revision"] == 3 and not svc.get_set("1")["deleted_at"]
+        assert svc.get_set(1)["revision"] == 2 and svc.get_set(1)["deleted_at"]
+    assert not offered and app.warning

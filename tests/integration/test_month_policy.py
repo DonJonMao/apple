@@ -94,6 +94,48 @@ def test_attachment_is_readable_but_not_a_prior_judgment(tmp_path, monkeypatch):
         assert entry["prior_report_id"] is None
         assert "已保存独立解释，未纳入前序比较" in comparison_reading(entry)
         assert not period_report.month_explanation_limit(db, issue, transport, knowledge)
+        stale = {**issue, "explanation_inputs": {"$frozen_object": "absent"}}
+        assert period_report.month_explanation_limit(db, stale, transport, knowledge) == "frozen_explanation_inputs_unavailable"
         with db.transaction():
             db.conn.execute("UPDATE schema_meta SET value='different' WHERE key='activation_id'")
         assert period_report.month_explanation_limit(db, issue, transport, knowledge) == "frozen_explanation_authority_changed"
+
+
+def test_unreadable_attachment_cannot_suppress_the_signed_history(tmp_path, monkeypatch):
+    from healthzip.workflows import muscle_judgment, report_catalog
+    from healthzip.workflows.muscle_judgment_reading import comparison_reading
+
+    def damaged(*args):
+        raise ValueError("frozen_report_explanation_mismatch")
+
+    case = {"target_id": "sample"}
+    monkeypatch.setattr(report_catalog, "independent_explanations", damaged)
+    monkeypatch.setattr(muscle_judgment, "_prior_judgments",
+                        lambda *_a, **_kw: ({}, {"sample": {"status": "not_visible"}}))
+    with closing(Repository(tmp_path / "damage.db")) as db:
+        prior, *_ = muscle_judgment.judgment_comparisons(db, [case], None, {}, tmp_path)["targets"]["sample"]
+        assert prior["status"] == "not_visible"
+        assert "独立解释未通过核对" in comparison_reading({"prior_comparison": prior})
+
+
+def test_shared_month_rule_controls_issuance_and_prior_eligibility(tmp_path, monkeypatch):
+    from healthzip.workflows import period_report, report_catalog
+
+    with closing(Repository(tmp_path / "address.db")) as db:
+        official = issue(db, 1, "first")
+        rid = official["report_id"]
+        assert report_catalog.month_membership(db, "local")[rid] == "official"
+        assert period_report.month_kind is report_catalog.month_kind
+        with monkeypatch.context() as patch:
+            # The imported name and the defining module point to one classifier.
+            def custom(*args):
+                return "custom"
+
+            patch.setattr(report_catalog, "month_kind", custom)
+            patch.setattr(period_report, "month_kind", custom)
+            assert issue(db, 2, "second")["archive_kind"] == "custom"
+            assert prior_issues(db, None, "strict")["issues"][rid]["eligibility"] == "unverified"
+            with pytest.raises(ValueError, match="archive_mismatch"):
+                open_month(db, "2025-01")
+        assert open_month(db, "2025-01")["report_id"] == rid
+        assert open_month(db, "2025-02") is None

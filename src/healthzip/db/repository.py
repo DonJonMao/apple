@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional, Union
 
 from healthzip import strength_log
-from healthzip.normalize import stable_fingerprint
+from healthzip.normalize import LEGACY_SET_FIELDS, stable_fingerprint
 
 from . import revision16, revision17, workspace
 from .publication import (
@@ -914,22 +914,7 @@ class Repository:
             [session_id]
             + [
                 fields[key]
-                for key in (
-                    "set_date",
-                    "started_at",
-                    "exercise_name",
-                    "equipment",
-                    "variation",
-                    "side",
-                    "set_number",
-                    "weight_kg",
-                    "reps",
-                    "rir",
-                    "rpe",
-                    "warmup",
-                    "range_of_motion",
-                    "notes",
-                )
+                for key in LEGACY_SET_FIELDS
             ]
         )
         before = self.conn.total_changes

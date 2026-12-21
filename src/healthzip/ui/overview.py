@@ -221,12 +221,6 @@ def render_overview(repo, *, timezone_name="Asia/Shanghai", **_unused):
     st.caption(f"最近观测日期：{last} · 数据导入时间：{updated}")
 
 
-def _open_action(action_id):
-    st.session_state["review_action_id"] = action_id
-    st.session_state["review_section"] = "行动复评"
-    open_workspace("复盘")
-
-
 def _open_body(label):
     st.session_state["body_overview_period"] = label
     open_workspace("身体总览")

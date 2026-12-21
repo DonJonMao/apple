@@ -207,48 +207,58 @@ def import_strength_rows(rows, fields, repo: Repository, *, sha256=None, preview
         return {"kind": "strength", "inserted": inserted, **_summary(plan)}
 
 
+def _import_observations(repo, rows, kind, table, convert):
+    """The non-training formats accept individual rows and keep line diagnostics."""
+    inserted = 0
+    errors = []
+    for line, row in enumerate(rows, 2):
+        try:
+            data = convert(row)
+            if repo.insert_external(table, data, data.keys()):
+                inserted += 1
+        except (ValueError, TypeError, CSVImportError) as exc:
+            errors.append({"line": line, "error": str(exc)})
+    return {"kind": kind, "rows": len(rows), "inserted": inserted, "errors": errors}
+
+
 def import_nutrition_csv(path: Union[str, Path], repo: Repository) -> dict[str, Any]:
     rows, fields = _read(path)
     _required(fields, {"date", "log_status"})
-    inserted = 0
-    errors: list[dict[str, Any]] = []
-    for idx, row in enumerate(rows, 2):
-        try:
-            day = row.get("date", "").strip()
-            status = row.get("log_status", "unknown").strip().lower()
-            if not day:
-                raise CSVImportError("date is required")
-            if status not in {"complete", "partial", "unknown"}:
-                raise CSVImportError("log_status must be complete, partial or unknown")
-            data = {
-                "day": day,
-                "energy_kcal": parse_number(row.get("energy_kcal")),
-                "protein_g": parse_number(row.get("protein_g")),
-                "carbohydrates_g": parse_number(
-                    row.get("carbohydrates_g") or row.get("carbohydrate_g")
-                ),
-                "fat_g": parse_number(row.get("fat_g")),
-                "log_status": status,
-                "source": row.get("source") or "csv",
-                "notes": row.get("notes") or "",
-                "import_batch_id": None,
-            }
-            data["fingerprint"] = stable_fingerprint(
-                [
-                    data["day"],
-                    data["energy_kcal"],
-                    data["protein_g"],
-                    data["carbohydrates_g"],
-                    data["fat_g"],
-                    data["log_status"],
-                    data["source"],
-                ]
-            )
-            if repo.insert_external("nutrition_day", data, data.keys()):
-                inserted += 1
-        except (ValueError, TypeError, CSVImportError) as exc:
-            errors.append({"line": idx, "error": str(exc)})
-    return {"kind": "nutrition", "rows": len(rows), "inserted": inserted, "errors": errors}
+    return _import_observations(repo, rows, "nutrition", "nutrition_day", _nutrition_fields)
+
+
+def _nutrition_fields(row):
+    day = row.get("date", "").strip()
+    status = row.get("log_status", "unknown").strip().lower()
+    if not day:
+        raise CSVImportError("date is required")
+    if status not in {"complete", "partial", "unknown"}:
+        raise CSVImportError("log_status must be complete, partial or unknown")
+    data = {
+        "day": day,
+        "energy_kcal": parse_number(row.get("energy_kcal")),
+        "protein_g": parse_number(row.get("protein_g")),
+        "carbohydrates_g": parse_number(
+            row.get("carbohydrates_g") or row.get("carbohydrate_g")
+        ),
+        "fat_g": parse_number(row.get("fat_g")),
+        "log_status": status,
+        "source": row.get("source") or "csv",
+        "notes": row.get("notes") or "",
+        "import_batch_id": None,
+    }
+    data["fingerprint"] = stable_fingerprint(
+        [
+            data["day"],
+            data["energy_kcal"],
+            data["protein_g"],
+            data["carbohydrates_g"],
+            data["fat_g"],
+            data["log_status"],
+            data["source"],
+        ]
+    )
+    return data
 
 
 def import_measurements_csv(path: Union[str, Path], repo: Repository) -> dict[str, Any]:
@@ -258,100 +268,92 @@ def import_measurements_csv(path: Union[str, Path], repo: Repository) -> dict[st
         raise CSVImportError("missing date or datetime column")
     if not ({"measurement_type", "measurement"} & set(fields)):
         raise CSVImportError("missing measurement_type or measurement column")
-    inserted = 0
-    errors: list[dict[str, Any]] = []
-    for idx, row in enumerate(rows, 2):
-        try:
-            measured = (row.get("datetime") or row.get("date") or "").strip()
-            value = parse_number(row.get("value"))
-            unit = row.get("unit", "").strip()
-            if not measured or value is None or not unit:
-                raise CSVImportError("date, value and unit are required")
-            typ = (row.get("measurement_type") or row.get("measurement") or "").strip().lower()
-            canonical = {
-                "weight": "body_mass_kg",
-                "body_mass": "body_mass_kg",
-                "waist": "waist_cm",
-                "height": "height_cm",
-                "body_fat": "body_fat_fraction",
-            }.get(typ, typ)
-            if canonical == "body_mass_kg" and unit.lower() in {"lb", "lbs"}:
-                value *= 0.45359237
-                unit = "kg"
-            elif canonical == "height_cm" and unit.lower() == "m":
-                value *= 100
-                unit = "cm"
-            elif canonical == "body_fat_fraction" and (unit == "%" or value > 1):
-                value /= 100
-                unit = "fraction"
-            data = {
-                "measured_at": measured,
-                "local_date": measured[:10],
-                "body_part": row.get("body_part") or "",
-                "value": value,
-                "unit": unit,
-                "canonical_type": canonical,
-                "source": row.get("source") or "csv",
-                "notes": row.get("notes") or "",
-                "import_batch_id": None,
-            }
-            data["fingerprint"] = stable_fingerprint(
-                [
-                    data[k]
-                    for k in (
-                        "measured_at",
-                        "body_part",
-                        "value",
-                        "unit",
-                        "canonical_type",
-                        "source",
-                    )
-                ]
+    return _import_observations(repo, rows, "measurements", "body_measurement", _measurements_fields)
+
+
+def _measurements_fields(row):
+    measured = (row.get("datetime") or row.get("date") or "").strip()
+    value = parse_number(row.get("value"))
+    unit = row.get("unit", "").strip()
+    if not measured or value is None or not unit:
+        raise CSVImportError("date, value and unit are required")
+    typ = (row.get("measurement_type") or row.get("measurement") or "").strip().lower()
+    canonical = {
+        "weight": "body_mass_kg",
+        "body_mass": "body_mass_kg",
+        "waist": "waist_cm",
+        "height": "height_cm",
+        "body_fat": "body_fat_fraction",
+    }.get(typ, typ)
+    if canonical == "body_mass_kg" and unit.lower() in {"lb", "lbs"}:
+        value *= 0.45359237
+        unit = "kg"
+    elif canonical == "height_cm" and unit.lower() == "m":
+        value *= 100
+        unit = "cm"
+    elif canonical == "body_fat_fraction" and (unit == "%" or value > 1):
+        value /= 100
+        unit = "fraction"
+    data = {
+        "measured_at": measured,
+        "local_date": measured[:10],
+        "body_part": row.get("body_part") or "",
+        "value": value,
+        "unit": unit,
+        "canonical_type": canonical,
+        "source": row.get("source") or "csv",
+        "notes": row.get("notes") or "",
+        "import_batch_id": None,
+    }
+    data["fingerprint"] = stable_fingerprint(
+        [
+            data[k]
+            for k in (
+                "measured_at",
+                "body_part",
+                "value",
+                "unit",
+                "canonical_type",
+                "source",
             )
-            if repo.insert_external("body_measurement", data, data.keys()):
-                inserted += 1
-        except (ValueError, TypeError, CSVImportError) as exc:
-            errors.append({"line": idx, "error": str(exc)})
-    return {"kind": "measurements", "rows": len(rows), "inserted": inserted, "errors": errors}
+        ]
+    )
+    return data
 
 
 def import_subjective_csv(path: Union[str, Path], repo: Repository) -> dict[str, Any]:
     rows, fields = _read(path)
     _required(fields, {"date"})
-    inserted = 0
-    errors: list[dict[str, Any]] = []
-    for idx, row in enumerate(rows, 2):
-        try:
-            day = row.get("date", "").strip()
-            if not day:
-                raise CSVImportError("date is required")
-            data = {
-                "day": day,
-                "energy_level": parse_number(row.get("energy_level")),
-                "fatigue": parse_number(row.get("fatigue")),
-                "soreness": parse_number(row.get("soreness")),
-                "stress": parse_number(row.get("stress")),
-                "sleep_quality": parse_number(row.get("sleep_quality")),
-                "pain_location": row.get("pain_location") or "",
-                "pain_level": parse_number(row.get("pain_level")),
-                "illness_or_travel": row.get("illness_or_travel") or "",
-                "notes": row.get("notes") or "",
-                "import_batch_id": None,
-            }
-            data["fingerprint"] = stable_fingerprint(
-                [
-                    data["day"],
-                    data["energy_level"],
-                    data["fatigue"],
-                    data["soreness"],
-                    data["stress"],
-                    data["sleep_quality"],
-                    data["pain_location"],
-                    data["pain_level"],
-                ]
-            )
-            if repo.insert_external("subjective_log", data, data.keys()):
-                inserted += 1
-        except (ValueError, TypeError, CSVImportError) as exc:
-            errors.append({"line": idx, "error": str(exc)})
-    return {"kind": "subjective", "rows": len(rows), "inserted": inserted, "errors": errors}
+    return _import_observations(repo, rows, "subjective", "subjective_log", _subjective_fields)
+
+
+def _subjective_fields(row):
+    day = row.get("date", "").strip()
+    if not day:
+        raise CSVImportError("date is required")
+    data = {
+        "day": day,
+        "energy_level": parse_number(row.get("energy_level")),
+        "fatigue": parse_number(row.get("fatigue")),
+        "soreness": parse_number(row.get("soreness")),
+        "stress": parse_number(row.get("stress")),
+        "sleep_quality": parse_number(row.get("sleep_quality")),
+        "pain_location": row.get("pain_location") or "",
+        "pain_level": parse_number(row.get("pain_level")),
+        "illness_or_travel": row.get("illness_or_travel") or "",
+        "notes": row.get("notes") or "",
+        "import_batch_id": None,
+    }
+    data["fingerprint"] = stable_fingerprint(
+        [
+            data["day"],
+            data["energy_level"],
+            data["fatigue"],
+            data["soreness"],
+            data["stress"],
+            data["sleep_quality"],
+            data["pain_location"],
+            data["pain_level"],
+        ]
+    )
+    return data

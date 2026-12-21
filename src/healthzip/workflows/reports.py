@@ -76,6 +76,41 @@ def _question_workbench(knowledge_root):
             scope.close()
 
 
+def complete_view(repo, window_days: int = 30, *, include_periods=False, timezone_name="Asia/Shanghai", context_id=None):
+    from healthzip.analytics.cache import WORKSPACE_CACHE_SECONDS, cached
+    from healthzip.analytics.core import automatic_day
+    from healthzip.training.service import TrainingService
+
+    # The canonical analysis below must not initialize training after this
+    # outer view has already frozen its input revision identity.
+    TrainingService(repo)
+    return cached(repo, "complete_view-3", {"window_days": window_days, "include_periods": include_periods, "timezone": timezone_name, "context_id": context_id,
+                  "automatic_date": automatic_day(timezone_name)},
+                  lambda: _review_view(repo, window_days, include_periods=include_periods, timezone_name=timezone_name, context_id=context_id),
+                  max_age_seconds=WORKSPACE_CACHE_SECONDS)
+
+
+def _review_view(repo, window_days, *, include_periods, timezone_name, context_id):
+    from healthzip.analytics.core import analysis_facts
+
+    from .storage import current_context_problem
+
+    output = analysis_facts(repo, window_days, include_periods=include_periods,
+                            timezone_name=timezone_name, context_id=context_id)
+    context_problem = current_context_problem(repo, context_id)
+    if context_problem:
+        output["workflow_review_state"] = "context_requires_confirmation"
+        output["workflow_context_problem"] = context_problem
+        output["workflow_reviews"] = []
+    elif repo.conn.in_transaction:
+        output["workflow_review_state"] = "save_pending_edits_before_review"
+        output["workflow_reviews"] = []
+    else:
+        output["workflow_reviews"] = review_analysis(repo, output["v13"])
+        output["workflow_review_state"] = "computed_by_shared_core"
+    return output
+
+
 def review_analysis(repo, analysis, *, period=None, include_background=False, knowledge_root=".local/knowledge", include_session_background=False,
                     background_workflows=None):
     cutoff, zone = analysis["cutoff_time"], analysis["timezone"]
@@ -198,9 +233,9 @@ def period_questions(repo, current, *, period, knowledge_root, source_filter=(),
     from healthzip.analytics.body_metrics import analyze_questions
     from healthzip.analytics.body_questions import QUESTIONS
     from healthzip.knowledge.topics import question_sources
-    from healthzip.ui.preferences import load_preferences
+    from healthzip.preferences import cycle_enabled as current_cycle
 
-    enabled = bool(load_preferences(repo.path).get("cycle_enabled")) if cycle_enabled is None else cycle_enabled
+    enabled = current_cycle(repo.path) if cycle_enabled is None else cycle_enabled
     # Include real cycle records as-of, not a guessed phase. Empty optional
     # results retain a distinct status but do not occupy the readable body.
     from healthzip.science.contracts import canonical_hash, instant

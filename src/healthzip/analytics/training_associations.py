@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.db.temporal_schema import samples_as_of
 from healthzip.normalize import quantity_value
-from healthzip.science.contracts import Window, canonical_hash, finite, instant
+from healthzip.science.contracts import Window, canonical_hash, finite, instant, optional_instant
 from healthzip.science.observations import evaluate as source_observation
 from healthzip.science.state import physiology_stream_key, record_conditions, stream_key
 
@@ -44,13 +44,6 @@ def _specs():
 def association_specs():
     """Return the finite versioned scope without allowing mutation of the registry."""
     return deepcopy(_specs())
-
-
-def _time(value):
-    try:
-        return instant(value)
-    except ValueError:
-        return None
 
 
 def _known(value):
@@ -102,8 +95,8 @@ def _reference_outcomes(observations, window):
     cutoff = instant(window.cutoff_time)
     begin, stop = instant(window.start), min(instant(window.end), cutoff)
     for row in observations:
-        at, visible = _time(row.get("event_end")), _time(row.get("available_at"))
-        start = _time(row.get("session_started_at"))
+        at, visible = optional_instant(row.get("event_end")), optional_instant(row.get("available_at"))
+        start = optional_instant(row.get("session_started_at"))
         sid, series = row.get("session_id"), row.get("outcome_series_id")
         # record_id is the stable work-set reference used by report trajectories.
         # source_record_id addresses the original storage row, not that reference.
@@ -222,12 +215,12 @@ def _physiology_pairs(repo, outcomes, window, sources, specs):
 def _sleep_pair_exclusion(group, row, outcome, window):
     if not outcome:
         return "sleep_work_set_reference_not_selected"
-    started = _time(row.get("training_started_at"))
-    ended = _time(row.get("sleep_end"))
+    started = optional_instant(row.get("training_started_at"))
+    ended = optional_instant(row.get("sleep_end"))
     if (started is None or ended is None or ended >= started or ended <= started - timedelta(hours=24)
-            or started != _time(outcome["training_started_at"])):
+            or started != optional_instant(outcome["training_started_at"])):
         return "sleep_episode_did_not_end_strictly_before_training"
-    visible = _time(row.get("sleep_available_at"))
+    visible = optional_instant(row.get("sleep_available_at"))
     if ((visible is not None and visible > instant(window.cutoff_time))
             or (row.get("known_before_training") is True and (visible is None or visible > started))):
         return "sleep_exposure_visibility_does_not_match_cutoff"
@@ -412,7 +405,7 @@ def _cardio_outcomes(activity_profiles):
                 continue
             for point in series.get("observations", ()):
                 observed = observations.get(point.get("record_id"))
-                if observed and _time(observed.get("start_utc")) is not None:
+                if observed and optional_instant(observed.get("start_utc")) is not None:
                     yield {**observed, "value": point["value"], "unit": series["unit"], "endpoint": endpoint,
                            "outcome_series_id": series["series_id"], "modality": profile["modality"]}
 
@@ -458,7 +451,7 @@ def _vo2_pairs(repo, window, source_filter, activity_profiles, spec):
         streams, _, _ = _vo2_streams(rows, preceding_window, spec)
         for members in streams.values():
             previous = [obs for obs in members if instant(obs["observed_at"]) < start
-                        and _time(obs["available_at"]) is not None and instant(obs["available_at"]) <= start]
+                        and optional_instant(obs["available_at"]) is not None and instant(obs["available_at"]) <= start]
             if previous:
                 latest = max(instant(obs["observed_at"]) for obs in previous)
                 candidates = [obs for obs in previous if instant(obs["observed_at"]) == latest]
@@ -585,7 +578,7 @@ def _competing_explanations(associations, specs, context, outcomes, exposures):
 
 
 def _in_window(value, window):
-    observed = _time(value)
+    observed = optional_instant(value)
     return observed is not None and instant(window.start) <= observed < min(instant(window.end), instant(window.cutoff_time))
 
 
@@ -595,7 +588,7 @@ def _comparable_actions(profiles, window):
         actual = {point["session_id"] for series in profile.get("outcome_series", ()) if series.get("outcome_series_id")
                   for point in series.get("points", ()) if point.get("session_id") and point.get("record_id")
                   and finite(point.get("value")) is not None and _in_window(point.get("event_end"), window)
-                  and (available := _time(point.get("available_at"))) is not None
+                  and (available := optional_instant(point.get("available_at"))) is not None
                   and available <= instant(window.cutoff_time)}
         if actual and profile.get("fact_id"):
             actions.append(profile["fact_id"])

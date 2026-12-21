@@ -33,40 +33,12 @@ class JsonInspection:
         self._encoded_members = None
         self.compact_bytes = None
         if members is not None:
-            self._scan_members(members)
-        self._scan_fast(value)
+            self._scan(members, check_keys=True)
+        if self.fast_compatible:
+            self._scan(value, check_keys=False)
         self._seen.clear()
 
-    def _scan_fast(self, value):
-        if not self.fast_compatible:
-            return
-        pending = [(value,)]
-        while pending:
-            for item in pending.pop():
-                kind = type(item)
-                if kind is str or item is None or kind is bool:
-                    continue
-                if kind is int:
-                    if not -(2**63) <= item <= 2**64 - 1:
-                        self.fast_compatible = False
-                        return
-                elif kind is float:
-                    if not math.isfinite(item):
-                        self.fast_compatible = False
-                        return
-                elif isinstance(item, (dict, list, tuple)):
-                    if id(item) in self._seen:
-                        continue
-                    self._seen.add(id(item))
-                    pending.append(item.values() if isinstance(item, dict) else item)
-                elif isinstance(item, int) and not -(2**63) <= item <= 2**64 - 1:
-                    self.fast_compatible = False
-                    return
-                elif isinstance(item, float) and not math.isfinite(item):
-                    self.fast_compatible = False
-                    return
-
-    def _scan_members(self, value):
+    def _scan(self, value, *, check_keys):
         pending = [(value,)]
         while pending:
             for item in pending.pop():
@@ -83,22 +55,26 @@ class JsonInspection:
                     if id(item) in self._seen:
                         continue
                     self._seen.add(id(item))
-                    if kind is dict:
+                    if check_keys and kind is dict:
                         if self.ordinary_json and any(type(key) is not str for key in item):
                             self.ordinary_json = False
                         if not self.ordinary_json and self.string_keys and any(not isinstance(key, str) for key in item):
                             self.string_keys = False
-                    elif kind not in (list, tuple):
+                    elif check_keys and kind not in (list, tuple):
                         # Custom containers retain the old normalization and
                         # encoder behavior, without extra method assumptions.
                         self.ordinary_json = False
                     pending.append(item.values() if isinstance(item, dict) else item)
                 else:
-                    self.ordinary_json = False
+                    if check_keys:
+                        self.ordinary_json = False
                     if isinstance(item, int) and not -(2**63) <= item <= 2**64 - 1:
                         self.fast_compatible = False
                     elif isinstance(item, float) and not math.isfinite(item):
                         self.fast_compatible = False
+
+                if not check_keys and not self.fast_compatible:
+                    return
 
     def can_cache_members(self, multi):
         return self._members is multi and type(multi) is dict and self.string_keys and self.ordinary_json

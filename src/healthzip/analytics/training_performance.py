@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.knowledge.measurement_reliability import IDENTITY_FIELDS
 from healthzip.knowledge.rights import usage_rejection
-from healthzip.science.contracts import canonical_hash, finite, instant
+from healthzip.science.contracts import canonical_hash, finite, instant, optional_instant
 from healthzip.science.semantics import (
     analysis_task,
     flatten_record,
@@ -188,13 +188,6 @@ def _rir_difference(first, later):
     return low, high
 
 
-def _time(value):
-    try:
-        return instant(value)
-    except (TypeError, ValueError):
-        return None
-
-
 def _record_id(row):
     return row.get("set_uuid") or row.get("set_id") or row.get("id")
 
@@ -239,14 +232,14 @@ def _selection(selection, when):
         value = validate_outcome_selection(selection)
     except (TrainingError, TypeError, ValueError):
         return None
-    if _time(value["effective_from"]) > when or (
-            value["effective_to"] and _time(value["effective_to"]) <= when):
+    if optional_instant(value["effective_from"]) > when or (
+            value["effective_to"] and optional_instant(value["effective_to"]) <= when):
         return None
     return value
 
 
 def _historical_goal(service, row, cache, historical_sessions, *, resolve_multiple=False):
-    when = _time(row.get("event_start") or row.get("event_end"))
+    when = optional_instant(row.get("event_start") or row.get("event_end"))
     session_id = row.get("session_id")
     result = {"domain_id": "unspecified", "target_source": "unspecified", "revision": None,
               "target_ids": [], "target_assignment": "unspecified", "reason_codes": []}
@@ -383,7 +376,7 @@ def _calibration_error(evidence, identity, points, cutoff, source_library, usage
         return None, None, ["matching_measurement_error_evidence_missing"]
     if any(evidence.get(key) != identity.get(key) for key in IDENTITY_FIELDS):
         return None, None, ["measurement_error_task_protocol_mismatch"]
-    available = _time(evidence.get("available_at"))
+    available = optional_instant(evidence.get("available_at"))
     if available is None or available > cutoff:
         return None, None, ["measurement_error_availability_unknown_or_future"]
     bias_bound = finite(evidence.get("maximum_absolute_bias"))
@@ -401,7 +394,7 @@ def _calibration_error(evidence, identity, points, cutoff, source_library, usage
 
 def _repeat_error(evidence, identity, points, available, bias_bound, repeats):
     pairs, sessions = [], {point["session_id"] for point in points}
-    declared = _time(evidence.get("declared_at"))
+    declared = optional_instant(evidence.get("declared_at"))
     if declared is None or not evidence.get("declaration_id") or not evidence.get("dedicated_protocol_provenance"):
         return None, None, ["repeat_measurement_design_not_preregistered"]
     repeat_sessions = set()
@@ -416,9 +409,9 @@ def _repeat_error(evidence, identity, points, available, bias_bound, repeats):
             row = _normalize(raw)
             _, series = _series(row)
             sid = row.get("session_id")
-            when = _time(row.get("event_end") or row.get("ended_at"))
-            visible = _time(row.get("available_at"))
-            started = _time(row.get("event_start") or row.get("started_at")) or when
+            when = optional_instant(row.get("event_end") or row.get("ended_at"))
+            visible = optional_instant(row.get("available_at"))
+            started = optional_instant(row.get("event_start") or row.get("started_at")) or when
             if (sid is None or sid in sessions or sid in repeat_sessions or not all((declared, when, visible))
                     or not declared < when <= visible <= available or row.get("status") != "completed"
                     or row.get("role") != "work" or row.get("conflicted") or row.get("deleted_at")
@@ -493,9 +486,9 @@ def _external_error(evidence, source_library, usage_scope, bias_bound):
 def _model_interval(points, identity, contract, measurement_sd, span_days, coverage, cutoff):
     reasons = []
     limits = contract.get("practical_equivalence")
-    decision_at = _time((limits or {}).get("declared_before")) if isinstance(limits, dict) else None
-    authority_at = _time((contract.get("authority_receipt") or {}).get("available_at"))
-    first_observation = min(_time(p.get("event_start") or p["event_end"]) for p in points)
+    decision_at = optional_instant((limits or {}).get("declared_before")) if isinstance(limits, dict) else None
+    authority_at = optional_instant((contract.get("authority_receipt") or {}).get("available_at"))
+    first_observation = min(optional_instant(p.get("event_start") or p["event_end"]) for p in points)
     if (decision_at is None or decision_at >= first_observation
             or (authority_at is not None and authority_at >= first_observation)):
         reasons.append("practical_equivalence_not_preregistered")
@@ -511,7 +504,7 @@ def _model_interval(points, identity, contract, measurement_sd, span_days, cover
         reasons.append("protocol_specific_coverage_requirements_missing")
     elif len(points) < n or span_days < span or coverage < required:
         reasons.append("protocol_session_span_or_coverage_insufficient")
-    assumptions_at = _time(design.get("assessed_at"))
+    assumptions_at = optional_instant(design.get("assessed_at"))
     scenarios = design.get("assumptions") or {}
     if (design.get("method") != "ols_independent_errors" or not design.get("assumption_evidence_refs")
             or assumptions_at is None or assumptions_at > cutoff
@@ -526,9 +519,9 @@ def _model_interval(points, identity, contract, measurement_sd, span_days, cover
     trend = linear_trend(points, alpha=alpha, measurement_sd=measurement_sd)
     if not trend["interval"]:
         return None, trend["reason_codes"]
-    origin = _time(points[0]["event_end"])
+    origin = optional_instant(points[0]["event_end"])
     residuals = [p["value"] - trend["intercept"] - trend["slope_per_day"] *
-                 ((_time(p["event_end"]) - origin).total_seconds() / 86400) for p in points]
+                 ((optional_instant(p["event_end"]) - origin).total_seconds() / 86400) for p in points]
     # Constant residuals cannot establish independence. Exactly fitted series
     # still require the independent-design evidence checked above.
     if max(residuals) - min(residuals) <= 1e-9:
@@ -566,7 +559,7 @@ def _series_profile(selected, contract, eligible_sessions, window, source_librar
     rows, points = zip(*selected)
     points = list(points)
     first, last = points[0], points[-1]
-    times = [_time(p["event_end"]) for p in points]
+    times = [optional_instant(p["event_end"]) for p in points]
     elapsed = [(at - times[0]).total_seconds() / 86400 for at in times]
     dates = {at.astimezone(ZoneInfo(window.timezone)).date() for at in times}
     comparisons = [_compare(rows[0], row, (first, point)) for row, point in selected[1:]]
@@ -630,7 +623,7 @@ def _exercise_key(row):
 
 
 def _observation_time(row):
-    return _time(row.get("ended_at") or row.get("event_end"))
+    return optional_instant(row.get("ended_at") or row.get("event_end"))
 
 
 def _normalize(raw):
@@ -655,7 +648,7 @@ def _ordered_rows(rows, window):
     observations, exclusions = [], []
     for raw in rows:
         row = _normalize(raw)
-        at, visible = _observation_time(row), _time(row.get("available_at"))
+        at, visible = _observation_time(row), optional_instant(row.get("available_at"))
         if row.get("status") != "completed" or row.get("role") != "work":
             continue
         if at and (at < start or at >= end or at > cutoff):
@@ -675,7 +668,7 @@ def _reference_observations(inventory, rows, goals, exclusions):
     completed_ids = {_record_id(row) for row in rows}
     by_session = defaultdict(list)
     candidates = [row for row in inventory if _record_id(row) in completed_ids
-                  and _time(row.get("reference_declared_at"))]
+                  and optional_instant(row.get("reference_declared_at"))]
     context = {"reference_inventory": inventory}
     explicit_candidates = [row for row in candidates
                            if (row.get("reference_selection") or {}).get("origin") == "user_explicit"]
@@ -807,7 +800,7 @@ def _pattern(actions, comparable, planned):
 def _planned_exercises(records, goal_cache, target, domain, revision):
     exercises, visited = set(), set()
     for row in records:
-        when = _time(row.get("event_start") or row.get("event_end"))
+        when = optional_instant(row.get("event_start") or row.get("event_end"))
         key = (row.get("session_id"), when.isoformat())
         session = goal_cache.get(key) or {}
         snapshot = session.get("plan_snapshot") or {}

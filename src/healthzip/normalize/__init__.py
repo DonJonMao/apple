@@ -198,6 +198,13 @@ def quantity_value(row: dict) -> dict:
             "reason_codes": [] if value is not None else [reason]}
 
 
+# Order is part of the existing legacy set digest, independent of CSV columns.
+LEGACY_SET_FIELDS = (
+    "set_date", "started_at", "exercise_name", "equipment", "variation", "side",
+    "set_number", "weight_kg", "reps", "rir", "rpe", "warmup", "range_of_motion", "notes",
+)
+
+
 def stable_fingerprint(parts: Any) -> str:
     if not isinstance(parts, (list, tuple)):
         parts = [parts]

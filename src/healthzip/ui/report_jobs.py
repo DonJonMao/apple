@@ -8,6 +8,7 @@ from threading import RLock
 from time import perf_counter
 
 from healthzip.db.repository import Repository
+from healthzip.preferences import cycle_enabled
 from healthzip.ui.health_explanation import _digest, job_result, knowledge_clock, submit_job
 
 _PROGRESS = OrderedDict()
@@ -78,7 +79,8 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
 
         week_start = selected_monday(cutoff_time, timezone_name, week_start).isoformat()
     scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month, plan_session_id, week_start, mode)
-    ownership = {"request_owner": owner, "request_scope": scope, "mode": mode}
+    ownership = {"request_owner": owner, "request_scope": scope, "mode": mode,
+                 "cycle_enabled": cycle_enabled(database)}
     knowledge = knowledge_clock(".local/knowledge")
     key = "period-report:" + _digest({**ownership, "cutoff": cutoff_time,
         "revision": revision, "attempt": attempt, "knowledge": knowledge})

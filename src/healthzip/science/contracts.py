@@ -90,6 +90,14 @@ def finite(value: Any) -> Optional[float]:
     return number if math.isfinite(number) else None
 
 
+def optional_instant(value: Any) -> datetime | None:
+    """Parse optional observations with the same offset requirement as a cutoff."""
+    try:
+        return instant(value)
+    except ValueError:
+        return None
+
+
 def canonical_hash(value: Any) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
                                      default=str, allow_nan=False).encode()).hexdigest()
