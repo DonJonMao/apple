@@ -738,3 +738,32 @@ test('training note and end feedback keep distinct contents including explicit c
     assert.equal(cmd.payload.expected_children,'at-review');
   }
 });
+
+test('returning after navigation never waits for the departed frame, but a write still needs its receipt', () => {
+  for (const [action, command] of [['health-overview', 'workspace'], ['management', 'legacy'],
+                                   ['complete-set', 'save_set']]) {
+    const h = harness();
+    fillDraft(h);
+    h.click(action, 'original-set');
+    const sent = h.commands().at(-1);
+    assert.equal(sent.action, command);
+    const scope = h.snapshot.db_scope;
+    h.snapshot.db_scope = 'unrelated';
+    h.render();
+    h.snapshot.db_scope = scope;
+    h.render();
+    assertDraft(h);
+    if (command === 'save_set') {
+      assert.equal(h.state().pending.command.id, sent.id);
+      h.click('open-session', 'session-1');
+      assert.equal(h.commands().length, 1);
+      h.click('retry');
+      assert.equal(h.commands().at(-1).id, sent.id);
+    } else {
+      h.click('open-session', 'session-1');
+      assert.deepEqual(h.commands().map(c => c.action), [command, 'session']);
+      h.acknowledge('session', h.snapshot.session);
+      assert.equal(h.state().pending, null);
+    }
+  }
+});

@@ -43,12 +43,15 @@
   let returnView = 'workbench', lastHeight = 0, clockOffset = 0, catalogLoadedAt = 0;
   const st = (type, extra={}) => window.parent.postMessage({isStreamlitMessage:true,type,...extra},'*');
   const storeKey = () => `healthzip.strength.v1:${scope}`;
-  function persist(){if(!scope)return;try{const data=JSON.stringify({...ui,pending,draft_scope:snap.draft_scope});sessionStorage.setItem(storeKey(),data);localStorage.setItem(storeKey(),data);return true;}catch(_){notice={kind:'error',text:'浏览器未能保存本地输入，请先保存草稿后再离开。'};}}
+  // Navigation unmounts this frame before it can receive a reply. Restore
+  // drafts and real requests, including those saved by earlier versions.
+  const restorable = value => ['workspace','legacy'].includes(value?.command?.action) ? null : value;
+  function persist(){if(!scope)return;try{const data=JSON.stringify({...ui,pending:restorable(pending),draft_scope:snap.draft_scope});sessionStorage.setItem(storeKey(),data);localStorage.setItem(storeKey(),data);return true;}catch(_){notice={kind:'error',text:'浏览器未能保存本地输入，请先保存草稿后再离开。'};}}
   function load(){
     try{
       const read=key=>sessionStorage.getItem(key)||localStorage.getItem(key);
       const data=JSON.parse(read(storeKey())||'null');
-      if(data){pending=data.pending||null;delete data.pending;ui={...ui,...data,drafts:data.drafts||{}};}
+      if(data){pending=restorable(data.pending)||null;delete data.pending;ui={...ui,...data,drafts:data.drafts||{}};}
       if(!snap.draft_scope)return;
       const index='healthzip.strength.last:'+snap.draft_scope,previous=read(index);
       if(!data&&previous&&previous!==storeKey()){
@@ -63,7 +66,7 @@
           ui.session_id=old.formSessionKey;
           notice={kind:'ok',text:'已恢复原库未保存的输入，请核对后再提交。'};
         }
-        ui.unverified=old?.pending?.command||old?.unverified;
+        ui.unverified=restorable(old?.pending)?.command||old?.unverified;
         if(!persist())return;
       }
       sessionStorage.setItem(index,storeKey());
