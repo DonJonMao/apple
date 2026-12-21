@@ -14,7 +14,6 @@ from healthzip.strength_log import save_strength_log
 from healthzip.training.semantics import timestamp
 from healthzip.training.service import TrainingService
 from healthzip.ui.training_bridge import calendar_sessions
-from healthzip.workflows.period_report import create_report, open_month
 from tests.integration.test_import_and_analysis import FrozenClock
 from tests.synthetic_arrival import fixture_sql
 from tests.unit.test_v13_legacy_regressions import sample
@@ -105,6 +104,8 @@ def test_rolling_boundary_is_not_seven_calendar_dates(db):
 
 
 def test_midnight_session_is_one_exposure_but_has_two_execution_days(db, tmp_path):
+    from healthzip.workflows.period_report import create_report, open_month
+
     first, second = record(db, "2025-12-31T23:50:00+08:00", "2025-12-31T23:59:59+08:00",
                            "2025-12-31T16:00:00Z")
     view = all_analysis(db, 365)
@@ -187,3 +188,40 @@ def test_health_endpoints_and_visible_revisions_share_the_observed_window(db):
     assert all_analysis(db, 7)["body_state"] == first["body_state"]
     persist_analysis(db, first)
     assert not db.one("SELECT 1 FROM daily_feature WHERE metric='resting_heart_rate_bpm'")
+
+
+def test_generated_instants_natural_month_membership(db):
+    """Generator 1. Render a fixed UTC sequence with independent session and set offsets."""
+    from random import Random
+
+    rng = Random(20261221838)
+    origin = datetime(2026, 3, 1, tzinfo=timezone.utc)
+    expected = []
+    for edge in (0, 31):
+        for _ in range(8):
+            at = origin + timedelta(days=edge, seconds=rng.randrange(-50000, 50000))
+            duration = timedelta(minutes=rng.randrange(1, 90))
+
+            def render(t):
+                return t.astimezone(timezone(timedelta(hours=rng.randrange(-12, 15)))).isoformat()
+
+            (actual,) = record(db, render(at - duration), render(at))
+            expected.append((at, actual["id"]))
+    for name in ("Asia/Shanghai", "America/New_York", "UTC", "Australia/Adelaide"):
+        oracle = {key: str(at.astimezone(ZoneInfo(name)).date()) for at, key in expected}
+        selected = {key: day for key, day in oracle.items() if day.startswith("2026-03")}
+        assert 0 < len(selected) < len(expected)
+        quality = p1.strength_quality(db, "2026-03-01", "2026-03-31", timezone_name=name)
+        assert {s["id"]: s["date"] for s in quality["sets"]} == selected
+        assert quality["card"]["facts"][1]["value"] == len(selected)
+
+
+def test_cached_analysis_does_not_write_to_another_workspace(db, tmp_path):
+    record(db, "2026-12-06T22:30:00Z", "2026-12-06T22:32:00Z")
+    view = all_analysis(db, 7)
+    with closing(Repository(tmp_path / "other.db")) as other:
+        record(other, "2026-12-06T22:30:00Z", "2026-12-06T22:32:00Z")
+        with pytest.raises(ValueError, match="workspace"):
+            persist_analysis(other, view)
+        for table in ("analysis_run", "insight", "daily_feature"):
+            assert not other.one(f"SELECT 1 FROM {table}")

@@ -5,18 +5,33 @@ import json
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from statistics import median
+from zoneinfo import ZoneInfo
 
 from healthzip.analytics.core import evidence_card
-from healthzip.temporal import instant, sleep_nights, visible
+from healthzip.temporal import instant, session_day, sleep_nights, visible
 
-ALGORITHM_VERSION = "p1-1.4.5"
+ALGORITHM_VERSION = "p1-1.4.6"
+DEFAULT_ZONE = "Asia/Shanghai"
 
 
-def _day(value):
+def _day(value, timezone_name=DEFAULT_ZONE):
     try:
-        return date.fromisoformat(str(value)[:10]) if value else None
+        return date.fromisoformat(str(value)) if value else None
     except ValueError:
-        return None
+        at = instant(value)
+        return at.astimezone(ZoneInfo(timezone_name)).date() if at else None
+
+
+def _observed_window(window):
+    """Dates remain inclusive for old readers. Exact interval bounds are half open."""
+    zone = ZoneInfo(window.timezone)
+    first = instant(window.start).astimezone(zone)
+    end = instant(window.end)
+    cutoff = instant(window.cutoff_time)
+    last = min(end - timedelta(microseconds=1), cutoff).astimezone(zone)
+    return {"start": first.date().isoformat(), "end": last.date().isoformat(),
+            "start_at": first.isoformat(), "end_at": end.astimezone(zone).isoformat(),
+            "cutoff_time": window.cutoff_time, "timezone": window.timezone, "closure": "[start,end)"}
 
 
 def _e1rm(weight, reps, **kwargs):
@@ -64,7 +79,7 @@ def _legacy_rows(repo, candidates, start, end):
                "reason": "legacy_execution_and_visibility_unknown"}
 
 
-def _standalone_window(repo, start, end):
+def _standalone_window(repo, start, end, timezone_name):
     """Replay current-user revisions for the independent calendar-day API."""
     from healthzip.science.contracts import Window, select_as_of
     from healthzip.science.semantics import flatten_record
@@ -72,39 +87,34 @@ def _standalone_window(repo, start, end):
 
     service = TrainingService(repo, initialize=False)
     cutoff = datetime.now(timezone.utc).isoformat()
-    # Include all UTC offsets when nominating sessions. The independent API
-    # accepts inclusive recorded calendar dates, including noncanonical dates.
-    bounds = {}
-    if start and end and date.min < start <= end < date.max - timedelta(days=1):
-        bounds = {"window_start": (start - timedelta(days=1)).isoformat() + "T00:00:00Z",
-                  "window_end": (end + timedelta(days=2)).isoformat() + "T00:00:00Z"}
+    zone = ZoneInfo(timezone_name)
+    first = datetime.combine(start, datetime.min.time(), zone).isoformat() if start and start > date.min else "0001-01-01T00:00:00Z"
+    last = datetime.combine(end + timedelta(days=1), datetime.min.time(), zone).isoformat() if end and end < date.max else "9999-12-31T23:59:59.999999Z"
+    window = Window(first, last, cutoff, timezone_name)
+    bounds = {"window_start": first, "window_end": last} if start and end else {}
     events = service.events_as_of(cutoff_time=cutoff, _replay_only=True, **bounds)
     records = service.history_as_of(cutoff_time=cutoff, _events=events, include_incomplete=True)
     rows = [{**row, "raw_id": row["id"], "id": f"strength_set:{row['set_uuid']}",
              "event_end": row.get("ended_at"), "record_kind": "strength_set"} for row in records
-            if (day := _day(row.get("set_date"))) and (not start or day >= start) and (not end or day <= end)]
-    selected, excluded = select_as_of([flatten_record(r) for r in rows],
-        Window("0001-01-01T00:00:00Z", cutoff, cutoff))
+            if row.get("set_uuid")]
+    selected, excluded = select_as_of([flatten_record(r) for r in rows], window)
     return {"records": rows, "sessions": service.sessions_as_of(cutoff_time=cutoff, _events=events),
             "selected": selected, "excluded": excluded}
 
 
-def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclusions=None):
+def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclusions=None, timezone_name=DEFAULT_ZONE):
     from healthzip.science.strength import completed_work_parent_groups
 
-    independent = window is None
-    if independent:
-        window = _standalone_window(repo, start, end)
-    output = list(_legacy_rows(repo, _legacy_candidates(repo, start, end), start, end)) if independent else []
-    if not window["records"]:
-        return output
-    # Preserve the legacy public column set while reading values exclusively
-    # from the same event revisions that entered STR-01, never the live tables.
+    # Use the same revision-resolved inventory as STR-01. Only an independent
+    # calendar lookup needs to nominate its own legacy and current records.
     columns = [c[1] for c in repo.conn.execute("PRAGMA table_info(strength_set)")]
-    if not independent:
+    if window is None:
+        window = _standalone_window(repo, start, end, timezone_name)
+        legacy = _legacy_candidates(repo, start, end)
+    else:
         legacy = ({**{k: r.get(k) for k in columns}, "id": r["raw_id"]}
-                  for r in window["records"] if not r.get("set_uuid"))
-        output.extend(_legacy_rows(repo, legacy, start, end))
+                  for r in window["records"] if r["record_kind"] == "strength_set" and not r.get("set_uuid"))
+    output = list(_legacy_rows(repo, legacy, start, end))
     session_columns = [c[1] for c in repo.conn.execute("PRAGMA table_info(strength_session)")]
     sessions = {s["id"]: {k: s.get(k) for k in session_columns} for s in window["sessions"]}
     reasons = {item["id"]: item["reason"] for item in window["excluded"]}
@@ -126,7 +136,9 @@ def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclus
                 exclusions.append({"id": key, "revision": record.get("revision"), "reason": reason})
             continue
         row = {k: record.get(k) for k in columns}
-        row.update(id=record["raw_id"], date=record["set_date"], session=sessions.get(record["session_id"], {}),
+        day = _day(record["event_end"], timezone_name)
+        row.update(id=record["raw_id"], date=day.isoformat() if day else record["set_date"],
+                   session=sessions.get(record["session_id"], {}),
                    warmup=record.get("set_type") == "warmup", e1rm_kg=None, volume_kg=None)
         if row.get("parent_set_uuid") and key in parents:
             row["work_parent"] = parents[key]
@@ -143,10 +155,11 @@ def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclus
             row["e1rm_kg"] = _e1rm(row.get("weight_kg"), row.get("reps"),
                 load_basis=basis, domain=condition["formula_domain"])
         output.append(row)
-    return sorted(output, key=lambda r: (r["date"], r.get("started_at") or "", r["id"]))
+    return sorted(output, key=lambda r: (r["date"], instant(r.get("ended_at")) or
+                                         datetime.min.replace(tzinfo=timezone.utc), r["id"]))
 
 
-def _session_quality(rows):
+def _session_quality(rows, zone=None):
     groups = defaultdict(list)
     for row in rows:
         sid = row.get("session_id") or f"unknown:{row['id']}"
@@ -165,7 +178,8 @@ def _session_quality(rows):
         srpe_ok = session.get("session_rpe_scale") and session.get("duration_protocol")
         e1 = [x["e1rm_kg"] for x in work if x.get("e1rm_kg") is not None]
         counted = {x.get("work_parent") or x.get("set_uuid") or x["id"] for x in work}
-        result.append({"date": vals[0]["date"], "session_id": sid,
+        day = session_day(session, zone) if zone else None
+        result.append({"date": day or vals[0]["date"], "session_id": sid,
             "started_at": session.get("started_at"), "sets": None if unverified else len(counted),
             "all_sets": len(vals),
             "source_set_ids": [x["id"] for x in work], "source_session_ids": [sid],
@@ -178,28 +192,32 @@ def _session_quality(rows):
     return result
 
 
-def strength_quality(repo, start_date=None, end_date=None, *, _window=None):
+def strength_quality(repo, start_date=None, end_date=None, *, timezone_name=DEFAULT_ZONE, _window=None):
+    if _window is not None:
+        observed = _observed_window(_window["window"])
+        start_date, end_date, timezone_name = observed["start"], observed["end"], observed["timezone"]
+    zone = ZoneInfo(timezone_name)
     pending, excluded = [], []
-    rows = _strength_rows(repo, _day(start_date), _day(end_date), _window, pending, excluded)
+    rows = _strength_rows(repo, _day(start_date, timezone_name), _day(end_date, timezone_name),
+                          _window, pending, excluded, timezone_name)
     groups = defaultdict(list)
     for row in rows:
         if not row["warmup"]:
             groups[_condition(row)].append(row)
     series = []
     for key, vals in groups.items():
-        sessions = _session_quality(vals)
-        points = [{**s, "source_session_ids": s["source_session_ids"]} for s in sessions]
+        sessions = _session_quality(vals, zone)
         comparable = not key[3].startswith("unknown:")
         peers = Counter(row.get("weight_kg") for row in vals) if comparable else {}
         series.append({"exercise_name": key[0], "equipment": key[1], "variation": key[2],
             "condition_key": key[3], "comparability_status": "comparable" if comparable else "unknown",
-            "exposures": len(sessions), "records": len(vals), "points": points,
+            "exposures": len(sessions), "records": len(vals), "points": sessions,
             "e1rm_change_kg": None, "e1rm_slope_kg_per_exposure": None,
             "same_load_reps": [{"date": x["date"], "source_set_id": x["id"],
                 "source_session_id": x.get("session_id"), "weight_kg": x.get("weight_kg"),
                 "reps": x.get("reps"), "peer_sets": peers[x.get("weight_kg")] if comparable else None}
                 for x in vals]})
-    sessions = _session_quality(rows)
+    sessions = _session_quality(rows, zone)
     confirmed = [s for s in sessions if s["sets"] is not None]
     legacy = [r for r in rows if r.get("reason")]
     excluded.extend({"id": f"strength_set:{r['id']}", "revision": r.get("revision"), "reason": r["reason"]}
@@ -213,6 +231,8 @@ def strength_quality(repo, start_date=None, end_date=None, *, _window=None):
         limitations=["未知口径的历史记录保留原值，不认定可比。", "组数和负荷×次数不代表机械功或肌肉刺激。", "三次记录不能证明个人统计推断有效。"],
         source_feature_ids=[f"strength_set:{x['id']}" for x in rows])
     card["algorithm_version"] = ALGORITHM_VERSION
+    if _window is not None:
+        card["window"] = observed
     if pending or legacy:
         card["status"] = "partial" if confirmed else "conflicted" if pending else "insufficient"
         gaps = []
@@ -227,13 +247,29 @@ def strength_quality(repo, start_date=None, end_date=None, *, _window=None):
             **({"pending": pending} if pending else {}), **({"exclusions": excluded} if excluded else {})}
 
 
-def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None):
-    start, end = _day(start_date), _day(end_date)
+def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None, timezone_name=DEFAULT_ZONE, _window=None):
+    start, end = _day(start_date, timezone_name), _day(end_date, timezone_name)
+    zone = ZoneInfo(timezone_name)
     lookback = start - timedelta(days=28) if start else None
-    if cutoff_time:
+    if _window is not None:
+        # The snapshot already includes the 28-day reference history. Keep
+        # earlier days as support only, never observations before the window.
+        window = _window["window"]
+        first, last = instant(window.start), instant(window.end)
+        cutoff_time = window.cutoff_time
+        records, subjective = [], []
+        for row in _window["records"]:
+            if row["record_kind"] not in ("health_sample", "subjective_log"):
+                continue
+            at = instant(row["event_end"])
+            if not at or at >= last or (at < first and at.astimezone(zone).date() >= start):
+                continue
+            target = records if row["record_kind"] == "health_sample" else subjective
+            target.append({**row, "id": row["raw_id"]})
+    elif cutoff_time:
         from healthzip.db.temporal_schema import samples_as_of
-        bounds = {"window_start": datetime.combine(lookback, datetime.min.time(), tzinfo=timezone.utc).isoformat(),
-                  "window_end": datetime.combine(end + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc).isoformat()} if lookback and end else {}
+        bounds = {"window_start": datetime.combine(lookback, datetime.min.time(), zone).isoformat(),
+                  "window_end": datetime.combine(end + timedelta(days=1), datetime.min.time(), zone).isoformat()} if lookback and end else {}
         records = samples_as_of(repo, cutoff_time, canonical_types=("resting_heart_rate_bpm", "hrv_sdnn_ms", "sleep_stage"), **bounds)
         subjective = samples_as_of(repo, cutoff_time, "subjective_log", **bounds)
     else:
@@ -249,7 +285,7 @@ def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None):
         subjective = [dict(r) for r in repo.rows("SELECT * FROM subjective_log WHERE 1=1"+filters.replace("local_date", "day"), tuple(args))]
     days = defaultdict(dict)
     for row in records:
-        d = _day(row.get("local_date"))
+        d = _day(row.get("end_utc") or row.get("local_date"), timezone_name)
         typ = row.get("canonical_type")
         if typ not in {"resting_heart_rate_bpm", "hrv_sdnn_ms"} or row.get("normalized_value") is None:
             continue
@@ -259,11 +295,11 @@ def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None):
         item.setdefault(typ, []).append(row["normalized_value"])
         item.setdefault("_protocols", set()).add((row.get("source_name"), row.get("device"), row.get("source_version")))
         item.setdefault("source_ids", []).append(f"health_sample:{row['id']}")
-    for night in sleep_nights(records, lookback.isoformat() if lookback else None, end_date, cutoff_time):
+    for night in sleep_nights(records, lookback.isoformat() if lookback else None, end.isoformat() if end else None, cutoff_time, zone=zone):
         days[night["date"]]["sleep_hours"] = night["sleep_hours"]
         days[night["date"]].setdefault("source_ids", []).extend(night["source_ids"])
     for row in subjective:
-        d = _day(row.get("day"))
+        d = _day(row.get("observed_at") or row.get("day"), timezone_name)
         if not d or (lookback and d < lookback) or (end and d > end):
             continue
         # Without a recorded actual observation time a day-only questionnaire
@@ -290,13 +326,20 @@ def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None):
     return [x for x in output if not start or _day(x["date"]) >= start]
 
 
-def body_state_strength(repo, start_date=None, end_date=None, *, _quality=None, _states=None):
-    quality = strength_quality(repo, start_date, end_date) if _quality is None else _quality
+def body_state_strength(repo, start_date=None, end_date=None, *, timezone_name=DEFAULT_ZONE, _quality=None, _window=None):
+    quality = strength_quality(repo, start_date, end_date, timezone_name=timezone_name) if _quality is None else _quality
+    label = quality["card"]["window"]
+    if _window is not None:
+        start_date, end_date, timezone_name = label["start"], label["end"], label["timezone"]
     joins = []
     for session in quality["sessions"]:
         cutoff = instant(session.get("started_at")) if session["sets"] is not None else None
-        states = body_state(repo, (cutoff.date()-timedelta(days=1)).isoformat(), cutoff.date().isoformat(), cutoff_time=cutoff.isoformat()) if cutoff else []
-        state = states[-1] if states else None
+        state = None
+        if cutoff:
+            day = cutoff.astimezone(ZoneInfo(timezone_name)).date()
+            states = body_state(repo, day - timedelta(days=1), day, cutoff_time=cutoff.isoformat(),
+                                timezone_name=timezone_name)
+            state = states[-1] if states else None
         joins.append({"date": session["date"], "session": session, "body_state": state,
                       "alignment": "available_before_session" if state else "missing_pre_session_data"})
     n = sum(x["body_state"] is not None for x in joins)
@@ -305,26 +348,33 @@ def body_state_strength(repo, start_date=None, end_date=None, *, _quality=None, 
         window=(start_date, end_date), facts=[{"metric": "joined_sessions", "value": n, "unit": "sessions"}],
         limitations=["缺少开始时间或历史可见时间的资料不能进入训练前分析。", "配对是观察，不是因果。"])
     card["algorithm_version"] = ALGORITHM_VERSION
+    card["window"] = label
     if quality.get("pending"):
         card["limitations"].append(f"另有 {len(quality['pending'])} 组存在版本冲突，未用于训练前配对。")
     return {"card": card, "joins": joins, "paired_metrics": [],
-            "body_state": body_state(repo, start_date, end_date) if _states is None else _states,
+            "body_state": body_state(repo, start_date, end_date, timezone_name=timezone_name, _window=_window),
             "sessions": quality["sessions"]}
 
 
-def period_report(repo, period="week", anchor=None, *, _window=None):
-    today = _day(anchor) or date.today()
-    start = today.replace(day=1) if period == "month" else today-timedelta(days=today.weekday())
+def period_report(repo, period="week", anchor=None, *, timezone_name=DEFAULT_ZONE, _window=None):
+    if _window is None:
+        today = _day(anchor, timezone_name) or datetime.now(ZoneInfo(timezone_name)).date()
+        start = today.replace(day=1) if period == "month" else today-timedelta(days=today.weekday())
+        q = strength_quality(repo, str(start), str(today), timezone_name=timezone_name)
+    else:
+        q = strength_quality(repo, _window=_window)
+        label = q["card"]["window"]
+        start, today = _day(label["start"]), _day(label["end"])
     prior_end = start-timedelta(days=1)
     prior_start = prior_end.replace(day=1) if period == "month" else start-timedelta(days=7)
-    q = strength_quality(repo, start.isoformat(), today.isoformat(), _window=_window)
-    assoc = body_state_strength(repo, start.isoformat(), today.isoformat(), _quality=q)
+    assoc = body_state_strength(repo, str(start), str(today), timezone_name=timezone_name, _quality=q, _window=_window)
     confirmed = next(f["value"] for f in q["card"]["facts"] if f["metric"] == "strength_sessions")
     card = evidence_card(f"strength_report_{period}_{start}", "训练周期复盘", "provisional" if q["sessions"] else "insufficient",
         f"已过去时段记录 {len(q['sessions'])} 次训练；不同动作和负荷口径分别查看。",
         window=(start.isoformat(), today.isoformat()), facts=[{"metric": "sessions", "value": confirmed, "unit": "sessions"}],
         limitations=["当前周期可能未结束，不将部分周期与完整上期直接比较。", "跨动作不合成机械功、肌肉刺激或恢复分。"])
     card["algorithm_version"] = ALGORITHM_VERSION
+    card["window"] = q["card"]["window"]
     if q.get("pending") or q["card"]["status"] == "partial":
         card.update(status=q["card"]["status"], summary=q["card"]["summary"])
     elif q["sessions"] and not confirmed:
@@ -354,12 +404,12 @@ def today_training_setup(repo, exercise_name, planned_weight_kg=None, planned_re
             "recent_sets": rows, "state": None}
 
 
-def weekly_report(repo, anchor=None):
-    return period_report(repo, "week", anchor)
+def weekly_report(repo, anchor=None, *, timezone_name=DEFAULT_ZONE):
+    return period_report(repo, "week", anchor, timezone_name=timezone_name)
 
 
-def monthly_report(repo, anchor=None):
-    return period_report(repo, "month", anchor)
+def monthly_report(repo, anchor=None, *, timezone_name=DEFAULT_ZONE):
+    return period_report(repo, "month", anchor, timezone_name=timezone_name)
 
 
 training_quality_analysis = strength_quality

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime, timedelta, timezone
+from itertools import groupby
 from statistics import median, quantiles
 from typing import Any, Optional
-from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from healthzip.db.repository import Repository
@@ -444,12 +444,7 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
     # P1 strength/body-state functions are kept in a separate module to make
     # their more opinionated joins easy to audit.  Import lazily here because
     # that module reuses ``evidence_card`` from this core module.
-    from healthzip.analytics.p1 import (
-        body_state,
-        body_state_strength,
-        period_report,
-        strength_quality,
-    )
+    from healthzip.analytics.p1 import body_state_strength, period_report, strength_quality
     from healthzip.analytics.v13 import analyze, metric_card
 
     # The WAL snapshot pins both the source revision and all compatibility
@@ -460,14 +455,14 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
             context={"workflow_context_id": context_id} if context_id else None, _strength_window=training)
         cutoff = canonical["cutoff_time"]
         end = datetime.fromisoformat(cutoff).astimezone(ZoneInfo(timezone_name)).date()
-        start = end - timedelta(days=max(1, int(window_days)) - 1)
-        bounds = (start.isoformat(), end.isoformat())
-        quality = strength_quality(repo, *bounds, _window=training)
-        states = body_state(repo, *bounds)
+        quality = strength_quality(repo, _window=training)
+        association = body_state_strength(repo, _quality=quality, _window=training)
         output = {
+            "workspace": [repo.workspace_uuid, repo.activation_id],
+            "source_data_version": repo.one("SELECT value FROM schema_meta WHERE key='source_data_version'")[0],
             "heart": {},
             "sleep": {},
-            "workouts": workout_analysis(repo, window_days),
+            "workouts": workout_analysis(repo, window_days, _window=training["window"]),
             "weight": weight_analysis(repo, window_days),
             "vo2": vo2_analysis(repo),
             "strength": {"groups": quality["series"], "series": quality["series"]},
@@ -475,8 +470,8 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
             "cycle": cycle_analysis(repo),
             "readiness": readiness(repo, window_days=window_days, as_of=end.isoformat()),
             "strength_quality": quality,
-            "body_state": states,
-            "body_state_strength": body_state_strength(repo, *bounds, _quality=quality, _states=states),
+            "body_state": association["body_state"],
+            "body_state_strength": association,
             "week_report": {},
             "month_report": {},
             "period_snapshots": {},
@@ -487,8 +482,7 @@ def _all_analysis(repo: Repository, window_days: int = 30, *, include_periods=Fa
                 period_training = {}
                 output["period_snapshots"][period] = analyze(repo, cutoff_time=cutoff, period=period,
                     timezone_name=timezone_name, _strength_window=period_training)
-                output[period + "_report"] = period_report(repo, period, anchor=end.isoformat(),
-                                                          _window=period_training)
+                output[period + "_report"] = period_report(repo, period, _window=period_training)
 
     from healthzip.workflows.reports import review_analysis
     from healthzip.workflows.storage import current_context_problem
@@ -526,9 +520,13 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
     Canonical analysis runs retain their independent frozen commits. A failed
     or interrupted cache batch rolls back its own insights/features together.
     """
+    from healthzip.analytics import p1
+    from healthzip.analytics.v13 import analysis_batch, persist
+
+    if "workspace" in analysis and analysis["workspace"] != [repo.workspace_uuid, repo.activation_id]:
+        raise ValueError("analysis_workspace_changed")
     now = datetime.now(timezone.utc).isoformat()
     if analysis.get("v13"):
-        from healthzip.analytics.v13 import persist
         persist(repo, analysis["v13"])
         for period_result in analysis.get("period_snapshots", {}).values():
             persist(repo, period_result)
@@ -557,8 +555,8 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
                 card["id"],
                 card.get("title"),
                 card.get("status"),
-                window.get("start"),
-                window.get("end"),
+                window.get("start_at", window.get("start")),
+                window.get("end_at", window.get("end")),
                 card.get("summary"),
                 json.dumps(card.get("facts", []), ensure_ascii=False),
                 json.dumps(card.get("limitations", []), ensure_ascii=False),
@@ -613,69 +611,43 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
                 ),
             )
 
-    save_daily(
-        analysis.get("sleep", {}).get("nights", []), "sleep", "sleep_hours", "sleep_hours", "h"
-    )
+    save_daily(analysis.get("sleep", {}).get("nights", []), "sleep", "sleep_hours", "sleep_hours", "h")
     save_daily(analysis.get("weight", {}).get("daily", []), "weight", "body_mass", "kg", "kg")
-    save_daily(
-        analysis.get("vo2", {}).get("points", []),
-        "vo2",
-        "vo2_max",
-        "normalized_value",
-        "mL/(kg·min)",
-    )
-    for week in analysis.get("workouts", {}).get("weeks", []):
-        save_daily(
-            [{"date": week.get("week"), "duration_minutes": week.get("duration_minutes")}],
-            "workout",
-            "workout_duration",
-            "duration_minutes",
-            "min",
-        )
+    save_daily(analysis.get("vo2", {}).get("points", []), "vo2", "vo2_max", "normalized_value", "mL/(kg·min)")
+    weeks = ({"date": week.get("week"), "duration_minutes": week.get("duration_minutes")}
+             for week in analysis.get("workouts", {}).get("weeks", []))
+    save_daily(weeks, "workout", "workout_duration", "duration_minutes", "min")
 
-    # Persist the P1 daily body-state and strength-session features as
-    # rebuildable rows.  Missing values remain missing; they are never written
-    # as zeroes.
-    for state in analysis.get("body_state", []):
-        for metric, unit in (
-            ("sleep_hours", "h"),
-            ("resting_heart_rate_bpm", "bpm"),
-            ("hrv_sdnn_ms", "ms"),
-            ("fatigue", "score"),
-            ("soreness", "score"),
-        ):
-            save_daily(
-                [state],
-                f"body_state_{metric}",
-                metric,
-                metric,
-                unit,
-                algorithm_version=analysis.get("body_state_strength", {}).get("card", {}).get("algorithm_version", "p1-1.4.5"),
-            )
-    for session in analysis.get("strength_quality", {}).get("sessions", []):
-        save_daily(
-            [session],
-            "strength",
-            "strength_volume",
-            "volume_kg",
-            "kg·reps",
-            quality_state=analysis["strength_quality"].get("card", {}).get("status", "provisional"),
-            algorithm_version=analysis.get("strength_quality", {}).get("card", {}).get("algorithm_version", "p1-1.4.5"),
-        )
+    body = analysis.get("body_state_strength", {}).get("card", {})
+    for metric, unit in (("sleep_hours", "h"), ("resting_heart_rate_bpm", "bpm"),
+                         ("hrv_sdnn_ms", "ms"), ("fatigue", "score"), ("soreness", "score")):
+        save_daily(analysis.get("body_state", []), f"body_state_{metric}", metric, metric, unit,
+                   algorithm_version=body.get("algorithm_version", p1.ALGORITHM_VERSION))
+
+    # A session is one exposure, but its sets can belong to different days.
+    strength = analysis.get("strength_quality", {})
+    detail = strength.get("card", {})
+    for _, rows in groupby(strength.get("sets", []), key=lambda r: r["date"]):
+        save_daily(p1._session_quality(rows), "strength", "strength_volume", "volume_kg", "kg·reps",
+                   quality_state=detail.get("status", "provisional"),
+                   algorithm_version=detail.get("algorithm_version", p1.ALGORITHM_VERSION))
     # Traversal and JSON encoding above can be expensive for real exports.
     # No cache write lock is held while constructing these parameter rows.
-    savepoint = "analysis_cache_" + uuid4().hex
-    had_transaction = repo.conn.in_transaction
-    repo.conn.execute(f"SAVEPOINT {savepoint}")
-    try:
+    with analysis_batch(repo):
         # A writer can commit between analysis and publication. Preserve the
         # frozen run, but never repopulate the live cache it just invalidated.
         if analysis.get("v13"):
             from healthzip.training.service import TrainingService
 
-            if analysis["v13"]["data_version"] != TrainingService(repo, initialize=False).data_version():
-                repo.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            source = repo.one("SELECT value FROM schema_meta WHERE key='source_data_version'")[0]
+            if (analysis["v13"]["data_version"] != TrainingService(repo, initialize=False).data_version()
+                    or analysis.get("source_data_version", source) != source):
                 return
+            # A complete projection replaces the live, non-versioned cache.
+            # Frozen runs and original rows remain independently readable.
+            if "source_data_version" in analysis:
+                repo.conn.execute("DELETE FROM daily_feature")
+                repo.conn.execute("DELETE FROM insight")
         repo.conn.executemany(
             "INSERT OR REPLACE INTO insight(id,title,status,window_start,window_end,summary,facts_json,limitations_json,allowed_actions_json,source_feature_ids_json,algorithm_version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
             insight_rows,
@@ -684,20 +656,3 @@ def persist_analysis(repo: Repository, analysis: dict[str, Any]) -> None:
             "INSERT OR REPLACE INTO daily_feature(feature_key,local_date,metric,value,unit,sample_count,quality_state,window_start,window_end,algorithm_version,source_ids_json,limitations_json,computed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             daily_rows,
         )
-        # COMMIT releases the savepoint on success. Keep it available until
-        # then so a commit failure can roll back this batch alone.
-        repo.conn.commit()
-    except BaseException:
-        try:
-            if repo.conn.in_transaction:
-                repo.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-                repo.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-        except BaseException:
-            # Preserve the original failure if SQLite already removed the
-            # savepoint. Never discard a caller's unrelated pending edits.
-            if not had_transaction:
-                try:
-                    repo.conn.rollback()
-                except BaseException:
-                    pass
-        raise

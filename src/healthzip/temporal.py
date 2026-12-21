@@ -20,6 +20,12 @@ def instant(value: Any) -> Optional[datetime]:
     return result if result.tzinfo else None
 
 
+def session_day(row, zone):
+    """Modern sessions follow their start instant. Legacy logs have an explicit day."""
+    start = instant(row.get("started_at")) if row.get("session_uuid") else None
+    return start.astimezone(zone).date().isoformat() if start else row.get("session_date")
+
+
 def visible(row: dict, cutoff: Any, *, event_key: str = "end_utc") -> bool:
     end = instant(row.get(event_key) or row.get("event_end"))
     available = instant(row.get("available_at"))
@@ -37,7 +43,7 @@ ASLEEP = {"asleep", "asleepunspecified", "asleepcore", "asleepdeep", "asleeprem"
 
 
 def sleep_nights(rows: list[dict], start: Optional[str] = None,
-                 end: Optional[str] = None, cutoff: Optional[str] = None) -> list[dict]:
+                 end: Optional[str] = None, cutoff: Optional[str] = None, *, zone=None) -> list[dict]:
     """Union observed asleep intervals, assign the local wake date, never fill gaps."""
     nights: dict[str, list] = {}
     for row in rows:
@@ -56,7 +62,7 @@ def sleep_nights(rows: list[dict], start: Optional[str] = None,
         # Unknown timezone cannot establish a local wake-date.
         if offset is None:
             continue
-        day = b.astimezone(timezone(timedelta(minutes=int(offset)))).date().isoformat()
+        day = b.astimezone(zone or timezone(timedelta(minutes=int(offset)))).date().isoformat()
         if (start and day < start) or (end and day > end):
             continue
         nights.setdefault(day, []).append((a, b, row.get("id")))

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -221,9 +222,7 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
     for recommendation in recommendations:
         if datetime.fromisoformat(recommendation["created_at"]) > bound:
             continue
-        feedback = [x for x in recommendation["feedback"]
-                    if datetime.fromisoformat(x["recorded_at"]) <= bound and datetime.fromisoformat(x["occurred_at"]) <= bound]
-        latest = feedback[-1] if feedback else {}
+        latest = recommendation["feedback"][-1] if recommendation["feedback"] else {}
         outcomes.append(_outcome(recommendation, latest, records, cutoff_time=cutoff_time))
     from healthzip.science.semantics import flatten_record
     return records, {"sessions": sessions, "recommendation_outcomes": outcomes, "data_version": service.data_version(),
@@ -327,9 +326,10 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
         context["comparison_window"] = {"start": prior_start.isoformat(), "end": prior_end.isoformat()}
     # Sleep24h declares its separate elapsed-time lookback. The query also reads
     # completed personal-reference days before the requested evaluation window.
-    from healthzip.science.contracts import Window
+    from healthzip.science.contracts import Window, select_as_of
     from healthzip.science.state import comparison_windows
-    comparison_bounds = comparison_windows(Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name),
+    window = Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
+    comparison_bounds = comparison_windows(window,
         previous=(context or {}).get("comparison_window"), baseline_days=(context or {}).get("baseline_days", 28))
     query_start = min(start, cutoff - timedelta(hours=24),
                       *(datetime.fromisoformat(bound["start"]) for bound in comparison_bounds.values())) - timedelta(days=1)
@@ -341,8 +341,6 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
     records, inherited = snapshot(repo, cutoff.isoformat(), retrospective=retrospective,
                                   window_start=query_start.isoformat(), window_end=end.isoformat(), canonical_types=sorted(required_types),
                                   source_filter=context.get("source_filter", ()))
-    from healthzip.science.contracts import Window, select_as_of
-    window = Window(start.isoformat(), end.isoformat(), cutoff.isoformat(), timezone_name)
     plans, _ = select_as_of(inherited["session_plans"], window)
     merged = {**inherited, "plan_snapshot": {"sets": [s for p in plans for s in p["sets"]]} if plans else None, **(context or {})}
     from healthzip.science.semantics import _analysis_task, flatten_record
@@ -357,8 +355,8 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
     if _strength_window is not None:
         # This call's compatibility views consume the same revision-resolved
         # facts as the engine. Keep event payloads out of persisted analysis runs.
-        _strength_window.update(records=[r for r in records if r.get("record_kind") == "strength_set"],
-                                sessions=inherited["sessions"], selected=visible, excluded=excluded)
+        _strength_window.update(window=window, sessions=inherited["sessions"], selected=visible,
+                                excluded=excluded, records=records)
     metrics = evaluate_all(records, cutoff_time=cutoff.isoformat(), window_start=start.isoformat(),
                            window_end=end.isoformat(), context={**merged, "timezone": timezone_name},
                            _normalized=normalized, _strength_selection=(visible, excluded))
@@ -450,29 +448,16 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
             "retrospective": retrospective}
 
 
-def persist(repo, result, *, sleep_confirmation_saved_at=None, commit=True):
-    payload = json.dumps(result, ensure_ascii=False, sort_keys=True, default=str)
-    run_id = hashlib.sha256(payload.encode()).hexdigest()
-    # Finish connection initialization before the first analysis write, so
-    # compatibility migrations/seed checks do not extend its write lock.
-    service = TrainingService(repo)
+@contextmanager
+def analysis_batch(repo, *, commit=True):
+    """Keep the savepoint through commit so a failure spares unrelated edits."""
     savepoint = "analysis_run_" + uuid4().hex
     had_transaction = repo.conn.in_transaction
     if not commit and not had_transaction:
         raise ValueError("analysis_persistence_requires_caller_transaction")
     repo.conn.execute(f"SAVEPOINT {savepoint}")
     try:
-        repo.conn.execute("INSERT OR IGNORE INTO analysis_run(run_id,cutoff_time,computed_at,algorithm_version,data_hash,result_json) VALUES(?,?,?,?,?,?)",
-                          (run_id, result["cutoff_time"], datetime.now(timezone.utc).isoformat(),
-                           result["algorithm_version"], result["data_hash"], payload))
-        if sleep_confirmation_saved_at is not None:
-            from healthzip.db.sleep_selection import save_confirmation
-            save_confirmation(repo, result, run_id, saved_at=sleep_confirmation_saved_at)
-        pending = service.pending_invalidations()
-        if (pending and result["data_version"] == service.data_version()
-                and all(datetime.fromisoformat(x["created_at"].replace("Z", "+00:00"))
-                        <= datetime.fromisoformat(result["cutoff_time"].replace("Z", "+00:00")) for x in pending)):
-            service.mark_recomputed(result["algorithm_version"], max(x["id"] for x in pending))
+        yield
         if commit:
             repo.conn.commit()
         else:
@@ -489,6 +474,26 @@ def persist(repo, result, *, sleep_confirmation_saved_at=None, commit=True):
                 except BaseException:
                     pass
         raise
+
+
+def persist(repo, result, *, sleep_confirmation_saved_at=None, commit=True):
+    payload = json.dumps(result, ensure_ascii=False, sort_keys=True, default=str)
+    run_id = hashlib.sha256(payload.encode()).hexdigest()
+    # Finish connection initialization before the first analysis write, so
+    # compatibility migrations/seed checks do not extend its write lock.
+    service = TrainingService(repo)
+    with analysis_batch(repo, commit=commit):
+        repo.conn.execute("INSERT OR IGNORE INTO analysis_run(run_id,cutoff_time,computed_at,algorithm_version,data_hash,result_json) VALUES(?,?,?,?,?,?)",
+                          (run_id, result["cutoff_time"], datetime.now(timezone.utc).isoformat(),
+                           result["algorithm_version"], result["data_hash"], payload))
+        if sleep_confirmation_saved_at is not None:
+            from healthzip.db.sleep_selection import save_confirmation
+            save_confirmation(repo, result, run_id, saved_at=sleep_confirmation_saved_at)
+        pending = service.pending_invalidations()
+        if (pending and result["data_version"] == service.data_version()
+                and all(datetime.fromisoformat(x["created_at"].replace("Z", "+00:00"))
+                        <= datetime.fromisoformat(result["cutoff_time"].replace("Z", "+00:00")) for x in pending)):
+            service.mark_recomputed(result["algorithm_version"], max(x["id"] for x in pending))
     return run_id
 
 

@@ -11,7 +11,7 @@ import sys
 import tempfile
 from collections import Counter
 from contextlib import ExitStack, closing
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import product
 from pathlib import Path
 from unittest.mock import patch
@@ -42,6 +42,68 @@ def measure(repo, days, periods):
     finally:
         sys.setprofile(None)
         repo.conn.set_trace_callback(None)
+
+
+def window_contract(repo, expected, days):
+    """Account for the intentionally changed projections, never discard a field."""
+    end = datetime.fromisoformat("2026-12-08T12:00:00+08:00")
+    start = end - timedelta(days=days)
+    expected["workspace"] = [repo.workspace_uuid, repo.activation_id]
+    expected["source_data_version"] = repo.one("SELECT value FROM schema_meta WHERE key='source_data_version'")[0]
+
+    def label(item, first, last):
+        card = item["card"]
+        assert card["algorithm_version"] == "p1-1.4.5"
+        card.update(algorithm_version="p1-1.4.6", window={
+            "start": str(first.date()), "end": "2026-12-08", "timezone": "Asia/Shanghai",
+            "start_at": first.isoformat(), "end_at": last.isoformat(), "closure": "[start,end)",
+            "cutoff_time": "2026-12-08T04:00:00+00:00",
+        })
+
+    for key in ("strength_quality", "body_state_strength"):
+        label(expected[key], start, end)
+    for key, first, last in (("week_report", "2026-12-07", "2026-12-14"),
+                             ("month_report", "2026-12-01", "2027-01-01")):
+        if report := expected[key]:
+            for item in (report, report["strength"], report["association"]):
+                label(item, datetime.fromisoformat(first + "T00:00:00+08:00"),
+                      datetime.fromisoformat(last + "T00:00:00+08:00"))
+
+    # 24 independent fixture workouts. None in December. Since Oct 9 noon,
+    # eight 50-minute gym sessions and five 32-minute runs across four weeks.
+    workouts = expected["workouts"]
+    if workouts["weeks"]:
+        assert sum(w["sessions"] for w in workouts["weeks"]) == 24
+        weeks = workouts["weeks"][-4:] if days == 60 else []
+        if weeks:
+            weeks[0].update(duration_minutes=82.0, distance_m=5100.0, sessions=2, types={
+                "HKWorkoutActivityTypeRunning": 1, "HKWorkoutActivityTypeTraditionalStrengthTraining": 1})
+        workouts["weeks"] = weeks
+        card = workouts["card"]
+        card["facts"][0]["value"] = 13 if weeks else 0
+        card["facts"][1]["value"] = len(weeks)
+        if weeks:
+            card["summary"] = "已记录 13 次训练，共 560 分钟。"
+        else:
+            card.update(status="not_imported", summary="目前没有训练会话记录。", limitations=["需要导入 Workout 记录。"])
+
+    # Published revisions carry SQLite JSON numbers and record order. The
+    # original table's doubles can differ in the last significant digits.
+    for state in expected["body_state"]:
+        heart, other = [], []
+        for source in state["source_ids"]:
+            row = repo.one("SELECT payload_json FROM source_revision WHERE table_name='health_sample' AND record_id=?",
+                           (source.split(":")[1],))
+            original = json.loads(row[0])
+            kind = original["canonical_type"]
+            if kind in ("resting_heart_rate_bpm", "hrv_sdnn_ms"):
+                assert abs(state[kind] - original["normalized_value"]) < 1e-12
+                state[kind] = original["normalized_value"]
+                heart.append(source)
+            else:
+                other.append(source)
+        state["source_ids"] = sorted(heart, key=lambda ref: int(ref.split(":")[1])) + other
+    expected["body_state_strength"]["body_state"] = expected["body_state"]
 
 
 def run(baseline):
@@ -88,7 +150,8 @@ def run(baseline):
                     expected, old = json.loads(snapshot.read_text())
                     before.update(old)
                     after.update(calls)
-                    # Only the known absence of strength records changes these facts.
+                    window_contract(repo, expected, days)
+                    # The legacy absence-of-training correction also remains mandatory.
                     changes = []
                     if mode in ("empty", "apple"):
                         cards = {"strength_quality": expected["strength_quality"]}
@@ -107,7 +170,7 @@ def run(baseline):
                     assert json.dumps(expected, sort_keys=True) == json.dumps(actual, sort_keys=True), (
                         case, [k for k in expected if expected[k] != actual.get(k)])
                     assert old.get("body_state_cutoff") == calls.get("body_state_cutoff")
-                    print(json.dumps(dict(case=case, zero_to_null=changes, before=old, after=calls)))
+                    print(json.dumps(dict(case=case, zero_to_null=changes, window_checked=True, before=old, after=calls)))
     if not baseline:
         print(json.dumps(dict(before=before, after=after)))
 
