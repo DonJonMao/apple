@@ -9,7 +9,7 @@ import pytest
 
 from healthzip.ai.consent import NetworkConsent
 from healthzip.db import revision17, workspace
-from healthzip.db.repository import Repository
+from healthzip.db.repository import REPOSITORY_MIGRATION_REVISION, Repository
 from healthzip.training.service import TrainingService
 from healthzip.workflows import period_report
 from healthzip.workflows.period_report import create_report, explain_month, load_report, open_month
@@ -152,7 +152,7 @@ def test_existing_managed_revision16_upgrade_is_rollback_safe(tmp_path, monkeypa
     with closing(Repository(path)) as repo:
         assert repo.activation_id == state["activation_id"]
         assert repo.workspace_uuid == state["workspace_uuid"]
-        assert workspace.inspect(path)["revision"] == 17
+        assert workspace.inspect(path)["revision"] == REPOSITORY_MIGRATION_REVISION
         assert _counts(repo)[:4] == (0, 0, 0, 0)
     backup = next((tmp_path / ".healthzip").glob("upgrade-*.sqlite3"))
     assert workspace.inspect(backup)["revision"] == 16

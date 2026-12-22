@@ -151,10 +151,12 @@ def select_as_of(records: list[dict], window: Window, *, retrospective: bool = F
             exclusions.append({"id": key, "reason": str(exc)})
             continue
         eligible.append((row, known_at))
-    # A source's stable UUID identifies revisions. Distinct real sets keep IDs.
+    # A resolved observation has durable identity even if the provider reused
+    # an ID. Raw revisions still use their original source identifier.
     latest: dict[tuple, dict] = {}
     for row, known_at in eligible:
         logical = (row.get("source_kind"), row.get("source_name"),
+                   ("measurement", row["resolved_measurement_id"]) if "resolved_measurement_id" in row else
                    row.get("source_record_id") or row.get("original_uuid") or row["_source_id"])
         rank = (known_at.isoformat() if known_at is not None else "",
                 str(row.get("revision_id", "")), row["_source_id"])

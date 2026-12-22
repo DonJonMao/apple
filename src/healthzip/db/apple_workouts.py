@@ -12,6 +12,7 @@ from healthzip.db import apple_measurements as measures
 from healthzip.db.apple_history import (
     _child_identity,
     _entries,
+    migrate_weight_aliases,
     reconcile_pending_weights,
     semantic_metadata,
     uuid_weight_collisions,
@@ -466,11 +467,7 @@ def migrate_apple_workouts(conn):
         _revision_triggers(
             conn, "workout", [r[1] for r in conn.execute("PRAGMA table_info(workout)")]
         )
-    for members in uuid_weight_collisions(conn):
-        conn.executemany(
-            "UPDATE health_sample SET record_status='pending_review' WHERE id=?",
-            [(i,) for i in members],
-        )
+    migrate_weight_aliases(conn)
     reconcile_pending_weights(conn, independent_only="apple_energy_json" in columns)
 
     # Retain the first identified row as the parent. Do not infer the order

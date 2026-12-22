@@ -7,6 +7,9 @@ from copy import deepcopy
 
 from healthzip.analysis_settings import explicit_selections
 from healthzip.analytics.report_observations import (
+    actual_neighbors as _adjacent,
+)
+from healthzip.analytics.report_observations import (
     ambiguity,
     observation_anchor,
     observation_condition_key,
@@ -362,6 +365,7 @@ _IDENTITY = ("exercise_id", "set_position", "condition", "load", "load_unit", "l
 _EXECUTION = ("exercise_position", "prior_completed_work_sets", "rir", "rir_interval", "rir_qualifier",
               "rest_seconds", "rest_recorded_method")
 _POINT_FIELDS = ("id", "revision", "date", "occurred_at", "available_at", "value", "session_id",
+                 "previous_actual_ref", "previous_uncertain", "interrupted_by_missing_slot",
                  "session_exercise_id", "set_started_at", "source_event_id", "rest_planned", "rest_inferred", "only_work_set", "comparison_eligible", "limitations", "phase", "local_time", *_IDENTITY, *_EXECUTION)
 
 
@@ -415,13 +419,6 @@ def _record_status(point, ambiguous):
     if set(point.get("limitations", ())) == {"review_training_protocol_incompatible"}:
         return "descriptive"
     return "ineligible"
-
-
-def _adjacent(before, after):
-    # A disputed/moved/aborted actual can be absent from a selected series.
-    # Its original position in the complete weekly inventory still breaks it.
-    return ("previous_actual_ref" not in after or
-            (after.get("previous_actual_ref") == before["id"] and not after.get("previous_uncertain")))
 
 
 def _recent(points, ambiguous):
@@ -1232,7 +1229,7 @@ def focused_followup(actions, inventory):
         # only uses it if its originals are still the same revisions today.
         earlier = records.get(preceding["id"])
         if (earlier and _matches_signed(origin["baseline"], before)
-                and before.get("previous_actual_ref") == earlier["id"]
+                and _adjacent(earlier, before)
                 and earlier.get("session_id") != before.get("session_id")
                 and _previous_record(before, [earlier], {}, [preceding])):
             # Link the signed decline separately from the latest two actuals.

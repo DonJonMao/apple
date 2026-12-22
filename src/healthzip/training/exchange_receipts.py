@@ -132,8 +132,12 @@ class _Revision:
         self.base = self.previous["local_revision"] if self.previous else 0
         self.seen = self.previous["source_revision"] if self.previous else None
         prior = json.loads(self.previous["raw_json"]) if self.previous else {}
-        self.previous_record = prior.get("record")
         self.sync = prior.get("sync", {"applied_revision": self.seen})
+        # A pending record only describes a proposal. Older receipts may not
+        # have saved the last accepted fields, so do not infer them from it.
+        self.applied_record = (prior.get("applied_record")
+                               if self.sync.get("decision") in {"pending", "keep_current"}
+                               else prior.get("record"))
         self.applied = self.sync["applied_revision"]
         self.covered = set(self.sync.get("covered", ()))
         if (self.previous and self.revision == self.seen
@@ -172,14 +176,16 @@ class _Revision:
             return "collision"
         return "advanced" if same else "changed"
 
+    def follows_applied(self):
+        """Common ancestry permits a comparison, not necessarily an automatic write."""
+        tip = self.sync.get("applied_tip")
+        return bool(self.verified and tip and self.ancestors.get(self.applied) == tip)
+
     def permits_replacement(self):
         if not self.previous:
             return True
-        if (not self.verified or self.state == "collision"
+        if (not self.follows_applied() or self.state == "collision"
                 or self.sync.get("decision") in {"pending", "keep_current"}):
-            return False
-        applied_tip = self.sync.get("applied_tip")
-        if not applied_tip or self.ancestors.get(self.applied) != applied_tip:
             return False
         # The latest receipt is not the complete set of unresolved proposals.
         if self.key.startswith("exercise:"):
@@ -199,6 +205,9 @@ class _Revision:
             self.covered.add(self.sync["tip"])
         self.covered.update(self.ancestors.values())
         pending = current.get("status") == "conflicted"
+        if pending and self.key.startswith("session:") and self.applied_record:
+            # Keep this private to the destination. Only sync metadata is relayed.
+            self.raw["applied_record"] = self.applied_record
         progress = {
             "unified": True,
             "event_id": self.event_id,
@@ -222,35 +231,36 @@ class _Revision:
         ))
 
 
+def _decision_receipt(svc, conflict, choice):
+    """The same source version must be selectable in the preview and in the write lock."""
+    key = ("session:" if conflict["entity_type"] == "session" else "") + conflict["entity_id"]
+    row = _import_record(svc, key)
+    head = json.loads(row["raw_json"]).get("sync", {}).get("event_id") if row else None
+    if head == conflict["event_id"]:
+        return row
+    if choice != "keep_current":
+        if not head:
+            raise TrainingError("缺少对应的导入回执，请保留当前记录并核对原件")
+        raise TrainingError("已收到其他来源版本，请核对最新文件。旧提案没有覆盖实绩。")
+
+
 def _record_decision(svc, conflict, choice, current):
     """Called inside the decision transaction, before a subsequent file can arrive."""
     if (conflict.get("proposed") or {}).get("source_structure"):
         return  # The whole-graph proposal has its own scope, not a parent-only cursor.
-    event = conflict["event_id"]
-    key = ("session:" if conflict["entity_type"] == "session" else "") + conflict["entity_id"]
-    row = svc.conn.execute(
-        "SELECT * FROM training_import_record WHERE source_uuid=? "
-        "AND json_extract(raw_json,'$.sync.event_id')=?", (key, event)
-    ).fetchone()
+    row = _decision_receipt(svc, conflict, choice)
     if not row:
-        if choice != "keep_current" and svc.conn.execute(
-            "SELECT 1 FROM training_event WHERE event_id=? AND action IN "
-            "('import_set_revision','import_session_revision')", (event,)
-        ).fetchone() and svc.conn.execute(
-            "SELECT 1 FROM training_import_record WHERE source_uuid=? "
-            "AND json_extract(raw_json,'$.sync.event_id') IS NOT NULL", (key,)
-        ).fetchone():
-            raise TrainingError("已收到其他来源版本，请核对最新文件。旧提案没有覆盖实绩。")
         return
     raw = json.loads(row["raw_json"])
     raw["sync"]["decision"] = choice
     baseline = row["local_revision"]
     if choice == "apply_proposed":
+        raw.pop("applied_record", None)
         baseline = current["revision"]
         raw["sync"]["applied_revision"] = row["source_revision"]
         raw["sync"]["applied_hash"] = row["payload_hash"]
         raw["sync"]["applied_tip"] = raw["sync"].get("tip")
     svc._require_one(svc.conn.execute(
         "UPDATE training_import_record SET raw_json=?,local_revision=? WHERE source_name=? AND source_uuid=?",
-        (json_text(raw), baseline, row["source_name"], key),
+        (json_text(raw), baseline, row["source_name"], row["source_uuid"]),
     ))

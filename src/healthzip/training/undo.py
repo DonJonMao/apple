@@ -2,7 +2,7 @@
 
 import json
 
-from .semantics import TrainingError
+from .semantics import SESSION_OBSERVATIONS, TrainingError
 
 _SYSTEM = {"id", "user_id", "revision", "available_at", "rest_actual_s", "rest_derivation_json"}
 _CHANGED = "此操作涉及的记录后来又有修改，已保留现值。请核对版本后单独修订"
@@ -59,9 +59,7 @@ def inverse_fields(conn, event, current, columns, now):
         raise TrainingError(_CHANGED)
     blocked = set(changes)
     for pair in (
-        {"session_rpe", "session_rpe_scale", "session_rpe_collected_at"},
-        {"duration_seconds", "duration_protocol"},
-        {"started_at", "ended_at"},
+        *SESSION_OBSERVATIONS,
         {"load_value", "load_unit"},
         {"rpe", "rpe_scale"},
         {"rir", "rir_qualifier"},

@@ -7,8 +7,9 @@ from contextlib import ExitStack, closing
 import pytest
 
 from healthzip.db.repository import Repository
-from healthzip.training import TrainingService
+from healthzip.training import TrainingError, TrainingService
 from healthzip.training.exchange import export_training, import_training
+from healthzip.training.offline_basis import decision_state
 
 
 @pytest.fixture(params=["set", "session"])
@@ -221,6 +222,11 @@ def test_accepting_one_proposal_does_not_release_another_open_conflict(copies):
     edit(b, 6)
     assert send(b) == 1
     (second,) = [item for item in target.list_conflicts() if item["id"] != first["id"]]
+    stale = decision_state(target, first["id"])
+    assert stale["allowed_decisions"] == ["keep_current"]
+    with pytest.raises(TrainingError):
+        target.resolve_conflict(first["id"], choice="apply_proposed")
+    assert value() == 11
     target.resolve_conflict(second["id"], choice="apply_proposed")
     assert value() == 6
     edit(b, 4)

@@ -114,14 +114,21 @@ def prior_work_unknown(*points):
     return bool(unknown)
 
 
+def actual_neighbors(before, after):
+    """Reject missing, ambiguous or interrupted linkage on actual training records."""
+    if after.get("previous_uncertain") or after.get("interrupted_by_missing_slot"):
+        return False
+    if "previous_actual_ref" in after:
+        return after["previous_actual_ref"] == before["id"]
+    # Standalone value sequences have no instance or predecessor metadata.
+    # A filtered historical track must never gain a link just by projection.
+    return not any("session_exercise_id" in p or "previous_actual_ref" in p for p in (before, after))
+
+
 def _connected(before, after, *, recorded_values=False):
     # Equal raw rep counts can still be reported in monthly distributions.
     # Do not extend that descriptive allowance to strict pairs or co-changes.
-    if prior_work_unknown(before, after) and not recorded_values:
-        return False
-    if "previous_actual_ref" not in after:
-        return True
-    return (after["previous_actual_ref"] == before["id"] and not after.get("previous_uncertain")
+    return (actual_neighbors(before, after) and (recorded_values or not prior_work_unknown(before, after))
             and all(before.get(key) == after.get(key) for key in (
                 "exercise_position", "prior_completed_work_sets", "condition", "load", "load_unit", "load_basis")))
 

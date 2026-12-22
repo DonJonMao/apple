@@ -148,7 +148,7 @@ def _receive(svc, event, created, bound):
         ).fetchone():
             return dict(receipt, status="blocked", error="前一条离线记录尚未确认，请先核对原请求")
         try:
-            result = apply_deferred(svc, operation, args, created=created)
+            result = apply_deferred(svc, operation, args, created=created, previous=previous)
         except MissingPredecessor as exc:
             return dict(receipt, status="blocked", error=str(exc))
         except (ValueError, TypeError, KeyError, OverflowError) as exc:
@@ -250,7 +250,7 @@ def inspect_training(repo, query):
 
 
 def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", protocol=1,
-                      workspace_uuid=None, activation_id=None, transport=False) -> dict:
+                      workspace_uuid=None, activation_id=None, transport=False, include_session=False) -> dict:
     if not isinstance(events, list) or len(events) > 100:
         raise TrainingError("每批最多100个训练事件")
     if not isinstance(device_id, str) or not device_id or len(device_id) > 100:
@@ -294,6 +294,11 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
                         created["session"].add(result["session_uuid"])
                 with repo.transaction():
                     _view(svc, receipt, args)
+                    # An optional current projection, separate from the idempotent write result.
+                    # Resolve its scope from the stored entity, not a second client-supplied ID.
+                    if (protocol == 2 and include_session is True and len(events) == 1 and key
+                            and "session" not in receipt and svc._entity_row("session", key)):
+                        receipt["session"] = session_with_basis(svc, svc.get_session(key))
             except PublicationPending as exc:
                 proof = svc.conn.execute(
                     "SELECT o.arguments_json FROM training_event e JOIN training_outbox o "

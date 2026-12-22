@@ -1361,7 +1361,7 @@ def _exchange(svc):
             if result.get("pending"):
                 st.warning("同日同动作已有旧记录，无法仅凭数值判断是否同组。请核对原行和历史组，未选行不导入。")
                 code = import_review_code(result)
-                for item in result["plan"]:
+                for item in result.get("legacy_plan", result["plan"]):
                     if item["status"] == "pending":
                         line = item["line"]
                         labels = {"": "保留待核", "new": "另存新组", **{
@@ -1692,6 +1692,7 @@ def _conflicts(svc):
             "选择保留的版本", preview["allowed_decisions"],
             format_func=lambda x: {
                 "keep_current": "保留当前事实",
+                "place_last": f"本组另计，放到第 {preview.get('append_number')} 组",
                 "exclude_set": "仅排除此组（可撤销）",
                 "apply_proposed": "确认删除整场" if preview["action"] == "delete_session" else (
                     "确认删除当前组" if remove else "应用提交的更改"),

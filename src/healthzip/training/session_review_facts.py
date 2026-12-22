@@ -6,6 +6,8 @@ from datetime import timedelta
 from zoneinfo import ZoneInfo
 
 from healthzip.analytics.muscle_exposure import build_muscle_exposure
+from healthzip.analytics.muscle_judgment import session_observations
+from healthzip.analytics.report_observations import exposure_eligible, segment
 from healthzip.analytics.sleep_strength import build_sleep_strength
 from healthzip.db.publication import training_visibility
 from healthzip.science.contracts import canonical_hash, instant
@@ -16,7 +18,7 @@ from healthzip.workflows.multi_period import common_context, strength_facts
 from .daily_history import daily_identity
 from .ontology import muscle_target_registry, outcome_domain_registry, resolve_review_goals
 from .positions import with_work_positions
-from .service import TrainingError, TrainingService
+from .service import TrainingService
 from .session_review_reading import attach_local_readings
 
 
@@ -42,45 +44,24 @@ def _prior_training(history, session_id, cutoff, start):
             if latest else None}
 
 
-def _phase2_series(service, history, events, instances, start, cutoff, timezone_name):
+def _phase2_series(service, history, events, instances, start, cutoff, timezone_name, *, inventory=None, observations=None):
+    """Bind all actual attempts before projecting completed records onto today's plan."""
+    if inventory is None:
+        inventory = service.history_as_of(cutoff_time=cutoff.isoformat(), include_incomplete=True, _events=events)
     bounds = {"start": start.isoformat(), "end": cutoff.isoformat(), "observed_end": cutoff.isoformat(),
               "fair_end": cutoff.isoformat(), "timezone": timezone_name}
-    strength, _ = strength_facts(history, events, [bounds], cutoff.isoformat(), separate_protocols=True)
+    strength, _ = strength_facts(inventory, events, [bounds], cutoff.isoformat(), separate_protocols=True)
     records = {row["set_uuid"]: row for row in history}
-    session_events, positions = defaultdict(list), {}
-    for event in events:
-        row = event.get("after")
-        if not isinstance(row, dict):
-            continue
-        if event["entity_type"] == "session":
-            session_events[row.get("id")].append(event)
-        elif event["entity_type"] == "session_exercise":
-            session_events[row.get("session_id")].append(event)
-
-    def observed_position(point):
-        row = records[point["record_refs"][0]]
-        start = row.get("started_at")
-        if not start:
-            return None
-        key = (row["session_id"], start)
-        if key not in positions:
-            try:
-                observed = service.session_as_of(key[0], cutoff_time=start, _events=session_events[key[0]])
-            except TrainingError:
-                positions[key] = {}
-            else:
-                positions[key] = {item["id"]: item["position"] for item in observed["exercises"]
-                                  if not item.get("deleted_at") and not item.get("replaced_by_instance_id")}
-        return positions[key].get(row.get("session_exercise_id"))
+    stopped = {row["set_uuid"] for row in inventory if row.get("completion_state") == "aborted" and not row.get("conflicted")}
+    if observations is None:
+        observations = {}
+    observations.update(session_observations(strength, inventory, cutoff.isoformat(), timezone_name, start=start))
     identities = defaultdict(list)
     for instance in instances:
         condition = instance["condition"]
         identity = daily_identity(condition)
         identities[instance["catalog_id"]].append((instance, identity))
     selected = defaultdict(list)
-    planned_scopes = {
-        (catalog_id, identity["condition_key"], canonical_hash(instance["condition"].get("reference_protocol") or {}))
-        for catalog_id, entries in identities.items() for instance, identity in entries if not identity["reason_codes"]}
     for series in strength:
         if series["set_type"] != "work":
             continue
@@ -92,21 +73,19 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                         and series["condition_key"] == identity["condition_key"])
             points = []
             for point in series["points"]:
+                raw = records.get(point["record_refs"][0])
+                if raw is None:
+                    continue
                 recorded_protocol = (point.get("condition") or {}).get("reference_protocol") or {}
-                reasons = list(point.get("outcome_limitations") or [])
-                if not point["comparison_eligible"] and not reasons:
-                    reasons.append("review_original_group_not_unique")
+                actual = observations[point["record_refs"][0]]
+                reasons = list(actual["limitations"])
                 if not matching:
                     reasons.append("review_physical_condition_incompatible")
                 if not complete_protocol or recorded_protocol != protocol:
                     reasons.append("review_training_protocol_incompatible")
-                if (point.get("pain_flag") or point.get("quality_status") in {"restricted", "technique_limited", "invalid"}
-                        or point.get("stop_reason") in {"pain", "technical_limit", "technique_limited"}):
-                    reasons.append("outcome_series_observation_restricted")
-                if point.get("value") is None:
-                    reasons.append("outcome_series_measurement_missing")
-                raw = records[point["record_refs"][0]]
                 points.append({**point, "comparison_eligible": not reasons,
+                    "exposure_exclusion": actual.get("exposure_exclusion"),
+                    "after_aborted_attempt": actual.get("previous_actual_ref") in stopped,
                     "session_exercise_id": raw.get("session_exercise_id"), "available_at": raw.get("available_at"),
                     "set_number": raw.get("set_number"),
                     "rest_recorded_s": raw.get("rest_recorded_s"),
@@ -118,14 +97,12 @@ def _phase2_series(service, history, events, instances, start, cutoff, timezone_
                     "source_event_id": raw.get("source_training_event_id"),
                     "local_time": instant(point["occurred_at"]).astimezone(ZoneInfo(timezone_name)).strftime("%H:%M"),
                     "comparison_limitations": list(dict.fromkeys(reasons)),
-                    "exercise_position": observed_position(point),
+                    "exercise_position": actual["exercise_position"],
                     "prior_completed_work_sets": point["prior_completed_work_sets"] if point.get("set_started_at") else None})
             if points:
                 recorded_protocol = (points[0].get("condition") or {}).get("reference_protocol") or {}
                 equipment = points[0]["physical_condition"].get("equipment_instance_id")
-                scope = (series["exercise_id"], series["condition_key"], canonical_hash(recorded_protocol))
                 selected[instance["id"]].append({**series, "equipment_instance_id": equipment,
-                                                 "planned_scope": scope if scope in planned_scopes else None,
                                                  "training_protocol": recorded_protocol, "points": points})
     return selected
 
@@ -151,10 +128,8 @@ def _merge_review_series(series):
     return [{**item, "points": list(points.values())} for item, points in merged.values()]
 
 
-def _trajectory_tracks(series):
+def _trajectory_tracks(series, observations):
     """Original work positions, qualified runs and descriptive records stay distinct."""
-    from healthzip.analytics.report_observations import segment
-    from healthzip.analytics.weekly_observations import bind_neighbors
 
     point_fields = (
         "date", "occurred_at", "value", "reps", "duration_s", "distance_m", "recorded_load", "recorded_unit",
@@ -162,29 +137,22 @@ def _trajectory_tracks(series):
         "session_exercise_id", "set_number", "source_record_id", "source_event_id", "available_at", "revision",
         "rest_recorded_s", "rest_recorded_method", "set_started_at",
         "rest_protocol", "rest_actual_s", "rest_derivation",
-        "quality_status", "pain_flag", "comparison_eligible", "comparison_limitations", "local_time", "target_change",
+        "quality_status", "pain_flag", "comparison_eligible", "comparison_limitations", "local_time", "target_change", "after_aborted_attempt",
     )
-    # Bind actual neighbors across conditions before projecting each series.
-    # Distinguish left and right work when the same movement has two sides.
-    # Explicitly separate planned equipment or tempo instances have their
-    # own timelines. An unassigned variant still interrupts the sequence.
-    separate = all(item.get("planned_scope") for item in series)
     originals = {}
     for item in series:
-        task = item["planned_scope"] if separate else item["exercise_id"]
         for point in item["points"]:
             identity = point["record_refs"][0]
-            side = (point.get("physical_condition") or {}).get("side")
+            actual = observations[identity]
+            side = actual["condition"].get("side")
             originals[identity] = {**{key: point.get(key) for key in point_fields}, "id": identity,
                 "position": item["position"], "unit": item["unit"], "side": side,
-                "exercise_id": (task, side), "set_position": item["position"],
-                "limitations": point["comparison_limitations"]}
-    bind_neighbors(originals, ())
-    for point in originals.values():
-        point.pop("exercise_id")
-        point["comparison_limitations"] = point.pop("limitations")
-        if {"ambiguous_time", "repeated_session_instance"}.intersection(point["comparison_limitations"]):
-            point["ambiguous"] = True
+                **{key: actual[key] for key in (
+                    "set_position", "series_id", "condition", "load", "load_unit", "load_basis", "only_work_set",
+                    "previous_actual_ref", "previous_actual_time", "previous_uncertain", "interrupted_by_missing_slot",
+                    "exposure_exclusion") if key in actual}}
+            if {"ambiguous_time", "repeated_session_instance"}.intersection(point["comparison_limitations"]):
+                originals[identity]["ambiguous"] = True
     tracks = []
     for item in series:
         points = [originals[p["record_refs"][0]] for p in sorted(item["points"], key=lambda p: instant(p["occurred_at"]))]
@@ -194,12 +162,13 @@ def _trajectory_tracks(series):
         # Never bridge an invalid intermediate observation. Keep even rejected
         # points on the signed track for inspection and later corrections.
         start = max((i + 1 for i, p in enumerate(points) if not p["comparison_eligible"] or p["value"] is None), default=0)
-        gaps = {p["to_ref"] for p in segment(points)["excluded_transitions"]}
+        history = segment(points)
+        gaps = {p["to_ref"] for p in history["excluded_transitions"]}
         if gaps:
             reasons.append("review_interrupted_sequence")
             start = max(start, max(i for i, p in enumerate(points) if p["id"] in gaps))
         current = points[start:]
-        description = segment(current)
+        description = segment(current) if start else history
         direction = "insufficient"
         if len(description["dates"]) > 1:
             direction = {"rising": "higher", "falling": "lower", "recorded_equal": "stable",
@@ -212,6 +181,7 @@ def _trajectory_tracks(series):
                          "comparable_day_count": len(dates), "observed_session_count": len({p["session_id"] for p in points}),
                          "measurement_mode": item.get("measurement_mode", "repetitions"), "unit": item["unit"],
                          "points": points, "comparison_limitations": reasons, "limitations": item["limitations"],
+                         "qualified_edges": [[p["from_ref"], p["to_ref"]] for p in history["transitions"]],
                          "qualified_segment": description, "qualified_start": start})
     return tracks
 
@@ -229,7 +199,7 @@ def _has_performance_history(action):
     return any(_completed(flatten_record(row)) for row in action["history"]["records"])
 
 
-def _target_performance(actions, session_goals, series_by_instance, corrections):
+def _target_performance(actions, session_goals, series_by_instance, corrections, observations):
     assigned = {target: {} for target in session_goals["muscle_target_ids"]}
     unassigned = []
     for action in actions:
@@ -264,7 +234,7 @@ def _target_performance(actions, session_goals, series_by_instance, corrections)
                     if change and change["change_kind"] == "moved_out":
                         item["points"][i] = {**point, "comparison_eligible": False, "target_change": change,
                             "comparison_limitations": [*point["comparison_limitations"], "target_assignment_changed"]}
-            row["tracks"] = _trajectory_tracks(series)
+            row["tracks"] = _trajectory_tracks(series, observations)
             row["direction"] = _action_direction(row["tracks"])
         comparable = [row for row in exercises.values() if row["direction"] != "insufficient"]
         directed = {row["direction"] for row in comparable}
@@ -329,7 +299,7 @@ def _sleep_clues(result, series):
         return None
     scopes = {item["series_id"]: item for item in series}
     eligible = {identity: {_original_revision(point) for point in item["points"]
-                           if point["comparison_eligible"] and point.get("record_refs")}
+                           if exposure_eligible(point) and point.get("record_refs")}
                 for identity, item in scopes.items()}
     receipts = defaultdict(dict)
     for group in (result.get("value") or {}).get("groups", []):
@@ -430,7 +400,11 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
     goals = resolve_review_goals(session, None, personal, cutoff_time=cutoff_time)
     scope = {"window_start": start.isoformat(), "window_end": cutoff_time, "cutoff_time": cutoff_time}
     exposure = build_muscle_exposure(repo, **scope, knowledge_root=knowledge_root, history=observed)
-    all_series = _phase2_series(service, observed, events, instances, judgment_start, cutoff, timezone_name)
+    inventory = [row for row in history if row["session_id"] != session["id"]
+                 and not row.get("deleted_at") and not row.get("session_deleted_at")]
+    observations = {}
+    all_series = _phase2_series(service, observed, events, instances, judgment_start, cutoff, timezone_name,
+                                inventory=inventory, observations=observations)
     series = all_series
     if judgment_start < start:
         series = defaultdict(list, {identity: [{**item, "points": points} for item in items
@@ -459,12 +433,12 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
                         "plan_work_set_ids": [row["set_uuid"] for row in work_targets],
                         "template_id": session.get("template_id"), "template_version": session.get("template_version"),
                         "session_revision": session.get("revision"),
-                        "comparison_trajectories": _trajectory_tracks(comparable),
+                        "comparison_trajectories": _trajectory_tracks(comparable, observations),
                         "recorded_plan_definition": instance.get("planned") or {}})
     body = prepared["body"]
     corrections = target_attribution_corrections(service, cutoff_time=cutoff_time,
         set_ids={row["set_uuid"] for row in observed})
-    target_performance = _target_performance(actions, goals, series, corrections)
+    target_performance = _target_performance(actions, goals, series, corrections, observations)
     attach_local_readings(actions, target_performance)
     exposure_goals = {"muscle_target_ids": [row["target_id"] for row in target_performance["targets"]]}
     muscle_coverage = _muscle_coverage(service, exposure, exposure_goals, cutoff_time)
@@ -489,7 +463,7 @@ def build_session_review(repo, session, *, cutoff_time, dependencies, knowledge_
         candidates = [{**row, "revision": revisions[row["target_set_uuid"]]} for row in existing_candidates(actions)]
         cases = prepare_session_judgments(cutoff_time=cutoff_time, timezone_name=timezone_name, actions=actions,
             series_by_instance=all_series, exposure=exposure, sleep=sleep, body=body, session_goals=goals, history=observed,
-            corrections=corrections)
+            corrections=corrections, observations=observations)
         starts = {item["id"]: item.get("started_at") for item in historical_sessions}
         for case in cases:
             case["_session_uuid"] = session.get("session_uuid") or str(session["id"])

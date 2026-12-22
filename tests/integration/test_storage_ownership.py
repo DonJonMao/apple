@@ -20,13 +20,11 @@ OWNERS = {
     },
     "db/apple_history.py": {
         ("migrate_apple_history", "UPDATE", "?"),
-        ("migrate_apple_history", "UPDATE", "health_sample"),
         ("reconcile_pending_weights", "UPDATE", "health_sample"),
     },
     "db/apple_workouts.py": {
         ("_flag_legacy_permutations", "UPDATE", "?"),
         ("_merge_children", "UPDATE", "?"),
-        ("migrate_apple_workouts", "UPDATE", "health_sample"),
         ("migrate_apple_workouts", "UPDATE", "workout"),
     },
     "db/observation_ledger.py": {

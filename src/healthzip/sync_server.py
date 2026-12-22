@@ -245,7 +245,7 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
                 result = apply_event_batch(
                     repo, payload.get("events"), device_id=payload.get("device_id", "browser-local"),
                     protocol=payload.get("protocol", 1), transport=True, workspace_uuid=payload.get("workspace_uuid"),
-                    activation_id=payload.get("activation_id"),
+                    activation_id=payload.get("activation_id"), include_session=payload.get("include_session"),
                 )
                 self._respond(200, result)
                 return

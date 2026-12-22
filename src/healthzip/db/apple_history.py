@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from dataclasses import dataclass
+from dataclasses import field as data_field
 from uuid import UUID
 
 from healthzip.db.source_writes import (
@@ -34,45 +36,91 @@ def _entries(row):
     return {key: next(iter(items)) for key, items in values.items() if len(items) == 1}
 
 
-def _review_key(row):
-    # A sync identifier is a lead to investigate within a single source, not
-    # authority to overwrite a measurement, even if a version is greater.
-    sync = _entries(row).get("HKMetadataKeySyncIdentifier")
+@dataclass(eq=False)
+class _Group:
+    aliases: set = data_field(default_factory=set)
+    ids: set = data_field(default_factory=set)
+
+
+def index_aliases(index, aliases, uid):
+    """Share one membership set across every alias, including bridges between older exports."""
+    group = None
+    for key in aliases:
+        if group is None:
+            group = index.get(key) or _Group()
+        elif key in index and index[key] is not group:
+            other = index[key]
+            group.aliases.update(other.aliases)
+            group.ids.update(other.ids)
+            for alias in other.aliases:
+                index[alias] = group
+        group.aliases.add(key)
+        index[key] = group
+    if group:
+        group.ids.add(uid)
+        return group.ids
+    return None
+
+
+def _weight_aliases(row):
+    # Neither source ID has priority. A matching alias identifies a reason
+    # to review, never authority to replace. Never join across devices or times.
     if not row["source_name"] or not row["start_utc"]:
-        return None
-    scope = [row["source_name"], row["device"], row["start_utc"], row["end_utc"]]
-    if sync:
-        return stable_fingerprint([*scope, sync])
-    # A free-form XML id is not necessarily a durable UUID. Require the
-    # preserved source attribute to corroborate the indexed identifier.
+        return
+    scope = row["source_name"], row["device"], row["start_utc"], row["end_utc"]
+    if sync := _entries(row).get("HKMetadataKeySyncIdentifier"):
+        yield *scope, "sync", sync
+    # A free-form XML id is not necessarily a durable UUID.
     try:
-        meta = json.loads(row["metadata_json"] or "{}")
-        raw = meta.get("uuid")
-        if not raw or raw != row["source_record_id"]:
-            return None
-        identifier = UUID(raw)
+        raw = json.loads(row["metadata_json"] or "{}").get("uuid")
+        if raw and raw == row["source_record_id"] and (identifier := UUID(raw)).int:
+            yield *scope, "uuid", identifier.hex
     except (AttributeError, ValueError, TypeError):
-        return None
-    return stable_fingerprint([*scope, "uuid", identifier.hex]) if identifier.int else None
+        return
+
+
+def _weight_groups(rows):
+    index, records = {}, []
+    for row in rows:
+        index_aliases(index, _weight_aliases(row), len(records))
+        records.append(row)
+    for group in dict.fromkeys(index.values()):
+        # An archived rejection may be the only link between partial IDs.
+        # It is evidence for grouping, never a selectable measurement.
+        current = [records[i] for i in sorted(group.ids) if records[i]["record_status"] != "superseded"]
+        if current:
+            yield current
 
 
 def uuid_weight_collisions(conn):
-    """Read-only impact list, also used by the migration from revision 12."""
-    groups = defaultdict(list)
-    for row in conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
-            AND canonical_type='body_mass_kg' AND record_status='active'
-            AND source_record_id IS NOT NULL ORDER BY id"""):
-        if not _entries(row).get("HKMetadataKeySyncIdentifier") and (key := _review_key(row)):
-            groups[key].append(row)
+    """Unreviewed current groups, including legacy rows missing either alias."""
     independent = [
         set(json.loads(r[0]))
         for r in conn.execute(
             "SELECT members_json FROM apple_weight_decision WHERE selection='independent'"
         )
     ]
-    for rows in groups.values():
-        if len(rows) > 1 and not any({r["fingerprint"] for r in rows} <= s for s in independent):
-            yield [r["id"] for r in rows]
+    rows = conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
+            AND canonical_type='body_mass_kg' AND record_status IN ('active','pending_review','superseded')
+            ORDER BY id""")
+    for group in _weight_groups(rows):
+        if len(group) < 2:
+            continue
+        members = {row["fingerprint"] for row in group}
+        active = [row["id"] for row in group if row["record_status"] == "active"]
+        if active and not any(members <= saved for saved in independent):
+            yield active
+
+
+def migrate_weight_aliases(conn):
+    """Append pending revisions without editing earlier facts or prior decisions."""
+    ids = [uid for group in uuid_weight_collisions(conn) for uid in group]
+    if ids:
+        apply_weight_status(conn, (
+            ("pending_review", row[0]) for row in conn.execute(
+                "SELECT fingerprint FROM health_sample WHERE id IN (SELECT value FROM json_each(?))",
+                (json.dumps(ids),))
+        ), pending=False)
 
 
 def semantic_metadata(meta):
@@ -114,7 +162,6 @@ def _weight_identity(row):
 
 
 def insert_apple_weight(repo, batch_id, data):
-    key = _review_key(data)
     if not repo.conn.in_transaction:
         repo.conn.begin_write()
     rows = repo.rows(
@@ -125,17 +172,15 @@ def insert_apple_weight(repo, batch_id, data):
     identity = _weight_identity(data)
     if any(_weight_identity(row) == identity for row in rows):
         return False
-    if not key:
+    if not any(_weight_aliases(data)):
         return repo.insert_sample(batch_id, data)
-    peers = [
-        row
-        for row in repo.rows(
-            """SELECT * FROM health_sample WHERE source_kind='apple_zip' AND canonical_type='body_mass_kg'
-           AND start_utc=? AND record_status IN ('active','pending_review')""",
-            (data["start_utc"],),
-        )
-        if _review_key(row) == key
-    ]
+    rows = repo.rows(
+        """SELECT * FROM health_sample WHERE source_kind='apple_zip' AND canonical_type='body_mass_kg'
+           AND start_utc=? AND record_status IN ('active','pending_review','superseded')""",
+        (data["start_utc"],),
+    )
+    # The incoming pair can bridge two previously separate partial records.
+    peers = next(group[1:] for group in _weight_groups([data, *rows]) if group[0] is data)
     if not peers:
         return repo.insert_sample(batch_id, data)
     repo.conn.execute("SAVEPOINT apple_measurement")
@@ -155,23 +200,21 @@ def insert_apple_weight(repo, batch_id, data):
 
 def pending_weights(repo):
     """Tokens cover the exact records and their revisions, including competing writes."""
-    groups = defaultdict(list)
-    for row in repo.rows("""SELECT h.*, (SELECT max(revision_id) FROM source_revision
+    pending = repo.rows("""SELECT h.*, (SELECT max(revision_id) FROM source_revision
                        WHERE table_name='health_sample' AND record_id=h.id) AS revision
-                       FROM health_sample h WHERE record_status='pending_review'
+                       FROM health_sample h WHERE record_status IN ('pending_review','superseded')
+                       AND start_utc IN (SELECT start_utc FROM health_sample WHERE record_status='pending_review')
                        AND source_kind='apple_zip' AND canonical_type='body_mass_kg'
-                       ORDER BY start_utc DESC, fingerprint"""):
-        key = _review_key(row)
-        if key:
-            groups[key].append(dict(row))
+                       ORDER BY start_utc DESC, fingerprint""")
     output = []
-    for key, rows in groups.items():
-        token = stable_fingerprint([key, [(row["fingerprint"], row["revision"]) for row in rows]])
+    for rows in _weight_groups(map(dict, pending)):
+        token = stable_fingerprint([repo.workspace_uuid, repo.activation_id,
+                                    [(row["fingerprint"], row["revision"]) for row in rows]])
         output.append(
             {
                 "token": token,
                 "identity": "sync"
-                if _entries(rows[0]).get("HKMetadataKeySyncIdentifier")
+                if any(_entries(r).get("HKMetadataKeySyncIdentifier") for r in rows)
                 else "uuid",
                 "source": rows[0]["source_name"],
                 "measured": rows[0]["start_utc"],
@@ -382,17 +425,6 @@ def migrate_apple_history(conn):
                     WHERE record_status='pending_review'""")
     if conn.execute("SELECT 1 FROM schema_meta WHERE key='apple_history'").fetchone():
         return
-    groups = defaultdict(list)
-    for row in conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
-           AND canonical_type='body_mass_kg' AND record_status='active'"""):
-        key = _review_key(row)
-        if key:
-            groups[key].append((row["id"],))
-    for members in groups.values():
-        if len(members) > 1:
-            conn.executemany(
-                "UPDATE health_sample SET record_status='pending_review' WHERE id=?", members
-            )
     for table in ("workout_statistic", "workout_event"):
         conn.execute(f"CREATE INDEX IF NOT EXISTS {table}_by_parent ON {table}(workout_id)")
         # 4.23 did not store a batch ID on child rows. Retain excess exact
@@ -429,21 +461,15 @@ def migrate_apple_history(conn):
 
 def reconcile_pending_weights(conn, *, independent_only=False):
     """Repair only legacy pending collisions. Never undo an explicit independent choice."""
-    groups = defaultdict(list)
-    for row in conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
-           AND canonical_type='body_mass_kg' AND record_status='pending_review' ORDER BY id"""):
-        key = _review_key(row)
-        if key:
-            groups[key].append(row)
-    if not groups:
-        return
+    groups = _weight_groups(conn.execute("""SELECT * FROM health_sample WHERE source_kind='apple_zip'
+           AND canonical_type='body_mass_kg' AND record_status='pending_review' ORDER BY id"""))
     independent = [
         set(json.loads(row[0]))
         for row in conn.execute(
             "SELECT members_json FROM apple_weight_decision WHERE selection='independent' ORDER BY rowid DESC"
         )
     ]
-    for rows in groups.values():
+    for rows in groups:
         current = {row["fingerprint"] for row in rows}
         choice = next((saved for saved in independent if current & saved), None)
         if choice:

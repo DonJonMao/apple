@@ -8,7 +8,11 @@ neither arithmetic totals nor a change of weight creates a comparable edge.
 from collections import defaultdict
 from itertools import groupby, pairwise
 
-from healthzip.analytics.report_observations import exact_reserve, prior_work_unknown
+from healthzip.analytics.report_observations import (
+    actual_neighbors,
+    exact_reserve,
+    prior_work_unknown,
+)
 from healthzip.analytics.work_set_reading import known_changes
 from healthzip.science.contracts import instant
 
@@ -325,10 +329,7 @@ def _split_reason(visits, points):
         return ("。".join(gaps) or "组数不同") + "，分段核对。"
     for a, b in pairwise(visits):
         for left, right in zip(a, b, strict=True):
-            if (
-                right.get("previous_uncertain")
-                or right.get("previous_actual_ref", left["id"]) != left["id"]
-            ):
+            if not actual_neighbors(left, right):
                 return "中间存在其他记录或顺序待核。"
     return ""
 
@@ -724,4 +725,14 @@ def selected_work_progress(name, visits):
         ]
         for group in visits
     ]
-    return describe_task(points[0]["exercise_id"], name, aligned, marks)
+    task = describe_task(points[0]["exercise_id"], name, aligned, marks)
+    # Manual selection can display the two recorded loads without promoting
+    # a gap to a continuous comparison, a rep change, or a next step.
+    firsts = [v[0] for v in aligned]
+    if (task["kind"] == "separate" and len(aligned) == 2 and firsts[0]["load"] != firsts[1]["load"]
+            and all(p.get("load") is not None and p["condition"] == firsts[0]["condition"]
+                    and p["load_unit"] == firsts[0]["load_unit"] and p["load"] == group[0]["load"]
+                    for group in aligned for p in group)
+            and instant(firsts[0]["occurred_at"]) < instant(firsts[1]["occurred_at"])):
+        task.update(kind="recorded", title=f"{name} 负荷实记 {_load_span(firsts)}", next="")
+    return task

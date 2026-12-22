@@ -19,10 +19,11 @@ HISTORY_DATES = {"A": (17, 20), "B": (18, 21)}
 SLEEP_MINUTES = {"A": (450, 450), "B": (480, 500)}
 
 
-def seed_equipment_review(database, *, orders=("AB", "BA"), a=(8, 10), b=(), protocol_only=False, sleep_cases=None, corrected_a_reps=None):
+def seed_equipment_review(database, *, orders=("AB", "BA"), a=(8, 10), b=(), protocol_only=False, sleep_cases=None,
+                          corrected_a_reps=None, history_dates=HISTORY_DATES):
     """Persist original groups, sleep imports and unstarted templates for either ordering."""
     template_id, a_originals = seed_target_history(database, CUTOFF, [
-        (day - 22, 18, BENCH, 60, (value,)) for day, value in zip(HISTORY_DATES["A"], a)
+        (day - 22, 18, BENCH, 60, (value,)) for day, value in zip(history_dates["A"], a)
     ], plan=(BENCH,))
     clock = CUTOFF.replace(day=16, hour=12)
 
@@ -42,7 +43,7 @@ def seed_equipment_review(database, *, orders=("AB", "BA"), a=(8, 10), b=(), pro
             service.create_equipment("合成对照杠铃 B", "barbell", equipment_id=B_ID)
             b_item["condition"]["equipment_instance_id"] = B_ID
         items = {"A": a_item, "B": b_item}
-        for day, value in zip(HISTORY_DATES["B"], b):
+        for day, value in zip(history_dates["B"], b):
             at = CUTOFF.replace(day=day, hour=18)
             clock = at - timedelta(minutes=10)
             session = service.start_session("合成 B 原训练", started_at=clock.isoformat())

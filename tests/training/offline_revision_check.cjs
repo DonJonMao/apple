@@ -25,7 +25,7 @@ function recorder() {
          condition:{load_basis:basis},sets:[{set_uuid:'prior',revision:5,completion_state:'draft',offline_basis:'set'+copy}]}
       ],...patch});
     }
-    ({state,current,addInstance,addDraft,load,saveSet,acceptReceipt,discardRejectedSet,enqueue})
+    ({state,current,addInstance,addDraft,load,saveSet,acceptReceipt,discardRejectedSet,enqueue,deliveryStatus,closed,statusOf,measurement,isLocked,head,setKey,migrateDrafts,packet})
   `,context);
 }
 
@@ -154,4 +154,112 @@ test('a deleted session and its original draft are both recoverable without an e
   assert.throws(()=>r.saveSet(x,x.sets[0],{completion_state:'completed',reps:9}),/删除/);
   assert.equal(r.state.outbox.length,0);
   assert.equal(x.sets[0].local_draft.reps,'9');
+});
+
+test('observed closure takes effect even with local note and set drafts', () => {
+  for (const status of ['completed','aborted']) {
+    const r=recorder();
+    r.load(1);
+    const s=r.current(),x=s.exercises[0],row=x.sets[0];
+    row.local_draft={reps:'9'};
+    s.feedback_draft={notes:'离线备注'};
+    r.load(1,'external_total_kg','A',{revision:21,session_status:status,offline_basis:'after'});
+    assert.ok(r.closed(s));
+    assert.equal(s.status,status);
+    assert.equal(s.feedback_draft.notes,'离线备注');
+    assert.equal(row.local_draft.reps,'9');
+    assert.throws(()=>r.saveSet(x,row,{completion_state:'completed',reps:9}),/结束/);
+    assert.equal(r.state.outbox.length,0);
+  }
+});
+
+test('a single receipt cannot verify a whole session and a known dispute blocks finish', () => {
+  const r=recorder();
+  r.load(1);
+  const s=r.current();
+  r.enqueue('edit_set',{set_id:'prior',base_revision:5});
+  r.acceptReceipt(r.state.outbox[0],{status:'applied',result:{set_uuid:'prior',revision:6,offline_basis:'new'}});
+  assert.doesNotMatch(r.deliveryStatus(s),/已同步/);
+  r.load(1,'external_total_kg','A',{pending_conflicts:true});
+  assert.ok(r.isLocked(s));
+  assert.match(r.deliveryStatus(s),/核对/);
+  r.load(1);
+  assert.ok(!r.isLocked(s));
+  assert.match(r.deliveryStatus(s),/已同步/);
+});
+
+test('old and new queues bind repeated delete/undo to one row across conflict resolution', () => {
+  for (const legacy of [true,false]) {
+    const r=recorder();
+    r.load(1);
+    const row=r.current().exercises[0].sets[0];
+    for(let i=0;i<2;i++){
+      row.delete_event_id=r.enqueue('delete_set',{set_id:'prior',base_revision:5+2*i});
+      r.enqueue('undo_event',{original_event_id:row.delete_event_id,base_revision:6+2*i});
+    }
+    r.enqueue('edit_set',{set_id:'second',base_revision:1});
+    const [first,undo,again,undoAgain,sibling]=r.state.outbox;
+    const original=JSON.stringify(r.state.outbox.map(r.packet));
+    if(legacy)for(const e of r.state.outbox)delete e.review_set;
+    r.migrateDrafts();
+    assert.equal(JSON.stringify(r.state.outbox.map(r.packet)),original);
+    first.delivery='conflicted';
+    r.state.conflicts.push({event_id:first.event_id,conflict_id:'c',current:{set_uuid:'prior'}});
+    assert.ok(r.head(sibling));
+    const decision={operation:'resolve_conflict',event_id:'d',session_key:'s',arguments:{conflict_id:'c'}};
+    r.state.outbox.unshift(decision);
+    r.acceptReceipt(decision,{status:'applied',result:{revision:6},authoritative:{set_uuid:'prior',revision:6,offline_basis:'fresh'}});
+    assert.ok([undo,again,undoAgain].every(e=>e.delivery==='review'&&r.setKey(e)==='prior'));
+    assert.ok(r.head(sibling));
+    assert.equal(sibling.delivery,undefined);
+  }
+});
+
+test('a rejected offline end keeps its original request and never claims desktop completion', () => {
+  const r=recorder();
+  r.load(1);
+  const s=r.current();
+  r.enqueue('end_session',{session_id:'s',base_revision:20,notes:'手机备注'});
+  s.status='completed';
+  const pending=r.state.outbox[0],original=JSON.stringify(r.packet(pending));
+  r.acceptReceipt(pending,{status:'failed',error:'需核对'});
+  assert.equal(r.statusOf(s),'ending');
+  for(const pending_conflicts of [true,false]){
+    r.load(1,'external_total_kg','A',{pending_conflicts});
+    assert.equal(r.statusOf(s),'in_progress');
+    assert.equal(s.status,'in_progress');
+    assert.ok(r.closed(s));
+    assert.doesNotMatch(r.deliveryStatus(s),/已同步/);
+    assert.equal(JSON.stringify(r.packet(pending)),original);
+  }
+});
+
+test('feedback drafts never inherit another scale, collection time, duration protocol or unproven context', () => {
+  for(const patch of [
+    {session_rpe:14,session_rpe_scale:'borg6_20',duration_seconds:600,duration_protocol:'watch'},
+    {session_rpe_collected_at:'2026-12-20T08:00:00Z',duration_seconds:600},
+    null,
+  ]){
+    const r=recorder();
+    r.load(1);
+    const s=r.current();
+    s.feedback_draft={session_rpe:'8',minutes:'55',notes:'保留备注'};
+    if(patch)s.draft_basis={session_rpe:r.measurement(s,'session_rpe'),minutes:r.measurement(s,'minutes')};
+    r.load(1,'external_total_kg','A',{revision:21,session_status:'completed',offline_basis:'after',...patch});
+    assert.deepEqual({...s.feedback_draft},{notes:'保留备注'});
+    assert.deepEqual(Array.from(s.held_feedback,d=>d.value),['8','55']);
+    assert.equal(s.session_rpe,patch?.session_rpe);
+    assert.equal(s.duration_seconds,patch?.duration_seconds);
+  }
+});
+
+test('an unchanged scale, clock and source retain the corresponding numerical drafts', () => {
+  const r=recorder();
+  r.load(1);
+  const s=r.current();
+  s.feedback_draft={session_rpe:'8',minutes:'55'};
+  s.draft_basis={session_rpe:r.measurement(s,'session_rpe'),minutes:r.measurement(s,'minutes')};
+  r.load(1,'external_total_kg','A',{session_status:'completed',revision:21,offline_basis:'after'});
+  assert.deepEqual({...s.feedback_draft},{session_rpe:'8',minutes:'55'});
+  assert.equal(s.held_feedback,undefined);
 });

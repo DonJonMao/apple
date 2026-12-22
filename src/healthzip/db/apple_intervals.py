@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from dataclasses import dataclass, field
 
-from healthzip.db.apple_history import _entries, refresh_statistics, sync_number
+from healthzip.db.apple_history import _entries, index_aliases, refresh_statistics, sync_number
 from healthzip.db.apple_measurements import compatible, fields, identity_groups, trusted_id
 from healthzip.db.apple_workouts import project_aliases, workout_identity
 from healthzip.db.source_writes import set_apple_interval_status
@@ -22,32 +21,6 @@ def _aliases(row):
     for kind, value in (("uuid", uuid), ("sync", sync)):
         if value:
             yield row["source_name"], row["activity_type"], kind, value
-
-
-@dataclass(eq=False)
-class _Group:
-    aliases: set = field(default_factory=set)
-    ids: set = field(default_factory=set)
-
-
-def _track(index, row, uid):
-    """Share one membership set across every alias, including bridges between older exports."""
-    group = None
-    for key in _aliases(row):
-        if group is None:
-            group = index.get(key) or _Group()
-        elif key in index and index[key] is not group:
-            other = index[key]
-            group.aliases.update(other.aliases)
-            group.ids.update(other.ids)
-            for alias in other.aliases:
-                index[alias] = group
-        group.aliases.add(key)
-        index[key] = group
-    if group:
-        group.ids.add(uid)
-        return group.ids
-    return None
 
 
 def _version(row):
@@ -115,15 +88,23 @@ def _identities(rows):
             else:
                 yield revisions, "ambiguous_workout_device"
     for members in devices.values():
-        # The same UUID with contrary sync IDs on changed intervals is
-        # insufficient to establish either separate workouts or a correction.
-        pairs = [trusted_id(r) for r in members]
-        if (all(pairs) and len({r["logical_key"] for r in members}) > 1
-                and len({p[0] for p in pairs if p[0]}) == 1
-                and len({p[1] for p in pairs if p[1]}) > 1):
-            yield members, "workout_interval_conflict"
-        else:
-            yield from identity_groups(members)
+        # Resolve partial identifiers against all candidates first. A shared
+        # sync ID can link unrelated UUIDs in the lookup index, but cannot
+        # remove a contradiction on another UUID.
+        by_uuid = defaultdict(list)
+        for group, conflict in identity_groups(members):
+            pair = _group_identity(group)
+            if pair and pair[0]:
+                by_uuid[pair[0]].append((group, conflict))
+            else:
+                yield group, conflict
+        for groups in by_uuid.values():
+            rows = [r for group, _ in groups for r in group]
+            if (len({r["logical_key"] for r in rows}) > 1
+                    and len({sync for r in rows if (sync := trusted_id(r)[1])}) > 1):
+                yield rows, "workout_interval_conflict"
+            else:
+                yield from groups
 
 
 def _interval(row):
@@ -175,7 +156,7 @@ def _unverified(row):
 def _components(rows):
     index, by_id = {}, {}
     for row in rows:
-        if row["record_status"] != "deleted" and _track(index, row, row["id"]):
+        if row["record_status"] != "deleted" and index_aliases(index, _aliases(row), row["id"]):
             by_id[row["id"]] = row
     for group in dict.fromkeys(index.values()):
         if len(group.ids) > 1:
@@ -189,14 +170,14 @@ class IntervalIndex:
         self.by_source = {}
         for row in conn.execute("""SELECT * FROM workout WHERE source_kind='apple_zip'
                 AND record_status!='deleted'"""):
-            _track(self.by_source, row, row["id"])
+            index_aliases(self.by_source, _aliases(row), row["id"])
 
     def reconcile(self, repo, data, workout_id, inserted):
         if not workout_id:
             return
         if not inserted:
             data = repo.one("SELECT * FROM workout WHERE id=?", (workout_id,))
-        ids = _track(self.by_source, data, workout_id)
+        ids = index_aliases(self.by_source, _aliases(data), workout_id)
         if not ids or len(ids) == 1:
             return
         rows = repo.rows("SELECT * FROM workout WHERE id IN (SELECT value FROM json_each(?))",
@@ -220,13 +201,25 @@ class IntervalIndex:
         return result
 
 
-def visible_intervals(rows, conn, *, include_pending=False):
+def _project(rows, *, include_pending=False, reviews=None):
     """Classify visible source facts before display filters or calendar boundaries."""
     pending, replaced, confirmed = {}, set(), {}
     for component in _components(rows):
-        for group, winner, reason in _decisions(component):
+        decisions = list(_decisions(component))
+        for group, winner, reason in decisions:
             if winner is None:
                 pending.update((r["id"], reason) for r in group)
+                if reviews is not None:
+                    ambiguous = reason in ("ambiguous_workout_device", "ambiguous_workout_identifier")
+                    if ambiguous:
+                        candidates = {uid: _group_identity(g) for g, uid, _ in decisions if uid is not None}
+                        pair = _group_identity(group)
+                        devices = {device for p in group if (device := _device(p))}
+                        choices = [r["id"] for r in component if compatible(candidates.get(r["id"]), pair)
+                                   and (not devices or not _device(r) or devices == {_device(r)})]
+                    else:
+                        choices = [r["id"] for r in group if not _unverified(r)]
+                    reviews.append((reason, component, group, choices, component if ambiguous else group))
             else:
                 target = next(r for r in group if r["id"] == winner)
                 peers = [r for r in group if _interval(r) == _interval(target) and not _unverified(r)]
@@ -255,38 +248,47 @@ def visible_intervals(rows, conn, *, include_pending=False):
         # source-scoped records with the same ID; differing providers may also
         # have exported one exercise with different IDs.
         ids = {trusted_id(r) if r.get("source_kind") == "apple_zip" else None for r in peers}
-        if len(ids) != 1 or None in ids:
-            pending.update((r["id"], "suspected_duplicate_workout") for r in peers)
+        if len(ids) == 1 and None not in ids:
+            continue
+        scope = sorted(r["id"] for r in peers)
+        choices = [*scope, "independent"]
+        # A decision applies only to this exact collection of visible workouts.
+        # It never retires a source, its children, or an older interval decision.
+        proofs = [_evidence(r).get("overlap_decision") for r in peers]
+        decision = proofs[0]
+        if (decision and all(p == decision for p in proofs)
+                and decision["scope"] == scope and decision["choice"] in choices):
+            if decision["choice"] != "independent":
+                replaced.update(uid for uid in scope if uid != decision["choice"])
+        else:
+            reason = "suspected_duplicate_workout"
+            pending.update((r["id"], reason) for r in peers)
+            if reviews is not None:
+                members = {uid for r in peers for uid, _ in r.get("review_members", [(r["id"], None)])}
+                component = [r for r in rows if r["id"] in members]
+                reviews.append((reason, component, peers, choices, peers))
     return [dict(r, count_exclusion_reason=pending[r["id"]]) if r["id"] in pending else r
-            for r in visible if include_pending or r["id"] not in pending]
+            for r in visible if r["id"] not in replaced and (include_pending or r["id"] not in pending)]
+
+
+def visible_intervals(rows, conn, *, include_pending=False):
+    return _project(rows, include_pending=include_pending)
 
 
 def interval_reviews(conn):
-    rows = conn.execute("""SELECT w.*, (SELECT max(revision_id) FROM source_revision
+    rows = [dict(r) for r in conn.execute("""SELECT w.*, (SELECT max(revision_id) FROM source_revision
         WHERE table_name='workout' AND record_id=w.id) AS revision
-        FROM workout w WHERE source_kind='apple_zip' AND record_status!='deleted' ORDER BY w.id""")
-    for component in _components(rows):
-        decisions = list(_decisions(component))
-        confirmed = {winner: _group_identity(group) for group, winner, _ in decisions if winner is not None}
-        for group, winner, reason in decisions:
-            if winner is not None:
-                continue
-            ambiguous = reason in ("ambiguous_workout_device", "ambiguous_workout_identifier")
-            if ambiguous:
-                pair = _group_identity(group)
-                devices = {device for p in group if (device := _device(p))}
-                choices = [r for r in component if compatible(confirmed.get(r["id"]), pair)
-                           and (not devices or not _device(r) or devices == {_device(r)})]
-            else:
-                choices = [r for r in group if not _unverified(r)]
-            revisions = [(r["id"], r["revision"], r["fingerprint"]) for r in component]
-            children = [tuple(r) for table in ("workout_event", "workout_statistic")
-                        for row in component for r in conn.execute(f"""SELECT ?,c.id,
-                          (SELECT max(revision_id) FROM source_revision WHERE table_name=? AND record_id=c.id)
-                          FROM {table} c WHERE workout_id=? ORDER BY c.id""", (table, table, row["id"]))]
-            yield {"reason": reason, "members": revisions, "children": children,
-                   "choices": [r["id"] for r in choices], "pending": [r["id"] for r in group],
-                   "rows": [dict(r) for r in (component if ambiguous else group)]}
+        FROM workout w WHERE record_status!='deleted' ORDER BY w.id""")]
+    reviews = []
+    _project(rows, reviews=reviews)
+    for reason, component, group, choices, display in reviews:
+        revisions = [(r["id"], r["revision"], r["fingerprint"]) for r in component]
+        children = [tuple(r) for table in ("workout_event", "workout_statistic")
+                    for row in component for r in conn.execute(f"""SELECT ?,c.id,
+                      (SELECT max(revision_id) FROM source_revision WHERE table_name=? AND record_id=c.id)
+                      FROM {table} c WHERE workout_id=? ORDER BY c.id""", (table, table, row["id"]))]
+        yield {"reason": reason, "members": revisions, "children": children,
+               "choices": choices, "pending": [r["id"] for r in group], "rows": display}
 
 
 def pending_intervals(repo):
@@ -302,6 +304,12 @@ def resolve_interval(repo, token, choice):
             raise ValueError("stale_workout_interval")
         decision = {"members": review["members"], "scope": review["pending"],
                     "choice": choice, "children": review["children"]}
+        if review["reason"] == "suspected_duplicate_workout":
+            decision["scope"] = sorted(review["pending"])
+            decision["kind"] = "cross_source"
+            for row in review["rows"]:
+                set_apple_interval_status(conn, row, row["record_status"], decision=decision)
+            return
         for row in review["rows"]:
             if row["id"] in review["pending"]:
                 status = "active" if row["id"] == choice else "superseded"

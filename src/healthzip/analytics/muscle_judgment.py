@@ -262,7 +262,12 @@ def _apply_context(rows, sleep, context=(), body_revisions=None, body_series=())
                 row["physiology"].append({**observed, "personal_reference": reference_cache[key]})
 
 
-def _rows(series, scope, event_bindings=None):
+def _rows(series, scope, event_bindings, inventory):
+    """Bind the cutoff-visible sequence once, before plan or muscle selection."""
+    from healthzip.training.positions import with_work_positions
+
+    from .weekly_observations import bind_neighbors
+
     zone = ZoneInfo(scope["timezone"])
     day_zero = instant(scope["cutoff_time"]).astimezone(zone).date()
     lower, upper = (instant(scope[key]) for key in ("background_start", "observed_end"))
@@ -279,6 +284,7 @@ def _rows(series, scope, event_bindings=None):
                 if current["comparison_eligible"] or not item["comparison_eligible"]:
                     continue
             points[item["id"]] = item
+    bind_neighbors(points, with_work_positions(inventory), end=scope["observed_end"])
     return points
 
 
@@ -532,6 +538,9 @@ def _case(meta, scope, rows, plan, declarations, *, body=(), priority_missing=Fa
             "planned_load", "planned_load_unit", "planned_load_basis", "interrupted_by_missing_slot",
             "retrospective_sleep", "unclassified_sleep", "planned_work_sets", "rest_planned", "rest_inferred",
             "stop_reason", "previous_actual_ref", "previous_actual_time", "previous_uncertain")
+    else:
+        fingerprint_fields += ("previous_actual_ref", "previous_actual_time", "previous_uncertain",
+                               "interrupted_by_missing_slot")
     if any("exposure_exclusion" in row for row in rows):
         fingerprint_fields += ("exposure_exclusion",)
     case = {"version": VERSION, "target_id": meta["target_id"], "target_label": meta["label_zh"], "scope": scope,
@@ -648,12 +657,7 @@ def prepare_report_inputs(multi, *, include_ordinary=True):
     lookup = scope
     if scope["kind"] == "week" and history.get("start"):
         lookup = {**scope, "background_start": history["start"]}
-    rows = _rows(history["strength"], lookup, refs)
-    if scope["kind"] in {"week", "month"}:
-        from .training_performance import with_work_positions
-        from .weekly_observations import bind_neighbors
-
-        bind_neighbors(rows, with_work_positions(multi.get("raw_training_records", ())), end=scope["observed_end"])
+    rows = _rows(history["strength"], lookup, refs, multi.get("raw_training_records", ()))
     if scope["kind"] == "week":
         # A distant predecessor is needed only for an actual this week. Do
         # not add an unrelated late import to another target's model input.
@@ -732,15 +736,33 @@ def _session_body(body, *, cutoff_time=None, timezone_name="Asia/Shanghai"):
     return result
 
 
+def session_observations(series, history, cutoff_time, timezone_name, *, start=None):
+    """Use the same original set identities and chronology as calendar reports."""
+    scope = _scope("pretraining", cutoff_time, timezone_name, None, None, cutoff_time)
+    if start is not None:
+        scope["background_start"] = start.isoformat()
+    bindings = {str(row["set_uuid"]): {"source_event_id": row.get("source_training_event_id"),
+                "available_at": row.get("available_at"), "revision": row.get("revision")} for row in history}
+    points = _rows(series, scope, bindings, history)
+    for point in points.values():
+        # End-only quick entries preserve their original session layout in
+        # reports. A plan cannot confirm execution order at an unknown onset.
+        if not point.get("set_started_at"):
+            point["exercise_position"] = None
+    return points
+
+
 def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_instance,
                               exposure=None, sleep=None, body=None, session_goals=None, history=(),
-                              corrections=None):
+                              corrections=None, observations=None):
     """Use only today's chosen targets and the already prepared per-instance history."""
     scope = _scope("pretraining", cutoff_time, timezone_name, None, None, cutoff_time)
     meta = _target_metadata()
     approved = _approved_membership((exposure or {}).get("parent_set_observations", ()), applicable_now=True)
-    event_bindings = {str(row["set_uuid"]): {"source_event_id": row.get("source_training_event_id"),
-                      "available_at": row.get("available_at"), "revision": row.get("revision")} for row in history}
+    if observations is None:
+        observations = session_observations(
+            (track for tracks in series_by_instance.values() for track in tracks), history, cutoff_time, timezone_name)
+    earliest = instant(scope["background_start"])
     by_target, plans, declarations = defaultdict(dict), defaultdict(dict), defaultdict(list)
     correction_by_target = defaultdict(dict)
     corrections = corrections or {}
@@ -749,7 +771,16 @@ def prepare_session_judgments(*, cutoff_time, timezone_name, actions, series_by_
         selected = goals.get("muscle_target_ids", ())
         state = goals.get("outcome_selection") or {}
         declaration = _declared({**state, "outcome_options": goals.get("outcome_options", ())}, goals.get("muscle_scope"))
-        original = _rows(series_by_instance.get(action["instance_id"], ()), scope, event_bindings)
+        original = {}
+        for track in series_by_instance.get(action["instance_id"], ()):
+            for point in track["points"]:
+                key = str(point.get("record_id") or point["record_refs"][0])
+                row = observations.get(key)
+                if row is None or instant(row["occurred_at"]) < earliest:
+                    continue
+                limits = sorted(set(row["limitations"]).union(point.get("comparison_limitations", ())))
+                original[key] = {**row, "limitations": limits,
+                                 "comparison_eligible": row["comparison_eligible"] and point["comparison_eligible"]}
         existing_targets = {target for key, point in original.items() if point["comparison_eligible"]
                             for target in approved.get(key, {})}
         for target in selected or (sorted(existing_targets) if not goals.get("possible_muscle_target_ids") else ()):

@@ -26,7 +26,7 @@ SCHEMA = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
 CURRENT_SCHEMA_VERSION = 5
 # Bump for any additive migration, including changes below schema version 5.
 # This marker is committed only after the complete migration succeeds.
-REPOSITORY_MIGRATION_REVISION = 17
+REPOSITORY_MIGRATION_REVISION = 18
 
 
 def _json(value: Any) -> str:
@@ -70,7 +70,7 @@ class Repository:
                     binding.verify(self.conn)
                 self.workspace_uuid, self.activation_id = meta["workspace_uuid"], meta["activation_id"]
             elif binding and binding.state:
-                # Only the immediately preceding managed schema has the same
+                # Prior managed schemas with the same binding retain their
                 # activation/watermark proof. Earlier backups require activation.
                 binding.upgrading = True
                 binding.verify(self.conn)
@@ -114,7 +114,10 @@ class Repository:
                     # BEGIN IMMEDIATE pins the committed source during backup.
                     backup_database(self.path, binding.selector.parent / f"upgrade-{uuid4()}.sqlite3")
                 self._migrate_schema()
+                from .apple_history import migrate_weight_aliases
+
                 revision17.migrate(self.conn)
+                migrate_weight_aliases(self.conn)
                 if _switch and _switch["source"] is None:
                     # First durable commit of a newly created database proves
                     # which interrupted activation is allowed to finish it.
@@ -183,8 +186,10 @@ class Repository:
         if existing and int(existing[0]) > CURRENT_SCHEMA_VERSION:
             raise ValueError("database_schema_newer_than_application")
         prior = self.conn.execute("SELECT value FROM schema_meta WHERE key='repository_migration_revision'").fetchone()
-        if prior and prior[0] in {"15", "16"} and existing and int(existing[0]) == CURRENT_SCHEMA_VERSION:
+        if prior and prior[0] in {"15", "16", "17"} and existing and int(existing[0]) == CURRENT_SCHEMA_VERSION:
             check_publication_schema(self.conn)
+            if prior[0] == "17":
+                revision17.verify(self.conn)
             if prior[0] == "15":
                 revision16.migrate(self.conn)
             return
@@ -813,8 +818,15 @@ class Repository:
         """Legacy exchange cannot create a versioned child or change its owner."""
         if not self.conn.in_transaction:
             raise ValueError("legacy_exchange_requires_transaction")
-        if session_id is not None and self._legacy_session(session_id) is None:
-            raise ValueError("legacy_session_missing")
+        if session_id is not None:
+            parent = self._legacy_session(session_id)
+            if not parent:
+                raise ValueError("legacy_session_missing")
+            if (values.get("set_date") or parent["session_date"]) != parent["session_date"]:
+                raise ValueError("旧格式场次与原组日期不同，请先核对原库")
+            if parent["deleted_at"] and not values.get("deleted_at"):
+                raise ValueError("已删除的旧场次不能接收可见组")
+            values = {**values, "set_date": parent["session_date"]}
         if (values.get("session_id") != session_id or values.get("user_id") != "local"
                 or values.get("set_uuid") is not None or values.get("session_exercise_id") is not None
                 or not values.get("fingerprint")):
@@ -841,15 +853,18 @@ class Repository:
         source: str = "manual",
         notes: str = "",
         fingerprint: Optional[str] = None,
+        imported_deleted_at: Optional[str] = None,
         commit: bool = True,
     ) -> tuple[int, bool]:
+        if imported_deleted_at is not None and (not fingerprint or not imported_deleted_at):
+            raise ValueError("旧场次删除记录缺少来源指纹或时间")
         fingerprint = fingerprint or stable_fingerprint(
             [session_date, started_at or "", name.strip(), source.strip(), notes.strip()]
         )
         before = self.conn.total_changes
         self.conn.execute(
-            "INSERT OR IGNORE INTO strength_session(fingerprint,session_date,started_at,name,source,notes) "
-            "VALUES(?,?,?,?,?,?)",
+            "INSERT OR IGNORE INTO strength_session(fingerprint,session_date,started_at,name,source,notes,deleted_at) "
+            "VALUES(?,?,?,?,?,?,?)",
             (
                 fingerprint,
                 session_date,
@@ -857,6 +872,7 @@ class Repository:
                 name.strip(),
                 source.strip(),
                 notes.strip(),
+                imported_deleted_at,
             ),
         )
         row = self.conn.execute(
@@ -865,8 +881,8 @@ class Repository:
         if row is None:
             raise RuntimeError("strength session was not created")
         legacy = self._legacy_session(row[0])
-        if legacy["deleted_at"]:
-            raise ValueError("旧场次已删除，请先核对恢复")
+        if legacy["deleted_at"] != imported_deleted_at:
+            raise ValueError("旧场次删除状态不一致，请先核对恢复")
         inserted = self.conn.total_changes > before
         revision16.legacy_identity(self.conn, "session", fingerprint, row[0])
         if not inserted:

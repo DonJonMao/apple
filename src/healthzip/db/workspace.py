@@ -158,7 +158,7 @@ def _verify(conn, state, *, upgrading=False):
     meta = dict(conn.execute("SELECT key,value FROM schema_meta WHERE key IN "
                              "('activation_id','workspace_uuid','repository_migration_revision')"))
     if (meta.get("repository_migration_revision") != str(REPOSITORY_MIGRATION_REVISION)
-            and not (upgrading and meta.get("repository_migration_revision") == "16")
+            and not (upgrading and meta.get("repository_migration_revision") in {"16", "17"})
             or any(meta.get(k) != state[k] for k in ("workspace_uuid", "activation_id"))):
         raise WorkspaceError("主库身份或修订变化，请重新核对")
     _verify_marker(conn, state["watermark"])

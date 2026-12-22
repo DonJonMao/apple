@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.analysis_settings import DEFAULT_BASELINE_DAYS
 from healthzip.normalize import parse_apple_datetime, quantity_value
+from healthzip.training.semantics import SESSION_SCALES
 
 from .contracts import Window, canonical_hash, finite, instant, result, select_as_of
 
@@ -484,6 +485,72 @@ def physiology_comparison(rows, canonical, window, *, previous=None, baseline_da
     return output
 
 
+def session_loads(sessions, window: Window):
+    """Resolve whole-session observations once, including any duration conflict."""
+    cutoff, start, end = map(instant, (window.cutoff_time, window.start, window.end))
+    for session in sessions:
+        sid = session.get("session_id", session.get("id"))
+        if not sid or session.get("deleted_at"):
+            continue
+        try:
+            a, b = instant(session["started_at"]), instant(session["ended_at"])
+            available = instant(session["available_at"])
+        except (ValueError, KeyError):
+            continue
+        if b > cutoff or available > cutoff or b <= start or a >= end or b < a:
+            continue
+        pauses = [(max(a, instant(p["start"])), min(b, instant(p["end"]))) for p in session.get("pauses", [])]
+        protocol = session.get("duration_protocol")
+        explicit = finite(session.get("duration_seconds"))
+        elapsed_seconds = (b - a).total_seconds()
+        pause_seconds = seconds(pauses)
+        duration_reasons = []
+        if protocol == "user_elapsed_including_rest" and explicit is not None:
+            duration = explicit / 60
+            duration_source = "user_reported"
+        elif protocol in {"elapsed_including_set_rest", "elapsed_minus_pauses", "event_elapsed_including_rest"}:
+            expected = elapsed_seconds - pause_seconds if protocol == "elapsed_minus_pauses" else elapsed_seconds
+            duration = expected / 60
+            duration_source = "event_timestamps_and_union_pauses" if protocol == "elapsed_minus_pauses" else "event_elapsed"
+            if explicit is not None and explicit != expected:
+                duration = None
+                duration_reasons.append("manual_and_event_duration_conflict")
+        else:
+            duration = None
+            duration_source = "unknown_protocol"
+        scale = session.get("session_rpe_scale")
+        rating_protocol = session.get("srpe_protocol", scale)
+        # The offline research input may declare a whole-session 0–10
+        # protocol instead of storing a scale. Missing metadata grants no AU.
+        research = scale is None and rating_protocol in {
+            "explicit_whole_session_v1", "declared_0_10_whole_session", "declared_whole_session_0_10"
+        }
+        bounds = SESSION_SCALES.get(scale, (0, 10) if research else None)
+        srpe = finite(session.get("session_rpe")) if rating_protocol else None
+        if srpe is not None and (bounds is None or not bounds[0] <= srpe <= bounds[1]):
+            srpe = None
+        compatible = research or scale in {"cr10", "Foster_modified_CR10"}
+        if srpe is not None and not compatible:
+            duration_reasons.append("recorded_RPE_scale_not_session_CR10_load")
+        collected = session.get("srpe_collected_at", session.get("session_rpe_collected_at"))
+        delay = (instant(collected) - b).total_seconds() / 60 if collected else None
+        if collected and instant(collected) > cutoff:
+            srpe = None
+            delay = None
+            duration_reasons.append("session_rating_after_cutoff")
+        if session.get("conflicted"):
+            srpe = duration = delay = None
+            duration_reasons.append("unresolved_session_conflict")
+        yield {"session_id": sid, "session_rpe": srpe,
+               "duration_minutes": duration, "duration_source": duration_source,
+               "observed_elapsed_minutes": elapsed_seconds / 60, "union_pause_minutes": pause_seconds / 60,
+               "user_duration_seconds": explicit, "reason_codes": duration_reasons,
+               "actual_collection_delay_minutes": delay,
+               "recorded_scale": scale, "recorded_scale_range": list(bounds) if bounds else None,
+               "srpe_protocol": rating_protocol, "duration_protocol": protocol,
+               "AU": srpe * duration if compatible and srpe is not None and duration is not None else None}
+
+
 def state_metric(metric_id: str, rows: list[dict], window: Window, context: dict) -> dict:
     def emit(value=None, status="valid", **extra):
         return result(metric_id, window, value, data_status=status, **{"records": rows, **extra})
@@ -693,59 +760,7 @@ def state_metric(metric_id: str, rows: list[dict], window: Window, context: dict
                     records=[r for r in rows if r.get(field) is not None],
                     reasons=["ordinal_observations_not_combined_recovery_score"])
     if metric_id.startswith("LOAD-"):
-        sessions = context.get("sessions", [])
-        values = []
-        for session in sessions:
-            if not session.get("session_id"):
-                continue
-            try:
-                a, b = instant(session["started_at"]), instant(session["ended_at"])
-                available = instant(session["available_at"])
-                if b > instant(window.cutoff_time) or available > instant(window.cutoff_time) \
-                        or b <= instant(window.start) or a >= instant(window.end):
-                    continue
-            except (ValueError, KeyError):
-                continue
-            pauses = [(max(a, instant(p["start"])), min(b, instant(p["end"]))) for p in session.get("pauses", [])]
-            protocol = session.get("duration_protocol")
-            explicit = finite(session.get("duration_seconds"))
-            elapsed_seconds = (b - a).total_seconds()
-            pause_seconds = seconds(pauses)
-            duration_reasons = []
-            if protocol == "user_elapsed_including_rest" and explicit is not None:
-                duration = explicit / 60
-                duration_source = "user_reported"
-            elif protocol in {"elapsed_including_set_rest", "elapsed_minus_pauses", "event_elapsed_including_rest"}:
-                expected = elapsed_seconds - pause_seconds if protocol == "elapsed_minus_pauses" else elapsed_seconds
-                duration = expected / 60
-                duration_source = "event_timestamps_and_union_pauses" if protocol == "elapsed_minus_pauses" else "event_elapsed"
-                if explicit is not None and explicit != expected:
-                    duration = None
-                    duration_reasons.append("manual_and_event_duration_conflict")
-            else:
-                duration = None
-                duration_source = "unknown_protocol"
-            srpe = finite(session.get("session_rpe")) if session.get("srpe_protocol") else None
-            # Repository sessions preserve their actual scale. The explicit
-            # offline research protocol contract remains a 0–10 input; it does
-            # not grant Foster applicability to a user's Borg or RIR-based RPE.
-            scale = session.get("session_rpe_scale")
-            bounds = {"cr10": (0, 10), "Foster_modified_CR10": (0, 10),
-                      "borg6_20": (6, 20), "rir_rpe10": (1, 10)}.get(scale, (0, 10) if scale is None else None)
-            if srpe is not None and (bounds is None or not bounds[0] <= srpe <= bounds[1]):
-                srpe = None
-            au_compatible = scale in {None, "cr10", "Foster_modified_CR10"}
-            if srpe is not None and not au_compatible:
-                duration_reasons.append("recorded_RPE_scale_not_session_CR10_load")
-            delay = (instant(session["srpe_collected_at"]) - b).total_seconds() / 60 if session.get("srpe_collected_at") else None
-            values.append({"session_id": session["session_id"], "session_rpe": srpe,
-                           "duration_minutes": duration, "duration_source": duration_source,
-                           "observed_elapsed_minutes": elapsed_seconds / 60, "union_pause_minutes": pause_seconds / 60,
-                           "user_duration_seconds": explicit, "reason_codes": duration_reasons,
-                           "actual_collection_delay_minutes": delay,
-                           "recorded_scale": scale, "recorded_scale_range": list(bounds) if bounds else None,
-                           "srpe_protocol": session.get("srpe_protocol"), "duration_protocol": session.get("duration_protocol"),
-                           "AU": srpe * duration if au_compatible and srpe is not None and duration is not None else None})
+        values = list(session_loads(context.get("sessions", []), window))
         field = {"LOAD-SRPE": "session_rpe", "LOAD-DURATION": "duration_minutes", "LOAD-SRPE-AU": "AU"}[metric_id]
         valid = sum(v[field] is not None for v in values)
         return emit(values or None, "valid" if values and valid == len(values) else "partial" if valid else "insufficient",

@@ -32,7 +32,7 @@ def _digest(value):
 _TRANSIENT = {
     "status", "event_id", "replayed", "conflicted", "sets", "completed_sets",
     "child_digest", "discarded_draft_count", "exercises", "rest_timer", "catalog_active", "exercise",
-    "current_version", "offline_basis", "offline_origin", "offline_children",
+    "current_version", "offline_basis", "offline_origin", "offline_children", "pending_conflicts",
     "effects", "undo_target", "applied_event_ids", "request_event_id", "publication",
     "workspace_uuid", "activation_id", "decision", "reference_available", "reference_scope",
     "active_sets", "disputed_sets", "pending_time_sets", "current", "resolution", "conflict_id",
@@ -87,6 +87,7 @@ def session_with_basis(svc, session):
     from .reference import locked_scopes, scope
 
     result = with_basis(svc, "session", session)
+    result["pending_conflicts"] = bool(svc._session_disputes(session))
     result["sets"] = [with_basis(svc, "set", r) for r in session["sets"]]
     by_id = {r["id"]: r for r in result["sets"]}
     result["exercises"] = [
@@ -121,6 +122,12 @@ def _proposed_fields(svc, current, proposed, row, dependencies, now, rest):
     """Use the operation's own normalization and checks. No candidate comes from the client."""
     action = row["action"]
     disputes = dependencies.get("disputes")
+    if action in {"import_set_revision", "import_session_revision"} and not proposed.get("source_structure"):
+        from .exchange_receipts import _decision_receipt
+
+        receipt = _decision_receipt(svc, row, "apply_proposed")
+        if receipt:
+            dependencies["source"] = (receipt["source_revision"], receipt["payload_hash"])
     if action == "update_session":
         fields, related = svc._session_fields(current, proposed, preview=disputes)
         rest.extend(related)
@@ -174,6 +181,8 @@ def _preview_changes(svc, row, current, proposed, dependencies):
     action = row["action"]
     now = svc._timestamp()
     rest = []
+    if row["entity_type"] == "set":
+        svc._check_legacy_parent(current)
     fields = _proposed_fields(svc, current, proposed, row, dependencies, now, rest)
     candidate = dict(current)
     # Do not pretend a server-generated deletion time or receipt is already known.
@@ -210,6 +219,19 @@ def _preview_changes(svc, row, current, proposed, dependencies):
                 rest_derivation=[item.get("rest_derivation"), reason],
             )
     related = list(affected.values())
+    if row["entity_type"] == "session" and current["session_uuid"] is None:
+        values = dict(fields)
+        if "deleted" in values:
+            values["deleted_at"] = now if values.pop("deleted") else None
+        for child, changes in svc._legacy_children(
+            svc._session_for_write(current["id"]), values,
+            inverse=dependencies.get("original_event"), preview=dependencies["disputes"],
+        ):
+            revision = child["revision"]
+            delta = {k: [child[k], v] for k, v in changes.items() if k != "deleted_at"}
+            if "deleted_at" in changes:
+                delta["deleted"] = [bool(child["deleted_at"]), bool(changes["deleted_at"])]
+            related.append({"set_uuid": str(child["id"]), "revision": [revision, revision + 1], **delta})
     # Generated times are not part of the observed basis or an actual clock reading.
     if action in {"edit_set", "import_set_revision"}:
         for key in ("ended_at", "reference_declared_at"):
@@ -230,11 +252,24 @@ def _preview_changes(svc, row, current, proposed, dependencies):
                    if not k.endswith("_json") and k != "deleted_at" and
                    (before.get(k) != v or (k == "feedback" and _digest(before.get(k)) != _digest(v)))}
     if action == "review_concurrent_set":
+        choices = ["keep_current", "exclude_set"]
+        rows = map(svc.get_set, proposed["set_uuids"])
+        if proposed.get("offline_append") and not current["deleted_at"]:
+            groups = svc.get_session_exercise(current["session_exercise_id"])["sets"]
+            rows = [r for r in groups if r["set_number"] == current["set_number"] and not r["deleted_at"]]
+            if len(rows) > 1:
+                dependencies["append_number"] = max(r["set_number"] for r in groups) + 1
+                choices.insert(1, "place_last")
+                peers = {r["set_uuid"] for r in rows}
+                pending = peers & svc._pending_slots()
+                dependencies["pending_slots"] = sorted(pending)
+                if peers != pending:
+                    choices.remove("keep_current")
         peers = [{k: group.get(k) for k in ("set_uuid", "revision", "set_number", "reps", "load_value", "load_unit",
-                                             "started_at", "ended_at", "deleted_at")}
-                   for group in map(svc.get_set, proposed["set_uuids"])]
+                                             "started_at", "ended_at", "deleted_at", "conflicted")}
+                   for group in rows]
         dependencies["same_position"] = peers
-        return candidate, differences, ["keep_current", "exclude_set"], peers + related
+        return candidate, differences, choices, peers + related
     choices = ["keep_current", "apply_proposed"]
     if action == "import_session_revision" and structure.get("branch_review"):
         choices.append("keep_both")
@@ -260,7 +295,7 @@ def decision_state(svc, conflict_id):
         session = session_with_basis(svc, svc.get_session(entity))
         dependencies["children"] = session["offline_children"]
         dependencies["disputes"] = [key for key in svc._session_disputes(current) if key != conflict_id]
-        children = [item["set_uuid"] for item in session["sets"]]
+        children = [item["set_uuid"] or str(item["id"]) for item in session["sets"]]
     elif kind == "set":
         dependencies = observe_deferred(svc, "edit_set", {"set_id": entity})
         if current.get("session_id"):
@@ -275,6 +310,10 @@ def decision_state(svc, conflict_id):
     warning = None
     try:
         candidate, differences, choices, related = _preview_changes(svc, row, current, proposed, dependencies)
+        if action == "import_session_revision" and proposed.get("snapshot") and not proposed.get("source_structure"):
+            warning = ("已按共同版本逐项合并。采纳时，有争议的项目整项采用来源值。"
+                       if "disputed_paths" in proposed else
+                       "无法按共同版本合并，采纳将使用来源的整份场次字段。请核对备注和反馈。")
         if action != "import_session_revision" and not differences.keys() & {"deleted", "session_status"}:
             children = []
     except (TrainingError, KeyError, TypeError, ValueError) as exc:
@@ -294,6 +333,7 @@ def decision_state(svc, conflict_id):
         "conflict_id": conflict_id, "action": action, "entity_type": kind, "entity_id": entity,
         "authoritative": current, "resolved": row["resolved_by_event_id"] is not None,
         "proposed": proposed, "candidate": candidate, "allowed_decisions": choices,
+        "append_number": dependencies.get("append_number"),
         "affected_children": children, "pending_conflicts": pending,
         "differences": differences, "preview_warning": warning, "related_changes": related,
         "proposal_basis": _digest([row[k] for k in (
@@ -429,6 +469,9 @@ def observe_deferred(svc, operation, args):
         move = svc.get_session_exercise(exercise_id)
         basis["exercise"] = _stamp(svc, "session_exercise", move)
         basis["origin"] = _origin(svc._session(move["session_id"]))
+        if operation == "add_set":
+            last = move["sets"][-1] if move["sets"] else {}
+            basis["append"] = [last.get("set_uuid"), last.get("set_number", 0)]
     return basis
 
 
@@ -462,6 +505,10 @@ def _queued_inventory(svc, key, pending):
                 subject = {"set_id": event["entity_id"]}
         else:
             subject = old
+        if op == "add_set" and not subject.get("set_id"):
+            from .ledger import _uuid
+
+            subject = {**subject, "set_id": _uuid(old["event_id"], "set")}
         subjects[old["event_id"]] = subject
         if order.session(subject) != target:
             continue
@@ -471,6 +518,10 @@ def _queued_inventory(svc, key, pending):
             identity = subject["set_id"]
             if isinstance(identity, int):
                 identity = svc.get_set(identity)["set_uuid"]
+            prior = items.get("r:" + identity)
+            if isinstance(prior, dict):
+                # Its own row has a later writer, but it may also have changed a neighbour.
+                items["via:" + prior["after"]] = prior
             items["r:" + identity] = _after_event(old)
     return items
 
@@ -489,12 +540,20 @@ def _queued_basis(svc, operation, args):
                 return {"session": _after_event(old), **_exercise_inputs(svc, args)}
     if operation == "add_set":
         for op, old in pending:
+            if op == "add_set" and old["session_exercise_id"] == args["session_exercise_id"]:
+                from .ledger import _uuid
+
+                basis = old.get("expected_basis") or {}
+                if "append" not in basis:
+                    raise TrainingError("待发记录缺少原组位，请先同步并核对新增组")
+                number = (old.get("actual") or {}).get("set_number") or basis["append"][1] + 1
+                return {**basis, "append": [old.get("set_id") or _uuid(old["event_id"], "set"), number]}
             if op == "add_exercise" and old.get("session_exercise_id") == args["session_exercise_id"]:
                 parent = old.get("expected_basis", {}).get("session")
                 if not parent:
                     raise TrainingError("离线动作缺少原场次依据，请保留输入并核对")
                 origin = parent if isinstance(parent, dict) else _origin(svc._session(old["session_id"]))
-                return {"exercise": _after_event(old), "origin": origin}
+                return {"exercise": _after_event(old), "origin": origin, "append": [None, 0]}
     if operation in {"edit_set", "update_set_target", "delete_set", "undo_event"}:
         for op, old in pending:
             if op not in {"add_set", "edit_set", "update_set_target", "delete_set", "undo_event"}:
@@ -513,7 +572,8 @@ def _queued_basis(svc, operation, args):
             if args["base_revision"] == revision:
                 if not old.get("expected_basis"):
                     raise TrainingError("离线组缺少原记录依据，请保留输入并核对")
-                return {**old["expected_basis"], "record": _after_event(old)}
+                return {**{k: v for k, v in old["expected_basis"].items() if k != "append"},
+                        "record": _after_event(old)}
             break
     if operation in {"update_session", "end_session"}:
         extra = {}
@@ -542,7 +602,7 @@ def mobile_receipt(svc, identity):
     raise MissingPredecessor("前一条离线记录尚未确认，请核对原始队列")
 
 
-def _bind_predecessors(svc, expected, batch):
+def _bind_predecessors(svc, expected, batch, *, effects=None):
     # A predecessor must be applied for this user and device, even after restart.
     bound = dict(expected)
     for key, ref in expected.items():
@@ -558,8 +618,33 @@ def _bind_predecessors(svc, expected, batch):
             result = mobile_receipt(svc, ref["after"])
         if not result:
             raise TrainingError("前一条离线记录尚未确认，请核对原始队列")
+        if effects is not None:
+            effects.update(e["event_id"] for e in result.get("effects", ())
+                           if e["kind"] == "set" and e["event_id"] != result["event_id"])
         bound[key] = result["offline_origin" if key == "origin" else "offline_basis"]
     return bound
+
+
+def _matches_inventory(svc, inventory, batch, known):
+    """Only receipt-owned rest transitions can advance a sibling's exact observed image."""
+    effects = set()
+    observed = _bind_predecessors(svc, inventory, batch, effects=effects)
+    observed = {k: v for k, v in observed.items() if not k.startswith("via:")}
+    if observed == known or not effects or observed.keys() != known.keys():
+        return observed == known
+    for uid, event, prior, before, after in svc.conn.execute(
+        "SELECT e.entity_id,e.event_id,(SELECT p.event_id FROM training_event p "
+        "WHERE p.user_id=e.user_id AND p.entity_type='set' AND p.entity_id=e.entity_id "
+        "AND p.status='applied' AND p.rowid<e.rowid ORDER BY p.rowid DESC LIMIT 1),"
+        "e.before_json,e.after_json FROM training_event e WHERE e.user_id=? AND e.status='applied' "
+        "AND e.entity_type='set' AND e.action='derive_rest' "
+        "AND e.event_id IN (SELECT value FROM json_each(?)) ORDER BY e.rowid",
+        (svc.user_id, json_text(sorted(effects))),
+    ):
+        key = "r:" + uid
+        if observed.get(key) == _fingerprint("set", prior, json.loads(before)):
+            observed[key] = _fingerprint("set", event, json.loads(after))
+    return observed == known
 
 
 def freeze_outbox_arguments(svc, operation, args, *, old):
@@ -606,6 +691,10 @@ def validate_observation(svc, operation, args, expected, created):
     if not isinstance(expected, dict):
         raise TrainingError("旧请求缺少原记录依据，请保留本机输入，重新连接并核对后重录")
     expected = dict(expected)
+    if operation == "add_set":
+        # The append observation is validated independently from the immutable exercise.
+        current.pop("append", None)
+        expected.pop("append", None)
     closing = operation == "update_session" and svc._closing(args.get("changes"))
     if closing or (operation == "end_session" and (created is None or "inventory" in expected
                                                    or created.get("require_inventory"))):
@@ -615,7 +704,7 @@ def validate_observation(svc, operation, args, expected, created):
         if not isinstance(inventory, dict):
             raise TrainingError("缺少整场动作和组清单，请核对记录后再结束")
         known = _inventory(svc, args["session_id"])
-        if _bind_predecessors(svc, inventory, created) != known:
+        if not _matches_inventory(svc, inventory, created, known):
             raise TrainingError("场内动作或记录已变化，请重新核对再结束")
     expected = _bind_predecessors(svc, expected, created)
     if expected == current:
@@ -633,7 +722,7 @@ def validate_observation(svc, operation, args, expected, created):
     raise TrainingError("原记录、动作条件或来源已变化。已保留本机输入，请先核对副本和重量口径")
 
 
-def apply_deferred(svc, operation, arguments, *, created=None):
+def apply_deferred(svc, operation, arguments, *, created=None, previous=None):
     """Both persistent queues have the same rules for delayed commands."""
     if operation not in OPERATIONS:
         raise TrainingError("此操作不能离线执行")
@@ -660,7 +749,15 @@ def apply_deferred(svc, operation, arguments, *, created=None):
             if isinstance(args.get("changes"), dict) and "discard_drafts" in args["changes"]:
                 raise TrainingError("离线结束不能丢弃训练组，请到电脑端核对原组")
             validate_observation(svc, operation, args, expected, created)
+        if operation == "add_set":
+            if "append_observation" in args:
+                raise TrainingError("新增组只接受原始所见依据")
+            if isinstance(expected, dict) and (not saved or "append_observation" in json.loads(saved[0])):
+                args["append_observation"] = {"previous": previous}
+                if "append" in expected:
+                    args["append_observation"]["anchor"] = expected["append"]
         if (operation == "resolve_conflict" and isinstance(expected, dict)
                 and (not saved or "decision_basis" in json.loads(saved[0]))):
             args["decision_basis"] = expected.get("decision")
-        return receipt_basis(svc, getattr(svc, operation)(**args))
+        result = getattr(svc, operation)(**args)
+        return receipt_basis(svc, result)

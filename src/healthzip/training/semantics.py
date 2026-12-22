@@ -8,6 +8,17 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any, Optional
 
+# A correction may touch one member, but undo and exchange must compare
+# the entire observation before accepting another writer's changes.
+SESSION_OBSERVATIONS = (
+    frozenset({"session_rpe", "session_rpe_scale", "session_rpe_collected_at"}),
+    frozenset({"duration_seconds", "duration_protocol"}),
+    frozenset({"started_at", "ended_at"}),
+)
+
+SCALES = {"cr10": (0, 10), "borg6_20": (6, 20), "rir_rpe10": (1, 10)}
+SESSION_SCALES = {**SCALES, "Foster_modified_CR10": (0, 10)}
+
 ACTUAL_FIELDS = (
     "completion_state",
     "set_type",

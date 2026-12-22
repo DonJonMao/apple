@@ -62,8 +62,13 @@ class _WriteScope:
             self.observed.add(_observation(self.kind, self.before))
             if self.action == "reorder_exercises":
                 self.observed.update(_observation("session_exercise", x) for x in self.before["exercises"])
-            if self.action in {"replace_exercise", "update_condition", "revise_legacy_session"}:
+            if self.action in {"replace_exercise", "update_condition"} or self.legacy_session:
                 self.observed.update(_observation("set", x) for x in self.before["sets"])
+
+    @property
+    def legacy_session(self):
+        return (self.kind == "session" and self.before and self.before.get("session_uuid") is None
+                and self.action in {"update_session", "delete_session", "undo_event", "revise_legacy_session"})
 
 
 # First key is the stable event identity. Remaining keys bind the parent(s)
@@ -138,12 +143,14 @@ class TrainingLedger:
             raise TrainingError("训练记录的身份、版本或字段不符")
 
         primary = scope.kind == kind and scope.identity == identity
+        if primary and kind == "set":
+            self._check_legacy_parent(old)
         created = version == 1 and (kind, old["id"], identity) in scope.inserted
         observed = _observation(kind, old) in scope.observed
         child = observed and not primary and not old.get("deleted_at")
         if primary and observed:
             advance = True
-        elif (observed and scope.action == "revise_legacy_session" and kind == "set"
+        elif (observed and scope.legacy_session and kind == "set"
               and not old["set_uuid"] and old["session_id"] == scope.before["id"]
               and fields <= {"set_date", "started_at", "deleted_at"}):
             advance = True
@@ -242,41 +249,85 @@ class TrainingLedger:
             after=json_text(after["sets"][0] if set_id else after), result=json_text(result)))
         self._record_effects(owned)
 
+    def _check_legacy_parent(self, row):
+        if not row["set_uuid"] and row["session_id"]:
+            parent = self.repo._legacy_session(row["session_id"])
+            if not parent or parent["deleted_at"]:
+                raise TrainingError("请先恢复这场训练，再核对旧组")
+
+    def _session_for_write(self, sid):
+        current = self._session(sid)
+        if current["session_uuid"] is None:
+            self.repo._legacy_session(current["id"])
+            current["sets"] = self._current_sets(session_id=current["id"])
+            if any(r["set_uuid"] or r["session_exercise_id"] for r in current["sets"]):
+                raise TrainingError("旧场次包含已启用修订的组，请核对")
+            current["child_digest"] = self.child_digest(current["id"])
+        return current
+
+    def _legacy_children(self, current, values, *, inverse=None, preview=None):
+        """A legacy session owns its day and tombstone. Invert the exact children it changed."""
+        if current["session_uuid"] or not values.keys() & {"session_date", "deleted_at", "started_at"}:
+            return
+        self._check_session_conflicts(current, preview=preview)
+        originals = None
+        if inverse:
+            before, after = json.loads(inverse["before_json"] or "null"), inverse["after"]
+            if not before or "sets" not in before or "sets" not in after:
+                raise TrainingError("缺少旧场次修改前后的组快照，无法安全撤销")
+            originals = {r["id"]: r for r in before["sets"]}
+            expected = {r["id"]: (r["fingerprint"], r["revision"]) for r in after["sets"]}
+            if (originals.keys() != expected.keys() or
+                    expected != {r["id"]: (r["fingerprint"], r["revision"]) for r in current["sets"]}):
+                raise TrainingError("旧场次的组或修订已变化，不能撤销整场操作")
+        for row in current["sets"]:
+            child = {}
+            if originals is not None:
+                old = originals[row["id"]]
+                child = {k: old[k] for k in ("set_date", "started_at", "deleted_at") if old[k] != row[k]}
+            else:
+                if "session_date" in values and values["session_date"] != current["session_date"]:
+                    child["set_date"] = values["session_date"]
+                    if row["started_at"] == row["set_date"]:
+                        child["started_at"] = values["session_date"]
+                if ("started_at" in values and row["started_at"] == current["started_at"]
+                        and row["started_at"] != values["started_at"] and row["started_at"] != row["set_date"]):
+                    child["started_at"] = values["started_at"]
+                if ("deleted_at" in values and row["deleted_at"] == current["deleted_at"]
+                        and row["deleted_at"] != values["deleted_at"]):
+                    child["deleted_at"] = values["deleted_at"]
+            if child:
+                yield row, child
+
+    def _write_session(self, current, values, *, inverse=None):
+        self._write_entity("session", current, values)
+        for row, child in self._legacy_children(current, values, inverse=inverse):
+            self._write_entity("set", row, child)
+
     def revise_legacy_session(self, sid, changes, *, restoring=None, event_id=None):
         """Keep old physical IDs and fingerprints. All edits go through the same CAS."""
         if set(changes) - {"session_date", "started_at", "name", "notes", "deleted_at"}:
             raise TrainingError("未知旧场次字段")
+        if (restoring or "deleted_at" in changes) and changes != {"deleted_at": None if restoring else True}:
+            raise TrainingError("请单独核对旧场次的删除或恢复操作")
 
         def read():
             self.repo._legacy_session(sid)
-            row = self._session(sid)
-            row["sets"] = self._current_sets(session_id=sid)
-            if row["session_uuid"] or any(r["set_uuid"] or r["session_exercise_id"] for r in row["sets"]):
-                raise TrainingError("旧场次包含已启用修订的组，请核对")
-            return row
+            return self._session_for_write(sid)
 
         def apply(current, eid, now):
             self._check_session_conflicts(current)
             if bool(current["deleted_at"]) != bool(restoring):
                 raise TrainingError("场次删除状态已变化")
-            values = dict(changes)
+            values, inverse = dict(changes), None
             if restoring:
                 if current["deleted_at"] != restoring:
                     raise TrainingError("请核对删除修订")
+                inverse, _ = self._restore_source("session", current, now)
                 values["deleted_at"] = None
             elif "deleted_at" in values:
                 values["deleted_at"] = now
-            self._write_entity("session", current, values)
-            for row in current["sets"]:
-                child = {}
-                if "session_date" in values and values["session_date"] != current["session_date"]:
-                    child["set_date"] = values["session_date"]
-                    if row.get("started_at") == row.get("set_date"):
-                        child["started_at"] = values["session_date"]
-                if "deleted_at" in values and row["deleted_at"] == restoring:
-                    child["deleted_at"] = values["deleted_at"]
-                if child:
-                    self._write_entity("set", row, child)
+            self._write_session(current, values, inverse=inverse)
             return read()
 
         with self._transaction():
@@ -514,6 +565,7 @@ class TrainingLedger:
             elif kind in {"set", "session"} and action in {
                 "edit_set", "add_set", "delete_set", "undo_event", "update_session",
                 "start_session", "delete_session", "edit_legacy_set", "restore_set", "update_set_target",
+                "revise_legacy_session",
             } and status == "applied" and owned:
                 from .undo import changed_fields
 
@@ -536,11 +588,64 @@ class TrainingLedger:
             self._record_effects(owned)
             if self._scope:
                 self._scope.children.extend(effects)
+            if kind == "set" and status == "applied" and result.get("session_exercise_id") and not result.get("deleted_at"):
+                inserted = action == "add_set" and "append_observation" in payload
+                moved = action in {"edit_set", "undo_event"} and current and (
+                    current.get("deleted_at") or current["set_number"] != result["set_number"]
+                )
+                if inserted or moved:
+                    self._review_slot(result, inserted=inserted)
             # Ordinary recording and plan edits never create, revoke or move a
             # research reference designation. Existing identities remain in
             # their original events; new designations require the explicit
             # optional reference action.
             return result
+
+    def _pending_slots(self):
+        return {r[0] for r in self.conn.execute(
+            "SELECT c.entity_id FROM training_conflict c JOIN training_event e USING(user_id,event_id) "
+            "WHERE c.user_id=? AND c.entity_type='set' AND c.resolved_by_event_id IS NULL "
+            "AND e.action='review_concurrent_set' AND json_extract(e.payload_json,'$.offline_append')",
+            (self.user_id,),
+        )}
+
+    def _review_parallel_sets(self, pairs):
+        from .exchange_receipts import _id
+
+        # Each distinct original stays addressable. Confirming or excluding one
+        # cannot settle another, and the common prefix remains usable in analytics.
+        count = 0
+        for pair in pairs:
+            pending = self._pending_slots() if pair.get("offline_append") else ()
+            for uid in pair["set_uuids"]:
+                row = self.get_set(uid)
+                if row["session_exercise_id"] != pair["session_exercise_id"] or row["set_number"] != pair["set_number"]:
+                    raise TrainingError("同组位的原组归属已改变，请核对两个来源")
+                if uid in pending:
+                    continue
+                self._mutate("review_concurrent_set", "set", uid, pair, None,
+                             event_id=_id("concurrent-set", uid, pair), force_conflict=True,
+                             base_revision=row["revision"], before=lambda row=row: row)
+                count += 1
+        return count
+
+    def _review_slot(self, row, *, inserted):
+        exercise, number = row["session_exercise_id"], row["set_number"]
+        peers = self.conn.execute(
+            "SELECT set_uuid,revision FROM strength_set WHERE session_exercise_id=? AND user_id=? "
+            "AND set_number=? AND deleted_at IS NULL ORDER BY set_uuid", (exercise, self.user_id, number),
+        ).fetchall()
+        identities = [r[0] for r in peers]
+        if len(peers) > 1 and (inserted or self.conn.execute(
+            "SELECT 1 FROM training_event WHERE user_id=? AND entity_type='set' "
+            "AND entity_id IN (SELECT value FROM json_each(?)) "
+            "AND action='add_set' AND json_type(payload_json,'$.append_observation') IS NOT NULL",
+            (self.user_id, json_text(identities)),
+        ).fetchone()):
+            self._review_parallel_sets([{
+                "set_uuids": identities, "revisions": [r[1] for r in peers], "set_number": number,
+                "session_exercise_id": exercise, "offline_append": True,
+            }])
 
     def queue_event(self, operation: str, arguments: dict, *, event_id=None) -> dict:
         """Persist the checked request, including the original observations."""
@@ -685,7 +790,7 @@ class TrainingLedger:
                 raise TrainingError("找不到此冲突")
             if conflict.get("resolved_by_event_id"):
                 raise TrainingError("此冲突已解决，请重新核对电脑端的记录")
-            if choice not in {"keep_current", "apply_proposed", "merge_explicit", "keep_both", "exclude_set"}:
+            if choice not in {"keep_current", "apply_proposed", "merge_explicit", "keep_both", "exclude_set", "place_last"}:
                 raise TrainingError("请明确选择冲突解决方式")
             kind, entity = conflict["entity_type"], conflict["entity_id"]
             # A pending row is a projection of exactly one immutable event.
@@ -700,8 +805,12 @@ class TrainingLedger:
             if (not event or _uuid(conflict["event_id"], "conflict") != conflict_id
                     or (conflict["current"] or {}).get("revision") != conflict["current_revision"]):
                 raise TrainingError("冲突与原始事件不一致，请重新核对")
-            if choice != "keep_current" and (choice == "exclude_set") != (event["action"] == "review_concurrent_set"):
+            if choice != "keep_current" and (choice in {"exclude_set", "place_last"}) != (event["action"] == "review_concurrent_set"):
                 raise TrainingError("仅同组位的分叉记录可以单独排除")
+            if decision_basis is None and (choice == "place_last" or (
+                event["action"] == "review_concurrent_set" and conflict["proposed"].get("offline_append")
+            )):
+                raise TrainingError("请先核对同组位的全部新增记录")
             if choice == "keep_both" and (
                 event["action"] != "import_session_revision"
                 or not conflict["proposed"].get("source_structure", {}).get("branch_review")
@@ -801,6 +910,11 @@ class TrainingLedger:
                         base_revision=current["revision"],
                         event_id=child_id,
                     )
+                elif choice == "place_last":
+                    result = self.edit_set(
+                        entity, {"set_number": preview["append_number"]},
+                        base_revision=current["revision"], event_id=child_id,
+                    )
                 elif event["action"] in {"delete_set", "review_concurrent_set"}:
                     result = self.delete_set(
                         conflict["entity_id"], base_revision=current["revision"], event_id=child_id
@@ -828,7 +942,7 @@ class TrainingLedger:
                     raise TrainingError("未知冲突类型，请按当前版本重新提交")
                 if result.get("status") == "conflicted":
                     raise TrainingError("采纳的提议又有冲突，请核对最新记录")
-            if kind in {"session", "set"}:
+            if event["action"] in {"import_session_revision", "import_set_revision"}:
                 from .exchange_receipts import _record_decision
 
                 _record_decision(self, conflict, choice, result)

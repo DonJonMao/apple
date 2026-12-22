@@ -313,7 +313,10 @@ def _review_intervals():
         for review in pending_intervals(repo):
             reason = ("起止时间有分歧" if len({(r["start_utc"], r["end_utc"]) for r in review["rows"]}) > 1
                       else "设备或测量记录有分歧")
-            if review["reason"] == "ambiguous_workout_device":
+            overlap = review["reason"] == "suspected_duplicate_workout"
+            if overlap:
+                st.warning("不同来源记录了同一时段的运动，核对前未计入。重复记录请选择一场，确为多场可全部计入。原件均保留。")
+            elif review["reason"] == "ambiguous_workout_device":
                 ids = "、".join(map(str, review["pending"]))
                 st.warning(f"记录 {ids} 缺少设备，未计入。请核对其对应的设备记录，其他设备仍独立计入。")
             elif review["reason"] == "ambiguous_workout_identifier":
@@ -321,7 +324,7 @@ def _review_intervals():
                 st.warning(f"记录 {ids} 的标识可对应多场运动，未计入。请核对对应记录，其他场次仍独立计入。")
             else:
                 st.warning(f"同一运动标识的{reason}。请对照原件核对后选择计入的场次，其余版本保留供复核。")
-            labels = {}
+            labels = {"independent": "全部保留为独立运动"}
             for row in review["rows"]:
                 labels[row["id"]] = (
                     f"记录 {row['id']} · {row['source_name'] or '来源未注明'} · {row['device'] or '设备未注明'}"
@@ -338,7 +341,7 @@ def _review_intervals():
             token = review["token"]
             choice = st.radio("计入哪一场运动", review["choices"], format_func=labels.get,
                               index=None, key="interval:" + token)
-            if st.button("确认运动时间版本", disabled=choice is None, key="accept_interval:" + token):
+            if st.button("确认跨来源运动" if overlap else "确认运动时间版本", disabled=choice is None, key="accept_interval:" + token):
                 try:
                     resolve_interval(repo, token, choice)
                 except ValueError:

@@ -41,6 +41,9 @@ from .semantics import (
     ACTUAL_FIELDS,
     LOAD_BASES,
     MEASUREMENT_MODES,
+    SCALES,
+    SESSION_OBSERVATIONS,
+    SESSION_SCALES,
     TrainingError,
     condition_snapshot,
     json_text,
@@ -63,8 +66,6 @@ STOP_REASONS = {
     "unknown",
 }
 SESSION_STATES = {"draft", "in_progress", "paused", "completed", "aborted"}
-SCALES = {"cr10": (0, 10), "borg6_20": (6, 20), "rir_rpe10": (1, 10)}
-SESSION_SCALES = {**SCALES, "Foster_modified_CR10": (0, 10)}
 # Increase this revision whenever training initialization gains an additive
 # migration, including additions that retain the public training schema version.
 TRAINING_INITIALIZATION_VERSION = "training-service-init-v2"
@@ -83,7 +84,7 @@ def _merge_feedback(previous, patch):
 
 
 def _session_snapshot(previous, local, incoming):
-    """Three-way field merge. Disputed paths use the source only in the proposal."""
+    """Compare complete observations and independent answers against one accepted base."""
     disputes = []
 
     def same(a, b):
@@ -94,6 +95,10 @@ def _session_snapshot(previous, local, incoming):
         if same(source, base):
             return current
         if same(current, base) or same(current, source):
+            return source
+        if path is None:  # A whole observation, never merge its members recursively.
+            disputes.extend((k,) for k in current.keys() | source.keys()
+                            if not same(current.get(k, _MISSING), source.get(k, _MISSING)))
             return source
         if isinstance(current, dict) and isinstance(source, dict) and (
             isinstance(base, dict) or base is _MISSING or (path == ("feedback",) and base is None)
@@ -109,7 +114,18 @@ def _session_snapshot(previous, local, incoming):
         disputes.append(path)
         return source
 
-    return merge(previous, local, incoming, ()), sorted(disputes)
+    fields = {}
+    keys = local.keys() | incoming.keys()
+    for group in SESSION_OBSERVATIONS:
+        if keys & group:
+            observations = [{k: row[k] for k in group if k in row} for row in (previous, local, incoming)]
+            fields.update(merge(*observations, None))
+            keys -= group
+    for key in keys:
+        value = merge(previous.get(key, _MISSING), local.get(key, _MISSING), incoming.get(key, _MISSING), (key,))
+        if value is not _MISSING:
+            fields[key] = value
+    return fields, sorted(disputes)
 
 
 class _SessionSnapshot(dict):
@@ -1336,7 +1352,9 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         """
         sql = "SELECT * FROM strength_set WHERE user_id=? AND set_uuid IS NULL"
         if not include_deleted:
-            sql += " AND deleted_at IS NULL"
+            sql += (" AND deleted_at IS NULL AND (session_id IS NULL OR EXISTS "
+                    "(SELECT 1 FROM strength_session s WHERE s.id=strength_set.session_id "
+                    "AND s.user_id=strength_set.user_id AND s.deleted_at IS NULL))")
         return [_decode(row) for row in self.conn.execute(sql + " ORDER BY id", (self.user_id,))]
 
     @staticmethod
@@ -1570,6 +1588,34 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             left = None
         self._check_set_interval(fields.get("started_at"), fields.get("ended_at"), left, right)
 
+    def _append_number(self, exercise, observed):
+        """Use the observed predecessor. Arrival order cannot allocate an offline slot."""
+        anchor = observed.get("anchor", [None, 0])
+        if not isinstance(anchor, list) or len(anchor) != 2 or type(anchor[1]) is not int or anchor[1] < 0:
+            raise TrainingError("新增组缺少原组位，请核对本机记录")
+        uid, number = anchor
+        if uid is not None:
+            if not isinstance(uid, str):
+                raise TrainingError("新增组的前序身份无效")
+            row = self.get_set(uid)
+            if row["session_exercise_id"] != exercise["id"] or row["set_number"] != number:
+                raise TrainingError("原动作的前序组位已改变，请核对本机记录")
+        elif number:
+            raise TrainingError("新增组缺少前序记录")
+        # Multiple writes from one device can share a snapshot, but advance
+        # only along the device's already committed predecessor chain.
+        if observed.get("previous"):
+            from .offline_basis import mobile_receipt
+
+            prior = mobile_receipt(self, observed["previous"])
+            if prior.get("session_exercise_id") == exercise["id"] and prior.get("set_uuid"):
+                number = max(number, prior["set_number"])
+        if "anchor" not in observed and not number:
+            # Legacy clients have no predecessor. Preserve the row, and have
+            # the user check it against the occupied tail before counting it.
+            return max((r["set_number"] for r in exercise["sets"] if not r["deleted_at"]), default=1)
+        return number + 1
+
     def _insert_set(
         self, session_exercise_id: str, identity: str, actual: dict, planned: dict, now: str
     ) -> dict:
@@ -1599,6 +1645,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             fields["reference_declared_at"] = now
         self._execution_time(session, fields, now)
         number = fields.pop("set_number", None)
+        if number is None and "append_observation" in scope.payload:
+            number = self._append_number(exercise, scope.payload["append_observation"])
         if number is None:
             number = self.conn.execute(
                 "SELECT COALESCE(MAX(set_number),0)+1 FROM strength_set WHERE session_exercise_id=?",
@@ -1661,6 +1709,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         set_id=None,
         allow_completed_session=False,
         expected_exercise_revision=None,
+        append_observation=None,
     ) -> dict:
         event_id = event_id or str(uuid4())
         identity = set_id or _uuid(event_id, "set")
@@ -1671,6 +1720,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "allow_completed_session": allow_completed_session,
         }
 
+        if append_observation is not None:
+            payload["append_observation"] = append_observation
         # Preserve hashes of old receipts. A missing version can only denote
         # the original, never-revised exercise, never the latest version.
         if expected_exercise_revision is not None:
@@ -1898,7 +1949,10 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         while True:
             self._undo_row(link, current)
             if link["action"] != "undo_event":
-                if link["action"] not in {f"delete_{kind}", "start_session" if kind == "session" else "add_set"}:
+                allowed = {f"delete_{kind}", "start_session" if kind == "session" else "add_set"}
+                if kind == "session" and current["session_uuid"] is None:
+                    allowed.add("revise_legacy_session")
+                if link["action"] not in allowed:
                     raise TrainingError("无法核对原始删除操作")
                 break
             predecessor = self._undo_source(json.loads(link["payload_json"]).get("original_event_id"), (kind, uid))
@@ -1950,11 +2004,14 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         """The event defines the inverse. Versioned callers also require an exact row revision."""
         event = self._undo_source(original_event_id)
         kind, identity = event["entity_type"], event["entity_id"]
-        fetch = self.get_set if kind == "set" else self._session
+        fetch = self.get_set if kind == "set" else self._session_for_write
 
         def apply(current, eid, now):
             changes = self._undo_fields(event, current, now, repair_time)
-            self._write_entity(kind, current, changes)
+            if kind == "session":
+                self._write_session(current, changes, inverse=event)
+            else:
+                self._write_entity(kind, current, changes)
             result = fetch(identity)
             if kind == "session":
                 result["child_digest"] = self.child_digest(current["id"])
@@ -2097,7 +2154,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 self._rederive_session_rest(old["id"], eid, None, planned=(
                     change for change in related if change[0]["set_uuid"] not in discard
                 ))
-            self._write_entity("session", old, values)
+            self._write_session(old, values)
             result = self.get_session(old["id"])
             if "discard_drafts" in changes:
                 result["discarded_draft_count"] = len(changes["discard_drafts"])
@@ -2112,7 +2169,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 apply,
                 event_id=event_id,
                 base_revision=base_revision,
-                before=lambda: self._session(session["id"]),
+                before=lambda: self._session_for_write(session["id"]),
                 occurred_at=changes.get("ended_at"),
             )
         except _DraftsChanged as exc:
@@ -2204,8 +2261,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             if old.get("deleted_at"):
                 raise TrainingError("此训练已经删除，请核对历史")
             self._check_delete_scope(old, expected_children)
-            self._write_entity("session", old, {"deleted_at": now})
-            return self._session(old["id"])
+            self._write_session(old, {"deleted_at": now})
+            return self._session_for_write(old["id"])
 
         return self._mutate(
             "delete_session",
@@ -2215,7 +2272,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             apply,
             event_id=event_id,
             base_revision=base_revision,
-            before=lambda: self._session(current["id"]),
+            before=lambda: self._session_for_write(current["id"]),
         )
 
     def save_session_as_template(self, session_id, name: str, *, event_id=None) -> dict:

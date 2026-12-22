@@ -75,6 +75,12 @@ def set_apple_interval_status(conn, row, status, *, decision=None):
     """Retire with proof. Never restore independently superseded children."""
     old = row["record_status"]
     identity = json.loads(row["apple_identity_json"] or "{}")
+    overlap = decision and decision.get("kind") == "cross_source"
+    if overlap:
+        if status != old or row["id"] not in decision["scope"] or old != "active":
+            raise ValueError("invalid_workout_overlap_decision")
+    elif row["source_kind"] != "apple_zip":
+        raise ValueError("invalid_workout_interval_transition")
     retired = identity.pop("interval_retired", None)
     # An explicit decision may seal an already archived version. Only an
     # automatic retirement with a child exclusion list can go the other way.
@@ -89,12 +95,14 @@ def set_apple_interval_status(conn, row, status, *, decision=None):
             table: [r[0] for r in conn.execute(
                 f"SELECT id FROM {table} WHERE workout_id=? AND record_status='superseded'", (row["id"],))]
             for table in tables}
-    if decision:
+    if overlap:
+        identity["overlap_decision"] = decision
+    elif decision:
         identity.update(interval_decision=decision, interval_rejected=status == "superseded")
     changed = conn.execute("""UPDATE workout SET record_status=?,apple_identity_json=?
-        WHERE id=? AND fingerprint=? AND source_kind='apple_zip' AND record_status=?
+        WHERE id=? AND fingerprint=? AND source_kind=? AND record_status=?
           AND apple_identity_json IS ?""",
-        (status, json.dumps(identity), row["id"], row["fingerprint"], old, row["apple_identity_json"]))
+        (status, json.dumps(identity), row["id"], row["fingerprint"], row["source_kind"], old, row["apple_identity_json"]))
     if changed.rowcount != 1:
         raise ValueError("stale_workout_interval")
     if old == status:

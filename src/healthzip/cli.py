@@ -121,7 +121,7 @@ def _csv_status(result):
     if result.get("invalid"):
         print(result["errors"], file=sys.stderr)
         return 1
-    if result.get("pending") and "inserted" in result:
+    if result.get("pending") and ("inserted" in result or "new" in result):
         print("有未写入的待核记录，请用 training-import --preview 逐行核对", file=sys.stderr)
         return 1
     return 0
@@ -214,7 +214,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                                      verified_legacy_source=args.verified_legacy_source,
                                      legacy_choices=json.loads(args.legacy_choices) if args.legacy_choices else None)
             _dump(result)
-            if result.get("format") == "legacy_csv":
+            if result.get("format") == "legacy_csv" or result.get("pending"):
                 return _csv_status(result)
         elif args.command == "training-export-all":
             from healthzip.training.exchange import export_training

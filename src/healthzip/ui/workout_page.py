@@ -130,8 +130,8 @@ def render_workouts(repo, timezone_name="Asia/Shanghai", *, period="30d", cutoff
         st.subheader("运动")
     _window(inventory)
     for record in inventory.get("pending", []):
-        detail = ("跨来源时间重合，请对照导出原件。" if record["reason"] == "suspected_duplicate_workout"
-                  else "请在设置中查阅来源和运动时间。")
+        detail = ("跨来源时间重合。" if record["reason"] == "suspected_duplicate_workout" else "")
+        detail += "此处保留当时的核对状态。" if read_only else "请在设置的“导入与同步”中核对来源和运动时间。"
         st.warning(f"运动记录 {record['id']} 待核对，未计入汇总。{detail}")
     if not rows:
         if inventory.get("pending"):

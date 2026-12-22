@@ -33,6 +33,14 @@ def _owner(database, authority):
     return _digest(("local", str(path), stat.st_dev, stat.st_ino, generation, str(Path.cwd().resolve()), authority))
 
 
+def report_selection(context_id, plan_session_id):
+    """Use the same effective selection in the archive preview and the signed request."""
+    context = {"workflow_context_id": context_id} if context_id else {}
+    if plan_session_id is not None:
+        context["report_plan_session_id"] = plan_session_id
+    return context
+
+
 def request_scope(timezone_name, period, context_id, display_count=None, report_date=None,
                   report_month=None, plan_session_id=None, week_start=None, mode="strict"):
     from healthzip.workflows.period_report import DAY_REPORT_VERSION, REPORT_VERSION
@@ -100,10 +108,8 @@ def submit_report(database, *, cutoff_time, timezone_name, period, context_id, r
             if _owner(database, authority) != owner:
                 raise ValueError("report_workspace_changed")
             progress("读取本期事实")
-            context = {"workflow_context_id": context_id} if context_id else {}
-            if plan_session_id is not None:
-                context["report_plan_session_id"] = plan_session_id
-            analysis = {"cutoff_time": cutoff_time, "timezone": timezone_name, "selection_context": context or {}}
+            analysis = {"cutoff_time": cutoff_time, "timezone": timezone_name,
+                        "selection_context": report_selection(context_id, plan_session_id)}
             options = {"judgment_request": judgment_request} if judgment_request else {}
             fact_preview = None
             if judgment_request is not None and judgment_request.allowed():

@@ -64,7 +64,8 @@ function validateRecord(s){
  const rows=x=>valid(x.sets,r=>key(r.uuid)&&object(r.actual)&&key(r.actual.completion_state)
   &&(!r.local_draft||object(r.local_draft)))&&unique(x.sets,'uuid');
  const sessions=valid(s?.sessions,t=>key(t.uuid)&&key(t.started_at)&&key(t.status)
-  &&(!t.feedback_draft||object(t.feedback_draft))
+  &&(!t.feedback_draft||object(t.feedback_draft))&&(!t.draft_basis||object(t.draft_basis))
+  &&(!t.held_feedback||valid(t.held_feedback,item=>['minutes','session_rpe'].includes(item.key)))
   &&valid(t.exercises,x=>key(x.id)&&object(x.exercise)&&key(x.exercise.exercise_id)&&object(x.condition)&&rows(x)));
  if(!object(s)||s.version!=='1.3.0'||!key(s.device_id)||!sessions||!unique(s.sessions,'uuid')
   ||(s.active&&!s.sessions.some(t=>t.uuid===s.active))
@@ -273,6 +274,9 @@ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()}
 // Version 1.3 stored a full copy of the editor. Keep only genuine input
 // differences before replacing an acknowledged row, including on import.
 function migrateDrafts(){
+ // Before any receipt can remove an older deletion, bind its queued undo locally.
+ for(const event of state.outbox)if(event.operation==='undo_event'&&!event.review_set)
+  event.review_set=setKey(event);
  for(const s of state.sessions)for(const x of s.exercises)for(const row of x.sets){
   if(!row.local_draft||state.sparse_editors)continue;
   for(const [k,v] of Object.entries(row.local_draft)){
@@ -285,6 +289,15 @@ let syncing=false;
 const checked=new Set();
 const observation=s=>state.observations?.find(row=>row.uuid===s.uuid);
 const removed=s=>s.deleted||observation(s)?.deleted;
+const terminal=s=>['completed','aborted'].includes(s?.status);
+// An offline end is an intent. Keep the editor read-only while the decision
+// is pending, even if the latest verified desktop session is still open.
+const pendingEnd=s=>state.outbox.find(e=>e.operation==='end_session'&&scope(e)===s.uuid);
+function statusOf(s){
+ const seen=observation(s);
+ if(terminal(seen))return seen.status;
+ return pendingEnd(s)?(seen?.status||'ending'):s.status;
+}
 const inactive=(s,x)=>{
  const remote=observation(s)?.exercises.find(item=>item.id===x.id);
  return x.retired||remote?.retired;
@@ -330,6 +343,11 @@ function observedBasis(operation,a,s=current(),end=state.outbox.length){
    for(const row of x.sets)inventory['r:'+row.uuid]=observed(prior(e=>e.arguments.set_id===row.uuid||
     e.operation==='undo_event'&&e.arguments.original_event_id===row.delete_event_id),row.offline_basis);
   }
+  // A prior edit can still own a neighbour's rest change after this row is edited again.
+  const latest=new Set(Object.values(inventory).map(ref=>ref?.after));
+  for(const e of state.outbox.slice(0,end))if(scope(e)===s.uuid&&!latest.has(e.event_id)
+   &&['edit_set','delete_set','undo_event'].includes(e.operation)&&!['review','conflicted'].includes(e.delivery))
+   inventory['via:'+e.event_id]={after:e.event_id};
   return {session,inventory};
  }
  if(operation==='update_session')return {session};
@@ -346,7 +364,12 @@ function observedBasis(operation,a,s=current(),end=state.outbox.length){
  if(!owner)return {};
  const exercise=observed(prior(e=>e.operation==='add_exercise'&&e.arguments.session_exercise_id===owner.id),owner.offline_basis);
  const origin=observed(prior(e=>e.operation==='start_session'&&e.arguments.session_id===s.uuid),s.offline_origin);
- if(operation==='add_set')return {exercise,origin};
+ if(operation==='add_set'){
+  const index=owner.sets.findIndex(r=>r.uuid===a.set_id);
+  const prior=owner.sets.slice(0,index<0?undefined:index);
+  const previous=prior.reduce((last,row,i)=>(row.slot??i+1)>(last?.slot??0)?{uuid:row.uuid,slot:row.slot??i+1}:last,null);
+  return {exercise,origin,append:[previous?.uuid??null,previous?.slot??prior.length]};
+ }
  const target=owner.sets.find(r=>undo?r.delete_event_id===a.original_event_id:r.uuid===a.set_id);
  if(!target)return {};
  const previous=prior(e=>e.arguments.set_id===target.uuid||e.operation==='undo_event'&&e.arguments.original_event_id===target.delete_event_id);
@@ -355,11 +378,15 @@ function observedBasis(operation,a,s=current(),end=state.outbox.length){
 function enqueue(operation,args){
  // New sets must retain insertion order, but an unrelated correction has no
  // authority over their baseline. Already queued packets keep their original IDs.
+ // Keep the target on the local envelope. The last delete on the row
+ // changes on every cycle, while this undo and its wire ID cannot change.
+ const key=operation==='undo_event'?setKey({operation,session_key:state.active,arguments:args}):args.set_id;
  const prior=state.outbox.findLast(e=>scope(e)===state.active&&(
-  !args.set_id||!['edit_set','delete_set','undo_event','resolve_conflict'].includes(e.operation)||
-  args.set_id===setKey(e)));
+  !key||!['edit_set','delete_set','undo_event','resolve_conflict'].includes(e.operation)||
+  key===setKey(e)));
  const event={event_id:uuid(),operation,session_key:state.active,previous_event_id:prior?.event_id,
   arguments:JSON.parse(JSON.stringify({...args,expected_basis:observedBasis(operation,args)}))};
+ if(operation==='undo_event')event.review_set=key;
  state.outbox.push(event);
  return event.event_id;
 }
@@ -374,7 +401,12 @@ function bindReceipt(event,result){
  }
  if(event.operation==='start_session'){
   const s=sessionOf(result);
-  if(s)s.offline_origin=result.offline_origin;
+  if(s){
+   s.offline_origin=result.offline_origin;
+   // Only this phone's own start receipt can identify a new offline session.
+   for(const basis of Object.values(s.draft_basis||{}))
+    if(Array.isArray(basis)&&basis.at(-1)===event.event_id)basis[basis.length-1]=result.offline_origin;
+  }
  }
  if(event.operation==='add_exercise'){
   const x=state.sessions.find(s=>s.uuid===scope(event))?.exercises.find(x=>x.id===result.id);
@@ -394,14 +426,15 @@ const regionNames=__REGION_LABELS_JSON__;
 const patternNames=__PATTERN_LABELS_JSON__;
 function labelExercise(x){return x.name||x.name_zh||x.exercise_id}
 const bases=[['unknown','未知口径'],['external_total_kg','含杆总重'],['plates_per_side_kg','单边片重'],['per_dumbbell_kg','每只哑铃'],['dumbbells_total_kg','两只哑铃合计'],['single_implement_kg','单件器具'],['machine_setting','器械刻度'],['bodyweight_no_external','自重，无额外负重'],['added_load_kg','额外负重'],['assistance_setting','助力设置'],['band_configuration','弹力带配置']];
-function refreshSelections(){const t=document.getElementById('template');t.replaceChildren(el('option','临时训练，不使用模板',{value:''}));for(const x of state.templates)t.append(el('option',x.name+' · v'+x.version,{value:x.id}));const r=document.getElementById('resume');r.replaceChildren();for(const x of state.sessions.slice().reverse())r.append(el('option',x.name+' · '+localTime(x.started_at)+' · '+(removed(x)?'已删除':statuses[x.status]||x.status),{value:x.uuid}));if(state.active)r.value=state.active}
+function refreshSelections(){const t=document.getElementById('template');t.replaceChildren(el('option','临时训练，不使用模板',{value:''}));for(const x of state.templates)t.append(el('option',x.name+' · v'+x.version,{value:x.id}));const r=document.getElementById('resume');r.replaceChildren();for(const x of state.sessions.slice().reverse())r.append(el('option',x.name+' · '+localTime(x.started_at)+' · '+(removed(x)?'已删除':statuses[statusOf(x)]||statusOf(x)),{value:x.uuid}));if(state.active)r.value=state.active}
 function current(){return state.sessions.find(s=>s.uuid===state.active)}
 function addInstance(s,exercise,condition,targets={},version=null,assignedId=null,slots=[]){const instance={id:assignedId||uuid(),revision:1,exercise,condition,targets,sets:[]};s.exercises.push(instance);enqueue('add_exercise',{session_id:s.uuid,exercise_id:exercise.exercise_id,session_exercise_id:instance.id,condition,targets,populate_sets:false,definition_version:version||exercise.definition_version||1});for(const [i,target] of (targets.sets||[]).entries())addDraft(instance,{},target,slots[i]?.set_uuid);return instance}
 function addDraft(instance,suggestion={},planned={},assignedId=null){
  // The instance revision identifies the conditions the user saw, independent of the catalog version.
  if(!Number.isSafeInteger(instance.revision)||instance.revision<1)
   throw Error('本机缺少动作版本。请先核对待发记录，重新连接并缓存目录后再添加组。');
- const set={uuid:assignedId||uuid(),revision:1,planned,actual:{load_unit:'kg',...suggestion,completion_state:'draft'},deleted:false};
+ const slot=instance.sets.reduce((n,row,i)=>Math.max(n,row.slot??i+1),0)+1;
+ const set={uuid:assignedId||uuid(),slot,revision:1,planned,actual:{load_unit:'kg',...suggestion,completion_state:'draft'},deleted:false};
  instance.sets.push(set);
  enqueue('add_set',{session_exercise_id:instance.id,expected_exercise_revision:instance.revision,
   set_id:set.uuid,actual:set.actual,planned});
@@ -431,8 +464,8 @@ function start(){
  }
  persist();render();
 }
-const statuses={completed:'已完成',in_progress:'进行中',paused:'已暂停',draft:'草稿',aborted:'已中止',skipped:'跳过'};
-const closed=s=>removed(s)||!['draft','in_progress','paused'].includes(s.status);
+const statuses={ending:'结束未确认，需核对',completed:'已完成',in_progress:'进行中',paused:'已暂停',draft:'草稿',aborted:'已中止',skipped:'跳过'};
+const closed=s=>removed(s)||!!pendingEnd(s)||!['draft','in_progress','paused'].includes(statusOf(s));
 let reviewing=null;
 const defaults={load_unit:'kg',set_type:'work',stop_reason:'unknown'};
 const fieldNames={load_value:'重量 / 刻度',load_unit:'单位',reps:'实际次数',duration_s:'持续秒数',
@@ -471,14 +504,16 @@ function pendingEdits(s){
 function deliveryStatus(s){
  const queued=state.outbox.filter(e=>scope(e)===s.uuid);
  if(queued.some(e=>e.delivery==='publication_pending'))return '记录已保存，正在确认，请勿重复录入。';
+ if(disputed(s))return '电脑端有未核对的训练记录，本场需核对。请在电脑上处理后重新连接。';
  if(isLocked(s)||queued.some(e=>['failed','held','review','conflicted'].includes(e.delivery)))return '本场同步未完成，需核对同步状态。';
  if(queued.some(e=>e.delivery==='unknown'))return '本场等待电脑回执，请按原事件重试。';
  if(queued.length)return '本场已保存在本机，待同步 '+queued.length+' 项。';
  if(state.recovery||state.gaps?.length)return '主库已切换，请先核对恢复缺口。';
  if(removed(s))return '电脑已删除本场。仅供核对，可导出本机备份。';
+ if(s.held_feedback?.length)return '有旧评分或时长不能按当前口径使用，已单独保留。';
  if(pendingEdits(s).length||s.feedback_draft)return '有本机草稿尚未提交。保留原版本，请核对电脑记录。';
  if(observation(s))return '电脑记录已有变化，请重新连接核对。';
- if(!checked.has(s.uuid)||globalThis.navigator?.onLine===false)return '离线缓存 · 上次确认版本 '+(s.received_revision??'未知')+'，当前状态待核对。';
+ if(!checked.has(s.uuid)||globalThis.navigator?.onLine===false)return '本场尚未核实 · 上次确认版本 '+(s.received_revision??'未知')+'，当前状态待核对。';
  return s.received_revision===s.revision?'本场已同步到电脑，已确认版本 '+s.revision+'。':'本机没有待发事件，尚未核实电脑回执。';
 }
 // A failed finish or review decision must not appear as a successful end
@@ -569,12 +604,34 @@ function reviewBeforeEnd(root,s,items){
  }
  renderSync();focusControl(panel);
 }
+// A rating is inseparable from its scale and collection time. Minutes are
+// inseparable from their measurement protocol. Bind these at input time.
+function measurement(s,key){
+ const origin=s.offline_origin||state.outbox.find(e=>e.operation==='start_session'&&e.arguments.session_id===s.uuid)?.event_id;
+ return key==='session_rpe'?[s.session_rpe_scale||'cr10',s.session_rpe_collected_at??null,s.session_rpe??null,origin]:
+  [s.duration_protocol||'user_elapsed_including_rest',s.duration_seconds??null,origin];
+}
+function applySessionFields(s,row,review){
+ const draft=s.feedback_draft;
+ if(review&&draft)s.review_before??=describe({...s,session_uuid:s.uuid,feedback:{notes:s.feedback}});
+ for(const key of ['session_rpe','minutes']){
+  if(!Object.hasOwn(draft||{},key))continue;
+  const basis=s.draft_basis?.[key];
+  if(row.offline_origin&&basis&&JSON.stringify(basis)===JSON.stringify(measurement(row,key)))continue;
+  (s.held_feedback??=[]).push({key,value:draft[key],basis});
+  delete draft[key];
+ }
+ if(draft&&!Object.keys(draft).length){delete s.feedback_draft;delete s.review_before;delete s.draft_basis}
+ Object.assign(s,sessionFields(row));
+}
 function draftField(row,field,key,value,base){
  if(!releaseWriter||handingOver)return;
  withWriter(()=>{
   const owner=row[field]??={};
   if(equivalent(value,base,key))delete owner[key];else owner[key]=value;
-  if(!Object.keys(owner).length){delete row[field];delete row.review_before}
+  if(field==='feedback_draft'&&['session_rpe','minutes'].includes(key))
+   (row.draft_basis??={})[key]=measurement(row,key);
+  if(!Object.keys(owner).length){delete row[field];delete row.review_before;delete row.draft_basis}
   persist();
   const badge=document.querySelector('#active p.notice[role=status]');
   if(badge)badge.textContent=deliveryStatus(current());
@@ -596,16 +653,22 @@ function render(){
  const root=document.getElementById('active');root.replaceChildren();
  const s=current();
  if(!s){root.append(el('p','选择模板或直接开始临时训练。'));renderSync();return}
- root.append(el('h2',s.name),el('p',localTime(s.started_at)+' · '+(removed(s)?'已删除':statuses[s.status])+' · '+s.exercises.flatMap(x=>x.sets).filter(x=>!x.deleted&&!x.disputed&&x.actual.completion_state==='completed').length+' 组本机完成'));
+ root.append(el('h2',s.name),el('p',localTime(s.started_at)+' · '+(removed(s)?'已删除':statuses[statusOf(s)])+' · '+s.exercises.flatMap(x=>x.sets).filter(x=>!x.deleted&&!isLocked(s,x)&&x.actual.completion_state==='completed').length+' 组本机完成'));
  if(!closed(s))root.append(el('p',deliveryStatus(s),{class:'notice',role:'status'}));
  if(reviewing===s.uuid&&!closed(s)){
   const pending=pendingEdits(s);
   if(pending.length){reviewBeforeEnd(root,s,pending);return}
  }
  reviewing=null;
+ const ending=pendingEnd(s);
+ const refused=ending?.delivery&&!terminal(observation(s));
  if(!closed(s))renderAdd(root,s);
- else{
-  if(s.ended_at)root.append(el('p','结束于 '+localTime(s.ended_at,true)+' · '+Intl.DateTimeFormat().resolvedOptions().timeZone));
+ else if(refused){
+  root.append(el('p',deliveryStatus(s),{class:'notice',id:'sessionDelivery',role:'status',tabindex:'-1'}));
+  root.append(el('p','结束未确认，需核对。原始结束时间和反馈留在本机，请查看同步状态。'));
+ }else{
+  const ended=observation(s)?.ended_at||s.ended_at;
+  if(ended)root.append(el('p',(ending&&!terminal(observation(s))?'本机拟结束于 ':'结束于 ')+localTime(ended,true)+' · '+Intl.DateTimeFormat().resolvedOptions().timeZone));
   root.append(el('p',deliveryStatus(s),{class:'notice',id:'sessionDelivery',role:'status',tabindex:'-1'}));
   const archived=pendingEdits(s);
   if(archived.length){
@@ -617,7 +680,7 @@ function render(){
   root.append(el('small','仅复制动作和条件。已结束的组请在电脑端历史里订正。'));
  }
  for(const x of s.exercises)renderInstance(root,s,x);
- if(removed(s)){
+ if(removed(s)||refused){
   root.append(el('p','原训练备注与反馈 · '+JSON.stringify({notes:s.notes,feedback:s.feedback,...s.feedback_draft})));
   button(root,'导出原记录与本机输入',exportBackup);
  }else renderFeedback(root,s);
@@ -630,6 +693,14 @@ function renderFeedback(root,s){
  const [low,high]=scale==='borg6_20'?[6,20]:scale==='rir_rpe10'?[1,10]:[0,10];
  end.append(el('h3',finished?'补记本次反馈':'整场反馈'));
  if(finished)end.append(el('small','只更新改动项，开始和结束时间不变。清空已填数字会先请你确认。'));
+ if(s.held_feedback?.length){
+  end.append(el('p','原评分或时长的口径、采集时间或来源已变或缺失。旧输入单独保留，不会随备注提交。如需修改请按当前口径重新填写。',{class:'notice'}));
+  for(const item of s.held_feedback)end.append(el('p',(item.key==='session_rpe'?'旧 RPE ':'旧时长（分钟） ')+(item.value||'清空')+' · '+(item.basis?.[0]||'口径未知')));
+  end.append(el('small','当前量表 '+scale+'，手填时长含组间休息。'));
+  button(end,'清除单独保留的旧输入',()=>{
+   if(confirm('仅清除以上旧输入？电脑记录和当前输入保持不变。')){saveDecision(s,{held_feedback:undefined});render()}
+  });
+ }
  const fields={
   notes:field(end,'训练备注',view.notes),
   feedback:field(end,'结束反馈 / 未完成原因',view.feedback),
@@ -641,7 +712,7 @@ function renderFeedback(root,s){
  const note=el('p','',{id:'reviewDone',class:'notice',role:'status'});
  end.append(note);
  const finish=button(end,finished?'保存补记反馈':'结束并保存反馈',()=>{
-  if(isLocked(s)){note.textContent='这场仍有冲突，请先到同步状态确认。输入已保留。';return}
+  if(isLocked(s)){note.textContent='这场仍有冲突，请先核对电脑和同步状态。输入已保留。';return}
   // A partial number (for example a lone minus) has an empty .value.
   // Do not mistake it for a request to clear a previously saved number.
   const invalid=root.querySelector('input[type=number]:invalid');
@@ -660,10 +731,10 @@ function renderFeedback(root,s){
   }
   if(mi!==(initial.minutes===''?null:initial.minutes)){
    changes.duration_seconds=mi===null?null:mi*60;
-   changes.duration_protocol=mi===null?null:s.duration_protocol||'user_elapsed_including_rest';
+   changes.duration_protocol=mi===null?null:'user_elapsed_including_rest';
   }
   if(s.review_before&&!confirm('电脑端反馈已更新。原值 '+s.review_before+'，当前 '+describe({...s,session_uuid:s.uuid,feedback:{notes:s.feedback}})+'。确定保存？'))return;
-  const patch={...changes,feedback:notes,revision:s.revision+1,feedback_draft:undefined,review_before:undefined};
+  const patch={...changes,feedback:notes,revision:s.revision+1,feedback_draft:undefined,draft_basis:undefined,review_before:undefined};
   if(finished){
    if(!Object.keys(changes).length){say('没有新的反馈改动。');return}
    const cleared=[changes.session_rpe===null&&'RPE',changes.duration_seconds===null&&'训练时长'].filter(Boolean);
@@ -761,8 +832,13 @@ function readNumber(input,integer=false){
  if(input.validity.badInput)throw Error('请检查'+input.getAttribute('aria-label')+'的数字');
  return number(input.value,integer);
 }
+function disputed(s,row){
+ const source=observation(s)||s;
+ if(row)return !!(source===s?row:findSet(source,row.uuid))?.disputed;
+ return source.disputed||source.exercises.some(x=>x.sets.some(r=>r.disputed));
+}
 function isLocked(s,row){
- return state.conflicts.some(c=>sessionOf(c.current)?.uuid===s.uuid&&
+ return disputed(s,row)||state.conflicts.some(c=>sessionOf(c.current)?.uuid===s.uuid&&
   (!row||!c.current?.set_uuid||c.current.set_uuid===row.uuid));
 }
 function validateSet(values,instance,row){
@@ -796,10 +872,10 @@ function renderInstance(root,s,instance){
  article.append(el('h3',labelExercise(instance.exercise)),el('small',(bases.find(x=>x[0]===instance.condition.load_basis)||['','未知口径'])[1]));
  for(const [i,set] of instance.sets.entries()){
   const box=el('section',null,{class:'set',tabindex:'-1'});box.dataset.setId=set.uuid;article.append(box);
-  const queued=state.outbox.filter(e=>e.arguments.set_id===set.uuid||e.operation==='undo_event'&&e.arguments.original_event_id===set.delete_event_id);
+  const queued=state.outbox.filter(e=>setKey(e)===set.uuid),locked=isLocked(s,set);
   if(queued.length)box.append(el('p',deliveryStatus(s),{class:'draft-note'}),el('a','查看待处理记录',{href:'#queueCount'}));
   if(set.review_before)box.append(el('p','电脑端已更新，未提交的本机输入仍保留。原值 '+describe(set.review_before)+'，当前 '+describe(set.actual),{class:'draft-note'}));
-  if(set.disputed)box.append(el('p','电脑端有未核对修改，以下数值不能当作确定实绩。',{class:'draft-note'}));
+  if(locked)box.append(el('p','电脑端有未核对修改，以下数值不能当作确定实绩。',{class:'draft-note'}));
   const remote=findSet(observation(s),set.uuid);
   if(remote&&remote.offline_basis!==set.offline_basis)
    box.append(el('p','电脑当前版本 '+remote.revision+' · '+describe(remote.actual)+'，本机输入仍按原版本核对。'));
@@ -809,7 +885,7 @@ function renderInstance(root,s,instance){
   }
   if(set.deleted){
    box.append(el('p','已删除'));
-   if(!finished&&!set.disputed&&set.delete_event_id&&!isLocked(s,set))button(box,'撤销删除',()=>{
+   if(!finished&&!locked&&set.delete_event_id)button(box,'撤销删除',()=>{
     enqueue('undo_event',{original_event_id:set.delete_event_id,base_revision:set.revision});
     set.revision++;set.deleted=false;persist();render();
    });
@@ -841,8 +917,8 @@ function renderInstance(root,s,instance){
    stop_reason:choose(box,'停止原因',choices.stop_reason,draft.stop_reason||'unknown'),
    quality_status:choose(box,'动作质量',choices.quality_status,draft.quality_status||'')
   };
-  for(const input of Object.values(inputs))input.disabled=finished||set.disputed;
-  if(finished||set.disputed)continue;
+  for(const input of Object.values(inputs))input.disabled=finished||locked;
+  if(finished||locked)continue;
   const hint=el('div',null,{class:'draft-note'});
   box.append(hint);
   function showChanges(){
@@ -982,8 +1058,11 @@ function redirect(oldId,id,confirmed){
  }
 }
 function setKey(event){
- if(event.operation==='undo_event')return event.review_set||state.sessions.find(s=>s.uuid===scope(event))?.exercises
-  .flatMap(x=>x.sets).find(r=>r.delete_event_id===event.arguments.original_event_id)?.uuid;
+ if(event.operation==='undo_event'){
+  const id=event.arguments.original_event_id;
+  return event.review_set||state.outbox.find(x=>x.event_id===id&&x.operation==='delete_set')?.arguments.set_id||
+   state.sessions.find(s=>s.uuid===scope(event))?.exercises.flatMap(x=>x.sets).find(r=>id&&r.delete_event_id===id)?.uuid;
+ }
  if(event.operation==='resolve_conflict')return state.conflicts.find(c=>c.conflict_id===event.arguments.conflict_id)?.current?.set_uuid;
  return event.arguments.set_id;
 }
@@ -1128,14 +1207,14 @@ function configuration(){const url=new URL(document.getElementById('base').value
 async function request(path,body){configuration();const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(state.base+path,{method:body?'POST':'GET',headers:{'X-HealthZip-Token':state.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:controller.signal,credentials:'omit'});const data=await response.json();if(!response.ok)throw Error(data.error||`HTTP ${response.status}`);return data}finally{clearTimeout(timeout)}}
 const setFields=['completion_state','load_value','load_unit','reps','duration_s','distance_m','rir','stop_reason','set_type','reference_set','quality_status','started_at','ended_at'];
 function importedSet(r){
- return {uuid:r.set_uuid,received_revision:r.revision,revision:r.revision,offline_basis:r.offline_basis,observed:!!(r.started_at||r.ended_at||r.completion_state!=='draft'),disputed:!!r.conflicted,planned:r.planned||{},actual:Object.fromEntries(setFields.map(k=>[k,r[k]])),deleted:!!r.deleted_at};
+ return {uuid:r.set_uuid,slot:r.set_number,received_revision:r.revision,revision:r.revision,offline_basis:r.offline_basis,observed:!!(r.started_at||r.ended_at||r.completion_state!=='draft'),disputed:!!r.conflicted,planned:r.planned||{},actual:Object.fromEntries(setFields.map(k=>[k,r[k]])),deleted:!!r.deleted_at};
 }
 function sessionFields(server){
  const keys=['offline_basis','offline_origin','name','notes','started_at','ended_at','session_rpe','session_rpe_scale','session_rpe_collected_at','duration_seconds','duration_protocol','revision'];
  return {...Object.fromEntries(keys.map(k=>[k,server[k]])),status:server.session_status||'completed',received_revision:server.revision,deleted:!!server.deleted_at,feedback:server.feedback?.notes??''};
 }
 function importSession(server){
- return {uuid:server.session_uuid,...sessionFields(server),exercises:(server.exercises||[]).map(x=>({
+ return {uuid:server.session_uuid,...sessionFields(server),disputed:!!server.pending_conflicts,exercises:(server.exercises||[]).map(x=>({
   id:x.id,retired:!!(x.replaced_by_instance_id||x.deleted_at),revision:x.revision,offline_basis:x.offline_basis,reference_scope:x.reference_scope,reference_available:x.reference_available,exercise:x.exercise,condition:x.condition,targets:x.planned,sets:x.sets.map(importedSet)
  }))};
 }
@@ -1143,15 +1222,21 @@ function cacheSession(server){
  if(!server.session_uuid)return;
  const fresh=importSession(server),s=sessionOf(server);
  if(s?.received_revision>fresh.revision)return false;
- checked.add(fresh.uuid);
+ checked.delete(fresh.uuid);
  state.observations=(state.observations||[]).filter(old=>old.uuid!==fresh.uuid);
- if(!s){state.sessions.push(fresh);return}
- // Unsubmitted edits also belong to the original revision and load basis.
- if(state.outbox.some(e=>scope(e)===s.uuid)||isLocked(s)||Object.keys(s.feedback_draft||{}).length
-    ||s.exercises.some(x=>x.sets.some(row=>differences(row).length))){
+ if(!s){state.sessions.push(fresh);checked.add(fresh.uuid);return}
+ // Keep original drafts and pending commands bound to the versions they saw.
+ // Neither may make an observed closure editable or hide a desktop dispute.
+ const pending=state.outbox.some(e=>scope(e)===s.uuid)||state.conflicts.some(c=>sessionOf(c.current)===s);
+ if(pending||Object.keys(s.feedback_draft||{}).length||s.exercises.some(x=>x.sets.some(row=>differences(row).length))){
   state.observations.push(fresh);
+  if(pendingEnd(s))s.status=fresh.status;
+  if(!pending&&terminal(fresh)&&!fresh.deleted&&s.offline_origin===fresh.offline_origin){
+   applySessionFields(s,server,s.offline_basis!==fresh.offline_basis);
+  }
   return false;
  }
+ checked.add(fresh.uuid);
  for(const x of fresh.exercises)for(const row of x.sets){
   const previous=findSet(s,row.uuid);
   if(previous?.offline_basis&&previous.offline_basis===row.offline_basis)row.delete_event_id=previous.delete_event_id;
@@ -1243,11 +1328,14 @@ async function reviewFailedSession(e,s){
  const reply=await request('/v1/training/inspect',{session_uuid:s.uuid});
  if(snapshot!==previous||reply.activation_id!==state.target.activation_id)throw Error('输入或工作区已变，请重新核对。');
  const status=reply.session?'电脑当前有 '+reply.session.sets.length+' 组。':'电脑尚无此场。';
- if(!confirm(status+'将本场 '+pending.length+' 项转入仅供核对的原单，恢复电脑端当前版本。未同步输入保留在导出备份中。继续？'))return;
+ const changes=pending.map(x=>x.operation+' '+(setKey(x)||'')+' '+JSON.stringify(x.arguments.changes||x.arguments.actual||{}));
+ if(!confirm(status+'将本场 '+pending.length+' 项转入仅供核对的原单，恢复电脑端当前版本。未同步输入保留在导出备份中。继续？\n'+changes.join('\n')))return;
  const conflicts=state.conflicts.filter(c=>sessionOf(c.current)===s);
  state.archive.push({target:state.target,reason:'withdrawn_session',session:s,events:pending,conflicts});
  state.conflicts=state.conflicts.filter(c=>!conflicts.includes(c));
  state.outbox=state.outbox.filter(x=>!pending.includes(x));
+ checked.delete(s.uuid);
+ state.observations=(state.observations||[]).filter(old=>old.uuid!==s.uuid);
  if(reply.session)state.sessions[state.sessions.indexOf(s)]=importSession(reply.session);
  else{state.sessions=state.sessions.filter(x=>x!==s);if(state.active===s.uuid)state.active=null}
  persist();render();
@@ -1352,7 +1440,7 @@ function reviewSuccessor(e,s,keep){
   const args={...e.arguments,base_revision:row.revision};
   if(e.operation==='undo_event')args.original_event_id=row.delete_event_id;
   args.expected_basis=observedBasis(e.operation,args,s,state.outbox.indexOf(e));
-  const next={event_id:uuid(),operation:e.operation,session_key:s.uuid,arguments:args,replaces:e.event_id};
+  const next={event_id:uuid(),operation:e.operation,session_key:s.uuid,review_set:row.uuid,arguments:args,replaces:e.event_id};
   state.outbox[state.outbox.indexOf(e)]=next;
   redirect(e.event_id,next.event_id);
   if(e.operation==='delete_set')row.delete_event_id=next.event_id;
@@ -1363,11 +1451,11 @@ function reviewSuccessor(e,s,keep){
 function acceptRow(row,decision=false,undoTarget=null,advanced=false){
  const s=sessionOf(row);
  if(!s)return;
- checked.add(s.uuid);
+ // A row receipt says nothing about siblings, conflicts or session closure.
+ checked.delete(s.uuid);
  if(row.set_uuid){
   const target=findSet(s,row.set_uuid);
-  const later=state.outbox.filter(e=>e.arguments.set_id===row.set_uuid||
-   e.operation==='undo_event'&&e.arguments.original_event_id===target?.delete_event_id);
+  const later=state.outbox.filter(e=>setKey(e)===row.set_uuid);
   if(decision){
    for(const successor of later)if(!successor.delivery){
     successor.delivery='review';successor.review_set=row.set_uuid;
@@ -1382,13 +1470,17 @@ function acceptRow(row,decision=false,undoTarget=null,advanced=false){
  }else if(row.session_uuid){
   const later=state.outbox.some(e=>e.arguments.session_id===row.session_uuid&&['end_session','update_session'].includes(e.operation));
   if((!later||decision)&&!(s.received_revision>row.revision)){
-   if((decision||advanced)&&Object.keys(s.feedback_draft||{}).length)s.review_before??=describe({...s,session_uuid:s.uuid,feedback:{notes:s.feedback}});
-   Object.assign(s,sessionFields(row));
+   applySessionFields(s,row,decision||advanced);
   }
  }
 }
 function acceptReceipt(event,receipt){
  if(!state.outbox.includes(event))return;
+ const key=scope(event);
+ recordReceipt(event,receipt);
+ if(receipt.session?.session_uuid&&receipt.session.session_uuid===key)cacheSession(receipt.session);
+}
+function recordReceipt(event,receipt){
  const decision=event.operation==='resolve_conflict';
  const c=state.conflicts.find(x=>x.conflict_id===event.arguments.conflict_id);
  if(['unknown','publication_pending','blocked'].includes(receipt.status)){
@@ -1421,7 +1513,6 @@ function acceptReceipt(event,receipt){
   state.outbox=state.outbox.filter(e=>e.event_id!==oldId);
   state.conflicts=state.conflicts.filter(x=>x.conflict_id!==conflictId);
   acceptRow(row,true,undoTarget);
-  if(receipt.session)cacheSession(receipt.session);
   redirect(oldId,decision?event.event_id:undefined,row.offline_basis);
  }else{
   bindReceipt(event,result);removeEvent(event);
@@ -1458,9 +1549,12 @@ async function sendEvents(){
    if(!event)break;
    const key=scope(event);
    const wire=packet(event);
+   // Ask only once at the end of a session's backlog, not once per edit.
+   const include_session=!!key&&!state.outbox.some(e=>e!==event&&scope(e)===key);
+   checked.delete(key);
    event.delivery='unknown';persist();
    try{
-    const data=await request('/v1/training/events',{...state.target,protocol:2,device_id:state.device_id,events:[wire]}),receipt=data.results?.[0];
+    const data=await request('/v1/training/events',{...state.target,protocol:2,device_id:state.device_id,events:[wire],include_session}),receipt=data.results?.[0];
     if(data.activation_id!==state.target.activation_id||data.workspace_uuid!==state.target.workspace_uuid)
      throw Error('响应工作区不一致。请重新连接核对。');
     if(receipt?.event_id!==wire.event_id||!['applied','failed','conflicted','blocked','publication_pending','unknown'].includes(receipt.status))throw Error('接收器未返回匹配回执');
@@ -1475,6 +1569,7 @@ async function sendEvents(){
    if(!key&&paused.has(key))break;
   }
   if(state.outbox.length||state.conflicts.length||state.gaps?.length)say('同步未完成，请查看下方同步状态。其他独立训练可继续同步。',true);
+  else if(state.sessions.some(s=>disputed(s)))say('事件已收，但有训练记录待核对，请在电脑上处理后重新连接。',true);
   else say('全部待发送事件已收到回执；重复请求不会增加真实训练组。');
  }catch(e){if(releaseWriter&&!outsideChange)say('同步未完成：'+e.message+'。草稿和原事件仍在本机。',true)}
  finally{syncing=false;if(releaseWriter&&!handingOver&&!outsideChange){

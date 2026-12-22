@@ -168,3 +168,33 @@ def test_settings_changes_do_not_reconnect_the_previous_job_url(report_app, chan
     assert request["display_count"] == (8 if changed in {"comparison", "period"} else 6)
     assert request["selection_context"].get("report_plan_session_id") == (
         fixture["plan_session_id"] if changed == "plan" else None)
+
+
+@pytest.mark.parametrize("first_custom", [True, False])
+def test_declaration_requires_explicit_month_selection_even_when_an_original_exists(report_app, first_custom):
+    from healthzip.workflows.report_catalog import month_membership
+    from healthzip.workflows.storage import save_context
+
+    app, database, _, calls, *_ = report_app
+    with closing(Repository(database)) as repo:
+        cid = save_context(repo, {"population": "trained_adults"})
+    app.session_state["analysis_contexts"] = {str(database.resolve()): cid}
+    app.run()
+    toggle = f"month_declaration:{database.resolve()}:{cid}"
+    assert not app.checkbox(key=toggle).value
+    issued = {}
+    for custom in (first_custom, not first_custom):
+        app.checkbox(key=toggle).set_value(custom).run()
+        assert not app.exception
+        assert any("自定义复盘" in line.value for line in app.caption) is custom
+        assert app.button(key="generate_period_report").label == "生成 2026-11 月报"
+        app.button(key="generate_period_report").click().run()
+        rid = _ready(app)
+        issued[rid] = "custom" if custom else "official"
+        assert calls[-1]["selection_context"] == ({"workflow_context_id": cid} if custom else {})
+        with closing(Repository(database)) as repo:
+            assert month_membership(repo, "local") == issued
+    assert len(calls) == len(issued) == 2
+    app.checkbox(key=toggle).uncheck().run()
+    assert app.button(key="generate_period_report").label == "打开 2026-11 原件"
+    assert issued[_report_id(app)] == "official"

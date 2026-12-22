@@ -17,7 +17,7 @@ from .plan_comparison import (
     range_text,
 )
 
-VERSION = "pretraining-reading-12"
+VERSION = "pretraining-reading-13"
 _UNITS = {"repetitions": "次", "s": "秒", "m": "米"}
 _SIDE = {"left": "左侧", "right": "右侧"}
 
@@ -147,6 +147,8 @@ def _sequence(track):
                 return text + "，上次未记录休息约定，本场先核对"
             return text + "，节奏、努力或休息条件待核对"
         if "review_interrupted_sequence" in reasons:
+            if points[-1].get("after_aborted_attempt"):
+                return text + "，中间有中止记录，不跨次比较"
             return text + "，顺序或前序条件待确认，分开核对"
         if len(points) == 1 and points[0]["comparison_eligible"]:
             return text + "，仅有一次实绩"
@@ -225,10 +227,10 @@ def _recent_reading(action, repeated):
     side = action["condition"].get("side")
     if side in _SIDE:
         tracks = [t for t in tracks if t["points"][-1].get("side") == side]
-    if repeated:
-        direct = [t for t in tracks if "review_physical_condition_incompatible" not in t["comparison_limitations"]]
-        matching = [t for t in direct if t["training_protocol"] == (action["condition"].get("reference_protocol") or {})]
-        tracks = matching or direct
+    # A matching history belongs to this instance regardless of today's other planned exercises.
+    direct = [t for t in tracks if "review_physical_condition_incompatible" not in t["comparison_limitations"]]
+    matching = [t for t in direct if "review_training_protocol_incompatible" not in t["comparison_limitations"]]
+    tracks = matching or direct or ([] if repeated else tracks)
     primary = _primary(tracks)
     phrase, detail = _exercise_reading(tracks)
     # Distinguish previously recorded quantities from the stricter check
@@ -239,14 +241,9 @@ def _recent_reading(action, repeated):
                     .intersection(t["comparison_limitations"]) for t in tracks)):
         phrase = "本场条件待核对"
 
-    # When the plan repeats an exercise with different equipment or tempo,
-    # each instance gets its own compatible records. Other conditions remain
-    # available under the full signed comparison tracks.
-    matched = [t for t in tracks if not {"review_training_protocol_incompatible",
-               "review_physical_condition_incompatible"}.intersection(t["comparison_limitations"])]
     records = sorted(({**p, "load_basis": t["load_basis"], "series_id": t["series_id"],
                        "equipment_instance_id": t["equipment_instance_id"]}
-                      for t in matched or tracks for p in t["points"]), key=lambda p: instant(p["occurred_at"]))
+                      for t in tracks for p in t["points"]), key=lambda p: instant(p["occurred_at"]))
     if tracks and _missing_physical(action):
         phrase = "历史实记，条件待核对"
         points = sorted(((p, t) for t in tracks for p in t["points"]),
@@ -804,6 +801,8 @@ def _observe(selection, position):
         if relevant and "review_training_protocol_incompatible" in relevant["comparison_limitations"]:
             return ("核对节奏、努力和实际休息，留下可比起点。", "原始记录仍在，执行条件尚未确认一致。", "条件一致后再比较同一工作组。")
         if relevant and "review_interrupted_sequence" in relevant["comparison_limitations"]:
+            if relevant["points"][-1].get("after_aborted_attempt"):
+                return ("先核对中止原因与本次状态。", "中间有中止记录。", "不跨中止记录判断进步或回落。")
             if not relevant["points"][-1].get("set_started_at"):
                 return ("选“开始本组”再记录次数和实际休息。", "上次缺组开始时刻，组前完成量待核实。",
                         "有同条件实绩后再核对变化。")

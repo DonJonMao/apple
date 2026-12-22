@@ -369,7 +369,8 @@ def _render_day_entry(repo, timezone_name):
         initial = today
     selected = st.date_input("选择训练日期", value=initial, max_value=today, key="training_review_date")
     if selected:
-        _render_calendar_job(repo, timezone_name, "day", report_date=selected.isoformat())
+        context_id = st.session_state.get("analysis_contexts", {}).get(str(repo.path.resolve()))
+        _render_calendar_job(repo, timezone_name, "day", context_id=context_id, report_date=selected.isoformat())
 
 
 def _render_period_preview(repo, timezone_name, section, *, toolbar=None, options=None):
@@ -380,6 +381,9 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
     from healthzip.ui.overview import _select_cards, _trend
     if "review_period" not in st.session_state and st.query_params.get("report_mode") == "month":
         st.session_state["review_period"] = "本月"
+    database = str(repo.path.resolve())
+    declaration = st.session_state.get("analysis_contexts", {}).get(database)
+    declaration_key = f"month_declaration:{database}:{declaration}"
     today = workspaces.datetime.now(timezone.utc).astimezone(ZoneInfo(timezone_name)).date()
     try:
         initial = min(today, date.fromisoformat(st.query_params.get("report_month", "") + "-01"))
@@ -422,8 +426,9 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
     week_start = selected_week(st.session_state.get("review_week", initial_week)) if period == "week" else None
     plan_session_id = st.session_state.get("review_report_plan")
     display_count = int(st.session_state.get("report_display_count:" + period) or (8 if period == "week" else 6))
-    before_widgets = (period, report_month, week_start, plan_session_id, display_count)
-    current = _calendar_job(repo, timezone_name, period, display_count=display_count,
+    context_id = declaration if period != "month" or st.session_state.get(declaration_key) else None
+    before_widgets = (period, report_month, week_start, plan_session_id, display_count, context_id)
+    current = _calendar_job(repo, timezone_name, period, context_id=context_id, display_count=display_count,
                             report_month=report_month, plan_session_id=plan_session_id, week_start=week_start)
     compact = current[2] and (current[2]["status"] in {"pending", "ready"} or bool(current[2].get("fact_preview")))
     settings_key = "report_settings:" + str(repo.path.resolve()) + ":" + str((current[1] or {}).get("key", "select"))
@@ -435,7 +440,12 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
                          on_change=_clear_report_job_location)
         period = "week" if label == "本周" else "month"
         report_month, plan_session_id = None, None
+        context_id = declaration
         if period == "month":
+            use_declaration = declaration and st.checkbox(
+                "采用本次分析声明，另存自定义复盘", key=declaration_key, on_change=_clear_report_job_location,
+                help="默认月报独立于分析页的声明。采用声明后会另存，不会替换正式月报或参与自动跟进。")
+            context_id = declaration if use_declaration else None
             selected = st.date_input("报告月份（选择该月任一天）", value=initial, max_value=today,
                                      key="review_report_month", on_change=_clear_report_job_location)
             report_month = selected.strftime("%Y-%m") if selected else today.strftime("%Y-%m")
@@ -468,22 +478,24 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
             display_count = int(st.number_input("显示日历周数" if period == "week" else "显示日历月数",
                 min_value=2, max_value=52 if period == "week" else 24, value=None, key=count_key,
                 on_change=_clear_report_job_location) or default_count)
-    if (period, report_month, week_start, plan_session_id, display_count) != before_widgets:
+    if (period, report_month, week_start, plan_session_id, display_count, context_id) != before_widgets:
         # A widget can normalize a removed option. Do not use a result from the
         # pre-normalization scope, even for the first render after that change.
         _clear_report_job_location()
-        current = _calendar_job(repo, timezone_name, period, display_count=display_count,
+        current = _calendar_job(repo, timezone_name, period, context_id=context_id, display_count=display_count,
                                 report_month=report_month, plan_session_id=plan_session_id, week_start=week_start)
     slot, job, status = current
-    if period == "month" and report_month and report_month != today.strftime("%Y-%m"):
+    if period == "month" and report_month:
+        from healthzip.ui.report_jobs import report_selection
         from healthzip.workflows.period_report import open_month
         from healthzip.workflows.report_catalog import month_kind
 
-        kind = month_kind({"selection_context": {"report_plan_session_id": plan_session_id}},
+        kind = month_kind({"selection_context": report_selection(context_id, plan_session_id)},
                           display_count, _report_mode(period))
         if kind == "custom":
             st.caption("将单独保存自定义复盘，原件与自动跟进保持不变。")
-        elif not status or status["status"] not in {"pending", "failed"}:
+        elif report_month != today.strftime("%Y-%m") and (
+                not status or status["status"] not in {"pending", "failed"}):
             archived = (status or {}).get("result")
             try:
                 if not archived or archived.get("archive_kind") != "official":
@@ -503,7 +515,7 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
                                        mime="text/markdown", on_click="ignore")
                 return
     if period == "week":
-        _render_calendar_job(repo, timezone_name, period, display_count=display_count,
+        _render_calendar_job(repo, timezone_name, period, context_id=context_id, display_count=display_count,
             week_start=week_start, plan_session_id=plan_session_id, current=current, toolbar=toolbar)
         if status or week_start != monday.isoformat():
             return
@@ -514,7 +526,7 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
             bounds = month_window(report_month, workspaces.datetime.now(timezone.utc).isoformat(), timezone_name)
             st.caption(f"{report_month} · [{bounds['start']}, {bounds['end']}) · 生成时使用当时已可见的资料。")
             st.info("生成所选月份的复盘后，可查看该月事实、身体背景和计划内观察事项。")
-            _render_calendar_job(repo, timezone_name, period, display_count=display_count,
+            _render_calendar_job(repo, timezone_name, period, context_id=context_id, display_count=display_count,
                 report_month=report_month, plan_session_id=plan_session_id, week_start=week_start, current=(slot, job, status), toolbar=toolbar)
             return
         summary = workspace_summary(repo, "总览", timezone_name=timezone_name, period=period)
@@ -536,7 +548,7 @@ def _render_period_preview(repo, timezone_name, section, *, toolbar=None, option
         st.caption("生成复盘后，这份阅读内容会补充多期变化、训练背景、适用说明与冻结依据。")
     if period == "week":
         return
-    _render_calendar_job(repo, timezone_name, period, display_count=display_count,
+    _render_calendar_job(repo, timezone_name, period, context_id=context_id, display_count=display_count,
         report_month=report_month, plan_session_id=plan_session_id, week_start=week_start, current=(slot, job, status), toolbar=toolbar)
 
 
@@ -550,13 +562,12 @@ def _report_mode(period):
     return "retrospective" if period != "day" and st.session_state.get("report_retrospective") else "strict"
 
 
-def _calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None,
+def _calendar_job(repo, timezone_name, period, *, context_id, display_count=None, report_date=None,
                   report_month=None, plan_session_id=None, week_start=None):
     from healthzip.ui.health_explanation import muscle_judgment_request
     from healthzip.ui.report_jobs import poll_report, recent_report_job, report_slot, request_scope
 
     database = str(repo.path.resolve())
-    context_id = st.session_state.get("analysis_contexts", {}).get(database)
     request_authorization = muscle_judgment_request() if period != "day" else None
     authority = request_authorization.identity() if request_authorization else None
     scope = request_scope(timezone_name, period, context_id, display_count, report_date, report_month,
@@ -613,17 +624,16 @@ def _month_failure(repo, month, *, damaged=False):
         st.info("无法确认正式原件，请按编号查看历史记录。")
 
 
-def _render_calendar_job(repo, timezone_name, period, *, display_count=None, report_date=None,
+def _render_calendar_job(repo, timezone_name, period, *, context_id, display_count=None, report_date=None,
                          report_month=None, plan_session_id=None, week_start=None, current=None, toolbar=None):
     from healthzip.ui.health_explanation import muscle_judgment_request
     from healthzip.ui.report_jobs import submit_report
     from healthzip.workflows.dependencies import input_version
 
-    slot, job, status = current or _calendar_job(repo, timezone_name, period,
+    slot, job, status = current or _calendar_job(repo, timezone_name, period, context_id=context_id,
         display_count=display_count, report_date=report_date, report_month=report_month, plan_session_id=plan_session_id, week_start=week_start)
     pending = status and status["status"] == "pending"
     database = str(repo.path.resolve())
-    context_id = st.session_state.get("analysis_contexts", {}).get(database)
     label = ("生成这一天的复盘" if period == "day" else
              f"生成 {report_month} 月报" if report_month else "生成当前周期复盘")
     failed_month = (period == "month" and status and status["status"] == "failed"

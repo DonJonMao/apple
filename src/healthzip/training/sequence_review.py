@@ -59,7 +59,7 @@ def _paired_rest(old, new):
 
 def compare_work_sets(previous_rows, current_rows, *, chronological=False):
     """Match work slots within distinct instances and retain both physical ordinals."""
-    from healthzip.analytics.report_observations import exact_reserve
+    from healthzip.analytics.report_observations import actual_neighbors, exact_reserve
 
     periods = []
     for source in (previous_rows, current_rows):
@@ -89,6 +89,11 @@ def compare_work_sets(previous_rows, current_rows, *, chronological=False):
                 continue
             if instant(times[0]) > instant(times[1]):
                 old, new = new, old
+            if not actual_neighbors(dict(old, id=old["set_uuid"]), new):
+                pairs.append({"set_number": number, "previous_set_id": old["set_uuid"],
+                              "current_set_id": new["set_uuid"], "interrupted": True, "comparable": False,
+                              "reps_change": None, "same_reps_load_change": None, "target_limited": False})
+                continue
         condition = daily_comparability(old, new)
         delta = {"recorded_change": None, "recorded_unit": None}
         if condition["comparable"]:

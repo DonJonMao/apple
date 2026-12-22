@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Union
 
 from healthzip.db.repository import Repository
-from healthzip.normalize import parse_number, stable_fingerprint
+from healthzip.normalize import LEGACY_SET_FIELDS, parse_number, stable_fingerprint
 from healthzip.training.exchange_receipts import record_legacy
 from healthzip.training.semantics import LB_TO_KG, numeric
 
@@ -106,41 +106,116 @@ def _strength_plan(rows, fields, repo, sha256):
         item["values"] = data
         if repo is None:
             continue
-        # A file occurrence survives local edits, deletion and renaming.
-        # A previous program only stored a partial fingerprint. Such a row
-        # is a candidate for review, never sufficient proof of delivery.
-        receipt = repo.one(
-            "SELECT raw_json FROM training_import_record WHERE source_name='legacy_csv' AND source_uuid=?",
-            ("legacy:csv:" + key,),
-        )
-        if receipt:
-            saved = json.loads(receipt[0])
-            if saved.get("sha256") != sha256 or saved.get("raw") != raw:
-                raise CSVImportError(f"第{line}行来源列与已存回执不一致")
-            item.update(status="duplicate", matched=saved["matched"])
-            continue
-        delivered = repo.one(
-            "SELECT source_method,source_record_id FROM strength_set WHERE fingerprint=? "
-            "AND user_id='local' AND set_uuid IS NULL AND session_id IS NULL", (key,),
-        )
-        if delivered and tuple(delivered) == ("legacy_csv", f"{sha256}:{line}"):
-            item.update(status="duplicate", matched=key)
-            continue
-        day = data["set_date"]
-        if day not in history:
-            history[day] = [dict(x) for x in repo.rows(
-                "SELECT id,fingerprint,revision,deleted_at,exercise_name,exercise_id,started_at,"
-                "set_number,weight_kg,reps,rir,rpe,warmup,range_of_motion,notes,equipment,variation,"
-                "side,source_method,source_record_id FROM strength_set WHERE user_id='local' "
-                "AND session_id IS NULL AND set_uuid IS NULL AND set_date=? ORDER BY id", (day,),
-            )]
-        candidates = [x for x in history[day] if (x["exercise_name"] or "").strip() == data["exercise_name"]
-                      or (data["exercise_id"] and data["exercise_id"] == x["exercise_id"])]
-        if candidates:
-            item["candidates"] = candidates
-        else:
-            item["status"] = "new"
+        _resolve_occurrence(repo, item, history, sha256, line)
     return plan
+
+
+def _resolve_occurrence(repo, item, history, sha256, line):
+    """A CSV occurrence has one owner, including after transfer, edits or deletion."""
+    key, data = item["fingerprint"], item["values"]
+    receipt = repo.one(
+        "SELECT raw_json,local_uuid FROM training_import_record WHERE source_name='legacy_csv' AND source_uuid=?",
+        ("legacy:csv:" + key,),
+    )
+    if receipt:
+        saved = json.loads(receipt["raw_json"])
+        match = saved.get("matched")
+        owner = repo.one(
+            "SELECT deleted_at FROM strength_set WHERE fingerprint=? AND user_id='local' "
+            "AND set_uuid IS NULL AND session_id IS NULL", (match,),
+        )
+        if (saved.get("sha256") != sha256 or saved.get("line") != line or saved.get("fingerprint") != key
+                or not owner or receipt["local_uuid"] != "legacy:" + match):
+            raise CSVImportError(f"第{line}行来源或原组与已存回执不一致")
+        if saved.get("raw") is not None and "raw" in item:
+            if saved["raw"] != item["raw"]:
+                raise CSVImportError(f"第{line}行来源列与已存回执不一致")
+        elif "raw" not in item:
+            expected = saved.get("values") or _strength_fields(saved["raw"])
+            if data != expected or (item["deleted"] and not owner["deleted_at"] and not saved.get("deleted")):
+                raise CSVImportError(f"第{line}行已在来源端修订，请单独核对原组")
+        item.update(status="duplicate", matched=match)
+        return
+    delivered = repo.one(
+        "SELECT * FROM strength_set WHERE fingerprint=? "
+        "AND user_id='local' AND set_uuid IS NULL AND session_id IS NULL", (key,),
+    )
+    if delivered and (delivered["source_method"], delivered["source_record_id"]) == ("legacy_csv", f"{sha256}:{line}"):
+        if "raw" not in item:
+            first = repo.one("SELECT raw_json FROM training_import_record WHERE source_uuid=?",
+                             ("legacy:" + key,))
+            original = json.loads(first[0]) if first else dict(delivered)
+            if (any(original.get(k) != v for k, v in data.items())
+                    or bool(original.get("deleted_at")) != item["deleted"]):
+                raise CSVImportError(f"第{line}行与首次交换原件不一致，不能覆盖或忽略来源更改")
+        item.update(status="duplicate", matched=key)
+        return
+    day = data["set_date"]
+    if day not in history:
+        history[day] = [dict(x) for x in repo.rows(
+            "SELECT id,fingerprint,revision,deleted_at,exercise_name,exercise_id,started_at,"
+            "set_number,weight_kg,reps,rir,rpe,warmup,range_of_motion,notes,equipment,variation,"
+            "side,source_method,source_record_id FROM strength_set WHERE user_id='local' "
+            "AND session_id IS NULL AND set_uuid IS NULL AND set_date=? ORDER BY id", (day,),
+        )]
+    candidates = [x for x in history[day] if (x["exercise_name"] or "").strip() == data["exercise_name"]
+                  or (data["exercise_id"] and data["exercise_id"] == x["exercise_id"])]
+    if candidates:
+        item["candidates"] = candidates
+    else:
+        item["status"] = "new"
+
+
+def transfer_occurrences(repo, rows, *, attached=False):
+    """Only unattached rows with an explicit file/line can reuse a CSV decision."""
+    history, plan, seen = {}, [], set()
+    for offset, row in enumerate(rows, 1):
+        key = row.get("fingerprint")
+        if row.get("source_method") != "legacy_csv":
+            if repo.one("SELECT 1 FROM training_import_record WHERE source_uuid=?", ("legacy:csv:" + str(key),)):
+                raise CSVImportError("交换旧组缺少已确认的 CSV 来源")
+            continue
+        if attached:
+            raise CSVImportError("独立 CSV 原组不能转入其他场次")
+        sha, _, number = str(row.get("source_record_id")).partition(":")
+        if (len(sha) != 64 or set(sha) - set("0123456789abcdef")
+                or not number.isascii() or not number.isdecimal() or number.startswith("0") or int(number) < 2
+                or key != stable_fingerprint(["legacy_csv", sha, int(number)])):
+            raise CSVImportError("交换旧组来源与文件行号不一致")
+        if key in seen:
+            raise CSVImportError("同一 CSV 来源行重复出现，请核对交换文件")
+        seen.add(key)
+        values = {k: row.get(k) for k in (*LEGACY_SET_FIELDS, "exercise_id", "legacy_raw_value")}
+        item = {"line": offset, "fingerprint": key, "values": values, "status": "pending",
+                "sha256": sha, "source_line": int(number), "deleted": bool(row.get("deleted_at"))}
+        _resolve_occurrence(repo, item, history, sha, int(number))
+        plan.append(item)
+    return plan
+
+
+def select_occurrences(plan, choices):
+    """Bind a one-to-one choice within each file, before any rows are written."""
+    matched = {(x.get("sha256"), x["matched"]) for x in plan if "matched" in x}
+    remaining = dict(choices or {})
+    for item in plan:
+        if item["status"] != "pending":
+            continue
+        line = item["line"]
+        choice = remaining.pop(str(line), None)
+        if choice is None:
+            continue
+        if choice == "new":
+            item["status"] = "new"
+            continue
+        scope = (item.get("sha256"), choice)
+        if not isinstance(choice, str) or not choice or scope in matched or choice not in {
+            x["fingerprint"] for x in item["candidates"]
+        }:
+            raise CSVImportError(f"第{line}行须核对不同的原组")
+        item.update(status="duplicate", matched=choice, selected=True)
+        matched.add(scope)
+    if remaining:
+        raise CSVImportError("选择包含非待核行，请重新预览")
 
 
 def _summary(plan):
@@ -171,25 +246,12 @@ def import_strength_rows(rows, fields, repo: Repository, *, sha256=None, preview
         plan = _strength_plan(rows, fields, repo, sha256)
         if preview is not None and plan != preview.get("plan"):
             raise CSVImportError("原组或导入回执已变化，请重新预览")
-        matched = {x["matched"] for x in plan if "matched" in x}
-        remaining = dict(choices or {})
+        select_occurrences(plan, choices)
         inserted = 0
         for item in plan:
-            line, key = item["line"], item["fingerprint"]
-            if item["status"] == "pending":
-                choice = remaining.pop(str(line), None)
-                if choice is None:
-                    continue
-                if choice != "new":
-                    if not isinstance(choice, str) or not choice or choice in matched or choice not in {
-                        x["fingerprint"] for x in item["candidates"]
-                    }:
-                        raise CSVImportError(f"第{line}行须核对不同的原组")
-                    item.update(status="duplicate", matched=choice)
-                else:
-                    item["status"] = "new"
-            elif item["status"] != "new":
+            if not item.pop("selected", False) and item["status"] != "new":
                 continue
+            line, key = item["line"], item["fingerprint"]
             if item["status"] == "new":
                 values = dict(item["values"], fingerprint=key, source_method="legacy_csv",
                               source_record_id=f"{sha256}:{line}")
@@ -197,13 +259,10 @@ def import_strength_rows(rows, fields, repo: Repository, *, sha256=None, preview
                     raise CSVImportError(f"第{line}行未写入，已撤回整批")
                 inserted += 1
                 item["matched"] = key
-            matched.add(item["matched"])
             record_legacy(repo, "legacy_csv", {
                 "fingerprint": key, "sha256": sha256, "line": line, "raw": item["raw"],
                 "matched": item["matched"],
             }, csv_line=True)
-        if remaining:
-            raise CSVImportError("选择包含非待核行，请重新预览")
         return {"kind": "strength", "inserted": inserted, **_summary(plan)}
 
 

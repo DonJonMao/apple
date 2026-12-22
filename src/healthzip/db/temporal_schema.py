@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from .publication import source_publication_time
+from .publication import _instant_microseconds, source_publication_time
 
 EVENT_END_SQL = "julianday(COALESCE(json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at')))"
 EVENT_START_SQL = "julianday(COALESCE(json_extract(payload_json,'$.start_utc'),json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at')))"
@@ -14,15 +14,21 @@ QUERY_PROJECTION_VERSION = "4.5"
 
 
 def latest_visible_source(repo, table, cutoff_time, *, canonical_types=(), before=None, sources=()):
-    """Find a recent active observation without decoding the full source history."""
+    """Recent confirmed observation, after resolving disputes and supersession."""
     import json
-
-    from healthzip.training.history_candidates import _instant_microseconds
 
     if table not in {"health_sample", "body_measurement", "workout", "subjective_log"}:
         raise ValueError("unsupported_source_table")
     cutoff_us = _instant_microseconds(cutoff_time)
     before = before or cutoff_time
+    if table == "workout":
+        # Resolve the whole set before filtering. A second provider may make
+        # even the most recent active source ineligible for the footer.
+        upper = min(cutoff_us + 1, _instant_microseconds(before))
+        candidates = (r for r in samples_as_of(repo, cutoff_time, table)
+                      if r.get("end_utc") and _instant_microseconds(r["end_utc"]) < upper
+                      and (not sources or r.get("source_name") in sources))
+        return max(candidates, key=lambda r: _instant_microseconds(r["end_utc"]), default=None)
     event_text = "COALESCE(json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at'))"
     visible = source_publication_time(repo.conn, "current")
     newer = source_publication_time(repo.conn, "newer")
@@ -153,6 +159,14 @@ def _migrate_scoped_queries(conn):
     conn.execute("INSERT OR REPLACE INTO schema_meta(key,value) VALUES('temporal_query_projection',?)", (QUERY_PROJECTION_VERSION,))
 
 
+def _resolved_source(table, row):
+    # The ledger applies pending/rejected status before measurement selection.
+    # Apple weight UUIDs can name several explicitly approved measurements.
+    if table == "health_sample" and row.get("source_kind") == "apple_zip" and row.get("canonical_type") == "body_mass_kg":
+        row["resolved_measurement_id"] = row["id"]
+    return row
+
+
 def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
                   window_start=None, window_end=None, canonical_types=None, timings=None,
                   include_deleted=False, include_revision_ids=False, include_pending=False) -> list[dict]:
@@ -244,7 +258,7 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
         payload["temporal_provenance"] = row["temporal_provenance"]
         if include_revision_ids:
             payload["source_revision_id"] = row["revision_id"]
-        output.append(payload)
+        output.append(_resolved_source(table, payload))
     if timings is not None:
         timings["sqlite_query_ms"] = timings.get("sqlite_query_ms", 0) + (query_finished - query_started) * 1000
         timings["revision_decode_ms"] = timings.get("revision_decode_ms", 0) + (perf_counter() - query_finished) * 1000
@@ -277,4 +291,13 @@ def current_source_rows(repo, table, *, window_start=None, window_end=None, cano
         clauses.append("canonical_type IN (" + ",".join("?" for _ in canonical_types) + ")")
         args.extend(canonical_types)
     where = " WHERE " + " AND ".join(clauses) if clauses else ""
-    return [dict(r) for r in repo.rows(f"SELECT * FROM {table}" + where, tuple(args))]
+    if table == "workout":
+        from .apple_intervals import visible_intervals
+
+        rows = [dict(r) for r in repo.rows("SELECT * FROM workout ORDER BY id")]
+        selected = visible_intervals(rows, repo.conn)
+        if not where:
+            return selected
+        ids = {r[0] for r in repo.rows("SELECT id FROM workout" + where, tuple(args))}
+        return [r for r in selected if r["id"] in ids]
+    return [_resolved_source(table, dict(r)) for r in repo.rows(f"SELECT * FROM {table}" + where, tuple(args))]

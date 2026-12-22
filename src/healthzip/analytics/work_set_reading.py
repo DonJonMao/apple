@@ -7,7 +7,7 @@ from healthzip.science.semantics import flatten_record
 from healthzip.training.daily_decisions import attempt_limits
 
 from .display_format import outcome_unit_label, rir_label
-from .report_observations import load_label, prior_work_unknown
+from .report_observations import actual_neighbors, load_label, prior_work_unknown
 from .training_performance import ENDPOINTS, with_work_positions
 
 CONDITIONS = {
@@ -69,7 +69,7 @@ def comparison_evidence(before, after):
     """
     points = (before, after)
     barriers = []
-    if after.get("previous_uncertain") or after.get("previous_actual_ref") != before["id"]:
+    if not actual_neighbors(before, after):
         barriers.append("interrupted")
     if any(before.get(k) != after.get(k) for k in
            ("series_id", "condition", "load", "load_unit", "load_basis", "unit", "mode")):
@@ -170,6 +170,8 @@ def describe(point):
 
 def progress_instances(svc, catalog_id, zone):
     """Use one revision snapshot for navigation, comparisons and source links."""
+    from .weekly_observations import bind_neighbors
+
     with svc.repo.transaction():
         entries = {r["id"]: dict(r, sets=[], points=[]) for r in svc.recorded_exercises(catalog_id)}
         records = svc._current_sets(exercise_ids=entries) if entries else []
@@ -187,7 +189,20 @@ def progress_instances(svc, catalog_id, zone):
         entry["points"].append(point)
         slots[point["set_position"]].append(point)
         originals[point["set_uuid"]] = point
+    # Resolve actual neighbors before the user selects two visits. In
+    # particular, an aborted attempt can have no entry in the completed list.
+    timeline = {ref: dict(p, id=ref) for ref, p in originals.items() if p["at"]}
+    bind_neighbors(timeline, ())
+    undated = {p["set_position"] for p in originals.values() if not p["at"]}
+    for ref, point in timeline.items():
+        originals[ref].update(previous_actual_ref=point["previous_actual_ref"],
+            previous_uncertain=(point.get("previous_uncertain") or point.get("comparison_eligible") is False
+                                or point["set_position"] in undated))
     for entry in entries.values():
+        for row in entry["sets"]:
+            if point := originals.get(row["set_uuid"]):
+                row.update(previous_actual_ref=point.get("previous_actual_ref"),
+                           previous_uncertain=point.get("previous_uncertain", True))
         points = entry["points"]
         done = [p for p in points if p["completion_state"] == "completed"]
         entry.update(completed=bool(done), done_at=max((p["at"] for p in done if p["at"]), default=None),

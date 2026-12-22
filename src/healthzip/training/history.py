@@ -217,7 +217,7 @@ class TrainingHistory:
 
     def events_as_of(self, *, cutoff_time, window_start=None, window_end=None,
                      support_windows=(), required_set_ids=(), _session_ids=None, _share_report_readonly=False,
-                     _summary_projection=False, _replay_only=False):
+                     _summary_projection=False, _replay_only=False, _parents_only=False):
         """Read one availability-safe event stream for sets, sessions and plans.
 
         Any visible revision can nominate a session, but *all* its visible events are
@@ -232,7 +232,9 @@ class TrainingHistory:
         visible, visibility_args = training_visibility(self.conn, cutoff_time)
         clauses.append(visible)
         args.extend(visibility_args)
-        if _session_ids is not None:
+        if _parents_only:
+            clauses.append("entity_type='session'")
+        elif _session_ids is not None:
             if not _session_ids:
                 return []
             clauses.append(f"({EVENT_SESSION_SQL}) IN (SELECT value FROM json_each(?))")
@@ -464,19 +466,11 @@ class TrainingHistory:
         """Availability-safe session metadata, including independently recorded sRPE."""
         cutoff = datetime.fromisoformat(timestamp(cutoff_time))
         sessions = {}
-        if _events is None:
-            # Session replay only consumes applied parent revisions. Read their
-            # snapshots directly without deserializing every historical set.
-            visible, args = training_visibility(self.conn, cutoff.isoformat())
-            published = training_publication_time(self.conn)
-            rows = self.conn.execute(f"SELECT rowid,recorded_at,{published} AS published_at,after_json FROM training_event "
-                "WHERE user_id=? AND entity_type='session' AND status='applied' AND "
-                f"julianday(recorded_at)<=julianday(?)+0.001/86400 AND {visible}", (self.user_id, cutoff.isoformat(), *args))
-            ordered = sorted(rows, key=lambda row: (datetime.fromisoformat(row["published_at"]), row["rowid"]))
-            events = ({"entity_type": "session", "status": "applied", "recorded_at": row["recorded_at"],
-                       "published_at": row["published_at"], "after": json.loads(row["after_json"]) if row["after_json"] else None} for row in ordered)
-        else:
-            events = _events
+        # A parent dispute and its keep-current resolution have separate
+        # events. Both must be visible at this cutoff, even for metadata-only reads.
+        events = (self.events_as_of(cutoff_time=cutoff_time, _parents_only=True, _replay_only=True)
+                  if _events is None else _events)
+        disputed = _disputes(events, cutoff, self.user_id)
         for event in events:
             if event["entity_type"] != "session" or event["status"] != "applied":
                 continue
@@ -488,6 +482,9 @@ class TrainingHistory:
                 # substitute that earlier storage clock for report visibility.
                 source = {**row, "recorded_available_at": row.get("available_at")}
                 sessions[row["id"]] = _published_revision(source, event, sessions.get(row["id"]))
+        for row in sessions.values():
+            if ("session", row["session_uuid"]) in disputed:
+                row["conflicted"] = True
         return [
             row
             for row in sessions.values()

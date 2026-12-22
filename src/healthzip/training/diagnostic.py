@@ -2,6 +2,38 @@
 
 from __future__ import annotations
 
+import json
+
+from .exchange_receipts import _id
+from .semantics import SESSION_OBSERVATIONS
+
+
+def _mixed_observations(conn):
+    """Only a retained complete source and its own automatic application can show a split."""
+    for key, payload in conn.execute(
+        "SELECT source_uuid,raw_json FROM training_import_record WHERE source_uuid LIKE 'session:%' "
+        "AND json_extract(raw_json,'$.sync.decision')='applied' "
+        "AND json_extract(raw_json,'$.record.snapshot')=1 ORDER BY source_uuid"
+    ):
+        raw = json.loads(payload)
+        origin = raw["record"]
+        event_id = _id(raw["sync"].get("event_id"), "feedback")
+        event = conn.execute(
+            "SELECT before_json,after_json FROM training_event WHERE entity_type='session' "
+            "AND entity_id=? AND event_id=? AND action='update_session' AND status='applied'",
+            (key[8:], event_id),
+        ).fetchone()
+        if not event:
+            continue
+        before, after = [json.loads(row or "null") or {} for row in event]
+        for fields in SESSION_OBSERVATIONS:
+            if not fields <= before.keys() & after.keys() & origin.keys():
+                continue
+            local, source, saved = [{k: row[k] for k in sorted(fields)} for row in (before, origin, after)]
+            if saved not in (local, source) and all(saved[k] in (local[k], source[k]) for k in fields):
+                yield {"session_uuid": key[8:], "revision": after["revision"], "event_id": event_id,
+                       "before": local, "source": source, "saved": saved}
+
 
 def diagnose(conn):
     def records(sql):
@@ -23,6 +55,24 @@ def diagnose(conn):
             ),
         },
         "review": {
+            "mixed_observations": list(_mixed_observations(conn)),
+            "legacy_aliases": records(
+                "SELECT i.source_uuid,i.local_uuid,a.id AS matched_id,a.deleted_at AS matched_deleted,"
+                "b.id AS duplicate_id,b.deleted_at AS duplicate_deleted "
+                "FROM training_import_record i "
+                "LEFT JOIN strength_set a ON a.fingerprint=substr(i.local_uuid,8) AND a.user_id='local' "
+                "LEFT JOIN strength_set b ON b.fingerprint=substr(i.source_uuid,12) AND b.user_id='local' "
+                "WHERE i.source_name='legacy_csv' AND i.source_uuid LIKE 'legacy:csv:%' "
+                "AND (a.id IS NULL OR a.session_id IS NOT NULL OR a.set_uuid IS NOT NULL OR b.id<>a.id) "
+                "ORDER BY i.source_uuid"
+            ),
+            "legacy_dates": records(
+                "SELECT s.id AS session_id,r.id AS set_id,s.session_date,r.set_date,"
+                "s.deleted_at AS session_deleted,r.deleted_at AS set_deleted "
+                "FROM strength_set r JOIN strength_session s ON r.session_id=s.id "
+                "WHERE s.session_uuid IS NULL AND (s.session_date IS NOT r.set_date "
+                "OR (s.deleted_at IS NOT NULL AND r.deleted_at IS NULL)) ORDER BY s.id,r.id"
+            ),
             "unbound_legacy": records(
                 "SELECT id,fingerprint FROM strength_set WHERE set_uuid IS NULL"
             ),
@@ -63,6 +113,7 @@ def diagnose(conn):
             ),
         },
         "unrecoverable": [
+            "疑似混合观测只核对仍有完整来源和对应自动写入事件的版本。请查原始记录，不能由此断定错误或恢复旧值。",
             "当前行无法证明未记账的来源版本或实际执行时间。请查原始导出和设备记录。",
             "软删除通常保留子项，来源分歧也可能是独立编辑。仅据这些结果不能自动恢复或覆盖。",
         ],

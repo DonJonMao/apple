@@ -2,6 +2,7 @@
 
 import pytest
 
+from healthzip.analytics.report_observations import actual_neighbors, segment
 from healthzip.analytics.weekly_observations import _barrier
 from healthzip.analytics.work_set_reading import comparison_evidence
 from healthzip.workflows.report_graph import _restriction
@@ -50,3 +51,20 @@ def test_unknowns_and_restrictions_survive_a_change_in_load(pair):
     assert details["changes"] == ["重量"]
     assert "受限" in _restriction(left, right)
     assert "换重" in _restriction(left, right)
+
+
+
+@pytest.mark.parametrize("links", [
+    {}, {"previous_actual_ref": None}, {"previous_actual_ref": "another"},
+    {"previous_actual_ref": "r1", "previous_uncertain": True},
+    {"previous_actual_ref": "r1", "interrupted_by_missing_slot": True},
+])
+def test_source_rows_never_infer_neighbors_after_projection(pair, links):
+    left, right = pair
+    del right["previous_actual_ref"]
+    right.update(links)
+    left["session_id"], right["session_id"] = "s1", "s2"
+    assert not actual_neighbors(left, right)
+    assert _barrier(left, right) == "interrupted"
+    for descriptive in (False, True):
+        assert not segment([left, right], recorded_values=descriptive)["transitions"]

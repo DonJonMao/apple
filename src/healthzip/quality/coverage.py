@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import date
 from typing import Any, Optional
 
 from healthzip.config import Thresholds
 from healthzip.db.repository import Repository
+from healthzip.db.temporal_schema import current_source_rows
 
 
 def _date_span(values: list[str]) -> tuple[Optional[str], Optional[str], int]:
@@ -31,10 +33,13 @@ def _inventory(repo: Repository) -> dict[str, Any]:
         "SELECT canonical_type,raw_type,COUNT(*) n,MIN(local_date) first_date,MAX(local_date) last_date,COUNT(DISTINCT local_date) observed_days,COUNT(DISTINCT source_name) source_count FROM health_sample WHERE record_status='active' GROUP BY canonical_type,raw_type ORDER BY canonical_type"
     ):
         result["sample_types"].append(dict(row))
-    for row in repo.rows(
-        "SELECT activity_type,COUNT(*) n,MIN(local_date) first_date,MAX(local_date) last_date FROM workout WHERE record_status='active' GROUP BY activity_type ORDER BY activity_type"
-    ):
-        result["workouts"][row["activity_type"]] = dict(row)
+    dates = defaultdict(list)
+    for row in current_source_rows(repo, "workout"):
+        dates[row["activity_type"]].append(row["local_date"])
+    for activity, days in dates.items():
+        valid = [day for day in days if day]
+        result["workouts"][activity] = dict(activity_type=activity, n=len(days),
+                                            first_date=min(valid, default=None), last_date=max(valid, default=None))
     for table in (
         "strength_set",
         "nutrition_day",
@@ -185,10 +190,9 @@ def readiness(
         if weight_valid < t.weight_provisional_points
         else None,
     }
-    workouts = repo.rows(
-        "SELECT COUNT(*) n,COUNT(DISTINCT local_date) days,MIN(local_date) first_date,MAX(local_date) last_date FROM workout WHERE record_status='active'"
-    )
-    w = dict(workouts[0])
+    workouts = current_source_rows(repo, "workout")
+    days = {r["local_date"] for r in workouts if r["local_date"]}
+    w = dict(n=len(workouts), days=len(days), first_date=min(days, default=None), last_date=max(days, default=None))
     out["workouts"] = {
         **w,
         "status": "usable"

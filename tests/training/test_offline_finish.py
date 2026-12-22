@@ -132,3 +132,20 @@ def test_rejected_group_edit_blocks_end(training, outcome):
         assert current["sets"][0]["reps"] == (13 if outcome == "conflicted" else 11)
         assert current["sets"][1] == session["sets"][1]
         assert all(r["event_id"] != "end-426" for r in other.audit_events())
+
+
+def test_row_retry_can_refresh_session_without_changing_write_identity(training):
+    svc, before = training
+    request = [edit(before, {"reps": 8})]
+    target = dict(protocol=2, workspace_uuid=svc.repo.workspace_uuid, activation_id=svc.repo.activation_id)
+    first = apply_event_batch(svc.repo, request, **target)["results"][0]
+    assert first["status"] == "applied" and "session" not in first
+    second = before["sets"][1]
+    svc.edit_set(second["set_uuid"], {"reps": 12}, base_revision=second["revision"])
+    svc.end_session(before["session_uuid"], base_revision=before["revision"], ended_at=CLOSED)
+    retry = apply_event_batch(svc.repo, request, **target, include_session=True)["results"][0]
+    assert retry["digest"] == first["digest"]
+    assert retry["result"]["revision"] == first["result"]["revision"]
+    current = retry["session"]
+    assert current["session_status"] == "completed" and not current["pending_conflicts"]
+    assert [row["reps"] for row in current["exercises"][0]["sets"]] == [8, 12]

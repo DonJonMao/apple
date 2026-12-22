@@ -13,7 +13,12 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from healthzip.importers.csv_importers import import_strength_rows, preview_strength_rows
+from healthzip.importers.csv_importers import (
+    import_strength_rows,
+    preview_strength_rows,
+    select_occurrences,
+    transfer_occurrences,
+)
 
 from .exchange_codec import FORMAT, LEGACY, VERSION, publish, read_document, seal
 from .exchange_history import digest, source_bases
@@ -237,15 +242,18 @@ def preview_import(path, *, repo=None) -> dict:
         for i in s.get("exercises", [])
         for row in i.get("sets", [])
     ]
-    plan = []
+    plan, legacy_plan = [], []
     if repo is not None:
         svc = TrainingService(repo, initialize=False)
         with repo.transaction():
             plan = [_plan(svc, session) for session in data.get("sessions", [])]
+            legacy_plan = transfer_occurrences(repo, data.get("legacy_unassigned_sets", ()))
     return {
         "format": FORMAT,
         "schema_version": data["schema_version"],
         "plan": plan,
+        "legacy_plan": legacy_plan,
+        "pending": sum(x["status"] == "pending" for x in legacy_plan),
         "requires_legacy_review": data.get("requires_legacy_review", False),
         "target": _target(repo) if repo else None,
         "blocked": data.get("blocked", []),
@@ -428,11 +436,34 @@ def _apply_source_revision(svc, source_uuid, payload, *, base_revision, event_id
     )
 
 
-def _import_legacy_rows(svc, rows, session_id, source_name):
+def _check_legacy_plan(repo, rows, preview, choices, *, attached=False):
+    plan = transfer_occurrences(repo, rows, attached=attached)
+    if attached:
+        return {}
+    if preview is not None and plan != preview.get("legacy_plan", []):
+        raise TrainingError("旧原组或导入回执已变化，请重新预览")
+    select_occurrences(plan, choices)
+    return {item["line"]: item for item in plan}
+
+
+def _import_legacy_rows(svc, rows, session_id, source_name, preview, choices):
     """Keep fingerprints and unknown semantics without inventing a session."""
     columns = {row[1] for row in svc.conn.execute("PRAGMA table_info(strength_set)")}
-    inserted = 0
-    for row in rows:
+    occurrences = _check_legacy_plan(svc.repo, rows, preview, choices, attached=session_id is not None)
+    inserted = pending = 0
+    for index, row in enumerate(rows, 1):
+        item = occurrences.get(index)
+        if item and item["status"] == "pending":
+            pending += 1
+            continue
+        if item and item.get("selected"):
+            record_legacy(svc, "legacy_csv", {
+                "fingerprint": item["fingerprint"], "sha256": item["sha256"],
+                "line": item["source_line"], "values": item["values"], "matched": item["matched"],
+                "deleted": item["deleted"],
+            }, csv_line=True)
+        if item and item["status"] == "duplicate":
+            continue
         values = {
             k: v for k, v in row.items() if k in columns - {"id", "session_id", "import_batch_id"}
         }
@@ -441,7 +472,7 @@ def _import_legacy_rows(svc, rows, session_id, source_name):
             raise TrainingError("旧格式记录缺少来源指纹")
         inserted += svc.repo.insert_legacy_exchange_set(session_id, values)
         record_legacy(svc, source_name, row)
-    return inserted
+    return inserted, pending
 
 
 def _import_instance(svc, session, instance, source_name):
@@ -615,9 +646,9 @@ def _session_proposal(cursor, current, *, existing):
     if cursor.state in {"retry", "older"}:
         proposed["fields"] = local
         return proposed, _inherits(cursor, current)
-    prior = cursor.previous_record
+    prior = cursor.applied_record
     if (not snapshot or not prior or not prior.get("snapshot", True)
-            or not cursor.permits_replacement()
+            or not cursor.follows_applied()
             or digest(_session_proof(prior)) != cursor.sync.get("applied_hash")):
         return proposed, False
     # Deletion is a separate command. Each copy has its own deletion time.
@@ -628,7 +659,8 @@ def _session_proposal(cursor, current, *, existing):
         proposed["source_fields"] = incoming
     # Deleting/restoring is a decision about the entire parent and its contents.
     visibility = bool(current["deleted_at"]) != bool(incoming["deleted_at"])
-    return proposed, not conflicts and (not visibility or cursor.base == current["revision"])
+    return proposed, (not conflicts and cursor.permits_replacement()
+                      and (not visibility or cursor.base == current["revision"]))
 
 
 def _session_changes(current, proposal):
@@ -845,20 +877,6 @@ def _parallel_sets(session, exported):
                 pairs.append({"session_exercise_id": move["id"], "set_number": number,
                               "set_uuids": sorted(ids)})
     return pairs
-
-
-def _review_parallel_sets(svc, pairs, result):
-    # Each distinct original stays addressable. Confirming or excluding one
-    # cannot settle another, and the common prefix remains usable in analytics.
-    for pair in pairs:
-        for uid in pair["set_uuids"]:
-            row = svc.get_set(uid)
-            if row["session_exercise_id"] != pair["session_exercise_id"] or row["set_number"] != pair["set_number"]:
-                raise TrainingError("同组位的原组归属已改变，请核对两个来源")
-            svc._mutate("review_concurrent_set", "set", uid, pair, None,
-                        event_id=_id("concurrent-set", uid, pair), force_conflict=True,
-                        base_revision=row["revision"], before=lambda row=row: row)
-            result["conflicted"] += 1
 
 
 def _review_structure(svc, session, exported, parent, bases, catalog, result, proposal, aligned):
@@ -1236,8 +1254,9 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
         result = import_strength_rows(data["rows"], data["columns"], repo, sha256=data["_sha256"],
                                       preview=preview, choices=legacy_choices)
         return {"format": "legacy_csv", **result, "load_basis": "unknown"}
-    if legacy_choices is not None:
-        raise TrainingError("按行核对仅适用于无修订的旧 CSV")
+    if legacy_choices is not None and (preview is None or not isinstance(legacy_choices, dict)
+                                       or not data.get("legacy_unassigned_sets")):
+        raise TrainingError("请先预览，再按行核对旧记录")
     svc = TrainingService(repo)
     result = {
         "new": 0,
@@ -1260,6 +1279,7 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
     plans = {p["session_uuid"]: p for p in (preview or {}).get("plan", [])}
     if preview is not None:
         with repo.transaction():
+            _check_legacy_plan(repo, data.get("legacy_unassigned_sets", ()), preview, legacy_choices)
             if any(_plan(svc, session) != plans.get(session["session_uuid"]) for session in sessions):
                 raise TrainingError("主库、原组或冲突发生了变化，请重新预览")
     if not sessions:
@@ -1385,7 +1405,7 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
                     session = svc.get_session(identity)
                 parallel = _parallel_sets(session, exported) if existing else []
                 _import_children(svc, session, exported, source_name, bases, events_by_entity, result)
-                _review_parallel_sets(svc, parallel, result)
+                result["conflicted"] += svc._review_parallel_sets(parallel)
                 if not parent_first:
                     _import_parent(svc, parent, exported, existing, result, bases, proposal, aligned)
                 _validate_structure(svc.get_session(identity), _Sources({}))
@@ -1410,13 +1430,17 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
                                if session.get(k) is not None}
                     if not allowed.get("session_date"):
                         raise TrainingError("旧格式场次缺少日期")
-                    session_id, _ = repo.create_strength_session(**allowed, commit=False)
-                saved = _import_legacy_rows(svc, rows, session_id, source_name)
+                    session_id, _ = repo.create_strength_session(
+                        **allowed, imported_deleted_at=session.get("deleted_at"), commit=False,
+                    )
+                saved, pending = _import_legacy_rows(svc, rows, session_id, source_name, preview, legacy_choices)
         except (TrainingError, ValueError, TypeError, AttributeError) as exc:
             result["invalid"] += 1
             result["errors"].append({"legacy_fingerprint": (session or {}).get("fingerprint"),
                                      "reason": f"旧格式记录与本机不一致，本场未导入。{exc}"})
             continue
         result["new"] += saved
-        result["duplicate"] += len(rows) - saved
+        result["duplicate"] += len(rows) - saved - pending
+        if pending:
+            result["pending"] = pending
     return result

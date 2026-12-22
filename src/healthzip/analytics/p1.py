@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from healthzip.analytics.core import evidence_card
 from healthzip.temporal import instant, session_day, sleep_nights, visible
 
-ALGORITHM_VERSION = "p1-1.4.7"
+ALGORITHM_VERSION = "p1-1.4.8"
 DEFAULT_ZONE = "Asia/Shanghai"
 
 
@@ -98,11 +98,12 @@ def _standalone_window(repo, start, end, timezone_name):
              "event_end": row.get("ended_at"), "record_kind": "strength_set"} for row in records
             if row.get("set_uuid")]
     selected, excluded = select_as_of([flatten_record(r) for r in rows], window)
-    return {"records": rows, "sessions": service.sessions_as_of(cutoff_time=cutoff, _events=events),
+    return {"window": window, "records": rows, "sessions": service.sessions_as_of(cutoff_time=cutoff, _events=events),
             "selected": selected, "excluded": excluded}
 
 
-def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclusions=None, timezone_name=DEFAULT_ZONE):
+def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclusions=None,
+                   timezone_name=DEFAULT_ZONE, loads=None):
     from healthzip.science.strength import completed_work_parent_groups
 
     # Use the same revision-resolved inventory as STR-01. Only an independent
@@ -114,6 +115,10 @@ def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclus
     else:
         legacy = ({**{k: r.get(k) for k in columns}, "id": r["raw_id"]}
                   for r in window["records"] if r["record_kind"] == "strength_set" and not r.get("set_uuid"))
+    if loads is not None:
+        from healthzip.science.state import session_loads
+
+        loads.update((item["session_id"], item) for item in session_loads(window["sessions"], window["window"]))
     output = list(_legacy_rows(repo, legacy, start, end))
     session_columns = [c[1] for c in repo.conn.execute("PRAGMA table_info(strength_session)")]
     sessions = {s["id"]: {k: s.get(k) for k in session_columns} for s in window["sessions"]}
@@ -159,7 +164,7 @@ def _strength_rows(repo, start=None, end=None, window=None, pending=None, exclus
                                          datetime.min.replace(tzinfo=timezone.utc), r["id"]))
 
 
-def _session_quality(rows, zone=None):
+def _session_quality(rows, zone=None, loads=None):
     groups = defaultdict(list)
     for row in rows:
         sid = row.get("session_id") or f"unknown:{row['id']}"
@@ -173,9 +178,7 @@ def _session_quality(rows, zone=None):
         conditions = {_condition(x) for x in work}
         volumes = [x["volume_kg"] for x in work if x.get("volume_kg") is not None]
         volume = sum(volumes) if len(conditions) == 1 and len(volumes) == len(work) and work else None
-        duration = session.get("duration_seconds")
-        srpe = session.get("session_rpe")
-        srpe_ok = session.get("session_rpe_scale") and session.get("duration_protocol")
+        load = {} if unverified or loads is None else loads.get(sid, {})
         e1 = [x["e1rm_kg"] for x in work if x.get("e1rm_kg") is not None]
         counted = {x.get("work_parent") or x.get("set_uuid") or x["id"] for x in work}
         day = session_day(session, zone) if zone else None
@@ -186,9 +189,10 @@ def _session_quality(rows, zone=None):
             "volume_kg": volume, "volume_unit": "kg·reps within one confirmed condition",
             "top_e1rm_kg": max(e1) if e1 and len(conditions) == 1 else None,
             "median_rpe": median(rpe) if rpe else None, "median_rir": median(rir) if rir else None,
-            "duration_minutes": duration / 60 if duration is not None else None,
-            "session_rpe": srpe, "session_rpe_load": srpe * duration / 60 if srpe_ok and srpe is not None and duration is not None else None,
-            "load_method": "explicit_session_rpe" if srpe_ok else "not_recorded"})
+            "duration_minutes": load.get("duration_minutes"), "session_rpe": load.get("session_rpe"),
+            "session_rpe_load": load.get("AU"), "session_rpe_scale": load.get("recorded_scale"),
+            "load_reasons": load.get("reason_codes", []),
+            "load_method": "explicit_session_rpe" if load.get("AU") is not None else "not_recorded"})
     return result
 
 
@@ -197,16 +201,16 @@ def strength_quality(repo, start_date=None, end_date=None, *, timezone_name=DEFA
         observed = _observed_window(_window["window"])
         start_date, end_date, timezone_name = observed["start"], observed["end"], observed["timezone"]
     zone = ZoneInfo(timezone_name)
-    pending, excluded = [], []
+    pending, excluded, loads = [], [], {}
     rows = _strength_rows(repo, _day(start_date, timezone_name), _day(end_date, timezone_name),
-                          _window, pending, excluded, timezone_name)
+                          _window, pending, excluded, timezone_name, loads)
     groups = defaultdict(list)
     for row in rows:
         if not row["warmup"]:
             groups[_condition(row)].append(row)
     series = []
     for key, vals in groups.items():
-        sessions = _session_quality(vals, zone)
+        sessions = _session_quality(vals, zone, loads)
         comparable = not key[3].startswith("unknown:")
         peers = Counter(row.get("weight_kg") for row in vals) if comparable else {}
         series.append({"exercise_name": key[0], "equipment": key[1], "variation": key[2],
@@ -217,7 +221,7 @@ def strength_quality(repo, start_date=None, end_date=None, *, timezone_name=DEFA
                 "source_session_id": x.get("session_id"), "weight_kg": x.get("weight_kg"),
                 "reps": x.get("reps"), "peer_sets": peers[x.get("weight_kg")] if comparable else None}
                 for x in vals]})
-    sessions = _session_quality(rows, zone)
+    sessions = _session_quality(rows, zone, loads)
     confirmed = [s for s in sessions if s["sets"] is not None]
     legacy = [r for r in rows if r.get("reason")]
     excluded.extend({"id": f"strength_set:{r['id']}", "revision": r.get("revision"), "reason": r["reason"]}

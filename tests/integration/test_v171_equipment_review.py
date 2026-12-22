@@ -113,7 +113,8 @@ def test_equipment_review_card_sleep_pairs_require_its_own_qualified_groups(tmp_
 
 @pytest.mark.parametrize("protocol_only", [False, True], ids=["equipment", "tempo-with-same-equipment"])
 def test_equipment_review_keeps_opposite_condition_directions_and_sleep_sources_separate(tmp_path, protocol_only):
-    fixture, reviews = _signed_orders(tmp_path, b=(12, 9), protocol_only=protocol_only)
+    fixture, reviews = _signed_orders(tmp_path, b=(12, 9), protocol_only=protocol_only,
+                                      history_dates={"A": (17, 18), "B": (20, 21)})
     expected = {tuple(row["record_ref"] for row in fixture["originals"][side]): direction
                 for side, direction in {"A": "higher", "B": "lower"}.items()}
     for order, review in reviews.items():
@@ -124,6 +125,26 @@ def test_equipment_review_keeps_opposite_condition_directions_and_sleep_sources_
         assert tracks == expected
         for side, action in zip(order, review["actions"], strict=True):
             _pairs(action, fixture["originals"][side], fixture["sleep"][side])
+
+
+@pytest.mark.parametrize("protocol_only", [False, True], ids=["equipment", "tempo-with-same-equipment"])
+def test_interleaved_history_keeps_original_values_but_plan_cannot_bridge_conditions(tmp_path, protocol_only):
+    fixture, reviews = _signed_orders(tmp_path, b=(12, 9), protocol_only=protocol_only, orders=("A", "AB", "BA"))
+    originals = fixture["originals"]
+    actual = sorted(originals["A"] + originals["B"], key=lambda row: row["at"])
+    previous = {row["record_ref"]: prior["record_ref"] for prior, row in zip(actual, actual[1:])}
+    for order, review in reviews.items():
+        exercise = _target(review, (1, 1, 0, "insufficient"))
+        assert exercise["direction"] == "insufficient"
+        for side, action in zip(order, review["actions"], strict=True):
+            _pairs(action, originals[side], fixture["sleep"][side])
+            track, = [t for t in action["comparison_trajectories"] if t["comparable_session_count"]]
+            assert track["direction"] == "insufficient"
+            assert track["qualified_start"] == 1
+            assert "review_interrupted_sequence" in track["comparison_limitations"]
+            for point, original in zip(track["points"], originals[side], strict=True):
+                _trace_point(point, original)
+                assert point["previous_actual_ref"] == previous.get(original["record_ref"])
 
 
 def test_equipment_review_does_not_pool_two_single_session_conditions(tmp_path):
