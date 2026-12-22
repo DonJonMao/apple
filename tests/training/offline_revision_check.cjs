@@ -278,3 +278,94 @@ test('an observed historical session without a clock reopens without inventing a
     assert.throws(()=>r.validateRecord(restored),/不完整/);
   }
 });
+
+// Use the real enqueue, preflight persistence, receipt and retry paths. Only
+// transport and presentation are substituted. No database state is simulated.
+function delivery(){
+  const storage=new Map(), sent=[];
+  const context=vm.createContext({
+    document:{getElementById:()=>({}),querySelector:()=>null},window:{addEventListener(){}},
+    localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
+    location:{protocol:'file:'},crypto:require('node:crypto'),setTimeout(){}, sent
+  });
+  vm.runInContext(source,context);
+  return vm.runInContext(`
+    releaseWriter=()=>{};render=()=>{};configuration=()=>{};
+    state=empty();state.active='s';state.target={activation_id:'a',workspace_uuid:'w'};
+    state.sessions=[{uuid:'s',status:'in_progress',exercises:[{id:'x',sets:[
+      {uuid:'one',revision:1,actual:{reps:7}},{uuid:'two',revision:1,actual:{reps:8}}]}]}];
+    const change=id=>enqueue('edit_set',{set_id:id,changes:{reps:11},base_revision:1});
+    const initial=change('one');
+    persist();
+    const stored=()=>JSON.parse(localStorage.getItem(KEY));
+    const run=reply=>{
+      request=async(path,body)=>{
+        const e=body.events[0],target={activation_id:body.activation_id,workspace_uuid:body.workspace_uuid};
+        sent.push({wire:JSON.stringify(e),stored:stored(),target});
+        const result={event_id:e.event_id,set_uuid:e.arguments.set_id,revision:2,reps:11,completion_state:'completed'};
+        const receipt={...target,event_id:e.event_id,status:'applied',digest:'d',result,publication:'confirmed'};
+        const response={...target,results:[receipt]};
+        await reply(response,receipt);
+        return response;
+      };
+      return sync();
+    };
+    ({state,stored,run,initial,change,sent,persist})
+  `,context);
+}
+
+for(const [description,change] of Object.entries({
+  'missing item':data=>data.results=[],
+  'missing effect':(_,r)=>r.result={},
+  'different event':(_,r)=>r.event_id='late',
+  'different result':(_,r)=>r.result.event_id='late',
+  'different set':(_,r)=>r.result.set_uuid='two',
+  'different activation in item':(_,r)=>r.activation_id='older',
+  'pending result':(_,r)=>r.publication='pending',
+  'inconsistent current row':(_,r)=>r.current={...r.result,set_uuid:'two'},
+  'duplicate response':(data,r)=>data.results.push(r),
+})){
+  test('unproved delivery retains original operation on '+description, async()=>{
+    const phone=delivery();
+    await phone.run(change);
+    const pending=phone.stored().outbox;
+    assert.equal(pending.length,1);
+    assert.equal(pending[0].event_id,phone.initial);
+    assert.equal(pending[0].delivery,'unknown');
+    assert.equal(Object.keys(phone.stored().receipts).length,0);
+    assert.equal(phone.stored().sessions[0].exercises[0].sets[1].actual.reps,8);
+    await phone.run(()=>{});
+    assert.equal(phone.sent[0].stored.outbox[0].delivery,'unknown');
+    assert.equal(phone.sent[0].wire,phone.sent[1].wire);
+    assert.equal(phone.stored().outbox.length,0);
+    assert.equal(phone.stored().receipts[phone.initial].status,'applied');
+  });
+}
+
+test('a new pairing starts no second send in an old delivery loop',async()=>{
+  const phone=delivery();
+  await phone.run(()=>{
+    if(phone.sent.length>1)return;
+    phone.state.target={activation_id:'b',workspace_uuid:'w'};
+    phone.state.outbox=[];
+    phone.state.active='t';
+    phone.change('two');
+    phone.persist();
+  });
+  assert.equal(phone.sent.length,1);
+  assert.equal(phone.stored().outbox[0].arguments.set_id,'two');
+  assert.equal(phone.stored().outbox[0].delivery,undefined);
+  assert.equal(phone.stored().last_error??null,null);
+});
+
+test('pending publication and blocked predecessor do not release a successor',async()=>{
+  for(const status of ['publication_pending','blocked','unknown']){
+    const phone=delivery();
+    phone.change('one');
+    await phone.run((_,r)=>{r.status=status;delete r.result});
+    assert.equal(phone.sent.length,1);
+    assert.equal(phone.stored().outbox[0].delivery,status);
+    assert.equal(phone.stored().outbox[1].previous_event_id,phone.initial);
+    assert.equal(Object.keys(phone.stored().receipts).length,0);
+  }
+});

@@ -1533,6 +1533,36 @@ function preview(receipt){
   resolved_undo_target:receipt.resolved_undo_target,
   decision_basis:receipt.decision_basis,proposal_basis:receipt.proposal_basis,allowed_decisions:receipt.allowed_decisions};
 }
+// One packet is in flight. Its HTTP envelope alone cannot acknowledge the
+// operation, and a projection of another row must never replace local input.
+function matchingReceipt(data,event,target,inspected=false){
+ const r=data?.results?.[0],id=event.event_id;
+ const matches=item=>item?.activation_id===target.activation_id&&item.workspace_uuid===target.workspace_uuid;
+ if(!matches(data)||!Array.isArray(data.results)||data.results.length!==1||!matches(r)||
+    r.event_id!==id||r.request_event_id!=null&&r.request_event_id!==id||
+    r.decision!=null&&r.decision!==r.status||
+    !['applied','failed','conflicted','blocked','publication_pending','unknown'].includes(r.status))
+  throw Error('接收器未返回匹配回执，请按原编号核对。');
+ if(!['applied','conflicted'].includes(r.status))return r;
+ const result=r.result,args=event.arguments;
+ // Older inspect replies expose verified proof without a publication field.
+ const confirmed=inspected?r.verified===true&&(r.publication??'confirmed')==='confirmed':r.publication==='confirmed';
+ if(!r.digest||!confirmed||result?.event_id!==id||
+    result.request_event_id!=null&&result.request_event_id!==id||
+    r.status==='conflicted'&&(!result.conflict_id||r.conflict_id!==result.conflict_id||!r.authoritative))
+  throw Error('电脑未确认原操作结果，请按原编号核对。');
+ const row=r.status==='conflicted'?r.authoritative:result;
+ const set=setKey(event);
+ if(set&&[row,r.current,r.authoritative].some(x=>x&&x.set_uuid!==set)||
+    ['start_session','update_session','end_session'].includes(event.operation)&&
+     [row,r.current,r.authoritative].some(x=>x&&x.session_uuid!==args.session_id)||
+    event.operation==='add_exercise'&&row.id!==args.session_exercise_id||
+    event.operation==='create_exercise'&&row.exercise_id!==args.exercise_id||
+    event.operation==='create_equipment'&&row.id!==args.equipment_id||
+    event.operation==='resolve_conflict'&&r.conflict_id!==args.conflict_id)
+  throw Error('回执中的记录与原请求不一致。');
+ return r;
+}
 function sync(){return withWriter(sendEvents)}
 async function sendEvents(){
  if(syncing)return;
@@ -1540,8 +1570,14 @@ async function sendEvents(){
  const paused=new Set();
  try{
   configuration();
-  if(!state.target&&!bindTarget(await request('/v1/training/bootstrap')))return;
+  if(!state.target){
+   const bootstrap=await request('/v1/training/bootstrap');
+   checkWriter();
+   if(state.target||state.recovery||!bindTarget(bootstrap))return;
+  }
   if(state.recovery)throw Error('电脑已换库，请先核对恢复记录。');
+  const {workspace_uuid,activation_id}=state.target;
+  const bound=()=>!state.recovery&&state.target?.workspace_uuid===workspace_uuid&&state.target.activation_id===activation_id;
   // Preserve each packet until a definite receipt. Only known independent changes can pass.
   while(true){
    const event=state.outbox.find(e=>{
@@ -1555,20 +1591,22 @@ async function sendEvents(){
    if(!event)break;
    const key=scope(event);
    const wire=packet(event);
-   // Ask only once at the end of a session's backlog, not once per edit.
-   const include_session=!!key&&!state.outbox.some(e=>e!==event&&scope(e)===key);
+   // A decision also consumes the earlier disputed packet. Only a fresh
+   // session can prove whether any sibling disputes still block the editor.
+   const include_session=!!key&&(event.operation==='resolve_conflict'||
+    !state.outbox.some(e=>e!==event&&scope(e)===key));
    checked.delete(key);
    event.delivery='unknown';persist();
    try{
-    const data=await request('/v1/training/events',{...state.target,protocol:2,device_id:state.device_id,events:[wire],include_session}),receipt=data.results?.[0];
-    if(data.activation_id!==state.target.activation_id||data.workspace_uuid!==state.target.workspace_uuid)
-     throw Error('响应工作区不一致。请重新连接核对。');
-    if(receipt?.event_id!==wire.event_id||!['applied','failed','conflicted','blocked','publication_pending','unknown'].includes(receipt.status))throw Error('接收器未返回匹配回执');
+    const data=await request('/v1/training/events',{workspace_uuid,activation_id,protocol:2,device_id:state.device_id,events:[wire],include_session});
     checkWriter();
+    if(!bound()||!state.outbox.includes(event))return;
+    const receipt=matchingReceipt(data,event,state.target);
     acceptReceipt(event,receipt);
     if(!['applied','conflicted'].includes(receipt.status)&&!receipt.resolved)paused.add(key);
     state.last_error=null;
    }catch(error){
+    if(!bound()||!state.outbox.includes(event))return;
     paused.add(key);state.last_error='写入结果未知。'+error.message;
    }
    persist();
