@@ -13,7 +13,7 @@ from healthzip.db.temporal_schema import samples_as_of
 from healthzip.normalize import STAND_HOUR_VALUES, quantity_value
 from healthzip.science.body_catalog import METRIC_CATALOG
 from healthzip.science.calendar_trend import fit_daily
-from healthzip.science.contracts import Window, canonical_hash, instant, result, source_evidence
+from healthzip.science.contracts import Window, canonical_hash, instant, result, source_evidence, source_payload
 from healthzip.science.sleep_regularity import sleep_regularity
 from healthzip.science.state import (
     comparison_windows,
@@ -101,7 +101,10 @@ def _rows(repo, table, types, start, end, cutoff, sources, *, include_revision_i
         window_end=end.isoformat(),
         include_revision_ids=include_revision_ids, excluded=excluded,
     )
-    return [row for row in source_records(rows, table, sources, include_raw_id=False)
+    # The default is the raw report record. Selection evidence is returned
+    # separately on requests for the chosen revisions, never inside that record.
+    return [row if include_revision_ids else source_payload(row)
+            for row in source_records(rows, table, sources, include_raw_id=False)
             if row["event_end"] and instant(row["event_end"]) <= instant(cutoff)]
 
 
@@ -698,7 +701,8 @@ def analyze_body_metric(
         rows, pending = [], []
         for table, typ in dependencies:
             if typ == field:
-                rows.extend(_rows(repo, table, [typ], lower, upper, cutoff.isoformat(), sources, excluded=pending))
+                rows.extend(_rows(repo, table, [typ], lower, upper, cutoff.isoformat(), sources,
+                                  include_revision_ids=True, excluded=pending))
         rows += alternate_rows(
             repo, field, lower, upper, cutoff.isoformat(), timezone_name, sources, rows
         )
