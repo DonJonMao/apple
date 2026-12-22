@@ -152,8 +152,6 @@
             if(Number.isInteger(r.data?.revision)){
               local.base_revision=r.data.revision;
               delete local.conflictId;
-              if(ui.endRequested && ui.discardReviewed && Object.hasOwn(ui.discardReviewed,row.set_uuid))
-                ui.discardReviewed[row.set_uuid]=r.data.revision;
             }local.dirty=Object.keys(local.values).length>0;
             if(!local.dirty){delete ui.drafts[key];delete ui.editing[row.set_uuid];}else{p.options.keepNewInput=true;if(row.completion_state==='completed')ui.editing[row.set_uuid]=true;}
           }else delete ui.editing[row.set_uuid];
@@ -182,7 +180,7 @@
       if(p.command.action==='add_exercises'){delete ui.catalogTarget;ui.view='workbench';const added=instance(r.data?.added_instance_ids?.at(-1));if(added){ui.expanded=added.id;delete ui.collapsed?.[added.id];const row=sets(added)[0];ui.scrollTo=row?`set-row-${row.set_uuid}`:`exercise-card-${added.id}`;ui.focusSet=row?.set_uuid;}}
       if(['add_set','copy_history'].includes(p.command.action)){ui.view='workbench';ui.expanded=p.command.payload.instance_id;const list=sets(instance(ui.expanded)||{});ui.scrollTo=list.length?`set-row-${list.at(-1).set_uuid}`:null;ui.focusSet=list.at(-1)?.set_uuid;delete ui.collapsed?.[ui.expanded];}
       if(['end_session','revise_session_feedback'].includes(p.command.action)){
-        ui.endRequested=false; delete ui.discardReviewed; ui.view='detail';
+        ui.endRequested=false;  ui.view='detail';
         ui.scrollTo='session-result';
         delete ui.formDirty?.finish; delete ui.formErrors?.finish; delete ui.formReview?.finish;
         ui.finish={}; ui.finishEdited={};
@@ -253,13 +251,13 @@
         ui.setConflicts[id]={...ui.lastError,conflictId:r.data?.conflict_id};
         delete ui.conflictReview?.[id];
       }
-      notice={kind:'error',text:message};ui.failedCommand=p.command.action==='apply_session_review_option'?null:p.command;ui.endRequested=false;delete ui.discardReviewed;
+      notice={kind:'error',text:message};ui.failedCommand=p.command.action==='apply_session_review_option'?null:p.command;ui.endRequested=false;
       if(p.command.action==='delete_session'){ui.view=ui.deleteSession?.return_view||'home';delete ui.deleteSession;ui.failedCommand=null;}
       const form=['end_session','revise_session_feedback'].includes(p.command.action)?'finish':p.command.action==='update_session'?(Object.hasOwn(p.command.payload.changes||{},'notes')?'notes':'rename'):null;if(form){ui.formErrors??={};ui.formErrors[form]={message,conflicted:ui.lastError.conflicted};}
     }
     pending=null;persist();
     if(ui.catalogQueued&&ui.view==='catalog')queueMicrotask(()=>queryCatalog());
-    if(ok&&ui.endRequested&&p.command.action==='save_set')queueMicrotask(flushBeforeEnd);
+    if(ok&&ui.endRequested&&p.command.action==='save_set')queueMicrotask(()=>flushBeforeEnd(p.command,r));
   }
   function banners(){
     let html='';
@@ -1772,13 +1770,60 @@
       ${button('history-back','返回继续记录','secondary full spaced')}`};
   }
 
+  // A confirmation belongs to this open view. Restoring input or replaying
+  // an outstanding save in a new frame does not restore permission to end.
+  let deleteReview=null, finishReview=null;
+  function reviewedSet(){
+    const target=deleteReview?.payload;
+    if(!target||scope!==deleteReview.scope||current()?.session_uuid!==deleteReview.session||
+       sid()!==target.session_id||current()?.deleted_at)return;
+    return sets(instance(target.instance_id)||{}).find(r=>r.set_uuid===target.set_id);
+  }
+  function deleteDialog(){
+    const row=reviewedSet(),same=row&&row.revision===deleteReview.payload.base_revision;
+    const body=same?'删除后不再计入训练统计，可通过撤销恢复。':
+      (row?'已更新为 '+observation(row)+'。':'本组已删除、移动或切换到其他训练。')+'请返回核对。';
+    const cancel=activeSession(current())?'workbench':'detail';
+    return '<div class="empty"><h3>删除这一组？</h3><p>'+(deleteReview?.label||'')+'</p><p>'+body+'</p>'+
+      button('confirm-delete-set','确认删除本组','danger full',!same||pending?'disabled':'')+
+      button(cancel,'取消，保留本组','secondary full tight',pending?'disabled':'')+'</div>';
+  }
+  function finishScope(){
+    const s=current();
+    if(!s||s.deleted_at)return null;
+    // Keep tombstones and any unassigned records covered by the server digest.
+    const moves=s.exercises||[], rows=s.sets??moves.flatMap(m=>m.sets||[]);
+    return {scope,id:s.id,session:s.session_uuid,revision:s.revision,digest:s.child_digest,
+      moves:moves.map(m=>[m.id,m.revision,m.deleted_at]),
+      rows:Object.fromEntries(rows.map(r=>[JSON.stringify(r.set_uuid??r.id),{
+        id:r.set_uuid,owner:r.session_exercise_id,revision:r.revision,deleted:r.deleted_at,state:r.completion_state
+      }]))};
+  }
+  function finishDifference(review, latest=finishScope()){
+    if(!review||!latest||review.scope!==latest.scope||review.id!==latest.id||review.session!==latest.session)
+      return '请重新打开本场训练的结束摘要。';
+    const changes=[];
+    if(review.revision!==latest.revision)changes.push('场次信息已更新');
+    if(JSON.stringify(review.moves)!==JSON.stringify(latest.moves))changes.push('动作已变更');
+    const added=Object.keys(latest.rows).filter(k=>!Object.hasOwn(review.rows,k)).length;
+    const removed=Object.keys(review.rows).filter(k=>!Object.hasOwn(latest.rows,k)).length;
+    const changed=Object.keys(review.rows).filter(k=>Object.hasOwn(latest.rows,k)&&
+      JSON.stringify(review.rows[k])!==JSON.stringify(latest.rows[k])).length;
+    if(added)changes.push('新增 '+added+' 组');
+    if(removed)changes.push('移除 '+removed+' 组');
+    if(changed)changes.push('变更 '+changed+' 组');
+    if(!changes.length&&review.digest!==latest.digest)changes.push('训练记录已更新');
+    return changes.length?changes.join('，')+'。请返回训练核对，再重新打开摘要。':'';
+  }
   function finish(){const s=current(),list=instances(),rows=list.flatMap(sets),completed=rows.filter(x=>x.completion_state==='completed').length,unfinished=rows.filter(x=>['draft','in_progress'].includes(x.completion_state)).length,f=ui.finish;
-    const closed=!activeSession(s),blocked=closed&&(!f.reviewedClosed||ui.formErrors?.finish?.conflicted);
-    const waiting=['end_session','revise_session_feedback'].includes(pending?.command.action);
-    return {top:`${back('workbench')}<div class="title"><h1>${closed?'核对整场反馈':'结束这次训练'}</h1><div class="caption">${esc(s?.name||'自由训练')}</div></div>`,body:`${sessionConflict('finish')}<div class="summary-grid" data-testid="finish-summary"><div class="summary-number"><strong>${completed}</strong><span>已完成组</span></div><div class="summary-number"><strong>${list.filter(x=>countComplete(x)>0).length}</strong><span>个已完成动作</span></div><div class="summary-number"><strong>${unfinished}</strong><span>未完成组</span></div></div><p class="helper">${unfinished?`${unfinished} 个未完成组未计入完成量。`:'已保存的实际记录会保留。'}</p><p class="helper">实际经过时间：${elapsed(s?.started_at,s?.ended_at)}${!completed?' · 没有完成组，本场不会计入完成训练次数。':''}</p>${closed?'<p class="helper">这场训练已经结束。补记只更新你改过的反馈，保留结束时刻和全部训练组。</p>':`<label class="spaced">未完成内容<select data-local="finish.draft_policy" aria-label="未完成草稿处理"><option value="save" ${(!f.draft_policy||f.draft_policy==='save')?'selected':''}>保存未完成草稿后结束</option><option value="local" ${f.draft_policy==='local'?'selected':''}>只计已完成；待同步输入保留本机</option><option value="discard" ${f.draft_policy==='discard'?'selected':''}>结束并放弃未完成组</option></select></label>${f.draft_policy==='discard'?`<p class="helper">确认后将移除 ${unfinished} 个未完成组。更改先保存到修订历史，保存失败会保留本机输入。</p>`:''}`}<div class="form-panel stack spaced"><label>结束反馈（可选）<textarea data-local="finish.notes" ${waiting?'disabled':''} aria-label="结束反馈" placeholder="今天的感受、未完成原因…">${esc(f.notes??endFeedback(s))}</textarea></label><div class="form-grid"><label>整场 sRPE（可选）<input inputmode="decimal" type="text" data-local="finish.session_rpe" ${waiting?'disabled':''} value="${esc(f.session_rpe??'')}" placeholder="${f.rpe_scale==='borg6_20'?'6–20':f.rpe_scale==='rir_rpe10'?'1–10':'0–10'}" aria-label="整场sRPE"></label><label>实际时长（分钟，可选）<input inputmode="decimal" type="text" data-local="finish.duration_minutes" ${waiting?'disabled':''} value="${esc(f.duration_minutes??'')}" placeholder="留空保留未知" aria-label="整场实际时长"></label></div><label>评分量表<select data-local="finish.rpe_scale" ${waiting?'disabled':''} aria-label="整场评分量表">${Object.entries(sessionScales).map(([key,label])=>`<option value="${key}" ${(f.rpe_scale||'cr10')===key?'selected':''}>${label}</option>`).join('')}</select></label><p class="helper">整场主观用力与组 RIR 分开记录，均为可选。</p></div>`,footer:button('confirm-end',closed?'确认更新反馈':f.draft_policy==='discard'?`放弃 ${unfinished} 个未完成组并结束`:'确认结束训练','primary full',`data-testid="confirm-end-training" ${pending||blocked?'disabled':''}`)};}
+    const closed=!activeSession(s),difference=finishDifference(finishReview);
+    const blocked=difference||closed&&(!f.reviewedClosed||ui.formErrors?.finish?.conflicted);
+    const waiting=ui.endRequested||['end_session','revise_session_feedback'].includes(pending?.command.action);
+    return {top:`${back('workbench')}<div class="title"><h1>${closed?'核对整场反馈':'结束这次训练'}</h1><div class="caption">${esc(s?.name||'自由训练')}</div></div>`,body:`${sessionConflict('finish')}${difference? `<p role="alert" class="notice error">${esc(difference)}</p>`:''}<div class="summary-grid" data-testid="finish-summary"><div class="summary-number"><strong>${completed}</strong><span>已完成组</span></div><div class="summary-number"><strong>${list.filter(x=>countComplete(x)>0).length}</strong><span>个已完成动作</span></div><div class="summary-number"><strong>${unfinished}</strong><span>未完成组</span></div></div><p class="helper">${unfinished?`${unfinished} 个未完成组未计入完成量。`:'已保存的实际记录会保留。'}</p><p class="helper">实际经过时间：${elapsed(s?.started_at,s?.ended_at)}${!completed?' · 没有完成组，本场不会计入完成训练次数。':''}</p>${closed?'<p class="helper">这场训练已经结束。补记只更新你改过的反馈，保留结束时刻和全部训练组。</p>':`<label class="spaced">未完成内容<select data-local="finish.draft_policy" ${waiting?'disabled':''} aria-label="未完成草稿处理"><option value="save" ${(!f.draft_policy||f.draft_policy==='save')?'selected':''}>保存未完成草稿后结束</option><option value="local" ${f.draft_policy==='local'?'selected':''}>只计已完成；待同步输入保留本机</option><option value="discard" ${f.draft_policy==='discard'?'selected':''}>结束并放弃未完成组</option></select></label>${f.draft_policy==='discard'?`<p class="helper">确认后将移除 ${unfinished} 个未完成组。更改先保存到修订历史，保存失败会保留本机输入。</p>`:''}`}<div class="form-panel stack spaced"><label>结束反馈（可选）<textarea data-local="finish.notes" ${waiting?'disabled':''} aria-label="结束反馈" placeholder="今天的感受、未完成原因…">${esc(f.notes??endFeedback(s))}</textarea></label><div class="form-grid"><label>整场 sRPE（可选）<input inputmode="decimal" type="text" data-local="finish.session_rpe" ${waiting?'disabled':''} value="${esc(f.session_rpe??'')}" placeholder="${f.rpe_scale==='borg6_20'?'6–20':f.rpe_scale==='rir_rpe10'?'1–10':'0–10'}" aria-label="整场sRPE"></label><label>实际时长（分钟，可选）<input inputmode="decimal" type="text" data-local="finish.duration_minutes" ${waiting?'disabled':''} value="${esc(f.duration_minutes??'')}" placeholder="留空保留未知" aria-label="整场实际时长"></label></div><label>评分量表<select data-local="finish.rpe_scale" ${waiting?'disabled':''} aria-label="整场评分量表">${Object.entries(sessionScales).map(([key,label])=>`<option value="${key}" ${(f.rpe_scale||'cr10')===key?'selected':''}>${label}</option>`).join('')}</select></label><p class="helper">整场主观用力与组 RIR 分开记录，均为可选。</p></div>`,footer:button('confirm-end',closed?'确认更新反馈':f.draft_policy==='discard'?`放弃 ${unfinished} 个未完成组并结束`:'确认结束训练','primary full',`data-testid="confirm-end-training" ${pending||waiting||blocked||ui.formRevisions?.finish!==s?.revision?'disabled':''}`)};}
   function sessionConflict(kind){
     const changed=kind==='finish'&&!activeSession(current())&&!ui.finish.reviewedClosed;
-    const error=ui.formErrors?.[kind]||(changed?{conflicted:true,message:'这场训练已在另一处结束，请核对已存反馈。'}:null);
+    const stale=kind==='finish'&&ui.formDirty?.finish&&ui.formRevisions?.finish!==current()?.revision;
+    const error=ui.formErrors?.[kind]||(stale?{conflicted:true,message:'场次已更新，请核对已存内容。'}:changed?{conflicted:true,message:'这场训练已在另一处结束，请核对已存反馈。'}:null);
     const reviewed=ui.formReview?.[kind];
     return `${error?.conflicted?`<div class="notice error"><span>${esc(error.message)}</span></div>${button('review-form-conflict','核对最新训练信息','secondary full',`data-id="${kind}"`)}`:''}${reviewed?`<div class="conflict-panel"><strong>已读取最新保存内容</strong><p>${kind==='rename'?'训练名称：'+esc(reviewed.name):kind==='notes'?'训练备注：'+esc(reviewed.notes||'空'):esc(reviewed.name)+' · 训练备注 '+esc(reviewed.notes||'空')+' · 结束反馈 '+esc(reviewed.feedback||'空')+' · 整场评分 '+esc(reviewed.session_rpe??'未知')+' · '+esc(sessionScales[reviewed.scale]||'量表未知')+' · 时长 '+esc(reviewed.duration!=null?reviewed.duration/60+' 分钟':'未知')}</p><p class="helper">本地输入保留在下方。请对照后决定是否用它更新最新记录。</p>${button('rebase-form','保留本地输入，使用当前训练版本','secondary full tight',`data-id="${kind}"`)}</div>`:''}`;}
   function formView(kind){const s=current(),name=kind==='rename'?'修改训练名称':kind==='notes'?'训练备注':kind==='rest'?'休息计时':kind==='copy-session-choice'?'选择今天的训练':'训练更多操作';let body='';
@@ -1789,9 +1834,9 @@
     if(kind==='instance-more'){const inst=instance(ui.moreInstance);body=`<h2>${esc(inst?displayName(inst):'动作设置')}</h2><div class="menu-list spaced">${menu('instance-settings','动作条件与器械档位','负荷口径、器械、侧别、ROM、定义与顺序')}${menu('history-from-more','动作历史','最近两次及更早的全部已记录组')}${menu('advice-from-more','可选建议与依据','显式更新，输入不会被覆盖')}${menu('comparison-from-more','建议与实际对照','保留真实身份与原冻结结果')}</div>`;}
     if(kind==='session-more')body=`<div class="menu-list">${menu('session-details','会话详情与更正','时间、可选字段、另存模板与冻结结果')}${menu('delete-session','删除本场训练','真实删除，保留撤销入口')}${menu('management','历史与冲突管理','查看删除记录、撤销及历史修订')}</div>`;
     if(kind==='copy-session-choice'){const active=snap.active_sessions||[];body=`<div class="form-panel" data-testid="copy-session-options"><h2>已有进行中的训练</h2><p>继续记录现有训练，或把“${esc(ui.copySource?.name||s?.name)}”另开为独立副本。</p>${active.map(item=>button('continue-copy-active',`继续这场训练 · ${esc(item.name)}<small>${date(item.started_at,true)}</small>`,'secondary full spaced',`data-id="${esc(item.id)}"`)).join('')}${button('copy-session-separate','另开一场副本','primary full spaced',pending?'disabled':'')}<p class="helper spaced">已有草稿会保留。新旧场次的动作、组与实际记录分别保存。</p></div>`;}
-    if(kind==='confirm-delete-set')body=`<div class="empty"><h3>删除这一组？</h3><p>删除会同步到实际训练记录与统计，可通过撤销恢复。</p>${button('confirm-delete-set','确认删除本组','danger full')}</div>`;
+    if(kind==='confirm-delete-set')body=deleteDialog();
     if(kind==='confirm-delete-session'){const target=ui.deleteSession||{name:s?.name,completed_sets:s?.completed_sets,exercise_count:instances().length};body=`<div class="empty" data-testid="session-delete-confirmation"><h3>删除“${esc(target.name||'自由训练')}”？</h3><p>${target.completed_sets||0} 组完成 · ${target.exercise_count||0} 个动作。本场记录将从日常列表和统计中排除，历史修订仍保留，可撤销。</p>${button('confirm-delete-session','确认删除本场训练','danger full',pending?'disabled':'')}${button('cancel-delete-session','取消，保留训练','secondary full tight',pending?'disabled':'')}</div>`;}
-    return {top:`${back(kind==='confirm-delete-session'?'cancel-delete-session':activeSession(s)?'workbench':'detail')}<div class="title"><h1>${kind==='confirm-delete-session'?'删除训练':name}</h1></div>`,body:sessionConflict(kind)+body};
+    return {top:`${back(kind==='confirm-delete-session'?'cancel-delete-session':activeSession(s)?'workbench':'detail')}<div class="title"><h1>${kind==='confirm-delete-session'?'删除训练':kind==='confirm-delete-set'?'删除训练组':name}</h1></div>`,body:sessionConflict(kind)+body};
   }
   function menu(action,title,description){return button(action,`<span><strong>${title}</strong><p>${description}</p></span>${I('next')}`,'');}
   function restTime(timer){if(!timer)return '尚未开始';if(timer.clock_anomaly||timer.elapsed_seconds==null)return '时间异常，请重新确认计时起点';let elapsedSec=Number(timer.elapsed_seconds||0);if(timer.state==='running'&&snap.now)elapsedSec+=Math.max(0,(Date.now()+clockOffset-new Date(snap.now).getTime())/1000);const target=timer.target_seconds;if(target!=null)elapsedSec=Math.max(0,Number(target)-elapsedSec);const sec=Math.floor(elapsedSec);return `${target!=null?'剩余 ':''}${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}${timer.state==='paused'?' · 已暂停':timer.state==='skipped'?' · 已结束':''}`;}
@@ -1855,20 +1900,62 @@
     else if(focusKey&&sameView&&document.activeElement!==focused){app.querySelector(`[data-set="${CSS.escape(focusKey.set)}"][data-field="${focusKey.field}"]`)?.focus({preventScroll:true});}
     persist();
   }
-  function navigate(view){ui.formDirty??={};ui.formRevisions??={};if(['rename','notes','finish'].includes(view)&&!ui.formDirty[view]){ui.formRevisions[view]=current()?.revision;if(view==='rename')ui.rename=current()?.name??'';if(view==='notes')ui.notes=sessionNotes(current());}
+  function navigate(view){
+    if(ui.view==='finish'&&view!=='finish'){
+      if(['end_session','revise_session_feedback'].includes(pending?.command.action))return;
+      ui.endRequested=false;finishReview=null;
+    }
+    if(ui.view==='confirm-delete-set'&&view!=='confirm-delete-set'){
+      if(pending?.command.action==='delete_set')return;
+      deleteReview=null;
+    }
+    ui.formDirty??={};ui.formRevisions??={};if(['rename','notes','finish'].includes(view)&&!ui.formDirty[view]){ui.formRevisions[view]=current()?.revision;if(view==='rename')ui.rename=current()?.name??'';if(view==='notes')ui.notes=sessionNotes(current());}
     if(view==='home')ui.session_id=sid()||ui.session_id;ui.view=view;ui.lastError=null;notice=null;persist();render();}
   function queryCatalog(refresh=false){if(ui.view!=='catalog'){ui.catalogQueued=false;return false;}if(!refresh&&Array.isArray(snap.catalog?.search_index)){ui.catalogQueued=false;render();return true;}if(pending){ui.catalogQueued=true;persist();return false;}ui.catalogQueued=false;return begin('catalog',{query:ui.query,regions:ui.region?[ui.region]:[],equipment_type:ui.equipment||null,view:ui.catalogView,offset:ui.offset||0,limit:30});}
   function legacy(view,id){const payload={view};if(['set_details'].includes(view)){payload.set_id=id;payload.id=id;}else if(['instance_settings','recommendations','comparison'].includes(view)){payload.instance_id=id;payload.id=id;}else if(view==='catalog_detail'){payload.exercise_id=id;payload.id=id;}else{payload.session_id=sid();payload.id=sid();}begin('legacy',payload);}
-  function flushBeforeEnd(){
-    if(pending||!ui.endRequested)return;
-    if(!ui.finish.reviewedClosed&&ui.finish.draft_policy!=='local'){const unsaved=instances().flatMap(sets).find(row=>draft(row).dirty);if(unsaved){saveSet(unsaved.set_uuid,false);return;}}
-    const f=ui.finish,changed=ui.finishEdited||{},payload={session_id:sid(),base_revision:ui.formRevisions?.finish||current().revision};
+  function advanceFinish(command,receipt){
+    const last=finishReview, latest=finishScope(), body=command.payload, data=receipt?.data;
+    if(!latest||last?.waiting!==command.id||receipt?.id!==command.id||receipt.action!=='save_set'||
+       data?.session_id!==last.id||data.set_uuid!==body.set_id||data.revision!==body.base_revision+1||
+       !data.effects?.some(e=>e.identity===body.set_id&&e.new_revision===data.revision))return false;
+    const next={...last,digest:latest.digest,rows:{...last.rows}};
+    // Reconstruct the only changes proven by this receipt, then check the
+    // full inventory. A digest read after a save can include another writer.
+    for(const effect of data.effects){
+      const key=JSON.stringify(effect.identity),row=next.rows[key];
+      if(!row||effect.kind!=='set'||row.owner!==effect.instance_id||effect.deleted||
+         effect.old_revision!==row.revision||effect.new_revision!==row.revision+1)return false;
+      next.rows[key]={...row,revision:effect.new_revision};
+    }
+    if(finishDifference(next,latest))return false;
+    finishReview=latest;
+    return true;
+  }
+  function flushBeforeEnd(command,receipt){
+    if(pending||!ui.endRequested||ui.view!=='finish')return;
+    if(command?!advanceFinish(command,receipt):finishDifference(finishReview)){
+      ui.endRequested=false;
+      notice={kind:'error',text:'本场尚未结束。请核对保存回执和当前记录。'};
+      render();return;
+    }
+    const f=ui.finish,changed=ui.finishEdited||{};
+    if(!f.reviewedClosed&&f.draft_policy!=='local'){
+      const unsaved=instances().flatMap(sets).find(row=>draft(row).dirty);
+      if(unsaved){
+        if(saveSet(unsaved.set_uuid,false))finishReview.waiting=pending.command.id;
+        else ui.endRequested=false;
+        return;
+      }
+    }
+    const payload={session_id:finishReview.id,base_revision:finishReview.revision};
     if(changed.notes)payload.notes=f.notes??'';if(changed.session_rpe)payload.session_rpe=f.session_rpe===''?null:f.session_rpe??null;
     if(changed.session_rpe||changed.rpe_scale)payload.rpe_scale=f.rpe_scale||'cr10';
     if(changed.duration_minutes)payload.duration_minutes=f.duration_minutes===''?null:f.duration_minutes??null;
-    if(!f.reviewedClosed)payload.expected_children=current().child_digest;
-    if(!f.reviewedClosed&&f.draft_policy==='discard')payload.discard_drafts=ui.discardReviewed;
-    begin(f.reviewedClosed?'revise_session_feedback':'end_session',payload);
+    if(!f.reviewedClosed)payload.expected_children=finishReview.digest;
+    if(!f.reviewedClosed&&f.draft_policy==='discard')payload.discard_drafts=Object.fromEntries(
+      Object.values(finishReview.rows).filter(r=>!r.deleted&&['draft','in_progress'].includes(r.state))
+        .map(r=>[r.id,r.revision]));
+    if(!begin(f.reviewedClosed?'revise_session_feedback':'end_session',payload))ui.endRequested=false;
   }
   // Persist the click instant in the command. A retry must never retime it.
   const clickedAt = () => new Date(Date.now()+clockOffset).toISOString();
@@ -1899,7 +1986,7 @@
     const correction=Boolean(ui.editing[id]);
     const actualEnd=changes.ended_at;
     delete changes.ended_at;
-    begin('save_set',{set_id:id,base_revision:d.base_revision,changes,complete,correction,
+    return begin('save_set',{set_id:id,base_revision:d.base_revision,changes,complete,correction,
       ...(complete&&correction&&actualEnd?{ended_at:actualEnd}:{}),
       ...(d.conflictId?{conflict_id:d.conflictId,instance_id:inst.id,decision_basis:d.decisionBasis}:{}),
       ...(complete&&!correction?{ended_at:clickedAt()}:{})});
@@ -1990,6 +2077,9 @@
     if(event.key==='Escape'){
       const panel=event.target.closest?.('details[open]');
       if(panel){ event.preventDefault();closeSource(panel); }
+      else if(['confirm-delete-set','finish'].includes(ui.view)){
+        event.preventDefault();navigate(activeSession(current())?'workbench':'detail');
+      }
       else if(['history','recent-sets','review-history','advice'].includes(ui.view)){
         event.preventDefault();returnToRecord();
       }
@@ -2021,6 +2111,7 @@
           if(!ui.finishEdited?.[field]&&!(field==='rpe_scale'&&ui.finishEdited?.session_rpe))ui.finish[field]=value;
         }
         ui.finish.reviewedClosed=reviewed.closed;
+        if(reviewed.revision===current()?.revision)finishReview=finishScope();
       }
       delete ui.formReview[id];if(ui.formErrors)delete ui.formErrors[id];
       notice={kind:'ok',text:'已保留本地输入。请核对后再次确认。'};
@@ -2077,8 +2168,19 @@
     if(a==='edit-completed'){ui.editing[id]=true;draft(rowById(id));render();return;}if(a==='cancel-correction'){delete ui.editing[id];delete ui.drafts[identity(rowById(id))];render();return;}
     if(a==='copy-row'){const inst=instance(el.dataset.instance);begin('add_set',{instance_id:inst.id,base_revision:inst.revision,copy_from_set_id:id,source_revision:rowById(id).revision});return;}
     if(a==='set-details'){legacy('set_details',id);return;}
-    if(a==='delete-set'){ui.deleteSet=id;navigate('confirm-delete-set');return;}
-    if(a==='confirm-delete-set'){const row=rowById(ui.deleteSet);begin('delete_set',{set_id:row.set_uuid,base_revision:row.revision},{nextView:activeSession(s)?'workbench':'detail'});return;}
+    if(a==='delete-set'){
+      const row=rowById(id),move=instances().find(m=>sets(m).includes(row));
+      if(!row||!move||pending||ui.view==='confirm-delete-set')return;
+      deleteReview={scope,session:s.session_uuid,label:esc(displayName(move))+' · '+observation(row),
+        payload:{session_id:s.id,instance_id:move.id,set_id:row.set_uuid,base_revision:row.revision}};
+      navigate('confirm-delete-set');return;
+    }
+    if(a==='confirm-delete-set'){
+      const row=reviewedSet();
+      if(!pending&&ui.view==='confirm-delete-set'&&row&&row.revision===deleteReview.payload.base_revision)
+        begin('delete_set',deleteReview.payload,{nextView:activeSession(s)?'workbench':'detail'});
+      return;
+    }
     if(a==='home-delete-session'){const sessions=Array.isArray(snap.calendar)?snap.calendar:(snap.calendar?.sessions||[]),target=sessions.find(item=>String(item.id)===String(id));if(target){ui.deleteSession={session_id:target.id,base_revision:target.revision,expected_children:target.child_digest,name:target.name,completed_sets:target.completed_sets,exercise_count:target.exercise_count,return_view:'home'};navigate('confirm-delete-session');}return;}
     if(a==='delete-session'){if(s){ui.deleteSession={session_id:s.id,base_revision:s.revision,expected_children:s.child_digest,name:s.name,completed_sets:s.completed_sets,exercise_count:instances().length,return_view:activeSession(s)?'workbench':'detail'};navigate('confirm-delete-session');}return;}
     if(a==='cancel-delete-session'){if(pending?.command.action==='delete_session')return;const next=ui.deleteSession?.return_view||'home';delete ui.deleteSession;navigate(next);return;}
@@ -2170,13 +2272,17 @@
       return;
     }
     if(a==='history-details'){legacy('comparison',ui.historyInstance);return;}
-    if(a==='open-finish'){if(!ui.formDirty?.finish){ui.finish={notes:endFeedback(s),session_rpe:s?.session_rpe??'',rpe_scale:s?.session_rpe_scale||'cr10',duration_minutes:s?.duration_seconds!=null?s.duration_seconds/60:''};ui.finishEdited={};}navigate('finish');return;}
-    if(a==='confirm-end'){
-      if(pending)return;
-      if(!ui.finish.reviewedClosed&&ui.finish.draft_policy==='discard'){
-        const unfinished=instances().flatMap(sets).filter(row=>['draft','in_progress'].includes(row.completion_state));
-        ui.discardReviewed=Object.fromEntries(unfinished.map(row=>[row.set_uuid,row.revision]));
+    if(a==='open-finish'){
+      if(pending||ui.view==='finish'||!s)return;
+      if(!ui.formDirty?.finish){
+        ui.finish={notes:endFeedback(s),session_rpe:s.session_rpe??'',rpe_scale:s.session_rpe_scale||'cr10',
+          duration_minutes:s.duration_seconds!=null?s.duration_seconds/60:''};ui.finishEdited={};
       }
+      finishReview=finishScope();ui.endRequested=false;navigate('finish');return;
+    }
+    if(a==='confirm-end'){
+      if(pending||ui.endRequested||ui.view!=='finish'||finishDifference(finishReview)||
+         ui.formRevisions?.finish!==finishReview.revision||Boolean(ui.finish.reviewedClosed)===Boolean(activeSession(s)))return;
       ui.endRequested=true;flushBeforeEnd();return;
     }
     if(a==='rename'||a==='notes'||a==='rest'||a==='workout-more'||a==='session-more'){navigate(a);return;}
