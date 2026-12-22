@@ -6,20 +6,44 @@ import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
 
 from .repository import CURRENT_SCHEMA_VERSION, REPOSITORY_MIGRATION_REVISION
 
 
+class DamagedSnapshot(ValueError):
+    """An integrity failure, not a future version or temporary read failure."""
+
+
+def check_recovery_snapshot(path, private_dir):
+    """Caller holds the exclusive workspace lock. SQLite can touch sidecars even in mode=ro."""
+    with TemporaryDirectory(dir=private_dir, prefix=".recovery-") as folder:
+        staged = Path(folder) / "probe"
+        for suffix in ("", "-wal", "-journal"):
+            source = Path(str(path) + suffix)
+            if not suffix or source.exists():
+                copyfile(source, str(staged) + suffix)
+        # Let SQLite rebuild its transient WAL index and replay any hot journal on the copy.
+        try:
+            with closing(sqlite3.connect(staged)) as conn:
+                _validate_snapshot(conn)
+        except sqlite3.DatabaseError as exc:
+            # Extended SQLite result codes keep the primary code in the low byte.
+            if (getattr(exc, "sqlite_errorcode", 0) & 255) not in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB):
+                raise
+            raise DamagedSnapshot("backup_integrity_failed") from exc
+
+
 def _validate_snapshot(conn):
     """Check the actual copy, without initializing or upgrading the database."""
     if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-        raise ValueError("backup_integrity_failed")
+        raise DamagedSnapshot("backup_integrity_failed")
     if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
-        raise ValueError("backup_foreign_key_failed")
+        raise DamagedSnapshot("backup_foreign_key_failed")
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if not {"schema_meta", "import_batch", "health_sample", "workout"} <= tables:
-        raise ValueError("not_a_healthzip_database")
+        raise DamagedSnapshot("not_a_healthzip_database")
     metadata = dict(conn.execute("SELECT key,value FROM schema_meta"))
     version = int(metadata.get("schema_version", 0))
     revision = int(metadata.get("repository_migration_revision", 0))

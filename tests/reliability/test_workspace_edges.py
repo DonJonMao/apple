@@ -155,3 +155,110 @@ def test_back_does_not_accept_replaced_previous(tmp_path):
     with pytest.raises(workspace.WorkspaceError, match="水位"):
         workspace.activate(None, resume="back")
     assert workspace.activate(None, resume="continue")["path"] == str(b)
+
+
+@pytest.mark.parametrize("revision", [16, 17, 18])
+def test_interrupted_switch_can_return_to_previous_supported_revision(tmp_path, revision):
+    original = tmp_path / "main"
+    before = workspace.activate(original, create=True)
+    with closing(Repository(original)) as repo:
+        TrainingService(repo).start_session("unchanged", event_id="kept")
+    other = backup_database(original, tmp_path / "other")
+    with closing(sqlite3.connect(original)) as conn:
+        if revision == 16:
+            conn.execute("DROP TABLE month_request")
+            conn.execute("DROP TABLE month_archive")
+        conn.execute("UPDATE schema_meta SET value=? WHERE key='repository_migration_revision'",
+                     (str(revision),))
+        conn.commit()
+
+    def prepare():
+        with patch.object(workspace, "_finish", lambda *_: os._exit(76)):
+            workspace.activate(other, expected=before["activation_id"])
+
+    child_exit(prepare)
+    assert workspace.inspect(original)["revision"] == revision
+    after = workspace.activate(None, resume="back")
+    assert after["path"] == str(original) and after["activation_id"] != before["activation_id"]
+    with closing(Repository(original)) as repo:
+        assert repo.one("SELECT name FROM strength_session")[0] == "unchanged"
+        assert repo.count("strength_session") == 1
+
+
+@pytest.mark.parametrize("fault", ["header", "truncate", "empty"])
+def test_explicit_recovery_preserves_broken_source_and_verifies_replacement(tmp_path, fault):
+    live = tmp_path / "live"
+    state = workspace.activate(live, create=True)
+    with closing(Repository(live)) as repo:
+        TrainingService(repo).start_session("saved", event_id="kept")
+    good = backup_database(live, tmp_path / "checked")
+    selector = workspace.selector()
+    old_pointer = selector.read_bytes()
+    with live.open("r+b") as out:
+        if fault == "header":
+            out.write(bytes(32))
+        else:
+            out.truncate(8192 if fault == "truncate" else 0)
+    old = live.read_bytes()
+    broken = tmp_path / "broken"
+    broken.write_bytes(bytes(64))
+    with pytest.raises((sqlite3.DatabaseError, ValueError, workspace.WorkspaceError)):
+        workspace.activate(broken, recover=True)
+    assert selector.read_bytes() == old_pointer
+    with pytest.raises(workspace.WorkspaceError):
+        workspace.activate(live, recover=True)
+    assert selector.read_bytes() == old_pointer
+    after = workspace.activate(good, recover=True)
+    assert after["activation_id"] != state["activation_id"]
+    assert after["generation"] == state["generation"] + 1
+    assert live.read_bytes() == old
+    assert any(p.read_bytes() == old_pointer for p in selector.parent.glob("selector-*.bak"))
+    with closing(Repository(good)) as repo:
+        assert TrainingService(repo).start_session("saved", event_id="kept")["replayed"]
+        assert repo.count("strength_session") == 1
+
+
+def test_recovery_does_not_displace_healthy_or_temporarily_unavailable_main(tmp_path):
+    path = tmp_path / "live"
+    workspace.activate(path, create=True)
+    good = backup_database(path, tmp_path / "earlier")
+    with closing(Repository(path)) as db:
+        TrainingService(db).start_session("new")
+    before = workspace.active()
+    with pytest.raises(workspace.WorkspaceError):
+        workspace.activate(good, recover=True)
+    with patch("sqlite3.connect", side_effect=sqlite3.OperationalError("locked")):
+        with pytest.raises((sqlite3.OperationalError, workspace.WorkspaceError)):
+            workspace.activate(good, recover=True)
+    assert workspace.active() == before
+    with closing(Repository(path)) as db:
+        assert db.count("strength_session") == 1
+
+
+@pytest.mark.parametrize("truncate", [None, 0, 8192])
+def test_recovery_probe_never_changes_the_original_wal_after_exit(tmp_path, truncate):
+    path = tmp_path / "live"
+    workspace.activate(path, create=True)
+    good = backup_database(path, tmp_path / "backup")
+
+    def last_write():
+        db = Repository(path)
+        TrainingService(db).start_session("only in WAL", event_id="added")
+        os._exit(76)
+
+    child_exit(last_write)
+    if truncate is not None:
+        with path.open("r+b") as out:
+            out.truncate(truncate)
+
+    def originals():
+        return {p.name: p.read_bytes() for p in tmp_path.glob("live*")}
+
+    before = originals()
+    assert before["live-wal"] and before["live-shm"]
+    if truncate is None:
+        with pytest.raises(workspace.WorkspaceError):
+            workspace.activate(good, recover=True)
+    else:
+        assert workspace.activate(good, recover=True)["path"] == str(good)
+    assert originals() == before

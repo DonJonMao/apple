@@ -249,6 +249,35 @@ def inspect(path):
         }
 
 
+def _prepare_recovery(pointer, target):
+    """Only explicit recovery can leave a damaged main in place without a SQLite backup."""
+    from .backup import DamagedSnapshot, check_recovery_snapshot
+
+    if not target.is_file():
+        raise WorkspaceError("请先核对恢复副本")
+    try:
+        old = active()
+    except WorkspaceError:
+        old = None
+    else:
+        if not old or target.samefile(old["path"]):
+            raise WorkspaceError("恢复须指定独立副本，请先核对当前工作区")
+        try:
+            check_recovery_snapshot(Path(old["path"]), pointer.parent)
+        except DamagedSnapshot:
+            pass
+        else:
+            raise WorkspaceError("当前主库可用，请使用正常启用流程")
+    check_recovery_snapshot(target, pointer.parent)
+    if pointer.is_file():
+        saved = pointer.with_name(f"selector-{uuid4()}.bak")
+        with saved.open("xb") as output:
+            output.write(pointer.read_bytes())
+            output.flush()
+            os.fsync(output.fileno())
+    return old["generation"] if old else 1
+
+
 def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, resume=None, recover=False, settings=False):
     """Switch under the exclusive lock. A surviving prepare record always blocks writers."""
     from .backup import backup_database
@@ -258,20 +287,12 @@ def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, res
     pointer = selector()
     with lock(pointer.with_suffix(".lock"), exclusive=True):
         if recover:
-            try:
-                active()
-            except WorkspaceError:
-                if pointer.is_file():
-                    # Keep the unreadable pointer for audit, including any interrupted plan.
-                    saved = pointer.with_name(f"selector-{uuid4()}.bak")
-                    with saved.open("xb") as output:
-                        output.write(pointer.read_bytes())
-                        output.flush()
-                        os.fsync(output.fileno())
-                old = None
-            else:
-                raise WorkspaceError("当前选择器可读，请使用正常启用流程")
+            if create or resume:
+                raise WorkspaceError("恢复须单独指定已有副本")
+            generation = _prepare_recovery(pointer, Path(path).expanduser().resolve())
+            old = None
         else:
+            generation = 0
             old = _read(pointer)
         if resume:
             if not old or old["state"] != "switching" or resume not in ("continue", "back"):
@@ -295,7 +316,7 @@ def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, res
                 current = old
                 if str(path) == plan["path"] and inspect(path)["activation_id"] == plan["activation_id"]:
                     current = plan
-                _verify(conn, {**old, "activation_id": current["activation_id"]})
+                _verify(conn, {**old, "activation_id": current["activation_id"]}, upgrading=True)
         elif old and (old["state"] != "active" or old["activation_id"] != expected):
             raise WorkspaceError("请先核对当前工作区及启用代次")
         target = Path(path).expanduser().resolve()
@@ -323,7 +344,7 @@ def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, res
             backup_database(target, pointer.parent / f"upgrade-{switch}.sqlite3")
         plan = {"state": "switching", "previous": old, "preserved": previous_copy,
                 "path": str(target), "timezone": timezone, "source": info,
-                "activation_id": switch, "generation": (old or {}).get("generation", int(recover)) + 1}
+                "activation_id": switch, "generation": (old or {}).get("generation", generation) + 1}
         _save(pointer, plan)
         pointer.with_suffix(".bound").touch(mode=0o600)
         return _finish(plan)
