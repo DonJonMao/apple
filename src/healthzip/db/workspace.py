@@ -280,7 +280,7 @@ def _prepare_recovery(pointer, target):
 
 def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, resume=None, recover=False, settings=False):
     """Switch under the exclusive lock. A surviving prepare record always blocks writers."""
-    from .backup import backup_database
+    from .backup import _copy
     from .repository import REPOSITORY_MIGRATION_REVISION
 
     ZoneInfo(timezone)
@@ -338,10 +338,11 @@ def activate(path, timezone="Asia/Shanghai", *, expected=None, create=False, res
         switch = str(uuid4())
         previous_copy = None
         if old and Path(old["path"]).is_file() and _file(Path(old["path"])) == old["file"]:
-            previous_copy = str(backup_database(old["path"], pointer.parent / f"before-{switch}.sqlite3"))
+            proof = {**old, "activation_id": current["activation_id"]} if resume else old
+            previous_copy = str(_copy(old["path"], pointer.parent / f"before-{switch}.sqlite3", proof))
         info = inspect(target) if target.is_file() else None
         if info and info["revision"] < REPOSITORY_MIGRATION_REVISION:
-            backup_database(target, pointer.parent / f"upgrade-{switch}.sqlite3")
+            _copy(target, pointer.parent / f"upgrade-{switch}.sqlite3")
         plan = {"state": "switching", "previous": old, "preserved": previous_copy,
                 "path": str(target), "timezone": timezone, "source": info,
                 "activation_id": switch, "generation": (old or {}).get("generation", generation) + 1}

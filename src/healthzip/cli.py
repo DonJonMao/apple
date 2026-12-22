@@ -10,7 +10,6 @@ from typing import Any, List, Optional
 
 from healthzip.ai import explain_analysis
 from healthzip.analytics import all_analysis, persist_analysis
-from healthzip.config import DEFAULT_DB_PATH
 from healthzip.db import workspace
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
@@ -142,8 +141,6 @@ def main(argv: Optional[List[str]] = None) -> int:
                                  create=args.command == "workspace-init"))
         return 0
     if args.command in {"backup", "restore"}:
-        if args.command == "backup" and not args.db_path:
-            args.db_path = (workspace.active() or {}).get("path", DEFAULT_DB_PATH)
         from healthzip.db.backup import backup_database, restore_database
         func = backup_database if args.command == "backup" else restore_database
         print(func(args.db_path if args.command == "backup" else args.backup_path, args.output))
