@@ -42,36 +42,208 @@
   let ui = initialUI();
   let returnView = 'workbench', lastHeight = 0, clockOffset = 0, catalogLoadedAt = 0;
   const st = (type, extra={}) => window.parent.postMessage({isStreamlitMessage:true,type,...extra},'*');
-  const storeKey = () => `healthzip.strength.v1:${scope}`;
-  // Navigation unmounts this frame before it can receive a reply. Restore
-  // drafts and real requests, including those saved by earlier versions.
+  // A frame can be cloned from another tab (including its sessionStorage).
+  // Give new edits a fresh source. Never rewrite somebody else's draft on unload.
+  const editor = Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  let serial=0,storageError='',migrationFailed=false;
+  const copies=new Map(), requests=new Map();
+  const storeKey = (db=scope) => 'healthzip.strength.v1:'+db;
+  const prefix = db => 'healthzip.strength.v2:'+encodeURIComponent(db)+':';
+  const requestKey = cmd => prefix(cmd.db_scope)+'pending:'+encodeURIComponent(cmd.id);
+  const draftKey = d => prefix(d.db_scope)+'draft:'+JSON.stringify([d.session_uuid,d.form,d.set_id,d.source,d.edit]);
+  const slot=(session,set)=>encodeURIComponent(session)+':'+encodeURIComponent(set);
+  const forms={rename:'训练名称',notes:'训练备注',finish:'结束反馈'};
+  const formSlot=kind=>JSON.stringify([ui.formSessionKey,kind]);
+  const commandForm=({action,payload})=>action==='update_session'?
+    (Object.hasOwn(payload.changes||{},'notes')?'notes':'rename'):
+    ['end_session','revise_session_feedback'].includes(action)?'finish':null;
+  const clone = value => JSON.parse(JSON.stringify(value));
   const restorable = value => ['workspace','legacy'].includes(value?.command?.action) ? null : value;
-  function persist(){if(!scope)return;try{const data=JSON.stringify({...ui,pending:restorable(pending),draft_scope:snap.draft_scope});sessionStorage.setItem(storeKey(),data);localStorage.setItem(storeKey(),data);return true;}catch(_){notice={kind:'error',text:'浏览器未能保存本地输入，请先保存草稿后再离开。'};}}
-  function load(){
+  const sameFile = record => record.draft_scope===(snap.draft_scope??null)&&
+    (snap.draft_scope||(record.command?.db_scope||record.db_scope)===scope);
+  const staleDraft = (row,d) => d?.dirty&&(d.db_scope!==scope||d.base_revision!==row.revision||d.review);
+  function storageIssue(){
+    storageError='浏览器无法可靠存取本地记录，可能已满。请勿关闭页面，请先复制输入并检查浏览器存储。';
+    const node=app.querySelector('[data-storage-error]');
+    if(node){node.hidden=false;node.textContent=storageError;}
+    return false;
+  }
+  function write(key,data){
+    const text=JSON.stringify(data);
+    localStorage.setItem(key,text);
+    if(localStorage.getItem(key)!==text)throw Error('storage write not verified');
+  }
+  function remove(key){
+    if(localStorage.removeItem)localStorage.removeItem(key);
+    else localStorage.setItem(key,'');
+    if(localStorage.getItem(key))throw Error('storage removal not verified');
+  }
+  function rememberRequest(p){
+    const key=requestKey(p.command),old=JSON.parse(localStorage.getItem(key)||'null');
+    if(old){
+      if(!sameFile(old)||JSON.stringify(old.command)!==JSON.stringify(p.command))throw Error('request collision');
+    }else{
+      if(requests.has(key))return false;
+      write(key,p);
+    }
+    requests.set(key,clone(old||p));
+    return true;
+  }
+  function rememberDraft(row,d,editing=false){
+    // Each edit gets an immutable key, even within a single source. Write
+    // first. If another tab receives a receipt at this instant its removal
+    // can only target the exact old key it saw.
+    const old=d.source&&copies.get(draftKey(d));
+    const fork=!old||old.db_scope!==scope||editing&&!d.source.startsWith(editor+':');
     try{
-      const read=key=>sessionStorage.getItem(key)||localStorage.getItem(key);
-      const data=JSON.parse(read(storeKey())||'null');
-      if(data){pending=restorable(data.pending)||null;delete data.pending;ui={...ui,...data,drafts:data.drafts||{}};}
-      if(!snap.draft_scope)return;
-      const index='healthzip.strength.last:'+snap.draft_scope,previous=read(index);
-      if(!data&&previous&&previous!==storeKey()){
-        // Never retarget commands, decisions or confirmations across activations.
-        const old=JSON.parse(read(previous)||'null');
-        if(old?.draft_scope!==snap.draft_scope)throw Error('draft identity mismatch');
-        for(const [id,d] of Object.entries(old?.drafts||{})){
-          if(d.dirty)ui.drafts[id]={values:d.values,dirty:true,base_revision:d.base_revision};
-        }
-        if(Object.keys(ui.drafts).length&&old.formSessionKey){
-          ui.view=old.view==='detail'?'detail':'workbench';
-          ui.session_id=old.formSessionKey;
-          notice={kind:'ok',text:'已恢复原库未保存的输入，请核对后再提交。'};
-        }
-        ui.unverified=restorable(old?.pending)?.command||old?.unverified;
-        if(!persist())return;
+      if(d.dirty){
+        const edit=editor+':'+(++serial);
+        const next={...d,session_uuid:current().session_uuid||sid(),set_id:row?.set_uuid,db_scope:scope,
+          draft_scope:snap.draft_scope??null,source:fork?edit:d.source,edit,updated:Date.now()};
+        write(draftKey(next),next);
+        copies.set(draftKey(next),clone(next));
+        Object.assign(d,next);
       }
-      sessionStorage.setItem(index,storeKey());
-      localStorage.setItem(index,storeKey());
-    }catch(_){notice={kind:'error',text:'本地恢复不可用，数据库中已保存的记录仍然保留。'};}
+      if(!fork){
+        remove(draftKey(old));
+        copies.delete(draftKey(old));
+      }
+      return true;
+    }catch(_){return storageIssue();}
+  }
+  function rememberForm(kind){
+    ui.formKeys??={};
+    const previous=copies.get(ui.formKeys[formSlot(kind)]);
+    const copy={...previous,form:kind,base_revision:ui.formRevisions[kind],
+      dirty:true,values:clone(ui[kind]),edited:kind==='finish'?clone(ui.finishEdited||{}):undefined};
+    if(rememberDraft(null,copy,true))ui.formKeys[formSlot(kind)]=draftKey(copy);
+  }
+  // This cache is tab-local. Its drafts and pending fields are v1 projections,
+  // never confirmation or permission to recreate missing v2 records.
+  function persist(){
+    if(!scope||migrationFailed)return false;
+    try{
+      const page={...ui,format:2,pending:restorable(pending),draft_scope:snap.draft_scope};
+      // Key/value stores without key enumeration need a compatibility index.
+      if(!localStorage.key){
+        page.entries=[...new Set([...(JSON.parse(localStorage.getItem(storeKey())||'{}').entries||[]),
+          ...copies.keys(),...requests.keys()])].filter(key=>localStorage.getItem(key));
+        if(pending||Object.values(ui.drafts).some(d=>d.dirty))write(storeKey(),page);
+      }
+      sessionStorage.setItem(storeKey(),JSON.stringify(page));
+      return true;
+    }catch(_){return storageIssue();}
+  }
+  function migrate(data,db){
+    if(!data||data.format===2)return;
+    if(data.draft_scope!=null&&data.draft_scope!==snap.draft_scope)throw Error('draft identity mismatch');
+    const draft_scope=snap.draft_scope??null;
+    let source;
+    for(const [id,d] of Object.entries(data.drafts||{})){
+      if(!d.dirty)continue;
+      const parts=id.split(':');
+      // v1 used a raw colon delimiter. No page selection can prove which
+      // side of a second colon belonged to a historical identifier.
+      const unassigned=parts.length!==2||!parts[0]||!parts[1]||!Number.isInteger(d.base_revision);
+      const copy={...d,db_scope:db,draft_scope,unassigned,
+        session_uuid:unassigned?null:parts[0],set_id:unassigned?id:parts[1],
+        source:editor+':'+(++serial),updated:Date.now()};
+      copy.edit=copy.source;
+      write(draftKey(copy),copy);
+      copies.set(draftKey(copy),copy);
+      if(!unassigned&&copy.set_id===data.pending?.command?.payload?.set_id)source=copy.source;
+    }
+    const sessions={...data.sessionForms};
+    if(data.formSessionKey)sessions[data.formSessionKey]=data;
+    for(const [session_uuid,fields] of Object.entries(sessions)){
+      for(const form of Object.keys(forms)){
+        if(!fields.formDirty?.[form])continue;
+        const edit=editor+':'+(++serial);
+        const copy={form,session_uuid,draft_scope,db_scope:db,edit,source:edit,updated:Date.now(),
+          dirty:true,base_revision:fields.formRevisions?.[form],values:fields[form],edited:fields.finishEdited};
+        write(draftKey(copy),copy);copies.set(draftKey(copy),copy);
+      }
+    }
+    const p=restorable(data.pending);
+    if(p){
+      if(!p.command?.id||p.command.db_scope!==db)throw Error('missing request identity');
+      rememberRequest({...p,options:p.options||{},source,draft_scope});
+    }
+  }
+  function restoreNext(preferred){
+    const candidates=[...requests.values()].filter(p=>p.command.db_scope===scope);
+    const p=candidates.find(p=>p.command.id===preferred)||candidates.sort((a,b)=>a.started-b.started)[0];
+    if(!p)return;
+    pending={...clone(p),message:'有操作尚未收到回执。请按原编号重试。'};
+    const copy=[...copies.values()].filter(d=>d.source===p.source&&d.db_scope===scope)
+      .sort((a,b)=>b.updated-a.updated)[0];
+    if(copy&&!copy.unassigned)ui.drafts[slot(copy.session_uuid,copy.set_id)]=clone(copy);
+  }
+  function load(){
+    copies.clear(); requests.clear(); storageError=''; migrationFailed=false;
+    try{
+      const read=(store,key)=>JSON.parse(store.getItem(key)||'null');
+      const page=read(sessionStorage,storeKey()),shared=read(localStorage,storeKey());
+      if(page||shared){
+        const data=page||shared;
+        if(data.draft_scope!=null&&data.draft_scope!==snap.draft_scope)throw Error('wrong file');
+        ui={...ui,...data,drafts:{},endRequested:false};
+      }
+      delete ui.pending;
+      const index='healthzip.strength.last:'+snap.draft_scope;
+      const previous=snap.draft_scope&&localStorage.getItem(index);
+      const names=new Set();
+      for(const key of new Set([storeKey(),previous])){
+        if(!key||!key.startsWith('healthzip.strength.v1:'))continue;
+        const db=key.slice('healthzip.strength.v1:'.length);
+        const cache=read(localStorage,key),tab=read(sessionStorage,key);
+        for(const data of [cache,tab]){
+          if(!data||db!==scope&&data.draft_scope!==snap.draft_scope)continue;
+          if(data.format!==2){
+            // A second v1 tab can still hold the same pre-migration snapshot
+            // after the first tab has obtained its receipt.
+            if(data===tab&&cache){
+              if(JSON.stringify(cache.drafts)===JSON.stringify(tab.drafts)&&
+                  JSON.stringify(cache.pending)===JSON.stringify(tab.pending)&&
+                  JSON.stringify(cache.sessionForms)===JSON.stringify(tab.sessionForms)&&
+                  Object.keys(forms).every(f=>JSON.stringify(cache[f])===JSON.stringify(tab[f])))continue;
+              const pending=cache.pending?.command?.id===data.pending?.command?.id?null:data.pending;
+              const drafts=Object.fromEntries(Object.entries(data.drafts||{}).filter(([id,d])=>
+                JSON.stringify(cache.drafts?.[id])!==JSON.stringify(d)));
+              migrate({...data,pending,drafts},db);
+            }else migrate(data,db);
+          }
+          for(const name of data.entries||[])names.add(name);
+        }
+        if(cache&&cache.format!==2)write(key,{...cache,format:2});
+        if(tab&&tab.format!==2)sessionStorage.setItem(key,JSON.stringify({...tab,format:2}));
+      }
+      for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);
+        if(key?.startsWith('healthzip.strength.v2:'))names.add(key);
+      }
+      for(const key of names){
+        const item=read(localStorage,key);
+        if(!item||!sameFile(item))continue;
+        if(item.command&&key===requestKey(item.command))requests.set(key,item);
+        else if(item.dirty&&key===draftKey(item))copies.set(key,item);
+      }
+      for(const d of [...copies.values()].sort((a,b)=>b.updated-a.updated)){
+        if(d.form||d.unassigned)continue;
+        const id=slot(d.session_uuid,d.set_id);
+        if(d.db_scope===scope&&(ui.drafts[id]?.db_scope!==scope||page?.drafts?.[id]?.edit===d.edit))ui.drafts[id]=clone(d);
+        if(snap.draft_scope&&previous===storeKey(d.db_scope)&&!page&&!shared&&!ui.drafts[id]){
+          ui.drafts[id]={...clone(d),review:d.db_scope!==scope};
+        }
+      }
+      restoreNext(page?.pending?.command?.id);
+      if(snap.draft_scope){
+        ui.unverified=[...requests.values()].find(p=>p.command.db_scope!==scope)?.command||ui.unverified;
+        localStorage.setItem(index,storeKey());
+      }
+      const recent=Object.values(ui.drafts)[0];
+      if(!page&&recent){ui.view='workbench';ui.session_id=recent.session_uuid;}
+    }catch(_){migrationFailed=true;storageIssue();}
   }
   function resize(){const h=Math.max(120,Math.ceil(app.getBoundingClientRect().height)+4);if(Math.abs(h-lastHeight)>1){lastHeight=h;st('streamlit:setFrameHeight',{height:h});}}
   const current = () => snap.session;
@@ -90,10 +262,15 @@
   const displayName = inst => inst.exercise?.name||inst.exercise?.name_zh||inst.name||'未命名动作';
   const reviewState = () => snap.session_review || {};
   const reviewAction = id => reviewState().review?.actions?.find(item=>String(item.instance_id)===String(id));
-  const identity = row => `${current()?.session_uuid||sid()}:${row.set_uuid}`;
+  const identity = row => slot(current()?.session_uuid||sid(),row.set_uuid);
   function draft(row){const key=identity(row);let d=ui.drafts[key];if(!d||(!d.dirty&&d.base_revision!==row.revision)){d={base_revision:row.revision,values:{},dirty:false};ui.drafts[key]=d;}return d;}
   function val(row,field){const d=draft(row);return Object.hasOwn(d.values,field)?d.values[field]:(row[field]??'');}
-  function saveLocal(row,field,value){const d=draft(row);d.values[field]=value;d.dirty=true;persist();}
+  function saveLocal(row,field,value){
+    const d=draft(row);
+    if(d.db_scope&&d.db_scope!==scope)d.review=true;
+    d.values[field]=value;d.dirty=true;
+    return rememberDraft(row,d,true)&&persist();
+  }
   const thumbnail = item => {
     const url=item.thumbnail||item.thumbnail_url||item.exercise?.thumbnail;
     return url && /^(data:image\/|blob:|\.\/|\/)/.test(url)?`<img class="thumbnail" src="${esc(url)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;failure-image&quot;>无图片</span>'">`:`<span class="thumbnail placeholder">${I('dumbbell')}</span>`;
@@ -110,9 +287,40 @@
       const anchor=instance(payload.instance_id)?.append_anchor;
       if(anchor)payload={...payload,append_anchor:anchor};
     }
-    notice=null;const command={id:uid(),action,payload,db_scope:scope};pending={command,started:Date.now(),options};persist();st('streamlit:setComponentValue',{value:{...command,delivery:Date.now()}});render();return true;
+    const row=rowById(payload.set_id),local=row&&ui.drafts[identity(row)];
+    if(['save_set','start_set','cancel_set_start'].includes(action)&&row&&staleDraft(row,local)){
+      ui.endRequested=false;
+      notice={kind:'error',text:'这组记录已变化。请先对照本地输入和最新记录。'};
+      render();return false;
+    }
+    notice=null;
+    const command={id:uid(),action,payload:clone(payload),db_scope:scope};
+    return deliver({command,formKey:ui.formKeys?.[formSlot(commandForm(command))],
+      source:local?.source,draft_scope:snap.draft_scope??null,options});
   }
-  function retry(){if(pending){pending.started=Date.now();persist();st('streamlit:setComponentValue',{value:{...pending.command,delivery:Date.now()}});render();}}
+  function deliver(p){
+    try{
+      if(migrationFailed||p.command.db_scope!==scope)throw Error('local storage unavailable');
+      p.started=Date.now();
+      if(restorable(p)&&!rememberRequest(p)){
+        // Another tab may have received the receipt, or the browser may
+        // have evicted storage. Neither proves success in this frame.
+        requests.delete(requestKey(p.command));
+        pending=null;ui.endRequested=false;restoreNext();
+        notice={kind:'error',text:`编号 ${p.command.id} 的本地请求已移除，可能已在另一页处理。请刷新核对原记录。`};
+        render();return false;
+      }
+      pending=p;
+      if(!persist())throw Error('page not retained');
+      st('streamlit:setComponentValue',{value:{...p.command,delivery:Date.now()}});
+      render();return true;
+    }catch(_){
+      storageIssue();ui.endRequested=false;
+      notice={kind:'error',text:'本次操作未发出，请先保留输入。'};
+      render();return false;
+    }
+  }
+  function retry(){if(pending)deliver(pending);}
   function activateSessionForms(session, reset=false){
     if(!session)return;const key=session.session_uuid||String(session.id);
     ui.sessionForms??={};
@@ -122,22 +330,32 @@
     }
   }
   function finishReceipt(r){
-    if(!pending||r?.id!==pending.command.id)return;
+    if(!pending||r?.id!==pending.command.id||r.action!==pending.command.action||
+        r.db_scope&&r.db_scope!==scope)return;
     if(['publication_pending','blocked','unknown'].includes(r.status)){
       pending.message=r.message;persist();return;
     }
     const p=pending,ok=['ok','success','applied','saved'].includes(r.status)||r.success===true;
+    if(!ok&&!['error','failed','rejected','conflicted','conflict'].includes(r.status)){
+      pending.message='暂时无法确认操作结果，请按原编号重试。';return;
+    }
+    if(ok&&p.command.action==='save_set'&&
+        (r.data?.set_uuid!==p.command.payload.set_id||!Number.isInteger(r.data.revision))){
+      pending.message='回执与目标组不符，请按原编号重试。';ui.endRequested=false;return;
+    }
     if(ok){
       if(p.command.action==='catalog')catalogLoadedAt=Date.now();
       if(['start_set','cancel_set_start'].includes(p.command.action)){
         const body=p.command.payload,row=rowById(body.set_id),local=row&&ui.drafts[identity(row)];
         // The start receipt acknowledges timing and role only. Inputs can
         // change while waiting, and an intervening edit still needs review.
-        if(local?.base_revision===body.base_revision&&r.data?.set_uuid===body.set_id&&
+        if(local?.base_revision===body.base_revision&&(!p.source||local.source===p.source)&&
+           !local.review&&r.data?.set_uuid===body.set_id&&
            r.data.revision===row?.revision&&row.revision===body.base_revision+1){
           local.base_revision=row.revision;
           if(body.set_type&&local.values.set_type===body.set_type)delete local.values.set_type;
           local.dirty=Object.keys(local.values).length>0;
+          rememberDraft(row,local);
         }
         // Starting work collapses the pretraining panel. Keep the same
         // editable row in view unless the user has moved to another set.
@@ -148,13 +366,14 @@
       if(p.command.action==='save_set'){
         const row=rowById(p.command.payload.set_id);if(row){
           const key=identity(row),local=ui.drafts[key],sent={...p.command.payload.changes,...(p.command.payload.correction&&p.command.payload.ended_at?{ended_at:p.command.payload.ended_at}:{})},norm=v=>v==null||v===''?null:String(v);
-          if(local){for(const field of Object.keys(sent)){if(Object.hasOwn(local.values,field)&&norm(local.values[field])===norm(sent[field]))delete local.values[field];}
-            if(Number.isInteger(r.data?.revision)){
-              local.base_revision=r.data.revision;
-              delete local.conflictId;
-            }local.dirty=Object.keys(local.values).length>0;
+          if(local&&(!p.source||p.source===local.source)){for(const field of Object.keys(sent)){if(Object.hasOwn(local.values,field)&&norm(local.values[field])===norm(sent[field]))delete local.values[field];}
+            local.base_revision=r.data.revision;
+            delete local.conflictId;
+            local.dirty=Object.keys(local.values).length>0;
+            rememberDraft(row,local);
             if(!local.dirty){delete ui.drafts[key];delete ui.editing[row.set_uuid];}else{p.options.keepNewInput=true;if(row.completion_state==='completed')ui.editing[row.set_uuid]=true;}
-          }else delete ui.editing[row.set_uuid];
+          }else if(local?.dirty)p.options.keepNewInput=true;
+          else delete ui.editing[row.set_uuid];
           delete ui.menus[row.set_uuid];
           // Only an acknowledged completion moves focus. A user who has
           // already picked another input during the save keeps that choice.
@@ -180,7 +399,7 @@
       if(p.command.action==='add_exercises'){delete ui.catalogTarget;ui.view='workbench';const added=instance(r.data?.added_instance_ids?.at(-1));if(added){ui.expanded=added.id;delete ui.collapsed?.[added.id];const row=sets(added)[0];ui.scrollTo=row?`set-row-${row.set_uuid}`:`exercise-card-${added.id}`;ui.focusSet=row?.set_uuid;}}
       if(['add_set','copy_history'].includes(p.command.action)){ui.view='workbench';ui.expanded=p.command.payload.instance_id;const list=sets(instance(ui.expanded)||{});ui.scrollTo=list.length?`set-row-${list.at(-1).set_uuid}`:null;ui.focusSet=list.at(-1)?.set_uuid;delete ui.collapsed?.[ui.expanded];}
       if(['end_session','revise_session_feedback'].includes(p.command.action)){
-        ui.endRequested=false;  ui.view='detail';
+        ui.endRequested=false;ui.view='detail';
         ui.scrollTo='session-result';
         delete ui.formDirty?.finish; delete ui.formErrors?.finish; delete ui.formReview?.finish;
         ui.finish={}; ui.finishEdited={};
@@ -213,7 +432,9 @@
         // revision forward, never an intervening change from another editor.
         const body=p.command.payload,row=rowById(body.set_id),local=row&&ui.drafts[identity(row)];
         if(local?.base_revision===body.base_revision&&r.data?.revision===row?.revision&&
-           row?.revision===body.base_revision+1&&r.data?.set_uuid===body.set_id)local.base_revision=row.revision;
+           row?.revision===body.base_revision+1&&r.data?.set_uuid===body.set_id&&!local.review){
+          local.base_revision=row.revision;rememberDraft(row,local);
+        }
         if(ui.view==='advice'&&row?.adopted_from&&r.data?.set_uuid===body.set_id)
           ui.scrollTo='review-plan-adoption-'+body.set_id;
         notice={kind:'ok',text:'已保存本组计划，实际记录仍可填写。'};
@@ -230,13 +451,14 @@
         delete ui.setConflicts?.[id];
         if(p.command.action==='keep_current_set'){
           const row=rowById(id),local=row&&ui.drafts[identity(row)];
-          if(local){
+          if(local&&(!p.source||p.source===local.source)){
             // The choice can discard only the exact inputs visible when clicked.
             for(const [key,value] of Object.entries(p.options.reviewed||{})){
               if(local.values[key]===value)delete local.values[key];
             }
             local.base_revision=r.data.revision;
             local.dirty=Object.keys(local.values).length>0;
+            rememberDraft(row,local);
             if(!local.dirty){delete ui.drafts[identity(row)];delete ui.editing[id];}
           }
           notice={kind:'ok',text:'已保留另一处保存的记录。'};
@@ -253,17 +475,49 @@
       }
       notice={kind:'error',text:message};ui.failedCommand=p.command.action==='apply_session_review_option'?null:p.command;ui.endRequested=false;
       if(p.command.action==='delete_session'){ui.view=ui.deleteSession?.return_view||'home';delete ui.deleteSession;ui.failedCommand=null;}
-      const form=['end_session','revise_session_feedback'].includes(p.command.action)?'finish':p.command.action==='update_session'?(Object.hasOwn(p.command.payload.changes||{},'notes')?'notes':'rename'):null;if(form){ui.formErrors??={};ui.formErrors[form]={message,conflicted:ui.lastError.conflicted};}
+      const form=commandForm(p.command);if(form){ui.formErrors??={};ui.formErrors[form]={message,conflicted:ui.lastError.conflicted};}
     }
-    pending=null;persist();
+    if(ok&&p.formKey&&copies.get(p.formKey)?.form===commandForm(p.command)){
+      try{remove(p.formKey);copies.delete(p.formKey);}
+      catch(_){storageIssue();}
+    }
+    const key=requestKey(p.command);
+    if(requests.has(key)){
+      try{remove(key);requests.delete(key);}
+      catch(_){storageIssue();ui.endRequested=false;return;}
+    }
+    pending=null;restoreNext();persist();
     if(ui.catalogQueued&&ui.view==='catalog')queueMicrotask(()=>queryCatalog());
     if(ok&&ui.endRequested&&p.command.action==='save_set')queueMicrotask(()=>flushBeforeEnd(p.command,r));
   }
+  function recovery(){
+    const list=[...copies.values()].filter(d=>d.form||d.db_scope!==scope||!rowById(d.set_id)||
+      d.unassigned||ui.drafts[slot(d.session_uuid,d.set_id)]?.edit!==d.edit);
+    const waiting=[...requests.values()].filter(p=>p.command.id!==pending?.command.id&&
+      p.command.id!==ui.unverified?.id);
+    if(!list.length&&!waiting.length&&!pending)return '';
+    const entries=list.map(d=>{
+      const here=d.session_uuid===(current()?.session_uuid||sid())&&
+        (d.form?d.db_scope===scope&&Number.isInteger(d.base_revision):rowById(d.set_id));
+      const label=d.unassigned?'旧版组号有歧义，仅供核对':d.db_scope!==scope?'上次启用':
+        d.form?'待确认表单':here?'其他来源':'其他场次或已删除组';
+      return `<p>${label} · 场次 ${esc(d.session_uuid)} · ${d.form?esc(forms[d.form]):'组 '+esc(d.set_id)} · 来源 ${esc(d.source)} · 版本 ${esc(d.base_revision)}</p>
+        <pre>${esc(JSON.stringify(d.values))}</pre>
+        ${here&&!pending?button('recover-draft','取回这份输入，核对后再保存','secondary',`data-id="${esc(d.edit)}"`):''}`;
+    });
+    const commands=[...(pending?[pending]:[]),...waiting].map(p=>
+      `<p>${p.command.db_scope===scope?'待确认':'上次启用，未重发'} · ${esc(p.command.id)}</p><pre>${esc(JSON.stringify(p.command))}</pre>`);
+    return `<details class="form-panel" data-testid="local-recovery">
+      <summary>核对本地记录${list.length?' · '+list.length+' 份其他输入':''}${commands.length?' · '+commands.length+' 个请求':''}</summary>
+      <p class="helper">清除浏览器数据会丢失未交付的输入和重试编号。请先核对回执。</p>
+      ${commands.join('')}${entries.join('')}</details>`;
+  }
   function banners(){
-    let html='';
+    let html=`<div role="alert" data-storage-error ${storageError?'':'hidden'}>${esc(storageError)}</div>`;
     if(pending?.command.action){const stale=pending.message||Date.now()-pending.started>10000;html+=`<div class="notice pending" role="status">${I('clock')}<span>${stale?esc(pending.message||'还未收到回执，输入保留在本机。可使用同一请求重试。'):pending.command.action==='catalog'?'正在搜索动作…':pending.command.action==='add_exercises'?'正在添加动作，成功后返回训练…':pending.command.action==='session_review'?'正在准备回顾…':'正在保存本次操作；其他组可继续填写…'}</span>${stale?button('retry','重试','quiet'):''}</div>`;}
     if(notice)html+=`<div class="notice ${notice.kind==='error'?'error':''}" role="${notice.kind==='error'?'alert':'status'}"><span>${esc(notice.text)}</span>${button('dismiss',I('close'),'icon','aria-label="关闭提示"')}</div>`;
     if(ui.unverified)html+=`<details class="notice"><summary>上次启用时有操作未确认，未自动重发。请先核对原组。</summary><pre>${esc(JSON.stringify(ui.unverified,null,2))}</pre></details>`;
+    if(!pending||pending.message)html+=recovery();
     if(ui.failedCommand&&!ui.lastError?.conflicted)html+=`<div class="notice">${button('retry-failed','重试这项操作','secondary')}</div>`;
     if(ui.undo)html+=`<div class="notice"><span>记录已删除。</span>${button('undo',`${I('undo')}撤销删除`,'quiet')}</div>`;
     return html;
@@ -1384,7 +1638,9 @@
     for(const row of sets(inst)){
       const local=ui.drafts[identity(row)],version=payload.set_revisions[row.set_uuid];
       const saved=data?.sets?.find(r=>r.set_uuid===row.set_uuid);
-      if(local?.base_revision===version&&row.revision===version+1&&saved?.revision===row.revision)local.base_revision=row.revision;
+      if(local?.base_revision===version&&row.revision===version+1&&saved?.revision===row.revision&&!local.review){
+        local.base_revision=row.revision;rememberDraft(row,local);
+      }
     }
     if(ui.freeForms)delete ui.freeForms[inst.id];
     ui.focusSet=sets(inst).find(r=>draft(r).dirty)?.set_uuid||sets(inst)[0]?.set_uuid;
@@ -1472,6 +1728,12 @@
     const id=row.set_uuid,reviewed=ui.conflictReview?.[id];
     const error=ui.setConflicts?.[id]||(ui.lastError?.set_id===id?ui.lastError:null);
     const attrs=`data-id="${esc(id)}" ${pending?'disabled':''}`;
+    if(!error&&!reviewed&&staleDraft(row,local))return `<div class="conflict-panel">
+      <strong>本地输入尚未保存，请核对当前版本</strong>
+      <p>已保存（版本 ${esc(row.revision)}）：${observation(row)}</p>
+      <p>本地输入（原版本 ${esc(local.base_revision)}）：${observation({...row,...local.values})}</p>
+      ${button('review-local','已核对，保留输入继续编辑','secondary full tight',attrs+` data-revision="${esc(row.revision)}" data-edit="${esc(local.edit)}"`)}
+      ${button('discard-local','放弃这份输入，保留已存版本','quiet',attrs+` data-edit="${esc(local.edit)}"`)}</div>`;
     if(!reviewed)return error?`<div class="row-error" role="alert">${esc(error.message)}
       ${error.conflicted?button('review-conflict','核对最新记录','secondary full tight',attrs):''}</div>`:'';
     const summary=r=>observation(r)+' · '+(stateNames[r.completion_state]||'状态待核对')+
@@ -1495,7 +1757,7 @@
         `<div class="actual-rest"><label>组前实际休息（秒，可不填）<input type="text" data-set="${esc(row.set_uuid)}"
           data-field="rest_recorded_s" inputmode="decimal" value="${esc(val(row,'rest_recorded_s'))}" autocomplete="off"
           placeholder="手记" aria-label="手记组前实际休息秒数${esc(rowName)}"></label></div>`}
-      <div class="set-subline"><div class="row"><select data-set="${esc(row.set_uuid)}" data-field="load_unit" aria-label="重量单位${esc(rowName)}" ${readOnly?'disabled':''}><option value="">选单位</option>${['kg','lb','level','stack_level'].map(u=>`<option value="${u}" ${unit===u?'selected':''}>${({level:'刻度',stack_level:'配重刻度'})[u]||u}</option>`).join('')}</select><span class="set-state ${d.dirty?'dirty':''}" data-draft-state="${esc(row.set_uuid)}">${d.dirty?'仅存于本机，待同步':completed?'✓ 已完成':row.completion_state==='draft'?'已存草稿':stateNames[row.completion_state]||'未知'}</span></div>${button('set-menu',I('more')+' 更多','set-menu-button',`data-id="${esc(row.set_uuid)}" aria-label="${esc(rowName)}更多"`)}</div>
+      <div class="set-subline"><div class="row"><select data-set="${esc(row.set_uuid)}" data-field="load_unit" aria-label="重量单位${esc(rowName)}" ${readOnly?'disabled':''}><option value="">选单位</option>${['kg','lb','level','stack_level'].map(u=>`<option value="${u}" ${unit===u?'selected':''}>${({level:'刻度',stack_level:'配重刻度'})[u]||u}</option>`).join('')}</select><span class="set-state ${d.dirty?'dirty':''}" data-draft-state="${esc(row.set_uuid)}">${d.dirty?(storageError?'未能保存在本机':staleDraft(row,d)?'输入待核对':'仅存于本机，待同步'):completed?'✓ 已完成':row.completion_state==='draft'?'已存草稿':stateNames[row.completion_state]||'未知'}</span></div>${button('set-menu',I('more')+' 更多','set-menu-button',`data-id="${esc(row.set_uuid)}" aria-label="${esc(rowName)}更多"`)}</div>
       ${row.conflicted?'<p class="warning-line">此组有修订冲突。显示已保存的实绩，请在训练管理中核对。</p>':''}
       ${editing&&detail&&!completed?`<div class="form-panel"><label>本组实际结束时间（含时区）
         <input type="text" autocomplete="off" data-set="${esc(row.set_uuid)}" data-field="ended_at" value="${esc(val(row,'ended_at'))}"
@@ -2003,10 +2265,39 @@
     if(id){ui.freeSources??={};ui.freeSources[id]=node.value;if(ui.freeForms)delete ui.freeForms[id];persist();render()}
     if(node.dataset.condition==='equipment_instance_id')render();
   });
-  app.addEventListener('input',event=>{const el=event.target;if(el.dataset.set&&el.dataset.field){const row=rowById(el.dataset.set);if(row){saveLocal(row,el.dataset.field,el.value);
-    const question=app.querySelector('[data-question="'+CSS.escape(row.set_uuid)+'"]');
-    if(question)question.textContent=freeQuestion(row);
-    const status=app.querySelector(`[data-draft-state="${CSS.escape(row.set_uuid)}"]`);if(status){status.textContent='仅存于本机，待同步';status.classList.add('dirty');}}return;}if(el.dataset.local){const path=el.dataset.local.split('.');ui.formDirty??={};ui.formRevisions??={};if(['rename','notes','finish'].includes(path[0])){ui.formDirty[path[0]]=true;ui.formRevisions[path[0]]??=current()?.revision;if(path[0]==='finish'){ui.finishEdited??={};ui.finishEdited[path[1]]=true;}}if(path.length===2){ui[path[0]]??={};ui[path[0]][path[1]]=el.value;}else ui[path[0]]=el.value;persist();if(['start.template_id','finish.rpe_scale','finish.draft_policy'].includes(el.dataset.local))render();return;}if(el.dataset.search==='catalog'){ui.query=el.value;ui.offset=0;persist();clearTimeout(searchTimer);searchTimer=setTimeout(()=>queryCatalog(),180);}});
+  app.addEventListener('input',event=>{
+    const el=event.target;
+    if(el.dataset.set&&el.dataset.field){
+      const row=rowById(el.dataset.set);
+      if(!row)return;
+      const retained=saveLocal(row,el.dataset.field,el.value);
+      const question=app.querySelector('[data-question="'+CSS.escape(row.set_uuid)+'"]');
+      if(question)question.textContent=freeQuestion(row);
+      const status=app.querySelector(`[data-draft-state="${CSS.escape(row.set_uuid)}"]`);
+      if(status){
+        status.textContent=retained?'仅存于本机，待同步':'未能保存在本机，请勿关闭';
+        status.classList.add('dirty');
+      }
+      if(staleDraft(row,draft(row)))render();
+      return;
+    }
+    if(el.dataset.local){
+      const [key,field]=el.dataset.local.split('.');
+      if(field){ui[key]??={};ui[key][field]=el.value;}else ui[key]=el.value;
+      if(Object.hasOwn(forms,key)){
+        ui.formDirty??={};ui.formRevisions??={};
+        ui.formDirty[key]=true;ui.formRevisions[key]??=current()?.revision;
+        if(key==='finish'){ui.finishEdited??={};ui.finishEdited[field]=true;}
+        rememberForm(key);
+      }
+      persist();
+      if(['start.template_id','finish.rpe_scale','finish.draft_policy'].includes(el.dataset.local))render();
+      return;
+    }
+    if(el.dataset.search==='catalog'){
+      ui.query=el.value;ui.offset=0;persist();clearTimeout(searchTimer);searchTimer=setTimeout(()=>queryCatalog(),180);
+    }
+  });
   app.addEventListener('change',event=>{const el=event.target;if(el.matches('[data-catalog-equipment]')){ui.equipment=el.value;ui.offset=0;queryCatalog();}if(el.dataset.field||el.dataset.local)el.dispatchEvent(new Event('input',{bubbles:true}));if(['load_unit','set_type'].includes(el.dataset.field))render();});
   app.addEventListener('focusin',event=>{
     const el=event.target;
@@ -2099,7 +2390,43 @@
       return;
     }
     if(pending?.command.action==='add_exercises'&&(a.startsWith('catalog-')||a==='close-catalog'||a==='favorite')){notice={kind:'pending',text:'正在添加动作，保存后会返回训练页。'};render();return;}
-    if(a==='retry-failed'){if(!pending&&ui.failedCommand){pending={command:ui.failedCommand,started:Date.now(),options:{}};ui.failedCommand=null;retry();}return;}if(a==='dismiss'){notice=null;render();return;}if(a==='retry'){retry();return;}if(a==='completed-noop')return;
+    if(a==='retry-failed'){if(!pending&&ui.failedCommand){if(deliver({command:ui.failedCommand,draft_scope:snap.draft_scope??null,options:{}}))ui.failedCommand=null;}return;}if(a==='dismiss'){notice=null;render();return;}if(a==='retry'){retry();return;}if(a==='completed-noop')return;
+    if(a==='recover-draft'){
+      const copy=[...copies.values()].find(d=>d.edit===id);
+      if(pending||!copy||copy.unassigned||copy.session_uuid!==(current()?.session_uuid||sid()))return;
+      if(copy.form){
+        const kind=copy.form;
+        if(!Object.hasOwn(forms,kind)||copy.db_scope!==scope||!Number.isInteger(copy.base_revision))return;
+        ui.formKeys??={};ui.formKeys[formSlot(kind)]=draftKey(copy);
+        ui.formDirty??={};ui.formRevisions??={};
+        ui.formDirty[kind]=true;ui.formRevisions[kind]=copy.base_revision;
+        ui[kind]=clone(copy.values);
+        if(kind==='finish'){
+          ui.finishEdited=clone(copy.edited||{});ui.endRequested=false;finishReview=finishScope();
+        }
+        navigate(kind);return;
+      }
+      const row=rowById(copy.set_id);
+      if(!row)return;
+      ui.drafts[identity(row)]={...clone(copy),review:true};
+      delete ui.conflictReview?.[row.set_uuid];delete ui.setConflicts?.[row.set_uuid];
+      ui.lastError=null;ui.scrollTo='set-row-'+row.set_uuid;
+      navigate(activeSession(current())?'workbench':'detail');return;
+    }
+    if(a==='review-local'||a==='discard-local'){
+      const row=rowById(id),d=row&&ui.drafts[identity(row)];
+      if(pending||!d?.dirty||d.edit!==el.dataset.edit)return;
+      if(a==='review-local'){
+        if(String(row.revision)!==el.dataset.revision)return;
+        d.base_revision=row.revision;delete d.review;delete d.conflictId;delete d.decisionBasis;
+        if(row.completion_state==='completed'||!activeSession(current()))ui.editing[id]=true;
+        rememberDraft(row,d,true);
+      }else{
+        if(!rememberDraft(row,{...d,dirty:false}))return;
+        delete ui.drafts[identity(row)];delete ui.editing[id];
+      }
+      render();return;
+    }
     if(a==='review-form-conflict'){begin('session',{session_id:sid()},{reviewForm:id});return;}
     if(a==='rebase-form'){
       const reviewed=ui.formReview?.[id];
@@ -2115,6 +2442,7 @@
         if(reviewed.revision===current()?.revision)finishReview=finishScope();
       }
       delete ui.formReview[id];if(ui.formErrors)delete ui.formErrors[id];
+      rememberForm(id);
       notice={kind:'ok',text:'已保留本地输入。请核对后再次确认。'};
       persist();render();return;
     }
@@ -2130,7 +2458,7 @@
       }
       d.base_revision=reviewed.revision;
       d.conflictId=conflictId;d.decisionBasis=reviewed.server.decisions?.[conflictId];
-      d.dirty=true;
+      d.dirty=true;delete d.review;rememberDraft(row,d,true);
       if(row.completion_state==='completed')ui.editing[id]=true;
       delete ui.conflictReview[id];
       delete ui.setConflicts?.[id];
@@ -2166,7 +2494,11 @@
     if(a==='set-menu'){ui.menus[id]=!ui.menus[id];render();return;}
     if(a==='start-set'||a==='cancel-set-start'){markStart(id,a==='cancel-set-start');return;}
     if(a==='complete-set'){saveSet(id,true);return;}if(a==='save-draft'){saveSet(id,false);return;}
-    if(a==='edit-completed'){ui.editing[id]=true;draft(rowById(id));render();return;}if(a==='cancel-correction'){delete ui.editing[id];delete ui.drafts[identity(rowById(id))];render();return;}
+    if(a==='edit-completed'){ui.editing[id]=true;draft(rowById(id));render();return;}if(a==='cancel-correction'){
+      const row=rowById(id);if(!row||pending)return;
+      if(!rememberDraft(row,{...draft(row),dirty:false}))return;
+      delete ui.editing[id];delete ui.drafts[identity(row)];render();return;
+    }
     if(a==='copy-row'){const inst=instance(el.dataset.instance);begin('add_set',{instance_id:inst.id,base_revision:inst.revision,copy_from_set_id:id,source_revision:rowById(id).revision});return;}
     if(a==='set-details'){legacy('set_details',id);return;}
     if(a==='delete-set'){
@@ -2311,7 +2643,7 @@
     setAppearance(args.appearance);
     const first=!loaded||scope!==next.db_scope;snap=next;receipt=args.receipt||snap.receipt||null;clockOffset=snap.now?new Date(snap.now).getTime()-Date.now():0;
     if(first){scope=next.db_scope;loaded=true;ui=initialUI();pending=null;notice=null;catalogLoadedAt=0;load();if(!ui.session_id&&sid())ui.session_id=sid();}
-    if(current()){activateSessionForms(current());for(const item of current().exercises||[])for(const row of item.sets||[])if(row.deleted_at)delete ui.drafts[identity(row)];if(current().deleted_at&&ui.view!=='home'){ui.view='detail';notice={kind:'error',text:'本场训练已删除。可在历史管理中撤销，本地输入不会覆盖删除状态。'};}}
+    if(current()){activateSessionForms(current());if(current().deleted_at&&ui.view!=='home'){ui.view='detail';notice={kind:'error',text:'本场训练已删除。可在历史管理中撤销，本地输入不会覆盖删除状态。'};}}
     if(receipt)finishReceipt(receipt);
     if(!current()&&['workbench','detail','catalog','finish','history','review-history','recent-sets','advice','notes','rename','instance-more','workout-more','rest'].includes(ui.view)&&ui.session_id&&!pending){begin('session',{session_id:ui.session_id});return;}
     if(args.open_record && args.open_record!==ui.lastOpenedRecord && current()){
@@ -2322,7 +2654,9 @@
     render();
   });
   window.addEventListener('resize',resize);
-  window.addEventListener('beforeunload',persist);
+  window.addEventListener('beforeunload',event=>{
+    if(storageError&&event){event.preventDefault();event.returnValue=true;}
+  });
   setInterval(()=>{
     const s=current();const sessionClock=app.querySelector('[data-clock="session"]');if(sessionClock&&s)sessionClock.textContent=elapsed(s.started_at,s.ended_at);
     const restClock=app.querySelector('[data-clock="rest"]');if(restClock)restClock.textContent=restTime(s?.rest_timer);
