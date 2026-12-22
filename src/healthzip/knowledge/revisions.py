@@ -55,12 +55,7 @@ def _trigger_sql(table, operation):
     return name, sql
 
 
-def ensure_authority_revision(conn, kind):
-    """Install/update tracking within the caller's transaction, once per schema.
-
-    Schema-specific initializers call this after adding their tables. The fast
-    path reads only metadata and never takes a write transaction.
-    """
+def _pending_tracking(conn, kind):
     schema, fingerprint = _schema(conn, kind)
     expected = {_trigger_sql(table, op)[0] for table, _ in schema
                 for op in ("INSERT", "UPDATE", "DELETE")}
@@ -69,12 +64,29 @@ def ensure_authority_revision(conn, kind):
     exists = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (_META,)).fetchone()
     row = conn.execute(f"SELECT tracking_version,schema_fingerprint FROM {_META} WHERE singleton=1").fetchone() if exists else None
     if row and tuple(row) == (VERSION, fingerprint) and expected <= present:
+        return None
+    return schema, fingerprint
+
+
+def ensure_authority_revision(conn, kind):
+    """Install/update tracking within the caller's transaction, once per schema.
+
+    Schema-specific initializers call this after adding their tables. The fast
+    path reads only metadata and never takes a write transaction.
+    """
+    if _pending_tracking(conn, kind) is None:
         return
     with atomic(conn):
         conn.execute(f"CREATE TABLE IF NOT EXISTS {_META}("
                      "singleton INTEGER PRIMARY KEY CHECK(singleton=1),database_id TEXT NOT NULL,"
                      "revision INTEGER NOT NULL,tracking_version TEXT NOT NULL,schema_fingerprint TEXT NOT NULL)")
         conn.execute(f"INSERT OR IGNORE INTO {_META} VALUES(1,?,0,?,?)", (uuid4().hex, VERSION, ""))
+        # INSERT OR IGNORE has acquired the writer. The first read may belong
+        # to an earlier schema if a second handle finished preparation first.
+        pending = _pending_tracking(conn, kind)
+        if pending is None:
+            return
+        schema, fingerprint = pending
         for table, _ in schema:
             for operation in ("INSERT", "UPDATE", "DELETE"):
                 conn.execute(_trigger_sql(table, operation)[1])
@@ -118,6 +130,7 @@ def knowledge_authority_clock(root):
         try:
             conn = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.25)
             try:
+                conn.execute("BEGIN")  # Read the schema, revision and triggers in one WAL view.
                 schema, fingerprint = _schema(conn, kind)
                 exists = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (_META,)).fetchone()
                 row = conn.execute(f"SELECT database_id,revision,tracking_version,schema_fingerprint FROM {_META} WHERE singleton=1").fetchone() if exists else None

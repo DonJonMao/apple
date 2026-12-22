@@ -282,7 +282,7 @@ def explain_month(repo, report_id, *, judgment_request, request_id, request_owne
     ownership = {"request_owner": request_owner, "request_scope": request_scope}
     signature = canonical_hash(["month-explanation", report_id, ownership, judgment_request.identity(),
                                 str(Path(knowledge_root).resolve())])
-    with issuance_guard(repo, ("month-request", identity)):
+    with issuance_guard(repo, ("period-report", identity)):
         existing = _report_for_request(repo, identity, signature, include_details=False)
         if existing is not None:
             return existing
@@ -298,6 +298,21 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                   display_count=None, report_date=None, report_month=None, week_start=None, request_id=None, judgment_request=None,
                   preceding_fact_report_id=None, request_owner=None, request_scope=None, mode="strict", cycle_enabled=None):
     """One original per complete month. Other analyses keep their precise request identity."""
+    from .muscle_judgment import issuance_guard
+
+    # A duplicate must not read between the first caller's commit and its
+    # acknowledgement. Unrelated requests continue to run independently.
+    identity = report_identity_for_request(request_id) if request_id is not None else None
+    guard = issuance_guard(repo, ("period-report", identity)) if identity else nullcontext()
+    with guard:
+        return _issue_report(repo, analysis, identity, period, knowledge_root, progress, include_details,
+                             display_count, report_date, report_month, week_start, request_id, judgment_request,
+                             preceding_fact_report_id, request_owner, request_scope, mode, cycle_enabled)
+
+
+def _issue_report(repo, analysis, identity, period, knowledge_root, progress, include_details,
+                  display_count, report_date, report_month, week_start, request_id, judgment_request,
+                  preceding_fact_report_id, request_owner, request_scope, mode, cycle_enabled):
     from .observation_followup import prior_issues
 
     if analysis.get("user_id", "local") != "local":
@@ -357,7 +372,6 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
     if period == "day":
         judgment_request = None
     request_authority = judgment_request.identity() if judgment_request else None
-    identity = report_identity_for_request(request_id) if request_id is not None else None
     inputs = [period, report_date, display_count, fields, str(Path(knowledge_root).resolve())]
     if week_start:
         inputs.append({"week_start": week_start})
@@ -388,32 +402,24 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
         if existing is not None:
             return existing
     if archive_kind == "official":
-        from .muscle_judgment import issuance_guard
-
-        guard = issuance_guard(repo, ("month-request", identity)) if identity else nullcontext()
-        with guard:
-            if identity:
-                existing = existing_request()
-                if existing is not None:
-                    return existing
-            original = open_month(repo, report_month, include_details=include_details)
-            if preceding_fact_report_id is not None and (
-                    not original or original["report_id"] != preceding_fact_report_id
-                    or previous_fact.get("request_scope") != request_scope
-                    or previous_fact.get("request_owner") != request_owner
-                    or previous_fact["report_window"]["timezone"] != analysis["timezone"]):
-                raise ValueError("preceding_fact_report_snapshot_mismatch")
-            if not original and judgment_request and judgment_request.allowed():
-                # A direct authorized API request commits facts before any model call.
-                original = create_report(repo, analysis, period=period, report_month=report_month,
-                    display_count=display_count, knowledge_root=knowledge_root, progress=progress,
-                    include_details=include_details, cycle_enabled=cycle_enabled, **ownership)
-            elif original and preceding_fact_report_id is None:
-                # A normal reopen, even with a configured model, never makes a network call.
-                judgment_request = None
-            if original:
-                return _month_receipt(repo, original, identity, request_signature, ownership,
-                    include_details=include_details, judgment_request=judgment_request, knowledge_root=knowledge_root)
+        original = open_month(repo, report_month, include_details=include_details)
+        if preceding_fact_report_id is not None and (
+                not original or original["report_id"] != preceding_fact_report_id
+                or previous_fact.get("request_scope") != request_scope
+                or previous_fact.get("request_owner") != request_owner
+                or previous_fact["report_window"]["timezone"] != analysis["timezone"]):
+            raise ValueError("preceding_fact_report_snapshot_mismatch")
+        if not original and judgment_request and judgment_request.allowed():
+            # A direct authorized API request commits facts before any model call.
+            original = create_report(repo, analysis, period=period, report_month=report_month,
+                display_count=display_count, knowledge_root=knowledge_root, progress=progress,
+                include_details=include_details, cycle_enabled=cycle_enabled, **ownership)
+        elif original and preceding_fact_report_id is None:
+            # A normal reopen, even with a configured model, never makes a network call.
+            judgment_request = None
+        if original:
+            return _month_receipt(repo, original, identity, request_signature, ownership,
+                include_details=include_details, judgment_request=judgment_request, knowledge_root=knowledge_root)
     anatomy_review = AnatomyReview(TrainingService(repo))
     mapping_revision = anatomy_review.revision()
     # Finish lazy schemas before taking the authority token. Missing stores
@@ -664,11 +670,7 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                 # A newly visible comparison can change a single target's verdict
                 # even when every raw report input is identical. Only the per-target
                 # cache can validate that dependency; reopening by ID still replays.
-                from .muscle_judgment import issuance_guard
-
-                guard = issuance_guard(repo, ("period-report", identity)) if identity else nullcontext()
-                with guard:
-                    verified = assemble()
+                verified = assemble()
             else:
                 cache_key = {**key, "judgment_request": request_authority} if request_authority else key
                 verified = cached(repo, "full-calendar-report", cache_key, assemble, knowledge_root=knowledge_root)

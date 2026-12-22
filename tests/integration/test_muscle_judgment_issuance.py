@@ -474,3 +474,109 @@ def test_mid_publication_failure_rolls_back_report_and_reuses_successful_verdict
     with closing(Repository(seeded[0])) as repo:
         assert _ledger(repo)[0] == before[0] + 1
         assert reconstruct_report(audit_bundle(repo, final["report_id"])) == load_report(repo, final["report_id"], include_details=True)
+
+
+@pytest.mark.parametrize("domain", ["sources", "theories"])
+@pytest.mark.parametrize("changed", [False, True])
+def test_first_reader_cannot_reinstall_stale_knowledge_tracking(seeded, monkeypatch, domain, changed):
+    from threading import local
+
+    from healthzip.knowledge import revisions
+    from healthzip.workflows import period_report
+    from tests.muscle_judgment_knowledge_fixture import register_method
+
+    root = seeded[1]
+    lane, observed, captured = local(), Event(), Event()
+    schema, assemble = revisions._schema, period_report._assemble_for_freeze
+    calls = []
+
+    def paused_schema(conn, kind):
+        value = schema(conn, kind)
+        if getattr(lane, "peer", False) and kind == domain and not observed.is_set():
+            observed.set()
+            assert captured.wait(20)
+        return value
+
+    def peer():
+        lane.peer = True
+        with closing(KnowledgeWorkbench(root, environment_kind="synthetic_test")) as workbench:
+            revisions.prepare_retrieval_revisions(workbench)
+            if changed:
+                register_method(workbench, "later", "specificity")
+
+    def overlap(*args, **kwargs):
+        before = period_report._knowledge_identity(root)
+        captured.set()
+        pending.result(timeout=20)
+        assert (before != period_report._knowledge_identity(root)) is changed
+        return assemble(*args, **kwargs)
+
+    def offline(*args):
+        calls.append(1)
+        raise URLError("controlled provider unavailable")
+
+    monkeypatch.setattr(revisions, "_schema", paused_schema)
+    monkeypatch.setattr(period_report, "_assemble_for_freeze", overlap)
+    with ThreadPoolExecutor(1) as pool:
+        pending = pool.submit(peer)
+        try:
+            assert observed.wait(20)
+            if changed:
+                with pytest.raises(ValueError, match="concurrent_joint_report_inputs_changed"):
+                    _make_report(seeded, _runtime(offline), identity="verify-knowledge")
+                assert not calls
+            else:
+                _, entry = _make_report(seeded, _runtime(offline), identity="verify-knowledge")
+                assert entry["status"] == "unavailable" and calls == [1]
+        finally:
+            captured.set()
+
+
+def test_duplicate_report_arriving_between_commit_and_confirmation(seeded, monkeypatch):
+    from contextlib import contextmanager
+    from threading import local
+
+    from healthzip.db import publication
+    from healthzip.workflows import muscle_judgment
+
+    lane, ready, committed, waiting = local(), Event(), Event(), Event()
+    confirm, guard = publication._confirm, muscle_judgment.issuance_guard
+    calls = []
+
+    def offline(*args):
+        calls.append(1)
+        raise URLError("controlled provider unavailable")
+
+    runtime = _runtime(offline)
+
+    @contextmanager
+    def observe_request(repo, key):
+        if getattr(lane, "peer", False):
+            waiting.set()
+        with guard(repo, key):
+            yield
+
+    def pause_confirmation(conn, *args, **kwargs):
+        if not committed.is_set() and conn.execute("SELECT 1 FROM joint_period_report").fetchone():
+            committed.set()
+            assert waiting.wait(20)
+        return confirm(conn, *args, **kwargs)
+
+    def peer():
+        lane.peer = True
+        with closing(Repository(seeded[0])) as repo:
+            ready.set()
+            assert committed.wait(20)
+            return create_report(repo, {"cutoff_time": WEEK_CUTOFF, "timezone": ZONE}, period="week",
+                                 knowledge_root=seeded[1], judgment_request=runtime, request_id="commit-window")
+
+    monkeypatch.setattr(publication, "_confirm", pause_confirmation)
+    monkeypatch.setattr(muscle_judgment, "issuance_guard", observe_request)
+    with ThreadPoolExecutor(1) as pool:
+        pending = pool.submit(peer)
+        assert ready.wait(20)
+        first, _ = _make_report(seeded, runtime, identity="commit-window")
+        assert pending.result(timeout=20) == first
+    assert committed.is_set() and waiting.is_set() and calls == [1]
+    with closing(Repository(seeded[0])) as repo:
+        assert _ledger(repo)[0] == 1
