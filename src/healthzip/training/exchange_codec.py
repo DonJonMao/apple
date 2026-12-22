@@ -16,7 +16,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from healthzip.db.workspace import check_output, staged_output
+from healthzip.db.workspace import check_output, exchange_journal, staged_output
 from healthzip.importers.tabular import CSVImportError, csv_rows
 
 from .exchange_history import digest
@@ -327,10 +327,6 @@ def _pair(path):
     return _optional(path), _optional(_sidecar(path))
 
 
-def _journal(path):
-    return path.parent / (".healthzip-pair-" + hashlib.sha256(os.fsencode(path.name)).hexdigest())
-
-
 def _proof(path, old, new):
     # A missing member differs from an empty file. The journal never supplies a target path.
     hashes = [hashlib.sha256(data).hexdigest() if data is not None else None
@@ -339,8 +335,8 @@ def _proof(path, old, new):
 
 
 def _check_pair(database, path):
-    check_output(database, path)
-    check_output(database, _sidecar(path))
+    check_output(database, path, pair=True)
+    check_output(database, _sidecar(path), pair=True)
 
 
 def _owned_side(main, side):
@@ -355,7 +351,7 @@ def _owned_side(main, side):
 
 def _recover(path, fd, *, database=None, rollback=False):
     """CSV is installed last. A crash before that restores the previous companion."""
-    journal = _journal(path)
+    journal = exchange_journal(path)
     if not os.path.lexists(journal):
         return
     error = "无法确认 CSV 和旁件的完整代次，请保留原件并核对 " + str(journal)
@@ -384,7 +380,7 @@ def _recover(path, fd, *, database=None, rollback=False):
         for target, before, after in zip((path, _sidecar(path)), current, wanted):
             if before == after:
                 continue
-            check_output(database, target)
+            check_output(database, target, pair=True)
             if after is None:
                 target.unlink()
             else:
@@ -431,8 +427,8 @@ def _commit_pair(database, path, temp, fd):
         os.fsync(directory)
     finally:
         os.close(directory)
-    pending.rename(_journal(path))
-    temp = _journal(path) / temp.name
+    pending.rename(exchange_journal(path))
+    temp = exchange_journal(path) / temp.name
     try:
         os.fsync(fd)
         _check_pair(database, path)
@@ -443,16 +439,16 @@ def _commit_pair(database, path, temp, fd):
         elif old[1] is not None:
             _sidecar(path).unlink()
         os.fsync(fd)
-        check_output(database, path)
+        check_output(database, path, pair=True)
         temp.replace(path)
         os.fsync(fd)
         if _pair(path) != new:
             raise TrainingError("导出复读不一致，请保留原件并核对")
-        _journal(path).rename(pending)
+        exchange_journal(path).rename(pending)
         os.fsync(fd)
     except BaseException:
-        if pending.exists() and not _journal(path).exists():
-            pending.rename(_journal(path))
+        if pending.exists() and not exchange_journal(path).exists():
+            pending.rename(exchange_journal(path))
         _recover(path, fd, database=database, rollback=True)
         raise
 
@@ -489,7 +485,7 @@ def _stage(temp, bundle):
 def publish(database, path, fmt, bundle):
     if fmt not in ("json", "csv"):
         raise TrainingError("支持 json 或 csv 导出")
-    path = check_output(database, path)
+    path = check_output(database, path, pair=fmt == "csv")
     path.parent.mkdir(parents=True, exist_ok=True)
     with _generation(path, database) as fd:
         if fmt == "json":

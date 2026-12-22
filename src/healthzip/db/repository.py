@@ -109,10 +109,11 @@ class Repository:
                 if binding and binding.state:
                     from uuid import uuid4
 
-                    from .backup import backup_database
+                    from .backup import _copy
 
-                    # BEGIN IMMEDIATE pins the committed source during backup.
-                    backup_database(self.path, binding.selector.parent / f"upgrade-{uuid4()}.sqlite3")
+                    # BEGIN IMMEDIATE holds the binding lock and pins the source.
+                    # Only internal snapshots belong in the selector directory.
+                    _copy(self.path, binding.selector.parent / f"upgrade-{uuid4()}.sqlite3", workspace.active())
                 self._migrate_schema()
                 from .apple_history import migrate_weight_aliases
 

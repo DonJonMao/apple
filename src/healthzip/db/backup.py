@@ -132,7 +132,14 @@ def backup_database(source, destination):
                 source = state["path"]
         else:
             state = None  # explicitly named independent archive
-        return _copy(source, destination, state)
+        return _copy(source, _destination(source, destination), state)
+
+
+def _destination(source, destination):
+    path = Path(destination).expanduser()
+    if os.path.lexists(path):
+        raise FileExistsError(path)
+    return workspace.check_output(getattr(source, "path", source), path)
 
 
 def _copy(source, destination, state=None):
@@ -182,4 +189,4 @@ def _copy(source, destination, state=None):
 
 def restore_database(backup, destination):
     """Restore to a new path, preserving the exact stored schema version."""
-    return _copy(backup, destination)
+    return _copy(backup, _destination(backup, destination))

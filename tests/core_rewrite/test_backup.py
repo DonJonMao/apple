@@ -111,3 +111,14 @@ def test_pending_backup_recovers_one_original_operation(main_copy, tmp_path, mon
         assert writer.count("strength_session") == 2
         assert next_state["watermark"][0] == 2
         assert writer.one("SELECT COUNT(*) FROM fact_publication WHERE published_us IS NOT NULL")[0] == 2
+
+
+@pytest.mark.parametrize("copy", [backup.backup_database, backup.restore_database])
+def test_copy_cannot_claim_a_reserved_name(main_copy, copy):
+    live, first = main_copy
+    for path in (live.with_name(live.name + "-journal"), workspace.selector().with_name("settings.json")):
+        assert not path.exists()
+        with pytest.raises(workspace.WorkspaceError):
+            copy(first, path)
+        assert not path.exists()
+    assert workspace.active()["path"] == str(live)

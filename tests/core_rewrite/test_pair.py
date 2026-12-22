@@ -158,3 +158,20 @@ def test_error_following_final_rename_reverts_both_files(tmp_path, monkeypatch):
         _export(tmp_path, 2)
     assert _pair(tmp_path) == before
     assert preview_import(path)["legacy_unassigned_sets"] == 1
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_unrelated_export_cannot_replace_a_pair_or_preempt_recovery(tmp_path, interrupted):
+    from healthzip.db.workspace import write_output
+
+    path = _export(tmp_path, 1)
+    old = _pair(tmp_path)
+    if interrupted:
+        _crash(tmp_path, 0, False)  # old CSV is present, old sidecar now exists only in journal
+    current = _pair(tmp_path)
+    for target in (path, tmp_path / "训练.csv.legacy.json"):
+        with pytest.raises(WorkspaceError):
+            write_output(tmp_path / "synthetic.db", target, "not a training exchange")
+        assert _pair(tmp_path) == current
+    assert preview_import(path)["legacy_unassigned_sets"] == 1
+    assert _pair(tmp_path) == old

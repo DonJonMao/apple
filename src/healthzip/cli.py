@@ -182,7 +182,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             max_body_bytes=max(1, args.max_body_mb) * 1024 * 1024,
         )
         return 0
-    if getattr(args, "output", None):
+    if args.command in {"analyze-v13", "report"} and args.output:
         workspace.check_output(args.db_path, args.output)
     repo = _repo(args)
     try:

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import os
 import sqlite3
@@ -398,7 +399,11 @@ def _finish(plan):
     return state
 
 
-def check_output(database, output):
+def exchange_journal(path):
+    return path.parent / (".healthzip-pair-" + hashlib.sha256(os.fsencode(path.name)).hexdigest())
+
+
+def check_output(database, output, *, pair=False):
     """Check the final basename and physical aliases before staging and again before publish."""
     target = Path(output).expanduser()
     path = target.parent.resolve() / target.name
@@ -413,6 +418,13 @@ def check_output(database, output):
             or path.is_symlink()
             or path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
         raise WorkspaceError("导出路径与数据库或工作区设置冲突，请另选文件")
+    if not pair:
+        main = path.name.removesuffix(".legacy.json")
+        if (os.path.lexists(exchange_journal(path))
+                or os.path.lexists(str(path) + ".legacy.json")
+                or main and main != path.name and (os.path.lexists(path.with_name(main))
+                                                    or os.path.lexists(exchange_journal(path.with_name(main))))):
+            raise WorkspaceError("导出路径涉及训练交换文件及旁件，请另选文件")
     if path.is_file():
         with path.open("rb") as handle:
             if handle.read(16) == b"SQLite format 3\x00":
