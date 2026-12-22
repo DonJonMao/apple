@@ -13,7 +13,14 @@ from healthzip.db.temporal_schema import samples_as_of
 from healthzip.normalize import STAND_HOUR_VALUES, quantity_value
 from healthzip.science.body_catalog import METRIC_CATALOG
 from healthzip.science.calendar_trend import fit_daily
-from healthzip.science.contracts import Window, canonical_hash, instant, result, source_evidence, source_payload
+from healthzip.science.contracts import (
+    Window,
+    canonical_hash,
+    instant,
+    result,
+    source_evidence,
+    source_payload,
+)
 from healthzip.science.sleep_regularity import sleep_regularity
 from healthzip.science.state import (
     comparison_windows,
