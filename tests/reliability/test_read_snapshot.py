@@ -90,3 +90,64 @@ def test_auto_review_during_workbench_read(tmp_path, monkeypatch, entry):
         if entry == "advice":
             assert result["status"] == "saved"
             assert reader.one("SELECT count(*) FROM current_training_advice")[0] == 1
+
+
+@pytest.mark.parametrize("entry", ["bootstrap", "inspect"])
+def test_read_waits_outside_snapshot_until_real_writer_confirms(tmp_path, monkeypatch, entry):
+    from threading import Event
+
+    from healthzip.db import publication
+
+    path = tmp_path / "live.db"
+    workspace.activate(path, create=True)
+    with closing(Repository(path)) as reader, ThreadPoolExecutor(1) as pool:
+        TrainingService(reader).start_session("one", session_id="one")
+        committed, observed = Event(), Event()
+        confirm = publication._confirm
+
+        def pause(conn, **options):
+            committed.set()
+            assert observed.wait(5)
+            return confirm(conn, **options)
+
+        def writer():
+            with closing(Repository(path)) as db:
+                return TrainingService(db).start_session("two", session_id="two")
+
+        def trace(sql):
+            if reader.conn.in_transaction and "published_us IS NULL" in sql:
+                observed.set()
+
+        monkeypatch.setattr(publication, "_confirm", pause)
+        reader.conn.set_trace_callback(trace)
+        future = pool.submit(writer)
+        try:
+            assert committed.wait(5)
+            if entry == "bootstrap":
+                assert {s["session_uuid"] for s in browser_bootstrap(reader)["sessions"]} == {"one", "two"}
+            else:
+                assert inspect_training(reader, {"session_uuid": "two"})["session"]["name"] == "two"
+        finally:
+            observed.set()
+            reader.conn.set_trace_callback(None)
+        assert future.result()["status"] == "saved"
+        assert not reader.conn.in_transaction
+
+
+def test_published_read_never_retries_body_or_commits_caller_transaction(tmp_path):
+    from healthzip.db.publication import PublicationPending, published_read
+
+    with closing(Repository(tmp_path / "owned.db")) as repo:
+        calls = []
+        with pytest.raises(PublicationPending, match="caller"):
+            with published_read(repo):
+                calls.append("called")
+                raise PublicationPending("caller")
+        assert calls == ["called"]
+        with pytest.raises(InterruptedError), repo.transaction(immediate=True):
+            TrainingService(repo).start_session("uncommitted")
+            with pytest.raises(PublicationPending):
+                browser_bootstrap(repo)
+            assert repo.conn.in_transaction and repo.count("strength_session") == 1
+            raise InterruptedError
+        assert repo.count("strength_session") == 0

@@ -10,7 +10,7 @@ from pathlib import Path
 from healthzip.db.publication import (
     PublicationPending,
     check_training_receipt,
-    ensure_publications_ready,
+    published_read,
 )
 
 from .offline_basis import (
@@ -30,8 +30,7 @@ from .service import TrainingService
 
 def browser_bootstrap(repo) -> dict:
     svc = TrainingService(repo)
-    with repo.transaction():
-        ensure_publications_ready(repo.conn)
+    with published_read(repo):
         return _bootstrap(repo, svc)
 
 
@@ -207,9 +206,9 @@ def _view(svc, receipt, args):
 def inspect_training(repo, query):
     """Lookup by stable IDs, including sessions outside the bootstrap window."""
     svc = TrainingService(repo)
-    with repo.transaction():
-        if query.get("session_uuid") or query.get("set_uuid"):
-            ensure_publications_ready(repo.conn)
+    # Receipt lookup must still explain a publication that is pending.
+    inventory = query.get("session_uuid") or query.get("set_uuid")
+    with published_read(repo) if inventory else repo.transaction():
         if query.get("session_uuid"):
             key = query["session_uuid"]
             if not svc._entity_row("session", key):

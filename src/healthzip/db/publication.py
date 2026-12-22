@@ -10,6 +10,7 @@ be skipped by another publisher.
 from __future__ import annotations
 
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from time import monotonic, sleep
 
@@ -332,7 +333,11 @@ def _installed(conn, *, check_clock=True):
     return bool(conn.execute("SELECT 1 FROM sqlite_master WHERE name='fact_publication'").fetchone())
 
 
-def ensure_publications_ready(conn):
+_CONFIRM_WAIT = 0.25
+_CONFIRM_POLL = 0.005
+
+
+def ensure_publications_ready(conn, *, include_unsealed=False):
     """Reject a pending prefix before using cached or uncached results."""
     if not _installed(conn):
         return False
@@ -340,16 +345,36 @@ def ensure_publications_ready(conn):
     # committed without going through PublicationConnection.commit().
     # Never turn that state into a cached empty result at the new revision.
     sql = ("SELECT 1 FROM fact_publication WHERE published_us IS NULL"
-           + (" AND sealed=1" if conn.in_transaction else "") + " LIMIT 1")
+           + (" AND sealed=1" if conn.in_transaction and not include_unsealed else "") + " LIMIT 1")
     if conn.execute(sql).fetchone():
         # Give an active publisher the chance to finish without taking its
         # writer lock. Never wait inside a pinned snapshot or retry a write.
-        deadline = monotonic() + 0.25
+        deadline = monotonic() + _CONFIRM_WAIT
         while conn.in_transaction or conn.execute(sql).fetchone():
             if conn.in_transaction or monotonic() >= deadline:
                 raise PublicationPending("记录已提交，正在确认可见时间。请重试或重新打开工作区。")
-            sleep(0.005)
+            sleep(_CONFIRM_POLL)
     return True
+
+
+@contextmanager
+def published_read(repo):
+    """Acquire one confirmed read view. Never repeat caller code or end its transaction."""
+    deadline = monotonic() + _CONFIRM_WAIT
+    nested = repo.conn.in_transaction
+    acquiring = True
+    while True:
+        try:
+            with repo.transaction():
+                ensure_publications_ready(repo.conn, include_unsealed=True)
+                acquiring = False
+                yield
+            return
+        except PublicationPending:
+            if nested or not acquiring or monotonic() >= deadline:
+                raise
+            # A new WAL view can observe the peer's confirmation. The old one cannot.
+            sleep(_CONFIRM_POLL)
 
 
 def publication_snapshot(repo, cutoff_time):
