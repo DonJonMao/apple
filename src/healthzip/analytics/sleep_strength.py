@@ -12,7 +12,7 @@ from statistics import median
 from zoneinfo import ZoneInfo
 
 from healthzip.copying import isolated_copy
-from healthzip.science.contracts import Window, canonical_hash, instant, result, source_payload
+from healthzip.science.contracts import Window, canonical_hash, instant, result
 from healthzip.science.state import (
     ASLEEP,
     observed_sleep_episodes,
@@ -341,7 +341,7 @@ def _sleep_window(repo, intervals, started, protocol, sources, history):
 
     def revisions(items):
         return [{"record_ref": i["row"]["id"], "available_at": i["row"]["available_at"],
-                 "revision_sha256": canonical_hash(source_payload(i["row"]))} for i in items]
+                 "revision_sha256": canonical_hash(i["row"])} for i in items]
 
     return {"sleep_24h_observed_minutes": _sleep_total(intervals),
             "sleep_24h_source_record_ids": sorted(current),
