@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from contextlib import nullcontext
+from contextlib import closing, nullcontext
 from datetime import datetime
 from time import perf_counter
 
 from .publication import (
+    PublicationPending,
     _instant_microseconds,
     ensure_publications_ready,
     published_read,
@@ -277,8 +278,8 @@ def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
 
 
 def current_source_rows(repo, table, *, window_start=None, window_end=None, canonical_types=None,
-                        excluded=None):
-    """Today's confirmed rows, including legacy facts without historical visibility."""
+                        excluded=None, preview=False):
+    """Current facts. Only an explicit local preview may include the caller's staged edits."""
     if table not in _CURRENT_TABLES:
         raise ValueError("unsupported_source_table")
     bounds = _bounds(window_start, window_end)
@@ -289,8 +290,16 @@ def current_source_rows(repo, table, *, window_start=None, window_end=None, cano
     with nullcontext() if repo.conn.in_transaction else published_read(repo):
         # Join the current revision *before* checking publication. A missing
         # membership cannot promote an older version or masquerade as legacy.
-        if ensure_publications_ready(repo.conn, include_unsealed=True):
-            clauses.append(source_publication_time(repo.conn, "revision") + " IS NOT NULL")
+        if ensure_publications_ready(repo.conn, include_unsealed=not preview):
+            if preview and (staged := repo.one("SELECT sequence FROM fact_publication WHERE sealed=0")):
+                # Raw SQLite commits can also leave an unsealed sequence. Only
+                # the writer sees a sequence absent from the committed file.
+                with closing(sqlite3.connect(repo.path.resolve().as_uri() + "?mode=ro", uri=True)) as peer:
+                    if peer.execute("SELECT 1 FROM fact_publication WHERE sequence=?", (staged[0],)).fetchone():
+                        raise PublicationPending("存在未确认的发布，不能作为本地预览。")
+            clauses.append("""EXISTS (SELECT 1 FROM source_publication m
+                LEFT JOIN fact_publication p USING(sequence) WHERE m.revision_id=revision.revision_id
+                AND (m.sequence IS NULL OR p.sequence IS NOT NULL))""")
         where = " WHERE " + " AND ".join(clauses) if clauses else ""
         rows = [dict(r, retrospective=True) for r in repo.rows(
             f"""SELECT entry.*,revision.revision_id AS source_revision_id FROM {table} AS entry

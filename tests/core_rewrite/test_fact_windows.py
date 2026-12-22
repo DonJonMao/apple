@@ -115,3 +115,39 @@ def test_current_requires_publication_membership_and_honors_attested_legacy_rows
             db.conn.execute("DELETE FROM source_publication")
         assert samples_as_of(db, LATE) == []
         assert current_source_rows(db, "health_sample") == []
+
+
+def test_weight_preview_is_local_to_writer_and_cannot_authorize_a_report(db_path):
+    from healthzip.db.publication import PublicationPending, publication_snapshot
+    from tests.unit.test_v13_legacy_regressions import sample
+
+    with closing(Repository(db_path)) as writer:
+        sample(writer, "body_mass_kg", 83, datetime.combine(date.today(), datetime.min.time(), timezone.utc))
+        writer.conn.execute("UPDATE health_sample SET normalized_value=84")
+        assert core.weight_analysis(writer)["daily"][0]["kg"] == 84
+        with closing(Repository(db_path, read_only=True)) as reader:
+            assert core.weight_analysis(reader)["daily"][0]["kg"] == 83
+        assert samples_as_of(writer, LATE)[0]["normalized_value"] == 83
+        with pytest.raises(PublicationPending):
+            current_source_rows(writer, "health_sample")
+        with pytest.raises(PublicationPending):
+            publication_snapshot(writer, LATE)
+        writer.conn.rollback()
+        assert core.weight_analysis(writer)["daily"][0]["kg"] == 83
+
+
+@pytest.mark.parametrize("sealed", [0, 1])
+def test_weight_preview_cannot_claim_committed_pending_publication(db_path, sealed):
+    import sqlite3
+
+    from healthzip.db.publication import PublicationPending
+    from tests.unit.test_v13_legacy_regressions import sample
+
+    with closing(Repository(db_path)) as writer:
+        sample(writer, "body_mass_kg", 83, datetime.combine(date.today(), datetime.min.time(), timezone.utc))
+        writer.conn.execute("UPDATE health_sample SET normalized_value=84")
+        writer.conn.execute("UPDATE fact_publication SET sealed=? WHERE sealed=0", (sealed,))
+        sqlite3.Connection.commit(writer.conn)  # simulate a crash before confirmation
+    with closing(Repository(db_path, read_only=True)) as reader:
+        with pytest.raises(PublicationPending), reader.transaction():
+            core.weight_analysis(reader)

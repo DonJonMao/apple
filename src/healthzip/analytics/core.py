@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+from contextlib import nullcontext
 from datetime import date, datetime, timedelta, timezone
 from itertools import groupby
 from statistics import median, quantiles
 from typing import Any, Optional
 from zoneinfo import ZoneInfo
 
+from healthzip.db.publication import published_read
 from healthzip.db.repository import Repository
 from healthzip.db.temporal_schema import current_source_rows
 from healthzip.quality.coverage import readiness
@@ -221,23 +223,26 @@ def weight_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
     start = end - timedelta(days=max(1, int(window_days)) - 1)
     by_day: dict[str, list[float]] = {}
     exclusions = []
-    for table in ("health_sample", "body_measurement"):
-        for row in current_source_rows(repo, table, canonical_types=["body_mass_kg"]):
-            if not start.isoformat() <= (row.get("local_date") or "") <= end.isoformat():
-                continue
-            sample = dict(row)
-            # Original v1.3 local rows carried the unit in the canonical
-            # raw_type itself. Do not infer a unit for unverified raw imports.
-            if (sample.get("raw_type") == sample["canonical_type"]
-                    and sample.get("normalized_value") is not None
-                    and all(sample.get(key) is None for key in
-                            ("raw_value", "raw_unit", "unit_status", "normalized_unit"))):
-                sample["normalized_unit"] = "kg"
-            numeric = quantity_value(sample)
-            if numeric["value"] is not None:
-                by_day.setdefault(row["local_date"], []).append(numeric["value"])
-            else:
-                exclusions.extend({"id": f"{table}:{row['id']}", "reason": code} for code in numeric["reason_codes"])
+    preview = repo.conn.in_transaction
+    with nullcontext() if preview else published_read(repo):
+        measurements = [(table, row) for table in ("health_sample", "body_measurement")
+                        for row in current_source_rows(repo, table, canonical_types=["body_mass_kg"], preview=preview)]
+    for table, row in measurements:
+        if not start.isoformat() <= (row.get("local_date") or "") <= end.isoformat():
+            continue
+        sample = dict(row)
+        # Original v1.3 local rows carried the unit in the canonical
+        # raw_type itself. Do not infer a unit for unverified raw imports.
+        if (sample.get("raw_type") == sample["canonical_type"]
+                and sample.get("normalized_value") is not None
+                and all(sample.get(key) is None for key in
+                        ("raw_value", "raw_unit", "unit_status", "normalized_unit"))):
+            sample["normalized_unit"] = "kg"
+        numeric = quantity_value(sample)
+        if numeric["value"] is not None:
+            by_day.setdefault(row["local_date"], []).append(numeric["value"])
+        else:
+            exclusions.extend({"id": f"{table}:{row['id']}", "reason": code} for code in numeric["reason_codes"])
     daily = [(d, median(v)) for d, v in sorted(by_day.items())]
     points = [(date.fromisoformat(d).toordinal(), y) for d, y in daily]
     slope = _theil_sen(points)
