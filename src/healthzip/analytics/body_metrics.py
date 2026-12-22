@@ -36,6 +36,7 @@ from .cache import cached
 from .observations import pending_records, source_records
 
 VERSION = "typed-body-facts-1.7"
+INDIVIDUAL_POINT_KINDS = frozenset({"estimate", "event", "samples"})
 NIGHT_SAMPLE_METRICS = frozenset({
     "oxygen_saturation_fraction", "respiratory_rate_bpm", "sleeping_wrist_temperature_c",
 })
@@ -436,7 +437,7 @@ def _points(key, rows, window, excluded, episodes):
         points = []
         for day, obs in sorted(days.items()):
             obs.sort(key=lambda x: (instant(x["event_end"]), x["id"]))
-            if kind in {"estimate", "event", "samples"}:
+            if kind in INDIVIDUAL_POINT_KINDS:
                 # Low-frequency estimates retain distinct publication times; no synthetic days.
                 for o in obs:
                     points.append(_point(day, 1 if kind == "event" else o["value"], [o]))
@@ -513,7 +514,7 @@ def _period_points(key, rows, full, bounds, excluded, episodes):
     # A rolling boundary can split one local day. Only then do daily
     # aggregates need separate inputs. Estimates keep their prior support.
     zone = ZoneInfo(full.timezone)
-    split_days = METRIC_CATALOG[key]["kind"] not in {"estimate", "event", "samples"} and any(
+    split_days = METRIC_CATALOG[key]["kind"] not in INDIVIDUAL_POINT_KINDS and any(
         lower < at < upper and at.astimezone(zone).time() != time.min
         for interval in bounds.values() for at in (instant(interval["start"]), instant(interval["end"]))
     )

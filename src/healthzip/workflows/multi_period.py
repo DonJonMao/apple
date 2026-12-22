@@ -8,10 +8,12 @@ from __future__ import annotations
 from bisect import bisect_right
 from collections import defaultdict
 from datetime import date as calendar_date
-from datetime import timedelta
+from datetime import time, timedelta
 from zoneinfo import ZoneInfo
 
 from healthzip.analytics.body_metrics import (
+    INDIVIDUAL_POINT_KINDS,
+    _allocation_time,
     _daily_summary,
     _points,
     _rows,
@@ -104,6 +106,20 @@ def body_facts(rows, windows, cutoff_time, *, workouts=()):
     first, last = instant(bounds.start), instant(bounds.end)
     period_starts = [instant(p["start"]) for p in windows]
     period_ends = [instant(p["end"]) for p in windows]
+    # Earlier equal-duration periods can end partway through an otherwise
+    # complete day. Keep the full point for history and reaggregate only the
+    # affected dates for comparison, using the same allocation as the detail.
+    zone = ZoneInfo(bounds.timezone)
+    cutoffs = {}
+    for period in windows:
+        stop = instant(period["fair_end"]).astimezone(zone)
+        if stop.time() != time.min and stop < instant(period["observed_end"]):
+            cutoffs[stop.date().isoformat()] = instant(stop)
+
+    def in_partial_day(at):
+        stop = cutoffs.get(at.astimezone(zone).date().isoformat())
+        return stop is not None and at < stop
+
     episodes = observed_sleep_episodes(rows, bounds)
     output, exclusions = [], []
     grouped = defaultdict(list)
@@ -115,6 +131,14 @@ def body_facts(rows, windows, cutoff_time, *, workouts=()):
             continue
         spec = METRIC_CATALOG[key]
         streams = _points(key, items, bounds, exclusions, episodes)
+        partial = {}
+        if cutoffs and spec["kind"] not in INDIVIDUAL_POINT_KINDS:
+            if spec["kind"] == "sleep":
+                subset, nights = [], [ep for ep in episodes if in_partial_day(instant(ep["event_end"]))]
+            else:
+                subset, nights = [r for r in items if in_partial_day(_allocation_time(r, spec["kind"]))], []
+            clipped = _points(key, subset, bounds, [], nights)
+            partial = {(stream, p["date"]): p for stream, points in clipped.items() for p in points}
         for identity, original in streams.items():
             selected, buckets = [], [[] for _ in windows]
             # Calendar windows are ordered and disjoint. Preserve point order,
@@ -132,7 +156,14 @@ def body_facts(rows, windows, cutoff_time, *, workouts=()):
             periods = []
             for period, bucket in zip(windows, buckets):
                 summary = _daily_summary(bucket, period, cutoff_time, spec["unit"], spec["kind"])
-                fair = _daily_summary(bucket, {**period, "end": period["fair_end"]}, cutoff_time, spec["unit"], spec["kind"])
+                day = period["fair_end"][:10]
+                fair_bucket = bucket
+                if day in cutoffs and spec["kind"] not in INDIVIDUAL_POINT_KINDS:
+                    fair_bucket = [p for p in bucket if p["date"] < day]
+                    if (identity, day) in partial:
+                        fair_bucket.append(partial[identity, day])
+                fair = _daily_summary(fair_bucket, {**period, "end": period["fair_end"]},
+                                      cutoff_time, spec["unit"], spec["kind"])
                 periods.append({**period, **summary, "fair": fair})
             complete_dates = {day for p in periods for day in p.get("dates", [])} if spec["kind"] != "estimate" else set()
             points = [{**p, "record_refs": p["source_record_ids"],

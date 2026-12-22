@@ -433,3 +433,55 @@ def test_questions_and_detail_split_a_local_day_before_aggregation(repo, metric,
             point, = stream[period]["partial_daily_points"]
             assert (point["value"], point["n"], point["source_ids"]) == (value, 1, [identity])
             assert row["comparison"][period] == stream[period]
+
+
+def test_weekly_report_clips_previous_hrv_before_the_daily_median(repo):
+    from unittest.mock import patch
+
+    from healthzip.workflows.period_report import create_report, load_report
+    from healthzip.workflows.report_objects import read_multi_period, read_question
+    from tests.core_rewrite.compare_programs import Clock
+
+    class Arrival(Clock):
+        point = instant("2024-03-12T08:30:00+08:00")
+
+    today = dict(sample(THIRD, 70, "08:00", "08:01"),
+                 startDate="2024-03-12 08:00:00 +0800", endDate="2024-03-12 08:01:00 +0800")
+    with closing(Repository(repo.path)) as writer, publication_at(Arrival.point.isoformat()), \
+            patch("healthzip.db.repository.datetime", Arrival), patch("datetime.datetime", Arrival):
+        writer.conn.create_function("strftime", 2, Arrival.sqlite)
+        ingest(writer, sample(UID, 30, "08:00", "08:01"), sample(OTHER, 60, "10:00", "10:01"), today)
+    cutoff = "2024-03-12T09:00:00+08:00"
+    report = create_report(repo, {"cutoff_time": cutoff, "timezone": "Asia/Shanghai"},
+                           period="week", display_count=2, knowledge_root=repo.path.parent / "knowledge")
+    issued = read_multi_period(repo, report)
+    with closing(Repository(repo.path, read_only=True)) as db:
+        reopened = load_report(db, report["report_id"])
+        frozen = read_multi_period(db, reopened)
+        assert frozen == issued
+        assert frozen["body_source_revisions"] == {
+            f"health_sample:{rid}": rev for rid, rev in db.rows(
+                "SELECT record_id,revision_id FROM source_revision WHERE table_name='health_sample'"
+            )
+        }
+        series, = [s for s in frozen["body"] if s["metric"] == "hrv_sdnn_ms"]
+        prior, current = series["periods"]
+        full_day = {"date": "2024-03-05", "value": 45, "n": 2, "source_ids": IDS}
+        earlier = {"date": "2024-03-05", "value": 30, "n": 1, "source_ids": IDS[:1]}
+        latest = {"date": "2024-03-12", "value": 70, "n": 1, "source_ids": ["health_sample:3"]}
+        assert prior["daily_points"] == [full_day]
+        assert current["partial_daily_points"] == [latest]
+        for qid in ("W2", "W6"):
+            ref, = [q for q in reopened["questions"] if q["id"] == qid]
+            view = read_question(db, ref)
+            row, = [r for r in view["rows"] if r.get("metric") == "hrv_sdnn_ms"]
+            for name, period, stop, expected in (
+                ("previous", prior, "2024-03-05T09:00:00+08:00", earlier),
+                ("current", current, cutoff, latest),
+            ):
+                fair = period["fair"]
+                question = row["comparison"][name]
+                assert instant(question["window"]["end"]) == instant(fair["window"]["end"]) == instant(stop)
+                assert question["partial_daily_points"] == [expected]
+                assert fair["partial_daily_points"] == [expected]
+                assert fair["daily_points"] == question["daily_points"] == []
