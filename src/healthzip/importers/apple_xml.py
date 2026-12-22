@@ -6,7 +6,6 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator, Optional, Union
-from zipfile import ZipFile
 
 from lxml import etree
 
@@ -16,7 +15,7 @@ from healthzip.db.apple_intervals import IntervalIndex
 from healthzip.db.apple_measurements import dimensions
 from healthzip.db.apple_workouts import insert_apple_workout, workout_identity
 from healthzip.db.repository import Repository
-from healthzip.importers.apple_zip import _clear_element, apple_elements, inspect_zip
+from healthzip.importers.apple_zip import _clear_element, apple_elements, open_apple_zip
 from healthzip.normalize import (
     SLEEP_VALUES,
     TYPE_MAP,
@@ -344,15 +343,14 @@ def import_apple_zip(
     limits: Optional[ImportLimits] = None,
     skip_duplicate_file: bool = True,
 ) -> ImportResult:
-    limits = limits or ImportLimits()
-    inspection = inspect_zip(path, limits)
-    # Stream the XML, but publish the observations, their revisions and the
-    # final receipt together. Cancellation must never expose a running batch.
-    with repo.transaction(immediate=True):
-        return _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file)
+    with open_apple_zip(path, limits) as (archive, inspection):
+        # The copy is complete before acquiring the writer. Publish the
+        # observations, their revisions and the final receipt together.
+        with repo.transaction(immediate=True):
+            return _import_stream(archive, repo, inspection, include_cycle, skip_duplicate_file)
 
 
-def _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file):
+def _import_stream(archive, repo, inspection, include_cycle, skip_duplicate_file):
     history = repo.rows("""SELECT * FROM import_batch WHERE file_sha256=? AND status='completed'
                         AND source_kind='apple_zip' ORDER BY id DESC""", (inspection.sha256,)) if skip_duplicate_file else []
     existing = history[0] if history else None
@@ -395,14 +393,25 @@ def _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file):
               "unsupported": 0, "new_children": {"statistics": 0, "events": 0}}
     if existing and not only_types and not backfill_tags:
         counts["unsupported"] = sum(previously_unknown.values())
-        return ImportResult(batch_id=existing["id"], status="already_imported",
-                            records_seen=int(existing["records_seen"] or 0),
-                            records_deduplicated=counts["general"]["existing"] + counts["cycle"]["existing"],
-                            unknown_type_counts=previously_unknown, date_min=existing["date_min"],
-                            date_max=existing["date_max"], exported_at=existing["exported_at"], category_counts=counts)
+        # The last completed batch may have scanned only one extra category.
+        # Count the whole covered scope for an exact retry.
+        duplicate = counts["general"]["existing"] + counts["cycle"]["existing"]
+        skipped = {}
+        if counts["unsupported"]:
+            skipped["unknown_type"] = counts["unsupported"]
+        if counts["cycle"]["unselected"]:
+            skipped["cycle_disabled"] = counts["cycle"]["unselected"]
+        skipped_count = sum(skipped.values())
+        return ImportResult(
+            batch_id=existing["id"], status="already_imported",
+            records_seen=duplicate + skipped_count, records_deduplicated=duplicate,
+            records_skipped=skipped_count, skipped_by_reason=skipped,
+            unknown_type_counts=previously_unknown, date_min=existing["date_min"],
+            date_max=existing["date_max"], exported_at=existing["exported_at"], category_counts=counts,
+        )
     batch_id = repo.create_batch(
         file_sha256=inspection.sha256,
-        file_name=Path(path).name,
+        file_name=Path(inspection.path).name,
         file_size=inspection.file_size_bytes,
         xml_member_path=inspection.xml_member_path or "",
         source_ref=("typed_backfill_of_batch:" + str(existing["id"])) if existing and (only_types or backfill_tags) else None,
@@ -413,55 +422,61 @@ def _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file):
         # reprocess just those types from the same explicitly supplied ZIP.
         result.unknown_type_counts = {k: v for k, v in previously_unknown.items() if k not in only_types}
     intervals = None
-    with ZipFile(path) as zf, zf.open(inspection.xml_member_path) as stream:
+    with archive.open(inspection.xml_member_path) as stream:
         for kind, data in _iter_export(stream, result, include_cycle, only_types, backfill_tags):
-            try:
-                category = "general"
-                energy_change = None
-                if kind == "sample":
-                    if data["canonical_type"] == "body_mass_kg":
-                        inserted = insert_apple_weight(repo, batch_id, data)
-                    elif data["canonical_type"] in CYCLE_TYPES:
-                        category = "cycle"
-                        with repo.transaction():
+            cycle = kind == "sample" and data["canonical_type"] in CYCLE_TYPES
+            category = "cycle" if cycle else "general"
+            energy_change = None
+            if cycle or kind == "workout":
+                # A rejected composite item may be skipped only after its
+                # parent, children and any peer changes have rolled back.
+                if not cycle and intervals is None:
+                    intervals = IntervalIndex(repo.conn)
+                try:
+                    with repo.transaction():
+                        if cycle:
                             inserted = repo.insert_sample(batch_id, data)
                             repo.insert_cycle_event(batch_id, data)
-                    else:
-                        inserted = repo.insert_sample(batch_id, data)
-                elif kind == "workout":
-                    if intervals is None:
-                        intervals = IntervalIndex(repo.conn)
-                    with repo.transaction():
-                        workout_id, inserted, energy_change = insert_apple_workout(repo, batch_id, data)
-                        added = append_children(repo, workout_id, data, batch_id) if workout_id else {}
-                        energy_change = intervals.reconcile(repo, data, workout_id, inserted) or energy_change
-                    if energy_change:
-                        energy = counts.setdefault("workout_energy", {"backfilled": 0, "pending": 0})
-                        energy[energy_change] = energy.get(energy_change, 0) + 1
+                        else:
+                            workout_id, inserted, energy_change = insert_apple_workout(repo, batch_id, data)
+                            added = append_children(repo, workout_id, data, batch_id) if workout_id else {}
+                            energy_change = intervals.reconcile(repo, data, workout_id, inserted) or energy_change
+                except ValueError as exc:
+                    intervals = None
+                    result.errors_count += 1
+                    result.records_skipped += 1
+                    if len(result.error_samples) < 20:
+                        result.error_samples.append(f"{kind}: {str(exc)[:300]}")
+                    continue
+                if energy_change:
+                    energy = counts.setdefault("workout_energy", {"backfilled": 0, "pending": 0})
+                    energy[energy_change] = energy.get(energy_change, 0) + 1
+                if not cycle:
                     for child_kind, num in added.items():
                         counts["new_children"][child_kind] += num
-                elif existing and "ActivitySummary" in backfill_tags:
-                    repo.backfill_activity_metadata(inspection.sha256, data["date"], data["metadata_json"])
-                    inserted = False
+            elif kind == "sample":
+                if data["canonical_type"] == "body_mass_kg":
+                    inserted = insert_apple_weight(repo, batch_id, data)
                 else:
-                    repo.insert_activity_summary(batch_id, data)
-                    inserted = True
-                if not existing or category == "cycle" or kind == "sample":
-                    counts[category]["added" if inserted else "existing"] += 1
-                elif kind == "workout" and inserted:
-                    general = counts["general"]
-                    general["added"] += 1
-                    general["existing"] = max(0, general["existing"] - 1)
-                if inserted:
-                    result.records_inserted += 1
-                elif energy_change:
-                    result.records_updated += 1
-                else:
-                    result.records_deduplicated += 1
-            except (ValueError, TypeError, KeyError) as exc:
-                result.errors_count += 1
-                if len(result.error_samples) < 20:
-                    result.error_samples.append(f"{kind}: {str(exc)[:300]}")
+                    inserted = repo.insert_sample(batch_id, data)
+            elif existing and "ActivitySummary" in backfill_tags:
+                repo.backfill_activity_metadata(inspection.sha256, data["date"], data["metadata_json"])
+                inserted = False
+            else:
+                repo.insert_activity_summary(batch_id, data)
+                inserted = True
+            if not existing or kind == "sample":
+                counts[category]["added" if inserted else "existing"] += 1
+            elif kind == "workout" and inserted:
+                general = counts["general"]
+                general["added"] += 1
+                general["existing"] = max(0, general["existing"] - 1)
+            if inserted:
+                result.records_inserted += 1
+            elif energy_change:
+                result.records_updated += 1
+            else:
+                result.records_deduplicated += 1
     result.status = "partial_failed" if result.errors_count else "completed"
     counts["unsupported"] = sum(result.unknown_type_counts.values())
     counts["cycle"]["unselected"] += result.skipped_by_reason.get("cycle_disabled", 0)
@@ -474,7 +489,10 @@ def _import_stream(path, repo, inspection, include_cycle, skip_duplicate_file):
         status=result.status,
         records_seen=result.records_seen,
         records_inserted=result.records_inserted,
+        records_new=result.records_inserted,
         records_deduplicated=result.records_deduplicated,
+        records_duplicate=result.records_deduplicated,
+        records_invalid=result.errors_count,
         records_updated=result.records_updated,
         records_skipped=result.records_skipped,
         errors_count=result.errors_count,

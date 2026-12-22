@@ -14,7 +14,6 @@ from healthzip.config import DEFAULT_DB_PATH
 from healthzip.db import workspace as selection
 from healthzip.db.repository import Repository
 from healthzip.importers.apple_xml import import_apple_zip
-from healthzip.importers.apple_zip import inspect_zip
 from healthzip.importers.incremental import sync_folder
 
 
@@ -257,10 +256,8 @@ def render_settings():
                             with temporary.open("wb") as destination:
                                 while block := uploaded_archive.read(1024 * 1024):
                                     destination.write(block)
-                            inspect_zip(temporary)
                             results["import"] = import_apple_zip(temporary, repo, include_cycle=include_cycle).as_dict()
                     else:
-                        inspect_zip(archive)
                         results["import"] = import_apple_zip(archive, repo, include_cycle=include_cycle).as_dict()
             finally:
                 repo.close()

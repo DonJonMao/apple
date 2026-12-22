@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import stat
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
-from pathlib import Path
-from typing import Optional, Union
+from pathlib import Path, PureWindowsPath
+from tempfile import TemporaryFile
+from typing import BinaryIO, Iterator, Optional, Union
 from zipfile import BadZipFile, ZipFile
 
 from healthzip.config import ImportLimits
@@ -57,7 +61,7 @@ def _health_data_root(zf: ZipFile, name: str) -> bool:
 
 
 def apple_elements(stream):
-    """Both passes process the same bounded tags with the same XML protections."""
+    """Inspection and import use the same XML protections and bounded tags."""
     from lxml import etree
 
     return etree.iterparse(
@@ -95,12 +99,52 @@ class ZipInspection:
         return asdict(self)
 
 
-def sha256_file(path: Union[str, Path]) -> str:
+_CHUNK = 1024 * 1024
+
+
+def _sha256(stream: BinaryIO) -> str:
     digest = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            digest.update(chunk)
+    while chunk := stream.read(_CHUNK):
+        digest.update(chunk)
     return digest.hexdigest()
+
+
+def sha256_file(path: Union[str, Path]) -> str:
+    with open(path, "rb") as source:
+        return _sha256(source)
+
+
+def _file_version(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def _snapshot(path: Path, target: BinaryIO) -> int:
+    """Capture a regular file once. No path lookup follows a successful copy."""
+    before = path.stat()
+    if not stat.S_ISREG(before.st_mode):
+        raise UnsafeZipError("ZIP source must be a regular file")
+    version = _file_version(before)
+    changed = "ZIP source changed while copying"
+    copied = 0
+    with path.open("rb") as source:
+        if _file_version(os.fstat(source.fileno())) != version:
+            raise UnsafeZipError(changed)
+        while chunk := source.read(_CHUNK):
+            copied += len(chunk)
+            if copied > before.st_size:
+                raise UnsafeZipError(changed)
+            if target.write(chunk) != len(chunk):
+                raise OSError("incomplete temporary ZIP write")
+        target.flush()
+        try:
+            current = path.stat()
+        except FileNotFoundError as exc:
+            raise UnsafeZipError(changed) from exc
+        if (copied != before.st_size or _file_version(current) != version
+                or _file_version(os.fstat(source.fileno())) != version):
+            raise UnsafeZipError(changed)
+    target.seek(0)
+    return copied
 
 
 def _validate_member(info, limits: ImportLimits) -> None:
@@ -108,9 +152,9 @@ def _validate_member(info, limits: ImportLimits) -> None:
     normalized = name.replace("\\", "/")
     if (
         normalized.startswith("/")
-        or normalized.startswith("../")
-        or "/../" in normalized
-        or "\x00" in normalized
+        or PureWindowsPath(normalized).drive
+        or ".." in normalized.split("/")
+        or "\x00" in info.orig_filename
     ):
         raise UnsafeZipError(f"unsafe ZIP member path: {name!r}")
     if info.file_size > limits.max_member_uncompressed_bytes:
@@ -141,57 +185,55 @@ def _find_xml(zf: ZipFile) -> str:
     raise ValueError("ZIP does not contain a HealthData XML root within the inspection limit")
 
 
-def inspect_zip(path: Union[str, Path], limits: Optional[ImportLimits] = None) -> ZipInspection:
-    limits = limits or ImportLimits()
+@contextmanager
+def open_apple_zip(
+    path: Union[str, Path], limits: Optional[ImportLimits] = None,
+) -> Iterator[tuple[ZipFile, ZipInspection]]:
+    """Keep one private, seekable ZIP alive through validation and consumption."""
     path = Path(path)
-    if not path.is_file():
-        raise FileNotFoundError(path)
-    warnings: list[str] = []
-    try:
-        with ZipFile(path) as zf:
-            infos = zf.infolist()
-            if len(infos) > limits.max_members:
-                raise UnsafeZipError("ZIP has too many members")
-            total = 0
-            for info in infos:
-                _validate_member(info, limits)
-                total += info.file_size
-            if total > limits.max_total_uncompressed_bytes:
-                raise UnsafeZipError("ZIP total uncompressed size exceeds limit")
-            xml_path = _find_xml(zf)
-            record_types: dict[str, int] = {}
-            node_counts: dict[str, int] = {}
-            export_date = None
-            # Small pre-scan reads XML incrementally; does not materialize it.
-            from lxml import etree
+    limits = limits or ImportLimits()
+    with TemporaryFile(prefix="healthzip-apple-") as captured:
+        size = _snapshot(path, captured)
+        digest = _sha256(captured)
+        try:
+            with ZipFile(captured) as archive:
+                infos = archive.infolist()
+                if len(infos) > limits.max_members:
+                    raise UnsafeZipError("ZIP has too many members")
+                total = 0
+                for info in infos:
+                    _validate_member(info, limits)
+                    total += info.file_size
+                if total > limits.max_total_uncompressed_bytes:
+                    raise UnsafeZipError("ZIP total uncompressed size exceeds limit")
+                member = _find_xml(archive)
+                yield archive, ZipInspection(
+                    str(path), size, digest, len(infos), member, archive.getinfo(member).file_size,
+                    total, None, {}, {}, [],
+                )
+        except BadZipFile as exc:
+            raise UnsafeZipError(f"invalid ZIP file (SHA-256 {digest}, {size} bytes)") from exc
+        except BaseException as exc:
+            exc.add_note(f"Apple ZIP SHA-256 {digest}, {size} bytes")
+            raise
 
-            with zf.open(xml_path) as stream:
-                context = apple_elements(stream)
-                try:
-                    for _, elem in context:
-                        node_counts[elem.tag] = node_counts.get(elem.tag, 0) + 1
-                        if elem.tag == "Record":
-                            typ = elem.get("type", "")
-                            record_types[typ] = record_types.get(typ, 0) + 1
-                        elif elem.tag == "ExportDate":
-                            export_date = elem.get("value")
-                        _clear_element(elem)
-                except etree.XMLSyntaxError as exc:
-                    warnings.append(f"XML pre-scan incomplete: {str(exc)[:300]}")
-                del context
-            xml_info = next(i for i in infos if i.filename == xml_path)
-            return ZipInspection(
-                str(path),
-                path.stat().st_size,
-                sha256_file(path),
-                len(infos),
-                xml_path,
-                xml_info.file_size,
-                total,
-                export_date,
-                record_types,
-                node_counts,
-                warnings,
-            )
-    except BadZipFile as exc:
-        raise UnsafeZipError("invalid ZIP file") from exc
+
+def inspect_zip(path: Union[str, Path], limits: Optional[ImportLimits] = None) -> ZipInspection:
+    """Inventory is for standalone inspection. Import streams its own record counts."""
+    from lxml import etree
+
+    with open_apple_zip(path, limits) as (archive, inspection):
+        nodes, types = inspection.node_counts, inspection.record_types
+        with archive.open(inspection.xml_member_path) as stream:
+            try:
+                for _, elem in apple_elements(stream):
+                    nodes[elem.tag] = nodes.get(elem.tag, 0) + 1
+                    if elem.tag == "Record":
+                        typ = elem.get("type", "")
+                        types[typ] = types.get(typ, 0) + 1
+                    elif elem.tag == "ExportDate":
+                        inspection.export_date = elem.get("value")
+                    _clear_element(elem)
+            except etree.XMLSyntaxError as exc:
+                inspection.warnings.append(f"XML pre-scan incomplete: {str(exc)[:300]}")
+        return inspection
