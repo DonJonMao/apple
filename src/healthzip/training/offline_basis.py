@@ -711,7 +711,7 @@ def _advance_rest(svc, operation, args, expected, created, saved):
             (expected["record"]["after"], svc.user_id, row["set_uuid"]),
         ).fetchone()
         if prior and type(prior[0]) is int and revision < prior[0] <= end:
-            revision = prior[0]
+            args["base_revision"] = revision = prior[0]
     effects = [r[0] for r in svc.conn.execute(
         "SELECT e.event_id FROM training_event e JOIN training_outbox o ON o.user_id=e.user_id "
         "AND o.event_id=json_extract(e.payload_json,'$.source_event_id') "

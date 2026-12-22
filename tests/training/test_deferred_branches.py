@@ -280,3 +280,27 @@ def test_neighbour_rest_revisions_bind_to_their_own_queue(service, mobile, inter
     assert bool(svc.list_conflicts()) == (intervening != "none")
     if intervening == "manual":
         assert row["notes"] == "independent"
+
+
+def test_retained_predecessor_after_rest_rebase_and_desktop_correction(service):
+    svc = service
+    svc.add_set("x", actual(8, 4), set_id="b")
+    seen = observe_deferred(svc, "edit_set", {"set_id": "b"})
+    delete = dict(set_id="r", base_revision=1)
+    delete["expected_basis"] = observe_deferred(svc, "delete_set", delete)
+    first = dict(set_id="b", base_revision=1, changes={"reps": 9}, expected_basis=seen)
+    later = dict(set_id="b", base_revision=2, changes={"reps": 10},
+                 expected_basis={**seen, "record": {"after": "first"}})
+    queue = [dict(operation="delete_set", event_id="delete", arguments=delete),
+             dict(operation="edit_set", event_id="first", arguments=first),
+             dict(operation="edit_set", event_id="later", arguments=later, previous_event_id="first")]
+    for event in queue[:2]:
+        assert send(svc, "phone", event)["status"] == "applied"
+    assert svc.get_set("b")["revision"] == 3
+    svc.edit_set("b", {"reps": 13}, base_revision=3)
+    assert send(svc, "phone", queue[-1])["status"] == "conflicted"
+    for request in reversed(queue):
+        assert send(svc, "phone", request)["result"]["replayed"]
+    conflict, = svc.list_conflicts()
+    assert conflict["base_revision"] == 3 and conflict["proposed"]["reps"] == 10
+    assert svc.get_set("b")["reps"] == 13
