@@ -168,6 +168,17 @@ def describe(point):
     )
 
 
+def selected_tie_recording(before, after):
+    """A manual selection identifies two raw values, never a unique progression edge."""
+    previous_time = after.get("previous_actual_time")
+    if (not previous_time or before["at"] != instant(previous_time)
+            or not (before.get("time_tied") or after.get("time_tied"))
+            or any(p.get("status") or p.get("reps") is None for p in (before, after))):
+        return None
+    return (f"第 {after['set_position']} 组所选原始次数 {before['reps']} → {after['reps']} 次。"
+            "存在并列记录，不判连续升降。")
+
+
 def progress_instances(svc, catalog_id, zone):
     """Use one revision snapshot for navigation, comparisons and source links."""
     from .weekly_observations import bind_neighbors
@@ -196,6 +207,8 @@ def progress_instances(svc, catalog_id, zone):
     undated = {p["set_position"] for p in originals.values() if not p["at"]}
     for ref, point in timeline.items():
         originals[ref].update(previous_actual_ref=point["previous_actual_ref"],
+            previous_actual_time=point.get("previous_actual_time"),
+            time_tied="ambiguous_time" in point["limitations"],
             previous_uncertain=(point.get("previous_uncertain") or point.get("comparison_eligible") is False
                                 or point["set_position"] in undated))
     for entry in entries.values():

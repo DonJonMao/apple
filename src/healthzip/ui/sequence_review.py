@@ -163,6 +163,7 @@ def render_exercise_progress(repo, catalog_id=None):
     from collections import Counter
     from datetime import datetime
 
+    from healthzip.analytics.work_set_reading import selected_tie_recording
     from healthzip.training.sequence_review import compare_work_sets
     from healthzip.ui.training_page import STOP_LABELS
     from healthzip.ui.training_workbench import open_recorded_session
@@ -361,6 +362,10 @@ def render_exercise_progress(repo, catalog_id=None):
             st.write(fact)
         for pair in comparison["comparisons"]:
             ends = [originals_by_id[pair[k]] for k in ("previous_set_id", "current_set_id")]
+            if pair.get("interrupted"):
+                if reading := selected_tie_recording(*ends):
+                    st.write(reading)
+                continue
             if pair.get("unordered"):
                 st.write(f"第 {pair['set_number']} 组时刻并列或未填，先后不明。")
                 for p in ends:

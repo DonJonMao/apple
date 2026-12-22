@@ -562,7 +562,7 @@ def _report_mode(period):
     return "retrospective" if period != "day" and st.session_state.get("report_retrospective") else "strict"
 
 
-def _calendar_job(repo, timezone_name, period, *, context_id, display_count=None, report_date=None,
+def _calendar_job(repo, timezone_name, period, *, context_id=None, display_count=None, report_date=None,
                   report_month=None, plan_session_id=None, week_start=None):
     from healthzip.ui.health_explanation import muscle_judgment_request
     from healthzip.ui.report_jobs import poll_report, recent_report_job, report_slot, request_scope
@@ -624,7 +624,7 @@ def _month_failure(repo, month, *, damaged=False):
         st.info("无法确认正式原件，请按编号查看历史记录。")
 
 
-def _render_calendar_job(repo, timezone_name, period, *, context_id, display_count=None, report_date=None,
+def _render_calendar_job(repo, timezone_name, period, *, context_id=None, display_count=None, report_date=None,
                          report_month=None, plan_session_id=None, week_start=None, current=None, toolbar=None):
     from healthzip.ui.health_explanation import muscle_judgment_request
     from healthzip.ui.report_jobs import submit_report

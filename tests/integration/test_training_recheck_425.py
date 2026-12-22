@@ -307,6 +307,7 @@ def test_return_remains_available_after_manual_earlier_pair_with_ties(tmp_path, 
     expected = [tie, prior] if tied == "current" else [latest, tie]
     assert [w.value for w in app.selectbox] == expected
     assert any(("10 → 14" if tied == "current" else "14 → 11") in w.value for w in app.markdown)
+    assert any("所选原始次数" in w.value and "不判连续升降" in w.value for w in app.markdown)
     with closing(Repository(path)) as repo:
         readback = TrainingService(repo)
         for instance in expected:
