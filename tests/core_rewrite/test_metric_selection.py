@@ -353,3 +353,61 @@ def test_body_fact_id_binds_each_input_once_across_overlapping_periods(repo, kin
     identity = [stream[k] for k in ("source", "device", "protocol", "source_version")]
     facts = [("2024-03-04", 60.0, [IDS[1]]), ("2024-03-05", 50.0, [IDS[0]])]
     assert stream["fact_id"] == "body:" + canonical_hash([detail["scope"], identity, facts])
+
+
+def test_estimate_evidence_is_independent_of_other_questions(repo):
+    from healthzip.analytics.body_metrics import analyze_questions
+    from tests.integration.test_followup_action_observation_units import (
+        END,
+        SELECTED,
+        START,
+        STOP,
+        estimate,
+    )
+
+    estimate(repo, 6, "2026-09-06T09:00:00Z", 420)
+    estimate(repo, 7, "2026-09-16T09:00:00Z", 445)
+    args = dict(window_start=SELECTED, window_end=STOP, cutoff_time=STOP,
+                timezone_name="UTC", previous={"start": START, "end": END})
+    with closing(Repository(repo.path, read_only=True)) as db:
+        revisions = dict(db.conn.execute(
+            "SELECT record_id,revision_id FROM source_revision WHERE table_name='health_sample'"
+        ))
+        metric = "six_minute_walk_m"
+        stream, = analyze_body_metric(db, metric, **args)["value"]["streams"]
+        for ids in (["W7"], ["W4", "W7"]):
+            questions = analyze_questions(db, question_ids=ids, **args)
+            question = next(q for q in questions if q["id"] == "W7")
+            row = next(r for r in question["rows"] if r.get("metric") == metric)
+            for period, identity in (("current", 7), ("previous", 6)):
+                summary = row["comparison"][period]
+                assert summary == stream[period]
+                point, = summary["estimate_observations"]
+                original, = point["observations"]
+                assert original["source_revision_id"] == revisions[identity]
+
+
+def test_action_conditions_identify_the_visible_source_revision(repo):
+    from healthzip.workflows.actions import followup
+    from tests.integration.test_action_outcome_repairs import STOP, baseline, choose, sample
+
+    for i, day in enumerate((1, 2, 10, 11), 5):
+        sample(repo, i, day, 30 + i, metric="hrv_sdnn_ms")
+    action = choose(repo, baseline(repo, qid="W6"))
+    sample(repo, 7, 10, 45, metric="hrv_sdnn_ms", posture="standing", available="2026-08-16T08:00:00Z")
+    with closing(Repository(repo.path, read_only=True)) as db:
+        rows = db.rows("SELECT record_id,revision_id FROM source_revision "
+                       "WHERE table_name='health_sample' ORDER BY revision_id")
+        assert [r[0] for r in rows] == [5, 6, 7, 8, 7]
+        for cutoff, index in ((STOP, 2), ("2026-08-17T08:00:00Z", 4), (STOP, 2)):
+            review = followup(db, action, cutoff_time=cutoff)["review"]
+            groups = review["primary_observations"]
+            # Only the later revision declares a posture, creating a distinct condition.
+            assert len(groups) == (2 if index == 4 else 1)
+            assert all(group["type"] == "measurement_conditions" for group in groups)
+            records = [r for group in groups for r in group["current"]["records"]]
+            assert len(records) == 2
+            assert sum(r["posture"] == "standing" for r in records) == (index == 4)
+            assert {r["id"]: r["source_revision_id"] for r in records} == {
+                "health_sample:7": rows[index][1], "health_sample:8": rows[3][1]
+            }

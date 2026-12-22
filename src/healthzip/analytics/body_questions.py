@@ -1118,9 +1118,10 @@ def question_views(
             if "W3" in ids
             else []
         )
+        # Observation evidence must be independent of which other questions are open.
         health = (
             _rows(repo, "health_sample", scientific_fields, lower, end, cutoff.isoformat(), sources,
-                  include_revision_ids="body_mass_kg" in scientific_fields)
+                  include_revision_ids=True)
             if scientific_fields
             else []
         )
@@ -1128,7 +1129,7 @@ def question_views(
         # scope. The report-period comparisons keep their existing boundaries.
         if association_window is not None and association_start < lower:
             health += [row for row in _rows(repo, "health_sample", ["hrv_sdnn_ms"],
-                       association_start, lower, cutoff.isoformat(), sources)
+                       association_start, lower, cutoff.isoformat(), sources, include_revision_ids=True)
                        if instant(row["event_end"]) < lower]
         workout_hrs = {}
         for w in workouts:
@@ -1136,7 +1137,7 @@ def question_views(
             if a >= b:
                 continue
             for hr in _rows(
-                repo, "health_sample", ["heart_rate_bpm"], a, b, cutoff.isoformat(), sources
+                repo, "health_sample", ["heart_rate_bpm"], a, b, cutoff.isoformat(), sources, include_revision_ids=True
             ):
                 if a <= instant(hr["event_end"]) < b:
                     obs = workout_hrs.setdefault(hr["id"], {**hr, "workout_ids": []})
@@ -1157,7 +1158,7 @@ def question_views(
         }):
             health += _rows(
                 repo, "body_measurement", [field], lower, end, cutoff.isoformat(), sources,
-                include_revision_ids=field == "body_mass_kg",
+                include_revision_ids=True,
             )
         for field in fields:
             health += alternate_rows(
@@ -1183,6 +1184,7 @@ def question_views(
                 instant(support_window.end),
                 cutoff.isoformat(),
                 sources,
+                include_revision_ids=True,
             )
             if "sleep_stage" in fields
             else []

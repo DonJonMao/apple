@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 from healthzip.db.publication import action_visibility, feedback_visibility
 from healthzip.science.body_catalog import METRIC_CATALOG
-from healthzip.science.contracts import canonical_hash, instant
+from healthzip.science.contracts import canonical_hash, instant, source_evidence
 
 VERSION = "action-outcomes-3.0"
 EXECUTION = {"executed": "已执行", "partial": "部分执行", "not_executed": "未执行",
@@ -267,15 +267,15 @@ def _condition_observations(repo, metric, window, cutoff, sources):
     from healthzip.analytics.body_metrics import _rows
     from healthzip.science.state import physiology_stream_key, record_conditions
     start, end = instant(window["start"]), min(instant(window["end"]), instant(cutoff))
-    rows = _rows(repo, "health_sample", [metric], start, end, cutoff, sources)
+    rows = _rows(repo, "health_sample", [metric], start, end, cutoff, sources, include_revision_ids=True)
     if metric == "body_mass_kg":
-        rows += _rows(repo, "body_measurement", [metric], start, end, cutoff, sources)
+        rows += _rows(repo, "body_measurement", [metric], start, end, cutoff, sources, include_revision_ids=True)
     groups = defaultdict(list)
     zone = ZoneInfo(window["timezone"])
     for r in rows:
         at = instant(r["event_end"]).astimezone(zone)
         conditions = record_conditions(r)
-        groups[physiology_stream_key(r)].append({"id": r["id"], "date": at.isoformat(),
+        groups[physiology_stream_key(r)].append({**source_evidence(r), "id": r["id"], "date": at.isoformat(),
             "local_time": at.strftime("%H:%M:%S"), "posture": conditions["posture"]["value"],
             "sampling_mode": conditions["sampling_mode"]["value"],
             "measurement_context": conditions["measurement_context"]["value"]})
