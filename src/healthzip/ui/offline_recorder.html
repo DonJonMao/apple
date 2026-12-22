@@ -1171,6 +1171,10 @@ function renderSync(){
   if(s)box.append(el('p',localTime(s.started_at)+' · '+(e.operation==='add_set'?'添加组':e.operation)));
   if(e.delivery==='review'){
    const row=findSet(s,e.arguments.set_id||e.review_set);
+   if(!row){
+    box.append(el('p','当前副本没有此组，原输入保留在本机。'+JSON.stringify(packet(e))));
+    button(box,'导出含待核对记录的备份',exportBackup);failures.append(box);continue;
+   }
    const detail=e.operation==='delete_set'?'删除此组':e.operation==='undo_event'?'撤销删除':describe({...row.actual,...e.arguments.changes});
    box.append(el('p','已确认 '+describe(row.actual)),el('p','后续修改 '+detail));
    if(!head(e))box.append(el('p','请先核对上一项。'));
@@ -1208,6 +1212,7 @@ function renderSync(){
   failures.append(box);
  }
  if(state.last_error&&!failures.childNodes.length&&!area.childNodes.length)failures.append(el('p',state.last_error));
+ renderRetained(failures);
 }
 function configuration(){const url=new URL(document.getElementById('base').value.trim());if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error('请输入本机或可信局域网 HTTP 地址');state.base=url.origin;state.token=document.getElementById('token').value.trim();if(!state.token)throw Error('请填写接收器 token');persist()}
 async function request(path,body){configuration();const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(state.base+path,{method:body?'POST':'GET',headers:{'X-HealthZip-Token':state.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:controller.signal,credentials:'omit'});const data=await response.json();if(!response.ok)throw Error(data.error||`HTTP ${response.status}`);return data}finally{clearTimeout(timeout)}}
@@ -1227,7 +1232,27 @@ function importSession(server){
 function cacheSession(server){
  if(!server.session_uuid)return;
  const fresh=importSession(server),s=sessionOf(server);
- if(s?.received_revision>fresh.revision)return false;
+ // Revisions order records within one activation only. Child edits
+ // don't have to increment their session's revision.
+ for(const known of [s,s&&observation(s)]){
+  if(!known)continue;
+  if(known.received_revision>fresh.received_revision)return false;
+  for(const move of known.exercises){
+   const next=fresh.exercises.find(x=>x.id===move.id);
+   if(next&&next.revision<move.revision)return false;
+   for(const row of move.sets){
+    const incoming=next?.sets.find(r=>r.uuid===row.uuid);
+    if(!row.received_revision)continue;
+    if(!incoming)return false;
+    if(incoming.received_revision<row.received_revision){
+     // A newer individual receipt can precede an older full inventory.
+     // Keep that row and still process the inventory's session dispute.
+     if(row.revision!==row.received_revision)return false;
+     Object.assign(incoming,row,{disputed:incoming.disputed||row.disputed});
+    }
+   }
+  }
+ }
  checked.delete(fresh.uuid);
  state.observations=(state.observations||[]).filter(old=>old.uuid!==fresh.uuid);
  if(!s){state.sessions.push(fresh);checked.add(fresh.uuid);return}
@@ -1249,35 +1274,44 @@ function cacheSession(server){
  }
  Object.assign(s,fresh);
 }
+const sameTarget=(a,b)=>a?.activation_id===b?.activation_id&&a?.workspace_uuid===b?.workspace_uuid;
+let connection=0, pairingSnapshot=null;
+function cacheCatalog(data){
+ const pendingIds=new Set(state.outbox.filter(x=>x.operation==='create_exercise').map(x=>x.arguments.exercise_id));
+ const serverIds=new Set(data.catalog.map(x=>x.exercise_id));
+ state.catalog=[...data.catalog,...state.catalog.filter(x=>pendingIds.has(x.exercise_id)&&!serverIds.has(x.exercise_id))];
+ state.catalog_snapshot_id=data.catalog_snapshot_id;state.catalog_public_ids=data.catalog_public_ids||[];
+ state.catalog_definitions=data.catalog_definitions||[];state.templates=data.templates;state.equipment=data.equipment;
+}
 async function connect(){
- const pending=request('/v1/training/bootstrap'),before=snapshot;
+ const attempt=++connection,pending=request('/v1/training/bootstrap'),before=snapshot;
  const data=await pending;
- function verifyBaseline(){
+ function verifyBaseline(saved,reply=data){
   checkWriter();
-  if(before!==snapshot)throw Error('读取目录期间本机记录已更新。保留最新记录，请重新连接。');
+  if(attempt!==connection||saved!==snapshot||!sameTarget(reply,data))
+   throw Error('主库或本机记录已更新。保留最新输入，请重新连接。');
  }
- verifyBaseline();
- try{await cachedMedia('catalog:'+data.catalog_snapshot_id,{catalog:data.catalog})}catch(e){/* The local catalog still carries its recording fields. */}
- verifyBaseline();
+ verifyBaseline(before);
  if(!bindTarget(data))return;
  // Bootstrap lists open disputes only. A legacy phone may still have the
  // proposal after a desktop decision, even without a transport receipt.
  const paired=snapshot,updates=[];
- checked.clear();
+ try{await cachedMedia('catalog:'+data.catalog_snapshot_id,{catalog:data.catalog})}catch(e){/* Local fields remain usable. */}
+ verifyBaseline(paired);
  const listed=new Set(data.sessions.map(s=>s.session_uuid));
  for(const s of state.sessions){
   if(listed.has(s.uuid)||!s.received_revision&&state.outbox.some(e=>scope(e)===s.uuid&&e.operation==='start_session'))continue;
   if(s.uuid!==state.active&&closed(s)&&!pendingEdits(s).length&&!s.feedback_draft&&!state.outbox.some(e=>scope(e)===s.uuid))continue;
   const reply=await request('/v1/training/inspect',{session_uuid:s.uuid});
-  if(snapshot!==paired||reply.activation_id!==data.activation_id||reply.workspace_uuid!==data.workspace_uuid)
-   throw Error('主库或本机输入已变化。请重新连接核对。');
+  verifyBaseline(paired,reply);
   if(reply.session?.session_uuid===s.uuid)data.sessions.push(reply.session);
  }
  for(const c of state.conflicts){
   let latest=data.previews?.find(x=>x.conflict_id===c.conflict_id);
   if(!latest&&c.event_id){
    latest=await request('/v1/training/inspect',{event_id:c.event_id});
-   if(snapshot!==paired||latest.activation_id!==data.activation_id)throw Error('主库或输入变化，请重新连接。');
+   verifyBaseline(paired,latest);
+   if(latest.event_id!==c.event_id)throw Error('回执编号不同，请重新核对。');
   }
   updates.push([c,latest]);
  }
@@ -1295,10 +1329,7 @@ async function connect(){
    delete c.action;
   }
  }
- const pendingIds=new Set(state.outbox.filter(x=>x.operation==='create_exercise').map(x=>x.arguments.exercise_id)),serverIds=new Set(data.catalog.map(x=>x.exercise_id));
- state.catalog=[...data.catalog,...state.catalog.filter(x=>pendingIds.has(x.exercise_id)&&!serverIds.has(x.exercise_id))];
- state.catalog_snapshot_id=data.catalog_snapshot_id;state.catalog_public_ids=data.catalog_public_ids||[];
- state.catalog_definitions=data.catalog_definitions||[];state.templates=data.templates;state.equipment=data.equipment;
+ checked.clear();cacheCatalog(data);
  let retained=0;
  for(const s of data.sessions)if(cacheSession(s)===false)retained++;
  persist();render();
@@ -1309,15 +1340,18 @@ function packet(e){
  const {event_id,operation,arguments:args,previous_event_id,replaces}=e;
  return {event_id,operation,arguments:args,previous_event_id,replaces};
 }
-function bindTarget({workspace_uuid,activation_id,protocol}){
+function bindTarget(data){
+ const {workspace_uuid,activation_id,protocol}=data;
  if(protocol!==2||!workspace_uuid||!activation_id)throw Error('请先升级电脑接收器，原输入仍在本机。');
  const target={workspace_uuid,activation_id};
- if(state.target&&(state.target.workspace_uuid!==workspace_uuid||state.target.activation_id!==activation_id)){
+ if(state.target&&!sameTarget(state.target,target)){
+  pairingSnapshot=data;
   state.recovery={target};persist();render();
   say('电脑主库已切换，原请求不会改投。请核对下方恢复记录。',true);return false;
  }
  if(state.legacy_unbound&&!confirm('旧版记录尚未绑定电脑。确认目标工作区 '+workspace_uuid+'，启用编号 '+activation_id+'？'))
   throw Error('旧记录未发送，原件已保留。');
+ pairingSnapshot=null;
  state.target=target;delete state.legacy_unbound;delete state.recovery;persist();return true;
 }
 async function reviewFailedSession(e,s){
@@ -1328,11 +1362,12 @@ async function reviewFailedSession(e,s){
   if(!item.delivery||['failed','review'].includes(item.delivery))continue;
   if(!['held','blocked'].includes(item.delivery))throw Error('请先核对本场其他回执。');
   const proof=await request('/v1/training/inspect',{event_id:item.event_id});
-  if(proof.status!=='missing'||proof.proof||proof.activation_id!==state.target.activation_id)
+  if(proof.status!=='missing'||proof.proof||!sameTarget(proof,state.target)||proof.event_id!==item.event_id)
    throw Error('该请求已有接收证据，请按原编号重试。');
  }
  const reply=await request('/v1/training/inspect',{session_uuid:s.uuid});
- if(snapshot!==previous||reply.activation_id!==state.target.activation_id)throw Error('输入或工作区已变，请重新核对。');
+ if(snapshot!==previous||!sameTarget(reply,state.target)||reply.session&&reply.session.session_uuid!==s.uuid)
+  throw Error('输入或工作区已变，请重新核对。');
  const status=reply.session?'电脑当前有 '+reply.session.sets.length+' 组。':'电脑尚无此场。';
  const changes=pending.map(x=>x.operation+' '+(setKey(x)||'')+' '+JSON.stringify(x.arguments.changes||x.arguments.actual||{}));
  if(!confirm(status+'将本场 '+pending.length+' 项转入仅供核对的原单，恢复电脑端当前版本。未同步输入保留在导出备份中。继续？\n'+changes.join('\n')))return;
@@ -1346,95 +1381,181 @@ async function reviewFailedSession(e,s){
  else{state.sessions=state.sessions.filter(x=>x!==s);if(state.active===s.uuid)state.active=null}
  persist();render();
 }
-function pairQueue(target,verified){
- // A preview belongs to its original proposal on one active database.
- // Only an acknowledged decision on the restored copy can consume that proposal.
- state.archive.push(JSON.parse(JSON.stringify({target:state.target,reason:'activation',outbox:state.outbox,
-  receipts:state.receipts,conflicts:state.conflicts,sessions:state.sessions})));
- const withdrawn=new Set();
- for(const [event,reply] of verified){
-  if(event.operation!=='resolve_conflict')continue;
-  if(reply.status==='applied')acceptReceipt(event,reply);
-  else{
-   const c=state.conflicts.find(x=>x.conflict_id===event.arguments.conflict_id);
-   if(c&&event.arguments.choice==='keep_current')withdrawn.add(c.event_id);
-   removeEvent(event);
-  }
+function localInputs(s){
+ const items=[];
+ for(const x of s.exercises)for(const row of x.sets){
+  if(Object.keys(row.local_draft||{}).length)items.push({set_id:row.uuid,values:row.local_draft});
  }
- state.conflicts=[];
- const replacements=new Map();
- for(const [event,reply] of verified){
-  if(event.operation==='resolve_conflict'||!state.outbox.includes(event))continue;
-  if(reply.status!=='missing'){acceptReceipt(event,reply);continue}
-  if(withdrawn.has(event.event_id)){
-   event.delivery='held';
-   event.error='原先选择保留电脑端，此副本没有原冲突。请核对整场并保留原单，不会自动采用原提议。';
-   continue;
+ if(s.feedback_draft||s.held_feedback?.length)items.push({feedback:s.feedback_draft,held:s.held_feedback});
+ return items;
+}
+function renderRetained(root){
+ for(const old of state.archive.filter(a=>a.reason==='activation')){
+  const panel=el('details');
+  panel.append(el('summary','上次启用的原记录与输入 · '+old.target.activation_id));
+  panel.append(el('p','仅供核对，不会合并到当前记录。工作区 '+old.target.workspace_uuid));
+  for(const s of old.sessions){
+   const inputs=localInputs(s);
+   if(inputs.length)panel.append(el('p',s.name+' · '+s.uuid+' · 原版本 '+(s.received_revision??'未知')+' · '+JSON.stringify(inputs)));
   }
-  if(['review','failed','held'].includes(event.delivery))continue;
-  const old=event.event_id;
-  event.event_id=uuid();event.replaces=old;delete event.delivery;
-  replacements.set(old,event.event_id);
+  for(const e of old.outbox)panel.append(el('p',e.event_id+' · '+e.operation+' · '+(e.delivery||'未发')+' · '+JSON.stringify(e.arguments)));
+  button(panel,'导出原记录与输入备份',exportBackup);
+  root.append(panel);
  }
- // Rebind after all missing requests have left the unknown/blocked state.
- for(const [old,id] of replacements)redirect(old,id);
- for(const s of state.sessions)for(const x of s.exercises)for(const row of x.sets)
-  if(replacements.has(row.delete_event_id))row.delete_event_id=replacements.get(row.delete_event_id);
- state.gaps=state.recovery.checked;
- state.target=target;delete state.recovery;checked.clear();delete state.observations;
+}
+async function inspectPairing(target){
+ if(syncing||state.recovery?.target!==target||target.workspace_uuid!==state.target.workspace_uuid)
+  throw Error('主库或请求状态已变化，请重新核对。');
+ const baseline=snapshot;
+ async function read(query){
+  const reply=await request(query?'/v1/training/inspect':'/v1/training/bootstrap',query);
+  checkWriter();
+  if(syncing||snapshot!==baseline||state.recovery?.target!==target||!sameTarget(reply,target)
+    ||query?.event_id&&query.event_id!==reply.event_id
+    ||query?.session_uuid&&reply.session&&reply.session.session_uuid!==query.session_uuid)
+   throw Error('主库、回执或本机输入变化，请重新核对。');
+  return reply;
+ }
+ // Confirm the receiver before sending it any old packet for inspection.
+ const data=await read(),checked=[],pending=[],verified=new Map();
+ for(const [event_id,known] of Object.entries(state.receipts)){
+  const reply=await read({event_id});
+  if(reply.digest!==known.digest||reply.status!==known.status)checked.push(event_id);
+ }
+ for(const event of state.outbox){
+  const reply=await read({event_id:event.event_id,device_id:state.device_id,packet:packet(event)});
+  verified.set(event,reply);
+  pending.push({event_id:event.event_id,status:reply.status,verified:reply.verified,digest:reply.digest,
+   packet:JSON.stringify(packet(event))});
+ }
+ // A fresh bootstrap also verifies an empty queue. Inspect relevant records
+ // outside its recent-session window; absence must not revive the old cache.
+ const observed=[];
+ const ids=new Set([state.active,...state.outbox.map(scope),
+  ...state.sessions.filter(s=>localInputs(s).length).map(s=>s.uuid)]);
+ for(const id of ids){
+  if(!id)continue;
+  let server=data.sessions.find(s=>s.session_uuid===id);
+  if(!server){
+   server=(await read({session_uuid:id})).session;
+   if(server)data.sessions.push(server);
+  }
+  const prior=state.sessions.find(s=>s.uuid===id);
+  observed.push({id,inputs:prior?localInputs(prior):[],basis:server?.offline_basis,children:server?.offline_children,
+   disputed:server?.pending_conflicts,revision:server?.revision,
+   status:server?.deleted_at?'已删除':server?statuses[server.session_status]:'此副本没有本场',
+   rows:server?.exercises.flatMap(x=>x.sets.map(r=>r.set_uuid+' · '+describe(r)))});
+ }
+ return {data,verified,review:{checked,pending,observed:JSON.parse(JSON.stringify(observed))}};
+}
+function pairQueue(target,verified,data=pairingSnapshot){
+ const old=state;
+ if(!sameTarget(old.recovery?.target,target)||old.target.workspace_uuid!==target.workspace_uuid||
+    old.target.activation_id===target.activation_id||!sameTarget(data,target)||data.protocol!==2||
+    syncing||!old.recovery.checked||old.outbox.length!==verified.size)
+  throw Error('配对目标或本机记录已变化，请重新核对。');
+ const events=old.outbox.map(event=>{
+  const reply=verified.get(event);
+  if(reply?.status==='publication_pending')throw Error('记录已保存，正在确认，请在电脑端核对后重新连接。');
+  if(!sameTarget(reply,target)||reply.event_id!==event.event_id||
+    (reply.status==='missing'?reply.proof:!reply.verified||!['applied','failed','conflicted'].includes(reply.status)))
+   throw Error('未收到可核对的原编号回执。请保留原件并重新连接。');
+  if(reply.status!=='missing')matchingReceipt({...target,results:[reply]},event,target,true);
+  return [JSON.parse(JSON.stringify(event)),reply];
+ });
+ // A restored copy has a different revision history. Start with its own
+ // inventory, never the old editor or an inferred "latest" revision.
+ const sessions=data.sessions.map(importSession);
+ for(const [event,reply] of events){
+  if(event.operation!=='start_session'||reply.status!=='missing')continue;
+  const {session_id,name,started_at}=event.arguments;
+  if(!sessions.some(s=>s.uuid===session_id)&&started_at)
+   sessions.push({uuid:session_id,name,started_at,revision:1,status:'in_progress',exercises:[]});
+ }
+ const prior={reason:'activation',target:old.target,outbox:old.outbox,receipts:old.receipts,conflicts:old.conflicts,
+  sessions:old.sessions,active:old.active,observations:old.observations,gaps:old.gaps};
+ const gaps=[...new Set([...(old.gaps||[]),...old.recovery.checked])];
+ const cached=new Set(checked);
+ try{
+  state={...old,target,sessions,observations:[],gaps,active:sessions.some(s=>s.uuid===old.active)?old.active:null,
+   outbox:events.map(([event])=>event),conflicts:JSON.parse(JSON.stringify(old.conflicts)),
+   receipts:Object.fromEntries(Object.entries(old.receipts).filter(([id])=>!gaps.includes(id))),
+   last_error:null,archive:[...old.archive,JSON.parse(JSON.stringify(prior))]};
+  delete state.recovery;
+  checked.clear();cacheCatalog(data);
+  const withdrawn=new Set();
+  for(const [event,reply] of events){
+   if(event.operation!=='resolve_conflict')continue;
+   if(reply.status==='applied')acceptReceipt(event,reply);
+   else{
+    const c=state.conflicts.find(x=>x.conflict_id===event.arguments.conflict_id);
+    if(c&&event.arguments.choice==='keep_current')withdrawn.add(c.event_id);
+    removeEvent(event);
+   }
+  }
+  state.conflicts=[];
+  const replacements=new Map();
+  for(const [event,reply] of events){
+   if(event.operation==='resolve_conflict'||!state.outbox.includes(event))continue;
+   if(reply.status!=='missing'){acceptReceipt(event,reply);continue}
+   if(withdrawn.has(event.event_id)||scope(event)&&!state.sessions.some(s=>s.uuid===scope(event))){
+    event.delivery='held';
+    event.error=withdrawn.has(event.event_id)?
+     '原先选择保留电脑端，此副本没有原冲突。请核对整场并保留原单，不会自动采用原提议。':
+     '此副本没有对应训练。原请求已隔离，请核对电脑与手机备份。';
+    continue;
+   }
+   if(['review','failed','held'].includes(event.delivery))continue;
+   // Only explicit confirmation after two matching inspections permits a
+   // new proposal. Keep its original observation and its predecessor chain.
+   const previous=event.event_id;
+   event.event_id=uuid();event.replaces=previous;delete event.delivery;
+   replacements.set(previous,event.event_id);
+  }
+  for(const [previous,id] of replacements)redirect(previous,id);
+  for(const s of sessions)if(s.received_revision&&!state.outbox.some(e=>scope(e)===s.uuid))checked.add(s.uuid);
+  validateRecord(state);
+  pairingSnapshot=null;reviewing=null;connection++;
+ }catch(error){
+  state=old;checked.clear();for(const id of cached)checked.add(id);
+  throw error;
+ }
 }
 function renderRecovery(root){
- const {target}=state.recovery;
+ const {target,checked,pending,observed}=state.recovery;
  root.append(el('h3','电脑端恢复核对'),el('p','原工作区 '+state.target.workspace_uuid+'，原启用编号 '+state.target.activation_id),
   el('p','目标工作区 '+target.workspace_uuid+'，启用编号 '+target.activation_id));
  button(root,'导出原有队列与回执',exportBackup);
  if(target.workspace_uuid!==state.target.workspace_uuid){
   root.append(el('p','不同工作区。请在独立页面连接新工作区，本页保留原记录。'));return;
  }
- const {checked,pending}=state.recovery;
- if(!checked||pending?.length!==state.outbox.length||pending.some((item,i)=>item.event_id!==state.outbox[i].event_id)){
+ if(!checked||!observed||pending?.length!==state.outbox.length||
+    pending.some((item,i)=>item.packet!==JSON.stringify(packet(state.outbox[i])))){
   button(root,'按原请求核对备份缺口',async()=>{
-   const previous=snapshot,checked=[];
-   const lookup=async query=>{
-    const reply=await request('/v1/training/inspect',query);
-    if(reply.activation_id!==target.activation_id||snapshot!==previous)throw Error('主库或输入变化，请重新核对。');
-    return reply;
-   };
-   for(const [event_id,known] of Object.entries(state.receipts)){
-    const reply=await lookup({event_id});
-    if(reply.digest!==known.digest||reply.status!==known.status)checked.push(event_id);
-   }
-   const pending=[];
-   for(const event of state.outbox){
-    const reply=await lookup({event_id:event.event_id,device_id:state.device_id,packet:packet(event)});
-    pending.push({event_id:event.event_id,status:reply.status,verified:reply.verified});
-   }
-   Object.assign(state.recovery,{checked,pending});persist();render();
+   const {review}=await inspectPairing(target);
+   state.recovery={target,...review};persist();render();
   });
   return;
  }
  root.append(el('p',checked.length?'已确认但此副本缺少或无法核实 '+checked.join('、')+'。请保全原库与手机备份。':'已保存的手机回执均可核对。'));
+ for(const row of observed){
+  root.append(el('p','电脑当前 · '+row.id+' · '+row.status+' · 版本 '+(row.revision??'未知')+' · '+(row.rows||[]).join('；')));
+  if(row.inputs.length)root.append(el('p','本机未提交输入将单独保留 · '+JSON.stringify(row.inputs)));
+ }
  for(const item of pending){
   const e=state.outbox.find(x=>x.event_id===item.event_id);
   root.append(el('p',item.event_id+' · '+e.operation+' · '+(item.verified?'原主已接收，此副本有据':
    item.status==='missing'?(e.delivery?'结果待核，无接收证据':'仅本机草稿'):'摘要未核实')+' · '+JSON.stringify(e.arguments)));
  }
  button(root,'确认核对结果并重新配对',async()=>{
-  if(syncing||pending.length!==state.outbox.length)throw Error('本机记录变化，请重新核对。');
-  if(!confirm('保留原请求和目标。无接收证据的待发提议将引用原编号，按旧观察依据重新提交。此副本未采纳的旧裁决仅存档，冲突需重新核对。确认？'))return;
-  const before=snapshot;
-  const verified=new Map();
-  for(const item of pending){
-   const event=state.outbox.find(x=>x.event_id===item.event_id);
-   const reply=await request('/v1/training/inspect',{event_id:item.event_id,device_id:state.device_id,packet:packet(event)});
-   if(reply.status==='publication_pending')throw Error('记录已保存，发布时间待核。请在电脑端核对时钟并重开工作区后重新连接。');
-   if(reply.activation_id!==target.activation_id||reply.status!==item.status||snapshot!==before||
-      (reply.status==='missing'?reply.proof:!reply.verified))
-    throw Error('主库、回执或本机输入变化，原件已保留。请重新连接并核对。');
-   verified.set(event,reply);
+  if(syncing||!confirm('保留原请求、原目标和未提交输入。无接收证据的待发提议将引用原编号，按旧观察依据建立新请求。需另点同步才会提交。此副本未采纳的旧裁决仅存档，冲突需重新核对。确认？'))return;
+  const {data,verified,review}=await inspectPairing(target);
+  if(JSON.stringify({checked,pending,observed})!==JSON.stringify(review)){
+   state.recovery={target,...review};persist();render();
+   throw Error('目标记录、回执或本机输入已有变化，请重新核对后确认。');
   }
-  pairQueue(target,verified);persist();render();
-  say('已重新配对。原件保留在本机备份，请重新连接并核对待发项目。');
+  pairQueue(target,verified,data);persist();render();
+  say('已重新配对。当前记录来自本次连接的电脑。旧输入可在同步状态下查阅和导出。');
  });
 }
 function removeEvent(event){state.outbox=state.outbox.filter(e=>e!==event)}

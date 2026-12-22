@@ -228,6 +228,38 @@ def legacy(browser, file, old, out, missing):
     assert not any("error" in json.loads(line) for line in log.read_text().splitlines())
 
 
+def rollback_cache(browser, file, out):
+    db, restored = out / "original.db", out / "restored.db"
+    active = activate(db, create=True)
+    baseline(db)
+    restore_database(backup_database(db, out / "backup.db"), restored)
+    with closing(Repository(db)) as repo:
+        svc = TrainingService(repo)
+        svc.edit_set("r", {"reps": 10}, base_revision=1)
+        svc.end_session("s")
+    with receiver(db) as port:
+        page = open_phone(browser, file, port, 390, out / "transport.jsonl")
+        assert page.evaluate("closed(current()) && current().exercises[0].sets[0].actual.reps===10")
+        assert page.evaluate("!state.outbox.length && !Object.keys(state.receipts).length")
+    target = activate(restored, expected=active["activation_id"])
+    with receiver(restored) as port:
+        pair(page, port, target)
+        for index in range(3):
+            if index:
+                page.reload()
+                expect(page.locator("#start")).to_be_enabled()
+                connection(page)
+                page.locator("#connect").tap()
+                page.wait_for_function("!operations && checked.has('s')")
+            reps = page.get_by_label("实际次数", exact=True)
+            expect(reps).to_have_value("7")
+            expect(reps).to_be_enabled()
+            assert page.evaluate("!closed(current()) && !state.outbox.length")
+            assert page.evaluate("state.archive.at(-1).sessions[0].exercises[0].sets[0].actual.reps") == 10
+        check(restored, [(1, 7, False)])
+        page.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True, type=Path)
@@ -239,6 +271,11 @@ def main():
     file.write_bytes(recorder_html())
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ["CHROME"])
+        out = root / "cache"
+        out.mkdir()
+        with patch.dict(os.environ, HOME=str(out / "home")):
+            rollback_cache(browser, file, out)
+        emit(root / "results.jsonl", case="cache", revision=1, reps=7)
         for missing in (False, True):
             out = root / ("legacy-missing" if missing else "legacy")
             out.mkdir()
