@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Optional, Union
 
-from healthzip.db import sync_receipts
+from healthzip.db import sync_receipts, workspace
 from healthzip.db.publication import PublicationPending
 from healthzip.db.repository import Repository
 from healthzip.importers.sync_order import (
@@ -718,17 +718,78 @@ def _consumed_prefix(handle, offset):
 
 
 def _checkpoint(digest, source_kind):
-    return stable_fingerprint(["jsonl-prefix-v2", source_kind, digest.hexdigest()])
+    # v2 could acknowledge a nonempty object with no recognised records.
+    return stable_fingerprint(["jsonl-prefix-v3", source_kind, digest.hexdigest()])
 
 
-def _jsonl_object(raw):
-    try:
-        payload = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields)
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise _InvalidEnvelope(str(exc)) from exc
-    if not isinstance(payload, dict):
-        raise _InvalidEnvelope("JSONL line must be an object")
-    return payload
+def _jsonl_batches(file_path: Path, repo: Repository, source_name: str, source_kind: str,
+                   delivery: Delivery, rescan: bool = False) -> Iterator[IncrementalResult]:
+    """Yield each committed line so a later failure cannot hide earlier batches."""
+    source_id = int(repo.get_or_create_sync_source(source_name, source_kind)["id"])
+    state = repo.get_sync_file(source_id, str(file_path))
+    error = None
+
+    def checkpoint(status, message):
+        with repo.transaction(immediate=True):
+            if message:
+                repo.update_sync_source_status(source_id, success=False, error=message)
+            repo.upsert_sync_file(source_id, str(file_path), dict(
+                inode=stat.st_ino, size_bytes=stat.st_size, mtime_ns=stat.st_mtime_ns, format="jsonl",
+                last_offset=offset, content_hash=_checkpoint(prefix, source_kind),
+                status=status, last_error=message,
+            ))
+
+    with file_path.open("rb") as handle:
+        stat = os.fstat(handle.fileno())
+        offset = int(state["last_offset"]) if state else 0
+        if not 0 < offset <= stat.st_size:
+            offset = 0
+        prefix = _consumed_prefix(handle, offset)
+        # A replay, including migration from receipts without byte positions,
+        # is not a new ordered delivery. Only appended lines can follow it.
+        replay_end = offset
+        if state and (rescan or delivery.confirmation or state["size_bytes"] > stat.st_size
+                      or state["inode"] != stat.st_ino
+                      or (offset == stat.st_size and state["mtime_ns"] != stat.st_mtime_ns)
+                      or state["content_hash"] != _checkpoint(prefix, source_kind)):
+            offset, prefix = 0, hashlib.sha256()
+            handle.seek(0)
+        try:
+            while (start := handle.tell()) < stat.st_size:
+                raw = handle.readline(stat.st_size - start)
+                if not raw.endswith(b"\n"):
+                    break  # Leave even a syntactically complete tail for the next scan.
+                result = import_json_payload(
+                    None, repo, source_name=source_name, source_kind=source_kind,
+                    source_ref=str(file_path), raw_bytes=raw, _line_start=start,
+                    _delivery=replace(delivery, location=f"{file_path.as_uri()}#byte={start}",
+                                      ordered=delivery.ordered and not error and start >= replay_end),
+                )
+                for conflict in result.conflicts:
+                    conflict.update(file=file_path.name, byte_offset=start)
+                if result.invalid:
+                    error = error or ", ".join(result.errors)
+                if not error:
+                    prefix.update(raw)
+                    offset = handle.tell()
+                yield result
+
+            # A pure append can wait until the next scan. A replacement, shrink
+            # or changed prefix invalidates the cursor for the current path.
+            end = file_path.stat()
+            changed = not os.path.samestat(stat, end) or end.st_size < stat.st_size
+            if not changed and (end.st_ctime_ns != stat.st_ctime_ns or end.st_size != stat.st_size):
+                handle.seek(0, os.SEEK_END)  # discard buffered bytes before rechecking
+                changed = _consumed_prefix(handle, offset).digest() != prefix.digest()
+            if changed:
+                offset, prefix = 0, hashlib.sha256()
+                raise ValueError("sync_file_changed")
+        except PublicationPending:
+            raise
+        except Exception as exc:
+            checkpoint("error", str(exc)[:300])
+            raise
+        checkpoint("partial_failed" if error else "completed", error)
 
 
 def import_jsonl_file(
@@ -740,101 +801,11 @@ def import_jsonl_file(
     rescan: bool = False,
     ordered: bool = False,
     confirm_change: Optional[str] = None,
-    _delivery: Optional[Delivery] = None,
 ) -> list[IncrementalResult]:
-    """Read complete JSONL lines after the persisted offset.
-
-    A final unterminated line is left for the next scan, which prevents a
-    partially copied phone file from being marked as consumed.
-    """
+    """Read complete JSONL lines after the persisted offset."""
     file_path = Path(path).expanduser().resolve()
-    source = repo.get_or_create_sync_source(source_name, source_kind)
-    stat = file_path.stat()
-    state = repo.get_sync_file(int(source["id"]), str(file_path))
-    delivery = _delivery or Delivery(str(file_path), ordered, confirm_change,
-                                     str(file_path), str(file_path))
-    offset = int(state["last_offset"] if state else 0)
-    results: list[IncrementalResult] = []
-    status, error = "completed", None
-    with file_path.open("rb") as handle:
-        prefix = _consumed_prefix(handle, offset if 0 < offset <= stat.st_size else 0)
-        verified = (0 < offset <= stat.st_size
-                    and state["content_hash"] == _checkpoint(prefix, source_kind))
-        if state and (rescan or confirm_change or state["size_bytes"] > stat.st_size
-                      or state["inode"] != stat.st_ino
-                      or (state["size_bytes"] == stat.st_size and state["mtime_ns"] != stat.st_mtime_ns
-                          and offset == stat.st_size)
-                      or (offset and not verified)):
-            offset = 0
-            prefix = hashlib.sha256()
-        handle.seek(offset)
-        while True:
-            line_start = handle.tell()
-            raw = handle.readline()
-            if not raw:
-                break
-            if not raw.endswith(b"\n"):
-                handle.seek(line_start)
-                break
-            try:
-                result = import_json_payload(
-                    _jsonl_object(raw),
-                    repo,
-                    source_name=source_name,
-                    source_kind=source_kind,
-                    source_ref=str(file_path),
-                    raw_bytes=raw,
-                    _delivery=replace(delivery, location=f"{file_path.as_uri()}#byte={line_start}"),
-                )
-                for conflict in result.conflicts:
-                    conflict.update(file=file_path.name, byte_offset=line_start)
-            except _InvalidEnvelope as exc:
-                result = IncrementalResult(None, source_name, status="partial_failed", invalid=1,
-                    errors=[f"invalid_jsonl_line_at_byte_{line_start}: {str(exc)[:200]}"])
-            except Exception as exc:
-                error = str(exc)[:300]
-                repo.upsert_sync_file(
-                    int(source["id"]),
-                    str(file_path),
-                    {
-                        "inode": getattr(stat, "st_ino", 0),
-                        "size_bytes": stat.st_size,
-                        "mtime_ns": stat.st_mtime_ns,
-                        "format": "jsonl",
-                        "last_offset": offset,
-                        "content_hash": _checkpoint(prefix, source_kind),
-                        "status": "error",
-                        "last_error": error,
-                    },
-                )
-                raise
-            results.append(result)
-            if result.invalid:
-                status, error = "partial_failed", error or ", ".join(result.errors)
-                # A broken prefix cannot authorize later unversioned replacements.
-                # Still import independent records and retry from the gap next time.
-                delivery = replace(delivery, ordered=False)
-            if status == "completed":
-                prefix.update(raw)
-                offset = handle.tell()
-        checkpoint = _checkpoint(prefix, source_kind)
-    if error:
-        repo.update_sync_source_status(int(source["id"]), success=False, error=error)
-    repo.upsert_sync_file(
-        int(source["id"]),
-        str(file_path),
-        {
-            "inode": getattr(stat, "st_ino", 0),
-            "size_bytes": stat.st_size,
-            "mtime_ns": stat.st_mtime_ns,
-            "content_hash": checkpoint,
-            "format": "jsonl",
-            "last_offset": offset,
-            "status": status,
-            "last_error": error,
-        },
-    )
-    return results
+    delivery = Delivery(str(file_path), ordered, confirm_change, str(file_path), str(file_path))
+    return list(_jsonl_batches(file_path, repo, source_name, source_kind, delivery, rescan))
 
 
 def sync_folder(
@@ -856,20 +827,24 @@ def sync_folder(
         raise ValueError(f"sync directory does not exist: {root}")
     results: list[dict[str, Any]] = []
     errors: list[str] = []
-    paths = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".json", ".jsonl"})
+    selector = workspace.selector().resolve()
+    paths = sorted(p for p in root.rglob("*") if p.suffix.lower() in {".json", ".jsonl"}
+                   and p.is_file() and p.resolve() != selector)
     seen_paths = set()
     for path in paths:
         filename = str(path.resolve())
         delivery = Delivery(filename, ordered, confirm_change, str(root) if ordered else filename, filename,
                             frozenset(seen_paths) if ordered else frozenset())
-        options = dict(source_name=source_name, source_kind=source_kind,
-                       confirm_change=confirm_change, _delivery=delivery)
         try:
             if path.suffix.lower() == ".jsonl":
-                results.extend(r.as_dict() for r in import_jsonl_file(path, repo, **options))
+                batches = _jsonl_batches(Path(filename), repo, source_name, source_kind, delivery)
+                results.extend(r.as_dict() for r in batches)
             else:
-                results.append(import_json_file(path, repo, **options).as_dict())
+                results.append(import_json_file(path, repo, source_name=source_name, source_kind=source_kind,
+                                                confirm_change=confirm_change, _delivery=delivery).as_dict())
             seen_paths.add(filename)
+        except PublicationPending:
+            raise
         except Exception as exc:
             errors.append(f"{path}: {str(exc)[:300]}")
     failed = errors or any(batch["status"] == "partial_failed" for batch in results)
