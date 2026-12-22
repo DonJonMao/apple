@@ -1,81 +1,15 @@
 """Atomic workbench edits use the training event ledger and its write lock."""
-import json
 from copy import deepcopy
 from datetime import datetime, timezone
-from uuid import NAMESPACE_URL, uuid5
 from zoneinfo import ZoneInfo
 
 from .daily_history import select_daily_history
+from .ledger import _uuid
 from .semantics import TrainingError, numeric, timestamp
 
 COPY_FIELDS = ("load_value", "load_unit", "reps", "duration_s", "distance_m")
 TEXT_FIELDS = {"load_unit", "stop_reason", "set_type"}
 MAIN_FIELDS = {*COPY_FIELDS, *TEXT_FIELDS, "body_mass_kg", "added_load_kg", "assistance_value", "rir", "rest_recorded_s"}
-
-
-def command_event(command_id, purpose):
-    return str(uuid5(NAMESPACE_URL, f"healthzip:workbench:{command_id}:{purpose}"))
-
-
-def require_active(svc, session_id):
-    session = svc._session(session_id)
-    if session.get("deleted_at") or session["session_status"] not in {"draft", "in_progress", "paused"}:
-        raise TrainingError("这场训练已结束或删除，请通过历史更正修改已有记录")
-    return session
-
-
-def add_exercises(svc, session_id, items, base_revision, event_id):
-    session = svc._session(session_id)
-    if not isinstance(items, list) or not 1 <= len(items) <= 50:
-        raise TrainingError("请选择 1–50 个动作")
-    identity = session["session_uuid"]
-
-    def apply(current, eid, now):
-        require_active(svc, identity)
-        existing = {item["catalog_id"] for item in svc.get_session(identity)["exercises"]}
-        added = []
-        position = svc.conn.execute(
-            "SELECT COALESCE(MAX(position),-1)+1 FROM training_session_exercise WHERE session_id=?",
-            (current["id"],),
-        ).fetchone()[0]
-        for index, item in enumerate(items):
-            exercise_id = item["exercise_id"] if isinstance(item, dict) else item
-            repeat = isinstance(item, dict) and item.get("allow_repeat") is True
-            if exercise_id in existing and not repeat:
-                raise TrainingError("所选动作已在本场训练中，请明确选择“再次添加此动作”")
-            exercise = svc.get_exercise(exercise_id)
-            condition = {}
-            # v1 commands predate the per-session choice. Preserve their
-            # reviewed mapping contract. The current free picker defers reuse
-            # until the chosen previous set has been explicitly confirmed.
-            if not (isinstance(item, dict) and item.get("defer_conditions") is True):
-                previous = svc.conn.execute(
-                    "SELECT condition_json FROM training_session_exercise WHERE user_id=? "
-                    "AND catalog_id=? AND definition_version=? ORDER BY rowid DESC LIMIT 1",
-                    (svc.user_id, exercise_id, exercise["definition_version"]),
-                ).fetchone()
-                if previous:
-                    candidate = json.loads(previous[0])
-                    if candidate.get("load_basis_confirmed") is True:
-                        condition = candidate
-                        condition.pop("reviewed_anatomy_snapshot", None)
-            instance_id = command_event(eid, f"exercise:{index}")
-            # As in TrainingService.start_session, all rows of this single
-            # atomic operation share its visibility timestamp. Nested public
-            # mutations would have later timestamps than the parent snapshot.
-            target = item.get("target_id") if isinstance(item, dict) else None
-            plan = {"muscle_target_ids": [target]} if target is not None else {}
-            svc._insert_exercise(current["id"], instance_id, exercise_id, condition,
-                plan, position + index, exercise["definition_version"], bound_at=now,
-                anatomy_from_plan=True, reuse_approved_anatomy=True)
-            svc._insert_set(instance_id, command_event(eid, f"blank:{index}"), {}, {}, now)
-            existing.add(exercise_id)
-            added.append(instance_id)
-        svc._advance_session_revision(current, now)
-        return {**svc.get_session(identity), "added_instance_ids": added}
-
-    return svc._mutate("add_exercises", "session", identity, {"exercises": items}, apply,
-        event_id=event_id, base_revision=base_revision, before=lambda: svc._session(identity))
 
 
 def _revision(payload):
@@ -86,7 +20,7 @@ def _revision(payload):
 
 
 def _add_exercises(svc, payload, event_id):
-    return add_exercises(svc, payload["session_id"], payload.get("exercises"), _revision(payload), event_id)
+    return svc.add_exercises(payload["session_id"], payload.get("exercises"), _revision(payload), event_id)
 
 
 def _click_time(value, session, received):
@@ -105,7 +39,7 @@ def _click_time(value, session, received):
 def _set_start(svc, payload, event_id, received, *, cancel):
     row = svc.get_set(payload["set_id"])
     revision = _revision(payload)
-    session = require_active(svc, row["session_id"])
+    session = svc.require_active(row["session_id"])
     instance = svc.get_session_exercise(payload["instance_id"])
     if (row.get("deleted_at") or row.get("ended_at")
             or row["session_exercise_id"] != instance["id"]
@@ -196,7 +130,7 @@ def _save_set(svc, payload, event_id, received):
                 return {**current, "status": "saved", "already_completed": True}
             raise TrainingError("已完成组请使用“更正”保存修改")
     elif not payload.get("correction"):
-        require_active(svc, current["session_id"])
+        svc.require_active(current["session_id"])
     if payload.get("complete"):
         changes["completion_state"] = "completed"
         if "ended_at" in payload:
@@ -247,7 +181,7 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
         return _add_exercises(svc, p, event_id)
     if action in {"add_set", "copy_history"}:
         instance = svc.get_session_exercise(p["instance_id"])
-        require_active(svc, instance["session_id"])
+        svc.require_active(instance["session_id"])
         if instance["revision"] != _revision(p):
             return {"status": "conflicted", "current_revision": instance["revision"],
                     "message": "动作条件已变化，请保留输入并重新核对"}
@@ -275,7 +209,7 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
                                   confirm_conditions=p.get("confirm_conditions"), event_id=event_id,
                                   append_observation=observed)
     if action == "reorder_exercises":
-        require_active(svc, p["session_id"])
+        svc.require_active(p["session_id"])
         return svc.reorder_exercises(p["session_id"], p["instance_ids"],
             base_revision=_revision(p), event_id=event_id)
     if action in {"start_set", "cancel_set_start"}:
@@ -285,7 +219,7 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
     if action == "save_set":
         return _save_set(svc, p, event_id, received)
     if action == "abort_session":
-        current = require_active(svc, p["session_id"])
+        current = svc.require_active(p["session_id"])
         changes = {"session_status": "aborted", "ended_at": timestamp()}
         if "expected_children" in p:
             changes["expected_children"] = p["expected_children"]
@@ -298,7 +232,7 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
         if current.get("deleted_at"):
             raise TrainingError("请先撤销删除")
         if "session_status" in changes:
-            require_active(svc, p["session_id"])
+            svc.require_active(p["session_id"])
             if changes["session_status"] not in {"paused", "in_progress", "aborted"}:
                 raise TrainingError("结束训练请使用结束摘要确认入口")
             if changes["session_status"] == "aborted":
@@ -315,7 +249,7 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
                                        "duration_minutes", "rpe_scale"}:
                 raise TrainingError("补记仅能更新已结束训练的反馈，不能改变组或结束时间")
         elif not closed:
-            require_active(svc, p["session_id"])
+            svc.require_active(p["session_id"])
         if closed and (not correcting or current["revision"] != _revision(p)):
             return {"status": "conflicted", "current_revision": current["revision"],
                     "current": current, "proposed": p,
@@ -354,7 +288,7 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
         svc.favorite(p["exercise_id"], bool(p.get("enabled")))
         return {"status": "saved", "exercise_id": p["exercise_id"]}
     if action == "timer":
-        current = require_active(svc, p["session_id"])
+        current = svc.require_active(p["session_id"])
         if current["revision"] != _revision(p):
             return {"status": "conflicted", "current_revision": current["revision"]}
         return svc.rest_timer(p["session_id"], p["action"], target_seconds=p.get("target_seconds"))
@@ -369,7 +303,7 @@ def execute_command(svc, identity, action, payload, state, *, clock=datetime.now
         raise TrainingError("操作格式无效")
 
     def apply(old, eid, now):
-        result = _dispatch(svc, action, payload, state, command_event(eid, "operation"), now, clock)
+        result = _dispatch(svc, action, payload, state, _uuid(f"workbench:{eid}", "operation"), now, clock)
         return {"status": result.get("status", "saved"), "data": result}
 
     return svc._mutate("workbench_command", "ui_command", identity,

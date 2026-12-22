@@ -844,34 +844,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
     ) -> dict:
         event_id = event_id or str(uuid4())
         identity = session_id or _uuid(event_id, "session")
-        started = timestamp(started_at)
-        template = self.get_template(template_id, template_version) if template_id else None
         goals = validate_scoped_goals(session_goals)
-        if client_plan_slots is not None:
-            expected = [
-                (item["exercise_id"], target)
-                for item in (template or {}).get("items", [])
-                for target in item.get("targets", {}).get("sets", [])
-            ]
-            if (
-                populate_template
-                or not isinstance(client_plan_slots, list)
-                or len(client_plan_slots) != len(expected)
-            ):
-                raise TrainingError("离线计划槽必须与冻结模板逐组对应，不能重复自动生成")
-            identities = set()
-            for slot, (exercise_id, target) in zip(client_plan_slots, expected):
-                if (
-                    not slot.get("set_uuid")
-                    or not slot.get("session_exercise_id")
-                    or slot.get("exercise_id") != exercise_id
-                    or slot.get("targets") != target
-                    or slot["set_uuid"] in identities
-                ):
-                    raise TrainingError("离线计划槽身份、顺序或目标与模板不一致")
-                identities.add(slot["set_uuid"])
-            template = {**template, "client_plan_slots": client_plan_slots} if template else None
-        plan = {**(template or {}), **({"session_goals": goals} if goals else {})}
         # Hash caller input, not the generated current time, to permit retries.
         payload = {
             "name": name,
@@ -885,6 +858,33 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         }
 
         def apply(current, eid, now):
+            started = timestamp(started_at)
+            template = self.get_template(template_id, template_version) if template_id else None
+            if client_plan_slots is not None:
+                expected = [
+                    (item["exercise_id"], target)
+                    for item in (template or {}).get("items", [])
+                    for target in item.get("targets", {}).get("sets", [])
+                ]
+                if (
+                    populate_template
+                    or not isinstance(client_plan_slots, list)
+                    or len(client_plan_slots) != len(expected)
+                ):
+                    raise TrainingError("离线计划槽必须与冻结模板逐组对应，不能重复自动生成")
+                identities = set()
+                for slot, (exercise_id, target) in zip(client_plan_slots, expected):
+                    if (
+                        not slot.get("set_uuid")
+                        or not slot.get("session_exercise_id")
+                        or slot.get("exercise_id") != exercise_id
+                        or slot.get("targets") != target
+                        or slot["set_uuid"] in identities
+                    ):
+                        raise TrainingError("离线计划槽身份、顺序或目标与模板不一致")
+                    identities.add(slot["set_uuid"])
+                template = {**template, "client_plan_slots": client_plan_slots} if template else None
+            plan = {**(template or {}), **({"session_goals": goals} if goals else {})}
             title = name or (template["name"] if template else "临时训练")
             sid = self._insert_session(started, title, plan, template_id=template_id,
                                        template_version=template["version"] if template else None)
@@ -1117,7 +1117,14 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             replaced_by_instance_id is not None or deleted_at is not None
         ):
             raise TrainingError("仅可导入已有的动作替换或删除状态")
-        snapshot = self._condition(exercise_id, condition, version)
+        if scope.action == "add_exercise":
+            # The request already contains the normalized snapshot bound into its hash.
+            if exercise_id != scope.payload["exercise_id"] or condition != scope.payload["condition"]:
+                raise TrainingError("动作条件与原请求不符")
+            snapshot = dict(condition)
+            version = snapshot["definition_version"]
+        else:
+            snapshot = self._condition(exercise_id, condition, version)
         mapping = reviewed_anatomy_snapshot
         if mapping is None:
             mapping = condition.get("reviewed_anatomy_snapshot")
@@ -1169,6 +1176,68 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             (self.user_id, exercise_id, timestamp()),
         )
 
+    def require_active(self, session_id):
+        session = self._session(session_id)
+        if session.get("deleted_at") or session["session_status"] not in {"draft", "in_progress", "paused"}:
+            raise TrainingError("这场训练已结束或删除，请通过历史更正修改已有记录")
+        return session
+
+    def add_exercises(self, session_id, items, base_revision, event_id):
+        session = self._session(session_id)
+        if not isinstance(items, list) or not 1 <= len(items) <= 50:
+            raise TrainingError("请选择 1–50 个动作")
+        identity = session["session_uuid"]
+
+        def apply(current, eid, now):
+            self.require_active(identity)
+            existing = {item["catalog_id"] for item in self.get_session(identity)["exercises"]}
+            added = []
+            position = self._next_position(current["id"])
+            for index, item in enumerate(items):
+                exercise_id = item["exercise_id"] if isinstance(item, dict) else item
+                repeat = isinstance(item, dict) and item.get("allow_repeat") is True
+                if exercise_id in existing and not repeat:
+                    raise TrainingError("所选动作已在本场训练中，请明确选择“再次添加此动作”")
+                exercise = self.get_exercise(exercise_id)
+                condition = {}
+                # v1 commands predate the per-session choice. Preserve their
+                # reviewed mapping contract. The current free picker defers reuse
+                # until the chosen previous set has been explicitly confirmed.
+                if not (isinstance(item, dict) and item.get("defer_conditions") is True):
+                    previous = self.conn.execute(
+                        "SELECT condition_json FROM training_session_exercise WHERE user_id=? "
+                        "AND catalog_id=? AND definition_version=? ORDER BY rowid DESC LIMIT 1",
+                        (self.user_id, exercise_id, exercise["definition_version"]),
+                    ).fetchone()
+                    if previous:
+                        candidate = json.loads(previous[0])
+                        if candidate.get("load_basis_confirmed") is True:
+                            condition = candidate
+                            condition.pop("reviewed_anatomy_snapshot", None)
+                instance_id = _uuid(f"workbench:{eid}", f"exercise:{index}")
+                # As in TrainingService.start_session, all rows of this single
+                # atomic operation share its visibility timestamp. Nested public
+                # mutations would have later timestamps than the parent snapshot.
+                target = item.get("target_id") if isinstance(item, dict) else None
+                plan = {"muscle_target_ids": [target]} if target is not None else {}
+                self._insert_exercise(current["id"], instance_id, exercise_id, condition,
+                    plan, position + index, exercise["definition_version"], bound_at=now,
+                    anatomy_from_plan=True, reuse_approved_anatomy=True)
+                self._insert_set(instance_id, _uuid(f"workbench:{eid}", f"blank:{index}"), {}, {}, now)
+                existing.add(exercise_id)
+                added.append(instance_id)
+            self._advance_session_revision(current, now)
+            return {**self.get_session(identity), "added_instance_ids": added}
+
+        return self._mutate("add_exercises", "session", identity, {"exercises": items}, apply,
+            event_id=event_id, base_revision=base_revision, before=lambda: self._session(identity))
+
+    def _next_position(self, session_id):
+        return self.conn.execute(
+            "SELECT COALESCE(MAX(position),-1)+1 FROM training_session_exercise WHERE session_id=?",
+            (session_id,),
+        ).fetchone()[0]
+
     def add_exercise(
         self,
         session_id,
@@ -1188,10 +1257,18 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         session = self._session(session_id)
         event_id = event_id or str(uuid4())
         identity = session_exercise_id or _uuid(event_id, "session_exercise")
-        snapshot, targets = (
-            self._condition(exercise_id, condition, definition_version),
-            self._targets(targets or {}),
-        )
+        # Older requests left the version implicit, but hashed the resolved
+        # snapshot. Reconstruct that hash using the original catalog version.
+        version = definition_version
+        if version is None:
+            prior = self.conn.execute(
+                "SELECT payload_json FROM training_event WHERE user_id=? AND event_id=? AND action='add_exercise'",
+                (self.user_id, event_id),
+            ).fetchone()
+            if prior:
+                version = json.loads(prior[0])["condition"]["definition_version"]
+        snapshot = self._condition(exercise_id, condition, version)
+        targets = self._targets(targets or {})
         if reviewed_anatomy_snapshot is None:
             reviewed_anatomy_snapshot = condition.get("reviewed_anatomy_snapshot")
         payload = {
@@ -1211,19 +1288,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         def apply(current, eid, now):
             if replaced_from_exercise_id is not None:
                 raise TrainingError("请从原动作发起替换，不能单独添加替换关系")
-            session = self._session(session_id)
-            if session.get("deleted_at") or session.get("session_status") not in {
-                "draft",
-                "in_progress",
-                "paused",
-            }:
-                raise TrainingError("只有进行中的训练可添加动作")
-            index = position
-            if index is None:
-                index = self.conn.execute(
-                    "SELECT COALESCE(MAX(position),-1)+1 FROM training_session_exercise WHERE session_id=?",
-                    (session["id"],),
-                ).fetchone()[0]
+            session = self.require_active(session_id)
+            index = self._next_position(session["id"]) if position is None else position
             frozen_exercise = None
             mapping_from_plan = False
             bound_targets = targets
@@ -1714,11 +1780,15 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         append_observation=None,
     ) -> dict:
         event_id = event_id or str(uuid4())
-        identity = set_id or _uuid(event_id, "set")
+        identity = str(set_id or _uuid(event_id, "set"))
+        actual = {} if actual is None else actual
+        planned = {} if planned is None else planned
+        if not isinstance(actual, dict) or not isinstance(planned, dict):
+            raise TrainingError("组记录与计划须为字段对象")
         payload = {
             "session_exercise_id": session_exercise_id,
-            "actual": actual or {},
-            "planned": planned or {},
+            "actual": actual,
+            "planned": planned,
             "allow_completed_session": allow_completed_session,
         }
 
@@ -1730,18 +1800,16 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             payload["expected_exercise_revision"] = expected_exercise_revision
 
         def apply(old, eid, now):
-            return self._insert_set(
-                session_exercise_id, str(identity), actual or {}, planned or {}, now
-            )
+            return self._insert_set(session_exercise_id, identity, actual, planned, now)
 
         return self._mutate(
             "add_set",
             "set",
-            str(identity),
+            identity,
             payload,
             apply,
             event_id=event_id,
-            occurred_at=(actual or {}).get("ended_at") or (actual or {}).get("started_at"),
+            occurred_at=actual.get("ended_at") or actual.get("started_at"),
         )
 
     def get_set(self, set_id) -> dict:
