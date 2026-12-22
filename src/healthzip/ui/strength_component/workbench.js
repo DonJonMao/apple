@@ -2468,10 +2468,18 @@
     }
     if(a==='copy-session'){ui.copySource={id:s.id,name:s.name,revision:s.revision,child_digest:s.child_digest};if((snap.active_sessions||[]).length)navigate('copy-session-choice');else begin('copy_session',{source_session_id:s.id,source_revision:s.revision,expected_children:s.child_digest});return;}
     if(a==='copy-session-separate'){begin('copy_session',{source_session_id:ui.copySource.id,source_revision:ui.copySource.revision,expected_children:ui.copySource.child_digest,allow_active:true});return;}
-    if(a==='continue-copy-active'){delete ui.copySource;begin('session',{session_id:id},{openSession:true});return;}
-    if(a==='open-copy-source'){begin('session',{session_id:id},{openSession:true});return;}
+    if(['open-session','continue-copy-active','open-copy-source'].includes(a)){
+      // A data-id attribute stringifies the local integer key. That text
+      // can also be the stable UUID of an entirely different session.
+      const calendar=Array.isArray(snap.calendar)?snap.calendar:(snap.calendar?.sessions||[]);
+      const target=a==='open-copy-source'?s?.plan_snapshot?.copy_source:
+        [...(snap.active_sessions||[]),...calendar,s].find(row=>row&&String(row.id)===String(id));
+      const physical=a==='open-copy-source'?target?.session_id:target?.id;
+      if(physical==null||String(physical)!==String(id))return;
+      if(a==='continue-copy-active')delete ui.copySource;
+      begin('session',{session_id:target.session_uuid??physical},{openSession:true});return;
+    }
     if(a==='home'){navigate('home');return;}if(a==='workbench'){navigate('workbench');return;}if(a==='detail'){navigate('detail');return;}if(a==='open-start'){begin('start_session',{});return;}if(a==='open-plan'){navigate('start');return;}
-    if(a==='open-session'){begin('session',{session_id:id},{openSession:true});return;}
     if(a==='prev-month'||a==='next-month'){const [y,m]=(snap.month||snap.today.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+(a==='next-month'?1:-1),1);const month=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;begin('calendar',{month,selected_date:`${month}-01`});return;}
     if(a==='select-date'){begin('calendar',{month:snap.month,selected_date:el.dataset.date});return;}
     if(a==='today'){begin('calendar',{month:snap.today.slice(0,7),selected_date:snap.today});return;}

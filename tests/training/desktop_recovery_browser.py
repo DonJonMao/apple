@@ -20,7 +20,10 @@ def seed(db):
         svc = TrainingService(repo)
         legacy = dict(fingerprint="standalone", exercise_name="Bench", weight_kg=60.25, reps=8, rir=0)
         assert repo.insert_external("strength_set", legacy, legacy.keys())
-        svc.start_session("合成", session_id="A")
+        # A DOM attribute for the second session also names this earlier UUID.
+        svc.start_session("同名数字", session_id="2")
+        svc.end_session("2")
+        assert svc.start_session("合成", session_id="A")["id"] == 2
         svc.add_exercise("A", "psa.ex.smith_incline_press",
                          {"load_basis": "external_total_kg", "load_basis_confirmed": True},
                          session_exercise_id="bench")

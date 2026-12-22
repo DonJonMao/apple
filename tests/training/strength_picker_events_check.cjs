@@ -782,3 +782,20 @@ test('all desktop append commands retain the displayed tail through delivery', (
     assert.deepEqual([...cmd.payload.append_anchor],['original-set',2]);
   }
 });
+
+test('opening a calendar, active or source row preserves its identity across DOM string conversion', () => {
+  for (const action of ['open-session','continue-copy-active','open-copy-source']) {
+    for (const session_uuid of ['002','other',null]) {
+      const h=harness();
+      const target={id:2,session_uuid};
+      h.snapshot.session.id=1;
+      h.snapshot.session.session_uuid='2';
+      h.snapshot.calendar=[target];
+      h.snapshot.active_sessions=[target];
+      h.snapshot.session.plan_snapshot={copy_source:{session_id:2,session_uuid}};
+      h.render();
+      h.click(action,'2');
+      assert.equal(h.commands().at(-1).payload.session_id,session_uuid??2);
+    }
+  }
+});
