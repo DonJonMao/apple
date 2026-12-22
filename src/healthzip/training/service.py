@@ -1117,7 +1117,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             replaced_by_instance_id is not None or deleted_at is not None
         ):
             raise TrainingError("仅可导入已有的动作替换或删除状态")
-        if scope.action == "add_exercise":
+        if scope.action in {"add_exercise", "replace_exercise"}:
             # The request already contains the normalized snapshot bound into its hash.
             if exercise_id != scope.payload["exercise_id"] or condition != scope.payload["condition"]:
                 raise TrainingError("动作条件与原请求不符")
@@ -1238,6 +1238,21 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             (session_id,),
         ).fetchone()[0]
 
+    def _command_condition(self, exercise_id, condition, event_id, version=None):
+        # Original requests hashed a normalized condition even when the catalog
+        # version was implicit. Only recover that version, never the user's fields.
+        if version is None:
+            prior = self.conn.execute(
+                "SELECT payload_json FROM training_event WHERE user_id=? AND event_id=? "
+                "AND action IN ('add_exercise','replace_exercise')",
+                (self.user_id, event_id),
+            ).fetchone()
+            if prior:
+                original = json.loads(prior[0])
+                if original["exercise_id"] == exercise_id:
+                    version = original["condition"]["definition_version"]
+        return self._condition(exercise_id, condition, version)
+
     def add_exercise(
         self,
         session_id,
@@ -1257,17 +1272,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         session = self._session(session_id)
         event_id = event_id or str(uuid4())
         identity = session_exercise_id or _uuid(event_id, "session_exercise")
-        # Older requests left the version implicit, but hashed the resolved
-        # snapshot. Reconstruct that hash using the original catalog version.
-        version = definition_version
-        if version is None:
-            prior = self.conn.execute(
-                "SELECT payload_json FROM training_event WHERE user_id=? AND event_id=? AND action='add_exercise'",
-                (self.user_id, event_id),
-            ).fetchone()
-            if prior:
-                version = json.loads(prior[0])["condition"]["definition_version"]
-        snapshot = self._condition(exercise_id, condition, version)
+        snapshot = self._command_condition(exercise_id, condition, event_id, definition_version)
         targets = self._targets(targets or {})
         if reviewed_anatomy_snapshot is None:
             reviewed_anatomy_snapshot = condition.get("reviewed_anatomy_snapshot")
@@ -2147,8 +2152,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             raise TrainingError("训练已结束，请更新离线页并使用补记反馈，原结束时刻和反馈已保留")
         if "session_status" in values and values["session_status"] not in SESSION_STATES:
             raise TrainingError("训练状态无效")
-        if "expected_children" in values and values.pop("expected_children") != self.child_digest(old["id"]):
-            raise TrainingError("场内动作或记录已变化，请重新核对后再结束")
+        if "expected_children" in values:
+            self._check_children(old, values.pop("expected_children"))
         if "discard_drafts" in values:
             discard = values.pop("discard_drafts")
             live = dict(self.conn.execute(
@@ -2259,6 +2264,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         duration_seconds=_MISSING,
         duration_protocol=_MISSING,
         base_revision=None,
+        expected_children=_MISSING,
         event_id=None,
         notes=None,
     ) -> dict:
@@ -2276,6 +2282,10 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             "ended_at": ended_at or original.get("ended_at") or timestamp(),
             "feedback": {} if feedback is None else feedback,
         }
+        # A confirmed child inventory is caller input. Never infer it from a
+        # newer session or an old receipt. Unbound legacy calls retain their hash.
+        if expected_children is not _MISSING:
+            changes["expected_children"] = expected_children
         if notes is not None:
             changes["notes"] = notes
         for key, value in (
@@ -2291,6 +2301,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
 
     def child_digest(self, session_id):
         """Optimistic confirmation scope, including draft, deleted and restored children."""
+        if type(session_id) is not int:
+            session_id = self._session(session_id)["id"]
         rows = self.conn.execute(
             "SELECT 'exercise',id,revision FROM training_session_exercise WHERE session_id=? AND user_id=? "
             "UNION ALL SELECT 'set',COALESCE(set_uuid,id),revision FROM strength_set "
@@ -2299,9 +2311,12 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         )
         return child_signature(tuple(row) for row in rows)
 
-    def _check_delete_scope(self, current, expected, *, preview=None):
+    def _check_children(self, current, expected):
         if not expected or expected != self.child_digest(current["id"]):
-            raise TrainingError("缺少快照或此训练的组或动作已变化，未删除任何记录。请核对最新组数后重新确认")
+            raise TrainingError("缺少快照或此训练的组或动作已变化，请核对最新记录后重新确认")
+
+    def _check_delete_scope(self, current, expected, *, preview=None):
+        self._check_children(current, expected)
         self._check_session_conflicts(current, preview=preview)
 
     def _session_disputes(self, current):
@@ -2687,6 +2702,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         def apply(old, eid, now):
             from .reference import executed, historical_sets
 
+            if old["deleted_at"] or old["replaced_by_instance_id"] or self._session(old["session_id"])["deleted_at"]:
+                raise TrainingError("场次或动作已删除或替换，原条件未改")
             if any(executed(row) and row.get("session_exercise_id") == old["id"]
                    for rows in (old["sets"], historical_sets(self, old["session_id"])) for row in rows):
                 raise TrainingError("已有执行记录的测量条件不可覆盖；请使用替换动作建立新条件")
@@ -2766,7 +2783,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             raise TrainingError("请记录替换原因")
         event_id = event_id or str(uuid4())
         identity = _uuid(event_id, "replacement")
-        snapshot = self._condition(exercise_id, condition)
+        snapshot = self._command_condition(exercise_id, condition, event_id)
         normalized = self._targets(targets or {})
 
         def apply(old, eid, now):
@@ -2792,7 +2809,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                         {
                             "completion_state": "skipped",
                             "stop_reason": "other",
-                            "notes": "替换动作: " + reason,
+                            **({"notes": "替换动作: " + reason} if row.get("notes") is None else {}),
                         },
                         base_revision=row["revision"],
                         event_id=_uuid(eid, "skip:" + str(row["id"])),

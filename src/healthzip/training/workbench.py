@@ -226,15 +226,9 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
         return _resolve_set_conflict(svc, p, _command_set(svc, p), event_id)
     if action == "save_set":
         return _save_set(svc, p, event_id, received)
-    if action == "abort_session":
-        current = svc.require_active(p["session_id"])
-        changes = {"session_status": "aborted", "ended_at": timestamp()}
-        if "expected_children" in p:
-            changes["expected_children"] = p["expected_children"]
-        return svc.update_session(current["session_uuid"], changes, base_revision=_revision(p), event_id=event_id)
-    if action == "update_session":
+    if action in {"abort_session", "update_session"}:
         current = svc._session(p["session_id"])
-        changes = deepcopy(p.get("changes") or {})
+        changes = {"session_status": "aborted"} if action == "abort_session" else deepcopy(p.get("changes") or {})
         if set(changes) - {"name", "notes", "session_status", "ended_at"}:
             raise TrainingError("此入口仅编辑训练名称、备注或中断状态")
         if current.get("deleted_at"):
@@ -245,6 +239,8 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
                 raise TrainingError("结束训练请使用结束摘要确认入口")
             if changes["session_status"] == "aborted":
                 changes.setdefault("ended_at", timestamp())
+                if "expected_children" in p:
+                    changes["expected_children"] = p["expected_children"]
         if "ended_at" in changes and changes.get("session_status") != "aborted":
             raise TrainingError("更正训练时间请打开训练详情")
         return svc.update_session(p["session_id"], changes, base_revision=_revision(p), event_id=event_id)
