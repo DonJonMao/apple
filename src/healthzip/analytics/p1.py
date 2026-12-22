@@ -282,16 +282,11 @@ def body_state(repo, start_date=None, end_date=None, *, cutoff_time=None, timezo
         records = samples_as_of(repo, cutoff_time, canonical_types=("resting_heart_rate_bpm", "hrv_sdnn_ms", "sleep_stage"), **bounds)
         subjective = samples_as_of(repo, cutoff_time, "subjective_log", **bounds)
     else:
-        filters, args = "", []
-        if lookback:
-            filters += " AND local_date>=?"
-            args.append((lookback-timedelta(days=1)).isoformat())
-        if end:
-            filters += " AND local_date<=?"
-            args.append((end+timedelta(days=1)).isoformat())
-        records = [dict(r) for r in repo.rows("SELECT * FROM health_sample WHERE record_status='active' "
-                   "AND canonical_type IN ('resting_heart_rate_bpm','hrv_sdnn_ms','sleep_stage')"+filters, tuple(args))]
-        subjective = [dict(r) for r in repo.rows("SELECT * FROM subjective_log WHERE 1=1"+filters.replace("local_date", "day"), tuple(args))]
+        from healthzip.db.temporal_schema import current_source_rows
+
+        records = current_source_rows(repo, "health_sample",
+                                      canonical_types=("resting_heart_rate_bpm", "hrv_sdnn_ms", "sleep_stage"))
+        subjective = current_source_rows(repo, "subjective_log")
     days = defaultdict(dict)
     for row in records:
         d = _day(row.get("end_utc") or row.get("local_date"), timezone_name)

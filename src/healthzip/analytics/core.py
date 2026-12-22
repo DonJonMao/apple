@@ -10,6 +10,7 @@ from typing import Any, Optional
 from zoneinfo import ZoneInfo
 
 from healthzip.db.repository import Repository
+from healthzip.db.temporal_schema import current_source_rows
 from healthzip.quality.coverage import readiness
 
 ALGORITHM_VERSION = "0.2.0"
@@ -49,11 +50,10 @@ def evidence_card(
 def _values(repo: Repository, canonical: str, window_days: int = 30) -> list[dict[str, Any]]:
     end = date.today()
     start = end - timedelta(days=max(1, int(window_days)) - 1)
-    return [dict(r) for r in repo.rows(
-        "SELECT * FROM health_sample WHERE canonical_type=? AND normalized_value IS NOT NULL "
-        "AND record_status='active' AND local_date BETWEEN ? AND ? ORDER BY local_date,start_utc",
-        (canonical, start.isoformat(), end.isoformat()),
-    )]
+    rows = current_source_rows(repo, "health_sample", canonical_types=[canonical])
+    return sorted((r for r in rows if r.get("normalized_value") is not None
+                   and start.isoformat() <= (r.get("local_date") or "") <= end.isoformat()),
+                  key=lambda r: (r["local_date"], r["start_utc"] or ""))
 
 
 def heart_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
@@ -222,10 +222,9 @@ def weight_analysis(repo: Repository, window_days: int = 30) -> dict[str, Any]:
     by_day: dict[str, list[float]] = {}
     exclusions = []
     for table in ("health_sample", "body_measurement"):
-        query = f"SELECT * FROM {table} WHERE canonical_type='body_mass_kg' AND local_date BETWEEN ? AND ?"
-        if table == "health_sample":
-            query += " AND record_status='active'"
-        for row in repo.rows(query, (start.isoformat(), end.isoformat())):
+        for row in current_source_rows(repo, table, canonical_types=["body_mass_kg"]):
+            if not start.isoformat() <= (row.get("local_date") or "") <= end.isoformat():
+                continue
             sample = dict(row)
             # Original v1.3 local rows carried the unit in the canonical
             # raw_type itself. Do not infer a unit for unverified raw imports.
@@ -315,16 +314,16 @@ def nutrition_analysis(repo: Repository) -> dict[str, Any]:
             "dietary_fat_g": "fat_g",
         }
         by_day: dict[str, dict[str, Any]] = {}
-        for r in repo.rows(
-            "SELECT local_date,canonical_type,normalized_value FROM health_sample WHERE canonical_type IN ('dietary_energy_kcal','dietary_protein_g','dietary_carbohydrates_g','dietary_fat_g') AND normalized_value IS NOT NULL AND record_status='active' ORDER BY local_date"
-        ):
+        for r in current_source_rows(repo, "health_sample", canonical_types=list(mapping)):
+            if r["normalized_value"] is None:
+                continue
             item = by_day.setdefault(
                 r["local_date"],
                 {"day": r["local_date"], "log_status": "unknown", "source": "HealthKit"},
             )
             field = mapping[r["canonical_type"]]
             item[field] = (item.get(field) or 0) + float(r["normalized_value"])
-        rows = list(by_day.values())
+        rows = sorted(by_day.values(), key=lambda r: r["day"] or "")
     complete = [r for r in rows if r["log_status"] == "complete"]
     energy = sum(float(r.get("energy_kcal") or 0) for r in rows if r.get("energy_kcal") is not None)
     protein = sum(float(r.get("protein_g") or 0) for r in rows if r.get("protein_g") is not None)

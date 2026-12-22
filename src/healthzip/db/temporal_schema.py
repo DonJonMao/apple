@@ -2,9 +2,18 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
+from contextlib import nullcontext
+from datetime import datetime
+from time import perf_counter
 
-from .publication import _instant_microseconds, source_publication_time
+from .publication import (
+    _instant_microseconds,
+    ensure_publications_ready,
+    published_read,
+    source_publication_time,
+)
 
 EVENT_END_SQL = "julianday(COALESCE(json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at')))"
 EVENT_START_SQL = "julianday(COALESCE(json_extract(payload_json,'$.start_utc'),json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at')))"
@@ -15,41 +24,16 @@ QUERY_PROJECTION_VERSION = "4.5"
 
 def latest_visible_source(repo, table, cutoff_time, *, canonical_types=(), before=None, sources=()):
     """Recent confirmed observation, after resolving disputes and supersession."""
-    import json
-
-    if table not in {"health_sample", "body_measurement", "workout", "subjective_log"}:
+    if table not in _CURRENT_TABLES:
         raise ValueError("unsupported_source_table")
-    cutoff_us = _instant_microseconds(cutoff_time)
-    before = before or cutoff_time
-    if table == "workout":
-        # Resolve the whole set before filtering. A second provider may make
-        # even the most recent active source ineligible for the footer.
-        upper = min(cutoff_us + 1, _instant_microseconds(before))
-        candidates = (r for r in samples_as_of(repo, cutoff_time, table)
-                      if r.get("end_utc") and _instant_microseconds(r["end_utc"]) < upper
-                      and (not sources or r.get("source_name") in sources))
-        return max(candidates, key=lambda r: _instant_microseconds(r["end_utc"]), default=None)
-    event_text = "COALESCE(json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at'))"
-    visible = source_publication_time(repo.conn, "current")
-    newer = source_publication_time(repo.conn, "newer")
-    clauses = ["table_name=?", f"{EVENT_END_SQL}<=julianday(?)+0.001/86400",
-               f"healthzip_instant_us({event_text})<?", f"healthzip_instant_us({visible})<=?",
-               "COALESCE(json_extract(payload_json,'$.record_status'),'active')='active'",
-               f"""NOT EXISTS (SELECT 1 FROM source_revision AS newer
-                    WHERE newer.table_name=current.table_name AND newer.record_id=current.record_id
-                      AND newer.revision_id>current.revision_id
-                      AND healthzip_instant_us({newer})<=?)"""]
-    args = [table, before, _instant_microseconds(before), cutoff_us, cutoff_us]
-    if canonical_types:
-        clauses.append(CANONICAL_TYPE_SQL + " IN (" + ",".join("?" for _ in canonical_types) + ")")
-        args.extend(canonical_types)
-    if sources:
-        clauses.append("COALESCE(json_extract(payload_json,'$.source_name'),json_extract(payload_json,'$.source_bundle_id'),json_extract(payload_json,'$.source')) IN (" + ",".join("?" for _ in sources) + ")")
-        args.extend(sources)
-    index = TYPE_EVENT_INDEX if canonical_types else "source_revision_event_window"
-    rows = repo.rows(f"SELECT payload_json,{visible} AS available_at FROM source_revision AS current INDEXED BY " + index +
-                    " WHERE " + " AND ".join(clauses) + f" ORDER BY {EVENT_END_SQL} DESC LIMIT 1", args)
-    return {**json.loads(rows[0]["payload_json"]), "available_at": rows[0]["available_at"]} if rows else None
+    upper = min(_instant_microseconds(cutoff_time) + 1, _instant_microseconds(before or cutoff_time))
+
+    def eligible(row):
+        name = row.get("source_name") or row.get("source_bundle_id") or row.get("source")
+        return (not sources or name in sources) and _end(row) and _instant_microseconds(_end(row)) < upper
+
+    rows = samples_as_of(repo, cutoff_time, table, canonical_types=canonical_types)
+    return max(filter(eligible, rows), key=lambda r: _instant_microseconds(_end(r)), default=None)
 
 
 def _revision_triggers(conn, table, columns):
@@ -159,145 +143,154 @@ def _migrate_scoped_queries(conn):
     conn.execute("INSERT OR REPLACE INTO schema_meta(key,value) VALUES('temporal_query_projection',?)", (QUERY_PROJECTION_VERSION,))
 
 
-def _resolved_source(table, row):
-    # The ledger applies pending/rejected status before measurement selection.
-    # Apple weight UUIDs can name several explicitly approved measurements.
-    if table == "health_sample" and row.get("source_kind") == "apple_zip" and row.get("canonical_type") == "body_mass_kg":
-        row["resolved_measurement_id"] = row["id"]
-    return row
+_CURRENT_TABLES = {"health_sample", "workout", "subjective_log", "body_measurement"}
+_CHILDREN = {"workout_statistic", "workout_event"}
+
+
+def _when(value):
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("query_time_requires_timezone")
+    return parsed
+
+
+def _bounds(window_start, window_end):
+    if bool(window_start) != bool(window_end):
+        raise ValueError("query_window_requires_both_bounds")
+    if not window_start:
+        return None
+    start, end = _when(window_start), _when(window_end)
+    if start >= end:
+        raise ValueError("query_window_must_be_positive")
+    return start, end
+
+
+def _end(row):
+    return row.get("end_utc") or row.get("measured_at") or row.get("observed_at")
+
+
+def _supported(row, bounds):
+    if bounds is None:
+        return True
+    stamp = _end(row)
+    if not stamp:
+        return False
+    start, end = bounds
+    first, last = _when(row.get("start_utc") or stamp), _when(stamp)
+    # Keep both end-dated measurements and intervals overlapping the window.
+    # The metric owns the distinction between a completed event and duration.
+    return start <= last < end or (last > start and first < end)
+
+
+def _candidate_ids(table, window_start, window_end, types, raw):
+    clauses, args = ["table_name=?"], [table]
+    if types:
+        clauses.append(CANONICAL_TYPE_SQL + " IN (" + ",".join("?" for _ in types) + ")")
+        args.extend(types)
+    if window_start and (table != "workout" or raw):
+        # SQLite's coarse Julian days only nominate rows. A workout interval
+        # may be disputed by another provider or a version on a different day.
+        clauses.extend((f"{EVENT_END_SQL}>=julianday(?)-0.001/86400",
+                        f"{EVENT_START_SQL}<=julianday(?)+0.001/86400"))
+        args.extend((window_start, window_end))
+    index = f" INDEXED BY {TYPE_EVENT_INDEX}" if types else ""
+    candidates = "FROM source_revision" + index + " WHERE " + " AND ".join(clauses)
+    if not window_start or table != "health_sample" or raw:
+        return "SELECT DISTINCT record_id " + candidates, args
+    # A different physical row can carry a correction or a tombstone outside
+    # the period. Expand only types with an identified candidate. Membership
+    # in this superset grants no authority to merge, suppress or select a row.
+    identified = """(json_extract(payload_json,'$.source_record_id') IS NOT NULL
+                   OR instr(payload_json,'HKMetadataKeySyncIdentifier')>0)"""
+    return f"""WITH seed AS (
+        SELECT record_id, CASE WHEN {identified} THEN {CANONICAL_TYPE_SQL} END AS linked_type
+        {candidates})
+        SELECT record_id FROM seed UNION
+        SELECT record_id FROM source_revision INDEXED BY {TYPE_EVENT_INDEX}
+        WHERE table_name='health_sample' AND {CANONICAL_TYPE_SQL} IN
+            (SELECT linked_type FROM seed WHERE linked_type IS NOT NULL) AND {identified}""", args
+
+
+def _select(repo, table, rows, bounds, types, *, excluded=None, include_pending=False,
+            include_deleted=False, cutoff_time=None):
+    if not include_deleted:
+        if table == "health_sample":
+            from .sample_identity import select_samples
+
+            rejected = [] if excluded is not None else None
+            rows = select_samples(repo.conn, rows, excluded=rejected, include_pending=include_pending)
+            if rejected is not None:
+                excluded.extend(row for row in rejected if _supported(row, bounds)
+                                and (not types or row.get("canonical_type") in types))
+        elif table == "workout":
+            from .apple_intervals import visible_intervals
+
+            rows = visible_intervals(rows, repo.conn, include_pending=include_pending)
+        elif table in _CHILDREN and rows:
+            from .apple_history import visible_children
+
+            parents = samples_as_of(repo, cutoff_time, "workout")
+            rows = visible_children(table, rows, parents)
+        else:
+            rows = [r for r in rows if r.get("record_status", "active") == "active"]
+    return [r for r in rows if (not types or r.get("canonical_type") in types) and _supported(r, bounds)]
 
 
 def samples_as_of(repo, cutoff_time: str, table: str = "health_sample", *,
                   window_start=None, window_end=None, canonical_types=None, timings=None,
-                  include_deleted=False, include_revision_ids=False, include_pending=False) -> list[dict]:
-    """Read latest visible revisions of window candidates, then filter support.
-
-    Candidate IDs may be found by any revision's support, but all their visible
-    revisions are resolved before event filtering. A newer out-of-window version
-    or tombstone therefore cannot resurrect an older in-window value. SQLite's
-    coarse Julian index only narrows candidates; exact microseconds are checked
-    after revision selection, including availability at the cutoff.
-    """
-    import json
-    from datetime import datetime
-    from time import perf_counter
-
-    def when(value):
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if parsed.tzinfo is None:
-            raise ValueError("query_time_requires_timezone")
-        return parsed
-
-    if table not in {"health_sample", "workout", "subjective_log", "body_measurement",
-                     "workout_statistic", "workout_event", "activity_summary", "nutrition_day", "cycle_event"}:
+                  include_deleted=False, include_revision_ids=False, include_pending=False,
+                  excluded=None) -> list[dict]:
+    """Resolve published physical revisions, then identities, then exact support."""
+    if table not in _CURRENT_TABLES | _CHILDREN | {"activity_summary", "nutrition_day", "cycle_event"}:
         raise ValueError("unsupported_source_table")
-    cutoff = when(cutoff_time)
-    if bool(window_start) != bool(window_end):
-        raise ValueError("query_window_requires_both_bounds")
-    start, end = (when(window_start), when(window_end)) if window_start else (None, None)
-    if start is not None and start >= end:
-        raise ValueError("query_window_must_be_positive")
-    clauses = ["table_name=?"]
-    args = [table]
-    check_intervals = table == "workout" and not include_deleted
-    check_children = table in ("workout_statistic", "workout_event") and not include_deleted
-    if start is not None:
-        # 1 ms padding compensates only SQLite date-index precision, never a
-        # physiological tolerance or a relaxation of the actual half-open window.
-        clauses.extend((f"{EVENT_END_SQL}>=julianday(?)-0.001/86400",
-                        f"{EVENT_START_SQL}<=julianday(?)+0.001/86400"))
-        args.extend((window_start, window_end))
-    if canonical_types:
-        clauses.append("json_extract(payload_json,'$.canonical_type') IN (" + ",".join("?" for _ in canonical_types) + ")")
-        args.extend(canonical_types)
-    # The type index narrows *candidate identities*, never the latest-version
-    # resolution below. Newer tombstones/date/type corrections still win.
-    index = " INDEXED BY source_revision_type_window" if canonical_types else ""
-    candidate = "SELECT DISTINCT record_id FROM source_revision" + index + " WHERE " + " AND ".join(clauses)
-    if check_intervals and start is not None:
-        from .apple_intervals import IntervalIndex
-
-        # Current aliases nominate only IDs. Resolve exclusively from published
-        # payloads below, before applying the display window.
-        aliases = IntervalIndex(repo.conn).by_source
-        peers = [uid for group in set(aliases.values()) if len(group.ids) > 1 for uid in group.ids]
-        if peers:
-            candidate += " UNION SELECT value FROM json_each(?)"
-            args.append(json.dumps(peers))
-    query_started = perf_counter()
-    visible = source_publication_time(repo.conn)
-    rows = repo.rows(f"SELECT revision_id,record_id,{visible} AS available_at,payload_json,temporal_provenance FROM source_revision "
-                     "WHERE table_name=? AND record_id IN (" + candidate + ") "
-                     "AND julianday(available_at)<=julianday(?)+0.001/86400 ORDER BY record_id,revision_id DESC",
-                     (table, *args, cutoff_time))
-    query_finished = perf_counter()
-    output = []
-    in_window = set()
-    seen = set()
-    for row in rows:
-        if row["available_at"] is None or when(row["available_at"]) > cutoff or row["record_id"] in seen:
-            continue
-        seen.add(row["record_id"])
-        payload = json.loads(row["payload_json"])
-        if (not (include_deleted or check_intervals) and payload.get("record_status", "active") != "active"
-                and not (check_children and payload.get("record_status") in ("pending_review", "superseded"))):
-            continue
-        if canonical_types and payload.get("canonical_type") not in canonical_types:
-            continue
-        if start is not None:
-            event_end = payload.get("end_utc") or payload.get("measured_at") or payload.get("observed_at")
-            event_start = payload.get("start_utc") or event_end
-            if not event_end:
+    cutoff = _when(cutoff_time)
+    bounds = _bounds(window_start, window_end)
+    candidate, args = _candidate_ids(table, window_start, window_end, canonical_types, include_deleted)
+    started = perf_counter()
+    with nullcontext() if repo.conn.in_transaction else published_read(repo):
+        visible = source_publication_time(repo.conn)
+        rows = repo.rows(f"""SELECT revision_id,record_id,{visible} AS available_at,
+                       payload_json,temporal_provenance FROM source_revision
+                       WHERE table_name=? AND record_id IN ({candidate})
+                       AND julianday(available_at)<=julianday(?)+0.001/86400
+                       ORDER BY record_id,revision_id DESC""", (table, *args, cutoff_time))
+        queried = perf_counter()
+        latest = {}
+        for row in rows:
+            uid = row["record_id"]
+            if uid in latest or row["available_at"] is None or _when(row["available_at"]) > cutoff:
                 continue
-            first, last = when(event_start), when(event_end)
-            if start <= last < end or (last > start and first < end):
-                in_window.add(payload["id"])
-            elif not check_intervals:
-                continue
-        payload["available_at"] = row["available_at"]
-        payload["temporal_provenance"] = row["temporal_provenance"]
-        if include_revision_ids:
-            payload["source_revision_id"] = row["revision_id"]
-        output.append(_resolved_source(table, payload))
+            payload = json.loads(row["payload_json"])
+            payload["available_at"] = row["available_at"]
+            payload["temporal_provenance"] = row["temporal_provenance"]
+            if include_revision_ids or table == "health_sample":
+                payload["source_revision_id"] = row["revision_id"]
+            latest[uid] = payload
+        selected = _select(repo, table, list(latest.values()), bounds, canonical_types,
+                           excluded=excluded, include_pending=include_pending,
+                           include_deleted=include_deleted, cutoff_time=cutoff_time)
     if timings is not None:
-        timings["sqlite_query_ms"] = timings.get("sqlite_query_ms", 0) + (query_finished - query_started) * 1000
-        timings["revision_decode_ms"] = timings.get("revision_decode_ms", 0) + (perf_counter() - query_finished) * 1000
+        timings["sqlite_query_ms"] = timings.get("sqlite_query_ms", 0) + (queried - started) * 1000
+        timings["revision_decode_ms"] = timings.get("revision_decode_ms", 0) + (perf_counter() - queried) * 1000
         timings["candidate_revision_rows"] = timings.get("candidate_revision_rows", 0) + len(rows)
-    if check_intervals:
-        from .apple_intervals import visible_intervals
-        members = visible_intervals(output, repo.conn, include_pending=include_pending)
-        return [r for r in members if start is None or r["id"] in in_window]
-    if check_children and output:
-        from .apple_history import visible_children
-
-        parents = samples_as_of(repo, cutoff_time, "workout")
-        return list(visible_children(table, output, parents))
-    return output
+    return selected
 
 
-def current_source_rows(repo, table, *, window_start=None, window_end=None, canonical_types=None):
-    """Explicit retrospective view of current facts, with the same window plan."""
-    fields = {"health_sample": ("start_utc", "end_utc"), "workout": ("start_utc", "end_utc"),
-              "body_measurement": ("measured_at", "measured_at"), "subjective_log": ("observed_at", "observed_at")}
-    if table not in fields:
+def current_source_rows(repo, table, *, window_start=None, window_end=None, canonical_types=None,
+                        excluded=None):
+    """Today's confirmed rows, including legacy facts without historical visibility."""
+    if table not in _CURRENT_TABLES:
         raise ValueError("unsupported_source_table")
-    start_field, end_field = fields[table]
-    clauses, args = [], []
-    if window_start and window_end:
-        clauses += [f"julianday({end_field})>=julianday(?)-0.001/86400",
-                    f"julianday(COALESCE({start_field},{end_field}))<=julianday(?)+0.001/86400"]
-        args.extend((window_start, window_end))
+    bounds = _bounds(window_start, window_end)
+    columns, where, args = "*", "", []
+    if table == "health_sample":
+        columns += """,(SELECT max(revision_id) FROM source_revision
+            WHERE table_name='health_sample' AND record_id=health_sample.id) AS source_revision_id"""
     if canonical_types:
-        clauses.append("canonical_type IN (" + ",".join("?" for _ in canonical_types) + ")")
+        where = " WHERE canonical_type IN (" + ",".join("?" for _ in canonical_types) + ")"
         args.extend(canonical_types)
-    where = " WHERE " + " AND ".join(clauses) if clauses else ""
-    if table == "workout":
-        from .apple_intervals import visible_intervals
-
-        rows = [dict(r) for r in repo.rows("SELECT * FROM workout ORDER BY id")]
-        selected = visible_intervals(rows, repo.conn)
-        if not where:
-            return selected
-        ids = {r[0] for r in repo.rows("SELECT id FROM workout" + where, tuple(args))}
-        return [r for r in selected if r["id"] in ids]
-    return [_resolved_source(table, dict(r)) for r in repo.rows(f"SELECT * FROM {table}" + where, tuple(args))]
+    with nullcontext() if repo.conn.in_transaction else published_read(repo):
+        ensure_publications_ready(repo.conn, include_unsealed=True)
+        rows = [dict(r, retrospective=True) for r in repo.rows(
+            f"SELECT {columns} FROM {table}{where} ORDER BY id", tuple(args))]
+        return _select(repo, table, rows, bounds, canonical_types, excluded=excluded)
