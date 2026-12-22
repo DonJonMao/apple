@@ -11,6 +11,8 @@ from healthzip.analysis_settings import baseline_length, explicit_selections
 from healthzip.db.temporal_schema import current_source_rows, samples_as_of
 from healthzip.training.service import TrainingService
 
+from .observations import for_repository, pending_records, source_records
+
 
 def _outcome(recommendation, latest, records, *, cutoff_time=None):
     """Evaluate exactly the frozen task; matching repetitions alone is insufficient."""
@@ -128,26 +130,14 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
         _share_report_readonly=True, _replay_only=True) if include_training else []
     records = []
     source_counts = {}
+    excluded = []
     for table in (("health_sample", "body_measurement", "subjective_log") if include_sources else ()):
-        rows = (current_source_rows(repo, table, window_start=window_start, window_end=window_end,
+        rows = (current_source_rows(repo, table, excluded=excluded, window_start=window_start, window_end=window_end,
                                     canonical_types=canonical_types if table == "health_sample" else None)
-                if retrospective else samples_as_of(repo, cutoff_time, table, window_start=window_start,
+                if retrospective else samples_as_of(repo, cutoff_time, table, excluded=excluded, window_start=window_start,
                     window_end=window_end, canonical_types=canonical_types if table == "health_sample" else None))
         source_counts[table] = len(rows)
-        for row in rows:
-            if row.get("record_status", "active") != "active":
-                continue
-            row.update(record_kind=table, raw_id=row["id"], id=f"{table}:{row['id']}")
-            # CSV body measurements preserve an explicit source column. It is
-            # provenance, not an inferred scale or measurement protocol.
-            row["source_name"] = row.get("source_name") or row.get("source_bundle_id") or row.get("source")
-            if source_filter and table != "subjective_log" and row["source_name"] not in source_filter:
-                continue
-            row["event_end"] = row.get("end_utc") or row.get("measured_at") or row.get("observed_at")
-            row["event_start"] = row.get("start_utc") or row["event_end"]
-            if retrospective:
-                row["temporal_provenance"] = row.get("temporal_provenance") or "retrospective_snapshot"
-            records.append(row)
+        records.extend(source_records(rows, table, source_filter))
     sets = (service.history_as_of(cutoff_time=training_cutoff, include_incomplete=True, _events=events)
             if include_training else [])
     legacy = service.legacy_records() if include_training else []
@@ -225,7 +215,8 @@ def snapshot(repo, cutoff_time: str, *, retrospective=False, window_start=None, 
         latest = recommendation["feedback"][-1] if recommendation["feedback"] else {}
         outcomes.append(_outcome(recommendation, latest, records, cutoff_time=cutoff_time))
     from healthzip.science.semantics import flatten_record
-    return records, {"sessions": sessions, "recommendation_outcomes": outcomes, "data_version": service.data_version(),
+    return records, {"sample_exclusions": pending_records(excluded, source_filter),
+                     "sessions": sessions, "recommendation_outcomes": outcomes, "data_version": service.data_version(),
                      "reference_inventory": [flatten_record(r) for r in records if r.get("record_kind") == "strength_set"],
                      "query_plan": {"window_start": window_start, "window_end": window_end,
                                     "canonical_types": canonical_types, "source_rows_returned": source_counts,
@@ -360,6 +351,7 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
     strength_inputs = iter(normalized_strength)
     normalized = [next(strength_inputs) if r.get("record_kind") == "strength_set" else flatten_record(r)
                   for r in records]
+    normalized.extend(inherited["sample_exclusions"])
     visible, excluded = select_as_of(normalized_strength, window, retrospective=merged["retrospective"])
     if _strength_window is not None:
         # This call's compatibility views consume the same revision-resolved
@@ -435,7 +427,6 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
         if selected_task:
             for metric_id in ("STR-30", "PRED-B0"):
                 selected_task["metrics"][metric_id] = metrics[metric_id]
-    from healthzip.analytics.observations import for_repository
     observations = for_repository(repo, cutoff_time=cutoff.isoformat(), window_start=start.isoformat(),
         window_end=end.isoformat(), timezone_name=timezone_name, retrospective=retrospective,
         source_filter=context.get("source_filter", ()))

@@ -29,6 +29,7 @@ from healthzip.science.state import (
 from healthzip.temporal import nights_from_facts
 
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
+from .observations import pending_records, source_records
 from .v13 import metric_card
 
 SCOPE_VERSION = "body-workspace-scope-v3.4.0"
@@ -126,26 +127,21 @@ def latest_observation_dates(repo, timezone_name="Asia/Shanghai", *, cutoff_time
         return output
 
     return cached(repo, "latest-observation-dates-1", {"timezone": timezone_name,
-        "cutoff": cutoff.isoformat() if cutoff_time else cutoff.astimezone(zone).date().isoformat()},
-        compute, dependencies=dependencies, max_age_seconds=None if cutoff_time else WORKSPACE_CACHE_SECONDS)
+        "cutoff": cutoff.isoformat()}, compute, dependencies=dependencies)
 
 
 def _body_snapshot(repo, cutoff, start, canonical_types, *, source_filter=None, timings=None, visible_at=None):
-    records, counts = [], {}
+    records, counts, pending = [], {}, []
     tables = ["health_sample"] + (["body_measurement"] if "body_mass_kg" in canonical_types else [])
     for table in tables:
         selected = _cached_source_rows(repo, table, canonical_types, start, cutoff, timings, visible_at=visible_at)
+        if table == "health_sample":
+            pending.extend(dict(r, reason=r["count_exclusion_reason"]) for r in selected if r.get("count_exclusion_reason"))
+            selected = [r for r in selected if not r.get("count_exclusion_reason")]
         counts[table] = len(selected)
-        for original in selected:
-            row = dict(original)
-            row.update(record_kind=table, raw_id=row["id"], id=f"{table}:{row['id']}")
-            row["source_name"] = row.get("source_name") or row.get("source_bundle_id") or row.get("source")
-            if source_filter and row["source_name"] not in source_filter:
-                continue
-            row["event_end"] = row.get("end_utc") or row.get("measured_at")
-            row["event_start"] = row.get("start_utc") or row["event_end"]
-            records.append(row)
+        records.extend(source_records(selected, table, source_filter))
     return records, {"source_rows_returned": counts, "training_events_returned": 0,
+                     "sample_exclusions": pending_records(pending, source_filter),
                      "window_start": start.isoformat(), "window_end": cutoff.isoformat(),
                      "canonical_types": list(canonical_types),
                      "revision_policy": "latest_visible_before_type_and_support_filter"}
@@ -163,7 +159,7 @@ def _cached_source_rows(repo, table, canonical_types, start, cutoff, timings=Non
         return []
     visible_at = (visible_at or cutoff).isoformat()
     if "heart_rate_bpm" in canonical_types or "vo2_max_ml_kg_min" in canonical_types:
-        return samples_as_of(repo, visible_at, table, window_start=start.isoformat(),
+        return samples_as_of(repo, visible_at, table, include_pending=True, window_start=start.isoformat(),
             window_end=cutoff.isoformat(), canonical_types=list(canonical_types), timings=timings)
     cursor = start.astimezone(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     dependencies = [(table, kind) for kind in canonical_types]
@@ -175,7 +171,7 @@ def _cached_source_rows(repo, table, canonical_types, start, cutoff, timings=Non
         bounds = {"start": cursor.isoformat(), "end": end.isoformat(),
                   "cutoff": visible_at, "table": table, "types": sorted(canonical_types)}
         def query(bounds=bounds):
-            return samples_as_of(repo, bounds["cutoff"], table,
+            return samples_as_of(repo, bounds["cutoff"], table, include_pending=True,
                 window_start=bounds["start"], window_end=bounds["end"],
                 canonical_types=list(canonical_types))
         for row in cached(repo, "source-month-1", bounds, query, dependencies=dependencies,
@@ -394,13 +390,13 @@ def analyze_workspace(repo, workspace, window_days=30, timezone_name="Asia/Shang
             if workspace in {"心率", "心率 / HRV"} and start < cutoff:
                 subjective = samples_as_of(repo, visible_at.isoformat(), "subjective_log",
                     window_start=start.isoformat(), window_end=cutoff.isoformat())
-                for row in subjective:
-                    records.append({**row, "record_kind": "subjective_log", "id": f"subjective_log:{row['id']}",
-                        "event_start": row.get("observed_at"), "event_end": row.get("observed_at")})
+                records.extend(source_records(subjective, "subjective_log"))
+            records.extend(plan["sample_exclusions"])
             recent_sleep = records
             if workspace == "睡眠" and visible_at > cutoff and start < cutoff:
-                recent_sleep, _ = _body_snapshot(repo, visible_at, visible_at - timedelta(hours=24),
+                recent_sleep, recent_plan = _body_snapshot(repo, visible_at, visible_at - timedelta(hours=24),
                     scientific_types, source_filter=source_filter, timings=timings)
+                recent_sleep.extend(recent_plan["sample_exclusions"])
             metrics = {identity: evaluate(identity, recent_sleep if identity == "STATE-SLEEP-24H" else records,
                        cutoff_time=visible_at.isoformat(),
                        window_start=start.isoformat(), window_end=cutoff.isoformat(), context=context)

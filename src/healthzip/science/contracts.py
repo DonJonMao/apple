@@ -134,10 +134,21 @@ def select_as_of(records: list[dict], window: Window, *, retrospective: bool = F
         row = dict(original)
         key = str(row.get("record_id", row.get("id", position)))
         row["_source_id"] = key
+        if row.get("record_kind") == "health_sample" and row.get("count_exclusion_reason"):
+            # Project a selector decision to this metric's own period only.
+            start, end = instant(row["event_start"]), instant(row["event_end"])
+            inside = (end > window_start and start < window_end) if overlap else window_start <= end < window_end
+            if inside and end <= cutoff:
+                exclusions.append({"id": key, "reason": row["count_exclusion_reason"], **source_evidence(row)})
+            continue
         available = row.get("available_at") or row.get("ingested_at")
         known_at = None
         try:
-            if available is None:
+            if retrospective and row.get("retrospective"):
+                # The repository already chose the current published revision.
+                # Keep its real visibility time and still enforce the event cutoff.
+                row["_retrospective_snapshot"] = True
+            elif available is None:
                 if not retrospective:
                     exclusions.append({"id": key, "reason": "available_at_unknown"})
                     continue
@@ -155,11 +166,16 @@ def select_as_of(records: list[dict], window: Window, *, retrospective: bool = F
     # an ID. Raw revisions still use their original source identifier.
     latest: dict[tuple, dict] = {}
     for row, known_at in eligible:
-        logical = (row.get("source_kind"), row.get("source_name"),
-                   ("measurement", row["resolved_measurement_id"]) if "resolved_measurement_id" in row else
-                   row.get("source_record_id") or row.get("original_uuid") or row["_source_id"])
         rank = (known_at.isoformat() if known_at is not None else "",
                 str(row.get("revision_id", "")), row["_source_id"])
+        if "resolved_measurement_id" in row:
+            # Repository measurements have already passed version, deletion,
+            # mirror and review resolution. A provider UUID can span devices.
+            row["_revision_rank"] = rank
+            latest[("resolved", row["_source_id"])] = row
+            continue
+        logical = (row.get("source_kind"), row.get("source_name"),
+                   row.get("source_record_id") or row.get("original_uuid") or row["_source_id"])
         previous = latest.get(logical)
         if previous is None or rank > previous["_revision_rank"]:
             if previous is not None:
@@ -208,6 +224,23 @@ def select_as_of(records: list[dict], window: Window, *, retrospective: bool = F
         else:
             exclusions.append({"id": row["_source_id"], "reason": "outside_window"})
     return sorted(selected, key=lambda row: row["_event_end"]), exclusions
+
+
+def source_payload(row):
+    """Preserve the signed source shape. New selection references live beside it."""
+    payload = dict(row)
+    for key in ("sample_evidence", "source_revision_id", "retrospective"):
+        payload.pop(key, None)
+    # Apple weight decisions already had this identity before shared selection.
+    if row.get("canonical_type") != "body_mass_kg" or row.get("source_kind") != "apple_zip":
+        payload.pop("resolved_measurement_id", None)
+    return payload
+
+
+def source_evidence(row):
+    """Carry ledger references in local observation details without adding votes."""
+    return {key: row[key] for key in ("source_revision_id", "import_batch_id", "sample_evidence")
+            if key in row}
 
 
 def result(metric_id: str, window: Window, value: Any = None, *, unit: Optional[str] = None,

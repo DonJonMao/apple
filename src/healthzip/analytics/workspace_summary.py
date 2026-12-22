@@ -26,6 +26,7 @@ from healthzip.science.strength import completed_work_parent_groups
 from healthzip.training.service import TrainingService
 
 from .cache import WORKSPACE_CACHE_SECONDS, cached, revision_identity
+from .observations import pending_records, source_records
 from .workouts import (
     _nonnegative,
     _recorded_energy,
@@ -77,18 +78,6 @@ def _calendar(cutoff, zone):
     midnight = local.replace(hour=0, minute=0, second=0, microsecond=0)
     return [("week", "本周", midnight - timedelta(days=local.weekday())),
             ("month", "本月", midnight.replace(day=1))]
-
-
-def _adapt(rows, table):
-    output = []
-    for original in rows:
-        row = dict(original)
-        row.update(record_kind=table, raw_id=row["id"], id=f"{table}:{row['id']}")
-        row["source_name"] = row.get("source_name") or row.get("source_bundle_id") or row.get("source")
-        row["event_end"] = row.get("end_utc") or row.get("measured_at") or row.get("observed_at")
-        row["event_start"] = row.get("start_utc") or row["event_end"]
-        output.append(row)
-    return output
 
 
 def _numeric_fact(label, items, unit, key, metric, *, value_key="value", id_key="source_ids", source_label):
@@ -316,24 +305,25 @@ def _compute(repo, service, domains, cutoff, zone, selected_period=None):
                         previous_start, previous_end.astimezone(timezone.utc)))
     earliest = min(instant(item[2]) for item in periods)
     types = sorted({canonical for domain in domains for canonical in _TYPES.get(domain, ())})
-    records, source_counts = [], {}
+    records, source_counts, excluded = [], {}, []
     if types and earliest < cutoff:
         for table in ("health_sample", "body_measurement"):
             if table == "body_measurement" and not {"body", "weight"}.intersection(domains):
                 continue
             selected = samples_as_of(repo, cutoff.isoformat(), table, window_start=earliest.isoformat(),
-                window_end=cutoff.isoformat(), include_revision_ids=True,
+                window_end=cutoff.isoformat(), include_revision_ids=True, excluded=excluded,
                 canonical_types=types if table == "health_sample" else ["body_mass_kg"])
-            records.extend(_adapt(selected, table))
+            records.extend(source_records(selected, table))
             source_counts[table] = len(selected)
     workouts = []
     if "workout" in domains and earliest < cutoff:
-        workouts = _adapt(workout_revisions_as_of(repo, cutoff_time=cutoff.isoformat(),
+        workouts = source_records(workout_revisions_as_of(repo, cutoff_time=cutoff.isoformat(),
                           window_start=earliest.isoformat(), window_end=cutoff.isoformat()), "workout")
     strength = service.history_summary_as_of(cutoff_time=cutoff.isoformat(), window_start=earliest.isoformat(),
                window_end=cutoff.isoformat()) if "strength" in domains and earliest < cutoff else []
     labels = _source_labels(records + workouts)
     revisions = {row["id"]: row["source_revision_id"] for row in records + workouts}
+    records.extend(pending_records(excluded))
     output = []
     for period, label, local_start, selected_end in periods:
         start = instant(local_start)

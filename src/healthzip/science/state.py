@@ -13,7 +13,16 @@ from healthzip.analysis_settings import DEFAULT_BASELINE_DAYS
 from healthzip.normalize import parse_apple_datetime, quantity_value
 from healthzip.training.semantics import SESSION_SCALES
 
-from .contracts import Window, canonical_hash, finite, instant, result, select_as_of
+from .contracts import (
+    Window,
+    canonical_hash,
+    finite,
+    instant,
+    result,
+    select_as_of,
+    source_evidence,
+    source_payload,
+)
 
 ASLEEP = {"asleep", "asleepunspecified", "asleepcore", "asleepdeep", "asleeprem", "core", "deep", "rem"}
 
@@ -288,7 +297,7 @@ def observed_sleep_episodes(rows, window):
                 "source_record_ids": ids, "n": len(entries),
                 "source_revisions": [{"record_ref": row.get("_source_id", row.get("id")),
                     "source_record_id": row.get("source_record_id"), "available_at": row.get("available_at"),
-                    "revision_sha256": canonical_hash(row)} for _, _, row in entries],
+                    "revision_sha256": canonical_hash(source_payload(row)), **source_evidence(row)} for _, _, row in entries],
                 "available_at": max((row.get("available_at") or row.get("ingested_at") for _, _, row in entries
                                      if row.get("available_at") or row.get("ingested_at")), default=None, key=instant)})
     for episode in episodes:
@@ -352,11 +361,12 @@ def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
     for key, days in streams.items():
         points = []
         for day, items in sorted(days.items()):
-            if canonical == "body_mass_kg":
-                items.sort(key=lambda item: (
-                    instant(item[1].get("_event_end") or item[1].get("event_end") or item[1]["end_utc"]),
-                    item[0], str(item[1].get("id")),
-                ))
+            # A daily point's final observation is its latest event, even
+            # when a later import supplies earlier measurements.
+            items.sort(key=lambda item: (
+                instant(item[1].get("_event_end") or item[1].get("event_end") or item[1]["end_utc"]),
+                (item[0], str(item[1].get("id"))) if canonical == "body_mass_kg" else (),
+            ))
             primary = [(v, r) for v, r in items if r.get("is_primary") is True]
             # SDNN always describes a typical recorded sample that day. A primary
             # flag cannot give one opportunistic sample extra statistical weight.
@@ -380,7 +390,7 @@ def daily_values(rows: list[dict], canonical: str, zone_name: str) -> dict:
                     "end_offset_minutes": parse_apple_datetime(original_end)[2] if original_end else None,
                     "analysis_timezone": zone_name,
                     "available_at": row.get("available_at"), "conditions": row["_conditions"],
-                    **({"source_revision_id": row.get("source_revision_id")} if canonical == "body_mass_kg" else {})})
+                    **source_evidence(row)})
             points.append({"date": day, "value": value, "n": len(items),
                 "source_ids": [r.get("_source_id", r.get("id")) for _, r in items], "protocol": list(key),
                 "statistic_kind": "median" if hrv or len(primary) != 1 else "explicit_primary_record",

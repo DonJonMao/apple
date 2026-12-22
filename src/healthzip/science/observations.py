@@ -6,7 +6,7 @@ from copy import deepcopy
 
 from healthzip.normalize import quantity_value
 
-from .contracts import Window, result, select_as_of
+from .contracts import Window, result, select_as_of, source_evidence
 from .state import stream_key
 
 REGISTRY_VERSION = 'source-observations-1.5.0'
@@ -41,7 +41,7 @@ def evaluate(metric_id, records, *, cutoff_time, window_start, window_end, conte
     selected, excluded = select_as_of(candidates, window, retrospective=context.get('retrospective', False))
     streams, valid = defaultdict(list), []
     for row in selected:
-        item = {'source_record_id': row['_source_id'], 'observed_at': row['_event_end'],
+        item = {**source_evidence(row), 'source_record_id': row['_source_id'], 'observed_at': row['_event_end'],
             'available_at': row.get('available_at') or row.get('ingested_at'),
             'original_start': row.get('event_start') or row.get('start_utc'),
             'original_end': row.get('event_end') or row.get('end_utc')}

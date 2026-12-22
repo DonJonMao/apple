@@ -16,6 +16,7 @@ from healthzip.analytics.body_metrics import (
     _points,
     _rows,
     bind_recorded_sleep_intervals,
+    excluded_samples,
     recorded_sleep_condition,
     workout_heart_rows,
 )
@@ -32,7 +33,7 @@ from healthzip.analytics.training_progress import (
 )
 from healthzip.db.publication import training_visibility
 from healthzip.science.body_catalog import METRIC_CATALOG
-from healthzip.science.contracts import Window, canonical_hash, instant
+from healthzip.science.contracts import Window, canonical_hash, instant, source_payload
 from healthzip.science.state import local_date_domain, observed_sleep_episodes
 from healthzip.training.service import TrainingService
 
@@ -198,13 +199,14 @@ def _build_multi_period(repo, current, *, period, display_count=None, knowledge_
             history_start = min(history_start, instant(earliest[0]).astimezone(
                 ZoneInfo(current["timezone"])).replace(hour=0, minute=0, second=0, microsecond=0))
     sources = current.get("source_filter") or current.get("selection_context", {}).get("source_filter") or ()
-    rows = []
+    rows, pending = [], []
     for table in ("health_sample", "body_measurement"):
         rows.extend(_rows(repo, table, tuple(METRIC_CATALOG), start - timedelta(days=2), end, cutoff, sources,
-                          include_revision_ids=True))
+                          include_revision_ids=True, excluded=pending))
     workouts = (_rows(repo, "workout", None, start - timedelta(days=2), end, cutoff, ())
         if any(r.get("canonical_type") == "heart_rate_bpm" for r in rows) else [])
     body, episodes, exclusions = body_facts(rows, windows, cutoff, workouts=workouts)
+    exclusions.extend(excluded_samples(pending, sources, start, end))
     service = TrainingService(repo)
     # These request-local event snapshots are consumed read-only. History makes
     # independent row headers; the source scope ends before the report escapes.
@@ -313,7 +315,8 @@ def _build_multi_period(repo, current, *, period, display_count=None, knowledge_
             "excluded_body_records": exclusions, "conflicted_set_refs": [r["set_uuid"] for r in history if r.get("conflicted")]},
         "raw_training_records": [{k: v for k, v in row.items() if k not in {
             "source_training_event_id", "source_training_event_at"}} for row in history],
-        "raw_body_records": [{key: value for key, value in row.items() if key != "source_revision_id"} for row in rows],
+        "raw_body_records": [source_payload(row) for row in rows],
+        "body_sample_evidence": {row["id"]: row["sample_evidence"] for row in rows if row.get("sample_evidence")},
         "body_source_revisions": {str(row["id"]): row["source_revision_id"] for row in (*rows, *subjective)
                                   if row.get("source_revision_id") is not None},
         "raw_subjective_records": [{key: value for key, value in row.items()

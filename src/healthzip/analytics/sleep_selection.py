@@ -4,8 +4,13 @@ from datetime import date
 from zoneinfo import ZoneInfo
 
 from healthzip.science import evaluate
-from healthzip.science.contracts import canonical_hash, instant, select_as_of
-from healthzip.science.state import ASLEEP, local_date_domain, stage, stream_key
+from healthzip.science.contracts import canonical_hash, instant, select_as_of, source_payload
+from healthzip.science.state import (
+    ASLEEP,
+    local_date_domain,
+    stage,
+    stream_key,
+)
 
 VERSION = "user-declared-sleep-selection-1.4.0"
 METRICS = ("STATE-SLEEP-MAIN", "STATE-SLEEP-24H", "STATE-SLEEP-COVERAGE", "STATE-SLEEP-STAGE", "STATE-SLEEP-TIMING")
@@ -30,7 +35,7 @@ def sleep_options(records, window):
             "source_name": key[0], "device": key[1], "protocol_id": key[2], "source_version": key[3], "observations": []})
         group["observations"].append({"record_id": row["_source_id"], "stage": stage(row),
             "start": row.get("event_start") or row.get("start_utc"), "end": row["_event_end"],
-            "available_at": row.get("available_at"), "revision_sha256": canonical_hash(row)})
+            "available_at": row.get("available_at"), "revision_sha256": canonical_hash(source_payload(row))})
     return {"adapter_version": VERSION, "streams": [group for group in groups.values()
             if any(item["stage"] in ASLEEP for item in group["observations"])], "timezone": window.timezone}
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 from collections import defaultdict
-from datetime import timedelta
+from datetime import time, timedelta
 from statistics import median
 from zoneinfo import ZoneInfo
 
@@ -13,7 +13,7 @@ from healthzip.db.temporal_schema import samples_as_of
 from healthzip.normalize import STAND_HOUR_VALUES, quantity_value
 from healthzip.science.body_catalog import METRIC_CATALOG
 from healthzip.science.calendar_trend import fit_daily
-from healthzip.science.contracts import Window, canonical_hash, instant, result
+from healthzip.science.contracts import Window, canonical_hash, instant, result, source_evidence
 from healthzip.science.sleep_regularity import sleep_regularity
 from healthzip.science.state import (
     comparison_windows,
@@ -26,6 +26,7 @@ from healthzip.science.state import (
 
 from .alternate_observations import alternate_dependencies, alternate_rows
 from .cache import cached
+from .observations import pending_records, source_records
 
 VERSION = "typed-body-facts-1.7"
 NIGHT_SAMPLE_METRICS = frozenset({
@@ -90,7 +91,7 @@ def workout_heart_rows(rows, workouts):
     return output
 
 
-def _rows(repo, table, types, start, end, cutoff, sources, *, include_revision_ids=False):
+def _rows(repo, table, types, start, end, cutoff, sources, *, include_revision_ids=False, excluded=None):
     rows = samples_as_of(
         repo,
         cutoff,
@@ -98,24 +99,25 @@ def _rows(repo, table, types, start, end, cutoff, sources, *, include_revision_i
         canonical_types=types,
         window_start=start.isoformat(),
         window_end=end.isoformat(),
-        include_revision_ids=include_revision_ids,
+        include_revision_ids=include_revision_ids, excluded=excluded,
     )
-    answer = []
-    for row in rows:
-        source = row.get("source_name") or row.get("source_bundle_id") or row.get("source")
-        stop = row.get("end_utc") or row.get("measured_at") or row.get("observed_at")
-        if stop and instant(stop) <= instant(cutoff) and (not sources or source in sources):
-            answer.append(
-                {
-                    **row,
-                    "source_name": source,
-                    "record_kind": table,
-                    "id": f"{table}:{row['id']}",
-                    "event_end": stop,
-                    "event_start": row.get("start_utc") or stop,
-                }
-            )
-    return answer
+    return [row for row in source_records(rows, table, sources, include_raw_id=False)
+            if row["event_end"] and instant(row["event_end"]) <= instant(cutoff)]
+
+
+def _allocation_time(row, kind):
+    end = instant(row["event_end"])
+    if kind in {"sum", "sound", "stand"} and end > instant(row["event_start"]):
+        return end - timedelta(microseconds=1)
+    return end
+
+
+def excluded_samples(rows, sources, start, end):
+    return [
+        {"id": row["id"], "reason": row["count_exclusion_reason"], **source_evidence(row)}
+        for row in pending_records(rows, sources)
+        if start <= _allocation_time(row, METRIC_CATALOG[row["canonical_type"]]["kind"]) < end
+    ]
 
 
 def _metadata(row):
@@ -147,6 +149,7 @@ def _point(day, value, observations):
 def _observation(row, value, metadata, unit):
     return {
         "id": row["id"],
+        **source_evidence(row),
         "value": value,
         "unit": unit,
         "source": row.get("source_name"),
@@ -224,9 +227,22 @@ def _summarize_group(kind, observations, excluded):
         return None
     if kind == "intake":
         return sum(x["value"] for x in items)
-    if any(instant(a["event_end"]) > instant(b["event_start"]) for a, b in zip(items, items[1:])):
-        excluded.extend({"id": x["id"], "reason": "overlapping_support_unresolved"} for x in items)
-        return None
+    # A conflict invalidates its intersecting measurements only. Track the
+    # furthest end so a nested interval cannot hide another affected record.
+    conflicts = set()
+    longest = items[0]
+    for item in items[1:]:
+        if instant(longest["event_end"]) > instant(item["event_start"]):
+            conflicts.update((longest["id"], item["id"]))
+        if instant(item["event_end"]) > instant(longest["event_end"]):
+            longest = item
+    if conflicts:
+        excluded.extend({"id": x["id"], "reason": "overlapping_support_unresolved"}
+                        for x in items if x["id"] in conflicts)
+        observations[:] = [x for x in observations if x["id"] not in conflicts]
+        if not observations:
+            return None
+        items = observations
     if kind == "sum":
         return sum(x["value"] for x in items)
     durations = [
@@ -251,10 +267,13 @@ def _points(key, rows, window, excluded, episodes):
     kind = spec["kind"]
     zone = ZoneInfo(window.timezone)
     grouped = defaultdict(lambda: defaultdict(list))
+    window_start, window_end = instant(window.start), instant(window.end)
     if key in {"resting_heart_rate_bpm", "hrv_sdnn_ms", "body_mass_kg"}:
         points = {}
         eligible = []
         for row in rows:
+            if not window_start <= instant(row["event_end"]) < window_end:
+                continue
             numeric = quantity_value(row)
             if "nonpositive_body_mass" in numeric["reason_codes"]:
                 excluded.append({"id": row["id"], "reason": "nonpositive_body_mass"})
@@ -278,7 +297,6 @@ def _points(key, rows, window, excluded, episodes):
             if r["id"] not in used
         )
         return points
-    window_start, window_end = instant(window.start), instant(window.end)
     if kind == "sleep":
         for ep in episodes:
             if not window_start <= instant(ep["event_end"]) < window_end:
@@ -308,12 +326,8 @@ def _points(key, rows, window, excluded, episodes):
             for s, days in grouped.items()
         }
     for r in rows:
-        end, start = instant(r["event_end"]), instant(r["event_start"])
-        allocation = (
-            end - timedelta(microseconds=1)
-            if end > start and kind in {"sum", "stand", "sound"}
-            else end
-        )
+        start = instant(r["event_start"])
+        allocation = _allocation_time(r, kind)
         if not window_start <= allocation < window_end:
             continue
         meta = _metadata(r)
@@ -479,12 +493,7 @@ def _points(key, rows, window, excluded, episodes):
         if kind in {"sum", "stand", "sound"}:
             for point in points:
                 last = point["observations"][-1]
-                stop = instant(last["event_end"])
-                point["allocation_at"] = (
-                    stop - timedelta(microseconds=1)
-                    if stop > instant(last["event_start"])
-                    else stop
-                ).isoformat()
+                point["allocation_at"] = _allocation_time(last, kind).isoformat()
     return output
 
 
@@ -686,10 +695,10 @@ def analyze_body_metric(
     }
 
     def compute():
-        rows = []
+        rows, pending = [], []
         for table, typ in dependencies:
             if typ == field:
-                rows.extend(_rows(repo, table, [typ], lower, upper, cutoff.isoformat(), sources))
+                rows.extend(_rows(repo, table, [typ], lower, upper, cutoff.isoformat(), sources, excluded=pending))
         rows += alternate_rows(
             repo, field, lower, upper, cutoff.isoformat(), timezone_name, sources, rows
         )
@@ -713,18 +722,42 @@ def analyze_body_metric(
                 regularity = sleep_regularity(sleeps, current_episodes, window)
             else:
                 rows = bind_recorded_sleep_intervals(rows, episodes)
-        excluded = []
-        streams = _points(canonical_type, rows, full, excluded, episodes)
+        excluded = excluded_samples(pending, sources, start, upper)
+        # A rolling boundary can split one local day. Only then do daily
+        # aggregates need separate inputs. Estimates keep their prior support.
+        zone = ZoneInfo(timezone_name)
+        split_days = spec["kind"] not in {"estimate", "event", "samples"} and any(
+            lower < at < upper and at.astimezone(zone).time() != time.min
+            for interval in bounds.values() for at in (instant(interval["start"]), instant(interval["end"]))
+        )
+        if split_days:
+            periods = {}
+            for name, interval in bounds.items():
+                stop = min(instant(interval["end"]), cutoff)
+                if instant(interval["start"]) >= stop:
+                    periods[name] = {}
+                    continue
+                support = Window(interval["start"], stop.isoformat(), cutoff.isoformat(), timezone_name)
+                periods[name] = _points(canonical_type, rows, support, excluded if name == "current" else [], episodes)
+        else:
+            series = _points(canonical_type, rows, full, excluded, episodes)
+            periods = dict.fromkeys(bounds, series)
         output = []
         unit = "次" if spec["kind"] == "event" else spec["unit"]
-        for s, points in streams.items():
-            current_points = [
-                p
-                for p in points
-                if start <= instant(p.get("allocation_at", p["observed_at"])) < upper
-            ]
+        for s in dict.fromkeys(stream for series in periods.values() for stream in series):
+            if split_days:
+                # Previous and reference windows can overlap. The same
+                # aggregate contributes only once to the fact identifier.
+                unique = {tuple(p["source_record_ids"]): p
+                          for series in periods.values() for p in series.get(s, ())}
+                points = sorted(unique.values(), key=lambda p: instant(p["observed_at"]))
+                current_points = periods["current"].get(s, [])
+            else:
+                points = periods["current"][s]
+                current_points = [p for p in points
+                                  if start <= instant(p.get("allocation_at", p["observed_at"])) < upper]
             summaries = {
-                k: _daily_summary(points, b, cutoff.isoformat(), unit, spec["kind"])
+                k: _daily_summary(periods[k].get(s, []), b, cutoff.isoformat(), unit, spec["kind"])
                 for k, b in bounds.items()
             }
             current, prior = summaries["current"], summaries["previous"]
@@ -798,18 +831,7 @@ def analyze_body_metric(
                     ),
                 }
             )
-        current_rows = [
-            r
-            for r in rows
-            if start
-            <= (
-                instant(r["event_end"]) - timedelta(microseconds=1)
-                if spec["kind"] in {"sum", "sound", "stand"}
-                and instant(r["event_end"]) > instant(r["event_start"])
-                else instant(r["event_end"])
-            )
-            < upper
-        ]
+        current_rows = [row for row in rows if start <= _allocation_time(row, spec["kind"]) < upper]
         current_ids = {r["id"] for r in current_rows}
         valid = {
             i for s in output for p in s["points"] for i in p["source_record_ids"]
