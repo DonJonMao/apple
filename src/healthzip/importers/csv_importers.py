@@ -275,13 +275,15 @@ def _import_observations(repo, rows, kind, table, convert):
     """The non-training formats accept individual rows and keep line diagnostics."""
     inserted = 0
     errors = []
-    for line, row in enumerate(rows, 2):
-        try:
-            data = convert(row)
+    with repo.transaction(immediate=True):
+        for line, row in enumerate(rows, 2):
+            try:
+                data = convert(row)
+            except (ValueError, TypeError) as exc:
+                errors.append({"line": line, "error": str(exc)})
+                continue
             if repo.insert_external(table, data, data.keys()):
                 inserted += 1
-        except (ValueError, TypeError, CSVImportError) as exc:
-            errors.append({"line": line, "error": str(exc)})
     return {"kind": kind, "rows": len(rows), "inserted": inserted, "errors": errors}
 
 

@@ -14,7 +14,9 @@ from typing import Any, Optional, Union
 from urllib.parse import urlparse
 
 from healthzip.db import workspace
+from healthzip.db.publication import PublicationPending
 from healthzip.db.repository import Repository
+from healthzip.importers import pending_receipt
 from healthzip.importers.incremental import import_json_payload
 from healthzip.strength_log import save_strength_log
 from healthzip.training.offline import (
@@ -101,6 +103,9 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
     def _repository(self):
         try:
             return Repository(self.server.db_path, expected_activation=self.server.activation_id)
+        except PublicationPending:
+            self._respond(503, {"error": "publication_pending", **pending_receipt()})
+            return None
         except (RuntimeError, ValueError, OSError, sqlite3.Error):
             self._respond(409, {"error": "主库已切换或暂不可用，请核对目标并保留原请求", "processed": 0})
             return None
@@ -226,7 +231,7 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError("JSON body must be an object")
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-            self._respond(400, {"error": "invalid_json", "message": str(exc)[:300], "processed": 0})
+            self._respond(400, {"status": "failed", "error": "invalid_json", "message": str(exc)[:300], "processed": 0})
             return
 
         source_name = (
@@ -282,8 +287,10 @@ class _HealthZipHandler(BaseHTTPRequestHandler):
                 raw_bytes=raw,
             )
             self._respond(200, {"inbox": str(inbox), **result.as_dict()})
+        except PublicationPending:
+            self._respond(503, {"error": "publication_pending", **pending_receipt()})
         except (ValueError, KeyError, TypeError, OverflowError) as exc:
-            self._respond(400, {"error": "invalid_payload", "message": str(exc)[:300], "processed": 0})
+            self._respond(400, {"status": "failed", "error": "invalid_payload", "message": str(exc)[:300], "processed": 0})
         except Exception as exc:  # pragma: no cover - defensive server boundary
             self._respond(500, {"error": "ingest_failed", "message": str(exc)[:300]})
         finally:

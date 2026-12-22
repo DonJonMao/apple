@@ -75,6 +75,7 @@ class IncrementalResult:
     conflicts: list[dict] = field(default_factory=list)
     date_min: Optional[str] = None
     date_max: Optional[str] = None
+    review: int = 0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -89,6 +90,7 @@ class IncrementalResult:
             "deleted": self.deleted,
             "kept": self.kept,
             "invalid": self.invalid,
+            "review": self.review,
             "errors": self.errors,
             "conflicts": self.conflicts,
             "date_min": self.date_min,
@@ -525,6 +527,12 @@ def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, del
         outcome = reason
     elif reason:
         result.invalid += 1
+        # The protocol's invalid count includes blocked changes. Count the
+        # subset independently of the 20-item preview, excluding malformed input.
+        if reason in {"unknown_sync_order", "same_version_conflict", "ambiguous_sync_identity",
+                      "sync_event_conflict", "sync_predecessor_conflict", "missing_sync_predecessor",
+                      "missing_sync_event", "missing_sync_version"}:
+            result.review += 1
         if len(result.errors) < 20:
             result.errors.append(reason)
         repo.record_ingest_event(**event, event_kind=kind, status="invalid", error=reason)

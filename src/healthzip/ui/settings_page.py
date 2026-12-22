@@ -12,7 +12,9 @@ import streamlit as st
 from healthzip.ai.client import AIConfig
 from healthzip.config import DEFAULT_DB_PATH
 from healthzip.db import workspace as selection
+from healthzip.db.publication import PublicationPending
 from healthzip.db.repository import Repository
+from healthzip.importers import pending_receipt
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.importers.incremental import sync_folder
 
@@ -25,6 +27,8 @@ def _save_network_consent():
 
 def import_feedback(result, *, sync=False):
     """Return a public receipt without paths, free-form exceptions or raw XML."""
+    if result.get("status") == "publication_pending":
+        return "warning", pending_receipt()["message"]
     categories = result.get("category_counts")
     breakdown = ""
     if categories:
@@ -62,7 +66,9 @@ def import_feedback(result, *, sync=False):
     if total("kept"):
         breakdown += f"已按核对结果保留本机记录 {total('kept')} 条。"
     seen, skipped = total("records_seen"), total("records_skipped")
-    issues = total("invalid", "errors_count") + len(result.get("errors") or [])
+    invalid_rows = total("invalid", "errors_count")
+    reviews = total("review")
+    issues = invalid_rows + len(result.get("errors") or [])
     failed = issues or result.get("status") in {"partial_failed", "failed"}
     if not seen and not added and not duplicate:
         if failed:
@@ -100,6 +106,10 @@ def import_feedback(result, *, sync=False):
     for field, label in ((duplicate, "重复"), (updated, "更新"), (deleted, "删除")):
         if field:
             parts.append(f"{label} {field:,} 条")
+    if sync and reviews:
+        parts.append(f"待核 {reviews:,} 条")
+    if sync and invalid_rows > reviews:
+        parts.append(f"无效 {invalid_rows - reviews:,} 条")
     if failed:
         parts.append(f"{issues} 项需要检查" if issues else "部分未完成")
         if sync and any(row.get("conflicts") for row in batches):
@@ -261,11 +271,13 @@ def render_settings():
                         results["import"] = import_apple_zip(archive, repo, include_cycle=include_cycle).as_dict()
             finally:
                 repo.close()
+        except PublicationPending:
+            results["import"] = pending_receipt()
         except Exception as exc:
             results["import"] = {"status": "failed", "errors": [str(exc)]}
     if results.get("import"):
         import_summary(results["import"])
-        if results["import"].get("status") != "failed":
+        if results["import"].get("status") not in {"failed", "publication_pending"}:
             from healthzip.ui.weight_review import render_weight_review
             repo = Repository(st.session_state["database_path"], expected_activation=st.session_state.get("activation_id"))
             try:
@@ -289,6 +301,8 @@ def render_settings():
             with st.spinner("正在检查增量文件…"):
                 results["sync"] = sync_folder(folder, repo, source_name=source or "phone_export",
                                               confirm_change=confirmation.strip() or None)
+        except PublicationPending:
+            results["sync"] = pending_receipt()
         except Exception as exc:
             results["sync"] = {"status": "failed", "errors": [str(exc)]}
         finally:

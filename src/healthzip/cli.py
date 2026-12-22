@@ -11,7 +11,9 @@ from typing import Any, List, Optional
 from healthzip.ai import explain_analysis
 from healthzip.analytics import all_analysis, persist_analysis
 from healthzip.db import workspace
+from healthzip.db.publication import PublicationPending
 from healthzip.db.repository import Repository
+from healthzip.importers import pending_receipt
 from healthzip.importers.apple_xml import import_apple_zip
 from healthzip.importers.apple_zip import inspect_zip
 from healthzip.importers.csv_importers import (
@@ -64,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         s = sub.add_parser(name)
         s.add_argument("csv_path")
+        s.set_defaults(import_csv=func)
     s = sub.add_parser("report", help="生成 Markdown 报告")
     s.add_argument("--window-days", type=int, default=30)
     s.add_argument("--output", default="reports/latest.md")
@@ -117,7 +120,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _csv_status(result):
-    if result.get("invalid"):
+    if result.get("invalid") or result.get("errors"):
         print(result["errors"], file=sys.stderr)
         return 1
     if result.get("pending") and ("inserted" in result or "new" in result):
@@ -224,15 +227,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             from healthzip.training.exchange import export_training
 
             print(export_training(repo, args.output, session_ids=[args.session_id], format="json", single=True))
-        elif args.command == "import-apple":
-            _dump(
-                import_apple_zip(
-                    args.zip_path,
-                    repo,
-                    include_cycle=args.include_cycle,
-                    skip_duplicate_file=not args.recheck,
-                ).as_dict()
-            )
         elif args.command == "inventory":
             _dump(inventory(repo))
         elif args.command == "quality":
@@ -248,28 +242,30 @@ def main(argv: Optional[List[str]] = None) -> int:
             _dump(
                 explain_analysis({"metrics": result["v13"]["metrics"]}, question=args.question, allow_network=args.allow_network)
             )
-        elif args.command == "import-strength":
-            result = import_strength_csv(args.csv_path, repo)
+        elif hasattr(args, "import_csv"):
+            result = args.import_csv(args.csv_path, repo)
             _dump(result)
             return _csv_status(result)
-        elif args.command == "import-nutrition":
-            _dump(import_nutrition_csv(args.csv_path, repo))
-        elif args.command == "import-measurements":
-            _dump(import_measurements_csv(args.csv_path, repo))
-        elif args.command == "import-subjective":
-            _dump(import_subjective_csv(args.csv_path, repo))
-        elif args.command in {"import-json", "sync-folder"}:
-            source = {"source_name": args.source, "source_kind": args.source_kind,
-                      "confirm_change": args.confirm_change}
-            if args.command == "import-json":
-                result = import_json_file(args.json_path, repo, **source).as_dict()
-            else:
-                result = sync_folder(args.directory, repo, **source)
+        elif args.command in {"import-apple", "import-json", "sync-folder"}:
+            try:
+                if args.command == "import-apple":
+                    result = import_apple_zip(args.zip_path, repo, include_cycle=args.include_cycle,
+                                              skip_duplicate_file=not args.recheck).as_dict()
+                else:
+                    source = {"source_name": args.source, "source_kind": args.source_kind,
+                              "confirm_change": args.confirm_change}
+                    result = (import_json_file(args.json_path, repo, **source).as_dict()
+                              if args.command == "import-json" else sync_folder(args.directory, repo, **source))
+            except (OSError, ValueError) as exc:
+                result = {"status": "failed", "errors": [str(exc)[:300]]}
             _dump(result)
-            return 0 if result["status"] in {"completed", "unchanged"} else 1
+            return 0 if result["status"] in {"completed", "already_imported", "unchanged"} else 1
         elif args.command == "sync-status":
             _dump(repo.sync_status())
         return 0
+    except PublicationPending:
+        _dump(pending_receipt())
+        return 1
     finally:
         repo.close()
 
