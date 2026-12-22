@@ -142,6 +142,10 @@ def _watermark(conn):
     return list(row if row[2] else row[:2])
 
 
+class _MissingPublication(WorkspaceError):
+    """The expected publication is absent from this particular SQLite view."""
+
+
 def _verify_marker(conn, marker):
     sequence, published, *token = marker
     if sequence and not conn.execute(
@@ -149,7 +153,7 @@ def _verify_marker(conn, marker):
         "AND publication_id IS ?",
         (sequence, published, published, token[0] if token else None),
     ).fetchone():
-        raise WorkspaceError("发布水位倒退或分叉，已暂停写入")
+        raise _MissingPublication("发布水位倒退或分叉，已暂停写入")
 
 
 def _verify(conn, state, *, upgrading=False):
@@ -187,7 +191,22 @@ class Binding:
         if self.state:
             current = active()
             self.check(current)
-            _verify(conn, current, upgrading=self.upgrading)
+            try:
+                _verify(conn, current, upgrading=self.upgrading)
+            except _MissingPublication:
+                # A WAL transaction keeps its original view even after another
+                # writer advances the selector. Prove both ends of that history
+                # in one fresh view. Never reopen or advance the caller's view.
+                if not conn.in_transaction or self.upgrading:
+                    raise
+                prefix = _watermark(conn)
+                if prefix[0] >= current["watermark"][0]:
+                    raise
+                uri = Path(self.path).as_uri() + "?mode=ro"
+                with closing(sqlite3.connect(uri, uri=True)) as latest:
+                    latest.execute("BEGIN")
+                    _verify(latest, current)
+                    _verify_marker(latest, prefix)
 
     def reconcile(self, conn):
         # SQLite confirmation may have committed just before process exit.
