@@ -119,9 +119,12 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def _csv_status(result):
+def _import_status(result):
     if result.get("invalid") or result.get("errors"):
         print(result["errors"], file=sys.stderr)
+        return 1
+    if result.get("conflicted"):
+        print("训练导入存在未决冲突，请在训练历史中核对。", file=sys.stderr)
         return 1
     if result.get("pending") and ("inserted" in result or "new" in result):
         print("有未写入的待核记录，请用 training-import --preview 逐行核对", file=sys.stderr)
@@ -164,7 +167,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             preview = preview_import(args.path)
             _dump(preview)
-        return _csv_status(preview)
+        return _import_status(preview)
     state = workspace.open_target(args.db_path, create=args.db_path is not None)
     args.db_path = state["path"]
     args.activation = state["activation_id"]
@@ -213,8 +216,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                                      verified_legacy_source=args.verified_legacy_source,
                                      legacy_choices=json.loads(args.legacy_choices) if args.legacy_choices else None)
             _dump(result)
-            if result.get("format") == "legacy_csv" or result.get("pending"):
-                return _csv_status(result)
+            return _import_status(result)
         elif args.command == "training-export-all":
             from healthzip.training.exchange import export_training
             summary = {}
@@ -245,7 +247,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif hasattr(args, "import_csv"):
             result = args.import_csv(args.csv_path, repo)
             _dump(result)
-            return _csv_status(result)
+            return _import_status(result)
         elif args.command in {"import-apple", "import-json", "sync-folder"}:
             try:
                 if args.command == "import-apple":
