@@ -28,6 +28,7 @@ from healthzip.db.repository import Repository
 from healthzip.sync_server import HealthZipHTTPServer
 from healthzip.training import TrainingService
 from healthzip.training.offline import recorder_html
+from healthzip.training.offline_basis import decision_state
 
 EXERCISE = "psa.ex.smith_incline_press"
 TOKEN = "synthetic-matrix"
@@ -484,6 +485,27 @@ def legacy(browser, db, root, file, old):
         fixed = snapshot(b, db, root, "reference-fixed")
         assert not fixed["queue"]
         check(db, [(1, 7, False), (2, 8, False), (2, 9, False)])
+        # This client predates append anchors. Its two additions are distinct
+        # but the receiver cannot infer their order from arrival time.
+        expected = [r["uuid"] for r in json.loads(backup.read_text())["sessions"][0]["exercises"][0]["sets"]]
+        assert expected == [r[0] for r in rows(db)]
+        expect(b.locator("section.set").last.get_by_label("实际次数", exact=True)).to_be_disabled()
+        with closing(Repository(db)) as repo:
+            svc = TrainingService(repo)
+            conflicts = {c["entity_id"]: c["id"] for c in svc.list_conflicts()}
+            assert set(conflicts) == set(expected)
+            for i, uid in enumerate(expected):
+                key = conflicts[uid]
+                svc.resolve_conflict(key, choice="place_last" if i else "keep_current",
+                                     decision_basis=decision_state(svc, key)["decision_basis"])
+        with closing(Repository(db, read_only=True)) as repo:
+            svc = TrainingService(repo, initialize=False)
+            assert not svc.list_conflicts()
+            assert [(r["set_uuid"], r["set_number"], r["reps"]) for r in svc.get_session("s")["sets"]] == [
+                (uid, i, 6+i) for i, uid in enumerate(expected, 1)]
+        connection(b)
+        b.locator("#connect").tap()
+        expect(b.locator("section.set").last.get_by_label("实际次数", exact=True)).to_be_enabled()
         a = open_phone(browser, file, port, 390, log)
         for n in [8, 9, 10]:
             fill(b, n)
