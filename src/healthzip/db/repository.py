@@ -807,7 +807,7 @@ class Repository:
     def _legacy_session(self, session_id: int):
         """A legacy row has no event identity. Never edit a versioned aggregate here."""
         row = self.one(
-            "SELECT session_date,session_uuid,user_id,deleted_at FROM strength_session WHERE id=?",
+            "SELECT session_date,session_uuid,user_id,deleted_at,fingerprint FROM strength_session WHERE id=?",
             (int(session_id),),
         )
         if row is not None and (row["session_uuid"] is not None or row["user_id"] != "local"):
@@ -899,6 +899,8 @@ class Repository:
         data: dict[str, Any],
         *,
         fingerprint: Optional[str] = None,
+        occurrence: Optional[int] = None,
+        quick_hash: Optional[str] = None,
         commit: bool = True,
     ) -> tuple[int, bool]:
         session = self._legacy_session(session_id)
@@ -926,13 +928,21 @@ class Repository:
             "notes": data.get("notes") or "",
             "import_batch_id": data.get("import_batch_id"),
         }
-        fingerprint = fingerprint or stable_fingerprint(
-            [session_id]
-            + [
-                fields[key]
-                for key in LEGACY_SET_FIELDS
-            ]
-        )
+        if quick_hash:
+            fields.update(source_method="legacy_quick", source_record_id=f"{quick_hash}:{fields['set_number']}")
+        if not fingerprint:
+            if not session["fingerprint"]:
+                raise ValueError("旧场次没有稳定标识，请核对原件")
+            original = [fields[k] for k in LEGACY_SET_FIELDS]
+            # An integer row id is valid only for recognising a pre-upgrade
+            # key in its own parent. Never emit it as a new wire identity.
+            old = stable_fingerprint([session_id, *original])
+            if self.one("SELECT 1 FROM strength_set WHERE session_id=? AND fingerprint=?", (session_id, old)):
+                fingerprint = old
+            else:
+                fingerprint = stable_fingerprint([
+                    "legacy_set", session["fingerprint"], occurrence, fields["exercise_id"], *original
+                ])
         before = self.conn.total_changes
         cols = ["fingerprint", "session_id", *fields.keys()]
         values = [fingerprint, session_id, *fields.values()]
@@ -941,12 +951,14 @@ class Repository:
             values,
         )
         row = self.conn.execute(
-            "SELECT id,session_id,set_uuid FROM strength_set WHERE fingerprint=?", (fingerprint,)
+            "SELECT id,session_id,set_uuid,exercise_id FROM strength_set WHERE fingerprint=?", (fingerprint,)
         ).fetchone()
         if row is None:
             raise RuntimeError("strength set was not created")
         if row["session_id"] != int(session_id) or row["set_uuid"] is not None:
             raise ValueError("此组已属于其他训练或已启用修订记录")
+        if row["exercise_id"] != fields["exercise_id"]:
+            raise ValueError("旧组动作标识不同，请核对原件")
         inserted = self.conn.total_changes > before
         revision16.legacy_identity(self.conn, "set", fingerprint, row[0])
         return int(row[0]), inserted

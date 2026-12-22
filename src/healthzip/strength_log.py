@@ -176,7 +176,8 @@ def save_strength_session(
     # allowing distinct same-day sessions.
     normalized_sets = list(sets)
     session_data = dict(session)
-    if not session_data.get("fingerprint"):
+    complete_form = not session_data.get("fingerprint")
+    if complete_form:
         session_data["fingerprint"] = stable_fingerprint(
             [
                 session_data.get("session_date"),
@@ -195,8 +196,11 @@ def save_strength_session(
         )
     with repo.transaction(immediate=True):
         session_id, session_inserted = repo.create_strength_session(**session_data, commit=False)
-        sets = [repo.insert_strength_set(session_id, item, commit=False) for item in normalized_sets]
+        sets = [repo.insert_strength_set(session_id, item, occurrence=i if complete_form else None, commit=False)
+                for i, item in enumerate(normalized_sets, 1)]
         inserted = [key for key, new in sets if new]
+        if complete_form and not session_inserted and (inserted or len(set(sets)) != len(sets)):
+            raise StrengthLogError("整场记录已存在但有无法对应的旧组，未追加，请核对原件")
         result = {"session_id": session_id, "session_inserted": session_inserted,
                   "sets_inserted": len(inserted), "set_ids": [key for key, _ in sets]}
         if session_inserted or inserted:
@@ -253,13 +257,23 @@ def append_strength_set(
         item = dict(data)
         item["set_number"] = int(next_number if force_next else (item.get("set_number") or next_number))
         fingerprint = stable_fingerprint([request_key]) if request_key else None
-        set_id, inserted = repo.insert_strength_set(session_id, item, fingerprint=fingerprint, commit=False)
+        set_id, inserted = repo.insert_strength_set(
+            session_id, item, fingerprint=fingerprint, quick_hash=payload_hash if request_key else None, commit=False
+        )
         result = {
             "session_id": session_id, "session_inserted": session_inserted,
             "set_id": set_id, "set_inserted": inserted, "set_number": item["set_number"],
             "client_event_id": client_event_id,
         }
-        if request_key or inserted or session_inserted:
+        if request_key and not inserted:
+            # Full-file transfer keeps the set, not the sender's event log.
+            # Only the original request digest can prove a retry after edits.
+            row = repo.one("SELECT source_method,source_record_id FROM strength_set WHERE id=?", (set_id,))
+            digest, _, number = (row["source_record_id"] or "").partition(":")
+            if row["source_method"] != "legacy_quick" or digest != payload_hash or not number.isdecimal():
+                raise StrengthLogError("同一请求已存在，原始内容不同或无法核实，请核对旧组")
+            return {**result, "set_number": int(number), "replayed": True}
+        if inserted or session_inserted:
             TrainingService(repo, initialize=False).record_legacy_creation(
                 result, [set_id] if inserted else [], payload, payload_hash, request_key)
     return result

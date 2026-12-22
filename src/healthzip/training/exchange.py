@@ -1430,10 +1430,12 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
                                if session.get(k) is not None}
                     if not allowed.get("session_date"):
                         raise TrainingError("旧格式场次缺少日期")
-                    session_id, _ = repo.create_strength_session(
+                    session_id, created = repo.create_strength_session(
                         **allowed, imported_deleted_at=session.get("deleted_at"), commit=False,
                     )
                 saved, pending = _import_legacy_rows(svc, rows, session_id, source_name, preview, legacy_choices)
+                if session and not created and saved and session.get("source") == "manual":
+                    raise TrainingError("旧整场记录已存在但原组标识不同，未追加，请核对原件")
         except (TrainingError, ValueError, TypeError, AttributeError) as exc:
             result["invalid"] += 1
             result["errors"].append({"legacy_fingerprint": (session or {}).get("fingerprint"),
