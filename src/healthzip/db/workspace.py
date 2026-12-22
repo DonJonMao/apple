@@ -7,7 +7,7 @@ import os
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -398,14 +398,50 @@ def _finish(plan):
 
 
 def check_output(database, output):
-    """Do not overwrite an open database, a journal, selector or SQLite backup."""
-    path = Path(output).expanduser().resolve()
-    parent = selector().parent
-    protected = [Path(str(Path(database).resolve()) + s) for s in ("", "-wal", "-journal", "-shm")]
-    if (path.is_relative_to(parent) or path in protected
-            or path.exists() and any(p.exists() and path.samefile(p) for p in protected)):
+    """Check the final basename and physical aliases before staging and again before publish."""
+    target = Path(output).expanduser()
+    path = target.parent.resolve() / target.name
+    if database is None:
+        database = (active() or {}).get("path", DEFAULT_DB_PATH)
+    db = Path(database).expanduser().resolve()
+    if (path == db or path.name.endswith(("-wal", "-journal", "-shm"))
+            or path.is_relative_to(selector().parent.resolve())
+            or ".healthzip-views" in path.parts
+            or path.parent.name == ".local" and path.name in {"healthzip.json", "sync_token"}
+            or path.is_symlink()
+            or path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
         raise WorkspaceError("导出路径与数据库或工作区设置冲突，请另选文件")
     if path.is_file():
         with path.open("rb") as handle:
             if handle.read(16) == b"SQLite format 3\x00":
                 raise WorkspaceError("导出目标是数据库，请另选文件")
+    return target
+
+
+@contextmanager
+def staged_output(database, output, *, suffix=None):
+    """Publish one file after the caller has closed and verified its staged bytes."""
+    target = check_output(database, output)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as folder:
+        staged = Path(folder) / ("output" + (suffix or target.suffix))
+        yield staged
+        staged.chmod(0o600)
+        with staged.open("rb") as handle:
+            os.fsync(handle.fileno())
+        check_output(database, target)
+        staged.replace(target)
+        fd = os.open(target.parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def write_output(database, output, text):
+    payload = text.encode("utf-8")
+    with staged_output(database, output) as staged:
+        staged.write_bytes(payload)
+        if staged.read_bytes() != payload:
+            raise OSError("导出文件复读不一致，未发布")
+    return Path(output).expanduser()

@@ -655,9 +655,9 @@ def freeze_candidate(repo, svc, session, instance, effective, selected, availabl
 def main():
     """Local CLI uses exactly the same context and freeze service as the UI."""
     import argparse
-    from pathlib import Path
 
     from healthzip.db.repository import Repository
+    from healthzip.db.workspace import check_output, write_output
 
     parser = argparse.ArgumentParser(description="本机训练任务核对；默认只输出上下文，--freeze才冻结候选")
     parser.add_argument("--db", required=True)
@@ -674,6 +674,8 @@ def main():
     parser.add_argument("--freeze", action="store_true")
     parser.add_argument("--output")
     args = parser.parse_args()
+    if args.output:
+        check_output(args.db, args.output)
     from healthzip.training.semantics import numeric
     loads = [numeric(x.strip(), "器械档位") for x in args.available_loads.split(",") if x.strip()]
     if any(x is None or x < 0 for x in loads):
@@ -691,7 +693,7 @@ def main():
                                       cutoff_time=args.review_cutoff, timezone=args.timezone, context_id=args.context_id)) if args.freeze else advice
         rendered = json.dumps(output, ensure_ascii=False, indent=2)
         if args.output:
-            Path(args.output).write_text(rendered + "\n")
+            write_output(repo.path, args.output, rendered + "\n")
         else:
             print(rendered)
     finally:

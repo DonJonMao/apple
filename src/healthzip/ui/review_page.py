@@ -4,12 +4,12 @@ from __future__ import annotations
 import json
 import sqlite3
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import streamlit as st
 
 from healthzip.analytics.cache import revision_identity
+from healthzip.db import workspace
 from healthzip.preferences import cycle_enabled
 from healthzip.ui.phase4_report import _paged_report_rows as _paged_report_rows
 
@@ -32,7 +32,8 @@ def render_legacy_review(repo, *, timezone_name="Asia/Shanghai", section="问题
     saved = st.session_state.get(key)
     if not saved:
         st.info("生成一次分析后，可查看问题分析、周月复盘和下载报告。健康事实与训练记录可随时从顶部查看。")
-        _history(repo)
+        if show_history:
+            _history(repo)
         return
     if saved["revision"] != revision_identity(repo) or saved["days"] != days:
         st.warning("以下为已保存的分析，数据或查看范围已有变化。点击“更新分析”生成当前结果。")
@@ -55,6 +56,8 @@ def render_legacy_review(repo, *, timezone_name="Asia/Shanghai", section="问题
         from healthzip.analytics.v13 import analyze
         from healthzip.workflows.period_report import create_report
         try:
+            if report_path is not None:
+                workspace.check_output(repo.path, report_path)
             selected_context = {**value["v13"].get("selection_context", {})}
             if context:
                 selected_context["workflow_context_id"] = context
@@ -77,9 +80,7 @@ def render_legacy_review(repo, *, timezone_name="Asia/Shanghai", section="问题
                 out = render_report(current_analysis, inventory(repo), report_path, repo=repo)
                 report = {"markdown": out.read_text(encoding="utf-8"), "current": current}
             if report_path and period:
-                out = Path(report_path)
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_text(report["markdown"], encoding="utf-8")
+                workspace.write_output(repo.path, report_path, report["markdown"])
             st.session_state[report_key] = report
         except (ValueError, RuntimeError, OSError, sqlite3.Error):
             st.error("复盘或导出未完成。请重试，或从历史查看已保存的版本。")

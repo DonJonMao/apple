@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Union
 
+from healthzip.db.workspace import write_output
+
 
 def _card(card: dict[str, Any]) -> str:
     w = card.get("window", {})
@@ -33,8 +35,6 @@ def _card(card: dict[str, Any]) -> str:
 def render_report(
     analysis: dict[str, Any], inventory: dict[str, Any], output: Union[str, Path], *, repo=None
 ) -> Path:
-    output = Path(output)
-    output.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         "# Health ZIP Workbench 本地分析报告",
         "",
@@ -168,8 +168,4 @@ def render_report(
         "- 需要更多数据时只展示缺口，不生成强行结论。",
         "",
     ]
-    if repo is not None:
-        from healthzip.db.workspace import check_output
-        check_output(repo.path, output)
-    output.write_text("\n".join(lines), encoding="utf-8")
-    return output
+    return write_output(repo.path if repo is not None else None, output, "\n".join(lines))

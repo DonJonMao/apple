@@ -7,6 +7,8 @@ import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from healthzip.db.workspace import write_output
+
 from .contracts import canonical_hash
 from .energy import hall_chow
 from .prediction import forward_evaluate
@@ -137,7 +139,7 @@ def calibrate(output_dir: str, *, seed: int = 1300, repetitions: int = 300) -> d
     artifacts = []
     for name, payload in outputs.items():
         path = directory / f"{name}_simulation.json"
-        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+        write_output(None, path, json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
         scope = {"population": "synthetic_generator", "model": name, "seed": seed}
         digest = canonical_hash(payload)
         artifact = {
@@ -161,5 +163,5 @@ def calibrate(output_dir: str, *, seed: int = 1300, repetitions: int = 300) -> d
     registry.close()
     manifest = {"scope_status": "simulation_only", "scientific_validation": "pending_real_data",
                 "seed": seed, "artifacts": artifacts, "commands": [f"python -m healthzip.science calibrate --output {output_dir} --seed {seed} --repetitions {repetitions}"]}
-    (directory / "calibration_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_output(None, directory / "calibration_manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
     return manifest

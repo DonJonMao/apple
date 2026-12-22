@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from healthzip.db.workspace import write_output
+
 from .workbench import KnowledgeWorkbench
 
 
@@ -157,9 +159,7 @@ def main(argv=None):
             result = w.lib.update_state(args.source_id, args.state, args.reason)
         output = json.dumps(result, ensure_ascii=False, indent=2)
         if args.output:
-            target = Path(args.output)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(output + "\n", encoding="utf-8")
+            write_output(None, args.output, output + "\n")
         else:
             print(output)
         return 0

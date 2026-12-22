@@ -6,6 +6,8 @@ import argparse
 import json
 from pathlib import Path
 
+from healthzip.db.workspace import write_output
+
 from .engine import evaluate_all
 from .prediction import forward_evaluate
 from .research import calibrate
@@ -35,8 +37,7 @@ def main(argv=None) -> int:
             output = evaluate_all(**snapshot)
         else:
             output = forward_evaluate(snapshot["observations"], split=snapshot["split"], feature=snapshot["feature"])
-        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_output(None, args.output, json.dumps(output, ensure_ascii=False, indent=2))
         print(args.output)
     return 0
 

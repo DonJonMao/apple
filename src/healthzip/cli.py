@@ -192,9 +192,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                              timezone_name=args.timezone, context=context, period=args.period)
             result["analysis_run_id"] = persist(repo, result)
             if args.output:
-                out = Path(args.output)
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+                out = workspace.write_output(repo.path, args.output,
+                                             json.dumps(result, ensure_ascii=False, indent=2, default=str))
                 print(out)
             else:
                 _dump(result)

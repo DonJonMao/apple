@@ -395,6 +395,17 @@ def reuse_media_cache(repo, source_repo):
 
 
 def offline_package(repo, destination, *, include_media=True):
+    from healthzip.db.workspace import staged_output
+
+    with staged_output(repo.path, destination) as staged:
+        result = _write_package(repo, staged, include_media)
+        with ZipFile(staged) as archive:
+            if archive.testzip() is not None:
+                raise OSError("离线包复读失败，未发布")
+    return result
+
+
+def _write_package(repo, destination, include_media):
     from .catalog_import import public_catalog
     from .offline import recorder_html
 
