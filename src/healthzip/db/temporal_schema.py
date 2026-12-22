@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from contextlib import closing, nullcontext
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from time import perf_counter
 
 from .publication import (
@@ -16,7 +16,8 @@ from .publication import (
     source_publication_time,
 )
 
-EVENT_END_SQL = "julianday(COALESCE(json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at')))"
+EVENT_END = "COALESCE(json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at'))"
+EVENT_END_SQL = f"julianday({EVENT_END})"
 EVENT_START_SQL = "julianday(COALESCE(json_extract(payload_json,'$.start_utc'),json_extract(payload_json,'$.end_utc'),json_extract(payload_json,'$.measured_at'),json_extract(payload_json,'$.observed_at')))"
 CANONICAL_TYPE_SQL = "json_extract(payload_json,'$.canonical_type')"
 TYPE_EVENT_INDEX = "source_revision_type_window"
@@ -27,14 +28,41 @@ def latest_visible_source(repo, table, cutoff_time, *, canonical_types=(), befor
     """Recent confirmed observation, after resolving disputes and supersession."""
     if table not in _CURRENT_TABLES:
         raise ValueError("unsupported_source_table")
-    upper = min(_instant_microseconds(cutoff_time) + 1, _instant_microseconds(before or cutoff_time))
+    end = _when(cutoff_time).astimezone(timezone.utc) + timedelta(microseconds=1)
+    if before:
+        end = min(end, _when(before))
 
     def eligible(row):
         name = row.get("source_name") or row.get("source_bundle_id") or row.get("source")
-        return (not sources or name in sources) and _end(row) and _instant_microseconds(_end(row)) < upper
+        return (not sources or name in sources) and _end(row) and _when(_end(row)) < end
 
-    rows = samples_as_of(repo, cutoff_time, table, canonical_types=canonical_types)
-    return max(filter(eligible, rows), key=lambda r: _instant_microseconds(_end(r)), default=None)
+    if table == "workout":
+        return max(filter(eligible, samples_as_of(repo, cutoff_time, table)),
+                   key=lambda r: _when(_end(r)), default=None)
+
+    # Seek to an occupied part of the time index. A candidate only locates
+    # the next page, it never decides which revision or provider wins.
+    clauses, args = ["table_name=?"], [table]
+    if canonical_types:
+        clauses.append(CANONICAL_TYPE_SQL + " IN (" + ",".join("?" for _ in canonical_types) + ")")
+        args.extend(canonical_types)
+    index = TYPE_EVENT_INDEX if canonical_types else "source_revision_event_window"
+    seek = f"""SELECT {EVENT_END} FROM source_revision INDEXED BY {index}
+               WHERE {" AND ".join(clauses)} AND {EVENT_END_SQL}<=julianday(?)+0.001/86400
+               AND healthzip_instant_us({EVENT_END})<? ORDER BY {EVENT_END_SQL} DESC LIMIT 1"""
+    with nullcontext() if repo.conn.in_transaction else published_read(repo):
+        width = timedelta(hours=12)
+        while peak := repo.one(seek, (*args, end.isoformat(), _instant_microseconds(end))):
+            stamp = _when(peak[0]).astimezone(timezone.utc)
+            start = stamp - min(width, stamp - datetime.min.replace(tzinfo=timezone.utc))
+            rows = samples_as_of(repo, cutoff_time, table, canonical_types=canonical_types,
+                                 window_start=start.isoformat(), window_end=end.isoformat())
+            best = max(filter(eligible, rows), key=lambda r: _when(_end(r)), default=None)
+            if best:
+                return best
+            end = start
+            width *= 2
+    return None
 
 
 def _revision_triggers(conn, table, columns):

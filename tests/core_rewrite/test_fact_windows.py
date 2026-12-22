@@ -151,3 +151,34 @@ def test_weight_preview_cannot_claim_committed_pending_publication(db_path, seal
     with closing(Repository(db_path, read_only=True)) as reader:
         with pytest.raises(PublicationPending), reader.transaction():
             core.weight_analysis(reader)
+
+
+def test_latest_reads_only_the_relevant_window_and_honors_the_clock(db_path, monkeypatch):
+    from healthzip.analytics import workspaces
+
+    class FixedClock(datetime):
+        at = datetime(2040, 6, 1, 10, tzinfo=timezone.utc)
+
+        @classmethod
+        def now(cls, tz):
+            return cls.at.astimezone(tz)
+
+    monkeypatch.setattr(workspaces, "datetime", FixedClock)
+    with closing(Repository(db_path)) as db:
+        for stamp in ("2020-01-01", "2040-05-31", "2040-06-01"):
+            assert push(db, dict(type="step_count", unit="count", value=10, date=stamp + "T11:00:00Z")).new == 1
+        counts = []
+        original = db.rows
+
+        def count(sql, args=()):
+            rows = original(sql, args)
+            if "payload_json" in sql and "source_revision" in sql:
+                counts.append(len(rows))
+            return rows
+
+        monkeypatch.setattr(db, "rows", count)
+        assert workspaces.latest_observation_dates(db, "UTC")["health_sample"] == "2040-05-31"
+        FixedClock.at += timedelta(hours=2)
+        assert workspaces.latest_observation_dates(db, "UTC")["health_sample"] == "2040-06-01"
+        assert sum(counts) == 2
+        assert latest_visible_source(db, "health_sample", LATE, before="2022-01-01T00:00:00Z")["id"] == 1
