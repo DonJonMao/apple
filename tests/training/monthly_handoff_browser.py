@@ -7,27 +7,35 @@ import os
 import tempfile
 from contextlib import chdir, closing
 from pathlib import Path
+from unittest.mock import patch
 
 from playwright.sync_api import sync_playwright
 from strength_workbench_browser_check import BrowserCheck, isolated_app
+from training_reader_browser import read_issues, verify_review
 
 from healthzip.db.repository import Repository
 from tests.integration.test_monthly_followup_handoff import CHECK, _ready, _ready_third, _save_state
+from tests.monthly_report_v3_fixture import CUTOFF
+from tests.synthetic_arrival import publication_at
 
 
 def _verify(root, browser, output, name, *, strict, load, state, variant=None):
     third = variant in {"third-set", "no-plan"}
-    with tempfile.TemporaryDirectory() as work:
+    with tempfile.TemporaryDirectory() as work, patch.dict(os.environ, HOME=work, USERPROFILE=work):
         folder = Path(work)
         database = folder / ".local/healthzip.sqlite3"
-        with chdir(folder), closing(Repository(database)) as repo:
+        # Standalone Playwright runs do not inherit pytest's simulated report publication clock.
+        with chdir(folder), closing(Repository(database)) as repo, publication_at(CUTOFF):
             if third:
                 old, session = _ready_third(repo, variant == "no-plan")
             else:
                 old, session = _ready(repo, strict=strict, load=load, variant=variant)
+            published = repo.one("""SELECT published_at FROM report_publication JOIN fact_publication USING(sequence)
+                                     WHERE report_id=?""", (old["report_id"],))
+            assert published[0] == CUTOFF
             if state:
                 _save_state(repo, "2026-12-05T17:05:00+08:00", muscle="chest", **state)
-        # Only simulate the service clock. Opening the active session triggers
+        # Simulate service and publication clocks. Opening the active session triggers
         # the ordinary asynchronous worker in the unmodified production app.
         script = folder / "clocked_app.py"
         script.write_text(
@@ -37,7 +45,8 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
             "class Clock(datetime):\n"
             "    @classmethod\n"
             f"    def now(cls, tz=None): return datetime.fromisoformat({CHECK!r}).astimezone(tz)\n"
-            "training_bridge.datetime = Clock\n"
+            "from healthzip.db import publication\n"
+            "training_bridge.datetime = publication.datetime = Clock\n"
             f"service.timestamp = session_review.timestamp = lambda v=None: semantics.timestamp(v) if v is not None else {CHECK!r}\n"
             f"exec(compile(open({str(root/'app.py')!r}, encoding='utf-8').read(), 'app.py', 'exec'))\n"
         )
@@ -56,9 +65,16 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                 check.wait(lambda: check.testid("session-review").get_attribute("data-review-status") == "ready",
                            "real asynchronous review", timeout=14000)
                 review_id = check.testid("session-review").get_attribute("data-review-id")
-                summary = check.testid("session-review").inner_text()
-                detail = check.testid("review-detail").locator("summary").first
-                controls = check.testid("record-controls")
+                (signed,) = read_issues(database)
+                assert signed["review_id"] == review_id and signed["session_id"] == session["id"]
+                assert verify_review(check, signed)
+                # The card now separates the signed reading from the monthly follow-up.
+                if variant != "no-plan":
+                    check.testid("review-signed").locator(":scope > summary").press("Enter")
+                    assert check.testid("review-signed").evaluate("el=>el.open")
+                detail = check.testid("review-detail").locator(":scope > summary")
+                controls = check.testid("session-review")
+                summary = controls.inner_text()
                 assert controls.locator('[data-action="recent-sets"]').count() == 1
                 first_item = session["exercises"][0]
                 if variant == "no-plan":
@@ -73,6 +89,7 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                 if not third:
                     assert "8→10" in summary and followup in summary and "上斜" in summary
                 detail.click()
+                assert "月报跟进" in check.testid("observations-followup").inner_text()
                 text = check.testid("session-review").inner_text()
                 detail.click()
                 if third:
@@ -103,7 +120,8 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                         "({width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth})")
                     assert widths[width]["width"] >= widths[width]["scroll"]
                 detail.click()
-                row = check.testid("review-observation").filter(has_text="第 3 个工作组" if third else "平板").first
+                rows = check.testid("observations-followup").get_by_test_id("review-observation")
+                row = rows.filter(has_text="第 3 个工作组" if third else "平板").first
                 row.locator("summary").focus()
                 page.keyboard.press("Enter")
                 assert row.locator("[data-review-original]").first.is_visible()
@@ -115,7 +133,7 @@ def _verify(root, browser, output, name, *, strict, load, state, variant=None):
                     issues = repo.rows("SELECT result_json FROM training_event WHERE action='issue_session_pretraining_review'")
                     assert len(issues) == 1
                     saved = json.loads(issues[0][0])["review"]
-                    assert saved["session_id"] == session["id"]
+                    assert saved == signed and saved["session_id"] == session["id"]
                     actions = saved["muscle_judgments"][0]["observation_actions"]
                     bench = (next(a for a in actions if a["set_position"] == 3 and "平板" in a["exercise"])
                              if third else next(a for a in actions if a.get("followup")))
