@@ -411,3 +411,25 @@ def test_action_conditions_identify_the_visible_source_revision(repo):
             assert {r["id"]: r["source_revision_id"] for r in records} == {
                 "health_sample:7": rows[index][1], "health_sample:8": rows[3][1]
             }
+
+
+@pytest.mark.parametrize("metric,kind,question", [
+    ("hrv_sdnn_ms", HRV, "W6"),
+    ("hrv_sdnn_ms", HRV, "W2"),
+    ("steps", STEPS, "W7"),
+])
+def test_questions_and_detail_split_a_local_day_before_aggregation(repo, metric, kind, question):
+    from healthzip.analytics.body_metrics import analyze_questions
+
+    ingest(repo, sample(UID, 30, "08:00", "08:01", kind=kind),
+           sample(OTHER, 60, "10:00", "10:01", kind=kind))
+    args = dict(WINDOW, window_start="2024-03-05T09:00:00+08:00",
+                window_end="2024-03-05T12:00:00+08:00", timezone_name="Asia/Shanghai")
+    with closing(Repository(repo.path, read_only=True)) as db:
+        stream, = analyze_body_metric(db, metric, **args)["value"]["streams"]
+        view, = analyze_questions(db, question_ids=[question], **args)
+        row, = [r for r in view["rows"] if r.get("metric") == metric]
+        for period, value, identity in (("previous", 30, IDS[0]), ("current", 60, IDS[1])):
+            point, = stream[period]["partial_daily_points"]
+            assert (point["value"], point["n"], point["source_ids"]) == (value, 1, [identity])
+            assert row["comparison"][period] == stream[period]

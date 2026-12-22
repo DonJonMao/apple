@@ -507,6 +507,31 @@ def _points(key, rows, window, excluded, episodes):
     return output
 
 
+def _period_points(key, rows, full, bounds, excluded, episodes):
+    """Clip daily inputs at each comparison boundary before computing daily values."""
+    lower, upper, cutoff = instant(full.start), instant(full.end), instant(full.cutoff_time)
+    # A rolling boundary can split one local day. Only then do daily
+    # aggregates need separate inputs. Estimates keep their prior support.
+    zone = ZoneInfo(full.timezone)
+    split_days = METRIC_CATALOG[key]["kind"] not in {"estimate", "event", "samples"} and any(
+        lower < at < upper and at.astimezone(zone).time() != time.min
+        for interval in bounds.values() for at in (instant(interval["start"]), instant(interval["end"]))
+    )
+    if split_days:
+        periods = {}
+        for name, interval in bounds.items():
+            stop = min(instant(interval["end"]), cutoff)
+            if instant(interval["start"]) >= stop:
+                periods[name] = {}
+                continue
+            support = Window(interval["start"], stop.isoformat(), cutoff.isoformat(), full.timezone)
+            periods[name] = _points(key, rows, support, excluded if name == "current" else [], episodes)
+    else:
+        series = _points(key, rows, full, excluded, episodes)
+        periods = dict.fromkeys(bounds, series)
+    return periods, split_days
+
+
 def estimate_support_interval(point):
     support = point.get("estimate_support") or {}
     try:
@@ -734,25 +759,7 @@ def analyze_body_metric(
             else:
                 rows = bind_recorded_sleep_intervals(rows, episodes)
         excluded = excluded_samples(pending, sources, start, upper)
-        # A rolling boundary can split one local day. Only then do daily
-        # aggregates need separate inputs. Estimates keep their prior support.
-        zone = ZoneInfo(timezone_name)
-        split_days = spec["kind"] not in {"estimate", "event", "samples"} and any(
-            lower < at < upper and at.astimezone(zone).time() != time.min
-            for interval in bounds.values() for at in (instant(interval["start"]), instant(interval["end"]))
-        )
-        if split_days:
-            periods = {}
-            for name, interval in bounds.items():
-                stop = min(instant(interval["end"]), cutoff)
-                if instant(interval["start"]) >= stop:
-                    periods[name] = {}
-                    continue
-                support = Window(interval["start"], stop.isoformat(), cutoff.isoformat(), timezone_name)
-                periods[name] = _points(canonical_type, rows, support, excluded if name == "current" else [], episodes)
-        else:
-            series = _points(canonical_type, rows, full, excluded, episodes)
-            periods = dict.fromkeys(bounds, series)
+        periods, split_days = _period_points(canonical_type, rows, full, bounds, excluded, episodes)
         output = []
         unit = "次" if spec["kind"] == "event" else spec["unit"]
         for s in dict.fromkeys(stream for series in periods.values() for stream in series):

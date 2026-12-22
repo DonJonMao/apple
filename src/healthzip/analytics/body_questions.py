@@ -17,7 +17,7 @@ from healthzip.training.daily_history import daily_identity
 from healthzip.training.service import TrainingService
 
 from .alternate_observations import alternate_dependencies, alternate_rows
-from .body_metrics import _daily_summary, _metadata, _points, _rows
+from .body_metrics import _daily_summary, _metadata, _period_points, _points, _rows
 from .cache import cached
 from .question_context import (
     EVIDENCE_CONTEXT_VERSION,
@@ -455,7 +455,7 @@ def _strength_rows(sets):
     return sorted(rows, key=lambda x: (str(x["exercise"]), x["position"] or 0, x["date"]))
 
 
-def _metric_rows(series, fields, *, window=None, comparison_series=None, bounds=None):
+def _metric_rows(series, fields, *, window=None, previous_series=None, bounds=None):
     rows = []
     for field in fields:
         for key, values in series.get(field, {}).items():
@@ -502,10 +502,10 @@ def _metric_rows(series, fields, *, window=None, comparison_series=None, bounds=
                 )
             if window is not None:
                 unit = METRIC_CATALOG[field]["unit"]
-                all_points = (comparison_series or series).get(field, {}).get(key, values)
-                periods = {name: _daily_summary(all_points, limits, window.cutoff_time,
-                                               unit, METRIC_CATALOG[field]["kind"])
-                           for name, limits in bounds.items() if name in {"current", "previous"}}
+                previous_points = previous_series[field].get(key, [])
+                periods = {name: _daily_summary(points, bounds[name], window.cutoff_time,
+                                                unit, METRIC_CATALOG[field]["kind"])
+                           for name, points in (("current", values), ("previous", previous_points))}
                 current, previous = periods["current"], periods["previous"]
                 item.update(trajectory_first_value=a["value"], trajectory_last_value=b["value"],
                             trajectory_difference=b["value"] - a["value"] if a["date"] != b["date"] else None,
@@ -679,7 +679,7 @@ def _topic_status(qid, series, sessions, sets, contexts, workouts, goal, actions
 
 def _render_question(qid, series, sessions, sets, subjective, episodes, workouts, window,
                      *, event_sessions=None, event_sets=None, attempts=None, goal_context=None, action_reviews=None,
-                     ordinary_training=None, comparison_series=None, comparison_bounds=None, strength_rows=None,
+                     ordinary_training=None, previous_series=None, comparison_bounds=None, strength_rows=None,
                      cycle_enabled=False, legacy_actions=False, workout_hr_support=None, incomplete_work=()):
     def local_day(at):
         return instant(at).astimezone(ZoneInfo(window.timezone)).date().isoformat()
@@ -714,7 +714,7 @@ def _render_question(qid, series, sessions, sets, subjective, episodes, workouts
                 **({"goal_context": goal_context, "action_reviews": action_reviews or []} if qid == "W4" else {}),
                 "source_workflow": qid, "window": window.as_dict()}
     rows = _metric_rows(series, fields, window=window if comparison_bounds else None,
-                        comparison_series=comparison_series, bounds=comparison_bounds)
+                        previous_series=previous_series, bounds=comparison_bounds)
     facts = []
     next_step = []
     caveats = []
@@ -1204,9 +1204,15 @@ def question_views(
                 row["sleep_episode_ids"] = [
                     eid for a, b, eid in intervals if a <= instant(row["event_end"]) < b
                 ]
-        comparison_series = {k: _points(k, grouped[k], comparison_window, [], episodes) for k in fields}
-        series = {k: {stream: [p for p in values if start <= instant(p.get("allocation_at", p["observed_at"])) < end]
-                      for stream, values in streams.items()} for k, streams in comparison_series.items()}
+        series, previous_series = {}, {}
+        compared = {name: bounds[name] for name in ("current", "previous")}
+        for field in fields:
+            periods, _ = _period_points(field, grouped[field], comparison_window, compared, [], episodes)
+            previous_series[field] = periods["previous"]
+            series[field] = {
+                stream: [p for p in values if start <= instant(p.get("allocation_at", p["observed_at"])) < end]
+                for stream, values in periods["current"].items()
+            }
         training_needed = any(q in {"W1", "W2", "W4", "W5", "W8", "E"} for q in ids)
         event_sessions, event_sets, incomplete_work = (None, None, [])
         attempts = [] if "W1" in ids else None
@@ -1234,7 +1240,7 @@ def question_views(
                 attempts=[r for r in attempts if start <= instant(r["ended_at"]) < end] if q == "W1" else None,
                 goal_context=goal_context,
                 action_reviews=action_reviews, ordinary_training=ordinary_training,
-                comparison_series=comparison_series, comparison_bounds=bounds, strength_rows=strength_rows,
+                previous_series=previous_series, comparison_bounds=bounds, strength_rows=strength_rows,
                 cycle_enabled=cycle_enabled, legacy_actions=legacy_actions, workout_hr_support=workout_hr_support)
             for q in ids
         ]
