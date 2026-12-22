@@ -170,9 +170,12 @@ def _read(path):
         if data.get("schema_version") == LEGACY and Path(path).suffix.lower() == ".csv":
             data["requires_legacy_review"] = True
 
-        def check_legacy(rows):
+        def check_legacy(rows, parent_id=None):
             if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
                 raise TrainingError("旧格式训练组必须是对象列表")
+            if any(row.get("user_id", "local") != "local" or row.get("session_id", parent_id) != parent_id
+                   for row in rows):
+                raise TrainingError("旧组与来源场次或所有者不符，未导入")
             if any(row.get(key) is not None for row in rows
                    for key in ("set_uuid", "session_exercise_id", "parent_set_uuid", "session_uuid")):
                 raise TrainingError("旧格式记录不能包含有版本的场次、动作或组引用，请使用完整训练交换文件")
@@ -181,7 +184,9 @@ def _read(path):
         for item in data.get("legacy_sessions", []):
             if not isinstance(item.get("session"), dict) or item["session"].get("session_uuid") is not None:
                 raise TrainingError("旧格式场次不能作为有版本的训练导入")
-            check_legacy(item.get("sets", []))
+            if item["session"].get("user_id", "local") != "local":
+                raise TrainingError("旧场次所有者不符，未导入")
+            check_legacy(item.get("sets", []), item["session"].get("id"))
         disputed = {event.get("entity_id") for event in data.get("source_events", [])
                     if data.get("schema_version") == LEGACY and event.get("status") == "conflicted"}
         for session in data.get("sessions", []):
@@ -450,7 +455,7 @@ def _import_legacy_rows(svc, rows, session_id, source_name, preview, choices):
     """Keep fingerprints and unknown semantics without inventing a session."""
     columns = {row[1] for row in svc.conn.execute("PRAGMA table_info(strength_set)")}
     occurrences = _check_legacy_plan(svc.repo, rows, preview, choices, attached=session_id is not None)
-    inserted = pending = 0
+    inserted, pending = [], 0
     for index, row in enumerate(rows, 1):
         item = occurrences.get(index)
         if item and item["status"] == "pending":
@@ -467,10 +472,10 @@ def _import_legacy_rows(svc, rows, session_id, source_name, preview, choices):
         values = {
             k: v for k, v in row.items() if k in columns - {"id", "session_id", "import_batch_id"}
         }
-        values.update(session_id=session_id, import_batch_id=None, user_id=svc.user_id)
-        if not isinstance(values.get("fingerprint"), str) or not values["fingerprint"]:
-            raise TrainingError("旧格式记录缺少来源指纹")
-        inserted += svc.repo.insert_legacy_exchange_set(session_id, values)
+        values["import_batch_id"] = None
+        uid, created = svc._insert_legacy_set(session_id, values)
+        if created:
+            inserted.append(uid)
         record_legacy(svc, source_name, row)
     return inserted, pending
 
@@ -1423,19 +1428,23 @@ def import_training(repo, path, *, source_name="training_file", preview=None,
         rows = entry.get("sets", [])
         try:
             with svc._transaction():
-                session_id = None
+                session_id, created = None, False
                 if session is not None:
                     allowed = {k: session[k] for k in
                                ("session_date", "started_at", "name", "source", "notes", "fingerprint")
                                if session.get(k) is not None}
                     if not allowed.get("session_date"):
                         raise TrainingError("旧格式场次缺少日期")
-                    session_id, created = repo.create_strength_session(
-                        **allowed, imported_deleted_at=session.get("deleted_at"), commit=False,
+                    session_id, created = svc._insert_legacy_session(
+                        **allowed, imported_deleted_at=session.get("deleted_at"),
                     )
-                saved, pending = _import_legacy_rows(svc, rows, session_id, source_name, preview, legacy_choices)
+                ids, pending = _import_legacy_rows(svc, rows, session_id, source_name, preview, legacy_choices)
+                saved = len(ids)
                 if session and not created and saved and session.get("source") == "manual":
                     raise TrainingError("旧整场记录已存在但原组标识不同，未追加，请核对原件")
+                svc.record_legacy_creation(
+                    {"session_id": session_id, "session_inserted": created, "set_ids": ids}, ids,
+                    {"source": source_name, "sha256": data["_sha256"], "session": session}, imported=True)
         except (TrainingError, ValueError, TypeError, AttributeError) as exc:
             result["invalid"] += 1
             result["errors"].append({"legacy_fingerprint": (session or {}).get("fingerprint"),

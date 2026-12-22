@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional, Union
 
 from healthzip import strength_log
-from healthzip.normalize import LEGACY_SET_FIELDS, stable_fingerprint
+from healthzip.normalize import stable_fingerprint
 
 from . import revision16, revision17, workspace
 from .publication import (
@@ -791,13 +791,11 @@ class Repository:
         forbidden = {"id", "user_id", "revision", "session_id", "set_uuid", "session_exercise_id", "deleted_at"}
         if not cols or len(cols) != len(set(cols)) or not set(cols) <= known - forbidden:
             raise ValueError("unsupported_external_columns")
-        values = [data.get(c) for c in cols]
-        # A standalone training occurrence was already reviewed against its
-        # delivery. Any constraint failure must roll that whole delivery back.
-        conflict = "" if table == "strength_set" else " ON CONFLICT(fingerprint) DO NOTHING"
+        if table == "strength_set":
+            return strength_log.insert_standalone(self, {key: data.get(key) for key in cols})
         cur = self.conn.execute(
-            f"INSERT INTO {table}({','.join(cols)}) VALUES ({','.join('?' for _ in cols)}){conflict}",
-            values,
+            f"INSERT INTO {table}({','.join(cols)}) VALUES ({','.join('?' for _ in cols)}) "
+            "ON CONFLICT(fingerprint) DO NOTHING", [data.get(c) for c in cols],
         )
         return cur.rowcount == 1
 
@@ -805,7 +803,9 @@ class Repository:
     # manually logged strength session is a parent record with several child
     # sets, so the complete write must be atomic and idempotent.
     def _legacy_session(self, session_id: int):
-        """A legacy row has no event identity. Never edit a versioned aggregate here."""
+        """Never edit a versioned aggregate through the physical legacy API."""
+        if type(session_id) is not int and not (isinstance(session_id, str) and session_id.isdecimal()):
+            raise ValueError("旧场次缺少有效行号")
         row = self.one(
             "SELECT session_date,session_uuid,user_id,deleted_at,fingerprint FROM strength_session WHERE id=?",
             (int(session_id),),
@@ -814,156 +814,9 @@ class Repository:
             raise ValueError("此训练已启用修订记录，请通过训练工作台修改")
         return row
 
-    def insert_legacy_exchange_set(self, session_id, values):
-        """Legacy exchange cannot create a versioned child or change its owner."""
-        if not self.conn.in_transaction:
-            raise ValueError("legacy_exchange_requires_transaction")
-        if session_id is not None:
-            parent = self._legacy_session(session_id)
-            if not parent:
-                raise ValueError("legacy_session_missing")
-            if (values.get("set_date") or parent["session_date"]) != parent["session_date"]:
-                raise ValueError("旧格式场次与原组日期不同，请先核对原库")
-            if parent["deleted_at"] and not values.get("deleted_at"):
-                raise ValueError("已删除的旧场次不能接收可见组")
-            values = {**values, "set_date": parent["session_date"]}
-        if (values.get("session_id") != session_id or values.get("user_id") != "local"
-                or values.get("set_uuid") is not None or values.get("session_exercise_id") is not None
-                or not values.get("fingerprint")):
-            raise ValueError("invalid_legacy_identity")
-        columns = {row[1] for row in self.conn.execute("PRAGMA table_info(strength_set)")} - {"id"}
-        if not values.keys() <= columns:
-            raise ValueError("invalid_legacy_columns")
-        result = self.conn.execute(
-            f"INSERT INTO strength_set({','.join(values)}) VALUES({','.join('?' for _ in values)}) "
-            "ON CONFLICT(fingerprint) DO NOTHING", tuple(values.values()))
-        if not result.rowcount:
-            found = self.one("SELECT * FROM strength_set WHERE fingerprint=?", (values["fingerprint"],))
-            if not found or any(found[k] != v for k, v in values.items()):
-                raise ValueError("legacy_fingerprint_conflict")
-        return result.rowcount
-
-    @atomic_write
-    def create_strength_session(
-        self,
-        *,
-        session_date: str,
-        started_at: Optional[str] = None,
-        name: str = "",
-        source: str = "manual",
-        notes: str = "",
-        fingerprint: Optional[str] = None,
-        imported_deleted_at: Optional[str] = None,
-        commit: bool = True,
-    ) -> tuple[int, bool]:
-        if imported_deleted_at is not None and (not fingerprint or not imported_deleted_at):
-            raise ValueError("旧场次删除记录缺少来源指纹或时间")
-        fingerprint = fingerprint or stable_fingerprint(
-            [session_date, started_at or "", name.strip(), source.strip(), notes.strip()]
-        )
-        before = self.conn.total_changes
-        self.conn.execute(
-            "INSERT OR IGNORE INTO strength_session(fingerprint,session_date,started_at,name,source,notes,deleted_at) "
-            "VALUES(?,?,?,?,?,?,?)",
-            (
-                fingerprint,
-                session_date,
-                started_at or session_date,
-                name.strip(),
-                source.strip(),
-                notes.strip(),
-                imported_deleted_at,
-            ),
-        )
-        row = self.conn.execute(
-            "SELECT id FROM strength_session WHERE fingerprint=?", (fingerprint,)
-        ).fetchone()
-        if row is None:
-            raise RuntimeError("strength session was not created")
-        legacy = self._legacy_session(row[0])
-        if legacy["deleted_at"] != imported_deleted_at:
-            raise ValueError("旧场次删除状态不一致，请先核对恢复")
-        inserted = self.conn.total_changes > before
-        revision16.legacy_identity(self.conn, "session", fingerprint, row[0])
-        if not inserted:
-            stored = self.one("SELECT session_date,started_at,name,source,notes FROM strength_session WHERE id=?",
-                              (row[0],))
-            if tuple(stored) != (session_date, started_at or session_date, name.strip(), source.strip(), notes.strip()):
-                raise ValueError("legacy_session_fingerprint_conflict")
-        return int(row[0]), inserted
-
-    @atomic_write
-    def insert_strength_set(
-        self,
-        session_id: int,
-        data: dict[str, Any],
-        *,
-        fingerprint: Optional[str] = None,
-        occurrence: Optional[int] = None,
-        quick_hash: Optional[str] = None,
-        commit: bool = True,
-    ) -> tuple[int, bool]:
-        session = self._legacy_session(session_id)
-        if session is None or session["deleted_at"]:
-            raise ValueError("训练记录不存在或已删除")
-
-        def _float_or_none(value: Any) -> Optional[float]:
-            return None if value is None or value == "" else float(value)
-
-        fields = {
-            "set_date": data.get("set_date"),
-            "started_at": data.get("started_at") or data.get("set_date"),
-            "exercise_id": data.get("exercise_id") or data.get("exercise_name"),
-            "exercise_name": data.get("exercise_name"),
-            "equipment": data.get("equipment") or "",
-            "variation": data.get("variation") or "",
-            "side": data.get("side") or "",
-            "set_number": int(data["set_number"]) if data.get("set_number") is not None else None,
-            "weight_kg": _float_or_none(data.get("weight_kg")),
-            "reps": int(data["reps"]) if data.get("reps") is not None else None,
-            "rir": _float_or_none(data.get("rir")),
-            "rpe": _float_or_none(data.get("rpe")),
-            "warmup": int(bool(data.get("warmup"))),
-            "range_of_motion": data.get("range_of_motion") or "",
-            "notes": data.get("notes") or "",
-            "import_batch_id": data.get("import_batch_id"),
-        }
-        if quick_hash:
-            fields.update(source_method="legacy_quick", source_record_id=f"{quick_hash}:{fields['set_number']}")
-        if not fingerprint:
-            if not session["fingerprint"]:
-                raise ValueError("旧场次没有稳定标识，请核对原件")
-            original = [fields[k] for k in LEGACY_SET_FIELDS]
-            # An integer row id is valid only for recognising a pre-upgrade
-            # key in its own parent. Never emit it as a new wire identity.
-            old = stable_fingerprint([session_id, *original])
-            if self.one("SELECT 1 FROM strength_set WHERE session_id=? AND fingerprint=?", (session_id, old)):
-                fingerprint = old
-            else:
-                fingerprint = stable_fingerprint([
-                    "legacy_set", session["fingerprint"], occurrence, fields["exercise_id"], *original
-                ])
-        before = self.conn.total_changes
-        cols = ["fingerprint", "session_id", *fields.keys()]
-        values = [fingerprint, session_id, *fields.values()]
-        self.conn.execute(
-            f"INSERT OR IGNORE INTO strength_set({','.join(cols)}) VALUES ({','.join('?' for _ in cols)})",
-            values,
-        )
-        row = self.conn.execute(
-            "SELECT id,session_id,set_uuid,exercise_id FROM strength_set WHERE fingerprint=?", (fingerprint,)
-        ).fetchone()
-        if row is None:
-            raise RuntimeError("strength set was not created")
-        if row["session_id"] != int(session_id) or row["set_uuid"] is not None:
-            raise ValueError("此组已属于其他训练或已启用修订记录")
-        if row["exercise_id"] != fields["exercise_id"]:
-            raise ValueError("旧组动作标识不同，请核对原件")
-        inserted = self.conn.total_changes > before
-        revision16.legacy_identity(self.conn, "set", fingerprint, row[0])
-        return int(row[0]), inserted
-
-    # Keep the historical Repository API. Current forms call strength_log directly.
+    # Historical entry points share the same ledger as forms and file transfers.
+    create_strength_session = strength_log.create_strength_session
+    insert_strength_set = strength_log.insert_strength_set
     save_strength_session = strength_log.save_strength_session
     append_strength_set = strength_log.append_strength_set
 

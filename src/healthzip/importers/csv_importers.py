@@ -13,6 +13,7 @@ from typing import Any, Union
 
 from healthzip.db.repository import Repository
 from healthzip.normalize import LEGACY_SET_FIELDS, parse_number, stable_fingerprint
+from healthzip.training import TrainingService
 from healthzip.training.exchange_receipts import record_legacy
 from healthzip.training.semantics import LB_TO_KG, numeric
 
@@ -242,12 +243,13 @@ def import_strength_rows(rows, fields, repo: Repository, *, sha256=None, preview
     sha256 = sha256 or stable_fingerprint([fields, rows])
     if choices is not None and (preview is None or not isinstance(choices, dict)):
         raise CSVImportError("请先预览，再按行核对旧记录")
-    with repo.transaction(immediate=True):
+    svc = TrainingService(repo, initialize=False)
+    with svc._transaction():
         plan = _strength_plan(rows, fields, repo, sha256)
         if preview is not None and plan != preview.get("plan"):
             raise CSVImportError("原组或导入回执已变化，请重新预览")
         select_occurrences(plan, choices)
-        inserted = 0
+        inserted = []
         for item in plan:
             if not item.pop("selected", False) and item["status"] != "new":
                 continue
@@ -255,15 +257,18 @@ def import_strength_rows(rows, fields, repo: Repository, *, sha256=None, preview
             if item["status"] == "new":
                 values = dict(item["values"], fingerprint=key, source_method="legacy_csv",
                               source_record_id=f"{sha256}:{line}")
-                if not repo.insert_external("strength_set", values, values.keys()):
+                uid, created = svc._insert_legacy_set(None, values)
+                if not created:
                     raise CSVImportError(f"第{line}行未写入，已撤回整批")
-                inserted += 1
+                inserted.append(uid)
                 item["matched"] = key
-            record_legacy(repo, "legacy_csv", {
+            record_legacy(svc, "legacy_csv", {
                 "fingerprint": key, "sha256": sha256, "line": line, "raw": item["raw"],
                 "matched": item["matched"],
             }, csv_line=True)
-        return {"kind": "strength", "inserted": inserted, **_summary(plan)}
+        svc.record_legacy_creation({"set_ids": inserted}, inserted, {"source": "legacy_csv", "sha256": sha256},
+                                   imported=True)
+        return {"kind": "strength", "inserted": len(inserted), **_summary(plan)}
 
 
 def _import_observations(repo, rows, kind, table, convert):

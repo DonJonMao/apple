@@ -16,6 +16,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 from healthzip.db.publication import check_training_receipt, training_publication_time
 from healthzip.db.revision16 import condition_version, legacy_identity
 from healthzip.db.training_events import append_event
+from healthzip.normalize import LEGACY_SET_FIELDS, stable_fingerprint
 
 from .semantics import TrainingError, json_text
 
@@ -52,7 +53,7 @@ class _WriteScope:
     before: Optional[dict]
     recorded: str
     new_exercises: set[str] = field(default_factory=set)
-    inserted: set[tuple[str, int, str]] = field(default_factory=set)
+    inserted: set[tuple[str, int, Optional[str]]] = field(default_factory=set)
     updates: dict = field(default_factory=dict)
     children: list = field(default_factory=list)
     observed: set[tuple] = field(default_factory=set)
@@ -199,7 +200,9 @@ class TrainingLedger:
             table, keys = _ENTITIES[kind]
             row = self.conn.execute(f"SELECT * FROM {table} WHERE user_id=? AND id=?",
                                     (self.user_id, key)).fetchone()
-            if not row or row["revision"] != prior + 1:
+            imported = (scope.action == "import_legacy" and not prior and kind == "set" and row
+                        and row["set_uuid"] is None and row["revision"] > 0)
+            if not row or not imported and row["revision"] != prior + 1:
                 raise TrainingError("写入后版本不符，请核对记录")
             # A revision alone cannot prove that the observed owner and the
             # requested values survived the whole command, including child edits.
@@ -236,29 +239,148 @@ class TrainingLedger:
                  self.user_id, effect.get("instance_id"), effect.get("condition_version_id"), delta),
             ))
 
-    def record_legacy_creation(self, result, inserted, payload, digest, request_key=None):
-        """Keep the historical quick request hash and index each newly inserted fact once."""
+    def _legacy_retry(self, digest, request_key=None):
+        """A retransmission belongs to the original operation, even after a later edit."""
+        if request_key:
+            prior = self.repo.one("SELECT * FROM training_event WHERE event_id=?", (request_key,))
+        else:
+            prior = self.repo.one("SELECT * FROM training_event WHERE user_id=? AND payload_hash=? "
+                                  "AND action='save_legacy_session'", (self.user_id, digest))
+        if not prior:
+            return None
+        action = "append_legacy_set" if request_key else "save_legacy_session"
+        if (prior["user_id"] != self.user_id or prior["action"] != action
+                or prior["payload_hash"] != digest or prior["status"] != "applied"):
+            raise TrainingError("client_event_id was reused with different content")
+        check_training_receipt(self.conn, prior["event_id"])
+        saved = json.loads(prior["result_json"])
+        sid = saved["session_id"]
+        keys = [saved["set_id"]] if request_key else saved["set_ids"]
+        parent = self.repo._legacy_session(sid)
+        image = json.loads(prior["after_json"] or "{}")
+        children = [image] if request_key else image.get("sets", [])
+        fingerprints = {r["id"]: r["fingerprint"] for r in children}
+        if (not parent or not request_key and image.get("fingerprint") != parent["fingerprint"]
+                or any(not self.repo.one(
+                    "SELECT 1 FROM strength_set WHERE id=? AND session_id=? AND user_id=? AND set_uuid IS NULL "
+                    "AND session_exercise_id IS NULL AND fingerprint=?", (uid, sid, self.user_id, fingerprints.get(uid)))
+                    for uid in keys)):
+            raise TrainingError("旧记录与原回执不符，请核对原件")
+        counts = {"set_inserted": False} if request_key else {"sets_inserted": 0}
+        return {**saved, **counts, "session_inserted": False, "replayed": True}
+
+    def _insert_legacy_session(self, *, session_date, started_at=None, name="", source="manual",
+                               notes="", fingerprint=None, imported_deleted_at=None):
+        if not self.conn.in_transaction or self.user_id != "local":
+            raise TrainingError("旧记录须在本地训练事务内写入")
+        if imported_deleted_at is not None and (not fingerprint or not imported_deleted_at):
+            raise TrainingError("旧场次删除记录缺少来源指纹或时间")
+        fingerprint = fingerprint or stable_fingerprint(
+            [session_date, started_at or "", name.strip(), source.strip(), notes.strip()])
+        fields = (session_date, started_at or session_date, name.strip(), source.strip(),
+                  notes.strip(), imported_deleted_at)
+        cursor = self.conn.execute(
+            "INSERT INTO strength_session(fingerprint,session_date,started_at,name,source,notes,deleted_at) "
+            "VALUES(?,?,?,?,?,?,?) ON CONFLICT(fingerprint) DO NOTHING", (fingerprint, *fields))
+        row = self.repo.one("SELECT id,session_date,started_at,name,source,notes,deleted_at "
+                            "FROM strength_session WHERE fingerprint=?", (fingerprint,))
+        if row is None:
+            raise TrainingError("旧场次未写入")
+        self.repo._legacy_session(row["id"])
+        if row["deleted_at"] != imported_deleted_at:
+            raise TrainingError("旧场次删除状态不一致，请先核对恢复")
+        if tuple(row)[1:] != fields:
+            raise TrainingError("legacy_session_fingerprint_conflict")
+        return row["id"], bool(cursor.rowcount)
+
+    def _insert_legacy_set(self, session_id, values, *, form=False, occurrence=None):
+        """One physical insertion for forms, imported occurrences and compatibility calls."""
+        if not self.conn.in_transaction or self.user_id != "local":
+            raise TrainingError("旧记录须在本地训练事务内写入")
+        if (values.get("session_id", session_id) != session_id or values.get("user_id", "local") != self.user_id
+                or any(values.get(k) is not None for k in ("set_uuid", "session_exercise_id", "parent_set_uuid"))):
+            raise TrainingError("invalid_legacy_identity")
+        if form and session_id is None:
+            raise TrainingError("旧表单缺少所属场次")
+        fields = dict(values, session_id=session_id, user_id=self.user_id)
+        fingerprint = fields.get("fingerprint")
+        if session_id is not None:
+            parent = self.repo._legacy_session(session_id)
+            if not parent or (parent["deleted_at"] and (form or not fields.get("deleted_at"))):
+                raise TrainingError("训练记录不存在或已删除")
+            if (fields.get("set_date") or parent["session_date"]) != parent["session_date"]:
+                raise TrainingError("旧格式场次与原组日期不同，请先核对原库")
+            fields["set_date"] = parent["session_date"]
+            if form and not fingerprint:
+                if not parent["fingerprint"]:
+                    raise TrainingError("旧场次没有稳定标识，请核对原件")
+                original = [fields[k] for k in LEGACY_SET_FIELDS]
+                # Pre-upgrade integer fingerprints are meaningful only in this parent.
+                old = stable_fingerprint([session_id, *original])
+                local = self.repo.one("SELECT 1 FROM strength_set WHERE session_id=? AND fingerprint=?",
+                                      (session_id, old))
+                fields["fingerprint"] = old if local else stable_fingerprint([
+                    "legacy_set", parent["fingerprint"], occurrence, fields["exercise_id"], *original])
+        if not isinstance(fields.get("fingerprint"), str) or not fields["fingerprint"]:
+            raise TrainingError("旧格式记录缺少来源指纹")
+        version = fields.get("revision", 1)
+        if type(version) is not int or not 1 <= version < 2**63:
+            raise TrainingError("旧格式记录修订无效")
+        columns = {r[1] for r in self.conn.execute("PRAGMA table_info(strength_set)")} - {"id"}
+        if not fields.keys() <= columns:
+            raise TrainingError("invalid_legacy_columns")
+        cursor = self.conn.execute(
+            f"INSERT INTO strength_set({','.join(fields)}) VALUES({','.join('?' for _ in fields)}) "
+            "ON CONFLICT(fingerprint) DO NOTHING", tuple(fields.values()))
+        row = self.repo.one("SELECT * FROM strength_set WHERE fingerprint=?", (fields["fingerprint"],))
+        if (not row or row["user_id"] != self.user_id or row["session_id"] != session_id
+                or row["set_uuid"] is not None or row["session_exercise_id"] is not None):
+            raise TrainingError("此组已属于其他训练或已启用修订记录")
+        if cursor.rowcount and row["revision"] != version:
+            raise TrainingError("旧组入库修订与来源不符")
+        # The immutable original form can outlive a local edit or deletion.
+        if not cursor.rowcount and form and (not fingerprint or fields.get("source_method") == "legacy_quick"):
+            if row["exercise_id"] != fields["exercise_id"]:
+                raise TrainingError("旧组动作标识不同，请核对原件")
+        elif any(row[k] != v for k, v in fields.items()):
+            raise TrainingError("legacy_fingerprint_conflict")
+        return row["id"], bool(cursor.rowcount)
+
+    def record_legacy_creation(self, result, inserted, payload, request_key=None, *, imported=False):
+        """Index newly accepted rows at their observed revisions, with no synthetic predecessors."""
         if not self.conn.in_transaction:
-            raise TrainingError("快捷录入须与回执同时保存")
-        sid, set_id = result["session_id"], result.get("set_id")
+            raise TrainingError("旧记录须与回执同时保存")
+        if not result.get("session_inserted") and not inserted:
+            return
+        sid, set_id = result.get("session_id"), result.get("set_id")
         key, stamp = request_key or str(uuid4()), self._timestamp()
-        action = "append_legacy_set" if set_id else "save_legacy_session"
-        scope = _WriteScope(action, "set" if set_id else "session", str(set_id or sid),
-                            key, payload, None, stamp)
-        if result["session_inserted"]:
-            scope.inserted.add(("session", sid, str(sid)))
+        if imported:
+            action, kind, identity = "import_legacy", "legacy_import", key
+        elif set_id:
+            action, kind, identity = "append_legacy_set", "set", str(set_id)
+        else:
+            action, kind, identity = "save_legacy_session", "session", str(sid)
+        scope = _WriteScope(action, kind, identity, key, payload, None, stamp)
+        if result.get("session_inserted"):
+            scope.inserted.add(("session", sid, None))
         for uid in inserted:
-            scope.inserted.add(("set", uid, str(uid)))
+            scope.inserted.add(("set", uid, None))
         owned = list(self._effects(scope))
-        after = dict(self.repo.one("SELECT * FROM strength_session WHERE id=?", (sid,)))
+        after = dict(self.repo.one("SELECT * FROM strength_session WHERE id=?", (sid,))) if sid else {}
         after["sets"] = [dict(self.repo.one("SELECT * FROM strength_set WHERE id=?", (uid,)))
                          for uid in inserted]
         result.update(request_event_id=key, workspace_uuid=self.repo.workspace_uuid,
                       activation_id=self.repo.activation_id, effects=[e for e, _ in owned],
-                      applied_event_ids=[key] if owned else [], undo_target=None)
+                      applied_event_ids=[key], undo_target=None)
+        # The first legacy request can predate the exercise catalog. Start the
+        # clock once, never recreate a missing version after a prior invalidation.
+        self.conn.execute(
+            "INSERT OR IGNORE INTO schema_meta(key,value) SELECT 'training_data_version','0' "
+            "WHERE NOT EXISTS (SELECT 1 FROM training_invalidation)")
+        self._invalidate(key, kind, identity, stamp)
         self._require_one(append_event(
             self.conn, event_id=key, user_id=self.user_id, device_id="legacy_quick" if set_id else self.device_id,
-            kind=scope.kind, identity=scope.identity, action=action, base_revision=None, digest=digest,
+            kind=kind, identity=identity, action=action, base_revision=None, digest=stable_fingerprint(payload),
             payload=json_text(payload), occurred=stamp, recorded=stamp, status="applied", before=None,
             after=json_text(after["sets"][0] if set_id else after), result=json_text(result)))
         self._record_effects(owned)

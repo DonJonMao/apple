@@ -19,7 +19,7 @@ def _id(*parts):
 
 
 def record_legacy(svc, name, row, *, csv_line=False):
-    # The repository checks the physical row and parent before this call.
+    # The ledger checks the physical row and parent before this call.
     # Retain the first transport label when the same file is renamed.
     key = ("legacy:csv:" if csv_line else "legacy:") + row["fingerprint"]
     if not csv_line and _import_record(svc, key):

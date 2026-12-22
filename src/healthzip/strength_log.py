@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from datetime import date
 from typing import TYPE_CHECKING, Any, Iterable, Optional
 
-from healthzip.db.publication import check_training_receipt
 from healthzip.db.transactions import atomic_write
 from healthzip.normalize import LEGACY_SET_FIELDS, parse_number, stable_fingerprint
 from healthzip.training import TrainingService
@@ -24,7 +22,7 @@ def _text(value: Any) -> str:
 
 
 def _optional_number(value: Any, field: str) -> Optional[float]:
-    if value is None or _text(value) == "":
+    if value is None or str(value).strip() == "":
         return None
     parsed = parse_number(value)
     if parsed is None:
@@ -162,6 +160,63 @@ def append_quick_strength_set(
     )
 
 
+def _form_set(data, fingerprint=None, quick_hash=None):
+    """Keep the historical request representation used by the two form APIs."""
+    def _float_or_none(value: Any) -> Optional[float]:
+        return None if value is None or value == "" else float(value)
+    fields = {
+        "set_date": data.get("set_date"),
+        "started_at": data.get("started_at") or data.get("set_date"),
+        "exercise_id": data.get("exercise_id") or data.get("exercise_name"),
+        "exercise_name": data.get("exercise_name"),
+        "equipment": data.get("equipment") or "",
+        "variation": data.get("variation") or "",
+        "side": data.get("side") or "",
+        "set_number": int(data["set_number"]) if data.get("set_number") is not None else None,
+        "weight_kg": _float_or_none(data.get("weight_kg")),
+        "reps": int(data["reps"]) if data.get("reps") is not None else None,
+        "rir": _float_or_none(data.get("rir")),
+        "rpe": _float_or_none(data.get("rpe")),
+        "warmup": int(bool(data.get("warmup"))),
+        "range_of_motion": data.get("range_of_motion") or "",
+        "notes": data.get("notes") or "",
+        "import_batch_id": data.get("import_batch_id"),
+    }
+    if quick_hash:
+        fields.update(source_method="legacy_quick", source_record_id=f"{quick_hash}:{fields['set_number']}")
+    return dict(fields, fingerprint=fingerprint)
+
+
+@atomic_write
+def create_strength_session(repo, *, session_date, started_at=None, name="", source="manual", notes="",
+                            fingerprint=None, imported_deleted_at=None, commit=True):
+    session = dict(session_date=session_date, started_at=started_at, name=name, source=source,
+                   notes=notes, fingerprint=fingerprint, imported_deleted_at=imported_deleted_at)
+    svc = TrainingService(repo, initialize=False)
+    sid, created = svc._insert_legacy_session(**session)
+    svc.record_legacy_creation({"session_id": sid, "session_inserted": created, "set_ids": []},
+                               [], {"session": session, "sets": []})
+    return sid, created
+
+
+@atomic_write
+def insert_strength_set(repo, session_id, data, *, fingerprint=None, occurrence=None, quick_hash=None, commit=True):
+    svc = TrainingService(repo, initialize=False)
+    fields = _form_set(data, fingerprint, quick_hash)
+    uid, inserted = svc._insert_legacy_set(session_id, fields, form=True, occurrence=occurrence)
+    if inserted:
+        svc.record_legacy_creation({"session_id": session_id, "set_ids": [uid]}, [uid], fields, imported=True)
+    return uid, inserted
+
+
+def insert_standalone(repo, fields):
+    svc = TrainingService(repo, initialize=False)
+    uid, inserted = svc._insert_legacy_set(None, fields)
+    if inserted:
+        svc.record_legacy_creation({"set_ids": [uid]}, [uid], fields, imported=True)
+    return inserted
+
+
 def save_strength_session(
     repo,
     session: dict[str, Any],
@@ -194,19 +249,21 @@ def save_strength_session(
                 ],
             ]
         )
-    with repo.transaction(immediate=True):
-        session_id, session_inserted = repo.create_strength_session(**session_data, commit=False)
-        sets = [repo.insert_strength_set(session_id, item, occurrence=i if complete_form else None, commit=False)
+    payload = {"session": session_data, "sets": normalized_sets}
+    svc = TrainingService(repo, initialize=False)
+    with svc._transaction():
+        if previous := svc._legacy_retry(stable_fingerprint(payload)):
+            return previous
+        session_id, session_inserted = svc._insert_legacy_session(**session_data)
+        sets = [svc._insert_legacy_set(session_id, _form_set(item), form=True,
+                                       occurrence=i if complete_form else None)
                 for i, item in enumerate(normalized_sets, 1)]
         inserted = [key for key, new in sets if new]
         if complete_form and not session_inserted and (inserted or len(set(sets)) != len(sets)):
             raise StrengthLogError("整场记录已存在但有无法对应的旧组，未追加，请核对原件")
         result = {"session_id": session_id, "session_inserted": session_inserted,
                   "sets_inserted": len(inserted), "set_ids": [key for key, _ in sets]}
-        if session_inserted or inserted:
-            payload = {"session": session_data, "sets": normalized_sets}
-            TrainingService(repo, initialize=False).record_legacy_creation(
-                result, inserted, payload, stable_fingerprint(payload))
+        svc.record_legacy_creation(result, inserted, payload)
         return result
 
 
@@ -236,19 +293,13 @@ def append_strength_set(
     }
     payload_hash = stable_fingerprint(payload)
     request_key = "legacy_quick:" + client_event_id if client_event_id else None
-    with repo.transaction(immediate=True):
-        if request_key:
-            prior = repo.one("SELECT * FROM training_event WHERE event_id=?", (request_key,))
-            if prior:
-                if prior["payload_hash"] != payload_hash:
-                    raise ValueError("client_event_id was reused with different content")
-                check_training_receipt(repo.conn, request_key)
-                saved = json.loads(prior["result_json"])
-                return {**saved, "set_inserted": False, "session_inserted": False, "replayed": True}
-        session_id, session_inserted = repo.create_strength_session(
+    svc = TrainingService(repo, initialize=False)
+    with svc._transaction():
+        if request_key and (prior := svc._legacy_retry(payload_hash, request_key)):
+            return prior
+        session_id, session_inserted = svc._insert_legacy_session(
             session_date=session_date, started_at=started_at or session_date,
-            name=name, source="mobile_quick", notes=notes,
-            fingerprint=session_fingerprint, commit=False,
+            name=name, source="mobile_quick", notes=notes, fingerprint=session_fingerprint,
         )
         next_number = repo.one(
             "SELECT COALESCE(MAX(set_number),0)+1 AS next_number FROM strength_set WHERE session_id=?",
@@ -257,9 +308,8 @@ def append_strength_set(
         item = dict(data)
         item["set_number"] = int(next_number if force_next else (item.get("set_number") or next_number))
         fingerprint = stable_fingerprint([request_key]) if request_key else None
-        set_id, inserted = repo.insert_strength_set(
-            session_id, item, fingerprint=fingerprint, quick_hash=payload_hash if request_key else None, commit=False
-        )
+        fields = _form_set(item, fingerprint, payload_hash if request_key else None)
+        set_id, inserted = svc._insert_legacy_set(session_id, fields, form=True)
         result = {
             "session_id": session_id, "session_inserted": session_inserted,
             "set_id": set_id, "set_inserted": inserted, "set_number": item["set_number"],
@@ -273,9 +323,7 @@ def append_strength_set(
             if row["source_method"] != "legacy_quick" or digest != payload_hash or not number.isdecimal():
                 raise StrengthLogError("同一请求已存在，原始内容不同或无法核实，请核对旧组")
             return {**result, "set_number": int(number), "replayed": True}
-        if inserted or session_inserted:
-            TrainingService(repo, initialize=False).record_legacy_creation(
-                result, [set_id] if inserted else [], payload, payload_hash, request_key)
+        svc.record_legacy_creation(result, [set_id] if inserted else [], payload, request_key)
     return result
 
 
