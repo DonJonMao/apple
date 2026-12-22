@@ -72,20 +72,35 @@ def inverse_fields(conn, event, current, columns, now):
     # visible in the submitted fields but invisible in a snapshot diff.
     protected = {key.removesuffix("_json") for key in blocked}
     blocked.update(transitions)
+    uuid_key = event["entity_type"] + "_uuid"
     later = conn.execute(
-        "SELECT action,before_json,after_json,payload_json FROM training_event "
-        "WHERE user_id=? AND entity_type=? "
-        "AND entity_id=? AND status='applied' AND rowid>? ORDER BY rowid",
+        "SELECT e.action,e.before_json,e.after_json,e.payload_json,e.event_id,f.event_id "
+        "FROM training_event e LEFT JOIN training_effect f "
+        "ON f.kind=e.entity_type AND f.identity=e.entity_id AND f.user_id=e.user_id "
+        "AND f.revision=json_extract(e.after_json,'$.revision') "
+        "WHERE e.user_id=? AND e.entity_type=? "
+        "AND e.entity_id=? AND e.status='applied' AND e.rowid>? ORDER BY e.rowid",
         (event["user_id"], event["entity_type"], event["entity_id"], event["rowid"]),
     )
-    for action, old, new, payload in later:
-        if action not in {event["action"], "derive_rest"} or not old or not new:
+    for action, old, new, payload, event_id, owner in later:
+        left, right = json.loads(old or "null"), json.loads(new or "null")
+        # An old integer key and a modern UUID may share the same event text.
+        # Skip only a proven, distinct legacy row. Gaps still stop the inverse.
+        if (isinstance(right, dict) and type(right.get("id")) is int and right["id"] != current["id"]
+                and str(right["id"]) == current[uuid_key] and right.get(uuid_key) is None
+                and right.get("user_id") == current["user_id"]
+                and (left is None or isinstance(left, dict) and left.get("id") == right["id"]
+                     and left.get(uuid_key) is None and left.get("user_id") == current["user_id"])):
+            continue
+        if (action not in {event["action"], "derive_rest"} or owner not in (None, event_id)
+                or any(not isinstance(row, dict) or row.get("id") != current["id"]
+                       or row.get(uuid_key) != current[uuid_key] or row.get("user_id") != current["user_id"]
+                       for row in (left, right))):
             raise TrainingError(_CHANGED)
         if action == event["action"]:
             submitted = json.loads(payload or "null")
             if not isinstance(submitted, dict) or protected.intersection(submitted):
                 raise TrainingError(_CHANGED)
-        left, right = json.loads(old), json.loads(new)
         if (
             left.get("revision") != revision
             or right.get("revision") != revision + 1

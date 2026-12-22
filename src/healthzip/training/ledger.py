@@ -104,9 +104,12 @@ class TrainingLedger:
             raise TrainingError("未能按已核对的身份和修订写入，已取消本次操作")
         return cursor.lastrowid
 
-    def _created(self, kind, cursor, identity):
+    def _created(self, kind, cursor, identity, values=None):
         row_id = self._require_one(cursor)
-        self._write_scope().inserted.add((kind, row_id, identity))
+        scope = self._write_scope()
+        scope.inserted.add((kind, row_id, identity))
+        scope.updates[kind, row_id] = (None, {_ENTITIES[kind][1][0]: identity,
+                                             "deleted_at": None, **(values or {})})
         return row_id
 
     def _write_entity(self, kind, old, changes):
@@ -175,8 +178,10 @@ class TrainingLedger:
             values["revision"] = version + 1
             if kind != "session_exercise":
                 values["available_at"] = scope.recorded
-            scope.updates[kind, old["id"]] = (version, {k: [old[k], v] for k, v in values.items()
-                                                       if old[k] != v})
+            scope.updates[kind, old["id"]] = (old, values)
+        elif (kind, old["id"]) in scope.updates:
+            # A same-revision annotation completes this command's expected row.
+            scope.updates[kind, old["id"]][1].update(values)
         where = (*keys, "user_id", "revision", "deleted_at")
         assignment = ",".join(f"{key}=?" for key in values)
         predicate = " AND ".join(f"{key} IS ?" for key in where)
@@ -187,14 +192,20 @@ class TrainingLedger:
 
     def _effects(self, scope):
         """Collect only physical changes owned by this event, after in-place annotations."""
-        created = {(kind, key): (0, None) for kind, key, _ in scope.inserted}
-        created.update({("session_exercise", key): (0, None) for key in scope.new_exercises})
-        for (kind, key), (prior, delta) in {**created, **scope.updates}.items():
+        created = {(kind, key): (None, {}) for kind, key, _ in scope.inserted}
+        created.update({("session_exercise", key): (None, {}) for key in scope.new_exercises})
+        for (kind, key), (before, values) in {**created, **scope.updates}.items():
+            prior = before["revision"] if before else 0
             table, keys = _ENTITIES[kind]
             row = self.conn.execute(f"SELECT * FROM {table} WHERE user_id=? AND id=?",
                                     (self.user_id, key)).fetchone()
             if not row or row["revision"] != prior + 1:
                 raise TrainingError("写入后版本不符，请核对记录")
+            # A revision alone cannot prove that the observed owner and the
+            # requested values survived the whole command, including child edits.
+            expected = {**(before or {}), **values}
+            if any(row[k] != expected[k] for k in row.keys() if k in expected):
+                raise TrainingError("写入后记录与已核对的内容或归属不符，已取消本次操作")
             uid = row[keys[0]] or legacy_identity(self.conn, kind, row["fingerprint"], key)
             effect = {"event_id": scope.event_id, "kind": kind, "identity": uid,
                       "old_revision": prior, "new_revision": row["revision"],
@@ -211,7 +222,10 @@ class TrainingLedger:
                     effect["instance_id"] = row["session_exercise_id"]
                     effect["condition_version_id"] = condition_version(self.conn, row, scope.event_id)
             # Main event already contains both images. Inline child edits need a delta.
-            yield effect, json_text(delta) if delta and (kind, uid) != (scope.kind, scope.identity) else None
+            delta = None
+            if before and (kind, uid) != (scope.kind, scope.identity):
+                delta = json_text({k: [before[k], v] for k, v in values.items() if before[k] != v})
+            yield effect, delta
 
     def _record_effects(self, owned):
         for effect, delta in owned:

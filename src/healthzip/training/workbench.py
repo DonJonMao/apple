@@ -36,13 +36,21 @@ def _click_time(value, session, received):
     return when
 
 
-def _set_start(svc, payload, event_id, received, *, cancel):
+def _command_set(svc, payload):
+    """Older commands omit parents. Every supplied parent must still own this set."""
     row = svc.get_set(payload["set_id"])
+    if ("instance_id" in payload and payload["instance_id"] != row["session_exercise_id"]
+            or "session_id" in payload and svc._session(payload["session_id"])["id"] != row["session_id"]):
+        raise TrainingError("请回到原场次和动作核对这组记录")
+    return row
+
+
+def _set_start(svc, payload, event_id, received, *, cancel):
+    row = _command_set(svc, payload)
     revision = _revision(payload)
     session = svc.require_active(row["session_id"])
     instance = svc.get_session_exercise(payload["instance_id"])
     if (row.get("deleted_at") or row.get("ended_at")
-            or row["session_exercise_id"] != instance["id"]
             or instance.get("deleted_at") or instance.get("replaced_by_instance_id")):
         raise TrainingError("动作或组状态已变，请核对当前记录")
     if cancel:
@@ -95,7 +103,7 @@ def _resolve_set_conflict(svc, payload, current, event_id, changes=None):
 
 
 def _save_set(svc, payload, event_id, received):
-    current = svc.get_set(payload["set_id"])
+    current = _command_set(svc, payload)
     if current.get("deleted_at"):
         raise TrainingError("此组已删除，请先撤销删除")
     session = svc._session(current["session_id"])
@@ -215,7 +223,7 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
     if action in {"start_set", "cancel_set_start"}:
         return _set_start(svc, p, event_id, received, cancel=action == "cancel_set_start")
     if action == "keep_current_set":
-        return _resolve_set_conflict(svc, p, svc.get_set(p["set_id"]), event_id)
+        return _resolve_set_conflict(svc, p, _command_set(svc, p), event_id)
     if action == "save_set":
         return _save_set(svc, p, event_id, received)
     if action == "abort_session":
@@ -276,7 +284,7 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
             raise TrainingError("尚未填写需要补记的反馈")
         return svc.update_session(p["session_id"], changes, base_revision=_revision(p), event_id=event_id)
     if action == "delete_set":
-        return svc.delete_set(p["set_id"], base_revision=_revision(p), event_id=event_id)
+        return svc.delete_set(_command_set(svc, p)["id"], base_revision=_revision(p), event_id=event_id)
     if action == "delete_session":
         if not p.get("expected_children"):
             raise TrainingError("缺少本场组版本，请重新打开训练核对后再删除")

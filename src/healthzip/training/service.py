@@ -1759,7 +1759,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             f"INSERT INTO strength_set({','.join(columns)}) VALUES({','.join('?' for _ in columns)})",
             tuple(values.values()),
         )
-        self._created("set", cursor, identity)
+        self._created("set", cursor, identity, values)
         if fields.get("reference_set"):
             from .reference import manual_selection
             row = self.get_set(identity)
@@ -1935,6 +1935,8 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
         identity = original["set_uuid"] or str(original["id"])
 
         def apply(old, eid, now):
+            if old.get("deleted_at"):
+                raise TrainingError("该组已删除，请先撤销删除")
             if old.get("session_exercise_id"):
                 self._set_parent(old)
             self._write_entity("set", old, {"deleted_at": now})
