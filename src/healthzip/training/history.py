@@ -129,7 +129,7 @@ class TrainingHistory:
                     self.conn.execute("PRAGMA query_only=OFF")
 
     def _current_sets(self, *, session_id=None, exercise_id=None, set_ids=None, session_ids=None,
-                      exercise_ids=None, row_id=None, summary=False):
+                      exercise_ids=None, row_id=None, summary=False, for_coverage=False):
         """Current inventory, using the same parent and conflict rule as replay."""
         if row_id is not None:
             where, args = "g.id=?", row_id
@@ -141,11 +141,21 @@ class TrainingHistory:
             where, args = "g.session_exercise_id IN (SELECT value FROM json_each(?))", json_text(list(exercise_ids))
         elif session_id is not None:
             where, args = "g.session_id=?", session_id
+        elif for_coverage and exercise_id is None:
+            # Independent legacy CSV observations have no parent or execution
+            # state. A modern planned set cannot establish training coverage.
+            where = """g.deleted_at IS NULL AND (g.set_uuid IS NULL OR g.completion_state=?)
+                       AND (g.session_id IS NULL OR (p.id IS NOT NULL AND p.deleted_at IS NULL))
+                       AND (g.session_exercise_id IS NULL OR (e.session_id=g.session_id AND e.deleted_at IS NULL))"""
+            args = "completed"
         else:
             where, args = "g.session_exercise_id=?", exercise_id
         fields = ("g.id,g.session_id,g.session_exercise_id,g.set_uuid,g.revision,g.condition_json,"
                   "g.started_at,g.ended_at,g.completion_state,g.deleted_at" if summary else "g.*")
-        order = "" if summary else " ORDER BY g.set_number,g.id"
+        if for_coverage:
+            fields = ("g.id,g.session_id,g.session_exercise_id,g.set_uuid,g.condition_json,"
+                      "g.set_date,g.exercise_name,g.equipment,g.variation")
+        order = "" if summary or for_coverage else " ORDER BY g.set_number,g.id"
         with self._current_snapshot():
             conflicts = {tuple(c) for c in self.conn.execute(
                 "SELECT entity_type,entity_id FROM training_conflict WHERE user_id=? AND resolved_by_event_id IS NULL",
@@ -157,10 +167,12 @@ class TrainingHistory:
                 "LEFT JOIN training_session_exercise e ON e.id=g.session_exercise_id AND e.user_id=g.user_id "
                 f"WHERE g.user_id=? AND {where}{order}", (self.user_id, args),
             ):
-                row = dict(raw) if summary else self._decode_event(raw)
+                row = dict(raw) if summary or for_coverage else self._decode_event(raw)
                 parent = {"session_uuid": row.pop("parent_session")}
                 instance = {row["session_exercise_id"]: {"condition_json": row.pop("parent_condition")}}
                 if _disputed(row, parent, conflicts, instance):
+                    if for_coverage:
+                        continue
                     row["conflicted"] = True
                 result.append(row)
             return result
