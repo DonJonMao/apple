@@ -61,6 +61,7 @@ def test_protected_paths_and_aliases(live, tmp_path):
     alias.hardlink_to(workspace.selector())
     protected = [
         workspace.selector(), preferences, alias, link, tmp_path / ".local/sync_token",
+        tmp_path / ".healthzip-pair-example/proof",
         tmp_path / ".local/healthzip.json",
         *(Path(str(base) + suffix) for base in (live, backup) for suffix in ("", "-wal", "-shm", "-journal")),
     ]

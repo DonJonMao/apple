@@ -6,15 +6,17 @@ alone remove *all* permission to advance, even if the values are still intact.
 from __future__ import annotations
 
 import csv
+import fcntl
 import hashlib
 import io
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from healthzip.db.workspace import check_output
+from healthzip.db.workspace import check_output, staged_output
 from healthzip.importers.tabular import CSVImportError, csv_rows
 
 from .exchange_history import digest
@@ -257,8 +259,10 @@ def _sidecar(path):
 
 
 def read_document(path):
-    path = Path(path)
-    raw = path.read_bytes()
+    path = Path(path).expanduser()
+    with _generation(path):
+        raw = path.read_bytes()
+        side = _optional(_sidecar(path)) if path.suffix.lower() == ".csv" else None
     text = raw.decode("utf-8-sig")
     if path.suffix.lower() == ".json":
         data = _load(text)
@@ -281,8 +285,7 @@ def read_document(path):
             data.update(sessions=[session], source_events=data.get("events", []),
                         exercise_definitions=[i["exercise"] for i in session.get("exercises", [])])
     elif path.suffix.lower() == ".csv":
-        side = _sidecar(path)
-        data = _read_csv(text, side.read_bytes() if side.exists() else None)
+        data = _read_csv(text, side)
     else:
         raise TrainingError("请选择 JSON 或 CSV 文件")
     wire = data.get("manifest", {}).get("wire")
@@ -306,53 +309,195 @@ def read_document(path):
 
 
 def _write(path, encoded):
-    with path.open("wb") as stream:
+    with path.open("xb") as stream:
+        os.fchmod(stream.fileno(), 0o600)
         stream.write(encoded)
         stream.flush()
         os.fsync(stream)
 
 
+def _optional(path):
+    try:
+        return path.read_bytes()
+    except FileNotFoundError:
+        return None
+
+
+def _pair(path):
+    return _optional(path), _optional(_sidecar(path))
+
+
+def _journal(path):
+    return path.parent / (".healthzip-pair-" + hashlib.sha256(os.fsencode(path.name)).hexdigest())
+
+
+def _proof(path, old, new):
+    # A missing member differs from an empty file. The journal never supplies a target path.
+    hashes = [hashlib.sha256(data).hexdigest() if data is not None else None
+              for data in (*old, *new)]
+    return json_text([path.name, hashes]).encode()
+
+
+def _check_pair(database, path):
+    check_output(database, path)
+    check_output(database, _sidecar(path))
+
+
+def _owned_side(main, side):
+    if side is not None:
+        if main is not None:
+            data = _read_csv(main.decode("utf-8-sig"), side)
+            manifest = data.get("manifest", {})
+            if manifest.get("legacy") and manifest.get("sidecar") == hashlib.sha256(side).hexdigest():
+                return
+        raise TrainingError("既有旁件不属于该 CSV，请保留原件并另选路径")
+
+
+def _recover(path, fd, *, database=None, rollback=False):
+    """CSV is installed last. A crash before that restores the previous companion."""
+    journal = _journal(path)
+    if not os.path.lexists(journal):
+        return
+    error = "无法确认 CSV 和旁件的完整代次，请保留原件并核对 " + str(journal)
+    _check_pair(database, path)
+    if journal.is_symlink() or not journal.is_dir() or journal.stat().st_uid != os.getuid():
+        raise TrainingError(error)
+    allowed = {"proof", "old.csv", "new.csv", "old.csv.legacy.json", "new.csv.legacy.json",
+               "data.csv", "data.csv.legacy.json"}
+    if any(p.name not in allowed or p.is_symlink() or not p.is_file() for p in journal.iterdir()):
+        raise TrainingError(error)
+    old, new = _pair(journal / "old.csv"), _pair(journal / "new.csv")
+    if new[0] is None or _optional(journal / "proof") != _proof(path, old, new):
+        raise TrainingError(error)
+    _owned_side(*old)
+    _owned_side(*new)
+    for staged, expected in zip(_pair(journal / "data.csv"), new):
+        if staged is not None and staged != expected:
+            raise TrainingError(error)
+    current = _pair(path)
+    if current not in (old, (old[0], new[1]), new):
+        raise TrainingError(error)
+    wanted = new if current == new and not rollback else old
+    with TemporaryDirectory(dir=path.parent) as stage:
+        # Restore the CSV first if the final rename itself raised after taking effect.
+        # A second interruption still leaves a recognizable old-main/new-side pair.
+        for target, before, after in zip((path, _sidecar(path)), current, wanted):
+            if before == after:
+                continue
+            check_output(database, target)
+            if after is None:
+                target.unlink()
+            else:
+                temp = Path(stage) / "restore"
+                _write(temp, after)
+                os.replace(temp, target)
+            os.fsync(fd)
+        if _pair(path) != wanted:
+            raise TrainingError(error)
+        journal.rename(Path(stage) / "finished")
+        os.fsync(fd)
+
+
+@contextmanager
+def _generation(path, database=None):
+    """Serialize HealthZIP file access only. External programs can see the two renames."""
+    fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        if path.name.endswith(".legacy.json") and path.name != ".legacy.json":
+            main = path.with_name(path.name.removesuffix(".legacy.json"))
+            _recover(main, fd, database=database)
+            if database is not None and main.exists():
+                raise TrainingError("此文件可能是 CSV 旁件，请另选导出路径")
+        _recover(path, fd, database=database)
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def _commit_pair(database, path, temp, fd):
+    _check_pair(database, path)
+    old, new = _pair(path), _pair(temp)
+    _owned_side(*old)
+    pending = temp.parent
+    for name, pair in (("old.csv", old), ("new.csv", new)):
+        main = pending / name
+        for part, content in zip((main, _sidecar(main)), pair):
+            if content is not None:
+                _write(part, content)
+    _write(pending / "proof", _proof(path, old, new))
+    directory = os.open(pending, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+    pending.rename(_journal(path))
+    temp = _journal(path) / temp.name
+    try:
+        os.fsync(fd)
+        _check_pair(database, path)
+        if _pair(path) != old:
+            raise TrainingError("导出目标已改变，请保留原件并核对")
+        if new[1] is not None:
+            _sidecar(temp).replace(_sidecar(path))
+        elif old[1] is not None:
+            _sidecar(path).unlink()
+        os.fsync(fd)
+        check_output(database, path)
+        temp.replace(path)
+        os.fsync(fd)
+        if _pair(path) != new:
+            raise TrainingError("导出复读不一致，请保留原件并核对")
+        _journal(path).rename(pending)
+        os.fsync(fd)
+    except BaseException:
+        if pending.exists() and not _journal(path).exists():
+            pending.rename(_journal(path))
+        _recover(path, fd, database=database, rollback=True)
+        raise
+
+
+def _csv_payload(bundle, temp):
+    if bundle["manifest"]["legacy"]:
+        side_data = {**bundle, "sessions": [], "source_events": [], "exercise_definitions": [],
+                     "equipment": []}
+        side = (json_text(seal(side_data, {})) + "\n").encode()
+        _write(_sidecar(temp), side)
+        bundle["manifest"]["sidecar"] = hashlib.sha256(side).hexdigest()
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=_FIELDS)
+    writer.writeheader()
+    meta = {"schema_version": VERSION, "manifest_json": json_text(bundle["manifest"])}
+    if not bundle["sessions"]:
+        writer.writerow(meta)
+    for record in _csv_rows(bundle):
+        writer.writerow({**meta, **record})
+    return stream.getvalue().encode("utf-8-sig")
+
+
+def _stage(temp, bundle):
+    marker = bundle["manifest"]["wire"] = uuid4().hex
+    payload = (json_text(bundle) + "\n").encode() if temp.suffix == ".json" else _csv_payload(bundle, temp)
+    payload = payload.replace(marker.encode(), (marker + hashlib.sha256(payload).hexdigest()).encode())
+    _write(temp, payload)
+    verified = read_document(temp)
+    if (verified["_sha256"] != hashlib.sha256(payload).hexdigest()
+            or any(s.get("_invalid") or s.get("_unverified") for s in verified["sessions"])):
+        raise TrainingError("导出文件复读不一致，未发布，请使用整库备份")
+
+
 def publish(database, path, fmt, bundle):
-    """Stage, reopen and verify. The main file commits the sidecar's exact bytes."""
     if fmt not in ("json", "csv"):
         raise TrainingError("支持 json 或 csv 导出")
-    check_output(database, path)
-    if fmt == "csv" and bundle["manifest"]["legacy"]:
-        check_output(database, _sidecar(path))
+    path = check_output(database, path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=path.parent) as directory:
-        temp = Path(directory) / ("data." + fmt)
-        marker = bundle["manifest"]["wire"] = uuid4().hex
+    with _generation(path, database) as fd:
         if fmt == "json":
-            payload = (json_text(bundle) + "\n").encode()
+            with staged_output(database, path, suffix=".json") as temp:
+                _stage(temp, bundle)
         else:
-            if bundle["manifest"]["legacy"]:
-                side_data = {**bundle, "sessions": [], "source_events": [], "exercise_definitions": [],
-                             "equipment": []}
-                side = (json_text(seal(side_data, {})) + "\n").encode()
-                _write(_sidecar(temp), side)
-                bundle["manifest"]["sidecar"] = hashlib.sha256(side).hexdigest()
-            stream = io.StringIO(newline="")
-            writer = csv.DictWriter(stream, fieldnames=_FIELDS)
-            writer.writeheader()
-            meta = {"schema_version": VERSION, "manifest_json": json_text(bundle["manifest"])}
-            if not bundle["sessions"]:
-                writer.writerow(meta)
-            for record in _csv_rows(bundle):
-                writer.writerow({**meta, **record})
-            payload = stream.getvalue().encode("utf-8-sig")
-        payload = payload.replace(marker.encode(), (marker + hashlib.sha256(payload).hexdigest()).encode())
-        _write(temp, payload)
-        verified = read_document(temp)
-        if (verified["_sha256"] != hashlib.sha256(payload).hexdigest()
-                or any(s.get("_invalid") or s.get("_unverified") for s in verified["sessions"])):
-            raise TrainingError("导出文件复读不一致，未发布，请使用整库备份")
-        if _sidecar(temp).exists():
-            _sidecar(temp).replace(_sidecar(path))
-        temp.replace(path)
-        handle = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(handle)
-        finally:
-            os.close(handle)
+            with TemporaryDirectory(dir=path.parent) as directory:
+                temp = Path(directory) / "data.csv"
+                _stage(temp, bundle)
+                _commit_pair(database, path, temp, fd)
     return path

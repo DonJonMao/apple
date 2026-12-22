@@ -407,6 +407,7 @@ def check_output(database, output):
     if (path == db or path.name.endswith(("-wal", "-journal", "-shm"))
             or path.is_relative_to(selector().parent.resolve())
             or ".healthzip-views" in path.parts
+            or any(part.startswith(".healthzip-pair-") for part in path.parts)
             or path.parent.name == ".local" and path.name in {"healthzip.json", "sync_token"}
             or path.is_symlink()
             or path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
