@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import os
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -175,11 +177,16 @@ def _sample_from_metric(
     if interval is None:
         return None, "invalid_timestamp"
     start_utc, end_utc, local_dt, offset, local_date = interval
+    if units is not None and not isinstance(units, str):
+        return None, "invalid_unit"
     normalized, normalized_unit, unit_status = normalize_value(raw_type, value, units)
     category = item.get("categoryValue")
-    if raw_type.startswith("HKCategory") and category is None:
-        category = value
-    if normalized is None and category is None:
+    if raw_type.startswith("HKCategory"):
+        if category is None:
+            category = value
+        if type(category) not in (str, int, float) or not str(category).strip():
+            return None, "invalid_value"
+    elif normalized is None or not math.isfinite(normalized):
         return None, "invalid_value"
     source_name = item.get("source") or item.get("sourceName") or source_kind
     source_version = item.get("sourceVersion")
@@ -262,7 +269,7 @@ def _workout_from_item(
         return None, "invalid_timestamp"
     start_utc, end_utc, _, _, local_date = interval
     activity = item.get("name") or item.get("activityType") or item.get("workoutActivityType")
-    if not activity:
+    if not isinstance(activity, str) or not activity.strip():
         return None, "missing_workout_type"
     source_name = item.get("source") or item.get("sourceName") or source_kind
     source_record_id = _upstream_id(item)
@@ -272,23 +279,24 @@ def _workout_from_item(
     else:
         source_record_id = logical_key
     fingerprint = stable_fingerprint(item)
-    duration = parse_number(item.get("duration"))
-    distance = item.get("distance")
-    if isinstance(distance, dict):
-        distance_value = parse_number(distance.get("qty") if distance.get("qty") is not None else distance.get("value"))
-        distance_unit = distance.get("units") or distance.get("unit")
-    else:
-        distance_value = parse_number(distance)
-        distance_unit = item.get("distanceUnit")
-    energy = item.get("activeEnergyBurned")
-    if energy is None:
-        energy = item.get("energy")
-    if isinstance(energy, dict):
-        energy_value = parse_number(energy.get("qty") if energy.get("qty") is not None else energy.get("value"))
-        energy_unit = energy.get("units") or energy.get("unit")
-    else:
-        energy_value = parse_number(energy)
-        energy_unit = item.get("energyUnit")
+    numbers = {}
+    for name in ("duration", "distance", "energy"):
+        raw = item.get("activeEnergyBurned", item.get("energy")) if name == "energy" else item.get(name)
+        unit = item.get(name + "Unit")
+        value = raw
+        if isinstance(raw, dict) and name != "duration":
+            value = raw.get("qty", raw.get("value"))
+            unit = raw.get("units", raw.get("unit"))
+        number = parse_number(value)
+        if raw is not None and number is None:
+            return None, f"invalid_{name}"
+        if name == "duration":
+            numbers["duration_seconds"] = number
+        else:
+            if unit is not None and not isinstance(unit, str):
+                return None, "invalid_unit"
+            numbers[name + "_value"] = number
+            numbers[name + "_unit"] = unit
     return {
         "fingerprint": fingerprint,
         "source_kind": source_kind,
@@ -299,11 +307,7 @@ def _workout_from_item(
         "start_utc": start_utc,
         "end_utc": end_utc,
         "local_date": local_date,
-        "duration_seconds": duration,
-        "distance_value": distance_value,
-        "distance_unit": distance_unit,
-        "energy_value": energy_value,
-        "energy_unit": energy_unit,
+        **numbers,
         "source_name": source_name,
         "source_version": item.get("sourceVersion"),
         "device": item.get("device"),
@@ -336,10 +340,15 @@ def _unique_fields(pairs):
     return result
 
 
+def _json_bytes(value):
+    # Python equality would treat a boolean as the number 0 or 1.
+    return json.dumps(value, ensure_ascii=False, sort_keys=True).encode("utf-8")
+
+
 def _check_aliases(row, *groups):
     for names in groups:
         values = [row[n] for n in names if n in row]
-        if any(v != values[0] for v in values[1:]):
+        if len(values) > 1 and len({_json_bytes(v) for v in values}) > 1:
             raise _InvalidEnvelope("conflicting_incremental_aliases")
 
 
@@ -348,6 +357,8 @@ def _iter_payload(payload: dict[str, Any]) -> Iterator[tuple[str, Any]]:
     data = payload.get("data", payload)
     if not isinstance(data, dict) or "data" in data or (data is not payload and _FIELDS.keys() & payload.keys()):
         raise _InvalidEnvelope("ambiguous_incremental_envelope")
+    if data and not _FIELDS.keys() & data.keys():
+        raise _InvalidEnvelope("unknown_incremental_envelope")
     kinds = set()
     for name, kind in _FIELDS.items():
         if name not in data:
@@ -377,9 +388,9 @@ def _iter_payload(payload: dict[str, Any]) -> Iterator[tuple[str, Any]]:
                                    ("raw_type", "type"), ("date", "start", "startDate"))
                 if kind == "workout":
                     _check_aliases(item, ("activeEnergyBurned", "energy"))
-                    for field in ("energy", "activeEnergyBurned", "distance"):
-                        if isinstance(item.get(field), dict):
-                            _check_aliases(item[field], ("qty", "value"), ("unit", "units"))
+                    for measure in ("energy", "activeEnergyBurned", "distance"):
+                        if isinstance(item.get(measure), dict):
+                            _check_aliases(item[measure], ("qty", "value"), ("unit", "units"))
                 if kind == "metric":
                     yield kind, (str(row.get("name") or ""), row.get("units"), item)
                 else:
@@ -388,13 +399,29 @@ def _iter_payload(payload: dict[str, Any]) -> Iterator[tuple[str, Any]]:
 
 def _upstream_id(item):
     return next((str(item[k]) for k in ("id", "uuid", "source_record_id")
-                 if item.get(k) is not None and str(item[k]).strip()), None)
+                 if type(item.get(k)) in (str, int, float) and str(item[k]).strip()), None)
+
+
+def _record_error(record):
+    # JSON exponents can overflow a float even in nested exporter metadata.
+    # Reject that item before producing invalid JSON for SQLite.
+    try:
+        json.dumps(record, allow_nan=False)
+    except ValueError:
+        return "invalid_record_fields"
+    if any(record.get(k) is not None and type(record[k]) not in (str, int, float)
+           for k in ("id", "uuid", "source_record_id", "sourceVersion")):
+        return "invalid_record_identity"
+    if any(record.get(k) is not None and not isinstance(record[k], str)
+           for k in ("source", "sourceName", "device", "unit", "units", "raw_unit")):
+        return "invalid_record_fields"
 
 
 def _decode(source_kind, namespace, kind, item):
     # Keep transport identity out of the measured content, especially the
     # workout's raw metadata. Never mutate a caller's input.
     record = dict(item[-1] if kind == "metric" else item)
+    error = _record_error(record)
     event_error = validate_event(record)
     identity = record.pop("sync_event_id", None)
     previous = record.pop("sync_previous_event_id", None)
@@ -404,9 +431,11 @@ def _decode(source_kind, namespace, kind, item):
     upstream = _upstream_id(record)
     if (identity or "sync_version" in record) and not upstream and not event_error:
         event_error = "missing_sync_entity_id"
-    if deleting:
+    if error:
+        data = None
+    elif deleting:
         error = None if upstream else "missing_deletion_id"
-        if record.get("kind", "sample") not in {"workout", "sample", "health_sample"}:
+        if record.get("kind", "sample") not in ("workout", "sample", "health_sample"):
             error = "unsupported_deletion_kind"
         data = {"source_record_id": f"{namespace}:{upstream}"}
     elif kind == "invalid":
@@ -420,6 +449,9 @@ def _decode(source_kind, namespace, kind, item):
         )
     else:
         data, error = _workout_from_item(item, source_kind, namespace)
+    if data and data.get("source_version") is not None:
+        # sourceVersion is text metadata, independent of numeric sync_version.
+        data["source_version"] = str(data["source_version"])
     version = record.get("sync_version")
     record_id = (data or {}).get("source_record_id")
     key = stable_fingerprint([source_kind, namespace, table, record_id or (data or {}).get("logical_key")])
@@ -515,7 +547,7 @@ def _ingest(repo, result, source_id, source_kind, change, digest, ambiguous, del
 
 
 def import_json_payload(
-    payload: dict[str, Any],
+    payload: Optional[dict[str, Any]],
     repo: Repository,
     *,
     source_name: str,
@@ -524,22 +556,18 @@ def import_json_payload(
     raw_bytes: Optional[bytes] = None,
     _delivery: Optional[Delivery] = None,
     confirm_change: Optional[str] = None,
+    _line_start: Optional[int] = None,
+    _unchanged: bool = False,
 ) -> IncrementalResult:
-    """Import one exporter payload with new/duplicate/update/delete counts."""
-    if not isinstance(payload, dict):
-        raise ValueError("incremental payload must be a JSON object")
-    if raw_bytes is not None and _delivery is None:
-        if json.loads(raw_bytes.decode("utf-8"), object_pairs_hook=_unique_fields) != payload:
-            raise ValueError("incremental_payload_mismatch")
+    """Parse the bytes that own the batch digest. A supplied object must agree."""
     if not source_name.strip() or not source_kind.strip() or source_kind == "apple_zip":
         raise ValueError("invalid_sync_source")
     delivery = _delivery or Delivery(source_ref, source_ref is None, confirm_change,
                                      "local-api" if source_ref is None else None)
-    changes = [_decode(source_kind, source_name, kind, item) for kind, item in _iter_payload(payload)]
-    raw = raw_bytes or json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    raw = _json_bytes(payload) if raw_bytes is None else raw_bytes
     digest = _payload_hash(raw)
-    source = repo.get_or_create_sync_source(source_name, source_kind)
-    batch_id = repo.create_batch(
+    source_id = int(repo.get_or_create_sync_source(source_name, source_kind)["id"])
+    batch = dict(
         file_sha256=digest,
         file_name=source_ref or f"{source_name}.json",
         file_size=len(raw),
@@ -547,10 +575,23 @@ def import_json_payload(
         source_kind=source_kind,
         source_ref=delivery.location or source_name,
     )
-    result = IncrementalResult(batch_id, source_name)
+    changes = None
     try:
+        if _line_start is not None and not raw.strip():
+            raise _InvalidEnvelope("empty_jsonl_line")
+        parsed = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields)
+        if not isinstance(parsed, dict):
+            raise _InvalidEnvelope("incremental payload must be a JSON object")
+        if raw_bytes is not None and payload is not None and _json_bytes(parsed) != _json_bytes(payload):
+            raise _InvalidEnvelope("incremental_payload_mismatch")
+        changes = [_decode(source_kind, source_name, kind, item) for kind, item in _iter_payload(parsed)]
+        # Older completed cursors can cover an unrecognised nonempty object.
+        if _unchanged and not any(c.error for c in changes):
+            return IncrementalResult(None, source_name, status="unchanged")
         # Serialize lookup and mutation even when two HTTP clients start together.
         with repo.transaction(immediate=True):
+            batch_id = repo.create_batch(**batch)
+            result = IncrementalResult(batch_id, source_name)
             anonymous, ambiguous = {}, set()
             events, collisions = {}, set()
             for c in changes:
@@ -562,7 +603,6 @@ def import_json_payload(
                     signature = (c.key, c.content, c.previous)
                     if events.setdefault(c.event_id, signature) != signature:
                         collisions.add(c.event_id)
-            source_id = int(source["id"])
             for change in changes:
                 result.records_seen += 1
                 if not change.error and change.event_id in collisions:
@@ -589,15 +629,25 @@ def import_json_payload(
                 records_invalid=result.invalid,
                 error_samples_json=json.dumps(result.errors, ensure_ascii=False),
             )
-            repo.update_sync_source_status(int(source["id"]), success=not result.invalid,
+            repo.update_sync_source_status(source_id, success=not result.invalid,
                                            error=", ".join(result.errors) or None)
     except PublicationPending:
         # The event and its batch receipt already committed.
         raise
-    except Exception:
+    except Exception as exc:
+        # A storage exception (even a JSONDecodeError reading database state)
+        # is fatal. Only malformed input permits continuing with the next line.
+        malformed = changes is None and isinstance(exc, ValueError)
+        reason = str(exc)[:200] if malformed else f"incremental_import_failed:{type(exc).__name__}"
+        if malformed and _line_start is not None:
+            reason = f"invalid_jsonl_line_at_byte_{_line_start}: {reason}"
         with repo.transaction(immediate=True):
-            repo.update_sync_source_status(int(source["id"]), success=False, error="incremental import failed")
-            repo.finish_batch(batch_id, status="partial_failed", commit=False)
+            failed = repo.create_batch(**batch)
+            repo.update_sync_source_status(source_id, success=False, error=reason)
+            repo.finish_batch(failed, status="partial_failed", records_invalid=int(malformed),
+                              errors_count=1, error_samples_json=json.dumps([reason]))
+        if malformed and _line_start is not None:
+            return IncrementalResult(failed, source_name, status="partial_failed", invalid=1, errors=[reason])
         raise
     return result
 
@@ -613,31 +663,39 @@ def import_json_file(
     _delivery: Optional[Delivery] = None,
 ) -> IncrementalResult:
     file_path = Path(path).expanduser().resolve()
-    raw = file_path.read_bytes()
-    digest = _payload_hash(raw)
+    with file_path.open("rb") as handle:
+        stat = os.fstat(handle.fileno())
+        raw = handle.read()
+        end = os.fstat(handle.fileno())
+        if len(raw) != stat.st_size or end.st_size != stat.st_size or end.st_mtime_ns != stat.st_mtime_ns:
+            raise ValueError("sync_file_changed")
+    content_hash = stable_fingerprint([source_kind, _payload_hash(raw)])
     source = repo.get_or_create_sync_source(source_name, source_kind)
-    state = repo.get_sync_file(int(source["id"]), str(file_path))
-    stat = file_path.stat()
-    if not confirm_change and state and state["status"] == "completed" and state["content_hash"] == stable_fingerprint([source_kind, digest]):
-        return IncrementalResult(None, source_name, status="unchanged")
+    previous = repo.get_sync_file(int(source["id"]), str(file_path))
+    unchanged = bool(not confirm_change and previous and previous["status"] == "completed"
+                     and previous["content_hash"] == content_hash)
     state = {
         "inode": stat.st_ino,
         "size_bytes": stat.st_size,
         "mtime_ns": stat.st_mtime_ns,
-        "content_hash": stable_fingerprint([source_kind, digest]),
+        "content_hash": content_hash,
         "format": "json",
     }
     try:
         result = import_json_payload(
-            json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields), repo, source_name=source_name, source_kind=source_kind,
-            source_ref=str(file_path), raw_bytes=raw,
+            None, repo, source_name=source_name, source_kind=source_kind,
+            source_ref=str(file_path), raw_bytes=raw, _unchanged=unchanged,
             _delivery=_delivery or Delivery(str(file_path), ordered, confirm_change,
                                            str(file_path), str(file_path)),
         )
+    except PublicationPending:
+        raise
     except Exception as exc:
         repo.upsert_sync_file(int(source["id"]), str(file_path),
                               dict(state, last_offset=0, status="error", last_error=str(exc)[:300]))
         raise
+    if result.status == "unchanged":
+        return result
     for conflict in result.conflicts:
         conflict["file"] = file_path.name
     repo.upsert_sync_file(int(source["id"]), str(file_path),
