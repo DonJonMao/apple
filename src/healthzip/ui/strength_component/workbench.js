@@ -2073,7 +2073,8 @@
     source.focus({preventScroll:true});
     source.scrollIntoView({block:'nearest'});
   }
-  app.addEventListener('keydown',event=>{
+  // A disabled confirmation button loses focus to the frame body on redraw.
+  window.addEventListener('keydown',event=>{
     if(event.key==='Escape'){
       const panel=event.target.closest?.('details[open]');
       if(panel){ event.preventDefault();closeSource(panel); }
