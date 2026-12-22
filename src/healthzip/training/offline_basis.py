@@ -429,6 +429,12 @@ def _exercise_inputs(svc, args):
     return basis
 
 
+def append_anchor(move):
+    """Preserve the last observed slot, including deleted rows that may be restored."""
+    last = move["sets"][-1] if move["sets"] else {}
+    return [last.get("set_uuid"), last.get("set_number", 0)]
+
+
 def observe_deferred(svc, operation, args):
     """Capture on the observing connection, before editing or enqueuing."""
     if operation in {"create_exercise", "create_equipment", "create_template"}:
@@ -470,8 +476,7 @@ def observe_deferred(svc, operation, args):
         basis["exercise"] = _stamp(svc, "session_exercise", move)
         basis["origin"] = _origin(svc._session(move["session_id"]))
         if operation == "add_set":
-            last = move["sets"][-1] if move["sets"] else {}
-            basis["append"] = [last.get("set_uuid"), last.get("set_number", 0)]
+            basis["append"] = append_anchor(move)
     return basis
 
 
@@ -625,13 +630,8 @@ def _bind_predecessors(svc, expected, batch, *, effects=None):
     return bound
 
 
-def _matches_inventory(svc, inventory, batch, known):
-    """Only receipt-owned rest transitions can advance a sibling's exact observed image."""
-    effects = set()
-    observed = _bind_predecessors(svc, inventory, batch, effects=effects)
-    observed = {k: v for k, v in observed.items() if not k.startswith("via:")}
-    if observed == known or not effects or observed.keys() != known.keys():
-        return observed == known
+def _rest_transitions(svc, effects):
+    """Bind both sides of each derived-only neighbour update to its exact row image."""
     for uid, event, prior, before, after in svc.conn.execute(
         "SELECT e.entity_id,e.event_id,(SELECT p.event_id FROM training_event p "
         "WHERE p.user_id=e.user_id AND p.entity_type='set' AND p.entity_id=e.entity_id "
@@ -641,9 +641,21 @@ def _matches_inventory(svc, inventory, batch, known):
         "AND e.event_id IN (SELECT value FROM json_each(?)) ORDER BY e.rowid",
         (svc.user_id, json_text(sorted(effects))),
     ):
+        left, right = json.loads(before), json.loads(after)
+        yield uid, left["revision"], _fingerprint("set", prior, left), _fingerprint("set", event, right)
+
+
+def _matches_inventory(svc, inventory, batch, known):
+    """Only receipt-owned rest transitions can advance a sibling's exact observed image."""
+    effects = set()
+    observed = _bind_predecessors(svc, inventory, batch, effects=effects)
+    observed = {k: v for k, v in observed.items() if not k.startswith("via:")}
+    if observed == known or not effects or observed.keys() != known.keys():
+        return observed == known
+    for uid, _, left, right in _rest_transitions(svc, effects):
         key = "r:" + uid
-        if observed.get(key) == _fingerprint("set", prior, json.loads(before)):
-            observed[key] = _fingerprint("set", event, json.loads(after))
+        if observed.get(key) == left:
+            observed[key] = right
     return observed == known
 
 
@@ -674,6 +686,48 @@ def _was_observed(svc, kind, row, revision, expected):
                 return True
         previous = event
     return False
+
+
+def _advance_rest(svc, operation, args, expected, created, saved):
+    """Advance only a contiguous chain of this recorder's acknowledged automatic rest changes."""
+    revision = args.get("base_revision")
+    if type(revision) is not int or not isinstance(expected, dict) or "record" not in expected:
+        return expected
+    end = saved["base_revision"] if saved else None
+    if saved and revision == end:
+        return expected
+    row = svc.get_set(_target(svc, operation, args)[1])
+    if not saved:
+        end = row["revision"]
+    if not end or not 0 < revision < end:
+        return expected
+    # A previous command may itself have advanced over a derived revision.
+    bound = _bind_predecessors(svc, {"record": expected["record"]}, created)
+    current = bound["record"]
+    if isinstance(expected["record"], dict) and expected["record"].get("after"):
+        prior = svc.conn.execute(
+            "SELECT json_extract(after_json,'$.revision') FROM training_event "
+            "WHERE event_id=? AND user_id=? AND entity_type='set' AND entity_id=?",
+            (expected["record"]["after"], svc.user_id, row["set_uuid"]),
+        ).fetchone()
+        if prior and type(prior[0]) is int and revision < prior[0] <= end:
+            revision = prior[0]
+    effects = [r[0] for r in svc.conn.execute(
+        "SELECT e.event_id FROM training_event e JOIN training_outbox o ON o.user_id=e.user_id "
+        "AND o.event_id=json_extract(e.payload_json,'$.source_event_id') "
+        "WHERE e.user_id=? AND e.device_id=? AND e.entity_type='set' AND e.entity_id=? "
+        "AND e.action='derive_rest' AND e.base_revision>=? AND e.base_revision<? AND o.status=?",
+        (svc.user_id, svc.device_id, row["set_uuid"], revision, end,
+         "applied" if created is None else "mobile_received"),
+    )]
+    for _, base, before, after in _rest_transitions(svc, effects):
+        if base != revision or before != current:
+            return expected
+        current, revision = after, revision + 1
+    if revision == end:
+        args["base_revision"] = revision
+        return {**expected, "record": current}
+    return expected
 
 
 def validate_observation(svc, operation, args, expected, created):
@@ -736,9 +790,11 @@ def apply_deferred(svc, operation, arguments, *, created=None, previous=None):
         # Check the observation and mutate under one writer lock. On a
         # retry the ledger verifies the original command, not current heads.
         saved = svc.conn.execute(
-            "SELECT payload_json FROM training_event WHERE user_id=? AND event_id=?",
+            "SELECT payload_json,base_revision FROM training_event WHERE user_id=? AND event_id=?",
             (svc.user_id, args.get("event_id")),
         ).fetchone()
+        if operation in {"edit_set", "update_set_target", "delete_set", "undo_event"}:
+            expected = _advance_rest(svc, operation, args, expected, created, saved)
         if not saved:
             if operation == "add_set" and type(args.get("expected_exercise_revision")) is not int:
                 if ("expected_exercise_revision" in args

@@ -197,3 +197,86 @@ def test_unrelated_pending_edits_do_not_release_the_occupied_slot(service):
     s.resolve_conflict(ids["A"], choice="keep_current", decision_basis=decision_state(s, ids["A"])["decision_basis"])
     assert len(s.list_conflicts()) == 2
     assert "keep_current" not in decision_state(s, ids["B"])["allowed_decisions"]
+
+
+@pytest.mark.parametrize("operation", ["add", "copy"])
+@pytest.mark.parametrize("order", ["desktop-first", "phone-first"])
+def test_same_displayed_slot_is_disputed_across_desktop_and_phone(service, operation, order):
+    from healthzip.ui.training_bridge import _session, handle_command
+
+    svc = service
+    move = _session(svc, "s")["exercises"][0]
+    payload = dict(instance_id="x", base_revision=move["revision"], append_anchor=move["append_anchor"])
+    if operation == "copy":
+        payload.update(copy_from_set_id="r", source_revision=1)
+    command = dict(id="draft", action="add_set", payload=payload)
+    phone = packet("phone", observe_deferred(svc, "add_set", {"session_exercise_id": "x"}), **actual(9, 4))
+    assert move["append_anchor"] == phone["arguments"]["expected_basis"]["append"] == ["r", 1]
+    if order == "phone-first":
+        assert send(svc, "phone", phone)["status"] == "applied"
+    result = handle_command(svc.repo, command, {"session_id": "s"})
+    assert result["status"] == "saved"
+    uid = result["data"]["set_uuid"]
+    if order == "desktop-first":
+        assert send(svc, "phone", phone)["status"] == "applied"
+    assert handle_command(svc.repo, command, {"session_id": "s"})["replayed"]
+    assert send(svc, "phone", phone)["result"]["replayed"]
+    assert {c["entity_id"] for c in svc.list_conflicts()} == {"phone", uid}
+    assert len(svc.get_session("s")["sets"]) == 3
+    assert work_positions(svc.get_session("s")["sets"]) == {"r": 1}
+    with pytest.raises(TrainingError):
+        svc.end_session("s", ended_at=at(9), base_revision=1)
+
+
+def test_desktop_fresh_append_after_mobile_preserves_rows(service):
+    from healthzip.ui.training_bridge import _session, handle_command
+
+    svc = service
+    phone = packet("phone", observe_deferred(svc, "add_set", {"session_exercise_id": "x"}), **actual(9, 4))
+    assert send(svc, "phone", phone)["status"] == "applied"
+    move = _session(svc, "s")["exercises"][0]
+    command = dict(id="next", action="add_set", payload=dict(
+        instance_id="x", base_revision=move["revision"], append_anchor=move["append_anchor"]))
+    result = handle_command(svc.repo, command, {"session_id": "s"})
+    assert result["data"]["set_number"] == 3
+    assert not svc.list_conflicts()
+
+
+@pytest.mark.parametrize("mobile", [False, True])
+@pytest.mark.parametrize("intervening", ["none", "manual", "other_device"])
+def test_neighbour_rest_revisions_bind_to_their_own_queue(service, mobile, intervening):
+    svc = service
+    svc.add_set("x", actual(8, 4), set_id="b")
+    assert svc.get_set("b")["rest_actual_s"] == 120
+    operations = [("delete_set", "delete", dict(set_id="r", base_revision=1)),
+                  ("undo_event", "undo", dict(original_event_id="delete", base_revision=2)),
+                  ("edit_set", "edit", dict(set_id="b", base_revision=1, changes={"reps": 9}))]
+    basis = observe_deferred(svc, "delete_set", operations[0][2])
+    edit = observe_deferred(svc, "edit_set", operations[-1][2])
+    packets = [dict(operation=op, event_id=eid, arguments=dict(args, expected_basis=observed))
+               for (op, eid, args), observed in zip(operations, [basis, {**basis, "record": {"after": "delete"}}, edit])]
+    if mobile:
+        for request in packets[:2]:
+            assert send(svc, "A", request)["status"] == "applied"
+    else:
+        for op, eid, args in operations[:2]:
+            svc.queue_event(op, args, event_id=eid)
+        if intervening != "other_device":
+            svc.queue_event(operations[-1][0], operations[-1][2], event_id="edit")
+        if intervening == "manual":
+            svc.edit_set("b", {"notes": "independent"}, base_revision=1)
+        svc.replay_outbox()
+    if intervening == "manual" and mobile:
+        svc.edit_set("b", {"notes": "independent"}, base_revision=3)
+    if mobile or intervening == "other_device":
+        device = "B" if intervening == "other_device" else "A"
+        response = send(svc, device, packets[-1])
+        assert response["status"] == ("applied" if intervening == "none" else "conflicted")
+        with closing(Repository(svc.repo.path)) as reopened:
+            assert send(TrainingService(reopened), device, packets[-1])["result"]["replayed"]
+    row = svc.get_set("b")
+    assert row["reps"] == (9 if intervening == "none" else 8)
+    assert row["rest_actual_s"] == 120
+    assert bool(svc.list_conflicts()) == (intervening != "none")
+    if intervening == "manual":
+        assert row["notes"] == "independent"

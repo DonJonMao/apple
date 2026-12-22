@@ -955,11 +955,13 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
                 "changes": [label for k, label in labels.items() if k in differences]}
 
     def copy_set_draft(self, source_set_id, source_revision, instance_id, *, base_revision,
-                       confirm_conditions=False, planned=None, event_id=None):
+                       confirm_conditions=False, planned=None, event_id=None, append_observation=None):
         """Read, validate and insert as one write, including a retry after source correction."""
         request = {"source_set_id": source_set_id, "source_revision": source_revision,
                    "instance_id": instance_id, "base_revision": base_revision,
                    "confirm_conditions": confirm_conditions, "planned": planned}
+        if append_observation is not None:
+            request["append_observation"] = append_observation
 
         def apply(_, eid, now):
             row = self.get_set(source_set_id)
@@ -977,7 +979,7 @@ class TrainingService(TrainingLedger, TrainingHistory, TrainingRecommendations):
             if proposal["changes"] and confirm_conditions is not True:
                 raise TrainingError("、".join(proposal["changes"]) + "发生变化，请核对新的草稿含义")
             return self.add_set(instance_id, proposal["actual"], planned, event_id=_uuid(eid, "draft"),
-                                expected_exercise_revision=base_revision)
+                                expected_exercise_revision=base_revision, append_observation=append_observation)
 
         return self._mutate("copy_set_draft", "copy", source_set_id, request, apply,
                             event_id=event_id, invalidates=False)

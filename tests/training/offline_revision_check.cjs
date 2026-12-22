@@ -25,7 +25,7 @@ function recorder() {
          condition:{load_basis:basis},sets:[{set_uuid:'prior',revision:5,completion_state:'draft',offline_basis:'set'+copy}]}
       ],...patch});
     }
-    ({state,current,addInstance,addDraft,load,saveSet,acceptReceipt,discardRejectedSet,enqueue,deliveryStatus,closed,statusOf,measurement,isLocked,head,setKey,migrateDrafts,packet})
+    ({state,validateRecord,localTime,current,addInstance,addDraft,load,saveSet,acceptReceipt,discardRejectedSet,enqueue,deliveryStatus,closed,statusOf,measurement,isLocked,head,setKey,migrateDrafts,packet})
   `,context);
 }
 
@@ -262,4 +262,19 @@ test('an unchanged scale, clock and source retain the corresponding numerical dr
   r.load(1,'external_total_kg','A',{session_status:'completed',revision:21,offline_basis:'after'});
   assert.deepEqual({...s.feedback_draft},{session_rpe:'8',minutes:'55'});
   assert.equal(s.held_feedback,undefined);
+});
+
+
+test('an observed historical session without a clock reopens without inventing a start', () => {
+  for(const started_at of [null,'']){
+    const r=recorder();
+    r.load(1,'external_total_kg','A',{started_at});
+    r.current().feedback_draft={notes:'待保存'};
+    const restored=r.validateRecord(JSON.parse(JSON.stringify(r.state)));
+    assert.equal(restored.sessions[0].feedback_draft.notes,'待保存');
+    assert.equal(restored.sessions[0].started_at,started_at);
+    assert.equal(r.localTime(started_at),'时间未知');
+    delete restored.sessions[0].offline_origin;
+    assert.throws(()=>r.validateRecord(restored),/不完整/);
+  }
 });

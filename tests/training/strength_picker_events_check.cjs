@@ -596,6 +596,7 @@ test('historical correction preserves the entered execution clock and local draf
 test('history copy keeps the displayed source revision and needs confirmation for changed load meaning', () => {
   const h=harness();
   h.snapshot.session.exercises[0].condition.load_basis='dumbbells_total_kg';
+  h.snapshot.session.exercises[0].append_anchor=['observed',4];
   h.snapshot.session.exercises[0].revision=1;
   h.click('history','original-instance');
   h.snapshot.history={instance_id:'original-instance',instance_revision:1,latest_session:{
@@ -616,6 +617,7 @@ test('history copy keeps the displayed source revision and needs confirmation fo
   assert.equal(cmd.payload.confirm_conditions,true);
   assert.equal(cmd.payload.source_revision,7);
   assert.equal(cmd.payload.source_set_id,'previous');
+  assert.deepEqual([...cmd.payload.append_anchor],['observed',4]);
 });
 
 test('in-session copy is revision bound', () => {
@@ -765,5 +767,18 @@ test('returning after navigation never waits for the departed frame, but a write
       h.acknowledge('session', h.snapshot.session);
       assert.equal(h.state().pending, null);
     }
+  }
+});
+
+
+test('all desktop append commands retain the displayed tail through delivery', () => {
+  for(const action of ['add-set','copy-last','copy-row']){
+    const h=harness();
+    h.snapshot.session.exercises[0].append_anchor=['original-set',2];
+    h.render();
+    h.click(action,action==='copy-row'?'original-set':'original-instance',{instance:'original-instance'});
+    const cmd=h.commands().at(-1);
+    assert.equal(cmd.action,'add_set');
+    assert.deepEqual([...cmd.payload.append_anchor],['original-set',2]);
   }
 });

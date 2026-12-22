@@ -63,7 +63,9 @@ function validateRecord(s){
  const unique=(list,id)=>new Set(list.map(x=>x[id])).size===list.length;
  const rows=x=>valid(x.sets,r=>key(r.uuid)&&object(r.actual)&&key(r.actual.completion_state)
   &&(!r.local_draft||object(r.local_draft)))&&unique(x.sets,'uuid');
- const sessions=valid(s?.sessions,t=>key(t.uuid)&&key(t.started_at)&&key(t.status)
+ // A verified historical session can lack a start time. A new local one cannot.
+ const knownStart=t=>key(t.started_at)||([null,''].includes(t.started_at)&&key(t.offline_origin)&&Number.isSafeInteger(t.received_revision));
+ const sessions=valid(s?.sessions,t=>key(t.uuid)&&knownStart(t)&&key(t.status)
   &&(!t.feedback_draft||object(t.feedback_draft))&&(!t.draft_basis||object(t.draft_basis))
   &&(!t.held_feedback||valid(t.held_feedback,item=>['minutes','session_rpe'].includes(item.key)))
   &&valid(t.exercises,x=>key(x.id)&&object(x.exercise)&&key(x.exercise.exercise_id)&&object(x.condition)&&rows(x)));
@@ -303,6 +305,7 @@ const inactive=(s,x)=>{
  return x.retired||remote?.retired;
 };
 function localTime(value,seconds=false){
+ if(value==null||value==='')return '时间未知';
  const d=new Date(value);
  if(!Number.isFinite(d.getTime()))return value;
  const pad=n=>String(n).padStart(2,'0');
@@ -396,7 +399,10 @@ function bindReceipt(event,result){
   if(next.delivery)continue;
   const basis=next.arguments.expected_basis;
   for(const [part,ref] of Object.entries(basis||{})){
-   if(ref?.after===event.event_id)basis[part]=part==='origin'?result.offline_origin:result.offline_basis;
+   if(ref?.after!==event.event_id)continue;
+   basis[part]=part==='origin'?result.offline_origin:result.offline_basis;
+   // A predecessor may include an extra automatic rest revision.
+   if(part==='record'&&Number.isSafeInteger(result.revision))next.arguments.base_revision=result.revision;
   }
  }
  if(event.operation==='start_session'){

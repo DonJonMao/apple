@@ -129,11 +129,12 @@ def _catalog_item(svc, item, *, include_media=True):
 
 
 def _session(svc, identity):
-    from healthzip.training.offline_basis import decision_state
+    from healthzip.training.offline_basis import append_anchor, decision_state
 
     with svc.repo.transaction():
         session = svc.get_session(identity)
         for item in session["exercises"]:
+            item["append_anchor"] = append_anchor(item)
             for row in item["sets"]:
                 if row.get("conflicted"):
                     row["decisions"] = {

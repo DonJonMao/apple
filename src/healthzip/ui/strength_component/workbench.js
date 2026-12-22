@@ -106,6 +106,10 @@
   function elapsed(start,end){if(!start)return '时长未知';const n=(end?new Date(end).getTime():Date.now()+clockOffset)-new Date(start).getTime();if(!Number.isFinite(n)||n<0)return '时长未知';const s=Math.floor(n/1000);return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
   function begin(action,payload={},options={}){
     if(pending){notice={kind:'pending',text:'正在等待上一项操作的回执。'};render();return false;}
+    if(action==='add_set'||action==='copy_history'){
+      const anchor=instance(payload.instance_id)?.append_anchor;
+      if(anchor)payload={...payload,append_anchor:anchor};
+    }
     notice=null;const command={id:uid(),action,payload,db_scope:scope};pending={command,started:Date.now(),options};persist();st('streamlit:setComponentValue',{value:{...command,delivery:Date.now()}});render();return true;
   }
   function retry(){if(pending){pending.started=Date.now();persist();st('streamlit:setComponentValue',{value:{...pending.command,delivery:Date.now()}});render();}}

@@ -251,11 +251,14 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
         if instance["revision"] != _revision(p):
             return {"status": "conflicted", "current_revision": instance["revision"],
                     "message": "动作条件已变化，请保留输入并重新核对"}
+        # Previously queued desktop commands did not carry an observed slot.
+        observed = {"anchor": p["append_anchor"]} if "append_anchor" in p else None
         source = p.get("source_set_id") if action == "copy_history" else p.get("copy_from_set_id")
         if not source:
             if action == "copy_history":
                 raise TrainingError("缺少要复制的历史组，请刷新历史")
-            return svc.add_set(instance["id"], expected_exercise_revision=_revision(p), event_id=event_id)
+            return svc.add_set(instance["id"], expected_exercise_revision=_revision(p), event_id=event_id,
+                               append_observation=observed)
         revision = p.get("source_revision")
         if action == "copy_history":
             history = select_daily_history(svc, instance, cutoff_time=timestamp())
@@ -269,7 +272,8 @@ def _dispatch(svc, action, p, state, event_id, received, clock):
         elif svc.get_set(source)["session_exercise_id"] != instance["id"]:
             raise TrainingError("复制上一组只能使用本动作实例的记录")
         return svc.copy_set_draft(source, revision, instance["id"], base_revision=_revision(p),
-                                  confirm_conditions=p.get("confirm_conditions"), event_id=event_id)
+                                  confirm_conditions=p.get("confirm_conditions"), event_id=event_id,
+                                  append_observation=observed)
     if action == "reorder_exercises":
         require_active(svc, p["session_id"])
         return svc.reorder_exercises(p["session_id"], p["instance_ids"],
