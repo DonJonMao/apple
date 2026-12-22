@@ -102,3 +102,16 @@ def test_latest_never_admits_future_event_even_if_received_early(db_path):
             assert push(repo, dict(id=str(year), type="step_count", unit="count", value=1,
                                     date=f"{year}-01-01T10:00:00Z")).new == 1
         assert latest_visible_source(repo, "health_sample", "2080-03-03T00:00:00Z", before=LATE)["id"] == 1
+
+
+def test_current_requires_publication_membership_and_honors_attested_legacy_rows(db_path):
+    with closing(Repository(db_path)) as db:
+        assert push(db, dict(id="sample", type="step_count", date="2024-03-02T00:00:00Z",
+                             unit="count", value=71)).new == 1
+        with db.transaction():
+            db.conn.execute("UPDATE source_publication SET sequence=NULL")
+        assert [r["normalized_value"] for r in current_source_rows(db, "health_sample")] == [71]
+        with db.transaction():
+            db.conn.execute("DELETE FROM source_publication")
+        assert samples_as_of(db, LATE) == []
+        assert current_source_rows(db, "health_sample") == []

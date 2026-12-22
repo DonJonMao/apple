@@ -282,15 +282,19 @@ def current_source_rows(repo, table, *, window_start=None, window_end=None, cano
     if table not in _CURRENT_TABLES:
         raise ValueError("unsupported_source_table")
     bounds = _bounds(window_start, window_end)
-    columns, where, args = "*", "", []
-    if table == "health_sample":
-        columns += """,(SELECT max(revision_id) FROM source_revision
-            WHERE table_name='health_sample' AND record_id=health_sample.id) AS source_revision_id"""
+    clauses, args = [], []
     if canonical_types:
-        where = " WHERE canonical_type IN (" + ",".join("?" for _ in canonical_types) + ")"
+        clauses.append("entry.canonical_type IN (" + ",".join("?" for _ in canonical_types) + ")")
         args.extend(canonical_types)
     with nullcontext() if repo.conn.in_transaction else published_read(repo):
-        ensure_publications_ready(repo.conn, include_unsealed=True)
+        # Join the current revision *before* checking publication. A missing
+        # membership cannot promote an older version or masquerade as legacy.
+        if ensure_publications_ready(repo.conn, include_unsealed=True):
+            clauses.append(source_publication_time(repo.conn, "revision") + " IS NOT NULL")
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
         rows = [dict(r, retrospective=True) for r in repo.rows(
-            f"SELECT {columns} FROM {table}{where} ORDER BY id", tuple(args))]
+            f"""SELECT entry.*,revision.revision_id AS source_revision_id FROM {table} AS entry
+                JOIN source_revision AS revision ON revision.revision_id=(
+                    SELECT max(revision_id) FROM source_revision WHERE table_name=? AND record_id=entry.id)
+                {where} ORDER BY entry.id""", (table, *args))]
         return _select(repo, table, rows, bounds, canonical_types, excluded=excluded)
