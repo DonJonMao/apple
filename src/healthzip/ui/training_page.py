@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from functools import lru_cache
 from uuid import uuid4
 
 import streamlit as st
 
+from healthzip.db.publication import PublicationPending
 from healthzip.db.repository import Repository
+from healthzip.db.workspace import WorkspaceError
 from healthzip.training.semantics import LOAD_BASES, TrainingError, numeric
 from healthzip.training.service import TrainingService
 from healthzip.ui.training_workbench import _act, render_workbench
@@ -71,7 +74,16 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
+_LEGACY_FIELDS = {
+    "exercise_name": "原始动作名", "weight_kg": "原始 weight_kg（不代表已确认含杆总重）",
+    "reps": "原始次数", "rir": "原始 RIR", "rpe": "原始 RPE（量表保持未知）", "notes": "备注",
+}
+
+
 def _set_form_fields(row, mode):
+    if mode == "legacy":
+        return ({key: key for key in _LEGACY_FIELDS},
+                {key: "" if row.get(key) is None else str(row[key]) for key in _LEGACY_FIELDS})
     measured = {"repetitions": "reps", "duration": "duration_s", "distance": "distance_m"}[mode]
     suffixes = {
         "load_value": "load_value",
@@ -141,6 +153,7 @@ def _set_form_fields(row, mode):
 def _form_dirty(prefix, baseline):
     dirty = set()
     numeric_fields = {
+        "weight_kg",
         "load_value",
         "reps",
         "rir",
@@ -174,17 +187,29 @@ def _form_dirty(prefix, baseline):
     return dirty
 
 
-def _bind_set_form(row, mode, prefix):
+def _form_target(repo):
+    return str(repo.path.resolve()), repo.workspace_uuid, repo.activation_id
+
+
+def _bind_set_form(repo, row, mode, prefix):
     key = "training_form:" + prefix
     baseline = st.session_state.get(key)
-    if baseline and baseline.get("sync"):
-        for field, value in baseline.pop("sync").items():
+    target = _form_target(repo)
+    if baseline and (baseline.get("target") != target or baseline.get("id") != row["id"]):
+        baseline = None
+    if baseline:
+        if "held" in baseline:
+            baseline["sync"] = {**baseline["values"], **baseline.pop("held")}
+        for field, value in baseline.pop("sync", {}).items():
             st.session_state[prefix + "_" + baseline["suffixes"][field]] = value
-    if baseline is None or (
-        baseline["revision"] != row["revision"] and not _form_dirty(prefix, baseline)
-    ):
+    if baseline and baseline["revision"] != row["revision"]:
+        st.warning("本组已有新版本。当前输入仍按原版本核对，确认放弃输入后可重新读取。")
+        if st.button("放弃本组输入并重新读取", key=prefix + "_refresh"):
+            baseline = None
+    if baseline is None:
         suffixes, values = _set_form_fields(row, mode)
         baseline = {
+            "id": row["id"], "target": target,
             "revision": row["revision"],
             "suffixes": suffixes,
             "values": values,
@@ -197,41 +222,95 @@ def _bind_set_form(row, mode, prefix):
 
 
 def _accept_set_form(row, prefix, mode, submitted):
-    old = st.session_state.get("training_form:" + prefix)
-    keep = (_form_dirty(prefix, old) if old else set()) - set(submitted)
+    old = st.session_state["training_form:" + prefix]
+    keep = _form_dirty(prefix, old) - set(submitted)
+    held = {k: v for k, v in old.get("held", {}).items() if k not in submitted}
     suffixes, values = _set_form_fields(row, mode)
     st.session_state["training_form:" + prefix] = {
+        "id": row["id"], "target": old["target"],
         "revision": row["revision"],
         "suffixes": suffixes,
         "values": values,
         "mode": mode,
-        "sync": {key: value for key, value in values.items() if key not in keep},
+        "sync": {**{key: value for key, value in values.items() if key not in keep}, **held},
     }
 
 
-def _draft_change(db_path, set_id, revision, widget_key, field, prefix, mode):
-    repo = Repository(db_path)
+def _hold_inputs(prefix, baseline):
+    # Streamlit drops widget keys once an old form is no longer drawn.
+    changed = {field: st.session_state[prefix + "_" + baseline["suffixes"][field]]
+               for field in _form_dirty(prefix, baseline)}
+    if changed:
+        baseline["held"] = changed
+    if baseline.get("pending") or baseline.get("held"):
+        data = {"记录": prefix, "编号": baseline["id"], "原修订": baseline["revision"], "输入": baseline.get("held", {})}
+        if pending := baseline.get("pending"):
+            st.warning("请求结果待确认。请保留原编号，勿重复提交。关闭原标签页前请先复制。")
+            data.update(工作区=baseline["target"][1], 启用代次=baseline["target"][2], 原请求=pending)
+        else:
+            st.warning("记录或工作区已变化。请在关闭原标签页前复制尚未核对的输入。")
+        st.code(json.dumps(data, ensure_ascii=False, indent=2), language="json")
+
+
+def _deleted_form(repo, prefix):
+    key = "training_form:" + prefix
+    baseline = st.session_state.get(key)
+    if baseline and baseline.get("target") == _form_target(repo):
+        _hold_inputs(prefix, baseline)
+        if not baseline.get("held") and not baseline.get("pending"):
+            del st.session_state[key]
+
+
+def show_retired_inputs():
+    """Only the original tab can copy its values while the router refuses all writes."""
+    activation = st.session_state.get("activation_id")
+    if not activation:
+        return
+    for key in list(st.session_state):
+        if key.startswith("training_form:"):
+            baseline = st.session_state[key]
+            if baseline.get("target", (None,))[-1] == activation:
+                _hold_inputs(key.removeprefix("training_form:"), baseline)
+
+
+def _submit_draft(svc, prefix, baseline, request):
     try:
-        # Other callbacks from this same submission may already have committed
-        # one field. Advance only to this form's acknowledged revision.
-        revision = st.session_state.get("training_form:" + prefix, {}).get("revision", revision)
+        result = svc.edit_set(**request)
+    except PublicationPending:
+        baseline["pending"] = request
+        return
+    baseline.pop("pending", None)
+    if result.get("status") == "conflicted":
+        st.session_state["training_notice"] = "草稿有版本冲突，请复核。"
+    else:
+        _accept_set_form(result, prefix, baseline["mode"], request["changes"])
+    return result
+
+
+def _draft_change(target, set_id, widget_key, field, prefix):
+    # Streamlit executes callbacks before app.py can check the workspace.
+    database, _, activation = target
+    try:
+        baseline = st.session_state.get("training_form:" + prefix)
+        if not baseline or baseline.get("target") != target or st.session_state.get(
+                "activation_id", activation) != activation:
+            raise WorkspaceError("记录所属工作区已变化，请保留本次输入并重新打开。")
+        if baseline.get("pending"):
+            return
         value = st.session_state[widget_key]
         changes = {field: None if value == "" else value}
         if field == "load_value":
-            changes["load_unit"] = st.session_state.get(
-                widget_key.removesuffix("load_value") + "unit"
-            )
-        result = TrainingService(repo).edit_set(
-            set_id, changes, base_revision=revision, event_id=str(uuid4())
-        )
-        if result.get("status") == "conflicted":
-            st.session_state["training_notice"] = "草稿有版本冲突，请复核。"
-        else:
-            _accept_set_form(result, prefix, mode, changes)
-    except ValueError as exc:
+            changes["load_unit"] = st.session_state.get(prefix + "_unit")
+        with closing(Repository(database, expected_activation=activation)) as repo:
+            if _form_target(repo) != target:
+                raise WorkspaceError("工作区已更换，未保存本次修改。")
+            # Only matched receipts from preceding fields can advance this form.
+            _submit_draft(TrainingService(repo), prefix, baseline, {
+                "set_id": set_id, "changes": changes, "base_revision": baseline["revision"],
+                "event_id": str(uuid4()),
+            })
+    except (WorkspaceError, PublicationPending, ValueError, sqlite3.Error, OSError) as exc:
         st.session_state["training_notice"] = str(exc)
-    finally:
-        repo.close()
 
 
 def _selector(svc, key):
@@ -691,7 +770,15 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
 
     identity = row["set_uuid"] or row["id"]
     prefix = f"{key_prefix}_{identity}"
+    baseline = st.session_state.get("training_form:" + prefix)
+    if baseline and baseline.get("pending") and baseline.get("target") == _form_target(repo):
+        _hold_inputs(prefix, baseline)
+        if st.button("按原请求核对结果", key=prefix + "_check_request"):
+            if _submit_draft(svc, prefix, baseline, baseline["pending"]):
+                st.rerun()
+        return
     if row.get("deleted_at"):
+        _deleted_form(repo, prefix)
         st.caption(f"第 {row['set_number']} 组已删除；可在历史事件中撤销。")
         return
     state = row.get("completion_state")
@@ -717,7 +804,7 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             st.caption(
                 f"目标 {planned.get('duration_s' if mode == 'duration' else 'distance_m') or '—'} {'秒' if mode == 'duration' else '米'}"
             )
-    baseline = _bind_set_form(row, mode, prefix)
+    baseline = _bind_set_form(repo, row, mode, prefix)
     revision = baseline["revision"]
     fields = [
         ("load_value", "重量 / 刻度"),
@@ -734,7 +821,7 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
             value="" if row.get(field) is None else str(row[field]),
             key=key,
             on_change=_draft_change,
-            args=(str(repo.path), identity, revision, key, field, prefix, mode),
+            args=(baseline["target"], identity, key, field, prefix),
         )
     units = [None, "kg", "lb", "stack_level", "level"]
     if row.get("load_unit") not in units:
@@ -747,7 +834,7 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
         index=units.index(row.get("load_unit")),
         key=prefix + "_unit",
         on_change=_draft_change,
-        args=(str(repo.path), identity, revision, prefix + "_unit", "load_unit", prefix, mode),
+        args=(baseline["target"], identity, prefix + "_unit", "load_unit", prefix),
     )
     stop = st.selectbox(
         "停止原因",
@@ -756,7 +843,7 @@ def _set_editor(repo, svc, row, instance, key_prefix="set"):
         index=list(STOP_LABELS).index(row.get("stop_reason") or "unknown"),
         key=prefix + "_stop",
         on_change=_draft_change,
-        args=(str(repo.path), identity, revision, prefix + "_stop", "stop_reason", prefix, mode),
+        args=(baseline["target"], identity, prefix + "_stop", "stop_reason", prefix),
     )
     kind = st.selectbox(
         "组类型",
@@ -976,7 +1063,6 @@ def _secondary(repo, state):
     from healthzip.ui.training_workbench import (
         _instance_order,
         _pre_state,
-        _session_details,
         _target_attribution_editor,
     )
 
@@ -985,7 +1071,6 @@ def _secondary(repo, state):
         state.pop("legacy", None)
         state.pop("history", None)
         state.pop("advice", None)
-        state["calendar_dirty"] = True
         st.rerun()
     target = state["legacy"]
     view = target.get("view", "management")
@@ -1428,68 +1513,106 @@ def _legacy_history(svc):
         )
         row = next(x for x in rows if x["id"] == identity)
         key = f"legacy_{identity}"
+        restore_key = "training_restore:" + key
         if row.get("deleted_at"):
+            _deleted_form(svc.repo, key)
             try:
                 deletion, _ = svc._restore_source("set", row, svc._timestamp())
             except TrainingError as exc:
                 st.warning(str(exc))
                 return
+            source = (_form_target(svc.repo), deletion["event_id"], row["revision"])
+            previous = st.session_state.get(restore_key)
+            st.session_state[restore_key] = source
             if st.button("恢复旧记录", key=key + "_restore"):
-                if _act(svc.undo_event, deletion["event_id"], base_revision=row["revision"]):
+                if previous != source:
+                    st.warning("删除事件已变化，请核对后再恢复。")
+                elif _act(svc.undo_event, deletion["event_id"], base_revision=row["revision"]):
                     st.rerun()
             return
-        changes = {}
-        for field, label in (
-            ("exercise_name", "原始动作名"),
-            ("weight_kg", "原始 weight_kg（不代表已确认含杆总重）"),
-            ("reps", "原始次数"),
-            ("rir", "原始 RIR"),
-            ("rpe", "原始 RPE（量表保持未知）"),
-            ("notes", "备注"),
-        ):
-            value = st.text_input(
-                label,
-                value="" if row.get(field) is None else str(row[field]),
-                key=key + "_" + field,
-            )
-            changes[field] = value or None
+        st.session_state.pop(restore_key, None)
+        baseline = _bind_set_form(svc.repo, row, "legacy", key)
+        for field, label in _LEGACY_FIELDS.items():
+            st.text_input(label, value=baseline["values"][field], key=key + "_" + field)
         if st.button("保存旧记录原始字段更正", key=key + "_save"):
-            if _act(svc.edit_legacy_set, identity, changes, base_revision=row["revision"]):
+            changes = {field: st.session_state[key + "_" + field] or None
+                       for field in _form_dirty(key, baseline)}
+            if not changes:
+                st.info("原始字段没有变化。")
+            elif saved := _act(svc.edit_legacy_set, identity, changes, base_revision=baseline["revision"]):
+                _accept_set_form(saved, key, "legacy", changes)
                 st.rerun()
         if st.button("删除旧记录（可撤销）", key=key + "_delete"):
-            if _act(svc.delete_set, identity, base_revision=row["revision"]):
+            if _act(svc.delete_set, identity, base_revision=baseline["revision"]):
+                _deleted_form(svc.repo, key)
                 st.rerun()
 
 
-def _edit_session_history(svc, detail):
+def _session_details(svc, identity):
+    """Explicit historical metadata editor; never part of the recording view."""
+
+    session = svc.get_session(identity)
+    st.subheader("训练信息与历史版本")
+    _edit_session_history(svc, session, editor="details")
+    if session["session_status"] in {"draft", "in_progress", "paused"}:
+        status = "in_progress" if session["session_status"] == "paused" else "paused"
+        if st.button("继续训练" if status == "in_progress" else "暂停训练",
+                     key=f"session_status_{session['id']}_{session['revision']}"):
+            if _act(svc.update_session, identity, {"session_status": status},
+                    base_revision=session["revision"]):
+                st.rerun()
+    title = st.text_input("另存为模板名称")
+    if st.button("按本次目标另存模板"):
+        if _act(svc.save_session_as_template, identity, title):
+            st.success("模板已保存，实际记录不会变成处方。")
+    with st.expander("冻结建议和客观对照"):
+        if st.checkbox("读取这场训练的冻结结果"):
+            from healthzip.ui.current_training import render_objective_comparison
+
+            for instance in session["exercises"]:
+                st.write(instance["exercise"]["name"])
+                render_objective_comparison(svc.repo, instance["id"])
+
+
+def _edit_session_history(svc, detail, *, editor="history"):
     """Bind input values and revision together, including across Streamlit reruns."""
-    key = "history_session_baseline"
-    if detail.get("deleted_at"):
-        st.session_state.pop(key, None)
-        return
+    # A set may have the literal UUID "session", producing the prefix history_session.
+    prefix = editor
+    key = "training_form:" + prefix
     identity = detail["session_uuid"] or detail["id"]
-    fields = {"name": ("name", "更正训练名称"), "started_at": ("start", "更正训练开始时间（含时区）")}
-    if detail["session_status"] in {"completed", "aborted"}:
-        fields["ended_at"] = ("end", "更正训练结束时间（含时区）")
+    target = _form_target(svc.repo)
     baseline = st.session_state.get(key)
-    if not baseline or baseline["id"] != identity:
+    if baseline and (baseline["id"] != identity or baseline["target"] != target):
+        baseline = None
+    if detail.get("deleted_at"):
+        if baseline:
+            _deleted_form(svc.repo, prefix)
+        return
+    fields = {"name": ("name", "更正训练名称"), "started_at": ("start", "更正训练开始时间（含时区）")}
+    if editor == "details":
+        fields = {"name": ("name", "训练名称"), "started_at": ("start", "真实开始时间（含时区）")}
+    elif detail["session_status"] in {"completed", "aborted"}:
+        fields["ended_at"] = ("end", "更正训练结束时间（含时区）")
+    if not baseline:
         baseline = st.session_state[key] = {
-            "id": identity, "revision": detail["revision"],
+            "id": identity, "target": target, "revision": detail["revision"],
             "values": {field: detail.get(field) or "" for field in fields},
+            "suffixes": {field: f"session_{suffix}_{detail['id']}" for field, (suffix, _) in fields.items()},
         }
+        for field, suffix in baseline["suffixes"].items():
+            st.session_state[prefix + "_" + suffix] = baseline["values"][field]
     if baseline["revision"] != detail["revision"]:
         st.warning("这场训练已有新版本。请核对最新记录后重新编辑。")
+        _hold_inputs(prefix, baseline)
         if st.button("重新读取训练信息", key=f"refresh_session_{identity}"):
             del st.session_state[key]
             st.rerun()
         return
-    changes = {}
-    for field, (suffix, label) in fields.items():
-        original = baseline["values"][field]
-        value = st.text_input(label, value=original, key=f"history_session_{suffix}_{detail['id']}")
-        if value != original:
-            changes[field] = value
+    for field, (_, label) in fields.items():
+        st.text_input(label, value=baseline["values"][field], key=prefix + "_" + baseline["suffixes"][field])
     if st.button("保存训练信息"):
+        changes = {field: st.session_state[prefix + "_" + baseline["suffixes"][field]]
+                   for field in _form_dirty(prefix, baseline)}
         if not changes:
             st.info("训练信息未改变。")
         elif any(not changes[k].strip() for k in ("started_at", "ended_at") if k in changes):

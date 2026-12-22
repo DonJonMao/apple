@@ -483,33 +483,3 @@ def _target_attribution_editor(svc, row, *, confirmation_only=False):
             if not confirmation_only:
                 st.session_state["training_notice"] = "已确认本组部位" if initial else "已保存部位归属更正"
             st.rerun()
-
-
-def _session_details(svc, identity):
-    """Explicit historical metadata editor; never part of the recording view."""
-
-    session = svc.get_session(identity)
-    st.subheader("训练信息与历史版本")
-    name = st.text_input("训练名称", value=session["name"])
-    started = st.text_input("真实开始时间（含时区）", value=session.get("started_at") or "")
-    if st.button("保存训练信息"):
-        if _act(svc.update_session, identity, {"name": name, "started_at": started or None},
-                base_revision=session["revision"]):
-            st.rerun()
-    if session["session_status"] in {"draft", "in_progress", "paused"}:
-        status = "in_progress" if session["session_status"] == "paused" else "paused"
-        if st.button("继续训练" if status == "in_progress" else "暂停训练"):
-            if _act(svc.update_session, identity, {"session_status": status},
-                    base_revision=session["revision"]):
-                st.rerun()
-    title = st.text_input("另存为模板名称")
-    if st.button("按本次目标另存模板"):
-        if _act(svc.save_session_as_template, identity, title):
-            st.success("模板已保存，实际记录不会变成处方。")
-    with st.expander("冻结建议和客观对照"):
-        if st.checkbox("读取这场训练的冻结结果"):
-            from healthzip.ui.current_training import render_objective_comparison
-
-            for instance in session["exercises"]:
-                st.write(instance["exercise"]["name"])
-                render_objective_comparison(svc.repo, instance["id"])

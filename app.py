@@ -15,6 +15,14 @@ from healthzip.ui.navigation import PAGES, current_route, initialize_navigation
 from healthzip.ui.overview import render_overview
 from healthzip.ui.theme import apply_theme, render_footer, render_header
 
+
+def _recover_training_inputs():
+    if any(key.startswith("training_form:") for key in st.session_state):
+        from healthzip.ui.training_page import show_retired_inputs
+
+        show_retired_inputs()
+
+
 st.set_page_config(page_title="HealthZIP · 健康与训练", layout="wide", initial_sidebar_state="collapsed")
 apply_theme()
 try:
@@ -42,6 +50,7 @@ try:
         st.session_state.setdefault("analysis_timezone", "Asia/Shanghai")
 except (workspace.WorkspaceError, sqlite3.Error, OSError, ValueError) as exc:
     st.error(str(exc))
+    _recover_training_inputs()
     st.caption("已暂停写入。请保留旧库和未发队列。中断切换可用 workspace-resume 继续或退回。选择器损坏或主库丢失时，先核对副本，再用 workspace-recover 明确启用已有库。")
     st.stop()
 st.session_state.setdefault("analysis_window_days", 30)
@@ -108,6 +117,7 @@ else:
             render_body(repo, timezone_name=timezone_name)
     except (sqlite3.Error, OSError, RuntimeError) as exc:
         st.error(f"这次读取未完成，{exc}。已保存记录仍可恢复，请重试。")
+        _recover_training_inputs()
         if st.button("重新读取当前页面", key="page_retry"):
             st.rerun()
     finally:
