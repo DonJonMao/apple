@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from healthzip.analytics.workspace_summary import SUMMARY_VERSION, workspace_summary
+from healthzip.analytics import workspace_summary as summaries
 from healthzip.science.contracts import canonical_hash
 from healthzip.ui.navigation import ROUTES, select_destination
 
@@ -44,7 +44,7 @@ def context(repo, section, item, zone, fact):
     # path or a cutoff from a link. On refresh resolve against visible revisions.
     end = item["window"]["end"]
     identity = {
-        "version": SUMMARY_VERSION,
+        "version": summaries.SUMMARY_VERSION,
         "workspace": (str(repo.path.resolve()), repo.path.stat().st_ino),
         "zone": zone,
         "period": item["period"],
@@ -104,7 +104,7 @@ def resolve_card(repo, section, period, zone):
         clear_card()
         return None
     workspace = "力量" if section == "训练" else section
-    latest = workspace_summary(repo, workspace, timezone_name=zone, period=period)["periods"][0]
+    latest = summaries.workspace_summary(repo, workspace, timezone_name=zone, period=period)["periods"][0]
     if section == "训练":
         candidates = [row for row in latest["facts"] if row["label"] in {"已完成训练", "已记录工作组"}]
     elif section == "运动":
