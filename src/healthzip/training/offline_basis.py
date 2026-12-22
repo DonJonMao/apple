@@ -54,10 +54,13 @@ def _stamp(svc, kind, row, *, receipt=False):
         event = row["undo_target"] if row.get("resolution") and row.get("undo_target") else row["event_id"]
     else:
         identity = row.get(_IDENTITIES[kind]) or row["id"]
+        # Legacy row numbers and modern UUIDs can share the same entity_id text.
         latest = svc.conn.execute(
             "SELECT event_id FROM training_event WHERE user_id=? AND entity_type=? "
-            "AND entity_id=? AND status='applied' ORDER BY rowid DESC LIMIT 1",
-            (svc.user_id, kind, str(identity)),
+            "AND entity_id=? AND status='applied' "
+            "AND (entity_type NOT IN ('set','session') OR json_extract(after_json,'$.id')=?) "
+            "ORDER BY rowid DESC LIMIT 1",
+            (svc.user_id, kind, str(identity), row["id"]),
         ).fetchone()
         event = latest[0] if latest else None
     return _fingerprint(kind, event, row)
@@ -393,19 +396,25 @@ class DeliveryOrder:
         return _session_key(self.svc, args, self.exercises, self.sets)
 
     def waiting(self, key, operation, args):
-        return (None in self.blocked or (key is None and bool(self.blocked))
-                or key in self.blocked and not independent_group(operation, args, self.blocked[key]))
+        if None in self.blocked or key is None:
+            return bool(self.blocked)
+        if key not in self.blocked:
+            return False
+        disputed = self.blocked[key]
+        group = args.get("set_id")
+        if (None in disputed or not isinstance(group, str) or not group
+                or not isinstance(args.get("expected_basis"), dict)):
+            return True
+        if operation == "add_set":
+            return group in disputed
+        if operation in {"edit_set", "delete_set", "update_set_target"}:
+            # Only an existing, independently observed row may pass the dispute.
+            row = self.svc._entity_row("set", group)
+            return row is None or row["set_uuid"] in disputed
+        return True
 
     def block(self, key, group):
         self.blocked.setdefault(key, set()).add(group)
-
-
-def independent_group(operation, args, disputed):
-    """Only explicitly identified, independently observed rows can pass a disputed set."""
-    key = args.get("set_id")
-    return bool(operation in {"add_set", "edit_set", "delete_set", "update_set_target"}
-                and isinstance(key, str) and key and key not in disputed and None not in disputed
-                and isinstance(args.get("expected_basis"), dict))
 
 
 def _target(svc, operation, args):
@@ -635,6 +644,7 @@ def _rest_transitions(svc, effects):
     for uid, event, prior, before, after in svc.conn.execute(
         "SELECT e.entity_id,e.event_id,(SELECT p.event_id FROM training_event p "
         "WHERE p.user_id=e.user_id AND p.entity_type='set' AND p.entity_id=e.entity_id "
+        "AND json_extract(p.after_json,'$.id')=json_extract(e.before_json,'$.id') "
         "AND p.status='applied' AND p.rowid<e.rowid ORDER BY p.rowid DESC LIMIT 1),"
         "e.before_json,e.after_json FROM training_event e WHERE e.user_id=? AND e.status='applied' "
         "AND e.entity_type='set' AND e.action='derive_rest' "
@@ -676,8 +686,9 @@ def _was_observed(svc, kind, row, revision, expected):
     previous = None
     for event, before, after in svc.conn.execute(
         "SELECT event_id,before_json,after_json FROM training_event "
-        "WHERE user_id=? AND entity_type=? AND entity_id=? AND status='applied' ORDER BY rowid",
-        (svc.user_id, kind, str(identity)),
+        "WHERE user_id=? AND entity_type=? AND entity_id=? AND status='applied' "
+        "AND json_extract(after_json,'$.id')=? ORDER BY rowid",
+        (svc.user_id, kind, str(identity), row["id"]),
     ):
         for receipt, raw in [(previous, before), (event, after)]:
             snapshot = json.loads(raw) if raw else {}

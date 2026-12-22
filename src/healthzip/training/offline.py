@@ -99,7 +99,7 @@ def _validate(event):
     if previous is not None and (not isinstance(previous, str) or not previous or previous == identity):
         raise TrainingError("前驱事件编号无效")
     for key in ("set_id", "session_exercise_id", "session_id", "original_event_id", "conflict_id"):
-        if key in args and not (isinstance(args[key], str) or
+        if key in args and not (isinstance(args[key], str) and args[key] or
                                 type(args[key]) is int and 0 < args[key] < 2**63):
             raise TrainingError("无效训练标识")
 
@@ -121,6 +121,16 @@ def _signature(svc, event):
     return hashlib.sha256(json_text(intent).encode()).hexdigest()
 
 
+def _stored_receipt(svc, identity):
+    applied = svc.conn.execute(
+        "SELECT status,result_json FROM training_event WHERE user_id=? AND event_id=?",
+        (svc.user_id, identity),
+    ).fetchone()
+    if applied:
+        check_training_receipt(svc.conn, identity)
+        return {"status": applied["status"], "result": receipt_basis(svc, json.loads(applied["result_json"]))}
+
+
 def _receive(svc, event, created, bound):
     identity, operation = event["event_id"], event["operation"]
     args = {**event["arguments"], "event_id": identity}
@@ -136,7 +146,8 @@ def _receive(svc, event, created, bound):
                     or prior["arguments_json"] != json_text(args)):
                 return dict(receipt, status="failed", error="event_id 已用于其他电脑离线请求")
         elif prior:
-            if prior["user_id"] != svc.user_id or json.loads(prior["arguments_json"])["digest"] != signature:
+            if (prior["user_id"] != svc.user_id or prior["operation"] != operation
+                    or json.loads(prior["arguments_json"])["digest"] != signature):
                 return dict(receipt, status="failed", error="event_id 已用于其他请求，原始内容或所见依据不同")
             if prior["status"] == "mobile_rejected":
                 return dict(receipt, status="failed", replayed=True, error=prior["last_error"])
@@ -146,6 +157,14 @@ def _receive(svc, event, created, bound):
             (previous, svc.user_id, svc.device_id),
         ).fetchone():
             return dict(receipt, status="blocked", error="前一条离线记录尚未确认，请先核对原请求")
+        if prior and prior["status"] == "mobile_received":
+            # The exact phone request was already bound to this event. Reinterpreting
+            # a legacy address today could identify an entirely different row.
+            stored = _stored_receipt(svc, identity)
+            if not stored:
+                return dict(receipt, status="unknown", error="原始回执缺失，请保留本机输入并核对")
+            stored["result"]["replayed"] = True
+            return {**receipt, **stored}
         try:
             result = apply_deferred(svc, operation, args, created=created, previous=previous)
         except MissingPredecessor as exc:
@@ -180,8 +199,9 @@ def _current_set(svc, key):
     return with_basis(svc, "set", row)
 
 
-def _view(svc, receipt, args):
+def _view(svc, receipt, event):
     """Read current state separately. Replays retain the original decision and effect IDs."""
+    args = event.get("arguments", {})
     result = receipt.get("result", {})
     receipt["undo_target"] = result.get("undo_target")
     conflict = args.get("conflict_id") or result.get("conflict_id")
@@ -190,14 +210,20 @@ def _view(svc, receipt, args):
         receipt["current"] = receipt.get("authoritative")
         if receipt.get("resolved") and (key := (receipt["current"] or {}).get("session_uuid")):
             receipt["session"] = session_with_basis(svc, svc.get_session(key))
-    elif key := result.get("set_uuid") or args.get("set_id"):
+    elif "set_uuid" in result or args.get("set_id"):
+        key = result["id"] if "set_uuid" in result else args["set_id"]
         try:
-            receipt["current"] = _current_set(svc, key)
+            current = _current_set(svc, key)
+            if result or event.get("operation") != "add_set" or current["set_uuid"] == str(key):
+                receipt["current"] = current
         except TrainingError:
             pass
-    elif key := result.get("session_uuid") or args.get("session_id"):
+    elif "session_uuid" in result or args.get("session_id"):
+        key = result["id"] if "session_uuid" in result else args["session_id"]
         try:
-            receipt["current"] = with_basis(svc, "session", svc._session(key))
+            current = svc._session(key)
+            if result or event.get("operation") != "start_session" or current["session_uuid"] == str(key):
+                receipt["current"] = with_basis(svc, "session", current)
         except TrainingError:
             pass
     return receipt
@@ -211,11 +237,15 @@ def inspect_training(repo, query):
     with published_read(repo) if inventory else repo.transaction():
         if query.get("session_uuid"):
             key = query["session_uuid"]
-            if not svc._entity_row("session", key):
+            row = svc._entity_row("session", key)
+            if row is None or row["session_uuid"] != key:
                 return {**_target(repo), "session": None}
-            return {**_target(repo), "session": session_with_basis(svc, svc.get_session(key))}
+            return {**_target(repo), "session": session_with_basis(svc, svc.get_session(row["id"]))}
         if query.get("set_uuid"):
-            return {**_target(repo), "current": _current_set(svc, query["set_uuid"])}
+            current = _current_set(svc, query["set_uuid"])
+            if current["set_uuid"] != query["set_uuid"]:
+                raise TrainingError("找不到此训练组")
+            return {**_target(repo), "current": current}
         identity = query.get("event_id")
         if not isinstance(identity, str) or not identity:
             raise TrainingError("缺少查询对象")
@@ -234,16 +264,12 @@ def inspect_training(repo, query):
                     receipt["digest"] == _signature(TrainingService(repo, device_id=query["device_id"]), packet))
             if proof["status"] == "mobile_rejected":
                 return dict(receipt, status="failed", error=proof["last_error"])
-        applied = svc.conn.execute(
-            "SELECT status,result_json FROM training_event WHERE user_id=? AND event_id=?",
-            (svc.user_id, identity),
-        ).fetchone()
+        try:
+            applied = _stored_receipt(svc, identity)
+        except PublicationPending as exc:
+            return dict(receipt, status="publication_pending", publication="pending", error=str(exc))
         if applied:
-            try:
-                check_training_receipt(repo.conn, identity)
-            except PublicationPending as exc:
-                return dict(receipt, status="publication_pending", publication="pending", error=str(exc))
-            receipt.update(status=applied["status"], result=receipt_basis(svc, json.loads(applied["result_json"])))
+            receipt.update(applied)
             _view(svc, receipt, {})
         return receipt
 
@@ -277,7 +303,9 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
     created = {"session": set(), "exercise": set(), "require_inventory": protocol == 2}
     for event in events:
         args, identity = event["arguments"], event["event_id"]
-        key = order.session(args)
+        # A proposed UUID belongs to the new session. It cannot alias an existing row number.
+        key = (str(args["session_id"]) if event["operation"] == "start_session" and "session_id" in args
+               else order.session(args))
         receipt = {"event_id": identity}
         waiting = order.waiting(key, event["operation"], args)
         if waiting:
@@ -292,12 +320,20 @@ def apply_event_batch(repo, events: list, *, device_id: str = "browser-local", p
                     elif event["operation"] == "start_session":
                         created["session"].add(result["session_uuid"])
                 with repo.transaction():
-                    _view(svc, receipt, args)
+                    _view(svc, receipt, event)
+                    if result.get("replayed"):
+                        original = result.get("current") or result
+                        if original.get("session_uuid"):
+                            key = original["session_uuid"]
+                        elif original.get("session_id"):
+                            key = svc._session(original["session_id"])["session_uuid"]
                     # An optional current projection, separate from the idempotent write result.
                     # Resolve its scope from the stored entity, not a second client-supplied ID.
-                    if (protocol == 2 and include_session is True and len(events) == 1 and key
-                            and "session" not in receipt and svc._entity_row("session", key)):
-                        receipt["session"] = session_with_basis(svc, svc.get_session(key))
+                    if protocol == 2 and include_session is True and len(events) == 1 and "session" not in receipt:
+                        session = result.get("session_uuid") or key
+                        row = svc._entity_row("session", session)
+                        if row and row["session_uuid"] == session:
+                            receipt["session"] = session_with_basis(svc, svc.get_session(row["id"]))
             except PublicationPending as exc:
                 proof = svc.conn.execute(
                     "SELECT o.arguments_json FROM training_event e JOIN training_outbox o "
