@@ -242,7 +242,7 @@ def render_workbench(repo):
         snapshot = build_snapshot(
             repo, state, timezone_name=st.session_state.get("analysis_timezone", "Asia/Shanghai")
         )
-    except (ValueError, KeyError, OSError, sqlite3.Error) as exc:
+    except (PublicationPending, ValueError, KeyError, OSError, sqlite3.Error) as exc:
         st.error(f"训练页面暂时无法读取：{exc}")
         if st.button("重新读取训练", key="strength_retry_load"):
             st.rerun()

@@ -16,7 +16,7 @@ from datetime import date, datetime, timezone
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
-from healthzip.db.publication import PublicationPending
+from healthzip.db.publication import PublicationPending, published_read
 from healthzip.temporal import session_day
 from healthzip.training.catalog_media import local_media, media_for
 from healthzip.training.catalog_terms import EQUIPMENT_LABELS
@@ -69,17 +69,16 @@ def _thumbnail(path, digest):
         return None
 
 
-def _media(svc, exercise_id):
-    """Only verified, currently permitted local assets; never download on render."""
-    result = []
-    thumbnail = None
+def _media(svc, exercise_id, target, images):
+    """Capture permission and metadata in the same read view as the exercise."""
+    target["thumbnail"], target["media"] = None, []
     try:
         media = media_for(svc.conn, exercise_id)
     except Exception:
         # Catalog metadata is an optional presentation dependency. A corrupt
         # object or unavailable media query becomes the neutral placeholder;
         # training reads and mutations retain their normal error boundaries.
-        return None, []
+        return
     for item in media:
         if not isinstance(item, dict):
             continue
@@ -92,12 +91,7 @@ def _media(svc, exercise_id):
             try:
                 path, mime = local_media(svc.conn, item["blob_hash"])
                 if item["media_type"] == "image":
-                    url = _thumbnail(str(path), item["blob_hash"])
-                    public["image"] = url
-                    public["available"] = bool(url)
-                    if url:
-                        public["changes"] = "界面缩略图：调整尺寸并转为 JPEG；原图保留"
-                    thumbnail = thumbnail or url
+                    images.append((target, public, str(path), item["blob_hash"]))
                 else:
                     public["available"] = True
                 # Video remains available through the original local media detail
@@ -105,12 +99,19 @@ def _media(svc, exercise_id):
                 public["mime"] = mime
             except Exception:
                 public["available"] = False
-        result.append(public)
-    return thumbnail, result
+        target["media"].append(public)
 
 
-def _catalog_item(svc, item, *, include_media=True):
-    thumbnail, media = _media(svc, item["exercise_id"]) if include_media else (None, [])
+def _render_images(images):
+    for target, public, path, digest in images:
+        url = _thumbnail(path, digest)
+        public.update(image=url, available=bool(url))
+        if url:
+            public["changes"] = "界面缩略图：调整尺寸并转为 JPEG；原图保留"
+        target["thumbnail"] = target["thumbnail"] or url
+
+
+def _catalog_item(item):
     return {
         "id": item["exercise_id"], "exercise_id": item["exercise_id"],
         "name": item.get("name") or item.get("name_zh"),
@@ -124,26 +125,25 @@ def _catalog_item(svc, item, *, include_media=True):
         "search_terms": [str(name).casefold() for name in [item.get("name", ""),
             item.get("name_en", ""), item["exercise_id"], *item.get("aliases_zh", []),
             *item.get("user_aliases", [])] if name],
-        "thumbnail": thumbnail, "media": media,
+        "thumbnail": None, "media": [],
     }
 
 
 def _session(svc, identity):
     from healthzip.training.offline_basis import append_anchor, decision_state
 
-    with svc.repo.transaction():
-        session = svc.get_session(identity)
-        for item in session["exercises"]:
-            item["append_anchor"] = append_anchor(item)
-            for row in item["sets"]:
-                if row.get("conflicted"):
-                    row["decisions"] = {
-                        key: decision_state(svc, key)["decision_basis"]
-                        for (key,) in svc.conn.execute(
-                            "SELECT id FROM training_conflict WHERE user_id=? AND entity_type='set' "
-                            "AND entity_id=? AND resolved_by_event_id IS NULL", (svc.user_id, row["set_uuid"])
-                        )
-                    }
+    session = svc.get_session(identity)
+    for item in session["exercises"]:
+        item["append_anchor"] = append_anchor(item)
+        for row in item["sets"]:
+            if row.get("conflicted"):
+                row["decisions"] = {
+                    key: decision_state(svc, key)["decision_basis"]
+                    for (key,) in svc.conn.execute(
+                        "SELECT id FROM training_conflict WHERE user_id=? AND entity_type='set' "
+                        "AND entity_id=? AND resolved_by_event_id IS NULL", (svc.user_id, row["set_uuid"])
+                    )
+                }
     equipment = {entry["id"]: entry["label"] for entry in svc.list_equipment()} if any(
         item["condition"].get("equipment_instance_id") for item in session["exercises"]) else {}
     adoptions = {}
@@ -173,7 +173,6 @@ def _session(svc, identity):
                                        for k in ("side", "equipment_instance_id", "condition_key")),
                     }
         item["equipment_instance_label"] = equipment.get(item["condition"].get("equipment_instance_id"))
-        item["thumbnail"], item["media"] = _media(svc, item["catalog_id"])
         item["load_label"] = LOAD_LABELS.get(item["condition"].get("load_basis"), "口径待确认")
         item["equipment_label"] = EQUIPMENT_LABELS.get(item["exercise"].get("equipment_type"), "其他／待确认")
         mapping = item.get("reviewed_anatomy_snapshot") or {}
@@ -224,15 +223,10 @@ def _calendar_rows(svc, month, timezone_name):
                             if (session_day(row, zone) or "").startswith(month + "-")), zone)
 
 
-def _calendar_snapshot(svc, month, timezone_name):
-    """A short WAL read snapshot; this never obtains a private-db write lock."""
-    with svc.repo.transaction():
-        return _calendar_rows(svc, month, timezone_name), svc.data_version()
-
-
 def calendar_sessions(svc, month, timezone_name="Asia/Shanghai"):
     """Complete month with internally consistent session and set counts."""
-    return _calendar_snapshot(svc, month, timezone_name)[0]
+    with published_read(svc.repo):
+        return _calendar_rows(svc, month, timezone_name)
 
 
 def _knowledge_clock(root=".local/knowledge"):
@@ -258,21 +252,28 @@ def _advice_dependencies(svc, state, instance_id):
 
 
 def _catalog(svc, payload):
-    equipment = payload.get("equipment_type")
-    result = svc.search_catalog(
-        str(payload.get("query", "")), regions=payload.get("regions") or None,
-        equipment=[equipment] if equipment else None, view=payload.get("view", "all"),
-        offset=int(payload.get("offset", 0)), limit=int(payload.get("limit", 30)),
-    )
-    definitions = svc.search_exercises()
+    images = []
+    with published_read(svc.repo):
+        equipment = payload.get("equipment_type")
+        result = svc.search_catalog(
+            str(payload.get("query", "")), regions=payload.get("regions") or None,
+            equipment=[equipment] if equipment else None, view=payload.get("view", "all"),
+            offset=int(payload.get("offset", 0)), limit=int(payload.get("limit", 30)),
+        )
+        definitions = svc.search_exercises()
+        items = [_catalog_item(item) for item in result["items"]]
+        for item in items:
+            _media(svc, item["id"], item, images)
+        version, catalog = svc.data_version(), _catalog_version(svc)
+    _render_images(images)
     # A bounded metadata index supports local names/aliases and filters. Media
     # stays on the requested page; unusually large catalogs keep server paging.
-    search_index = ([_catalog_item(svc, item, include_media=False) for item in definitions]
+    search_index = ([_catalog_item(item) for item in definitions]
         if len(definitions) <= 5000 else None)
-    return {**result, "items": [_catalog_item(svc, item) for item in result["items"]],
+    return {**result, "items": items,
             "query": payload.get("query", ""), "filters": payload,
-            "search_index": search_index, "data_version": svc.data_version(),
-            "catalog_version": _catalog_version(svc)}
+            "search_index": search_index, "data_version": version,
+            "catalog_version": catalog}
 
 
 def _catalog_version(svc):
@@ -432,17 +433,35 @@ def _review_observations(entries):
     return sections
 
 
-def _session_review_reading(repo, session, state):
-    """Project the persisted review without evaluating or issuing advice."""
-    from healthzip.ai.muscle_judgment import existing_candidates
-    from healthzip.training.session_review import load_review, review_reading_status, review_state
-    from healthzip.ui.training_context import recording_context
-    from healthzip.workflows.muscle_judgment_reading import state_reading, workbench_reading
+def _review_inputs(repo, session, state):
+    from healthzip.training.session_review import load_review, review_state
 
     saved = review_state(repo, session["id"], context_id=state.get("context_id"))
     review = saved.get("review")
     prior_id = saved.get("previous_review_id")
     historical = load_review(repo, session["id"], prior_id) if (prior_id and prior_id != (review or {}).get("review_id")) else None
+
+    cited = {point["set_uuid"] for action in (review or {}).get("actions", [])
+             for group in ("latest_work_completions", "last_work_actuals")
+             for point in (action.get("history") or {}).get(group, ()) if point.get("set_uuid")}
+    reader = TrainingService(repo, user_id=session["user_id"], initialize=False)
+    disputed = {r["set_uuid"] for r in reader._current_sets(set_ids=cited, summary=True)
+                if r.get("conflicted")} if cited else set()
+    return saved, historical, disputed
+
+
+def _session_review_reading(repo, session, state, *, inputs=None):
+    """Project the persisted review without evaluating or issuing advice."""
+    from healthzip.ai.muscle_judgment import existing_candidates
+    from healthzip.training.session_review import review_reading_status
+    from healthzip.ui.training_context import recording_context
+    from healthzip.workflows.muscle_judgment_reading import state_reading, workbench_reading
+
+    if inputs is None:
+        with published_read(repo):
+            inputs = _review_inputs(repo, session, state)
+    saved, historical, disputed = inputs
+    review = saved.get("review")
 
     def project(value):
         if not value:
@@ -492,12 +511,6 @@ def _session_review_reading(repo, session, state):
 
     job = state.get("session_review_job_public") or {}
     projected = project(review)
-    cited = {point["set_uuid"] for action in (review or {}).get("actions", [])
-             for group in ("latest_work_completions", "last_work_actuals")
-             for point in (action.get("history") or {}).get(group, ()) if point.get("set_uuid")}
-    reader = TrainingService(repo, user_id=session["user_id"], initialize=False)
-    disputed = {r["set_uuid"] for r in reader._current_sets(set_ids=cited, summary=True)
-                if r.get("conflicted")} if cited else set()
     return {**saved, "review": projected, "historical_review": project(historical),
             "set_context": recording_context(session, review, disputed=disputed) if projected and projected["reading_permission"] == "permitted" else {},
             "job": job if job.get("session_id") == session["id"] else None}
@@ -512,50 +525,59 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
     month = state.setdefault("month", today[:7])
     state.setdefault("selected_date", today)
     state["timezone_name"] = timezone_name
-    version = svc.data_version()
-    cached_catalog = state.get("catalog")
-    if cached_catalog and (cached_catalog.get("data_version") != version
-            or cached_catalog.get("catalog_version") != _catalog_version(svc)):
-        state.pop("catalog", None)
-    scope = _scope(repo, svc.user_id)
-    calendar_scope = (scope, timezone_name, month)
-    if (state.get("calendar_dirty", True) or state.get("calendar_scope") != calendar_scope
-            or state.get("calendar_version") != version):
-        state["calendar"], state["calendar_version"] = _calendar_snapshot(svc, month, timezone_name)
-        state["calendar_scope"] = calendar_scope
-        state["calendar_dirty"] = False
-    if "regions" not in state or state.get("regions_catalog_version") != _catalog_version(svc):
-        # Metadata only, without generating hundreds of media thumbnails/widgets.
-        definitions = svc.search_exercises()
-        region_ids = {region for item in definitions for region in item.get("display_regions", [])}
-        state["regions"] = [{"id": key, "name": label} for key, label in REGIONS.items() if key in region_ids]
-        state["equipment_types"] = [{"id": key, "name": EQUIPMENT_LABELS.get(key, "其他／待确认")}
-            for key in sorted({item["equipment_type"] for item in definitions})]
-        state["regions_catalog_version"] = _catalog_version(svc)
-    identity = state.get("session_id")
-    session = None
-    if identity:
-        try:
-            session = _session(svc, identity)
-        except TrainingError:
-            state.pop("session_id", None)
-    # Frozen detail results are never silently reused after a dependency change.
-    if state.get("history_version") != version:
-        state.pop("history", None)
-    advice = state.get("advice")
+    images = []
+    with published_read(repo):
+        version = svc.data_version()
+        calendar = _calendar_rows(svc, month, timezone_name)
+        catalog_version = _catalog_version(svc)
+        cached_catalog = state.get("catalog")
+        if cached_catalog and (cached_catalog.get("data_version") != version
+                or cached_catalog.get("catalog_version") != catalog_version):
+            state.pop("catalog", None)
+        scope = _scope(repo, svc.user_id)
+        if "regions" not in state or state.get("regions_catalog_version") != catalog_version:
+            # Metadata only, without generating hundreds of media thumbnails/widgets.
+            definitions = svc.search_exercises()
+            region_ids = {region for item in definitions for region in item.get("display_regions", [])}
+            state["regions"] = [{"id": key, "name": label} for key, label in REGIONS.items() if key in region_ids]
+            state["equipment_types"] = [{"id": key, "name": EQUIPMENT_LABELS.get(key, "其他／待确认")}
+                for key in sorted({item["equipment_type"] for item in definitions})]
+            state["regions_catalog_version"] = catalog_version
+        identity = state.get("session_id")
+        session = None
+        if identity:
+            try:
+                session = _session(svc, identity)
+                for item in session["exercises"]:
+                    _media(svc, item["catalog_id"], item, images)
+            except TrainingError:
+                state.pop("session_id", None)
+        # Frozen detail results are never silently reused after a dependency change.
+        if state.get("history_version") != version or state.get("history_scope") != scope:
+            state.pop("history", None)
+        advice = state.get("advice")
+        if advice:
+            try:
+                state["advice_stale"] = state.get("advice_stale", False) or (
+                    state.get("advice_dependencies") != _advice_dependencies(svc, state, advice["instance_id"]))
+            except (ValueError, KeyError, OSError, sqlite3.Error):
+                state["advice_stale"] = True
+        review_inputs = session_review = None
+        if session and not session.get("deleted_at") and any(not item.get("deleted_at") for item in session["exercises"]):
+            try:
+                review_inputs = _review_inputs(repo, session, state)
+            except (ValueError, KeyError, OSError, sqlite3.Error):
+                session_review = {"status": "unavailable", "review": None}
+        active = _summaries(svc, svc.list_sessions(active_only=True), zone)
+        templates = [{"id": item["id"], "name": item["name"]} for item in svc.list_templates()]
+    _render_images(images)
     if advice:
-        try:
-            state["advice_stale"] = state.get("advice_stale", False) or (
-                state.get("advice_dependencies") != _advice_dependencies(svc, state, advice["instance_id"]))
-        except (ValueError, KeyError, OSError, sqlite3.Error):
-            state["advice_stale"] = True
         advice = {**advice, "stale": bool(state.get("advice_stale")),
             "stale_message": "记录或依据已更新，请重新核对；以下保留原冻结时点" if state.get("advice_stale") else None,
             "body_reading": advice_body_reading(advice)}
-    session_review = None
-    if session and not session.get("deleted_at") and any(not item.get("deleted_at") for item in session["exercises"]):
+    if review_inputs:
         try:
-            session_review = _session_review_reading(repo, session, state)
+            session_review = _session_review_reading(repo, session, state, inputs=review_inputs)
         except (ValueError, KeyError, OSError, sqlite3.Error):
             session_review = {"status": "unavailable", "review": None}
     # Draft text can survive reactivating the same physical file. Commands
@@ -567,9 +589,8 @@ def build_snapshot(repo, state, timezone_name="Asia/Shanghai"):
         "draft_scope": hashlib.sha256(draft_key.encode()).hexdigest()[:24] if state_file else None,
         "timezone": timezone_name, "timezone_name": timezone_name, "now": now.isoformat(),
         "today": today, "month": month, "selected_date": state["selected_date"],
-        "calendar": state.get("calendar", []),
-        "active_sessions": _summaries(svc, svc.list_sessions(active_only=True), zone),
-        "session": session, "templates": [{"id": item["id"], "name": item["name"]} for item in svc.list_templates()],
+        "calendar": calendar, "active_sessions": active,
+        "session": session, "templates": templates,
         "regions": state["regions"], "equipment_types": state["equipment_types"],
         "target_choices": {t["target_id"]: t["label_zh"] for t in muscle_target_registry()["entities"]},
         "catalog": state.get("catalog"), "history": state.get("history"),
@@ -593,23 +614,26 @@ def handle_command(repo, command, state):
         if action == "calendar":
             month = str(p.get("month", state.get("month", "")))
             date.fromisoformat(month + "-01")
-            state.update(month=month, calendar_dirty=True)
+            state["month"] = month
             if p.get("selected_date"):
                 state["selected_date"] = date.fromisoformat(p["selected_date"]).isoformat()
             data = {"month": month}
         elif action == "session":
-            data = svc.get_session(p["session_id"])
+            with published_read(repo):
+                data = svc.get_session(p["session_id"])
             state["session_id"] = data["session_uuid"]
         elif action == "catalog":
             data = state["catalog"] = _catalog(svc, p)
         elif action == "history":
-            instance = svc.get_session_exercise(p["instance_id"])
-            data = state["history"] = {**select_daily_history(svc, instance, cutoff_time=timestamp()),
-                "instance_id": instance["id"]}
-            data["instance_revision"] = instance["revision"]
-            for row in data["records"]:
-                row["copy_proposal"] = svc.copy_proposal(row, instance)
-            state["history_version"] = svc.data_version()
+            with published_read(repo):
+                instance = svc.get_session_exercise(p["instance_id"])
+                data = {**select_daily_history(svc, instance, cutoff_time=timestamp()),
+                    "instance_id": instance["id"]}
+                data["instance_revision"] = instance["revision"]
+                for row in data["records"]:
+                    row["copy_proposal"] = svc.copy_proposal(row, instance)
+                version = svc.data_version()
+            state.update(history=data, history_version=version, history_scope=_scope(repo, svc.user_id))
         elif action == "advice":
             from healthzip.training.current import current_advice
 
@@ -636,7 +660,6 @@ def handle_command(repo, command, state):
                     state["month"] = data["session_date"][:7]
             elif data.get("session_id"):
                 state["session_id"] = svc._session(data["session_id"])["session_uuid"]
-            state["calendar_dirty"] = True
             if action == "favorite" and state.get("catalog"):
                 state["catalog"] = _catalog(svc, state["catalog"].get("filters") or {})
             receipt = {"id": identity, "action": action, "status": saved["status"],
