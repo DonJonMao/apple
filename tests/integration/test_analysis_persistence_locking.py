@@ -135,8 +135,17 @@ def test_commit_cancellation_rolls_back_batch_and_preserves_caller_edits(tmp_pat
     class CommitFailureConnection(sqlite3.Connection):
         fail_commits = False
 
+        def execute(self, sql, *args):
+            if self.fail_commits and outer_transaction and sql.startswith("RELEASE SAVEPOINT "):
+                # Only the first release fails. Rollback must release the
+                # cancelled batch while preserving the caller's edits.
+                self.fail_commits = False
+                raise CommitCancelled("synthetic cancellation at savepoint release")
+            return super().execute(sql, *args)
+
         def commit(self):
             if self.fail_commits:
+                assert not outer_transaction, "the batch cannot commit its caller"
                 raise CommitCancelled("synthetic cancellation at commit")
             return super().commit()
 

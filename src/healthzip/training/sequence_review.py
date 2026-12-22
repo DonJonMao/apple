@@ -255,10 +255,7 @@ def review_sequence(svc, session_id, prior_session_id, preceding_catalog_id, tar
     """
     if str(session_id) == str(prior_session_id) or preceding_catalog_id == target_catalog_id:
         raise TrainingError("请选择两场不同训练，以及不同的前置和后续动作")
-    owns = not svc.conn.in_transaction
-    if owns:
-        svc.conn.execute("BEGIN")
-    try:
+    with svc.repo.transaction():
         previous, current = svc.get_session(prior_session_id), svc.get_session(session_id)
         if any(session.get("deleted_at") for session in (previous, current)):
             raise TrainingError("所选训练已删除，请重新选择")
@@ -280,12 +277,6 @@ def review_sequence(svc, session_id, prior_session_id, preceding_catalog_id, tar
         backgrounds = [_background(svc, session, cutoff, timezone_name) for session in (previous, current)]
         revisions = {"data_version": svc.data_version(),
                      "sessions": [session["revision"] for session in (previous, current)]}
-        if owns:
-            svc.conn.commit()
-    except BaseException:
-        if owns:
-            svc.conn.rollback()
-        raise
     order = [left["position"] < right["position"] for left, right in zip(before, after)]
     order_changed = [(before[0]["position"], after[0]["position"])] != [(before[1]["position"], after[1]["position"])]
     missing, observations = [], []

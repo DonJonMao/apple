@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from healthzip.db.transactions import connection_transaction
+
 from .contracts import canonical_hash, instant
 
 PARAMETER_KINDS = {
@@ -21,29 +23,44 @@ VALIDATION_STATES = {"definition", "user_declared", "literature_replication_only
 class ParameterRegistry:
     """Immutable versions. Supplying a new value requires a new explicit version."""
 
-    def __init__(self, path: str):
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(path)
-        self.conn.row_factory = sqlite3.Row
-        self.conn.executescript("""
-            CREATE TABLE IF NOT EXISTS parameter_version (
+    def __init__(self, path: str | sqlite3.Connection):
+        """Private workspaces lend their bound connection. Research files own theirs."""
+        self._owns_connection = not isinstance(path, sqlite3.Connection)
+        if self._owns_connection:
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            self.conn = sqlite3.connect(path)
+            self.conn.row_factory = sqlite3.Row
+        else:
+            self.conn = path
+        try:
+            with connection_transaction(self.conn, immediate=True):
+                self._ensure_schema()
+        except BaseException:
+            self.close()
+            raise
+
+    def _ensure_schema(self):
+        # executescript implicitly commits all pending work on this connection.
+        for statement in (
+            """CREATE TABLE IF NOT EXISTS parameter_version (
                 parameter_id TEXT NOT NULL, version TEXT NOT NULL, payload TEXT NOT NULL,
-                sha256 TEXT NOT NULL, PRIMARY KEY(parameter_id,version));
-            CREATE TABLE IF NOT EXISTS calibration_artifact (
-                artifact_id TEXT PRIMARY KEY, payload TEXT NOT NULL, sha256 TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS analysis_family (
-                family_id TEXT PRIMARY KEY, alpha_total REAL NOT NULL, protocol TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS analysis_look (
+                sha256 TEXT NOT NULL, PRIMARY KEY(parameter_id,version))""",
+            """CREATE TABLE IF NOT EXISTS calibration_artifact (
+                artifact_id TEXT PRIMARY KEY, payload TEXT NOT NULL, sha256 TEXT NOT NULL)""",
+            """CREATE TABLE IF NOT EXISTS analysis_family (
+                family_id TEXT PRIMARY KEY, alpha_total REAL NOT NULL, protocol TEXT NOT NULL)""",
+            """CREATE TABLE IF NOT EXISTS analysis_look (
                 family_id TEXT NOT NULL, data_hash TEXT NOT NULL, look_number INTEGER NOT NULL,
                 alpha_look REAL NOT NULL, metric_id TEXT NOT NULL, created_at TEXT NOT NULL,
-                PRIMARY KEY(family_id,data_hash,metric_id), UNIQUE(family_id,look_number));
-        """)
+                PRIMARY KEY(family_id,data_hash,metric_id), UNIQUE(family_id,look_number))""",
+        ):
+            self.conn.execute(statement)
         if "binding_json" not in {row[1] for row in self.conn.execute("PRAGMA table_info(analysis_look)")}:
             self.conn.execute("ALTER TABLE analysis_look ADD COLUMN binding_json TEXT NOT NULL DEFAULT '{}'")
-            self.conn.commit()
 
     def close(self) -> None:
-        self.conn.close()
+        if self._owns_connection:
+            self.conn.close()
 
     def register(self, item: dict) -> dict:
         required = {"parameter_id", "version", "kind", "definition", "value_or_distribution",
@@ -57,11 +74,11 @@ class ParameterRegistry:
         if item["validation_status"] == "validated_for_scope" and not item.get("calibration_artifact_id"):
             raise ValueError("parameter_calibration_required")
         digest = canonical_hash(item)
-        existing = self.conn.execute("SELECT sha256 FROM parameter_version WHERE parameter_id=? AND version=?",
-                                     (item["parameter_id"], item["version"])).fetchone()
-        if existing and existing[0] != digest:
-            raise ValueError("parameter_version_is_immutable")
-        with self.conn:
+        with connection_transaction(self.conn, immediate=True):
+            existing = self.conn.execute("SELECT sha256 FROM parameter_version WHERE parameter_id=? AND version=?",
+                                         (item["parameter_id"], item["version"])).fetchone()
+            if existing and existing[0] != digest:
+                raise ValueError("parameter_version_is_immutable")
             self.conn.execute("INSERT OR IGNORE INTO parameter_version VALUES(?,?,?,?)",
                               (item["parameter_id"], item["version"], json.dumps(item), digest))
         return item
@@ -104,11 +121,11 @@ class ParameterRegistry:
                 if attained is None or not threshold["min"] <= attained <= threshold["max"]:
                     raise ValueError("validation_target_not_met")
         digest = canonical_hash(artifact)
-        old = self.conn.execute("SELECT sha256 FROM calibration_artifact WHERE artifact_id=?",
-                                (artifact["artifact_id"],)).fetchone()
-        if old and old[0] != digest:
-            raise ValueError("calibration_artifact_is_immutable")
-        with self.conn:
+        with connection_transaction(self.conn, immediate=True):
+            old = self.conn.execute("SELECT sha256 FROM calibration_artifact WHERE artifact_id=?",
+                                    (artifact["artifact_id"],)).fetchone()
+            if old and old[0] != digest:
+                raise ValueError("calibration_artifact_is_immutable")
             self.conn.execute("INSERT OR IGNORE INTO calibration_artifact VALUES(?,?,?)",
                               (artifact["artifact_id"], json.dumps(artifact), digest))
         return artifact
@@ -122,19 +139,18 @@ class ParameterRegistry:
         if not 0 < alpha_total < 1 or not protocol.get("declared_before"):
             raise ValueError("predeclared_error_budget_required")
         instant(protocol["declared_before"])
-        old = self.conn.execute("SELECT alpha_total,protocol FROM analysis_family WHERE family_id=?",
-                               (family_id,)).fetchone()
-        if old and (old[0] != alpha_total or json.loads(old[1]) != protocol):
-            raise ValueError("family_budget_and_protocol_are_immutable")
-        with self.conn:
+        with connection_transaction(self.conn, immediate=True):
+            old = self.conn.execute("SELECT alpha_total,protocol FROM analysis_family WHERE family_id=?",
+                                   (family_id,)).fetchone()
+            if old and (old[0] != alpha_total or json.loads(old[1]) != protocol):
+                raise ValueError("family_budget_and_protocol_are_immutable")
             self.conn.execute("INSERT OR IGNORE INTO analysis_family VALUES(?,?,?)",
                               (family_id, alpha_total, json.dumps(protocol)))
 
     def allocate_look(self, family_id: str, data_hash: str, metric_id: str, *, data_version=None,
                       task_id=None, cutoff_time=None, outcome_series_id=None) -> dict:
         # BEGIN IMMEDIATE prevents two concurrent page requests spending one look twice.
-        self.conn.execute("BEGIN IMMEDIATE")
-        try:
+        with connection_transaction(self.conn, immediate=True):
             binding = {"data_version": str(data_version) if data_version is not None else None,
                        "task_id": task_id, "cutoff_time": cutoff_time}
             if outcome_series_id is not None:
@@ -144,7 +160,6 @@ class ParameterRegistry:
             if old:
                 if json.loads(old["binding_json"]) != binding:
                     raise ValueError("look_binding_mismatch")
-                self.conn.commit()
                 return {k: v for k, v in dict(old).items() if k != "binding_json"} | binding
             family = self.conn.execute("SELECT alpha_total,protocol FROM analysis_family WHERE family_id=?",
                                        (family_id,)).fetchone()
@@ -160,11 +175,7 @@ class ParameterRegistry:
                    "created_at": datetime.now(timezone.utc).isoformat()}
             self.conn.execute("INSERT INTO analysis_look(family_id,data_hash,look_number,alpha_look,metric_id,created_at,binding_json) VALUES(:family_id,:data_hash,:look_number,:alpha_look,:metric_id,:created_at,:binding_json)",
                               {**out, "binding_json": json.dumps(binding, sort_keys=True)})
-            self.conn.commit()
             return {**out, **binding}
-        except Exception:
-            self.conn.rollback()
-            raise
 
 
 def verified_look(context: dict, metric_id: str, *, snapshot_hash: str, task_id: str,

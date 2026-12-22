@@ -44,7 +44,6 @@ def _link_report(repo, advice_id, source_report_id):
     if source_report_id:
         repo.conn.execute("INSERT OR IGNORE INTO current_advice_report_link VALUES(?,?,?)",
             (advice_id, source_report_id, datetime.now(timezone.utc).isoformat()))
-        repo.conn.commit()
 
 
 def knowledge_signature(root):
@@ -447,9 +446,9 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
                    timezone_name="Asia/Shanghai", knowledge_root=".local/knowledge", source_report_id=None,
                    workbench_before_start=False):
     """Generate once per relevant input version; cached rerenders do no retrieval."""
-    svc = TrainingService(repo)
     if repo.conn.in_transaction:
         raise ValueError("save_pending_edits_before_current_advice")
+    svc = TrainingService(repo)
     revision = input_version(repo, context_id)
     cutoff = datetime.now(timezone.utc).isoformat()
     # This lookup supplies only the immutable parent identity. All business
@@ -546,16 +545,11 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         "date": instant(cutoff).astimezone(ZoneInfo(timezone_name)).date().isoformat(), "knowledge": knowledge})
     saved = _saved_advice(repo, instance_id, signature)
     if saved:
-        repo.conn.begin_write()
-        try:
+        with repo.transaction(immediate=True):
             if workbench_before_start:
                 require_review_open(svc, identity["session_id"])
             _validate_freeze(repo, svc, advice, revision, context_id, settings, knowledge_root, knowledge)
-            repo.conn.commit()
-        except BaseException:
-            repo.conn.rollback()
-            raise
-        _link_report(repo, saved["advice_id"], source_report_id)
+            _link_report(repo, saved["advice_id"], source_report_id)
         return saved
     review = run_workflow(repo, WorkflowRequest("W1", cutoff_time=cutoff, timezone=timezone_name,
         window_days=window_days, baseline_days=baseline_days, session_id=instance["session_id"],
@@ -636,21 +630,21 @@ def current_advice(repo, instance_id, *, context_id=None, window_days=30, baseli
         "unknown": [] if groups else ["尚无未开始的目标组；仍可自由记录，事实展示不要求模板或计划。"]}
     payload["daily_decisions"].update(body_context=payload["body"], recent_related_training=recent_training,
         current_targets=advice["effective_targets"], body_action_policy="facts_and_rule_applicability_only_no_state_to_load_mapping")
-    repo.conn.begin_write()
-    try:
+    with repo.transaction(immediate=True):
         if workbench_before_start:
             require_review_open(svc, identity["session_id"])
         _validate_freeze(repo, svc, advice, revision, context_id, settings, knowledge_root, knowledge)
         repo.conn.execute("INSERT OR IGNORE INTO current_training_advice VALUES(?,?,?,?,?,?)",
             (payload["advice_id"], "local", instance_id, signature, cutoff, json.dumps(payload, ensure_ascii=False)))
-        repo.conn.commit()
-    except BaseException:
-        repo.conn.rollback()
-        raise
+        # Link the actual winning row in this same commit.
+        winner = repo.one("SELECT advice_id FROM current_training_advice WHERE user_id='local' "
+                          "AND session_exercise_id=? AND input_hash=?", (instance_id, signature))
+        if winner is None:
+            raise ValueError("current_advice_receipt_missing")
+        _link_report(repo, winner["advice_id"], source_report_id)
     saved = _saved_advice(repo, instance_id, signature)
     if saved is None:
         raise ValueError("current_advice_receipt_missing")
-    _link_report(repo, saved["advice_id"], source_report_id)
     return saved
 
 
@@ -788,13 +782,8 @@ def objective_comparison(repo, instance_id, *, cutoff_time=None):
                 for s in p["sets"] if s["id"] in ids]}}
     result["metrics"] = evaluate_subset(("STR-01", "STR-02", "STR-03", "STR-09", "STR-10"), actuals,
         cutoff_time=cut, window_start=start, window_end=cut, context=context)
-    repo.conn.begin_write()
-    try:
+    with repo.transaction(immediate=True):
         verify_inputs()
         repo.conn.execute("INSERT OR IGNORE INTO training_objective_comparison VALUES(?,?,?,?,?,?)",
             (result["comparison_id"], "local", instance_id, signature, result["created_at"], json.dumps(result, ensure_ascii=False)))
-        repo.conn.commit()
-    except BaseException:
-        repo.conn.rollback()
-        raise
     return result

@@ -297,23 +297,18 @@ def _save_series_directory(repo, multi, judgments=()):
 def _save_training(repo, ordinary, *, include_preview=True, allow_nan=True):
     if isinstance(repo, PreparedContent):
         return _save_training_batch(repo, ordinary, include_preview=include_preview, allow_nan=allow_nan)
-    # Isolate the batch without committing or discarding the caller's earlier
-    # writes. An outer BEGIN keeps RELEASE from committing a standalone save.
+    # Standalone save_workflow historically leaves its successful writes
+    # open for the caller to finish. Protect just this batch on failure.
     started = not repo.conn.in_transaction
     if started:
         repo.conn.execute("BEGIN")
-    repo.conn.execute("SAVEPOINT frozen_training_batch")
     try:
-        result = _save_training_batch(repo, ordinary, include_preview=include_preview, allow_nan=allow_nan)
+        with repo.transaction():
+            return _save_training_batch(repo, ordinary, include_preview=include_preview, allow_nan=allow_nan)
     except BaseException:
-        if repo.conn.in_transaction:
-            repo.conn.execute("ROLLBACK TO frozen_training_batch")
-            repo.conn.execute("RELEASE frozen_training_batch")
         if started:
             repo.conn.rollback()
         raise
-    repo.conn.execute("RELEASE frozen_training_batch")
-    return result
 
 
 def _save_training_batch(repo, ordinary, *, include_preview, allow_nan):
@@ -452,6 +447,15 @@ def _read_multi_period(repo, reference, *, user_id="local", fast_compatible=Fals
 
 
 def save_content(repo, payload, *, commit=True):
+    if isinstance(repo, PreparedContent):
+        return _save_content(repo, payload)
+    if not commit and not repo.conn.in_transaction:
+        raise ValueError("report_content_requires_caller_transaction")
+    with repo.transaction(immediate=True):
+        return _save_content(repo, payload)
+
+
+def _save_content(repo, payload):
     from .observation_followup import report_observation_index
     # Content and multi members are owned by this save and remain unchanged.
     # Replacement references below are put in new content/preview mappings.
@@ -543,8 +547,6 @@ def save_content(repo, payload, *, commit=True):
         small["trajectory_directory_ref"] = save_object(repo, "report-series-directory", directory)
     small.update(questions=question_previews, reading_view=reading_view(payload, multi_preview=small.get("multi_period") if multi_reference else None))
     reading = save_object(repo, "report-reading-view", small)["$frozen_object"]
-    if commit:
-        repo.conn.commit()
     history = {"cutoff_time": payload.get("cutoff_time"), **{
         key: (payload.get("record_coverage") or {}).get(key) for key in ("first_training_date", "last_training_date")},
         "completed_judgments": sum(entry.get("status") == "completed" for entry in judgments),

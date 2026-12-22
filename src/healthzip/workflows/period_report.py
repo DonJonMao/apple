@@ -278,6 +278,9 @@ def explain_month(repo, report_id, *, judgment_request, request_id, request_owne
     """An explicit explanation uses only the already issued month's bound facts."""
     from .muscle_judgment import issuance_guard
 
+    if repo.conn.in_transaction:
+        raise ValueError("save_pending_edits_before_report")
+
     identity = report_identity_for_request(request_id)
     ownership = {"request_owner": request_owner, "request_scope": request_scope}
     signature = canonical_hash(["month-explanation", report_id, ownership, judgment_request.identity(),
@@ -299,6 +302,9 @@ def create_report(repo, analysis, *, period, knowledge_root=".local/knowledge", 
                   preceding_fact_report_id=None, request_owner=None, request_scope=None, mode="strict", cycle_enabled=None):
     """One original per complete month. Other analyses keep their precise request identity."""
     from .muscle_judgment import issuance_guard
+
+    if repo.conn.in_transaction:
+        raise ValueError("save_pending_edits_before_report")
 
     # A duplicate must not read between the first caller's commit and its
     # acknowledgement. Unrelated requests continue to run independently.
@@ -576,8 +582,9 @@ def _issue_report(repo, analysis, identity, period, knowledge_root, progress, in
             check_cache(repo, verified, snapshot, cache_binding, version, publication)
         payload_json, text, signature, with_judgment, ids = verified
         notify("保存冻结版本")
-        repo.conn.begin_write(recover=False)
-        try:
+        if repo.conn.in_transaction:
+            raise ValueError("save_pending_edits_before_report")
+        with connection_transaction(repo.conn, immediate=True, recover=False):
             if archive_kind == "official" and archived_month_id(repo, report_month):
                 raise _ReportAlreadyPublished(None)
             if identity:
@@ -632,15 +639,11 @@ def _issue_report(repo, analysis, identity, period, knowledge_root, progress, in
             # Capture this inside the transaction so a concurrent write just
             # after COMMIT can never be mistaken for a previously verified one.
             token = verification_token(repo, ids, saved["validation"]["analysis_id"], committing=True)
-            repo.conn.commit()
-            # Extra writes after staging invalidate only the verification cache.
-            # A durable issue cannot be rolled back after SQLite has committed.
-            if token == verification_token(repo, ids, saved["validation"]["analysis_id"]):
-                repo._verified_calendar_content = token
-            return report_id, verified
-        except BaseException:
-            repo.conn.rollback()
-            raise
+        # Extra writes after staging invalidate only the verification cache.
+        # A durable issue cannot be rolled back after SQLite has committed.
+        if token == verification_token(repo, ids, saved["validation"]["analysis_id"]):
+            repo._verified_calendar_content = token
+        return report_id, verified
 
     def assemble():
         nonlocal published_id

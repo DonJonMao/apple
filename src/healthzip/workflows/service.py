@@ -381,8 +381,7 @@ def _run_workflow(repo, request: WorkflowRequest, *, knowledge_root, parent_run_
         "limitations": ["观察、描述、来源解释和行动权限分别核对。", "缺预测/因果方法不抹去已记录事实。"]}
     if repo.conn.in_transaction:
         raise ValueError("save_pending_edits_before_workflow")
-    repo.conn.begin_write()
-    try:
+    with repo.transaction(immediate=True):
         if input_version(repo, request.context_id) != input_revision:
             # No retrieval/external service under this lock. Only when clocks
             # changed, recheck local relevant inputs to permit unrelated writes.
@@ -395,7 +394,6 @@ def _run_workflow(repo, request: WorkflowRequest, *, knowledge_root, parent_run_
                 raise ValueError("concurrent_relevant_workflow_inputs_changed_retry_required")
         existing = repo.conn.execute("SELECT result_json FROM workflow_run WHERE run_id=? AND user_id='local'", (run_id,)).fetchone()
         if existing:
-            repo.conn.commit()
             from .report_objects import read_workflow
             return read_workflow(repo, json.loads(existing[0]))
         repo.conn.execute("INSERT OR IGNORE INTO analysis_run(run_id,cutoff_time,computed_at,algorithm_version,data_hash,result_json) VALUES(?,?,?,?,?,?)",
@@ -405,11 +403,7 @@ def _run_workflow(repo, request: WorkflowRequest, *, knowledge_root, parent_run_
         repo.conn.execute("INSERT INTO workflow_run VALUES(?,?,?,?,?,?,?,?,?,?)", (run_id, "local", request.workflow_id,
             VERSION, parent_run_id, analysis_id, json.dumps(declared_request, sort_keys=True), input_hash,
             json.dumps(stored, ensure_ascii=False, sort_keys=True, allow_nan=False), now))
-        repo.conn.commit()
         return result
-    except BaseException:
-        repo.conn.rollback()
-        raise
 
 
 def resume_workflow(repo, run_id, *, context_id=None, cutoff_time=None, candidate_id=None, selection_analysis_id=None, knowledge_root=".local/knowledge"):

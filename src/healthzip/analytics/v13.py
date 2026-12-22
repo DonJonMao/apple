@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from healthzip.analysis_settings import baseline_length, explicit_selections
@@ -460,32 +458,11 @@ def _analyze_uncached(repo, window_days=30, *, cutoff_time=None, timezone_name="
             "retrospective": retrospective}
 
 
-@contextmanager
 def analysis_batch(repo, *, commit=True):
-    """Keep the savepoint through commit so a failure spares unrelated edits."""
-    savepoint = "analysis_run_" + uuid4().hex
-    had_transaction = repo.conn.in_transaction
-    if not commit and not had_transaction:
+    """A nested cache or canonical save always belongs to its caller."""
+    if not commit and not repo.conn.in_transaction:
         raise ValueError("analysis_persistence_requires_caller_transaction")
-    repo.conn.execute(f"SAVEPOINT {savepoint}")
-    try:
-        yield
-        if commit:
-            repo.conn.commit()
-        else:
-            repo.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-    except BaseException:
-        try:
-            if repo.conn.in_transaction:
-                repo.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-                repo.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-        except BaseException:
-            if not had_transaction:
-                try:
-                    repo.conn.rollback()
-                except BaseException:
-                    pass
-        raise
+    return repo.transaction(immediate=True)
 
 
 def persist(repo, result, *, sleep_confirmation_saved_at=None, commit=True):
@@ -493,8 +470,9 @@ def persist(repo, result, *, sleep_confirmation_saved_at=None, commit=True):
     run_id = hashlib.sha256(payload.encode()).hexdigest()
     # Finish connection initialization before the first analysis write, so
     # compatibility migrations/seed checks do not extend its write lock.
+    batch = analysis_batch(repo, commit=commit)
     service = TrainingService(repo)
-    with analysis_batch(repo, commit=commit):
+    with batch:
         repo.conn.execute("INSERT OR IGNORE INTO analysis_run(run_id,cutoff_time,computed_at,algorithm_version,data_hash,result_json) VALUES(?,?,?,?,?,?)",
                           (run_id, result["cutoff_time"], datetime.now(timezone.utc).isoformat(),
                            result["algorithm_version"], result["data_hash"], payload))
@@ -548,8 +526,10 @@ def view_task_interval(repo, analysis, task_id: str, *, family_id: str, alpha_to
             raise ValueError("描述序列快照已变化，请重新生成分析")
     if repo.conn.in_transaction:
         raise ValueError("存在尚未完成的记录事务，请先保存记录")
-    registry = ParameterRegistry(str(repo.path))
-    try:
+    with repo.transaction(immediate=True):
+        if service.data_version() != analysis["data_version"]:
+            raise ValueError("记录已变化，请重新生成分析后再查看区间")
+        registry = ParameterRegistry(repo.conn)
         old = registry.conn.execute("SELECT alpha_total FROM analysis_family WHERE family_id=?", (family_id,)).fetchone()
         if old is None:
             registry.register_family(family_id, alpha_total, {"declared_before": datetime.now(timezone.utc).isoformat(),
@@ -559,8 +539,6 @@ def view_task_interval(repo, analysis, task_id: str, *, family_id: str, alpha_to
             raise ValueError("该分析家族的总错误预算已冻结，不能修改")
         allocation = registry.allocate_look(family_id, digest, metric_id, data_version=analysis["data_version"],
                                            task_id=task_id, cutoff_time=analysis["cutoff_time"], outcome_series_id=outcome_series_id)
-    finally:
-        registry.close()
     bound = {**inherited, **(context or {}), "timezone": analysis["timezone"], "look_allocation": allocation,
              "look_registry_path": str(repo.path), "look_metric_id": metric_id, "task_id": task_id}
     if outcome_series_id is not None:

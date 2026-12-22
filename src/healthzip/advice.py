@@ -298,14 +298,12 @@ def current_use_status(repo, record):
     return _save_current_use(repo, record["candidate_id"], decision)
 
 
+@atomic_write
 def _save_current_use(repo, candidate_id, decision):
-    owns_transaction = not repo.conn.in_transaction
     signature = canonical_hash(decision)
     repo.conn.execute("INSERT OR IGNORE INTO recommendation_use_event VALUES(?,?,?,?,?,?)",
         (str(uuid4()), candidate_id, decision["status"], json.dumps(decision, ensure_ascii=False), signature,
          datetime.now(timezone.utc).isoformat()))
-    if owns_transaction:
-        repo.conn.commit()
     return decision
 
 
@@ -417,8 +415,8 @@ def _register_parameters(repo, instance, plan, available, strategy):
 
     if repo.conn.in_transaction:
         raise ValueError("请先保存当前编辑，再核对候选依据。")
-    registry = ParameterRegistry(str(repo.path))
-    try:
+    with repo.transaction(immediate=True):
+        registry = ParameterRegistry(repo.conn)
         parameters = []
         for kind, value, unit in (
             ("user_plan", {"plan": plan, "strategy": strategy}, "declared_task"),
@@ -434,8 +432,6 @@ def _register_parameters(repo, instance, plan, available, strategy):
                 "validation_status": "user_declared",
             }))
         return parameters
-    finally:
-        registry.close()
 
 
 def _candidate_request(advice, available, strategy, followup_window, available_minutes, authority, discussion=None):
@@ -620,11 +616,9 @@ def freeze_candidate(repo, svc, session, instance, effective, selected, availabl
     # service runs under this lock; knowledge lookup above is local-only.
     if repo.conn.in_transaction:
         raise ValueError("请先保存当前编辑，再核对候选依据。")
-    repo.conn.begin_write()
-    try:
+    with repo.transaction(immediate=True):
         existing = _existing_request(repo, svc, request_hash)
         if existing:
-            repo.conn.commit()
             return existing
         current = build_advice_context(repo, session["id"], instance["id"],
                     selected["set_uuid"] if selected else None, available, strategy, timezone_name=timezone_name)
@@ -645,11 +639,7 @@ def freeze_candidate(repo, svc, session, instance, effective, selected, availabl
             theory_version=str(authority.get("source_release") or authority.get("review_snapshot_sha256") or "none_reviewed_for_numerical_action"),
         )
         repo.conn.execute("INSERT INTO recommendation_request VALUES(?,?,?)", (svc.user_id, request_hash, saved["candidate_id"]))
-        repo.conn.commit()
         return saved
-    except BaseException:
-        repo.conn.rollback()
-        raise
 
 
 def main():

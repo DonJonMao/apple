@@ -2,6 +2,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 
+from healthzip.db.transactions import atomic_write
 from healthzip.science.contracts import canonical_hash, instant
 from healthzip.training.service import TrainingService
 
@@ -109,6 +110,7 @@ def _inputs(repo, request, analysis, *, visible_at=None, selected_task=None):
         "outcome_hashes": {r["recommendation_id"]: canonical_hash(r) for r in outcomes}}
 
 
+@atomic_write
 def check_current_use(repo, run_id, *, knowledge_root=".local/knowledge"):
     """Append a current-use receipt; never rewrite a frozen conclusion."""
     import json
@@ -160,5 +162,4 @@ def check_current_use(repo, run_id, *, knowledge_root=".local/knowledge"):
     signature = canonical_hash(decision)
     repo.conn.execute("INSERT OR IGNORE INTO workflow_use_check VALUES(?,?,?,?)",
         (run_id, signature, json.dumps(decision, ensure_ascii=False, sort_keys=True), now))
-    repo.conn.commit()
     return decision

@@ -13,6 +13,8 @@ from urllib.parse import urlparse
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from healthzip.db.transactions import connection_transaction
+
 from .catalog_import import encoded, now
 
 MEDIA_STATUS_LABELS = {
@@ -273,38 +275,38 @@ def fetch_media(
         for future in as_completed([pool.submit(fetch, row) for row in rows]):
             mid, result = future.result()
             if result:
-                if result["status"] == "ready":
-                    current = repo.conn.execute(
-                        "SELECT metadata_json,license_allowed FROM catalog_media WHERE media_id=?",
-                        (mid,),
-                    ).fetchone()
-                    meta = json.loads(current["metadata_json"])
-                    current_hash = hashlib.sha256(
-                        encoded({k: v for k, v in meta.items() if k != "verified_file"}).encode()
-                    ).hexdigest()
-                    if (
-                        not current["license_allowed"]
-                        or current_hash != result["source_metadata_hash"]
-                    ):
-                        results.append(
-                            {"media_id": mid, "status": "discarded_due_to_source_change"}
+                with connection_transaction(repo.conn, immediate=True):
+                    if result["status"] == "ready":
+                        current = repo.conn.execute(
+                            "SELECT metadata_json,license_allowed FROM catalog_media WHERE media_id=?",
+                            (mid,),
+                        ).fetchone()
+                        meta = json.loads(current["metadata_json"])
+                        current_hash = hashlib.sha256(
+                            encoded({k: v for k, v in meta.items() if k != "verified_file"}).encode()
+                        ).hexdigest()
+                        if (
+                            not current["license_allowed"]
+                            or current_hash != result["source_metadata_hash"]
+                        ):
+                            results.append(
+                                {"media_id": mid, "status": "discarded_due_to_source_change"}
+                            )
+                            continue
+                        meta["verified_file"] = result["verification"]
+                        repo.conn.execute(
+                            "UPDATE catalog_media SET fetch_status='ready',blob_hash=?,local_path=?,verified_at=?,metadata_json=?,error=NULL WHERE media_id=?",
+                            (result["hash"], result["path"], now(), encoded(meta), mid),
                         )
-                        continue
-                    meta["verified_file"] = result["verification"]
+                    else:
+                        repo.conn.execute(
+                            "UPDATE catalog_media SET fetch_status='failed',error=?,verified_at=? WHERE media_id=?",
+                            (result["error"], now(), mid),
+                        )
                     repo.conn.execute(
-                        "UPDATE catalog_media SET fetch_status='ready',blob_hash=?,local_path=?,verified_at=?,metadata_json=?,error=NULL WHERE media_id=?",
-                        (result["hash"], result["path"], now(), encoded(meta), mid),
+                        "INSERT INTO schema_meta(key,value) VALUES('catalog_data_version','1') "
+                        "ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1"
                     )
-                else:
-                    repo.conn.execute(
-                        "UPDATE catalog_media SET fetch_status='failed',error=?,verified_at=? WHERE media_id=?",
-                        (result["error"], now(), mid),
-                    )
-                repo.conn.execute(
-                    "INSERT INTO schema_meta(key,value) VALUES('catalog_data_version','1') "
-                    "ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1"
-                )
-                repo.conn.commit()
                 results.append({"media_id": mid, **result})
                 if progress:
                     progress({"media_id": mid, **result})
@@ -351,46 +353,46 @@ def local_media(conn, blob_hash):
 
 def reuse_media_cache(repo, source_repo):
     """Attach verified public blobs after matching this installation's current rights."""
-    copied = 0
-    for source in source_repo.conn.execute(
-        "SELECT * FROM catalog_media WHERE fetch_status='ready' AND license_allowed=1"
-    ):
-        target = repo.conn.execute(
-            "SELECT * FROM catalog_media WHERE media_id=? AND license_allowed=1 AND fetch_status!='withdrawn'",
-            (source["media_id"],),
-        ).fetchone()
-        if not target:
-            continue
-        source_meta, target_meta = (
-            json.loads(source["metadata_json"]),
-            json.loads(target["metadata_json"]),
-        )
-        keys = ("source_uuid", "original_url", "license", "license_scope", "author", "changes")
-        if any(source_meta.get(key) != target_meta.get(key) for key in keys):
-            continue
-        path = Path(source["local_path"])
-        if (
-            not path.is_file()
-            or hashlib.sha256(path.read_bytes()).hexdigest() != source["blob_hash"]
+    with connection_transaction(repo.conn, immediate=True):
+        copied = 0
+        for source in source_repo.conn.execute(
+            "SELECT * FROM catalog_media WHERE fetch_status='ready' AND license_allowed=1"
         ):
-            continue
-        target_meta["verified_file"] = source_meta["verified_file"]
-        repo.conn.execute(
-            "UPDATE catalog_media SET metadata_json=?,fetch_status='ready',blob_hash=?,local_path=?,verified_at=?,error=NULL WHERE media_id=?",
-            (
-                encoded(target_meta),
-                source["blob_hash"],
-                source["local_path"],
-                source["verified_at"],
-                source["media_id"],
-            ),
-        )
-        copied += 1
-    if copied:
-        repo.conn.execute(
-            "INSERT INTO schema_meta(key,value) VALUES('catalog_data_version','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1"
-        )
-    repo.conn.commit()
+            target = repo.conn.execute(
+                "SELECT * FROM catalog_media WHERE media_id=? AND license_allowed=1 AND fetch_status!='withdrawn'",
+                (source["media_id"],),
+            ).fetchone()
+            if not target:
+                continue
+            source_meta, target_meta = (
+                json.loads(source["metadata_json"]),
+                json.loads(target["metadata_json"]),
+            )
+            keys = ("source_uuid", "original_url", "license", "license_scope", "author", "changes")
+            if any(source_meta.get(key) != target_meta.get(key) for key in keys):
+                continue
+            path = Path(source["local_path"])
+            if (
+                not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != source["blob_hash"]
+            ):
+                continue
+            target_meta["verified_file"] = source_meta["verified_file"]
+            repo.conn.execute(
+                "UPDATE catalog_media SET metadata_json=?,fetch_status='ready',blob_hash=?,local_path=?,verified_at=?,error=NULL WHERE media_id=?",
+                (
+                    encoded(target_meta),
+                    source["blob_hash"],
+                    source["local_path"],
+                    source["verified_at"],
+                    source["media_id"],
+                ),
+            )
+            copied += 1
+        if copied:
+            repo.conn.execute(
+                "INSERT INTO schema_meta(key,value) VALUES('catalog_data_version','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1"
+            )
     return {"attached_verified_media": copied}
 
 
